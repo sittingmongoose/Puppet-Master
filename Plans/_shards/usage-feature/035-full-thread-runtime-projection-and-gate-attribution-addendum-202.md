@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L6649-L7020
+Source lines: L6649-L7022
 
-Source SHA256: `31cedcd26482d640ef21956acc3ef9fff212022a00ae13c144d992bdeae275ae`
+Source SHA256: `e4f7a846dd9cff29edd445aff37435b66049be00d2a4236128824ad1f255ab85`
 
 ---
 
@@ -164,7 +164,8 @@ validation_surfaces:
   - tests/fixtures/usage_gui/presentation/persistence_migration_matrix.json (static contract fixture only)
   - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/runtime_size_render_observations"
   - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/migration_observations"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/independent-visual-review.json"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-a.json (SHA-256 8854ac29226953201e1e3471afcbda815229ef82e8aacc86fea9afaa0b5bc288; first Usage pixel-review slice; readiness_claim=false)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-b.json (SHA-256 5c59b7a3e0a57e2ba2c7b3593ac43a90e231adf895a950b32f577c21042869c1; second Usage pixel-review slice; readiness_claim=false)"
 risk_class: usage_bad_default_or_stale_layout_override
 reasoning_tier: high
 context_scope: usage_curated_defaults_migration
@@ -323,7 +324,8 @@ validation_surfaces:
   - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/runtime_size_render_observations"
   - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/t35-t37-focused-verification.json"
   - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/visual-census.json"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/independent-visual-review.json"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-a.json (SHA-256 8854ac29226953201e1e3471afcbda815229ef82e8aacc86fea9afaa0b5bc288; first Usage pixel-review slice; readiness_claim=false)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-b.json (SHA-256 5c59b7a3e0a57e2ba2c7b3593ac43a90e231adf895a950b32f577c21042869c1; second Usage pixel-review slice; readiness_claim=false)"
 risk_class: usage_named_widget_width_regression
 reasoning_tier: high
 context_scope: usage_polished_widget_width_coverage

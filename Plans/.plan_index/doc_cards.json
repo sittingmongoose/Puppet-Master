@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "31e14fcd8a0f94f475feaa5d5c033c02d6b2676b6b201744ba70d183366ed763",
+      "sha256": "073ac6e61b4e38ed2cfe14968991db7fdabdbbc5b3a09cc891f1e822719ba2ae",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -6450,7 +6450,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "621171da165c9602332236e4074ff39f307bcf230c732031310e7a1d0c7bc4f4",
+      "sha256": "c0eb8c95078ef8e2a8d41dbca91d10fab552be59e3ab812fd59be0a4923c031a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -11054,7 +11054,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180",
+      "sha256": "c6c55eb92cc52d7147f93b5d07dd29e6b38e95ba8194f7e6e782ff8cc932eef8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 671,
@@ -12716,7 +12716,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1078,
+      "line_count": 1079,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "810e2cb3b16993f5add2acb295d309834c2aba3cc0ce222ca184e06d9ecaf7ed",
+      "sha256": "6f683baf41d056ce4f15778de3894a50baa3fc72bf8aa3fd22bf7fe44677176a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -13429,7 +13429,7 @@
         "Plans/orchestrator-subagent-integration.md",
         "Plans/storage-plan.md"
       ],
-      "line_count": 6548,
+      "line_count": 6549,
       "path": "Plans/MiscPlan.md",
       "plan_unit_count": 84,
       "plan_unit_ids": [
@@ -13609,7 +13609,7 @@
         "temporary_instrumentation_lifecycle_drift",
         "worktree_cleanup_dependency_distinction_drift"
       ],
-      "sha256": "f8fc84123d35047959a219649c19f926e9f55dd1968eb089bc8e47a63650a67b",
+      "sha256": "19edeb70a57aaee95bf356ded4db4c263e1df1c8b2ec1e446598164e72510fe2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 84
@@ -14917,7 +14917,7 @@
       "implementation_surfaces": [
         "Plans/OpenCode_Coverage_Matrix.md"
       ],
-      "line_count": 1215,
+      "line_count": 1216,
       "path": "Plans/OpenCode_Coverage_Matrix.md",
       "plan_unit_count": 17,
       "plan_unit_ids": [
@@ -14961,7 +14961,7 @@
         "skills_plugins_coverage_rows",
         "stable_anchor_repair_audit_findings"
       ],
-      "sha256": "62fa16cc201231731ed351a6f8f5993dd1df3f7996b636f0492b79ee8870a978",
+      "sha256": "ac5db5315a061fe749f6fd14ff6bc3acf2fa4cd8b3a89f8c67094cffb2dc1e1f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 17
@@ -16577,7 +16577,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "f6557aab3fda34aa71ecb2ff7c273ba58e44d50b45ccaac9353e549b250981ca",
+      "sha256": "4b36b57122c920283b57572c3e6b552ff7d07fa6edfb465f9fbce628f9a5113d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -19257,7 +19257,7 @@
         "Plans/usage-feature.md",
         "future run-mode resolver"
       ],
-      "line_count": 2008,
+      "line_count": 2011,
       "path": "Plans/Run_Modes.md",
       "plan_unit_count": 53,
       "plan_unit_ids": [
@@ -19371,7 +19371,7 @@
         "worktree_binding_drift",
         "worktree_gui_affordance_drift"
       ],
-      "sha256": "a059cd1cf6878906b27e08f12dd901592f72a00ef3b8cbcd2e71d710be6f217a",
+      "sha256": "0b14cf125b2b0fa0ef91f570f760eb11ea3a3daf8a33de628d38caac8f588e6a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 52,
@@ -19401,7 +19401,7 @@
         "False": 32,
         "True": 47
       },
-      "heading_count": 152,
+      "heading_count": 154,
       "implementation_surfaces": [
         "Plans/Automated_Testing_System.md",
         "Plans/Contracts_V0.md",
@@ -19453,7 +19453,7 @@
         "future runtime artifact rows",
         "future runtime artifacts panel"
       ],
-      "line_count": 4402,
+      "line_count": 4414,
       "path": "Plans/Runtime_Artifacts_Panel.md",
       "plan_unit_count": 79,
       "plan_unit_ids": [
@@ -19603,7 +19603,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "27d5680bbb7e65b143de99d8f12198cffadc4cb6cd207ccf58e749406862f5be",
+      "sha256": "06581f2cdd37d156acdea5c20d027c8c539e71e4ab43a7511134b8bcdf7835a6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -20840,7 +20840,7 @@
         "future owner-local UI controllers",
         "tests"
       ],
-      "line_count": 3531,
+      "line_count": 3533,
       "path": "Plans/Shared_Integration_Runtime.md",
       "plan_unit_count": 58,
       "plan_unit_ids": [
@@ -20965,7 +20965,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "9a52ef8e2a419be518431c82e2795ba07d3759f4950194e5cd485eed1f92eaae",
+      "sha256": "8583cbb9f69fbce7f756e6e1438864dbf725f96799871d80456b3c5d1accbc9e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -21245,7 +21245,7 @@
         "skills_system_drift",
         "wonderer_drift_or_premature_convergence"
       ],
-      "sha256": "00b7117cc361f317a2ee0f87f70f6157a97b841c02bef53c090b206497929c7b",
+      "sha256": "4658b724afd4d3d5da25ca79ecb314ff12a3da7fed87326ba4a1ea6b8c149195",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 38,
@@ -24082,7 +24082,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "5117b5f80d7a1f6b001d9e1fa87d4f311c5243f837dc3ab75877d621adc59fe0",
+      "sha256": "7779a3ddb6cf8e13604376a04f1f64003bc8c31a43f0b4172afeab34c2e40cf0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -24426,7 +24426,7 @@
         "Plans/usage_run_estimate_contracts.schema.json",
         "future usage events"
       ],
-      "line_count": 7685,
+      "line_count": 7687,
       "path": "Plans/usage-feature.md",
       "plan_unit_count": 108,
       "plan_unit_ids": [
@@ -24581,7 +24581,7 @@
         "usage_workspace_state_orphan_or_preview_persistence",
         "vision_usage_attribution_gap"
       ],
-      "sha256": "31cedcd26482d640ef21956acc3ef9fff212022a00ae13c144d992bdeae275ae",
+      "sha256": "e4f7a846dd9cff29edd445aff37435b66049be00d2a4236128824ad1f255ab85",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -24625,12 +24625,13 @@
         "and low-resource fixtures",
         "continuity",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/browser-verification-report.json",
-        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/independent-visual-review.json",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/interaction-visual-supplement-verification.json",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/migration_observations",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/room_disclosure_width_observations",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/runtime_size_render_observations",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/transaction_interaction_observations",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-a.json (SHA-256 8854ac29226953201e1e3471afcbda815229ef82e8aacc86fea9afaa0b5bc288; first Usage pixel-review slice; readiness_claim=false)",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-b.json (SHA-256 5c59b7a3e0a57e2ba2c7b3593ac43a90e231adf895a950b32f577c21042869c1; second Usage pixel-review slice; readiness_claim=false)",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/t35-t37-focused-verification.json",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/visual-census.json",
         "future GUI Usage fixture suite",
@@ -25298,7 +25299,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T20:42:42Z",
+  "generated_at_utc": "2026-11-28T21:17:21Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

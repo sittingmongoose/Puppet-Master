@@ -2,9 +2,9 @@
 
 Source: `Plans/MiscPlan.md`
 
-Source lines: L1381-L6365
+Source lines: L1381-L6366
 
-Source SHA256: `f8fc84123d35047959a219649c19f926e9f55dd1968eb089bc8e47a63650a67b`
+Source SHA256: `19edeb70a57aaee95bf356ded4db4c263e1df1c8b2ec1e446598164e72510fe2`
 
 ---
 
@@ -4371,7 +4371,7 @@ plan_unit_id: M-073
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Runner and cleanup paths must honor Plans/newfeatures.md §13 bounded subprocess output buffers, separate CLI process execution, and .puppet-master/agent-output/{run-id}/ preservation or clearing only by cleanup policy.
+canonical_text: Runner and cleanup paths must use bounded subprocess output buffers and separate CLI process execution. Preserve .puppet-master/agent-output/{run-id}/ unless explicit cleanup policy clears it.
 gui_related: false
 gui_classification_reason: The unit covers backend runner process isolation, subprocess output buffering, and agent-output cleanup policy rather than direct GUI presentation.
 split_recommended: false
@@ -4412,10 +4412,11 @@ preserved_exact_tokens:
 negative_constraints:
 - Subprocess stdout or stderr must not accumulate unbounded buffers.
 - Cleanup must not erase background run output except through explicit agent-output cleanup policy.
-compatibility_only_notes: []
+compatibility_only_notes:
+- The former Plans/newfeatures.md §13 citation has no target. This unit states the retained requirements.
 stale_retired_dispositions: []
 owner_boundary_notes:
-- Plans/newfeatures.md owns bounded-buffer, background-agent-output, and process-isolation canon; MiscPlan consumes those constraints for cleanup and runner paths.
+- MiscPlan states the bounded-buffer, process-isolation, and background-agent-output requirements for cleanup and runner paths.
 owner_hints:
 - Plans/MiscPlan.md
 preserved_contractrefs: []

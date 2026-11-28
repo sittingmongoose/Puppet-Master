@@ -1,108 +1,108 @@
 # Shard Index: Plans/FinalGUISpec.md
 
-Generated: 2026-11-26T02:04:51Z
+Generated: 2026-11-28T21:16:21Z
 
-Source SHA256: `7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180`
+Source SHA256: `c6c55eb92cc52d7147f93b5d07dd29e6b38e95ba8194f7e6e782ff8cc932eef8`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `6eb035b51bf9e0ad73aeed7b6cf726b9efff7bb081448ac2d1ae2c04b4c15f33`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L137 `069c7e520d3c675ae9556801964eacd04f577ac9f50cea3a3b03f4233431789a`
-- [003 - Table of Contents](003-table-of-contents.md) L139-L163 `da6395e0cd06b996b53ea1844d0b84e927c6a6a72f23184acbcfae1b4b7b5606`
-- [004 - 1. Executive Summary](004-1.-executive-summary.md) L165-L191 `98e3d76e8643e31d5e1556166582645eeeb5a9b901b4055aef2ff5988ce98e13`
-- [005 - 2. Tech Stack and Renderer](005-2.-tech-stack-and-renderer.md) L193-L276 `66f430c7a262436d19b63e44651104f40fbda96693af974971fc00144a65db8d`
-- [006 - PMConcept7 Home Workspace Control Reconciliation — 2026-08-04](006-pmconcept7-home-workspace-control-reconciliation-2026-08-04.md) L278-L1245 `f4136b04cb237d3a29684a35979496d78d877c74f64696b336cc7dccd165aec3`
-- [007 - Known-37 recovery-unavailable GUI projection - 2026-07-18](007-known-37-recovery-unavailable-gui-projection-2026-07-18.md) L1247-L1253 `8025da40bf11d4ba1742c8bdebde9e62be6a34fb741211d0f9bc8f162fb24cbe`
-- [008 - GUI / PMConcept implementation-readiness repair addendum (2026-07-02)](008-gui-pmconcept-implementation-readiness-repair-addendum-2026-07-0.md) L1255-L1269 `0f7b71f4e1801f28ade1fd69e9ae7c4085137d136263d0191577f9077117de3a`
-- [009 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](009-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1271-L1380 `c58bf5537d3b200bb327c9ad87fb028de280a5b391de5028655dc47bc96a0c4f`
-- [010 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](010-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L1382-L1504 `f44b4b08a3bbf2fcb223ec7c0b52e7fd2bc327d962bdc07e911bb8c2c18b30ee`
-- [011 - 3. Master Layout](011-3.-master-layout.md) L1506-L1676 `7eed68755f7b644a0a40be4f18ffbdde5e835d85f6fbdef0efdcd83870f83e9f`
-- [012 - 4. Navigation Architecture](012-4.-navigation-architecture.md) L1678-L1857 `caf1fa954620c38f8b6c10a4aa01785d4041436f08de99cb46137d6d983969d7`
-- [013 - 5. Panel System](013-5.-panel-system.md) L1859-L2025 `fa8f62d63a12614f762580d2a2cae91a7925c957f2d7a5c084051343500a0ac3`
-- [014 - 6. Theme System](014-6.-theme-system.md) L2027-L2224 `f7be6bfbf557e74e5bc8ee09551620be5ac798c6504da6175122200e5f103993`
-- [015 - 7. Views Specification](015-7.-views-specification.md) L2226-L2887 `45c58abfccc1a269dae1000c763d813641bb098aa70862c123449761d28a25d1`
-- [016 - 8. Widget Catalog](016-8.-widget-catalog.md) L2889-L2917 `95c54f249af9edac368849af9f88d06d6a2b6a91cf83c468fa3fa878f8cb0301`
-- [017 - 9. State Management](017-9.-state-management.md) L2919-L2989 `9434e855631a652116e2f3fd4f1d7a02387885f804d95e67e24ac039a0b7000f`
-- [018 - 10. UX Patterns](018-10.-ux-patterns.md) L2991-L3116 `e06645706ef654446de5fc61f37f4388e1aeb9a3922c72e274eb899a65700576`
-- [019 - 11. Anti-Flickering and Scroll Preservation](019-11.-anti-flickering-and-scroll-preservation.md) L3118-L3160 `6b8702aea522c21ed9e4170e8ab38358334c2471d258dc696841ba50c2fdca70`
-- [020 - 12. Responsive Design](020-12.-responsive-design.md) L3162-L3209 `63e82f0b9f83eeccbffbab873984f3dd3fecb1cbfe677d9131d973369dec37db`
-- [021 - 13. Accessibility](021-13.-accessibility.md) L3211-L3250 `1f0470c4d37f15b6ba13e701c11bf0a8a7541a910812bc53fa8a8deaf8aab3da`
-- [022 - 14. Slint File Organization](022-14.-slint-file-organization.md) L3252-L3395 `f36f41d984494044b948129a8cf2adeaf3bbd6e17fed3d1c7c35e13ea6a240b3`
-- [023 - 15. Persistence](023-15.-persistence.md) L3397-L3972 `b5b7380242e9ecf7f15f805283bc0a8d696468fd118af5ba8909a0247845d5b0`
-- [024 - 16. Migration Mapping](024-16.-migration-mapping.md) L3974-L4052 `bdec6602c37ed34854fd08421ee2b0e32aa02d96da355aee51c68f6c84e4aa20`
-- [025 - 17. Risks and Mitigations](025-17.-risks-and-mitigations.md) L4054-L4088 `e63311f5ae4044ad7e59d52ada3296ff59da40d06cca5952e8ce9ef131b4cf15`
-- [026 - 18. Promoted Features (Formerly Future Considerations)](026-18.-promoted-features-formerly-future-considerations.md) L4090-L4115 `e5cf03e1e7cb495d97a1a805b478568e709fc9c1c285375bb97d6c68ae2d7c60`
-- [027 - Appendix A: Cross-References](027-appendix-a-cross-references.md) L4117-L4154 `75edc909dc8cd9e351cfe9572fb8754789c205c07ec4d48c9376e66ae68c1ff1`
-- [028 - Appendix B: Locked Decisions Summary](028-appendix-b-locked-decisions-summary.md) L4155-L4177 `56ff874c3dbf6982cdf63512eb3753fbd0892a659a1cdbe6b7c044378869d212`
-- [029 - Appendix C: Dashboard Widget Grid and Widget Catalog Integration (Addendum -- 2026-02-23)](029-appendix-c-dashboard-widget-grid-and-widget-catalog-integration-.md) L4179-L4277 `ec488073c49e5c51ec217ee5cb15840059a0bbd918529a32ad2f756f294d4e46`
-- [030 - 19. Persona Editor, Compatibility Disclosure, and Surface-Level Persona Controls (2026-03-06)](030-19.-persona-editor-compatibility-disclosure-and-surface-level-pe.md) L4278-L4418 `18470662fcbf6a91b0d194457a447ccb8fa6ab715d5297b54e88ba8124a92c20`
-- [031 - Rendering Surface Addendum (2026-03-07)](031-rendering-surface-addendum-2026-03-07.md) L4420-L4548 `1bbcdf7a84a1ef029beedd2ffbf785e517c41c1b23628d97800f05e7191a84f6`
-- [032 - Assistant Planning UX Addendum (2026-03-08)](032-assistant-planning-ux-addendum-2026-03-08.md) L4550-L4659 `86035541e02e9d312c746d6b6e6a03d87f2c857d7240741b7d50c30c87afb3fe`
-- [033 - Compatibility/source-lineage - Scheduler, blocked, and Remediation GUI Addendum (2026-03-08)](033-compatibility-source-lineage-scheduler-blocked-and-remediation-g.md) L4661-L4736 `70a89c45efd6d3bb6a1780249ab4226207bf9411ee326827063ecfb5d70dec02`
-- [034 - Compatibility/source-lineage - Runtime Scheduler / Blocked-State GUI Parity Addendum (2026-03-09)](034-compatibility-source-lineage-runtime-scheduler-blocked-state-gui.md) L4737-L4757 `4618eb72ca6d350a0605339104a11d1c39cc7b2f854268ba992ff5ee7292ac18`
-- [035 - Compatibility/source-lineage - Runtime Blocked, Queue, and Recovery GUI Canonical Alignment (2026-03-09)](035-compatibility-source-lineage-runtime-blocked-queue-and-recovery-.md) L4758-L4785 `ab93f124c9b366a6dfadd8fa813a89a680c1f8f658e57a2d837fc1baf877f08a`
-- [036 - Compatibility/source-lineage - Runtime Scheduler Recovery GUI Consolidation Addendum (2026-03-09)](036-compatibility-source-lineage-runtime-scheduler-recovery-gui-cons.md) L4786-L4803 `e0292ba0146f77551c08416824f1b3db1c81f0fb0eebefd8f6cd4928568b8933`
-- [037 - Canonical Blocked/Recovery Behavior](037-canonical-blocked-recovery-behavior.md) L4804-L4852 `1f707a8bcd09c866359b8f6f688eccfce9b29167063e03af66eb3abf8ceaecec`
-- [038 - Compatibility/source-lineage - Blocked-State Visual Distinction and Recovery UX Addendum](038-compatibility-source-lineage-blocked-state-visual-distinction-an.md) L4853-L4919 `68ed92d6ca662f0c5e94c251ad681f89243067f2314378862825ecd3cacc6a9d`
-- [039 - 15. Promoted widget catalog (web tools, planning, question, operation cards)](039-15.-promoted-widget-catalog-web-tools-planning-question-operatio.md) L4921-L5301 `261cc56d566ea7f7289ba1536902052f99a421ec940ebdb32a5384f1d7455562`
-- [040 - Owner / Consumer Map](040-owner-consumer-map.md) L5303-L5307 `7e9a90bae58042538b14d533f59221b5a6c6280b3276e45bdb06b927ae507711`
-- [041 - PlanUnits](041-planunits.md) L5309-L5360 `2438ea89be9809acd54081bde7145356f44ed4ca24eeafbdfd00fde6b15b81c8`
-- [042 - Remaining Runtime Canon Closure Addendum (2026-08-14)](042-remaining-runtime-canon-closure-addendum-2026-08-14.md) L5362-L5453 `c4c06492202a2a3a5a4d9a4c99f6115711bb5dcc7235dd482364cfe9ae3cffb5`
-- [043 - Shared Runtime Projection Addendum - 2026-08-13](043-shared-runtime-projection-addendum-2026-08-13.md) L5455-L27081 `ffc03bcdd5b14e66ac7dba53c989f1fbda63eee53fabf0ad383227a7386bb14b`
-- [044 - Migration Coverage](044-migration-coverage.md) L27082-L27092 `2c3c70da7dfcc14b8665851f189a9bcbfa359efc7b0ad5fd8d02dbdf916a4b84`
-- [045 - Ledger Compile Addendum - pldg-20260614-001](045-ledger-compile-addendum-pldg-20260614-001.md) L27094-L27232 `914ec68212c401afef3d9d25fc0a1deb076cdbdbc4555a8d9c9751a3c49a0351`
-- [046 - Ledger Compile Addendum - pldg-20260614-002](046-ledger-compile-addendum-pldg-20260614-002.md) L27234-L27273 `b12c25fabdfd025368a44a7c6ac5de36919e8a4f9d1427bed71848a52122eb3a`
-- [047 - Ledger Compile Addendum - pldg-20260615-001](047-ledger-compile-addendum-pldg-20260615-001.md) L27275-L27451 `83f58f6aaca7f4468be562adf68387d0a9029e9946c38ae76415a8c23c6f54ee`
-- [048 - Ledger Compile Addendum - pldg-20260616-001](048-ledger-compile-addendum-pldg-20260616-001.md) L27453-L27510 `33816fd5ec955de4a12038af102e27fc5aa4ef1dde012a0264899ec5afc942fd`
-- [049 - Ledger Compile Addendum - pldg-20260616-002](049-ledger-compile-addendum-pldg-20260616-002.md) L27512-L27714 `f665840bed0e65aa2ac8146a4f1a417f2ddca931e5ea319b40992f0370bce583`
-- [050 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](050-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L27716-L27834 `5959eb437dee0a4c3f7412e82328d39278400865f2955b4badd064df465135d0`
-- [051 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](051-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L27837-L28190 `50c5302ed730fd1469d2db90769c443de79178f0378b4250c51e835b7932140d`
-- [052 - Ledger Compile Addendum - pldg-20260622-001-fff](052-ledger-compile-addendum-pldg-20260622-001-fff.md) L28192-L28245 `1d4cf11e74082c73658d805e4b46912ec0be9b7d5104918caa9f902b7912d14b`
-- [053 - Ledger Compile Addendum - pldg-20260626-001-feature-name](053-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L28248-L28434 `c90b583c90349b578cd8a605c8a0af215691d75315508417536ef53b5ca6e02c`
-- [054 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](054-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L28436-L28928 `07f11ff2568cc80b70aceb6ab252b634b17487fb2835c721d1e96177c5b3131d`
-- [055 - Ledger Compile Addendum - pldg-20260629-001-feature-name](055-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L28930-L29121 `25b13ee3031b93ff29cee5af1ec89126469a18a69b902d3f824e278aa94f8487`
-- [056 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](056-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L29123-L29264 `11eebca0db65b9a4901ddb6614b5e0c1301687d4c785080a8ae8fb82ad02f817`
-- [057 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](057-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L29266-L29723 `4c8bdfa427fd09f30639d81230d26878a081832c880aaefdc899ec01e603a2cd`
-- [058 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](058-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L29725-L29801 `b69bd30778c08363db193d08ac5fbbcd44cd4f91c325e71f7bed9b0f456f3a80`
-- [059 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](059-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L29802-L29812 `ddcf831d08bebb1375150024b9aef42770d19501a88ccc21889de230b3144612`
-- [060 - Usage GUI Propagation Addendum - 2026-07-09](060-usage-gui-propagation-addendum-2026-07-09.md) L29814-L29917 `6df14404a73213331b07c6cc35547d91fe153fcf51f9acf3f3be3ac137384438`
-- [061 - PMConcept6 Concept Promotion Addendum - 2026-07-11](061-pmconcept6-concept-promotion-addendum-2026-07-11.md) L29919-L30150 `623f7fbd0cba49df2cae9a3468013ce2b37193f0be9c634a25706866d77df43c`
-- [062 - PMConcept6 Chat Polish Addendum - 2026-07-16](062-pmconcept6-chat-polish-addendum-2026-07-16.md) L30152-L30329 `ffdc97efd128c9b462210f155df997764d9a21e437e0f752dd6052abc2f85f5c`
-- [063 - Theme System Addendum - 2026-07-16](063-theme-system-addendum-2026-07-16.md) L30331-L31435 `4242eb762046fb643b60380f13f5d7035c0f7abb5b684d7d97a7da5a1cefafd1`
-- [064 - Settings System Addendum - 2026-07-16](064-settings-system-addendum-2026-07-16.md) L31437-L32347 `5f636b0e965437755c3be26b77e9de34f698529220a879adce1985a64a31e89d`
-- [065 - PMConcept6 Shell Sweep Addendum - 2026-07-16](065-pmconcept6-shell-sweep-addendum-2026-07-16.md) L32349-L33005 `9ee9d435efd64d254ef9b69897e86f47609ac528f89a70a1660c337ecf666dc3`
-- [066 - PMConcept7 Concept Promotion Addendum - 2026-07-23](066-pmconcept7-concept-promotion-addendum-2026-07-23.md) L33007-L33838 `d4c5e82b7df3ab32082e077b33c796459c47415cba5622c896d0f8d902f63743`
-- [067 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](067-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L33840-L34545 `6986c71160596dd3a3ee848a4dc205693e69f034ad3edc0497b4b9071fcaba82`
-- [068 - Run & Debug Revival Addendum - 2026-07-27](068-run-debug-revival-addendum-2026-07-27.md) L34547-L35654 `e15e074b74b3ed01ca96cdd11c8bc1dd970e46139aba5850670ac3ce0167e663`
-- [069 - PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28](069-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md) L35657-L35862 `86ef145791e522a0d007d151a3d007b63f0f8d8520bb975bacec185ecf3bcbc8`
-- [070 - PMConcept7 User-Polished Runtime Contract Addendum - 2026-08-27](070-pmconcept7-user-polished-runtime-contract-addendum-2026-08-27.md) L35864-L36361 `58b9d620fd7e8f6f116a396e4a61ac63743cc2ea12e5d30d16c2596e14894011`
-- [071 - Settings, Product Onboarding, Guided Tour, Doctor, And Hover Presentation Reconciliation - 2026-08-31 (amended 2026-09-01)](071-settings-product-onboarding-guided-tour-doctor-and-hover-present.md) L36363-L37617 `7ae6755c53e5e3ac5eb87de5620f534f5f5112f36d68301ef6c8efc4331e3535`
-- [072 - Forge/Backup/tsnet shared GUI consumer addendum - 2026-09-01](072-forge-backup-tsnet-shared-gui-consumer-addendum-2026-09-01.md) L37619-L37841 `6dfa05f94d963fc879c7a3be996f32972cd76b85703a95637c3973d79e7971fe`
-- [073 - Source Control And Provider-Operational GUI Depth Repair - 2026-09-02](073-source-control-and-provider-operational-gui-depth-repair-2026-09.md) L37842-L38089 `497d337f5f93a08f6dd648ae8d3b3deee95040a7727ec18751524376ac2af5d4`
-- [074 - Puppet Master Assistant Redesign GUI Specification - 2026-09-03](074-puppet-master-assistant-redesign-gui-specification-2026-09-03.md) L38091-L38427 `3504dee907cfa50d8deb73c7a181ce696aa3fb0f01d4b7aa7a821c560c66f137`
-- [075 - Additive Correction v4 — Assistant Correction Surfaces (2026-09-03)](075-additive-correction-v4-assistant-correction-surfaces-2026-09-03.md) L38429-L38613 `0ec279b1d7f4bf884e5ee3f02ab699eecaa9ee9be1d6bc5618338b8ffe259912`
-- [076 - Cumulative v3 Assistant & Settings GUI Specification (2026-09-07)](076-cumulative-v3-assistant-settings-gui-specification-2026-09-07.md) L38615-L39329 `53fb34758ec5494dfe86bc07a5ef9679c5ff609ba0592bf161268496e941e245`
-- [077 - DL-035 terminal research consumer planning - 2026-09-09](077-dl-035-terminal-research-consumer-planning-2026-09-09.md) L39332-L39685 `91e9c86d19902971d1481c74eb7a74495375a3d9f1bfbf204fa923d4aee2342a`
-- [078 - DL-036 research decision-card presentation - 2026-09-09](078-dl-036-research-decision-card-presentation-2026-09-09.md) L39688-L39821 `27afd69851830c648ca6ada71b3a8e7949e14574a3981767cf077a99a603c958`
-- [079 - DL-043 — Accepted Jujutsu Surface And Contract Planning (2026-09-11)](079-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md) L39823-L40476 `21c90eb6f5b29dba1d0c8fd1def0e426711be48308ae1a3dabf8d1b9269bcd75`
-- [080 - DL-062 — Accepted Gate List Presentation (2026-09-18)](080-dl-062-accepted-gate-list-presentation-2026-09-18.md) L40478-L40520 `5fa886a5d799d5b11a20d44837c2d50bd05c825ecd625dd5df68e9e3ef62982b`
-- [081 - Chat WOW Concept Promotion Addendum - 2026-09-27](081-chat-wow-concept-promotion-addendum-2026-09-27.md) L40522-L40749 `33da79acf6aea1df0a7d14b5f20067abf4d86bb272dc3d6d44f395b04ffa6427`
-- [082 - Wand Modules Redesign Addendum (2026-09-27)](082-wand-modules-redesign-addendum-2026-09-27.md) L40751-L41983 `d022e060f7d78b9b120d68ca04d3508b145842994c4793001095aabd3e5d6189`
-- [083 - DL-139 — Skia Only Desktop And Leptos Web Client (2026-10-01)](083-dl-139-skia-only-desktop-and-leptos-web-client-2026-10-01.md) L41985-L42169 `889ea46cf6be4818b4d955caee15274d5f0872fda28010e8b45ba1a004a7c4f8`
-- [084 - DL-140 to DL-144 — Assistant Chat Neon Icons, Status Set, Send And Stop, And NieR Mode (2026-10-07)](084-dl-140-to-dl-144-assistant-chat-neon-icons-status-set-send-and-s.md) L42171-L42620 `66fc5de95d1c272d65a5808b43153a0aa397c63185da7f24d9296a37cb0deaf0`
-- [085 - DL-145 to DL-151 — Assistant Chat Tweaks: Hover Labels, The Coloured Wand, Activity Detail, Setup Sheets, Puppet Agents, The Ask Card And Retro (2026-10-08)](085-dl-145-to-dl-151-assistant-chat-tweaks-hover-labels-the-coloured.md) L42622-L43317 `f98c071ed403dadb7343f5bda579903f38c12a70c1063789aed72cd7a940d3a1`
-- [086 - DL-152 — NieR Mode Where A Look Is Chosen, NieR Onboarding And Tour, And Their Sounds (2026-10-07)](086-dl-152-nier-mode-where-a-look-is-chosen-nier-onboarding-and-tour.md) L43319-L43552 `c7a41f605c6f3985db3ecb1d20363204ebec679c54700d5b26058a1a1263c4a6`
-- [087 - DL-158 — The Ask Card Fits Long Answers (2026-10-09)](087-dl-158-the-ask-card-fits-long-answers-2026-10-09.md) L43554-L43623 `d1756f0013a635005a32378d0a7dbd7dbc95f0b14715288ca150ba486c233e34`
-- [088 - DL-154 — Collaboration Graphs Stay In View As Teams And Rounds Grow (2026-10-09)](088-dl-154-collaboration-graphs-stay-in-view-as-teams-and-rounds-gro.md) L43625-L43761 `02e1da922905263af4bb5fe7c0a1627d30228b35a94a0ca805ac7f6dbad7476d`
-- [089 - DL-156 — The Plan Card's Action Row And Schedule Line (2026-10-09)](089-dl-156-the-plan-card-s-action-row-and-schedule-line-2026-10-09.md) L43763-L43903 `fb4ca1a64720ec041b9f63a58c9a8c337ae82ce59d624e958b11d7df4a27ed07`
-- [090 - 5.6 Pro Chat Round Coverage Audit — Activity Polish And Where Technical Details Remains (2026-10-09)](090-5.6-pro-chat-round-coverage-audit-activity-polish-and-where-tech.md) L43905-L44037 `8f896cbf5416e322663ac2668f2529eef697fbd3dde82073b4bab67b697c8d0f`
-- [091 - DL-153 — The App Opens In Its Own Look, Setup's Starting Look, And The Four Families' Hero Moments (2026-10-09)](091-dl-153-the-app-opens-in-its-own-look-setup-s-starting-look-and-t.md) L44039-L44172 `8c17fdd0f0c6ef4dfb5a78f8bd8d56fa6b7b3448f80c29821bc486447a0bf083`
-- [092 - DL-159 — The Assistant Chat Paints The Stored Look From Its First Frame (2026-10-09)](092-dl-159-the-assistant-chat-paints-the-stored-look-from-its-first-.md) L44174-L44230 `5bc64b6756ed0934d2a6d8bdebd84fa748ddec6d4d78023d768251fd25bad796`
-- [093 - DL-162 — The Left Rail Takes The Polish Design (2026-10-09)](093-dl-162-the-left-rail-takes-the-polish-design-2026-10-09.md) L44232-L44707 `f7eebdd0f440266a00390f06986e233bff6f412c7eab7b6b18da8dd79cad6c39`
-- [094 - DL-163 — The Jujutsu View Of Source Control Gets Its Own Five Tabs (2026-10-09)](094-dl-163-the-jujutsu-view-of-source-control-gets-its-own-five-tabs.md) L44709-L44893 `0863a6736eabb7888efaa75f483a346563ce26784aac384e9da96f3da0720032`
-- [095 - DL-173 to DL-179 — The Redesigned Usage Page In PMConcept7 (2026-10-09)](095-dl-173-to-dl-179-the-redesigned-usage-page-in-pmconcept7-2026-10.md) L44895-L45229 `76a4ea45808feebd9587ce240999b00d05e81936cb4ed1e7cccef85fc2d40703`
-- [096 - DL-180 to DL-185 — One Universal Panel System, A Fixed Chat Column, Shell-Wide Bans (2026-10-09)](096-dl-180-to-dl-185-one-universal-panel-system-a-fixed-chat-column-.md) L45233-L47291 `f6e8917295acbdb102613a74d0c1f867bf18cf2cacc910ec8c34be8b22eda437`
-- [097 - DL-181 to DL-183 — The Terminal As A Tab: Chrome, Features, Appearance, Effects, Fonts, Images And Agents (2026-10-09)](097-dl-181-to-dl-183-the-terminal-as-a-tab-chrome-features-appearanc.md) L47293-L50552 `b0b869fcb6eb162fb06fc598b6c53b8e9e3b00fd3178a808d6bbbce3e75bd7ef`
-- [098 - Command payload definitions (DL-333, 2026-11-05)](098-command-payload-definitions-dl-333-2026-11-05.md) L50553-L54871 `5c437423e39d1c35b08843fd64fc46467a5d8246ac018c18b44b683721450e29`
+- [001 - Preamble](001-preamble.md) L1-L1 `bdfb3faa306b217a24185a4034be00adcc9fa132cfbb5903d9a8e0172b5ea9bb`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L137 `6f2cefb8e9b3632d9d5f34c1dc87ff123bd254bfc8b23fed4b6d8488dfc210a0`
+- [003 - Table of Contents](003-table-of-contents.md) L139-L163 `2068d38a2696732135ff858e4e1534e8061777ff74b9c0761e002e3a3d096cb5`
+- [004 - 1. Executive Summary](004-1.-executive-summary.md) L165-L191 `96a9b0db5565bb07526f887ccf1523a88fc08154ce3f33a42a3e3d18a6becd49`
+- [005 - 2. Tech Stack and Renderer](005-2.-tech-stack-and-renderer.md) L193-L276 `c69c07988fbb3776820c751be654ae27f592bbe97ac600f6b1c831c765bbee37`
+- [006 - PMConcept7 Home Workspace Control Reconciliation — 2026-08-04](006-pmconcept7-home-workspace-control-reconciliation-2026-08-04.md) L278-L1245 `fb25b47cfea866a31e760c71b7d0b4f66a0f4556b73ac4f758a8afa87b3b667c`
+- [007 - Known-37 recovery-unavailable GUI projection - 2026-07-18](007-known-37-recovery-unavailable-gui-projection-2026-07-18.md) L1247-L1253 `6c364d0ed8d5be57da7bf88d9c58d68c2b042d902a5d373cf2f70f6e43e206b9`
+- [008 - GUI / PMConcept implementation-readiness repair addendum (2026-07-02)](008-gui-pmconcept-implementation-readiness-repair-addendum-2026-07-0.md) L1255-L1269 `b187a294d66ce4e40826194cedd8e167b2b0985499813730f5397f54c94000cf`
+- [009 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](009-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1271-L1380 `080768c0344377b2d8354dd60b02bd7b515019130d0707692d69f5c84db14754`
+- [010 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](010-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L1382-L1504 `3701ec570cea103240f32426d747cef29712da8dacbc39caaac89ce10107df94`
+- [011 - 3. Master Layout](011-3.-master-layout.md) L1506-L1676 `2fb5acfbbecc843857964b177cc1c60863c4a23877cc5a17cc5e4b91665f94aa`
+- [012 - 4. Navigation Architecture](012-4.-navigation-architecture.md) L1678-L1857 `7ebe7cb161b28ddc32502c00642df26789926178b56b8cd65878d3b418b6c5db`
+- [013 - 5. Panel System](013-5.-panel-system.md) L1859-L2025 `0c917a7ba336984c6d78bab05e70a4d15a75afe4cb6c67a653d4fa8f2beb0bd7`
+- [014 - 6. Theme System](014-6.-theme-system.md) L2027-L2224 `d76d4e05503592822980671ec5732d05f40dab89805346730eb2510c86d7ac35`
+- [015 - 7. Views Specification](015-7.-views-specification.md) L2226-L2887 `c3e15f14ae2e6f2ca9057d6ce4fa59a15d3571344fca6970eb7324c7523d760d`
+- [016 - 8. Widget Catalog](016-8.-widget-catalog.md) L2889-L2917 `f889a8f84091907a071c96be974dd8cc743a3cec3c4605a7e10d138ed4652979`
+- [017 - 9. State Management](017-9.-state-management.md) L2919-L2989 `6a2813eb25150ab5e4e1ba2dacae98d70ae38b630d715725c4e2e737ae819bcc`
+- [018 - 10. UX Patterns](018-10.-ux-patterns.md) L2991-L3116 `3d24134e0839c0e7a8dbf20950c3b5b92ada7af97332540e70c3e3e819237786`
+- [019 - 11. Anti-Flickering and Scroll Preservation](019-11.-anti-flickering-and-scroll-preservation.md) L3118-L3160 `7142523eb5cf2bcc6df752cc7078748a44132c274d768f3e4e1963a73bac6fbf`
+- [020 - 12. Responsive Design](020-12.-responsive-design.md) L3162-L3209 `62dd5c4256f8794a642f66498f0d820a8288988ea038b0117ca8453e00b47747`
+- [021 - 13. Accessibility](021-13.-accessibility.md) L3211-L3250 `fed0e4a7831d7ddffbecbd01fc76a45697170223e3fc3daf27ea8085974fb14a`
+- [022 - 14. Slint File Organization](022-14.-slint-file-organization.md) L3252-L3395 `61c9e9df2979ff9f1e574b552ebd166fc449a6d013d07a53b6b9557a5190ac49`
+- [023 - 15. Persistence](023-15.-persistence.md) L3397-L3972 `0a4f878a88ad746b439dc8b4f08799fc981f0b57041b409908b8cc82b92b9c09`
+- [024 - 16. Migration Mapping](024-16.-migration-mapping.md) L3974-L4052 `42f6b0a039905d52094f497dd846e2e9df29135d0a93796ac55a92f98dc37c95`
+- [025 - 17. Risks and Mitigations](025-17.-risks-and-mitigations.md) L4054-L4088 `10e35e785e24ba6e8b119d03df7fb5474c31ff713539a12342297539b4aa6be4`
+- [026 - 18. Promoted Features (Formerly Future Considerations)](026-18.-promoted-features-formerly-future-considerations.md) L4090-L4115 `8e6c8060adfb373529cce795ef8626ecb07a943613209551eebb2a21f85591a6`
+- [027 - Appendix A: Cross-References](027-appendix-a-cross-references.md) L4117-L4154 `b3d69e8c5c665ba23eaff0198fc681b04cb88de9ee45b4e8219e78c779291af2`
+- [028 - Appendix B: Locked Decisions Summary](028-appendix-b-locked-decisions-summary.md) L4155-L4177 `5f4aec027c99f2e1236ef6508975af6d499b067678f4e333d193a45d9c35f79e`
+- [029 - Appendix C: Dashboard Widget Grid and Widget Catalog Integration (Addendum -- 2026-02-23)](029-appendix-c-dashboard-widget-grid-and-widget-catalog-integration-.md) L4179-L4277 `dcb7d8fa7609b5f801816a7c16c5e56ee335c075bbe0a8af1da7a8e0aef88f9c`
+- [030 - 19. Persona Editor, Compatibility Disclosure, and Surface-Level Persona Controls (2026-03-06)](030-19.-persona-editor-compatibility-disclosure-and-surface-level-pe.md) L4278-L4418 `bc459952d67a0d60375168decc026a2f2ad1c261753aa36efc13598ffbbb6969`
+- [031 - Rendering Surface Addendum (2026-03-07)](031-rendering-surface-addendum-2026-03-07.md) L4420-L4548 `66afc28b23615b5f44f5d5a847542dca8eb9ebe6a26509da861f6e0517503d20`
+- [032 - Assistant Planning UX Addendum (2026-03-08)](032-assistant-planning-ux-addendum-2026-03-08.md) L4550-L4659 `e9aa816a8e7f45559fb38342c6cfdcf332b81c137d761ffe9a76e45910167af4`
+- [033 - Compatibility/source-lineage - Scheduler, blocked, and Remediation GUI Addendum (2026-03-08)](033-compatibility-source-lineage-scheduler-blocked-and-remediation-g.md) L4661-L4736 `94cb26b36de54ca729b558ed6ff7b02ae2f13a2dc6a2f0a895bec19ddf8d7888`
+- [034 - Compatibility/source-lineage - Runtime Scheduler / Blocked-State GUI Parity Addendum (2026-03-09)](034-compatibility-source-lineage-runtime-scheduler-blocked-state-gui.md) L4737-L4757 `cc783e0897d6d78e0fc049dbb5aac6ef95e8f48774a175390a501c91e3a95af4`
+- [035 - Compatibility/source-lineage - Runtime Blocked, Queue, and Recovery GUI Canonical Alignment (2026-03-09)](035-compatibility-source-lineage-runtime-blocked-queue-and-recovery-.md) L4758-L4785 `4dbedf62e2b861a08ad279016028fd33293ba1639089a86b2046fb411a6187ee`
+- [036 - Compatibility/source-lineage - Runtime Scheduler Recovery GUI Consolidation Addendum (2026-03-09)](036-compatibility-source-lineage-runtime-scheduler-recovery-gui-cons.md) L4786-L4803 `19590f20bd82df33fe0cbee2a2d7743655f12ba2ef9320d7b7f2641d888c8810`
+- [037 - Canonical Blocked/Recovery Behavior](037-canonical-blocked-recovery-behavior.md) L4804-L4852 `b3dfda131cb99d8bc0f9c33e2bc903d0e3c0b52dd8150646747c12d930c9cbf8`
+- [038 - Compatibility/source-lineage - Blocked-State Visual Distinction and Recovery UX Addendum](038-compatibility-source-lineage-blocked-state-visual-distinction-an.md) L4853-L4919 `74bd7bce61bd31c7d24e831712c3359cfde9368136df3e7d71200acef2dc0e22`
+- [039 - 15. Promoted widget catalog (web tools, planning, question, operation cards)](039-15.-promoted-widget-catalog-web-tools-planning-question-operatio.md) L4921-L5301 `6296bdc69b525bbc442c9311b2b330c5880b16e525548aebd225365642949354`
+- [040 - Owner / Consumer Map](040-owner-consumer-map.md) L5303-L5307 `5b05134d27f5d4a50073b7efd0840652835b45dfb55cc688b2096ccfe3fe3fc9`
+- [041 - PlanUnits](041-planunits.md) L5309-L5360 `21dda87aaf8869aa08946380452e7a3f718bd4e3c190dd400d940542126e8afa`
+- [042 - Remaining Runtime Canon Closure Addendum (2026-08-14)](042-remaining-runtime-canon-closure-addendum-2026-08-14.md) L5362-L5453 `931c6bd4d21bfc4c04d29d33e0218750c866c4e78e313959624e0d8d1089f990`
+- [043 - Shared Runtime Projection Addendum - 2026-08-13](043-shared-runtime-projection-addendum-2026-08-13.md) L5455-L27081 `def90068855d38e7d87d5e57f7258fd63da21698bcccc189379333ec0199807a`
+- [044 - Migration Coverage](044-migration-coverage.md) L27082-L27092 `9b1052d886fb51080b07f263685edacec23e44e45a8a9ffe7e29769bef041e17`
+- [045 - Ledger Compile Addendum - pldg-20260614-001](045-ledger-compile-addendum-pldg-20260614-001.md) L27094-L27232 `c198a7141c5643b2be2db6a1acbd770d0c160ab4494aef6546faf546ea46f806`
+- [046 - Ledger Compile Addendum - pldg-20260614-002](046-ledger-compile-addendum-pldg-20260614-002.md) L27234-L27273 `0fbba8e377109d105bfc37b5ed9f59120d3491aa45dde6c9ff876e46e041f9c6`
+- [047 - Ledger Compile Addendum - pldg-20260615-001](047-ledger-compile-addendum-pldg-20260615-001.md) L27275-L27451 `425c21990a255554cababadb14eee9cc2b491a1a16108e484f0816b7490561f5`
+- [048 - Ledger Compile Addendum - pldg-20260616-001](048-ledger-compile-addendum-pldg-20260616-001.md) L27453-L27510 `23e7509b8367bef5561bf5636a130c8cf87be9aa8924f08d16aca1949533f8c8`
+- [049 - Ledger Compile Addendum - pldg-20260616-002](049-ledger-compile-addendum-pldg-20260616-002.md) L27512-L27714 `55b5ab357b3d8b6a9403f8f3791faa0cce102df652aa7ee40a1372c6e5bb358c`
+- [050 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](050-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L27716-L27834 `cebc813700488590a8d09ad69a855ac04586c6c3c2a5b64dbe0bf556a0624af8`
+- [051 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](051-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L27837-L28190 `711456a3afe329669f5502ccae0956797553bb696ad16a74b909e2bfaf85c1e2`
+- [052 - Ledger Compile Addendum - pldg-20260622-001-fff](052-ledger-compile-addendum-pldg-20260622-001-fff.md) L28192-L28245 `f63b84205aaa9393737a563b7621a2d1e2e41defb822a182030309bc8f5a5d00`
+- [053 - Ledger Compile Addendum - pldg-20260626-001-feature-name](053-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L28248-L28434 `3bb8918ed170c9c71d0645c55e3e8ed25de1e4022c689ca393f0d6b17d5d3962`
+- [054 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](054-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L28436-L28928 `4895962c27565ee76fbcfecd3c02b7c3aab4e62177dbc3d3e48ea02ca8e98ebc`
+- [055 - Ledger Compile Addendum - pldg-20260629-001-feature-name](055-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L28930-L29121 `b319359a5a7908afd65921f3e2f07c1b3fc32aca22090dd01664b3680b47bfe2`
+- [056 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](056-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L29123-L29264 `caffb3b5bf178c3426f646d50ac421c7bacf503164cc23d3b0c58684ad7d2c6d`
+- [057 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](057-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L29266-L29723 `cad8937ad30c0e4f970228c63945ebca201d23d8a3200fc5e5b9c0bd5871c580`
+- [058 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](058-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L29725-L29801 `43d604db2c9e6685ff8a4ee3500426e9cd8c927328247e71ab7fceb756e22389`
+- [059 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](059-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L29802-L29812 `a9d86d5d05db401ec73124af00d8ac604808aeb6d457f2b6ae0d19835eb2df37`
+- [060 - Usage GUI Propagation Addendum - 2026-07-09](060-usage-gui-propagation-addendum-2026-07-09.md) L29814-L29917 `5e3a04be438c1f72abaf8e2c06b473c4bdafc2bd0bbc08726908bdb8c5fa557e`
+- [061 - PMConcept6 Concept Promotion Addendum - 2026-07-11](061-pmconcept6-concept-promotion-addendum-2026-07-11.md) L29919-L30150 `1f8731e9617f904872d19801b39a084e0b3cf62cd0a1ed8a0b1bb5a3aed70d8c`
+- [062 - PMConcept6 Chat Polish Addendum - 2026-07-16](062-pmconcept6-chat-polish-addendum-2026-07-16.md) L30152-L30329 `d697c81cb7196905326b01551f3679e902bf1db8f5cfd3b357d2b525db3ae6f0`
+- [063 - Theme System Addendum - 2026-07-16](063-theme-system-addendum-2026-07-16.md) L30331-L31435 `2e9de430c9b2cf4936b8408b76e22bf28aff44e7636763d9a9b363397b0e3866`
+- [064 - Settings System Addendum - 2026-07-16](064-settings-system-addendum-2026-07-16.md) L31437-L32347 `7a5db25e234c78425e59bd61aec4f80ace56562d91e7f2bf783abb57e11fe9ed`
+- [065 - PMConcept6 Shell Sweep Addendum - 2026-07-16](065-pmconcept6-shell-sweep-addendum-2026-07-16.md) L32349-L33005 `8437354d885037443313dd3cf7708637caca8c22fcaa08badd8cb6690f5a29dc`
+- [066 - PMConcept7 Concept Promotion Addendum - 2026-07-23](066-pmconcept7-concept-promotion-addendum-2026-07-23.md) L33007-L33838 `e955fa91db3cbde043a9a34a0db0b8ed9d2193cfa7cb7cdf8b63fec451c0d884`
+- [067 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](067-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L33840-L34545 `bdb5495790842ff101614a9fe6b54e46edd8095ddb6c1759ea4cd411105da75f`
+- [068 - Run & Debug Revival Addendum - 2026-07-27](068-run-debug-revival-addendum-2026-07-27.md) L34547-L35654 `dfefd6e5cfd885fd5a68286fcbfaf13af13b86c3e681add7bd0a7120e39e3736`
+- [069 - PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28](069-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md) L35657-L35862 `21a386f341a1aa5692a0303dbe127dd8d4425acd5db26c8ca18b69168cb996e1`
+- [070 - PMConcept7 User-Polished Runtime Contract Addendum - 2026-08-27](070-pmconcept7-user-polished-runtime-contract-addendum-2026-08-27.md) L35864-L36361 `1658facdeea65b254c6b75f04b3a91941a170253a598619492b558dc87d979e1`
+- [071 - Settings, Product Onboarding, Guided Tour, Doctor, And Hover Presentation Reconciliation - 2026-08-31 (amended 2026-09-01)](071-settings-product-onboarding-guided-tour-doctor-and-hover-present.md) L36363-L37617 `ba5182bc34ac2a5d0d53bc81c5c8452bdfff80f7c0070d0a412672706d807014`
+- [072 - Forge/Backup/tsnet shared GUI consumer addendum - 2026-09-01](072-forge-backup-tsnet-shared-gui-consumer-addendum-2026-09-01.md) L37619-L37841 `505804c1d3f75b7d8d1849c9bb9f1eb497f948f148476e14aeb5b2b93a71b4e1`
+- [073 - Source Control And Provider-Operational GUI Depth Repair - 2026-09-02](073-source-control-and-provider-operational-gui-depth-repair-2026-09.md) L37842-L38089 `399c0f8570f248539874e4d95b652bb5042c6d9fc0b872c8d4e6ecf36fa8ab3f`
+- [074 - Puppet Master Assistant Redesign GUI Specification - 2026-09-03](074-puppet-master-assistant-redesign-gui-specification-2026-09-03.md) L38091-L38427 `aa71f18273bc601e8e19e0faae7475a23f114a0fbd4c2f50a1d30df32eb0b371`
+- [075 - Additive Correction v4 — Assistant Correction Surfaces (2026-09-03)](075-additive-correction-v4-assistant-correction-surfaces-2026-09-03.md) L38429-L38613 `068a6b6255fdc54e1f2d027aee5449a5d5b062f12a83dff98120faae9b2c196b`
+- [076 - Cumulative v3 Assistant & Settings GUI Specification (2026-09-07)](076-cumulative-v3-assistant-settings-gui-specification-2026-09-07.md) L38615-L39329 `e3ac2489716f27f4d39179717c1e1ad793f580bb63ddbd4e54b79fac814c1b97`
+- [077 - DL-035 terminal research consumer planning - 2026-09-09](077-dl-035-terminal-research-consumer-planning-2026-09-09.md) L39332-L39685 `d5707b781dff8ed682bada38291ebd38d7efde6250463322c18522908dce4fa1`
+- [078 - DL-036 research decision-card presentation - 2026-09-09](078-dl-036-research-decision-card-presentation-2026-09-09.md) L39688-L39821 `59e3a4ffbca4fc9d0f65237d7d5d09694457cc76aa1c0ca08b56a2dcdd08393c`
+- [079 - DL-043 — Accepted Jujutsu Surface And Contract Planning (2026-09-11)](079-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md) L39823-L40476 `d2b1e3ea8dd4c6a4303fba91bb8401e64a9e34f8ea0376b54436882f7aacba7b`
+- [080 - DL-062 — Accepted Gate List Presentation (2026-09-18)](080-dl-062-accepted-gate-list-presentation-2026-09-18.md) L40478-L40520 `76c95688a70e0f22f42efb33f1e9212418d32fd2055aebb0c66ee8a2e0b1eabb`
+- [081 - Chat WOW Concept Promotion Addendum - 2026-09-27](081-chat-wow-concept-promotion-addendum-2026-09-27.md) L40522-L40749 `d6acbf42b126818d4c812bdcb0136ce1a4a82a5720384744ecf74e2019519fa8`
+- [082 - Wand Modules Redesign Addendum (2026-09-27)](082-wand-modules-redesign-addendum-2026-09-27.md) L40751-L41983 `2da48faae137b4b2399488632b18c0f0c624935b78c640d4972689dfa3c14c09`
+- [083 - DL-139 — Skia Only Desktop And Leptos Web Client (2026-10-01)](083-dl-139-skia-only-desktop-and-leptos-web-client-2026-10-01.md) L41985-L42169 `9411704bcff312e31d7a382da06b3311f6ccfbdad8958153fe92f26576451ce8`
+- [084 - DL-140 to DL-144 — Assistant Chat Neon Icons, Status Set, Send And Stop, And NieR Mode (2026-10-07)](084-dl-140-to-dl-144-assistant-chat-neon-icons-status-set-send-and-s.md) L42171-L42620 `bb48fe1607f5c9aea19235d74c39fe9ed2332cf741b7dde98f6563bdfb16aaa2`
+- [085 - DL-145 to DL-151 — Assistant Chat Tweaks: Hover Labels, The Coloured Wand, Activity Detail, Setup Sheets, Puppet Agents, The Ask Card And Retro (2026-10-08)](085-dl-145-to-dl-151-assistant-chat-tweaks-hover-labels-the-coloured.md) L42622-L43317 `55a9986b11d7de56efdbf31273d6e286a3e9dedf8dab07484aa640d72f686d6a`
+- [086 - DL-152 — NieR Mode Where A Look Is Chosen, NieR Onboarding And Tour, And Their Sounds (2026-10-07)](086-dl-152-nier-mode-where-a-look-is-chosen-nier-onboarding-and-tour.md) L43319-L43552 `1afca184835dae5351373db3f269c72140f20d38e1e766daab641d3b14d6ac76`
+- [087 - DL-158 — The Ask Card Fits Long Answers (2026-10-09)](087-dl-158-the-ask-card-fits-long-answers-2026-10-09.md) L43554-L43623 `145411c75bbb6507cdff8aa3f264275277b50283d434b0079c61d5624f1cd280`
+- [088 - DL-154 — Collaboration Graphs Stay In View As Teams And Rounds Grow (2026-10-09)](088-dl-154-collaboration-graphs-stay-in-view-as-teams-and-rounds-gro.md) L43625-L43761 `d69531d9e907b24c06bc3a3edbb523b51f23dbc2e9651d57143f2a92c5306e2a`
+- [089 - DL-156 — The Plan Card's Action Row And Schedule Line (2026-10-09)](089-dl-156-the-plan-card-s-action-row-and-schedule-line-2026-10-09.md) L43763-L43903 `d6c84d5b53d27c9d58f380deaabc3ec427b7502a15df44e4df42165ffbdc8d3a`
+- [090 - 5.6 Pro Chat Round Coverage Audit — Activity Polish And Where Technical Details Remains (2026-10-09)](090-5.6-pro-chat-round-coverage-audit-activity-polish-and-where-tech.md) L43905-L44037 `e1bc89ea4d491ff8445704e755b01c9d10b16a484f3cc1b1d590ff83dacf8536`
+- [091 - DL-153 — The App Opens In Its Own Look, Setup's Starting Look, And The Four Families' Hero Moments (2026-10-09)](091-dl-153-the-app-opens-in-its-own-look-setup-s-starting-look-and-t.md) L44039-L44172 `0479a94a1dc036c800039247d43f65b8b26743fd0b12b21b2cf223168a86bc63`
+- [092 - DL-159 — The Assistant Chat Paints The Stored Look From Its First Frame (2026-10-09)](092-dl-159-the-assistant-chat-paints-the-stored-look-from-its-first-.md) L44174-L44230 `2e15d833aa30860caa622883a8959a758cd36b69613e07dcc273518252bbaeb7`
+- [093 - DL-162 — The Left Rail Takes The Polish Design (2026-10-09)](093-dl-162-the-left-rail-takes-the-polish-design-2026-10-09.md) L44232-L44707 `3a5d3fe67325da812c3ba98c36411d9ac0140ef482481fd3c2172809a58f3d69`
+- [094 - DL-163 — The Jujutsu View Of Source Control Gets Its Own Five Tabs (2026-10-09)](094-dl-163-the-jujutsu-view-of-source-control-gets-its-own-five-tabs.md) L44709-L44893 `1344ec04475ba87b3abd0381ceb2ca578db9de59e3b86674dd832163fd6ac198`
+- [095 - DL-173 to DL-179 — The Redesigned Usage Page In PMConcept7 (2026-10-09)](095-dl-173-to-dl-179-the-redesigned-usage-page-in-pmconcept7-2026-10.md) L44895-L45229 `f669e47c1cbdded88507afe426a4bcd6f13046486fb94e6f8a124387cc398c4c`
+- [096 - DL-180 to DL-185 — One Universal Panel System, A Fixed Chat Column, Shell-Wide Bans (2026-10-09)](096-dl-180-to-dl-185-one-universal-panel-system-a-fixed-chat-column-.md) L45233-L47291 `ea38b847e6d73d1f225d0b7aa8ad897421ddf28f93601d5891c94bb127683d73`
+- [097 - DL-181 to DL-183 — The Terminal As A Tab: Chrome, Features, Appearance, Effects, Fonts, Images And Agents (2026-10-09)](097-dl-181-to-dl-183-the-terminal-as-a-tab-chrome-features-appearanc.md) L47293-L50552 `2dfed11fcee13625eb4054dc494567ccf71f267e09f577b0d2606aeaa8018e38`
+- [098 - Command payload definitions (DL-333, 2026-11-05)](098-command-payload-definitions-dl-333-2026-11-05.md) L50553-L54871 `5c564ea20ec92a9c11138bab016dfbd3a0f3420fd878882f62ee894ce659bcc7`

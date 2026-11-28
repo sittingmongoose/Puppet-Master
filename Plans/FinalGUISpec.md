@@ -28767,7 +28767,7 @@ source_lineage:
 - chat:work-through-teach-gaps
 - Plans/FinalGUISpec.md#F3-016-help-and-contextual-affordances
 - Plans/FinalGUISpec.md#19.5-runtime-display-requirements
-- Plans/Media_Generation_and_Capabilities.md#capability-usability-semantics
+- Plans/Media_Generation_and_Capabilities.md#MGAC-092
 - Concepts/PMConcept.html
 - chat:assistant-chat-threads-modeled-in-concept
 - Concepts/PMConcept.html#chat-panel
@@ -35925,7 +35925,7 @@ source_lineage:
   - Concepts/pm7-tools/base/PM7-base.html (retired PM7 input; source-lineage-only)
   - Concepts/pm7-tools/build_pm7.py (retired PM7 builder; source-lineage-only)
   - Concepts/PMConcept7.html (generated artifact; terminal bytes and hash are audit-owned)
-  - Plans/.audits/audit-20260830-001-pmconcept7-live-resize-preview/audit_report.json (current repo-local successor audit status; verdict remains report-owned)
+  - The 2026-08-30 live resize preview successor audit has browser-run and film records. Its audit-level report is absent, so these records establish only their own run or film results.
 preserved_exact_tokens: [Basic Dark, Basic Light, Friendly Dark, Friendly Light, Retro Dark, Retro Light, Glass Dark, Glass Light]
 negative_constraints:
   - "Do not treat PMConcept7 as product canon or as an implementation source."

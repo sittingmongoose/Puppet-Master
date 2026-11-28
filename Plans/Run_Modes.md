@@ -48,6 +48,9 @@ Rules:
 - overlay choice must not widen runtime authority.
 - children inherit the parent runtime ceiling and may narrow it only.
 - External IDE baselines such as JetBrains chat/agent modes and Junie validate that assistant modes may generate code, edits, and terminal commands with visible progress plus review/apply affordances in tool windows; PM still maps those affordances to `/agent`, `/apply`, operation-card/terminal surfaces, and the runtime authority enum here rather than treating the reference product as an owner.
+
+<a id="MODE-ask"></a>
+
 ### 1.1 `ask`
 `ask` is the read-only inspection and explanation posture.
 

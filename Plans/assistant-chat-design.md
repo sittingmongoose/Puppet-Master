@@ -24175,7 +24175,7 @@ source_lineage:
 - Plans/FinalGUISpec.md#F3-016-help-and-contextual-affordances
 - chat:teach-bundle-accepted-pmconcept-reference
 - Plans/FinalGUISpec.md#19.5-runtime-display-requirements
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 - Plans/assistant-chat-design.md#6-teach
 - chat:assistant-chat-threads-modeled-in-concept
 - Concepts/PMConcept.html#chat-panel

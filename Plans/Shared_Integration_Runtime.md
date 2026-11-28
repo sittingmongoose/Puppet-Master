@@ -1998,7 +1998,9 @@ negative_constraints:
   - Do not activate from request acceptance, stale cache, missing auth/profile proof, a destructive test, or static schema/catalog/wiring evidence.
   - Do not expose auth codes, tokens, credentials, protected browser content, raw provider errors, or unrelated provider/Backup data.
   - Do not claim native dispatch, handler execution, persistence, provider effects, protected-auth completion, capability verification, GUI execution, or runtime readiness.
-owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Multi-Account.md, Plans/Forge_Integrations.md, Plans/Repository_Automation.md, Plans/Backup_Restore_System.md]
+owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Multi-Account.md, Plans/Forge_Integrations.md, Plans/Backup_Restore_System.md]
+owner_boundary_notes:
+  - The former Repository_Automation.md hint named no existing owner document.
 ```
 
 ## Additive Correction v4 — Provisioning Only After Start (2026-09-03)
