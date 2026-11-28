@@ -4,13 +4,13 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L6-L11
 
-Source SHA256: `e6d22399262fb02cf6d4920dbe1363aa9b27ff323c9bb60a9e88c237388fc97d`
+Source SHA256: `e2e8789bb740e9526c633cb971a1addf6ff4aed0eae5dd6505598037253f5d17`
 
 ---
 
 ## Purpose
 Records decisions made during plan document updates that are not captured in `Plans/auto_decisions.jsonl` or `Plans/Decision_Policy.md`. Each entry is timestamped and final. Amended 2026-10-17: from DL-189 on, the PlanUnit record is the entry when no separate human card was written. DL-155, DL-164 through DL-170, and DL-172 were never assigned.
 
-Decision_Log is a human-authored decision ledger, not a derived decision log. `Plans/auto_decisions.jsonl` is pipeline-managed and must not be hand-edited here; `Plans/.pipeline/research_packet.json` (`/.pipeline/research_packet.json`) is regenerated after owner/consumer reconciliation and must not be treated as fidelity-complete Decision_Log canon.
+Decision_Log is a human-authored decision ledger, not a derived decision log. `Plans/auto_decisions.jsonl` is pipeline-managed and must not be hand-edited here. `Plans/.pipeline/research_packet.json` (`/.pipeline/research_packet.json`) names a retired reconciliation packet retained only as historical process lineage.
 
 ---

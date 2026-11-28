@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T20:41:49Z",
+  "generated_at_utc": "2026-11-28T21:40:04Z",
   "index_path": "Plans/_shards/ui_wiring_rules/00-index.md",
-  "index_sha256": "bc7ca599a7dfbb9bec424a9d2f248469d01bf5628cd42753c530511920239d3a",
+  "index_sha256": "be8df2cb6aacf7cb42dbc2d045592645b64ae806efb72c6dd909ab3d3953168f",
   "manifest_path": "Plans/_shards/ui_wiring_rules/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/ui_wiring_rules/001-preamble.md",
-      "sha256": "933c49b69a047317582feb83add76af5625804723dbb01dcfc7506983da538dc",
+      "sha256": "38af3c585525c96f1345794d57703d8526affb64c228785f9c4a65d9a4f57765",
       "shard_id": "001",
       "source_line_end": 15,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/ui_wiring_rules/002-0.-scope.md",
-      "sha256": "86ab8af270df0dd1674f5b6b93afaf0efb59946b08101c725e8199ffcf0a2b60",
+      "sha256": "40388b6c67b334e4c6e2cd595fde7303272d6c7c2160a8aec466ba2877927c56",
       "shard_id": "002",
       "source_line_end": 62,
       "source_line_start": 16,
@@ -26,7 +26,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/ui_wiring_rules/003-owner-consumer-map.md",
-      "sha256": "52370f20637b5b1d96de062587009a9ceb869d46d098738bf96fdad26dfc82da",
+      "sha256": "86a8fb28ed7e524a8157c62dc09e17b80100328ca68d1953d9bf4eabfca5d81f",
       "shard_id": "003",
       "source_line_end": 70,
       "source_line_start": 64,
@@ -35,7 +35,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/ui_wiring_rules/004-planunits.md",
-      "sha256": "a11972ded675a80af489b19f231a61d5758cfea16e92dedc3ce877deec457e91",
+      "sha256": "a7ad103f735d1c47dd47897e652021d0d2036b8ba33d63fc644ed61bf06751d3",
       "shard_id": "004",
       "source_line_end": 450,
       "source_line_start": 72,
@@ -44,7 +44,7 @@
     {
       "heading": "1. Rule 1 \u2014 UI Command Dispatch Only",
       "path": "Plans/_shards/ui_wiring_rules/005-1.-rule-1-ui-command-dispatch-only.md",
-      "sha256": "cd0c8dd94831c150bbcf3c6dc44a874da9999749154f2faf1f607faee08ebdf2",
+      "sha256": "5aba5207c74bcd24b356df3397904dc98ad1d05fd7b89ee1d04916f9262e5d34",
       "shard_id": "005",
       "source_line_end": 464,
       "source_line_start": 451,
@@ -53,7 +53,7 @@
     {
       "heading": "2. Rule 2 \u2014 One Element, One Command",
       "path": "Plans/_shards/ui_wiring_rules/006-2.-rule-2-one-element-one-command.md",
-      "sha256": "4364859a70f71138b6c4c4de5b5d575fa6aede40295e9ec87e93fd2032688bee",
+      "sha256": "dd0e48014e9c6f5df25554d1a9fda19594f622fb2fcb09aeaf0dd4f9ce7434b7",
       "shard_id": "006",
       "source_line_end": 479,
       "source_line_start": 465,
@@ -62,7 +62,7 @@
     {
       "heading": "3. UI Command Dispatcher Boundary",
       "path": "Plans/_shards/ui_wiring_rules/007-3.-ui-command-dispatcher-boundary.md",
-      "sha256": "ad61f991564851a8825d7e839c311be195db1e92ad58e282b4038bcf850f2f4f",
+      "sha256": "6152beeb1ab0faab44f6ecf457d1f84cb76c99128b5ab17942a0a025e0724b97",
       "shard_id": "007",
       "source_line_end": 515,
       "source_line_start": 480,
@@ -71,7 +71,7 @@
     {
       "heading": "4. Wiring Matrix Concept",
       "path": "Plans/_shards/ui_wiring_rules/008-4.-wiring-matrix-concept.md",
-      "sha256": "5599c434bb7be2c5e59985504778096b6a59ece4f65223a637b4eb3a20781a19",
+      "sha256": "1a4889cfa6e2a4772360ce268c7f5be95b0156efcb001fc1bfc51e9e2e4d00ca",
       "shard_id": "008",
       "source_line_end": 553,
       "source_line_start": 516,
@@ -80,7 +80,7 @@
     {
       "heading": "5. Autonomous Verification Strategy",
       "path": "Plans/_shards/ui_wiring_rules/009-5.-autonomous-verification-strategy.md",
-      "sha256": "6d921e9b06abf1f601b3e4da5399a0e4111d360d15306fc00604a66037c61371",
+      "sha256": "5fd69a915a1417846c92f1a7c479a0f5d409e85786e1b4534941146638b84ad6",
       "shard_id": "009",
       "source_line_end": 581,
       "source_line_start": 554,
@@ -89,7 +89,7 @@
     {
       "heading": "6. References",
       "path": "Plans/_shards/ui_wiring_rules/010-6.-references.md",
-      "sha256": "046039c4fb2871836c161a8e0dd8b82fc76a0c0cadf42e34f4666e2970cf10bc",
+      "sha256": "1febc5c085180cb4c24bafeda7bcdc903d325cd8d986ea898562bde5c04c3d75",
       "shard_id": "010",
       "source_line_end": 594,
       "source_line_start": 582,
@@ -98,7 +98,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/ui_wiring_rules/011-migration-coverage.md",
-      "sha256": "67b000db0c296f9952cff39e2839ff0b016d03ccbec7a07be1c3733d9342a94d",
+      "sha256": "662a664eb8cd975e6e80173a41e74053338966d2289186c2e5271ae7130c2400",
       "shard_id": "011",
       "source_line_end": 617,
       "source_line_start": 596,
@@ -107,7 +107,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/ui_wiring_rules/012-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "4fe549230f59d5f2f42c536142dbdaeffc828feeff936abfc99563ea58a5c15a",
+      "sha256": "6e7017eae8645c734620016c62e8ce1c34bed0a95a0774ba9dcc57d8f92c3442",
       "shard_id": "012",
       "source_line_end": 623,
       "source_line_start": 619,
@@ -116,7 +116,7 @@
     {
       "heading": "PMConcept7 Home Workspace wiring rules \u2014 2026-08-04",
       "path": "Plans/_shards/ui_wiring_rules/013-pmconcept7-home-workspace-wiring-rules-2026-08-04.md",
-      "sha256": "3788d9b88d01ec1ea34c46ec6a062dc7c7571e123cacc16aa415ddaacbf411fa",
+      "sha256": "05faaf1a900bf58f20a4bcdb37c0e4a1f3db7262a94a6ff7f126c5c69e72a0dd",
       "shard_id": "013",
       "source_line_end": 709,
       "source_line_start": 625,
@@ -125,7 +125,7 @@
     {
       "heading": "PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28",
       "path": "Plans/_shards/ui_wiring_rules/014-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md",
-      "sha256": "380c8cb46593d9681184c503baf9f0bad0f3e146339ae42dfda156ecb221ca5e",
+      "sha256": "96a4f9b8c39bed91072dad89e2d3e51249420c322003f82499fad2fa5f5594ed",
       "shard_id": "014",
       "source_line_end": 717,
       "source_line_start": 711,
@@ -134,7 +134,7 @@
     {
       "heading": "Shared Runtime receipt/projection wiring addendum - 2026-08-13",
       "path": "Plans/_shards/ui_wiring_rules/015-shared-runtime-receipt-projection-wiring-addendum-2026-08-13.md",
-      "sha256": "04ee0dd31b10b0929c82747623e28907db2ed1a7de6c12a73a38c4252cc94be4",
+      "sha256": "c51001a5ed74aca839478ac34bb10b8793dbf768f9671a90e268b8768043fbf6",
       "shard_id": "015",
       "source_line_end": 770,
       "source_line_start": 719,
@@ -143,7 +143,7 @@
     {
       "heading": "PMConcept7 transactional interaction and shared-seat wiring addendum - 2026-08-27",
       "path": "Plans/_shards/ui_wiring_rules/016-pmconcept7-transactional-interaction-and-shared-seat-wiring-adde.md",
-      "sha256": "e8f35e24cf217a15b9688abd86ca6a1bf9c8a7dad4d1a89343a94ab2ab20fde0",
+      "sha256": "d7998d56979d7603edfeaf90fa1cb14bc9b13ccb6be16224b309f874f0093c8a",
       "shard_id": "016",
       "source_line_end": 901,
       "source_line_start": 772,
@@ -152,7 +152,7 @@
     {
       "heading": "Typed controls, exact owner routes, and shared hover-overlay addendum - 2026-08-31",
       "path": "Plans/_shards/ui_wiring_rules/017-typed-controls-exact-owner-routes-and-shared-hover-overlay-adden.md",
-      "sha256": "dbb48059cd8df22b31166f4e97335c23dac4140a7480dccca5a1ac566dc683de",
+      "sha256": "984e029718ebc5424af43f6a31584def3b6eb99ebc596ffa8de3e48aa2f11d58",
       "shard_id": "017",
       "source_line_end": 953,
       "source_line_start": 903,
@@ -161,7 +161,7 @@
     {
       "heading": "Settings command and route-only action wiring addendum - 2026-08-31",
       "path": "Plans/_shards/ui_wiring_rules/018-settings-command-and-route-only-action-wiring-addendum-2026-08-3.md",
-      "sha256": "c1e20fa5741abc66c21faf53351ade5535313a355863d152286e4b5e129e80b7",
+      "sha256": "fb3f491fab80792e14912e316fc784bfce02279e15d2395d0bba3ccfb0ace9ca",
       "shard_id": "018",
       "source_line_end": 1023,
       "source_line_start": 955,
@@ -170,7 +170,7 @@
     {
       "heading": "Product Onboarding typed-local action wiring addendum - 2026-09-01",
       "path": "Plans/_shards/ui_wiring_rules/019-product-onboarding-typed-local-action-wiring-addendum-2026-09-01.md",
-      "sha256": "d590e37d6fa712f6aec4ed0cf00602490fc7dae00ddd9943caff07a5f149fd85",
+      "sha256": "46924bf4d90a86142cd846b8d3defdc679c779a708e9c7fddae4e71d0833d78d",
       "shard_id": "019",
       "source_line_end": 1380,
       "source_line_start": 1025,
@@ -179,7 +179,7 @@
     {
       "heading": "Server/Egolite Alias, Local-Action, And Handler-Truth Rules - 2026-09-01",
       "path": "Plans/_shards/ui_wiring_rules/020-server-egolite-alias-local-action-and-handler-truth-rules-2026-0.md",
-      "sha256": "89fe307040ff8dc28f66cf580b39e61f91c11993880d3c1966ef123bd04a71f0",
+      "sha256": "70e857e506f8b8a5c6c6f0861970c15a101b93627aa9e787ae13422eef302237",
       "shard_id": "020",
       "source_line_end": 1422,
       "source_line_start": 1381,
@@ -188,7 +188,7 @@
     {
       "heading": "Central Touch Command/GUI Closure Rule Addendum - 2026-09-01",
       "path": "Plans/_shards/ui_wiring_rules/021-central-touch-command-gui-closure-rule-addendum-2026-09-01.md",
-      "sha256": "3fe4be67da2ddb9b7521557034d06e8fd89ab07002f174a828410c989fc14f0c",
+      "sha256": "3709285aa88a517d56021c6d9fa147a23cd85b6cac5e464dbf1d606697bdb435",
       "shard_id": "021",
       "source_line_end": 1486,
       "source_line_start": 1424,
@@ -197,7 +197,7 @@
     {
       "heading": "Puppet Master Assistant Redesign Wiring Rules - 2026-09-03",
       "path": "Plans/_shards/ui_wiring_rules/022-puppet-master-assistant-redesign-wiring-rules-2026-09-03.md",
-      "sha256": "8171c90c568cb4cc2eb68db7142cfbd1ef3899e91b750812189e4bdcfa525d76",
+      "sha256": "7c4305f214dddb8fac4a9b4300eec1e0631b42716d27d06af9e53dda5ed98e3e",
       "shard_id": "022",
       "source_line_end": 1555,
       "source_line_start": 1488,
@@ -206,7 +206,7 @@
     {
       "heading": "Assistant redesign: what belongs in the production wiring matrix (2026-09-03)",
       "path": "Plans/_shards/ui_wiring_rules/023-assistant-redesign-what-belongs-in-the-production-wiring-matrix-.md",
-      "sha256": "1e6fa9a2ca0e3e0fef3d3882d120fd205356f93584d38d5a4dbe132e91ba71bd",
+      "sha256": "4706c1b9dcb5ed4f3fa159354bc1104100af0bd0705bfae8b2f059b63f38ced1",
       "shard_id": "023",
       "source_line_end": 1644,
       "source_line_start": 1557,
@@ -215,7 +215,7 @@
     {
       "heading": "Additive Correction v4: wiring coverage and the internal-producer register (2026-09-03)",
       "path": "Plans/_shards/ui_wiring_rules/024-additive-correction-v4-wiring-coverage-and-the-internal-producer.md",
-      "sha256": "1b5f663d96ba0a711646a7de47f592235762b1038fd45cdddcf497633a863c07",
+      "sha256": "58ce3ec3bf7522381010c2ce7b531c44624501fcf4d2e687a336c12122aaa235",
       "shard_id": "024",
       "source_line_end": 1765,
       "source_line_start": 1646,
@@ -224,7 +224,7 @@
     {
       "heading": "Working Notebook Wiring Disposition Addendum (2026-09-05)",
       "path": "Plans/_shards/ui_wiring_rules/025-working-notebook-wiring-disposition-addendum-2026-09-05.md",
-      "sha256": "730b7728592b58548382675161517468d95f7df97e3415e6248e22265c4f983e",
+      "sha256": "31be08875531c3c818f02e87a5f26dcef32dad24253a4e09c801e58568cc6c3c",
       "shard_id": "025",
       "source_line_end": 1800,
       "source_line_start": 1767,
@@ -233,7 +233,7 @@
     {
       "heading": "Cumulative v3 Production Wiring and Action Chaining Specification (2026-09-07)",
       "path": "Plans/_shards/ui_wiring_rules/026-cumulative-v3-production-wiring-and-action-chaining-specificatio.md",
-      "sha256": "34477ffde43a149b2b49c3b5417f629091716ee4723b3db8ceca67bf917b258b",
+      "sha256": "7909dda4369720887f153897b41abf58b7811ed1ec5936aeff76f927a0dc4492",
       "shard_id": "026",
       "source_line_end": 1883,
       "source_line_start": 1802,
@@ -242,7 +242,7 @@
     {
       "heading": "Terminal Research Dispatch Rules \u2014 DL-035 (2026-09-09)",
       "path": "Plans/_shards/ui_wiring_rules/027-terminal-research-dispatch-rules-dl-035-2026-09-09.md",
-      "sha256": "5fa2d09e547179aa11e5fe7ed09c2ff09bef0ae319f4dc0ad3382fb1b0a15e72",
+      "sha256": "7bc7656edf019ae9b72f67c932c9779d5360e86cf4296e6d29f8828eb4b40338",
       "shard_id": "027",
       "source_line_end": 1961,
       "source_line_start": 1886,
@@ -251,7 +251,7 @@
     {
       "heading": "Research Decision Review Dispatch and Resume \u2014 DL-036 (2026-09-09)",
       "path": "Plans/_shards/ui_wiring_rules/028-research-decision-review-dispatch-and-resume-dl-036-2026-09-09.md",
-      "sha256": "ac0f41c1a9a1fe24fd09a35efc65cf0161777f7cf7eb4cfee9dc0ef36b09be6a",
+      "sha256": "10094db393a3d5fe1ff6079592a72094e41d970b06c9035212135731e1b2846f",
       "shard_id": "028",
       "source_line_end": 2070,
       "source_line_start": 1963,
@@ -260,7 +260,7 @@
     {
       "heading": "Chat presentation teardown \u2014 2026-09-27",
       "path": "Plans/_shards/ui_wiring_rules/029-chat-presentation-teardown-2026-09-27.md",
-      "sha256": "c921e2149faa46cc524e19f50ca29dca2d9e97a6189489de4e7337ef084cb2ba",
+      "sha256": "be89a6e541f35025dea0042c77a9594fc2f4818985d7f3acad73cbb6bf80c19e",
       "shard_id": "029",
       "source_line_end": 2120,
       "source_line_start": 2072,
@@ -269,7 +269,7 @@
     {
       "heading": "Wand module sheet wiring \u2014 2026-09-27",
       "path": "Plans/_shards/ui_wiring_rules/030-wand-module-sheet-wiring-2026-09-27.md",
-      "sha256": "c01ad20a9bd335ba3d0e32767afdbcec26130a99ad45f9afe9ab16671c167519",
+      "sha256": "34d5708b0e098306b222ea282177ecdf641f6579cdbb6df588d904117504079c",
       "shard_id": "030",
       "source_line_end": 2196,
       "source_line_start": 2122,
@@ -278,7 +278,7 @@
     {
       "heading": "5.6 Pro chat round wiring \u2014 2026-10-09",
       "path": "Plans/_shards/ui_wiring_rules/031-5.6-pro-chat-round-wiring-2026-10-09.md",
-      "sha256": "834d6e33da976bc768afdbac204c59bb8ca33fe340999e76166bd37d47bdb29c",
+      "sha256": "8137d560eaaf3c82d38195acc83de95afadd668ce276ebf52691b56fc797ad2b",
       "shard_id": "031",
       "source_line_end": 2371,
       "source_line_start": 2198,
@@ -287,7 +287,7 @@
     {
       "heading": "DL-180 to DL-183 \u2014 Wiring Rules For The Universal Panels And The Terminal Tab (2026-10-09)",
       "path": "Plans/_shards/ui_wiring_rules/032-dl-180-to-dl-183-wiring-rules-for-the-universal-panels-and-the-t.md",
-      "sha256": "ff996a7b0dc1d39a6e9ba39fc60f5e345dc8282bce7372abd97e7a500f1c9a26",
+      "sha256": "89ec2360e8f6f4552dcbfd4ec76d174a304800a4c924de0abf41520bd43b3c4e",
       "shard_id": "032",
       "source_line_end": 2933,
       "source_line_start": 2374,
@@ -296,7 +296,7 @@
     {
       "heading": "DL-270 storage, paging and backup surfaces (2026-10-31)",
       "path": "Plans/_shards/ui_wiring_rules/033-dl-270-storage-paging-and-backup-surfaces-2026-10-31.md",
-      "sha256": "f0860d7869433717b955af6a05a51a4b346dd6e0eafc8c9bcf4b061da135957b",
+      "sha256": "5579faf9c084140fb4e26a47f9c5587ec4c2542b966c5e76c695e79dc3c61563",
       "shard_id": "033",
       "source_line_end": 3403,
       "source_line_start": 2935,
@@ -306,6 +306,6 @@
   "source": {
     "line_count": 3403,
     "path": "Plans/UI_Wiring_Rules.md",
-    "sha256": "1825e7e5610c29ee4021788a7b4c9102cbadc53d18f7b3d1d75f68ca2188b52f"
+    "sha256": "adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71"
   }
 }

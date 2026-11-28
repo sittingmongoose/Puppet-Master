@@ -2108,7 +2108,7 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
   - Instructions must be **unambiguous** and **wire-explicit**: every component, config key, and feature must be explicitly wired (e.g. "wire X to Y", "ensure Z is passed to the run config").
   - **DRY Method** must be enforced in generated content (single source of truth, no duplicated logic, tag reusable items). See Plans/interview-subagent-integration.md §5.1.
   - **No partially complete components:** Generated tasks and plans must call out **completeness**: ensure components are fully implemented and wired to the GUI/config/API as intended, and that nothing is "built but not wired" or left as a stub.
-- **Interview plan:** The detailed requirements for "AI as Overseer", "wire everything together", and "no incomplete components" are specified in **Plans/interview-subagent-integration.md** §5.2 (Documentation and plans for AI execution). The interview prompt templates and document generators must include these requirements so generated PRD and AGENTS.md reduce unwired or incomplete work.
+- **Interview plan:** The interview prompt templates and document generators must apply [ACD-199](#acd-199---ai-overseer-documentation) to generated PRD and AGENTS.md so the AI Overseer receives explicit wiring and completeness instructions. The wizard's [Contract Unification Pass](chain-wizard-flexibility.md#662-contract-unification-pass-deterministic-end-of-interview) requires acceptance checks for every interactive element and wiring references in generated UI plan nodes. The [pre-execution dry run](chain-wizard-flexibility.md#663-validation-dry-run-before-execution) checks those node references, catalog and matrix coverage, and the absence of unbound actions.
 
 ---
 
@@ -2119,7 +2119,7 @@ Reference lists must defer to live owner docs instead of stale section-number ci
 
 
 - **AGENTS.md:** DRY Method, provider/model capability resolver ownership, subagent_registry, Pre-Completion Verification Checklist.
-- **Plans/interview-subagent-integration.md:** Interview phases, document generation, AGENTS.md/DRY for target projects, §5.2 AI-Overseer and wiring/completeness.
+- **Plans/interview-subagent-integration.md:** Interview phases, document generation, AGENTS.md/DRY for target projects, and ISI-003 for GUI wiring outputs. See ACD-199 for AI Overseer documentation.
 - **Plans/orchestrator-subagent-integration.md:** Subagent selection, crews, execution engine, Plan/Crew execution.
 - **Plans/human-in-the-loop.md:** HITL mode (blocked-runtime, package-complete, seam-complete, and mandatory side-effect approval gates), GUI settings, Dashboard CtAs; phase/task/subtask approval wording is compatibility lineage.
 - **Plans/agent-rules-context.md:** Application-level rules (Puppet Master) and project-level rules; fed into every agent (orchestrator, interview, Assistant). When building Assistant context, include the shared rules pipeline output (application + project when a project is selected).

@@ -6,7 +6,7 @@
 ## Purpose
 Records decisions made during plan document updates that are not captured in `Plans/auto_decisions.jsonl` or `Plans/Decision_Policy.md`. Each entry is timestamped and final. Amended 2026-10-17: from DL-189 on, the PlanUnit record is the entry when no separate human card was written. DL-155, DL-164 through DL-170, and DL-172 were never assigned.
 
-Decision_Log is a human-authored decision ledger, not a derived decision log. `Plans/auto_decisions.jsonl` is pipeline-managed and must not be hand-edited here; `Plans/.pipeline/research_packet.json` (`/.pipeline/research_packet.json`) is regenerated after owner/consumer reconciliation and must not be treated as fidelity-complete Decision_Log canon.
+Decision_Log is a human-authored decision ledger, not a derived decision log. `Plans/auto_decisions.jsonl` is pipeline-managed and must not be hand-edited here. `Plans/.pipeline/research_packet.json` (`/.pipeline/research_packet.json`) names a retired reconciliation packet retained only as historical process lineage.
 
 ---
 
@@ -13322,10 +13322,10 @@ status: accepted
 owner_doc: Plans/Decision_Log.md
 canonical_text: >-
   Decision_Log is the human-authored decision ledger for plan-document update
-  decisions not captured in auto_decisions or Decision_Policy; auto_decisions is
-  pipeline-managed and must not be hand-edited here, and research_packet is
-  regenerated after owner/consumer reconciliation and is not fidelity-complete
-  Decision_Log canon.
+  decisions not captured in auto_decisions or Decision_Policy. `Plans/auto_decisions.jsonl`
+  is pipeline-managed and must not be hand-edited here. `Plans/.pipeline/research_packet.json`
+  (`/.pipeline/research_packet.json`) names the historical reconciliation packet removed in
+  d70419961c. The retired packet has no Decision_Log authority.
 gui_related: false
 gui_classification_reason: This unit defines decision-ledger governance boundaries, not UI presentation.
 split_recommended: false
@@ -13334,7 +13334,7 @@ unblocks: [DL-003]
 acceptance_criteria:
   - Decision_Log remains human-authored and final for its recorded decisions.
   - Plans/auto_decisions.jsonl remains pipeline-managed and is not hand-edited here.
-  - Plans/.pipeline/research_packet.json is not treated as fidelity-complete Decision_Log canon.
+  - References to the retired research packet serve only as historical process lineage.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
