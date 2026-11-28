@@ -13,9 +13,8 @@
 // App font are each revealed, changed by their own control (the dropdown's option, the option drawn in the row, or the number typed), and each change
 // is saved (PM51.value) and changes what the page paints (html's attributes and inline style, or the computed accent,
 // font family or font size).
-// The page still carries both rows in its data while main's Plans/settings_inventory.json lists them (the concept's
-// placement retire_ids keeps them drawn nowhere and found by no search); once DL-2607 lands they are gone from the
-// data too. Both surfaces. Fails on main before 2026-11-28; passes on the FO-254 branch.
+// The page still carries both rows in the concept's base Settings data, whatever Plans/settings_inventory.json says (the
+// concept's placement retire_ids keeps them drawn nowhere and found by no search, before and after DL-2607 lands). Both surfaces. Fails on main before 2026-11-28; passes on the FO-254 branch.
 const IDS = ['general.visual.manage-custom-themes', 'general.visual.custom-theme-base'];
 const PHRASES = ['custom theme', 'your own themes', 'Start custom themes from', 'Manage your themes', 'themes folder', 'theme file', 'create theme', 'import theme', 'export theme', 'Manage Custom Themes', 'Custom Theme Starting Point'];
 /* custom-theme text, as the retired rows, their flow and the Plans buttons word it */
