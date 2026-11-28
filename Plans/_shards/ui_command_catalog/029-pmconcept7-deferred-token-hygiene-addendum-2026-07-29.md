@@ -2,15 +2,15 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L14243-L14267
+Source lines: L14252-L14276
 
-Source SHA256: `403026f8e00c7e1e3b36d5ac7cfbd34f533d2e562b7c723ba63beed33313b847`
+Source SHA256: `de5ce53a41a7811ca71118daa6729d13e1b492f1045a865c1e19cafd61d8423d`
 
 ---
 
 ## PMConcept7 Deferred Token Hygiene Addendum - 2026-07-29
 
-This addendum adjudicates the 6 tokens recorded in the scope note of `Plans/CozyShelves_PM7_Control_Reconciliation.json` (the historical 2026-07-28 PM7 census). Each token is classified as newly registered, parser-false-positive, or generic family root, following the PMConcept6 census addendum mechanism (2026-07-16) and the Cozy Shelves command reconciliation table pattern (2026-07-27). These token dispositions do not make the historical PM7 census current against the rebaselined sources. No existing PlanUnit block, preserved exact token, canonical text, or retired bridge is edited. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, final manifests, or production build tasks.
+This addendum adjudicates the 6 tokens recorded in the scope note of the historical 2026-07-28 PM7 census (CozyShelves_PM7_Control_Reconciliation; the file was never committed to Plans/ or kept on the evidence share, so the pointer was removed in the 2026-11-28 spec completeness repair, as in UCC-143; `Plans/UI_Wiring_Rules.md` §0.1 dates the same census 2026-07-29). Each token is classified as newly registered, parser-false-positive, or generic family root, following the PMConcept6 census addendum mechanism (2026-07-16) and the Cozy Shelves command reconciliation table pattern (2026-07-27). These token dispositions do not make the historical PM7 census current against the rebaselined sources. No existing PlanUnit block, preserved exact token, canonical text, or retired bridge is edited. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, final manifests, or production build tasks.
 
 ### Deferred token reconciliation
 
