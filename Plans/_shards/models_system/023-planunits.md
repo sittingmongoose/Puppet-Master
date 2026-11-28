@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1418-L7615
+Source lines: L1420-L7620
 
-Source SHA256: `1fbaccb0487021a182e81940ae24080b838243db75d940b733693b0659b56abf`
+Source SHA256: `b756a3bd6e9c91df570f99e783cf690cabcee9d59f589542c7855be38fb6d6c2`
 
 ---
 
@@ -4670,11 +4670,12 @@ plan_unit_id: MS-083
 unit_type: data_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: GUI disclosure and runtime filtering resolve support state, context-window limits, max-token
-  limits, fallback-chain eligibility, provenance, and requested/effective model identity from one canonical
-  machine-readable capability snapshot produced by the shared capability resolver and provider/model metadata
-  inputs. Models §10.4.3 defines the typed snapshot shape, §3.3.1 types its token limits, and the MS-135 resolver
-  record supplies requested/effective identity and fallback/clamp state for the pinned snapshot.
+canonical_text: GUI disclosure and runtime filtering read support state, context-window limits, max-token limits,
+  fallback-chain candidate evidence, and provenance from the canonical capability snapshot produced by the shared
+  capability resolver and provider/model metadata inputs. Models §10.4.3 defines its typed shape, including
+  the conditional account-routing fields, and §3.3.1 types its token limits. For decision disclosure, runtime and
+  GUI consumers read requested/effective identity and fallback/clamp outcomes from the shared MS-135 resolver
+  record for that decision. The immutable run activation snapshot pins the record by models_resolution_ref.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or
   backend execution semantics rather than direct GUI presentation.
@@ -4687,7 +4688,9 @@ acceptance_criteria:
   staleness state.
 - Every control and context-window disclosure shown to the user is derivable from the snapshot without ad hoc
   UI-only logic.
-- Requested/effective model identity and fallback/clamp state remain visible to runtime and GUI consumers.
+- Requested/effective model identity and fallback/clamp outcomes come from the selected resolver record, whose
+  capability_snapshot_ref identifies the capability snapshot read by the decision.
+- The snapshot carries the typed account-routing capability metadata whenever MS-084 applies.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

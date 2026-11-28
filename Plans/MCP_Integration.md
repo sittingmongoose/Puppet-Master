@@ -138,7 +138,7 @@ Enabled servers connect in bounded parallel background cohorts under shared reso
 
 Large MCP tool sets use deferred proxies. A deferred proxy carries only canonical tool ref, bounded description, server/generation refs, and schema/catalog hash until the request selects it. Selection then materializes the validated full schema through the `CapabilityCatalogMaterialization` contract in `Plans/Tools.md`. Catalog search, eager bootstrap tools, and deferred proxies converge on the same typed invocation/result parser and `ToolRecoveryEnvelope`; lazy selection MUST NOT use a lossy result path. The complete MCP catalog or all full schemas MUST NOT be injected eagerly.
 
-MCP tool projections are stable across restart and independent of connection completion order. The projection list is ordered by canonical underscore-only `tool_ref`, then `schema_version`, then `schema_sha256`, using ascending UTF-8 byte order. When two live claimants normalize to the same `tool_ref`, the deterministic owner is the claimant with the lowest canonical `server_id` in ascending UTF-8 byte order. Other claimants remain suppressed, inspectable catalog entries with `collision_suppressed` omission receipts; health, latency, discovery order, and reconnect timing never choose the winner. An identical `server_id` duplicate is invalid configuration and materializes neither claimant until repaired.
+MCP tool projections are stable across restart and independent of connection completion order. The projection list is ordered by canonical underscore-only `tool_ref`, then `schema_version`, then `schema_sha256`, using ascending UTF-8 byte order. The `schema_version` comparison key is the integer revision rendered as canonical base-10 ASCII with no leading zeroes or plus sign (zero is `0`), so `10` sorts before `2`. When two live claimants normalize to the same `tool_ref`, the deterministic owner is the claimant with the lowest canonical `server_id` in ascending UTF-8 byte order. Other claimants remain suppressed, inspectable catalog entries with `collision_suppressed` omission receipts; health, latency, discovery order, and reconnect timing never choose the winner. An identical `server_id` duplicate is invalid configuration and materializes neither claimant until repaired.
 
 ### MCP recovery, subscriptions, and compatibility
 
@@ -2203,7 +2203,7 @@ owner_hints:
 | Fields | Type |
 | --- | --- |
 | `record_id`, `server_id`, `tool_name` | Strings. `server_id` is the canonical MCP server identifier. |
-| `schema_version` | Integer revision incremented on a schema hash change. |
+| `schema_version` | Integer revision incremented on a schema hash change. The projection orders it by the UTF-8 bytes of its canonical decimal representation, as defined above. |
 | `schema_sha256` | String of 64 lowercase hexadecimal digits. |
 | `source_kind`, `compatibility_state` | String codes identifying the schema's source and compatibility state. |
 | `discovered_at_ms`, `expires_at_ms` | Integer UTC epoch timestamps in milliseconds. |
