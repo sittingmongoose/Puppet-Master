@@ -4,7 +4,7 @@ Source: `Plans/PRD_Builder.md`
 
 Source lines: L1431-L1504
 
-Source SHA256: `b0764158b292548ab2e5e91e8a3b4814aa5d79da5b979d825d518b6a6977c93f`
+Source SHA256: `d18e5abe623707746b1827e2b0124046bf71ad73cc41a7ac836cc25298974401`
 
 ---
 
@@ -30,12 +30,12 @@ canonical_text: >-
   ConflictRecord field types, in this document's field-block types plus number for the confidence scores: conflict_id id; prd_id id; field_path string;
   source_refs[] list of ref; confidence_scores[] list of number; detected_at_ms integer (milliseconds since the Unix
   epoch); resolver_actor? nullable ref; resolved_at_ms? nullable integer (milliseconds since the Unix epoch);
-  audit_receipt_ref? nullable ref. Four are gap markers. competing_values[] is a list whose item type is provenance gap
+  audit_receipt_ref? nullable ref. Four are gap markers. competing_values[] is a list whose item type is provenance: gap
   (gap_note: the type of the value at field_path is not stated, and the DL-333 command resolves by selected_claim_refs,
-  not by value). selected_value? is nullable with provenance gap (gap_note: same type as a competing value, which is
-  unstated). resolution_state is an enum with provenance gap (gap_note: only blocked_requires_user_decision is named,
+  not by value). selected_value? is nullable with provenance: gap (gap_note: same type as a competing value, which is
+  unstated). resolution_state is an enum with provenance: gap (gap_note: only blocked_requires_user_decision is named,
   in the tie-break criterion; the other states are not). How confidence_scores[] lines up with competing_values[] and its
-  bounds are provenance gap (gap_note: neither the pairing nor a range is stated).
+  bounds are provenance: gap (gap_note: neither the pairing nor a range is stated).
 gui_related: true
 gui_classification_reason: PRD conflict review, scoring, and approval are user-visible Planning Wizard handoff surfaces.
 depends_on: [PRDB-005, PRDB-007, PRDB-008, PLS-015]
