@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1178-L6269
+Source lines: L1183-L6278
 
-Source SHA256: `375518ae2296f5651e77b671dd6bff7e52471321680fe1777ba738da8e728af9`
+Source SHA256: `e530ce7e5840794a344e2c5b07236386149707071bc1d460bbafe09262e2069b`
 
 ---
 
@@ -128,6 +128,8 @@ canonical_text: >-
   capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities,
   with enablement status, machine-readable disabled reasons, and setup hints. If the current runtime registry snapshot
   cannot be read or built, it returns a structured tool error with is_error true, error_code backend_unavailable, and a message.
+  The same code is preserved in the normalized error referenced by ToolTurnSettlement.error_ref, with a
+  ToolRecoveryEnvelope whose failure_class is verification_failed for the failed snapshot check.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false
@@ -137,6 +139,8 @@ acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - This behavior is addressable through MGAC-004 instead of broad MGAC-001 source-preserving coverage.
 - A readable current snapshot returns the capabilities array including disabled entries. An unreadable or unbuildable snapshot returns backend_unavailable via the same tool call and emits failure telemetry under MGAC-013.
+- The failed attempt settles as fatal. Its error_ref resolves to the error carrying backend_unavailable and the
+  ToolRecoveryEnvelope carrying verification_failed, unavailable status and retryable false.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:

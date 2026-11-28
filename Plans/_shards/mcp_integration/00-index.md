@@ -1,26 +1,26 @@
 # Shard Index: Plans/MCP_Integration.md
 
-Generated: 2026-11-28T21:18:00Z
+Generated: 2026-11-28T21:45:16Z
 
-Source SHA256: `8ec36dbfe6099db9392519464963d6779970262a966ccf1a83240de4e1b83cc0`
+Source SHA256: `ad0d4e8c57b3074fcfa167abd124f005b7837bcee6dadc8af74b3d9a559363d5`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L6 `47be465002e40f0daf3fad27b9d94e37100a5d6d953dcea3a3aa73e5a312a105`
-- [002 - 1. Canonical naming](002-1.-canonical-naming.md) L8-L25 `e7da53cc0df22d70d79e91b9486077883750d9a888b64cf4607378fcc16cf2f8`
-- [003 - 2. Requested versus effective availability](003-2.-requested-versus-effective-availability.md) L26-L46 `7a7478557bc8ea0e2990e6bbaa0e3cfda9272c60dd120953cc9955b078b77b75`
-- [004 - 3. Credential binding and invalidation](004-3.-credential-binding-and-invalidation.md) L47-L66 `2c975668b2b0677607fe65d073eb5791dbdf9c429e9fc64077bd279cbda5fc6e`
-- [005 - 4. Cross-surface responsibilities](005-4.-cross-surface-responsibilities.md) L67-L79 `0f324ac10a0457cbd6f930f571c98da41deaa266bcc2500cd72e3f7c8921f1a3`
-- [006 - 5. Server config schema](006-5.-server-config-schema.md) L81-L175 `a41678377bf184cb420b784fa0cde91781181e1fab3d5d4a21da18dd78e6d428`
-- [007 - 6. Supported flows](007-6.-supported-flows.md) L177-L187 `859cb96ad389492392c3d35b12a11252f295a14acc88b6f584e15ba100c98e11`
-- [008 - 7. Effective tool availability and GUI surfacing](008-7.-effective-tool-availability-and-gui-surfacing.md) L189-L220 `06eb326e5c581183aae84ce71420856758681533a7f28172b619fa616ec6ebd2`
-- [009 - Owner / Consumer Map](009-owner-consumer-map.md) L222-L226 `8cb23de9bcf83bf92115bfea15a3523854fc284436eaa62752f5e9855454b36e`
-- [010 - PlanUnits](010-planunits.md) L228-L279 `dc3d3502bd7a360c2d6f585cd8a6064c8cdda08124ad097d9b7c078d439a9d7b`
-- [011 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](011-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L281-L2024 `6850e2f6d55ca2adfc4b453bd906099e7a4991e403668b166d596e7631c28678`
-- [012 - Migration Coverage](012-migration-coverage.md) L2026-L2036 `7f4aa026adc6fe2dbe6fe66d7f1933cf629c00e47ec072a9a4d82d6e3945858d`
-- [013 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](013-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L2038-L2133 `d271e06c5aa0c133364ce243c7a5728905d282cd3937f1bcd952d661db229681`
-- [014 - FABLE Residual MCP Contract Cleanup Addendum - 2026-07-07](014-fable-residual-mcp-contract-cleanup-addendum-2026-07-07.md) L2135-L2648 `c962068b7d7cf17e321dc16c493ce08267e70959b091cd488f0e390de07b866d`
-- [015 - Remaining Runtime Integration Addendum - 2026-08-13](015-remaining-runtime-integration-addendum-2026-08-13.md) L2650-L2837 `2b919fb9f3db8a250d66c7587e1cfc59e57619d43077d9e5d0061889a9900dd5`
-- [016 - Notebook Tool Output Parity Addendum (2026-09-05)](016-notebook-tool-output-parity-addendum-2026-09-05.md) L2839-L2982 `3179883d80940565c6f74ee2154eb0db39cf06c519fc67cd2a732491ade22e6e`
+- [001 - Preamble](001-preamble.md) L1-L6 `d78afc56cb9d62c5ec0279fd77611b1497a79d8b3c4c4b1d652b334c65349934`
+- [002 - 1. Canonical naming](002-1.-canonical-naming.md) L8-L25 `702f607472d4524cf0571e321cc99da818f55da33f0ca674db5f855cb6dcef23`
+- [003 - 2. Requested versus effective availability](003-2.-requested-versus-effective-availability.md) L26-L46 `ecfb53609b544e96981a7ae7bedde33e5ea7e88fd72ffeb8747a066c691863a7`
+- [004 - 3. Credential binding and invalidation](004-3.-credential-binding-and-invalidation.md) L47-L66 `26e77ba354497784e3a112037ac34d07fbbb29f8bd7baa17b0042d280567c06b`
+- [005 - 4. Cross-surface responsibilities](005-4.-cross-surface-responsibilities.md) L67-L79 `7f13b113a198104e663dad13350b7b075738f92fed40ccdda3b4d332350b5098`
+- [006 - 5. Server config schema](006-5.-server-config-schema.md) L81-L175 `eb643fccd1714af4685641d789f9260bf883f58b0216b07c542660943b6dd38f`
+- [007 - 6. Supported flows](007-6.-supported-flows.md) L177-L187 `76e9c6e9b00dea9f74b7d332f33b163b2aa3125c91d53332e1e78f17be6df6c6`
+- [008 - 7. Effective tool availability and GUI surfacing](008-7.-effective-tool-availability-and-gui-surfacing.md) L189-L220 `173a52b63c06d40c582b885582b45583ede586c88deef434e23be1d4c656f8d9`
+- [009 - Owner / Consumer Map](009-owner-consumer-map.md) L222-L226 `245065993c786d8fe05e4eb94ff05f68a111a6493124594910af7c4db3267c84`
+- [010 - PlanUnits](010-planunits.md) L228-L279 `95fb1602f38ec955e340248e699dbe702ba5fdb5f964d592d308f9eeac5a43ed`
+- [011 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](011-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L281-L2024 `ea7fb8d8ac7b6383dc57b91a30c52ac713a5eaf9f9cdfc5760e3ad6b773e54a7`
+- [012 - Migration Coverage](012-migration-coverage.md) L2026-L2036 `2650d9c885f100f70f536fcdaf02f3cad1d5376d40ab1f3b1dca75eca65104c3`
+- [013 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](013-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L2038-L2133 `23fef5d19bc68deb78f15a4af337ebaab8c993217b1bc8b6b7aab8d9152c5972`
+- [014 - FABLE Residual MCP Contract Cleanup Addendum - 2026-07-07](014-fable-residual-mcp-contract-cleanup-addendum-2026-07-07.md) L2135-L2648 `b2c29d961683b417280a80e3d8d7c9c6858a385d755c6c0c2c9143359d2cbcec`
+- [015 - Remaining Runtime Integration Addendum - 2026-08-13](015-remaining-runtime-integration-addendum-2026-08-13.md) L2650-L2837 `d1fd1639a2bbbc9e60bf1c33bd28cdc5b34da4cee7e9f3c6682de1a18ac580e7`
+- [016 - Notebook Tool Output Parity Addendum (2026-09-05)](016-notebook-tool-output-parity-addendum-2026-09-05.md) L2839-L2982 `03ee894eca747b5d10f75026de835e3aac6a31a2bb0bfa8414a75cd7ff5833f3`

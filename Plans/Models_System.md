@@ -1160,10 +1160,17 @@ Rules:
 - `controls` is an object keyed by control name. Each control has `state` and `reason` strings and a `source`
   string with the three values below. The snapshot's `fallback_chain` is an ordered array of objects with
   integer `rank`, string `provider_entry_id`, `model_id`, `candidate_source` and `eligibility_state`, a string
-  array `capability_delta_refs`, boolean `selected` and a string rejection reason when a candidate is rejected.
+  array `capability_delta_refs`, boolean `selected` and a string `rejection_reason` when a candidate is rejected.
 - `boot_refresh_enabled` is boolean, `model_catalog_status` is a string, `last_model_refresh_at` is a date-time
-  string when observed, and `selectable_unit_ids[]` is an array of string IDs. Requested/effective identity and
-  the fallback/clamp fields come from the MS-135 resolver record linked by `capability_snapshot_ref`.
+  string when observed, and `selectable_unit_ids[]` is an array of string IDs.
+- Runtime and GUI decision disclosure read the shared resolver record for the decision being shown. For an
+  activated run, the immutable `requested_effective_runtime` record named by `run.started`'s
+  `requested_effective_snapshot_ref` pins that decision via `models_resolution_ref`. The resolver record's
+  `capability_snapshot_ref` points to the capability snapshot it read. The resolver record carries the
+  requested/effective platform and model IDs (strings where set), the MS-135 string aliases
+  `requested_model_id`, `requested_provider_id?` and `resolved_model_id`, boolean `fallback_used`, and the
+  optional string codes `selection_reason.fallback_reason`, `substitution_reason` and `clamp_reason`.
+  The capability snapshot carries the support, limits, provenance and fallback-candidate evidence above.
 - The canonical effective support state for a run is the intersection of transport support, model metadata, and variant/runtime-path constraints.
 - Provider/model catalog snapshots carry `boot_refresh_enabled`, `model_catalog_status`, `last_model_refresh_at`, and `selectable_unit_ids[]` / `selectable_unit_ids` so boot-time refresh, stale catalog state, and the selectable units tied to a catalog entry remain inspectable.
 - Capability resolution records may include `resolved_capability_deltas[]`, `pool_scope`, and `provider_entry`; `pool_scope` can be `provider_entry` when capability differences must be pinned to the concrete runtime surface rather than a provider family.
@@ -1173,20 +1180,15 @@ Rules:
 - `source` MUST be one of `documented`, `empirical`, or `inferred` so future verification work can distinguish hard facts from provisional assumptions.
 
 Account-routing capability fields are part of the same canonical snapshot when a provider participates in multi-account-related selection, account switching, or pressure routing. Provider capability modeling for those paths is explicitly required and MUST expose:
-- `supports_multi_account`
-- `account_identity_kind`
-- `quota_signal_sources[]`
-- `quota_signal_confidence`
-- `supports_threshold_switch`
-- `supports_hard_exhaustion_detection`
-- `supports_rate_limit_detection`
-- `supports_reset_countdown`
-- `supports_manual_set_active`
-- `supports_cooldown`
-- `supports_retry_budget`
-- `supports_role_scoped_account_pools`
-- `switch_boundary`
-- `provider_limit_notes?`
+
+| Fields | Type and value domain |
+| --- | --- |
+| `supports_multi_account`, `supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_rate_limit_detection`, `supports_reset_countdown`, `supports_manual_set_active`, `supports_cooldown`, `supports_retry_budget`, `supports_role_scoped_account_pools` | Booleans. |
+| `quota_signal_sources[]` | Array of string kinds from the shared `signal_source_kinds[]` vocabulary, specialized to quota/account pressure. Usage's UF-022 family-pooling rule names direct provider quota signals, structured runtime output, provider heuristics, error hints and local rollups. `provenance: gap`, `gap_note: canonical serialized kind names and the complete member set are unspecified`. |
+| `account_identity_kind` | String code. `provenance: gap`, `gap_note: the accepted account identity kind codes are unspecified`. |
+| `quota_signal_confidence` | String code on the shared `signal_confidence` axis. `provenance: gap`, `gap_note: accepted confidence codes for quota capability metadata are unspecified`. |
+| `switch_boundary` | String code. `provenance: gap`, `gap_note: the accepted switch boundary codes are unspecified`. |
+| `provider_limit_notes?` | Optional text string. |
 
 The generic signal axes remain `signal_source_kinds[]` and `signal_confidence` for signal sources/confidence. `quota_signal_sources[]` plus `quota_signal_confidence` are the quota/account-pressure specialization of those axes for account-pressure interpretation. The resolver treats these as provider capability metadata, not account state. `retry_budget?`, `cooldown_until?`, and `reset_at?` may appear on account-health records only when the capability snapshot says the provider path supports or can infer those facts. A provider path that lacks cooldown/retry-budget support or reset countdown support MUST disclose `unsupported`, `opaque`, `inferred`, or `stale` rather than pretending the provider account pool is safely switchable.
 
@@ -6077,11 +6079,12 @@ plan_unit_id: MS-083
 unit_type: data_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: GUI disclosure and runtime filtering resolve support state, context-window limits, max-token
-  limits, fallback-chain eligibility, provenance, and requested/effective model identity from one canonical
-  machine-readable capability snapshot produced by the shared capability resolver and provider/model metadata
-  inputs. Models §10.4.3 defines the typed snapshot shape, §3.3.1 types its token limits, and the MS-135 resolver
-  record supplies requested/effective identity and fallback/clamp state for the pinned snapshot.
+canonical_text: GUI disclosure and runtime filtering read support state, context-window limits, max-token limits,
+  fallback-chain candidate evidence, and provenance from the canonical capability snapshot produced by the shared
+  capability resolver and provider/model metadata inputs. Models §10.4.3 defines its typed shape, including
+  the conditional account-routing fields, and §3.3.1 types its token limits. For decision disclosure, runtime and
+  GUI consumers read requested/effective identity and fallback/clamp outcomes from the shared MS-135 resolver
+  record for that decision. The immutable run activation snapshot pins the record by models_resolution_ref.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or
   backend execution semantics rather than direct GUI presentation.
@@ -6094,7 +6097,9 @@ acceptance_criteria:
   staleness state.
 - Every control and context-window disclosure shown to the user is derivable from the snapshot without ad hoc
   UI-only logic.
-- Requested/effective model identity and fallback/clamp state remain visible to runtime and GUI consumers.
+- Requested/effective model identity and fallback/clamp outcomes come from the selected resolver record, whose
+  capability_snapshot_ref identifies the capability snapshot read by the decision.
+- The snapshot carries the typed account-routing capability metadata whenever MS-084 applies.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -9776,6 +9781,7 @@ acceptance_criteria:
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
   - Provider lifecycle states, transition triggers and the terminal removed state are defined in the MS-135 provider lifecycle table below.
+  - Explicit provider Disable from configured, healthy or degraded changes eligibility for future work only.
   - EffortSettlementReceipt records requested_effort, effective_effort, clamp_reason, model_id, account_id, token_budget, cost_ceiling_microusd?, and settlement_reason.
   - ModelSelectionRouter applies account_entitlement as an eligibility gate and scores eligible provider/model candidates by capability_match, route_health, cost, latency, context_window, and user_preference with deterministic tie-break by configured priority then provider_id/model_id.
   - EntitlementQuotaSettlement, ProviderPolicyRuleset, ProviderMetadataReplayPolicy, and ProviderErrorEnvelope carry concrete fields for quota_state, policy_decision, replay_window_ms, HTTP/status/body_class/request_id/retryability, and redaction policy.
@@ -9844,6 +9850,8 @@ owner_hints:
 **MS-135 provider lifecycle.** `provider_lifecycle_state` is a string closed to `discovered`, `configured`,
 `healthy`, `degraded`, `disabled` and `removed`. Discovery of a provider entry starts it in `discovered`.
 Only `healthy` and `degraded` pass the router's provider health gate. `removed` is terminal for that entry.
+The provider-level `Enable/Disable Provider` action in Multi-Account §9.2 (MA-039) changes eligibility for
+future work only and preserves the provider's account/profile rows and saved defaults.
 
 | From | To | Trigger |
 | --- | --- | --- |
@@ -9851,9 +9859,15 @@ Only `healthy` and `degraded` pass the router's provider health gate. `removed` 
 | `configured` | `healthy` | Route health verification succeeds. |
 | `healthy` | `degraded` | Route health evidence reports degraded service. |
 | `degraded` | `healthy` | Route health verification confirms recovery. |
+| `configured` | `disabled` | The provider is explicitly disabled. |
+| `healthy` | `disabled` | The provider is explicitly disabled. |
 | `degraded` | `disabled` | The provider is explicitly disabled. |
-| `disabled` | `configured` | The provider is explicitly re-enabled and must be verified again. |
+| `disabled` | `configured` (draft) | Explicit re-enable. Returning to `configured` and requiring fresh route health verification are drafted. |
 | `disabled` | `removed` | The disabled provider entry is removed. |
+
+Whether Disable is offered on a `discovered` entry is undecided. Remove is specified from `disabled`.
+Remove from `discovered`, `configured`, `healthy` or `degraded`, and the result of repeating Remove on a
+`removed` entry, are undecided. The `removed` state remains terminal.
 
 **MS-135 resolver record example (2026-11-25).** The resolver record is the shared record from "Resolver inputs and emit shape" above; that section stays the authority for its fields. The MS-135 spellings below carry exactly the same values under the names that fallback, clamp and picker consumers read. A record where an MS-135 spelling and its emit-shape field differ is invalid and is rejected with `resolver_record_invalid`.
 

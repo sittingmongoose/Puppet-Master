@@ -13183,7 +13183,7 @@
         "p1_terminal_runtime_hardening",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "8ec36dbfe6099db9392519464963d6779970262a966ccf1a83240de4e1b83cc0",
+      "sha256": "ad0d4e8c57b3074fcfa167abd124f005b7837bcee6dadc8af74b3d9a559363d5",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 44
@@ -13250,7 +13250,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6882,
+      "line_count": 6891,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13383,7 +13383,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "375518ae2296f5651e77b671dd6bff7e52471321680fe1777ba738da8e728af9",
+      "sha256": "e530ce7e5840794a344e2c5b07236386149707071bc1d460bbafe09262e2069b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -13668,7 +13668,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10595,
+      "line_count": 10609,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13951,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1fbaccb0487021a182e81940ae24080b838243db75d940b733693b0659b56abf",
+      "sha256": "b756a3bd6e9c91df570f99e783cf690cabcee9d59f589542c7855be38fb6d6c2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -25299,7 +25299,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T21:33:28Z",
+  "generated_at_utc": "2026-11-28T21:46:05Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
