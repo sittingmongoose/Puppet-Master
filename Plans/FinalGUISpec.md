@@ -4051,7 +4051,7 @@ ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/GitHub_Integr
 Ledger directionality is closed for items `#18`, `#19`, `#28`, `#29`, `#31`, `#36`, `#50`, `#52`, and `#56`: these items are locked requirements, not directional ideas. Only sections explicitly labeled `FUTURE FEATURE` or `OPEN QUESTION` remain open by intent.
 
 
-All items previously listed as future considerations are MVP scope and are fully specified in their owner docs:
+All items previously listed as future considerations except custom themes, which DL-2607 (2026-11-28) removed, are MVP scope (11 of the 12) and are fully specified in their owner docs:
 
 | Feature | MVP Location |
 |---------|-------------|
@@ -4125,7 +4125,7 @@ These decisions are final and must not be revisited during implementation:
 8. **redb for layout persistence**, seglog for events, Tantivy for search. Amended 2026-10-31 (DL-270): the storage stack is owned by storage-plan SP-335 to SP-345: seglog with sealed-segment zstd, a content-addressed payload store, canonical and derived redb in two files, Tantivy, a Parquet archive read by embedded DuckDB, and SQLite banned for PM-owned stores (SP-342).
 9. **Model/platform selection via dropdowns**, not text entry
 10. **Product name: `Puppet Master`**
-11. **All 12 former future considerations are MVP** -- browser, instant project switch, sound effects, hot reload, instructions editor, custom themes, language detection, catalog, sync, SSH, Debug Mode workflows, and terminal tab management (custom themes were since removed by DL-2607, 2026-11-28)
+11. **All 12 former future considerations are MVP** was the original decision; DL-2607 (2026-11-28) removed custom themes, so 11 are MVP -- browser, instant project switch, sound effects, hot reload, instructions editor, language detection, catalog, sync, SSH, Debug Mode workflows, and terminal tab management
 12. **Bottom runtime zone includes the classical debugger surface** -- Superseded 2026-10-09 (DL-180, DL-181): there is no fixed bottom runtime zone. Terminal, Output, Problems, Ports and Debug Console are tab kinds that open in any panel, the tools landing beside the terminals by kind affinity, and the default Home layout's full-width bottom row is an ordinary panel row (F3-630, F3-634, F3-635); each terminal tab holds one session (F3-640, SMPFS-180). What stands: the Debugger / DAP Debugger stays part of the product (decision 14), and browser-capable preview/browsing is not a debug substitute. Earlier text, kept for lineage: "Terminal, Problems, Output, Ports, and Debugger / DAP Debugger remain runtime-zone occupants; browser-capable preview/browsing is not a bottom-panel debug substitute"
 13. **Browser runtime contract is capability-first, not crate-name-first** -- implementation must satisfy the promoted browser/session model rather than hard-locking the spec to stale `wry` wording
 14. **Classical debugger uses DAP** -- the integrated debugger surface is DAP-based and distinct from Assistant Debug Mode
@@ -20239,10 +20239,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Former future considerations are MVP scope and route to their owner docs for
+  Former future considerations other than custom themes are MVP scope and route to their owner docs for
   browser/click-to-context, search, instant project switch, sound effects, hot reload,
-  instructions editor, custom themes, language/LSP navigation, catalog, sync, SSH, run/debug,
-  and browser/terminal tabs. Custom themes were since removed by DL-2607 (2026-11-28); the five
+  instructions editor, language/LSP navigation, catalog, sync, SSH, run/debug,
+  and browser/terminal tabs. Custom themes were removed by DL-2607 (2026-11-28) and are not MVP; the five
   built-in theme families stay MVP.
 gui_related: true
 gui_classification_reason: >-
@@ -20510,7 +20510,7 @@ unit_type: decision
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Former future considerations are MVP, the bottom runtime zone includes the classical
+  Former future considerations other than custom themes (removed by DL-2607) are MVP, the bottom runtime zone includes the classical
   debugger surface, browser runtime is capability-first rather than crate-name-first, and the
   classical debugger uses DAP distinct from Assistant Debug Mode.
 gui_related: true
@@ -47326,7 +47326,7 @@ canonical_text: >-
   reports the mouse: Open in editor and Copy path on a file reference, Open link and Copy link on a URL,
   then Copy, Paste, Select all, Find and Clear. The command-mark menu opens on a click on a gutter glyph:
   a header row with the command, its state, its duration and who typed it ("You typed this" or "<agent>
-  typed this"), then Copy command, Copy output, Rerun, Insert command (without Enter), Open output in an
+  typed this" from its `by` record, or "Writer unknown" when the record carries no `by`, F3-641), then Copy command, Copy output, Rerun, Insert command (without Enter), Open output in an
   editor tab and Select output. Every menu opens in the one overlay root (DR-067). Keys while a terminal
   has focus, macOS in brackets: Find Ctrl+Shift+F (Cmd+F), and in the find bar Enter for the previous
   match (upward), Shift+Enter for the next, Alt+C case, Alt+W whole word, Alt+R regular expression and Esc
@@ -47474,7 +47474,7 @@ canonical_text: >-
   gets one glyph in the gutter, never a stripe, showing its command's state (running, exit 0, exit N, or ended with
   the earlier session), and a command an agent typed shows the agent's square mark in the gutter. A click on the
   glyph opens the command-mark menu (F3-640), whose header names who typed the command from its `by` record ("You
-  typed this" or "<agent> typed this"). Copy command and Copy output copy; Rerun dispatches the catalogue's rerun
+  typed this" or "<agent> typed this"), or reads "Writer unknown" when the record carries no `by` (absent or null because no trusted record attributed the command, CV-362). Copy command and Copy output copy; Rerun dispatches the catalogue's rerun
   command (F3-360); Insert command puts the command line at the prompt without Enter and executes nothing (F3-547);
   Open output in an editor tab opens the output as an editor buffer, never a preview; Select output selects it. The
   sticky command header (F3-640) names the command you are scrolled into, and Ctrl+Up and Ctrl+Down (Cmd+Up,
@@ -47534,7 +47534,7 @@ depends_on: [DL-181, DL-187, F3-640, F3-634, F3-546, F3-547, SMPFS-183, SMPFS-18
 unblocks: [ATS-076]
 acceptance_criteria:
   - "Every prompt line with a verified mark has one gutter glyph showing its command's state, no mark is drawn as a stripe, and a mark without the terminal's secret creates no glyph."
-  - "The command-mark menu names who typed the command, Insert command sends no Enter, and Open output in an editor tab opens a buffer, never a preview."
+  - "The command-mark menu names who typed the command when its record carries `by` and shows the writer as unknown otherwise, Insert command sends no Enter, and Open output in an editor tab opens a buffer, never a preview."
   - "A plain click on a link selects text; Ctrl+click (Cmd+click) on a `path:line:col` reference opens the panel's preview tab at that line and column, Ctrl+double-click keeps it, Ctrl+Alt+click opens a new panel, and a URL opens a Browser tab."
   - "Find supports case, whole word and regular expressions, highlights every match and marks the matches on the scrollbar."
   - "Copy mode and quick select work with the keys above and leave with Esc."
@@ -48247,9 +48247,9 @@ canonical_text: >-
   `cmd.terminal.allow_agent_input` with their scope (CV-362). More, Agent input lists Ask each time and then one row
   per agent holding Allow in this terminal, each reading "Allowed in this terminal: <agent>" with Revoke, which revokes
   that agent's grant (`cmd.terminal.revoke_agent_input`); UCC-201 records these commands. Password and secret prompts always go to the
-  person: while one is open the cursor is a padlock and every agent input is refused as `secret_input`. Each command records who typed it (`by`): a
+  person: while one is open the cursor is a padlock and every agent input is refused as `secret_input`. Each command records who typed it (`by`) when a trusted record attributed it (CV-362): a
   command an agent typed shows the agent's square mark in the gutter, and the command-mark menu says "<agent> typed
-  this" or "You typed this" (F3-641). A terminal an agent is driving shows the 7 px square agent mark on its tab, and
+  this" or "You typed this", or "Writer unknown" for a command with no `by` (F3-641). A terminal an agent is driving shows the 7 px square agent mark on its tab, and
   its hover tag adds "· <agent> is driving" (F3-640). A terminal an agent opened by itself lands as a background tab
   with the 6 px hollow square and a polite announcement, never takes keyboard focus and never changes the active tab
   of a panel the person is typing in (F3-634). Agent reads return rendered text with a read state, never raw bytes and
@@ -48275,7 +48275,7 @@ acceptance_criteria:
   - "No control in the terminal is labelled Always allow here."
   - "Hovering Allow once shows \"<agent> types this one command\" and hovering Allow in this terminal shows \"<agent> may type here until its run ends or you take over. Each command still needs its own approval.\"; while the grant lasts the Driving row stays between commands, and More, Agent input lists \"Allowed in this terminal: <agent>\" with Revoke."
   - "While a secret prompt is open the cursor is a padlock and agent input is refused as `secret_input`."
-  - "Agent-typed commands carry the square mark in the gutter, the mark menu names who typed each command, and an agent-driven tab shows the square agent mark."
+  - "Agent-typed commands carry the square mark in the gutter, the mark menu names who typed each command that carries `by` and shows the writer as unknown for one that does not, and an agent-driven tab shows the square agent mark."
   - "A terminal an agent opens lands in the background with the hollow square and never takes focus."
   - "No WorkNodes, NodeSeeds, executable queues, implementation files, runtime launches, or production build tasks are created by this unit."
 validation_surfaces:
