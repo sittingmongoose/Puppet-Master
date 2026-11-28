@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-28T21:57:44Z",
+  "generated_at_utc": "2026-11-28T21:46:06Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -26466,8 +26466,8 @@
         "source_location": {
           "heading": "MGAC-002 - Media SSOT Purpose And Naming",
           "heading_level": 3,
-          "heading_line": 1180,
-          "line": 1182,
+          "heading_line": 1185,
+          "line": 1187,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26477,8 +26477,8 @@
         "source_location": {
           "heading": "MGAC-003 - Media Owner Scope And DRY Anchoring",
           "heading_level": 3,
-          "heading_line": 1233,
-          "line": 1235,
+          "heading_line": 1238,
+          "line": 1240,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26488,8 +26488,8 @@
         "source_location": {
           "heading": "MGAC-005 - Capabilities Get Response Shape",
           "heading_level": 3,
-          "heading_line": 1344,
-          "line": 1346,
+          "heading_line": 1353,
+          "line": 1355,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26499,8 +26499,8 @@
         "source_location": {
           "heading": "MGAC-008 - Media Capability IDs",
           "heading_level": 3,
-          "heading_line": 1507,
-          "line": 1509,
+          "heading_line": 1516,
+          "line": 1518,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26510,8 +26510,8 @@
         "source_location": {
           "heading": "MGAC-014 - Capability Availability Refresh Visibility",
           "heading_level": 3,
-          "heading_line": 1832,
-          "line": 1834,
+          "heading_line": 1841,
+          "line": 1843,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26521,8 +26521,8 @@
         "source_location": {
           "heading": "MGAC-016 - Media Generate Request Envelope",
           "heading_level": 3,
-          "heading_line": 1930,
-          "line": 1932,
+          "heading_line": 1939,
+          "line": 1941,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26532,8 +26532,8 @@
         "source_location": {
           "heading": "MGAC-019 - Cursor Backend Routing",
           "heading_level": 3,
-          "heading_line": 2114,
-          "line": 2116,
+          "heading_line": 2123,
+          "line": 2125,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26543,8 +26543,8 @@
         "source_location": {
           "heading": "MGAC-021 - Gemini Usage Account Plan Labels",
           "heading_level": 3,
-          "heading_line": 2235,
-          "line": 2237,
+          "heading_line": 2244,
+          "line": 2246,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26554,8 +26554,8 @@
         "source_location": {
           "heading": "MGAC-026 - Media Generate Success Response",
           "heading_level": 3,
-          "heading_line": 2549,
-          "line": 2551,
+          "heading_line": 2558,
+          "line": 2560,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26565,8 +26565,8 @@
         "source_location": {
           "heading": "MGAC-030 - Failure Response And Cursor Error",
           "heading_level": 3,
-          "heading_line": 2806,
-          "line": 2808,
+          "heading_line": 2815,
+          "line": 2817,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26576,8 +26576,8 @@
         "source_location": {
           "heading": "MGAC-038 - Prefix Kind Detection Priority",
           "heading_level": 3,
-          "heading_line": 3235,
-          "line": 3237,
+          "heading_line": 3244,
+          "line": 3246,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26587,8 +26587,8 @@
         "source_location": {
           "heading": "MGAC-039 - Keyword Kind Detection",
           "heading_level": 3,
-          "heading_line": 3286,
-          "line": 3288,
+          "heading_line": 3295,
+          "line": 3297,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26598,8 +26598,8 @@
         "source_location": {
           "heading": "MGAC-040 - Verb Fallback Ambiguity Gate",
           "heading_level": 3,
-          "heading_line": 3335,
-          "line": 3337,
+          "heading_line": 3344,
+          "line": 3346,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26609,8 +26609,8 @@
         "source_location": {
           "heading": "MGAC-057 - Capability Picker Dropdown Items",
           "heading_level": 3,
-          "heading_line": 4223,
-          "line": 4225,
+          "heading_line": 4232,
+          "line": 4234,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26620,8 +26620,8 @@
         "source_location": {
           "heading": "MGAC-058 - Disabled Capability Presentation Accessibility",
           "heading_level": 3,
-          "heading_line": 4280,
-          "line": 4282,
+          "heading_line": 4289,
+          "line": 4291,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26631,8 +26631,8 @@
         "source_location": {
           "heading": "MGAC-059 - Missing Media Provider Footer Copy",
           "heading_level": 3,
-          "heading_line": 4336,
-          "line": 4338,
+          "heading_line": 4345,
+          "line": 4347,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26642,8 +26642,8 @@
         "source_location": {
           "heading": "MGAC-060 - Shared Missing Configuration Footer Pinning",
           "heading_level": 3,
-          "heading_line": 4391,
-          "line": 4393,
+          "heading_line": 4400,
+          "line": 4402,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26653,8 +26653,8 @@
         "source_location": {
           "heading": "MGAC-062 - Enabled Capability Click Prompt Insertion",
           "heading_level": 3,
-          "heading_line": 4500,
-          "line": 4502,
+          "heading_line": 4509,
+          "line": 4511,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26664,8 +26664,8 @@
         "source_location": {
           "heading": "MGAC-064 - Capability Picker Runtime Refresh",
           "heading_level": 3,
-          "heading_line": 4602,
-          "line": 4604,
+          "heading_line": 4611,
+          "line": 4613,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26675,8 +26675,8 @@
         "source_location": {
           "heading": "MGAC-065 - Capability Click Prompt Copy",
           "heading_level": 3,
-          "heading_line": 4659,
-          "line": 4661,
+          "heading_line": 4668,
+          "line": 4670,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26686,8 +26686,8 @@
         "source_location": {
           "heading": "MGAC-066 - Disabled Reason Message Copy",
           "heading_level": 3,
-          "heading_line": 4709,
-          "line": 4711,
+          "heading_line": 4718,
+          "line": 4720,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26697,8 +26697,8 @@
         "source_location": {
           "heading": "MGAC-074 - AC-MED07 Disabled Picker Display Acceptance",
           "heading_level": 3,
-          "heading_line": 5158,
-          "line": 5160,
+          "heading_line": 5167,
+          "line": 5169,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26708,8 +26708,8 @@
         "source_location": {
           "heading": "MGAC-075 - AC-MED08 Capability Click Prompt Acceptance",
           "heading_level": 3,
-          "heading_line": 5210,
-          "line": 5212,
+          "heading_line": 5219,
+          "line": 5221,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26719,8 +26719,8 @@
         "source_location": {
           "heading": "MGAC-081 - AC-MED13A Route Dependent Media Disclosure",
           "heading_level": 3,
-          "heading_line": 5522,
-          "line": 5524,
+          "heading_line": 5531,
+          "line": 5533,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26730,8 +26730,8 @@
         "source_location": {
           "heading": "MGAC-086 - AC-MED18 Picker Accessibility And Refresh Acceptance",
           "heading_level": 3,
-          "heading_line": 5803,
-          "line": 5805,
+          "heading_line": 5812,
+          "line": 5814,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26741,8 +26741,8 @@
         "source_location": {
           "heading": "MGAC-093 - Planning Visual Reference Artifact Consumers",
           "heading_level": 3,
-          "heading_line": 6330,
-          "line": 6332,
+          "heading_line": 6339,
+          "line": 6341,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26752,8 +26752,8 @@
         "source_location": {
           "heading": "MGAC-099 - Vision Bridge Media Capability Eligibility",
           "heading_level": 3,
-          "heading_line": 6382,
-          "line": 6384,
+          "heading_line": 6391,
+          "line": 6393,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26763,8 +26763,8 @@
         "source_location": {
           "heading": "MGAC-100 - P0-MULTIMODAL-INPUT-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 6506,
-          "line": 6508,
+          "heading_line": 6515,
+          "line": 6517,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26774,8 +26774,8 @@
         "source_location": {
           "heading": "MGAC-101 - P1-MULTIMODAL-FALLBACK-TRANSCRIPTION-POLICY",
           "heading_level": 3,
-          "heading_line": 6595,
-          "line": 6597,
+          "heading_line": 6604,
+          "line": 6606,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26917,8 +26917,8 @@
         "source_location": {
           "heading": "MS-003 - Owner Section Requirements And Reference Inventory",
           "heading_level": 3,
-          "heading_line": 1475,
-          "line": 1477,
+          "heading_line": 1477,
+          "line": 1479,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26928,8 +26928,8 @@
         "source_location": {
           "heading": "MS-007 - Concern Lifecycle And Consumer Boundaries",
           "heading_level": 3,
-          "heading_line": 1706,
-          "line": 1708,
+          "heading_line": 1708,
+          "line": 1710,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26939,8 +26939,8 @@
         "source_location": {
           "heading": "MS-011 - GUI Help Labels Receipts And Subject Open Presentation",
           "heading_level": 3,
-          "heading_line": 1929,
-          "line": 1931,
+          "heading_line": 1931,
+          "line": 1933,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26950,8 +26950,8 @@
         "source_location": {
           "heading": "MS-013 - Collision Safe GUI Indexing And Display Name Policy",
           "heading_level": 3,
-          "heading_line": 2040,
-          "line": 2042,
+          "heading_line": 2042,
+          "line": 2044,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26961,8 +26961,8 @@
         "source_location": {
           "heading": "MS-018 - Dynamic Catalog Discovery And Selectable Unit Snapshots",
           "heading_level": 3,
-          "heading_line": 2333,
-          "line": 2335,
+          "heading_line": 2335,
+          "line": 2337,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26972,8 +26972,8 @@
         "source_location": {
           "heading": "MS-026 - Free Tier Billing Provenance Display",
           "heading_level": 3,
-          "heading_line": 2774,
-          "line": 2776,
+          "heading_line": 2776,
+          "line": 2778,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26983,8 +26983,8 @@
         "source_location": {
           "heading": "MS-029 - Context Breakdown Usage View",
           "heading_level": 3,
-          "heading_line": 2948,
-          "line": 2950,
+          "heading_line": 2950,
+          "line": 2952,
           "path": "Plans/Models_System.md"
         }
       },
@@ -26994,8 +26994,8 @@
         "source_location": {
           "heading": "MS-036 - Firecrawl Deployment Disclosure Boundary",
           "heading_level": 3,
-          "heading_line": 3352,
-          "line": 3354,
+          "heading_line": 3354,
+          "line": 3356,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27005,8 +27005,8 @@
         "source_location": {
           "heading": "MS-046 - Custom Variant Config Schema",
           "heading_level": 3,
-          "heading_line": 3904,
-          "line": 3906,
+          "heading_line": 3906,
+          "line": 3908,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27016,8 +27016,8 @@
         "source_location": {
           "heading": "MS-047 - Disabled Variants Visibility",
           "heading_level": 3,
-          "heading_line": 3963,
-          "line": 3965,
+          "heading_line": 3965,
+          "line": 3967,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27027,8 +27027,8 @@
         "source_location": {
           "heading": "MS-048 - Variant Cycling Surfaces",
           "heading_level": 3,
-          "heading_line": 4015,
-          "line": 4017,
+          "heading_line": 4017,
+          "line": 4019,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27038,8 +27038,8 @@
         "source_location": {
           "heading": "MS-051 - Persona Variant Preselection",
           "heading_level": 3,
-          "heading_line": 4177,
-          "line": 4179,
+          "heading_line": 4179,
+          "line": 4181,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27049,8 +27049,8 @@
         "source_location": {
           "heading": "MS-053 - Canonical Media Alias Registry",
           "heading_level": 3,
-          "heading_line": 4287,
-          "line": 4289,
+          "heading_line": 4289,
+          "line": 4291,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27060,8 +27060,8 @@
         "source_location": {
           "heading": "MS-054 - GUI Model Label ID Separation",
           "heading_level": 3,
-          "heading_line": 4352,
-          "line": 4354,
+          "heading_line": 4354,
+          "line": 4356,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27071,8 +27071,8 @@
         "source_location": {
           "heading": "MS-055 - Chat Model Picker Display Contract",
           "heading_level": 3,
-          "heading_line": 4404,
-          "line": 4406,
+          "heading_line": 4406,
+          "line": 4408,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27082,8 +27082,8 @@
         "source_location": {
           "heading": "MS-057 - Settings Models Availability Display",
           "heading_level": 3,
-          "heading_line": 4519,
-          "line": 4521,
+          "heading_line": 4521,
+          "line": 4523,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27093,8 +27093,8 @@
         "source_location": {
           "heading": "MS-058 - Model Refresh And Threshold Actions",
           "heading_level": 3,
-          "heading_line": 4608,
-          "line": 4610,
+          "heading_line": 4610,
+          "line": 4612,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27104,8 +27104,8 @@
         "source_location": {
           "heading": "MS-060 - Effort GUI Requested Effective Disclosure",
           "heading_level": 3,
-          "heading_line": 4727,
-          "line": 4729,
+          "heading_line": 4729,
+          "line": 4731,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27115,8 +27115,8 @@
         "source_location": {
           "heading": "MS-062 - Detailed Inspector Runtime Identity",
           "heading_level": 3,
-          "heading_line": 4837,
-          "line": 4839,
+          "heading_line": 4839,
+          "line": 4841,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27126,8 +27126,8 @@
         "source_location": {
           "heading": "MS-066 - Puppet Master GUI Model Deltas",
           "heading_level": 3,
-          "heading_line": 5050,
-          "line": 5052,
+          "heading_line": 5052,
+          "line": 5054,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27137,8 +27137,8 @@
         "source_location": {
           "heading": "MS-070 - Acceptance Model Picker And Settings UI",
           "heading_level": 3,
-          "heading_line": 5282,
-          "line": 5284,
+          "heading_line": 5284,
+          "line": 5286,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27148,8 +27148,8 @@
         "source_location": {
           "heading": "MS-077 - Coding Plan Product Labels In Picker Recommendation Surfaces",
           "heading_level": 3,
-          "heading_line": 5699,
-          "line": 5701,
+          "heading_line": 5701,
+          "line": 5703,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27159,8 +27159,8 @@
         "source_location": {
           "heading": "MS-078 - Interview GUI UX Gemini Stage Default",
           "heading_level": 3,
-          "heading_line": 5754,
-          "line": 5756,
+          "heading_line": 5756,
+          "line": 5758,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27170,8 +27170,8 @@
         "source_location": {
           "heading": "MS-085 - Talkativeness Snapshot Bridge And GUI Gating Rule",
           "heading_level": 3,
-          "heading_line": 6232,
-          "line": 6234,
+          "heading_line": 6237,
+          "line": 6239,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27181,8 +27181,8 @@
         "source_location": {
           "heading": "MS-086 - Unsupported Persona Control Skip Disclosure",
           "heading_level": 3,
-          "heading_line": 6286,
-          "line": 6288,
+          "heading_line": 6291,
+          "line": 6293,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27192,8 +27192,8 @@
         "source_location": {
           "heading": "MS-087 - Persona Control GUI Support States",
           "heading_level": 3,
-          "heading_line": 6345,
-          "line": 6347,
+          "heading_line": 6350,
+          "line": 6352,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27203,8 +27203,8 @@
         "source_location": {
           "heading": "MS-088 - Runtime Surface Effective Choice Display",
           "heading_level": 3,
-          "heading_line": 6405,
-          "line": 6407,
+          "heading_line": 6410,
+          "line": 6412,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27214,8 +27214,8 @@
         "source_location": {
           "heading": "MS-090 - Effective Runtime Acceptance Criteria",
           "heading_level": 3,
-          "heading_line": 6523,
-          "line": 6525,
+          "heading_line": 6528,
+          "line": 6530,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27225,8 +27225,8 @@
         "source_location": {
           "heading": "MS-095 - UI Artifact Snapshot ID Consumption",
           "heading_level": 3,
-          "heading_line": 6808,
-          "line": 6810,
+          "heading_line": 6813,
+          "line": 6815,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27236,8 +27236,8 @@
         "source_location": {
           "heading": "MS-097 - Default Crew Runtime Settings And Copilot Normalization",
           "heading_level": 3,
-          "heading_line": 6917,
-          "line": 6919,
+          "heading_line": 6922,
+          "line": 6924,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27247,8 +27247,8 @@
         "source_location": {
           "heading": "MS-099 - Provider Model Selection Precedence Chain",
           "heading_level": 3,
-          "heading_line": 7049,
-          "line": 7051,
+          "heading_line": 7054,
+          "line": 7056,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27258,8 +27258,8 @@
         "source_location": {
           "heading": "MS-102 - Cost Budget Fallback Concern",
           "heading_level": 3,
-          "heading_line": 7243,
-          "line": 7245,
+          "heading_line": 7248,
+          "line": 7250,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27269,8 +27269,8 @@
         "source_location": {
           "heading": "MS-104 - Clamp Substitution Semantics And Partial Evidence Disclosure",
           "heading_level": 3,
-          "heading_line": 7362,
-          "line": 7364,
+          "heading_line": 7367,
+          "line": 7369,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27280,8 +27280,8 @@
         "source_location": {
           "heading": "MS-107 - Provider Model Precedence Owner Pointer Compile Addendum",
           "heading_level": 3,
-          "heading_line": 7631,
-          "line": 7633,
+          "heading_line": 7636,
+          "line": 7638,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27291,8 +27291,8 @@
         "source_location": {
           "heading": "MS-110 - Condensed Plans-To-Code Model Settings",
           "heading_level": 3,
-          "heading_line": 7837,
-          "line": 7839,
+          "heading_line": 7842,
+          "line": 7844,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27302,8 +27302,8 @@
         "source_location": {
           "heading": "MS-116 - Vision Bridge Requested Effective Route Resolution",
           "heading_level": 3,
-          "heading_line": 8056,
-          "line": 8058,
+          "heading_line": 8061,
+          "line": 8063,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27313,8 +27313,8 @@
         "source_location": {
           "heading": "MS-117 - Teach Teacher Low End Model Setting",
           "heading_level": 3,
-          "heading_line": 8147,
-          "line": 8149,
+          "heading_line": 8152,
+          "line": 8154,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27324,8 +27324,8 @@
         "source_location": {
           "heading": "MS-118 - Free Models Wrapper Catalog And Route Readiness Identity",
           "heading_level": 3,
-          "heading_line": 8302,
-          "line": 8304,
+          "heading_line": 8307,
+          "line": 8309,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27335,8 +27335,8 @@
         "source_location": {
           "heading": "MS-119 - Free Models Auto Apply Source Resolver And Runtime Adapter Boundary",
           "heading_level": 3,
-          "heading_line": 8390,
-          "line": 8392,
+          "heading_line": 8395,
+          "line": 8397,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27346,8 +27346,8 @@
         "source_location": {
           "heading": "MS-120 - Free Models Top-10 Precedence And Deterministic Fallback Eligibility",
           "heading_level": 3,
-          "heading_line": 8480,
-          "line": 8482,
+          "heading_line": 8485,
+          "line": 8487,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27357,8 +27357,8 @@
         "source_location": {
           "heading": "MS-121 - Free Models Availability Reason Model And Setup Eligibility",
           "heading_level": 3,
-          "heading_line": 8722,
-          "line": 8724,
+          "heading_line": 8727,
+          "line": 8729,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27368,8 +27368,8 @@
         "source_location": {
           "heading": "MS-122 - First-Run Paid Provider And Free Models Sequencing",
           "heading_level": 3,
-          "heading_line": 8582,
-          "line": 8584,
+          "heading_line": 8587,
+          "line": 8589,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27379,8 +27379,8 @@
         "source_location": {
           "heading": "MS-123 - P0-PROVIDER-METADATA-REPLAY",
           "heading_level": 3,
-          "heading_line": 8816,
-          "line": 8818,
+          "heading_line": 8821,
+          "line": 8823,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27390,8 +27390,8 @@
         "source_location": {
           "heading": "MS-125 - P0-REASONING-REPLAY-MATRIX",
           "heading_level": 3,
-          "heading_line": 8982,
-          "line": 8984,
+          "heading_line": 8987,
+          "line": 8989,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27401,8 +27401,8 @@
         "source_location": {
           "heading": "MS-126 - P0-EFFORT-POLICY-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 9061,
-          "line": 9063,
+          "heading_line": 9066,
+          "line": 9068,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27412,8 +27412,8 @@
         "source_location": {
           "heading": "MS-127 - P0-PROVIDER-CAPABILITY-EPOCH-2",
           "heading_level": 3,
-          "heading_line": 9148,
-          "line": 9150,
+          "heading_line": 9153,
+          "line": 9155,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27423,8 +27423,8 @@
         "source_location": {
           "heading": "MS-128 - P1-MODEL-SELECTION-ROUTER",
           "heading_level": 3,
-          "heading_line": 9234,
-          "line": 9236,
+          "heading_line": 9239,
+          "line": 9241,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27434,8 +27434,8 @@
         "source_location": {
           "heading": "MS-129 - P2-MODEL-CATALOG-CONFIDENCE-UI",
           "heading_level": 3,
-          "heading_line": 9315,
-          "line": 9317,
+          "heading_line": 9320,
+          "line": 9322,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27445,8 +27445,8 @@
         "source_location": {
           "heading": "MS-130 - P0-ENTITLEMENT-QUOTA-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 9403,
-          "line": 9405,
+          "heading_line": 9408,
+          "line": 9410,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27456,8 +27456,8 @@
         "source_location": {
           "heading": "MS-132 - provider_metadata_replay",
           "heading_level": 3,
-          "heading_line": 9552,
-          "line": 9554,
+          "heading_line": 9557,
+          "line": 9559,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27467,8 +27467,8 @@
         "source_location": {
           "heading": "MS-135 - Provider Capability, Fallback, Lifecycle, And Error Schema Closure",
           "heading_level": 3,
-          "heading_line": 9757,
-          "line": 9759,
+          "heading_line": 9762,
+          "line": 9764,
           "path": "Plans/Models_System.md"
         }
       },
@@ -27478,8 +27478,8 @@
         "source_location": {
           "heading": "MS-136 - Model Capability Usage Signal Display Contract",
           "heading_level": 3,
-          "heading_line": 10156,
-          "line": 10158,
+          "heading_line": 10170,
+          "line": 10172,
           "path": "Plans/Models_System.md"
         }
       },
