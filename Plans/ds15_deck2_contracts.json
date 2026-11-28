@@ -186,6 +186,9 @@
       "mcp_config": [
         "configured_or_connected",
         "persona_reference"
+      ],
+      "theme": [
+        "current_or_saved_theme"
       ]
     }
   },
@@ -234,6 +237,9 @@
       "mcp_config": [
         "configured_or_connected",
         "persona_reference"
+      ],
+      "theme": [
+        "current_or_saved_theme"
       ]
     }
   },

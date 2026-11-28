@@ -560,7 +560,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/usa
 
 ### 3.13 One-Click Install for Commands, Agents, Hooks, and Skills
 
-- catalog install/update/remove flows must be lifecycle-aware for commands, skills, plugins/hooks and MCP configs. Removed 2026-11-28 by DL-2607: themes are not a Catalog item type; Puppet Master ships only its built-in looks, and the Catalog installs, updates and removes no theme
+- catalog install/update/remove flows must be lifecycle-aware for commands, skills, plugins/hooks and MCP configs. Removed 2026-11-28 by DL-2607: themes are not a Catalog item type; Puppet Master ships only its built-in looks, and the Catalog installs, updates and removes no theme Until stream E lands the matching owner change after S11 (handed over under DL-2607), the ds15_catalog_* payload schemas, the DS15 deck-2 contracts and fixtures and the custody manifest still list `theme`; a Catalog request with item_type `theme` is refused by this rule.
 - update/remove behavior for active or referenced items is explicit: blocked, deferred-until-next-load, or allowed with immediate effect, depending on subsystem rules
 - the catalog is not install-only; steady-state management is part of MVP behavior
 
@@ -17688,7 +17688,7 @@ canonical_text: 'catalog.install.started 1.0.0 — newly authored owner contract
   Producer: catalog lifecycle controller records the existing subsystem owner beginning actual installation work
   after current consent/policy/source validation, with the immutable owner start outcome committed; dispatch, admission,
   queued or accepted-only command state is insufficient. Keep cmd.catalog.install_item as the existing route; item_type
-  is command, skill, plugin, hook or mcp_config (theme removed by DL-2607). No update/remove admission, active-item/deferred outcome
+  is command, skill, plugin, hook or mcp_config (theme removed by DL-2607; the DS15 payload enum keeps it until the stream E owner change after S11, see section 3.13). No update/remove admission, active-item/deferred outcome
   or deletion choice is made. Existing owners resolve item, version, source and actual namespace; an unavailable
   or ambiguous owner outcome stays unavailable without a fabricated install success.
 
@@ -17825,9 +17825,9 @@ canonical_text: 'catalog.install.completed 1.0.0 — newly authored owner contra
 
   Producer: catalog lifecycle controller records the existing subsystem owner effective installation commit. For
   an executable installation this is verified activation/ready under Shared Runtime §4.5; commands, skills, plugins/hooks,
-  and MCP configs use their own canonical install commit (themes removed by DL-2607). Never substitute download, queue acceptance, a
+  and MCP configs use their own canonical install commit (themes removed by DL-2607; the DS15 payload enum keeps theme until the stream E owner change after S11, see section 3.13). Never substitute download, queue acceptance, a
   UI acknowledgement or a universal executable machine for that owner outcome. Keep cmd.catalog.install_item as
-  the existing route; item_type is command, skill, plugin, hook or mcp_config (theme removed by DL-2607). No update/remove admission,
+  the existing route; item_type is command, skill, plugin, hook or mcp_config (theme removed by DL-2607; the DS15 payload enum keeps it until the stream E owner change after S11, see section 3.13). No update/remove admission,
   active-item/deferred outcome or deletion choice is made. Existing owners resolve item, version, source and actual
   namespace; an unavailable or ambiguous owner outcome stays unavailable without a fabricated install success.
 

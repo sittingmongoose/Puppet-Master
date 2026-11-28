@@ -103,6 +103,7 @@
         "skill",
         "plugin",
         "hook",
+        "theme",
         "mcp_config"
       ]
     },

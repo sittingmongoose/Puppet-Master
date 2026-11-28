@@ -1620,6 +1620,7 @@
                 "skill",
                 "plugin",
                 "hook",
+                "theme",
                 "mcp_config"
               ]
             },
@@ -1894,6 +1895,7 @@
                 "skill",
                 "plugin",
                 "hook",
+                "theme",
                 "mcp_config"
               ]
             },
