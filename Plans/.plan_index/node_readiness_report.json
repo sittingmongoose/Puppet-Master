@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-28T22:22:59Z",
+  "generated_at_utc": "2026-11-28T22:31:29Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -27478,8 +27478,8 @@
         "source_location": {
           "heading": "MS-136 - Model Capability Usage Signal Display Contract",
           "heading_level": 3,
-          "heading_line": 10186,
-          "line": 10188,
+          "heading_line": 10189,
+          "line": 10191,
           "path": "Plans/Models_System.md"
         }
       },
