@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7150
+Source lines: L1301-L7155
 
-Source SHA256: `403026f8e00c7e1e3b36d5ac7cfbd34f533d2e562b7c723ba63beed33313b847`
+Source SHA256: `de5ce53a41a7811ca71118daa6729d13e1b492f1045a865c1e19cafd61d8423d`
 
 ---
 
@@ -1731,7 +1731,10 @@ canonical_text: >-
   store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
   the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
   emitted only after the token delete succeeds, never with a failure result. What a disconnect with no stored GitHub
-  token returns is not yet decided.
+  token returns is not yet decided. How a result carries credential_unavailable has provenance gap, because
+  cmd.github.disconnect binds no owner result schema (its production wiring row has no result_schema_ref) and the
+  CV-333 UICommandError code set is closed without it; the code is reserved for that owner result once one is bound
+  to this command. The CV-333 codes travel in UICommandResponse.error as usual.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -3209,10 +3212,12 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
-  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked with its closed
-  failure_code (2026-11-28 spec completeness repair): thread_not_found when the thread is missing or already deleted,
-  confirmation_required when the separate thread-delete confirmation is absent, active_run_in_thread while a run is
-  active in the thread, or permission_denied, stale_projection, handler_unavailable or internal_error. A legal hold
+  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked with a
+  failure_code from the shared owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and,
+  where the kind alone is not enough, a closed failure_detail (2026-11-28 spec completeness repair): target_not_found
+  when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
+  the separate thread-delete confirmation is absent, with active_run_in_thread while a run is active in the thread,
+  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code. A legal hold
   is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
   for the hold.
 

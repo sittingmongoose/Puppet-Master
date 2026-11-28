@@ -3021,7 +3021,10 @@ canonical_text: >-
   store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
   the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
   emitted only after the token delete succeeds, never with a failure result. What a disconnect with no stored GitHub
-  token returns is not yet decided.
+  token returns is not yet decided. How a result carries credential_unavailable has provenance gap, because
+  cmd.github.disconnect binds no owner result schema (its production wiring row has no result_schema_ref) and the
+  CV-333 UICommandError code set is closed without it; the code is reserved for that owner result once one is bound
+  to this command. The CV-333 codes travel in UICommandResponse.error as usual.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -4499,10 +4502,12 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
-  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked with its closed
-  failure_code (2026-11-28 spec completeness repair): thread_not_found when the thread is missing or already deleted,
-  confirmation_required when the separate thread-delete confirmation is absent, active_run_in_thread while a run is
-  active in the thread, or permission_denied, stale_projection, handler_unavailable or internal_error. A legal hold
+  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked with a
+  failure_code from the shared owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and,
+  where the kind alone is not enough, a closed failure_detail (2026-11-28 spec completeness repair): target_not_found
+  when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
+  the separate thread-delete confirmation is absent, with active_run_in_thread while a run is active in the thread,
+  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code. A legal hold
   is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
   for the hold.
 
@@ -11007,7 +11012,7 @@ unit_type: command_contract
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  Usage navigation commands normalize to typed object-first route identity. `cmd.nav.open_usage_subject`, `cmd.artifacts.show_in_usage`, and `cmd.artifacts.show_in_ledger` carry route_target plus usage_event_ref, usage_record_id, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, source_class, source_confidence, source_authority, settlement_status, projection_freshness, and projection_health where available. Field types for `cmd.nav.open_usage_subject` (2026-11-28 spec completeness repair; the UCC-230 common optional vocabulary and the typed definitions of the two artifact commands in Plans/Runtime_Artifacts_Panel.md#RAP-129): route_target is contract Primitive:RouteTarget and required; usage_event_ref, provider_attempt_ref, trace_ref and raw_payload_ref are ref; usage_record_id, attempt_id, node_id, tool_call_id, artifact_id, run_id and thread_id are id; "receipt refs" is the field receipt_refs, a list of ref; source_class is enum [provider_reported, provider_header, cli_reported, local_estimated, pricing_estimated, unknown]; source_confidence is enum [high, medium, low, unknown]; source_authority is a nullable string; settlement_status is enum [observed, streaming_partial, settled, adjusted, failed, unknown]; projection_freshness and projection_health are string; every field except route_target is optional with default none, and the selector rules below decide which identity a branch requires. The two pre-existing artifact wrapper rows retain their artifact route/open `OpenSubject` bridge and remain event-primary in this bounded recovery; they are not part of the PMConcept7 row enrichment. Event-primary `cmd.nav.open_usage_subject` callers use `usage_event` plus object_id from `usage_event_ref`; a PMConcept7 Ledger attempt row uses `usage_attempt` plus object_id from `attempt_id`, repeats attempt_id at top level, retains usage_event_ref as correlation, and carries no OpenSubject. The retired `cmd.chat.open_thread_usage`, `cmd.chat.focus_thread_usage`, and `cmd.chat.close_thread_usage` tokens are compatibility aliases only; production wiring must not register them as canonical UICommand rows, and legacy callers normalize before dispatch.
+  Usage navigation commands normalize to typed object-first route identity. `cmd.nav.open_usage_subject`, `cmd.artifacts.show_in_usage`, and `cmd.artifacts.show_in_ledger` carry route_target plus usage_event_ref, usage_record_id, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, source_class, source_confidence, source_authority, settlement_status, projection_freshness, and projection_health where available. Field types for `cmd.nav.open_usage_subject` (2026-11-28 spec completeness repair; the UCC-230 common optional vocabulary and the typed definitions of the two artifact commands in Plans/Runtime_Artifacts_Panel.md#RAP-129): route_target is contract Primitive:RouteTarget and required; usage_event_ref, provider_attempt_ref, trace_ref and raw_payload_ref are ref; usage_record_id, attempt_id, node_id, tool_call_id, artifact_id, run_id and thread_id are id; "receipt refs" is the field receipt_refs, a list of ref; source_class is enum [provider_reported, provider_header, cli_reported, local_estimated, pricing_estimated, unknown]; source_confidence is enum [high, medium, low, unknown]; source_authority is a nullable string; settlement_status is enum [observed, streaming_partial, settled, adjusted, failed, unknown]; projection_freshness and projection_health are string; every field except route_target is optional with default none, and the selector rules below decide which identity a branch requires. These types stay in this text rather than in a pm.command_payload_definitions.v1 block, because the command is outside UCC-049..UCC-105 and absent from UCC-230's closed outside_range_commands list (DL-471), so the checker admits no definition for it. The two pre-existing artifact wrapper rows retain their artifact route/open `OpenSubject` bridge and remain event-primary in this bounded recovery; they are not part of the PMConcept7 row enrichment. Event-primary `cmd.nav.open_usage_subject` callers use `usage_event` plus object_id from `usage_event_ref`; a PMConcept7 Ledger attempt row uses `usage_attempt` plus object_id from `attempt_id`, repeats attempt_id at top level, retains usage_event_ref as correlation, and carries no OpenSubject. The retired `cmd.chat.open_thread_usage`, `cmd.chat.focus_thread_usage`, and `cmd.chat.close_thread_usage` tokens are compatibility aliases only; production wiring must not register them as canonical UICommand rows, and legacy callers normalize before dispatch.
 gui_related: true
 gui_classification_reason: Usage route/open commands determine user-visible navigation from chat, artifacts, ledger, and command palette surfaces.
 depends_on: [UCC-060, UCC-086, ACD-434, F3-418, UF-087, RAP-043, CV-316]
@@ -11684,8 +11689,10 @@ canonical_text: >-
   from the closed set as the UCC-230 error_narrowing rule does: stale_projection when terminal_session_id no longer
   names a session; blocked_state_required when terminate_session or kill_session targets a session that is not live
   (session_live unmet: exited, failed or terminated); and invalid_args, permission_denied, handler_unavailable or
-  internal_error. A refused reveal spawns no shell. cmd.terminal.reattach_section is retired and has no handler or
-  failure result.
+  internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a session that no longer
+  exists because the reveal acts on a projected terminal tab whose session is gone, the stale-disabled case of the
+  UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination, and the closed CV-333 set
+  has no closer code. cmd.terminal.reattach_section is retired and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.
 depends_on: [UCC-067, UCC-068, DL-181]
@@ -11933,15 +11940,17 @@ canonical_text: >-
   Provider -> models registry per ACD-437), and
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
-  All six return ChatOwnerCommandResultV2, and a rejected or blocked outcome carries its closed failure_code
-  (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns web_operation_not_found for an unknown
-  web_operation_id and already_terminal for an operation no longer in flight; cmd.chat.web.request_again returns
-  web_operation_not_found, or web_operation_not_terminal while the operation is still in flight; cmd.chat.switch_thread
-  returns thread_not_found for a missing or deleted thread; cmd.chat.queue.remove returns queue_entry_not_found for
-  an entry that is no longer in the queue and already_dispatched for one already sent; cmd.chat.platform and
-  cmd.chat.plan_thoroughness return invalid_args for a value outside the platform registry or the three levels, and
-  blocked_state_required while platform_registry_loaded or plan_mode_selected is unmet. Any of the six may also return
-  permission_denied, stale_projection, handler_unavailable or internal_error.
+  All six return ChatOwnerCommandResultV2, and a rejected or blocked outcome carries a failure_code from the shared
+  owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and, where the kind alone is not
+  enough, a closed failure_detail (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found
+  for an unknown web_operation_id and precondition_failed with failure_detail already_terminal for an operation no
+  longer in flight; cmd.chat.web.request_again returns target_not_found, or precondition_failed with
+  web_operation_not_terminal while the operation is still in flight; cmd.chat.switch_thread returns target_not_found
+  for a missing or deleted thread; cmd.chat.queue.remove returns target_not_found for an entry that is no longer in
+  the queue and precondition_failed with already_dispatched for one already sent; cmd.chat.platform and
+  cmd.chat.plan_thoroughness return invalid_request for a value the owner refuses as outside the platform registry
+  or the three levels, and precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of
+  the six may also return permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code.
 gui_related: true
 gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]
@@ -14242,7 +14251,7 @@ owner_hints:
 
 ## PMConcept7 Deferred Token Hygiene Addendum - 2026-07-29
 
-This addendum adjudicates the 6 tokens recorded in the scope note of `Plans/CozyShelves_PM7_Control_Reconciliation.json` (the historical 2026-07-28 PM7 census). Each token is classified as newly registered, parser-false-positive, or generic family root, following the PMConcept6 census addendum mechanism (2026-07-16) and the Cozy Shelves command reconciliation table pattern (2026-07-27). These token dispositions do not make the historical PM7 census current against the rebaselined sources. No existing PlanUnit block, preserved exact token, canonical text, or retired bridge is edited. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, final manifests, or production build tasks.
+This addendum adjudicates the 6 tokens recorded in the scope note of the historical 2026-07-28 PM7 census (CozyShelves_PM7_Control_Reconciliation; the file was never committed to Plans/ or kept on the evidence share, so the pointer was removed in the 2026-11-28 spec completeness repair, as in UCC-143; `Plans/UI_Wiring_Rules.md` §0.1 dates the same census 2026-07-29). Each token is classified as newly registered, parser-false-positive, or generic family root, following the PMConcept6 census addendum mechanism (2026-07-16) and the Cozy Shelves command reconciliation table pattern (2026-07-27). These token dispositions do not make the historical PM7 census current against the rebaselined sources. No existing PlanUnit block, preserved exact token, canonical text, or retired bridge is edited. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, final manifests, or production build tasks.
 
 ### Deferred token reconciliation
 
@@ -16886,9 +16895,11 @@ owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched message into the running turn
   without stopping the answer and emits chat.message.submitted for that message with delivery_mode steer; it
   never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
-  outcome rejected with failure_code queue_entry_not_found (the entry was removed) or already_dispatched (it was already
-  sent), emits no chat.message.submitted and leaves the queue unchanged; the other failure codes are
-  permission_denied, stale_projection, handler_unavailable and internal_error (2026-11-28 spec completeness repair).
+  outcome rejected with failure_code target_not_found (the entry was removed) or precondition_failed with
+  failure_detail already_dispatched (it was already sent), from the shared owner error kinds of CS-078, emits no
+  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures
+  keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code (2026-11-28
+  spec completeness repair).
   cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry
   that later dispatches through the same handler. The other chat controls of ACD-469 through ACD-475 reuse
