@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L16822-L16978
+Source lines: L16852-L17007
 
-Source SHA256: `7779a3ddb6cf8e13604376a04f1f64003bc8c31a43f0b4172afeab34c2e40cf0`
+Source SHA256: `e3e5dafa26872457d4590ca20df7fbece066ac35836147c44d3ee98f6c38b8db`
 
 ---
 
@@ -87,10 +87,9 @@ owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched message into the running turn
   without stopping the answer and emits chat.message.submitted for that message with delivery_mode steer; it
   never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
-  outcome rejected with failure_code target_not_found (the entry was removed) or precondition_failed with
-  failure_detail already_dispatched (it was already sent), from the shared owner error kinds of CS-078, emits no
-  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the response carries the CV-333 code that UCC-056 pairs with its failure_code. (2026-11-28
-  spec completeness repair).
+  outcome rejected, declared under the UCC-056 owner-refusal rule as target_not_found (the entry was removed) or
+  precondition_failed with detail already_dispatched (it was already sent); it emits no chat.message.submitted and
+  leaves the queue unchanged, and may also return permission_denied (2026-11-28 spec completeness repair).
   cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry
   that later dispatches through the same handler. The other chat controls of ACD-469 through ACD-475 reuse

@@ -1936,7 +1936,8 @@ plan_unit_id: BRS-022
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Backup_Restore_System.md
-canonical_text: Backup offers a separately authorized workflow to obtain missing repository history or large-file
+canonical_text: >-
+  Backup offers a separately authorized workflow to obtain missing repository history or large-file
   data for the exact selected source coverage. It consumes the Source Control transport owner and current credential
   authorization, with explicit source, target, missing dependency scope, network cost and potentially large download
   disclosure. Completion is an effectful operation separate from browse, verification, restore and activation. The
@@ -1951,7 +1952,7 @@ canonical_text: Backup offers a separately authorized workflow to obtain missing
   owner's outcome_unknown, recorded as not complete and reconciled through that owner before any retry or
   verification. Data still missing
   after a successful download is not a failure result; the closure stays explicitly incomplete. How a result carries
-  these codes has provenance gap, because backup_restore_command_error requires a command_id from
+  these codes has provenance: gap; gap_note: backup_restore_command_error requires a command_id from
   backup_restore_command_id, which has no completion command; the codes are reserved for that error object once a
   command id is bound to this workflow.
 gui_related: false
@@ -2565,7 +2566,7 @@ canonical_text: >-
   integrity_verification_level, null exactly when that ref is null. archive_pause_status (BRS-033) is the nullable
   status of Plans/project_system_contracts.schema.json $defs project_archive_backup_child_result_v1 (paused,
   no_policy, not_reached or refused), null when no archive pause applies. Restore lineage (BRS-033) is a field with
-  provenance gap; gap_note: BRS-033 names it but gives it no shape, so it is left untyped here.
+  provenance: gap; gap_note: BRS-033 names it but gives it no shape, so it is left untyped here.
   BRS-033 adds archive-pause status and restore lineage without making Projects a second status calculator. Keep last complete and last verified visible beside a newer failed/unverified attempt. New Project default inclusion and app canonical record coverage do not change the brief capture barrier or grant a long writer lock.
 gui_related: true
 gui_classification_reason: "Shows the last verified backup and what a restore would lose."

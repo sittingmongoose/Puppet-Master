@@ -4,7 +4,7 @@ Source: `Plans/Planning_Ledger_System.md`
 
 Source lines: L1034-L1251
 
-Source SHA256: `4df58b72b2f65a562831593848a5477ca7ed125e88cc4c789de108f9446e0837`
+Source SHA256: `03cdd2ee1889386f08109cb8e20b5e98796e717f646ef5b9eb8dad0e30e82261`
 
 ---
 
@@ -34,16 +34,16 @@ canonical_text: >-
   parent_event_ids[], accepted_atom_ids[], rejected_atom_ids[] and unapplied_event_ids[] are arrays of unique
   non-empty strings; expected_projection_version, expected_current_version, committed_projection_version and
   projection_version are non-negative integers, expected_projection_version nullable when omitted;
-  validation_receipt_ref is a non-empty string. Three shapes are gap markers: event_type values (provenance gap;
-  gap_note: no closed list of ledger event types exists), the per-event_type payload schema (provenance gap;
+  validation_receipt_ref is a non-empty string. Three shapes are gap markers: event_type values (provenance: gap;
+  gap_note: no closed list of ledger event types exists), the per-event_type payload schema (provenance: gap;
   gap_note: no payload schema per event type exists), and the item shapes of open_item_updates[] and
-  conflict_records[] (provenance gap; gap_note: no record shape is defined for either).
-  Failure results, each a refusal that writes nothing: append_event returns stale_revision when
-  expected_projection_version is set and differs from the current projection version, and idempotency_conflict when
-  the idempotency_key was used with a different request digest (the same key and digest returns the original
-  event); commit_turn returns stale_revision when expected_current_version differs from the current version, and
-  idempotency_conflict when turn_id was already committed with a different request digest (the same turn_id and
-  digest returns the original result); a commit that fails after partial writes leaves the thread
+  conflict_records[] (provenance: gap; gap_note: no record shape is defined for either).
+  Failure results, each a refusal that writes nothing. After scope and authorization checks, append_event and
+  commit_turn first resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
+  same key and digest returns the original event or result, and a different digest is idempotency_conflict. Only a
+  new write runs the version check, returning stale_revision when expected_projection_version (append_event, when set)
+  or expected_current_version (commit_turn) differs from the current version. A commit that fails after partial writes
+  leaves the thread
   ledger_sync_blocked as PLS-015 requires. import_package returns import_path_traversal, import_absolute_path,
   import_symlink_escape, import_package_too_large, import_expanded_too_large, or import_ledger_collision (an id or
   name collision with no recorded replace or keep-both policy).

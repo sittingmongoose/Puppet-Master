@@ -4,7 +4,7 @@ Source: `Plans/MiscPlan.md`
 
 Source lines: L1381-L6366
 
-Source SHA256: `19edeb70a57aaee95bf356ded4db4c263e1df1c8b2ec1e446598164e72510fe2`
+Source SHA256: `419fadb04a7ecd8b7a500791324a901641eb5c703af7ee57f17f9a69e358d5ca`
 
 ---
 
@@ -643,8 +643,8 @@ canonical_text: >-
   run_git_clean_with_excludes is the only git-clean helper, reads cleanup_exclude_patterns from the cleanup module, emits one -e per exclude pattern, uses shared git binary resolution, and is called only by prepare_working_directory or manual Clean workspace.
   Its Result<()> fails with one of two declared codes, and a failure removes nothing further: git_executable_unavailable
   when shared git binary resolution returns no executable (the same None case on which GitManager fails its operation), and
-  git_clean_failed when the git clean process cannot start or exits non-zero, carrying the exit status and a redacted stderr
-  excerpt. clean_untracked false returns Ok(()) without running git. How a caller treats either failure stays with that caller
+  git_clean_failed when the git clean process cannot start (carrying the launch error) or exits non-zero (carrying the
+  exit status and a redacted stderr excerpt). clean_untracked false returns Ok(()) without running git. How a caller treats either failure stays with that caller
   (prepare_working_directory's best-effort rule).
 gui_related: false
 gui_classification_reason: The unit covers backend cleanup, retention, security, storage, or execution-contract behavior rather than direct GUI presentation.

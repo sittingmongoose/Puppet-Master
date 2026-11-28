@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L25605-L26016
 
-Source SHA256: `c0eb8c95078ef8e2a8d41dbca91d10fab552be59e3ab812fd59be0a4923c031a`
+Source SHA256: `07ccd1708b1504578df1445fd94a3cafbe84b37a1dc1fd1114f017a5fb4651e9`
 
 ---
 
@@ -313,21 +313,21 @@ Family payloads and state machines:
 
 | Family | Required payload fields | States | Transitions |
 | --- | --- | --- | --- |
-| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded` | `requested -> collecting -> confirmed|denied|downgraded|escalated`; any terminal state may move to `superseded` with lineage. |
-| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded` | `draft -> eligible -> approved|rejected|paused_hitl`; `paused_hitl -> approved|rejected`; approved records may move to `revoked` or `superseded` only by compensating record. |
-| `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded` | `requested -> validated -> applied|rejected`; `applied -> rolled_back|superseded` only with a decision and transition report. |
-| `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing|stale|degraded|unavailable`; non-current states return to `current` only after canonical revalidation evidence. |
+| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal state may move to `superseded` with lineage. |
+| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record. |
+| `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded` | `requested -> validated -> applied\|rejected`; `applied -> rolled_back\|superseded` only with a decision and transition report. |
+| `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing\|stale\|degraded\|unavailable`; non-current states return to `current` only after canonical revalidation evidence. |
 
 State machine closure for the four families (the initial states are drafted from each family's transitions, not stated by canon; terminal states and the triggers the owner text states):
 
 | Family | Initial state | Terminal states | Triggers stated | Triggers not stated (recorded gaps) |
 | --- | --- | --- | --- | --- |
-| `corroboration` | `requested` | `superseded` is final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id` | `requested -> collecting`; `collecting -> confirmed|denied|downgraded|escalated` |
-| `promotion` | `draft` | `rejected`, `revoked`, `superseded` | `approved -> revoked|superseded`: a compensating record | `draft -> eligible`; `eligible -> approved|rejected|paused_hitl`; `paused_hitl -> approved|rejected` |
-| `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded` | `applied -> rolled_back|superseded`: a `decision_ref` and a `state_transition_report_ref` | `requested -> validated`; `validated -> applied|rejected` |
-| `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence | `current -> refreshing|stale|degraded|unavailable` |
+| `corroboration` | `requested` | `superseded` is final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id` | `requested -> collecting`; `collecting -> confirmed\|denied\|downgraded\|escalated` |
+| `promotion` | `draft` | `rejected`, `revoked`, `superseded` | `approved -> revoked\|superseded`: a compensating record | `draft -> eligible`; `eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected` |
+| `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref` | `requested -> validated`; `validated -> applied\|rejected` |
+| `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence | `current -> refreshing\|stale\|degraded\|unavailable` |
 
-A transition the table names without its trigger is a recorded gap (provenance gap; the owner text names the transition but not what causes it) that reaches Plans/Plan_To_Node_Compilation.md#PNC-038; no transition outside these tables is admitted. Two outcomes are stated nowhere and remain open questions for this owner: what happens to a record in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) when the work it belongs to is cancelled or abandoned, and whether `projection_trust` may move between two non-current states without first returning to `current`.
+A transition the table names without its trigger is a recorded gap (provenance: gap; gap_note: the owner text names the transition but not what causes it) that reaches Plans/Plan_To_Node_Compilation.md#PNC-038; no transition outside these tables is admitted. Two outcomes are stated nowhere and remain open questions for this owner: what happens to a record in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) when the work it belongs to is cancelled or abandoned, and whether `projection_trust` may move between two non-current states without first returning to `current`.
 
 Family payload field types. Basis is `canon` where the table above or another owner states the type, `drafted` where the type is chosen from the field's name and its neighbours (the shared envelope types ids and refs as strings and ref lists as arrays of strings), and a gap where nothing can be inferred.
 
@@ -338,10 +338,10 @@ Family payload field types. Basis is `canon` where the table above or another ow
 | `corroboration` | `required_reviewer_count` | positive integer | drafted |
 | `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]` | array of unique string refs | drafted |
 | `corroboration` | `verdict` | string | drafted: canon names no values; the closed list is still open |
-| `corroboration` | `confidence` | not stated | provenance gap; gap_note: canon gives no scale, range or value list for confidence, so its type is left to this owner |
+| `corroboration` | `confidence` | not stated | provenance: gap; gap_note: canon gives no scale, range or value list for confidence, so its type is left to this owner |
 | `corroboration` | `concern_refs[]?` | optional array of string refs | drafted |
 | `promotion` | `promotion_id` | string id | drafted |
-| `promotion` | `promotion_class` | string | drafted: canon names no values; the closed list is still open |
+| `promotion` | `promotion_class` | enum `lane_to_package`, `package_to_seam_available`, `seam_complete` for build promotion records | canon: Plans/Contracts_V0.md promotion classes (CV-068) and Plans/Orchestrator_Page.md promotion classes; whether a promotion record outside build promotion carries another class is not stated |
 | `promotion` | `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref` | string ref | drafted |
 | `promotion` | `required_evidence_refs[]` | array of string refs | drafted |
 | `promotion` | `hitl_required` | boolean | drafted: whether a person must act, beside the `paused_hitl` state |
