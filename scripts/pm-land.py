@@ -3393,6 +3393,48 @@ def verify_witness(folder, host, raw):
                       f" {result.stderr.strip()}")
 
 
+def require_single_landing(pinned: str) -> Optional[str]:
+    # Review OPUS A1: the single-landing route must not skip a batch's judgment. An open batch whose
+    # batch-start is behind origin/main has landed at least one member, so nothing ordinary lands until it
+    # closes; a batch with nothing landed yet is still at its batch-start and passes, as its first member
+    # is judged exactly as a single landing.
+    holder = holder_verdict(LOCK_DIR)
+    fields = holder["fields"] if holder["held"] else {}
+    if fields.get("batch-start-conflict"):
+        raise Refusal("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
+                      + "; rewrite it with the one open batch's")
+    start = fields.get("batch-start")
+    if not start and (fields.get("batch-landing") or fields.get("batch-first-push")
+                      or fields.get("batch-first-push-conflict")):
+        raise Refusal("holder.txt carries batch landing/push lines without a `batch-start:` line; "
+                      "rewrite it with the open batch's `batch-start:` before landing")
+    if start and not valid_full_sha(start):
+        raise Refusal(f"holder.txt names a batch-start that is not a full 40-character SHA: {start!r}; rewrite "
+                      "it with the one open batch's batch-start")
+    if start and pinned != start:
+        raise Refusal(f"holder.txt names an open batch at batch-start {start}, and origin/main {pinned} has "
+                      "moved past it: a landing inside the batch is verified with --batch-start <that SHA>, and "
+                      "the batch's closing follow-up with --batch-close. Nothing else lands until it closes")
+    return start
+
+
+def require_verified_batch_member(shared, start, pinned, head, record):
+    rows = require_open_batch(shared, start, pinned)
+    if record["exit_code"] not in (0, 1):
+        raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
+                      "stay on exit 0 or 1, so this landing is judged by its report, not as a batch member")
+    if not light_only(record) and not record.get("row_report"):
+        raise Refusal("the receipt records no row report: inside a batch, check with --base <full batch-start> on "
+                      "a landing check that prints --row-report, so the next member has what it compares with")
+    if not is_ancestor(shared, pinned, head):
+        raise Refusal(f"origin/main {pinned} is not an ancestor of the checked commit {head}: rebase on the current "
+                      "origin/main and check again, so the push is a fast-forward")
+    # The strict rule, judged under the lock against the pinned predecessor: an earlier batch-check is never
+    # enough, because the handoff can change which member this receipt is (review ASTRA A2-4). It reads the
+    # rows validated just above, never `holder.txt` again (review R7-B1).
+    require_batch_judgment(shared, start, head, pinned, record, rows, len(rows) + 1)
+
+
 def verify_concepts_publication(root, lease, head, receipt):
     # The lease is also the input scope. Keep it usable if one push target already published this commit.
     path, folder, raw, record = read_landing_receipt(receipt)
@@ -3409,10 +3451,20 @@ def verify_concepts_publication(root, lease, head, receipt):
     if record["shard_exit_code"] != 0:
         raise Refusal(f"receipt shard check exit {record['shard_exit_code']} blocks publication")
     verify_witness(folder, record["host"], raw)
-    publication_preflight(root, lease, head, record["ignored_inputs"])
+    publication_preflight(root, base, head, record["ignored_inputs"])
     require_record_bytes(path, raw, record, True)
+    ref = record["topic"]
+    tips = origin_refs(root, MAIN_REF, ref)
+    if tips[ref] != head:
+        raise Refusal(f"published topic {ref} changed from checked commit {head} to {tips[ref]}")
+    if tips[MAIN_REF] not in (lease, head):
+        raise Refusal(f"published origin/main {tips[MAIN_REF]} differs from publication lease {lease}")
     if revision(root, MAIN_REF) != head:
         raise Refusal("local main changed during receipt verification")
+    # Even if a push target already has head, judge the same predecessor and batch rows as the first push.
+    start = require_single_landing(lease) if base == lease else base
+    if start is not None:
+        require_verified_batch_member(root, start, lease, head, record)
 
 
 def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
@@ -3438,27 +3490,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         if batch_close:
             closing = require_batch_close(SHARED, pinned, head)
         else:
-            # Review OPUS A1: the single-landing route must not skip a batch's judgment. An open batch whose
-            # batch-start is behind origin/main has landed at least one member, so nothing ordinary lands until it
-            # closes; a batch with nothing landed yet is still at its batch-start and passes, as its first member
-            # is judged exactly as a single landing.
-            holder = holder_verdict(LOCK_DIR)
-            fields = holder["fields"] if holder["held"] else {}
-            if fields.get("batch-start-conflict"):
-                raise Refusal("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
-                              + "; rewrite it with the one open batch's")
-            start = fields.get("batch-start")
-            if not start and (fields.get("batch-landing") or fields.get("batch-first-push")
-                              or fields.get("batch-first-push-conflict")):
-                raise Refusal("holder.txt carries batch landing/push lines without a `batch-start:` line; "
-                              "rewrite it with the open batch's `batch-start:` before landing")
-            if start and not valid_full_sha(start):
-                raise Refusal(f"holder.txt names a batch-start that is not a full 40-character SHA: {start!r}; rewrite "
-                              "it with the one open batch's batch-start")
-            if start and pinned != start:
-                raise Refusal(f"holder.txt names an open batch at batch-start {start}, and origin/main {pinned} has "
-                              "moved past it: a landing inside the batch is verified with --batch-start <that SHA>, and "
-                              "the batch's closing follow-up with --batch-close. Nothing else lands until it closes")
+            require_single_landing(pinned)
     else:
         # Batch mode: the receipt's base is the batch-start, which is behind main once the first member pushed.
         # The rule's own record must still open exactly that batch, and every commit main has landed since it
@@ -3467,20 +3499,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         if checked_base != checked_batch:
             raise Refusal(f"a batch member's receipt base is {checked_base}, but --batch-start is {checked_batch}. Inside "
                           "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
-        held_rows = require_open_batch(SHARED, checked_batch, pinned)
-        if record["exit_code"] not in (0, 1):
-            raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
-                          "stay on exit 0 or 1, so this landing is judged by its report, not as a batch member")
-        if not light_only(record) and not record.get("row_report"):
-            raise Refusal("the receipt records no row report: inside a batch, check with --base <full batch-start> on "
-                          "a landing check that prints --row-report, so the next member has what it compares with")
-        if not is_ancestor(SHARED, pinned, head):
-            raise Refusal(f"origin/main {pinned} is not an ancestor of the checked commit {head}: rebase on the current "
-                          "origin/main and check again, so the push is a fast-forward")
-        # The strict rule, judged under the lock against the pinned predecessor: an earlier batch-check is never
-        # enough, because the handoff can change which member this receipt is (review ASTRA A2-4). It reads the
-        # rows validated just above, never `holder.txt` again (review R7-B1).
-        require_batch_judgment(SHARED, checked_batch, head, pinned, record, held_rows, len(held_rows) + 1)
+        require_verified_batch_member(SHARED, checked_batch, pinned, head, record)
     if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
         raise Refusal("shared checkout must be on main")
     shared_head = revision(SHARED, "HEAD^{commit}")
@@ -3511,10 +3530,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         moved = full_main(SHARED)
         if moved != pinned:
             raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
-        held_rows = require_open_batch(SHARED, checked_base, pinned)
-        if not is_ancestor(SHARED, pinned, head):
-            raise Refusal(f"origin/main {pinned} is no longer an ancestor of the checked commit {head}")
-        require_batch_judgment(SHARED, checked_batch, head, pinned, record, held_rows, len(held_rows) + 1)
+        require_verified_batch_member(SHARED, checked_base, pinned, head, record)
         say(f"Verified {head} against batch-start {checked_base} on {host}. Landing checker exit {record['exit_code']}.")
     else:
         moved = full_main(SHARED)

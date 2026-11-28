@@ -4187,7 +4187,7 @@ class ConceptsLandingTests(unittest.TestCase):
         self.git(self.shared, "push", "--force", "origin", f"{self.head}:{self.ref}")
         self.git(self.shared, "reset", "--keep", self.base)
 
-    def concept_receipt(self, *, lint=0, shard=0, full=None):
+    def concept_receipt(self, *, lint=0, shard=0, full=None, main=None):
         self.cleanup()
         self.folder = self.runs / "concepts-run"
         self.folder.mkdir()
@@ -4216,7 +4216,7 @@ class ConceptsLandingTests(unittest.TestCase):
         with (patch.object(land, "capture", side_effect=capture),
               patch.object(land, "enable_child_subreaper", return_value=False)):
             land.remote_check(self.folder, "nas1", self.ref, self.head, self.tree, self.base,
-                              concepts_only=True, compare_full=full is not None)
+                              main=main, concepts_only=True, compare_full=full is not None)
         self.assertEqual(calls, ["shards", "paths"] + (["full"] if full is not None else []))
         return land.read_json(self.path)
 
@@ -4313,6 +4313,43 @@ class ConceptsLandingTests(unittest.TestCase):
                                       self.base, self.base, False, concepts_only=True, compare_full=True)
         self.assertIn("Landing checker exit 0", output.getvalue())
         self.assertIn("Concepts-only comparison exit 0", output.getvalue())
+
+    def test_publish_rejects_light_member_after_a_full_batch_predecessor(self):
+        self.put(self.shared, "scripts/first.py", "full check\n")
+        self.git(self.shared, "add", "--", "scripts/first.py")
+        self.git(self.shared, "commit", "-m", "first batch member requires the full check")
+        predecessor = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "push", "origin", f"{predecessor}:{land.MAIN_REF}")
+        self.git(self.shared, "fetch", "origin")
+        self.topic("Concepts/page.html")
+        self.concept_receipt(main=predecessor)
+        self.lock = land.LOCK_DIR
+        BatchVerifyTests.earlier_receipt(self, predecessor)
+        BatchVerifyTests.holder(self, self.base,
+                                [f"fix/first {predecessor} {self.folder / 'earlier.record.json'}"])
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            reason = "the previous member has a full landing report"
+            with self.assertRaisesRegex(land.Refusal, reason):
+                land.verify_receipt(self.path, self.head, batch_start=self.base)
+            with self.assertRaisesRegex(land.Refusal, reason):
+                land.publish_main(self.shared, predecessor, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), predecessor)
+
+    def test_publish_rechecks_batch_age_after_verify(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        self.lock = land.LOCK_DIR
+        BatchVerifyTests.holder(self, self.base)
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.verify_receipt(self.path, self.head, batch_start=self.base), 0)
+            held = self.lock / "held/holder.txt"
+            first_push = land.iso(land.now_utc() - timedelta(hours=3))
+            held.write_text(held.read_text() + f"batch-first-push: {first_push}\n", encoding="utf-8")
+            with self.assertRaisesRegex(land.Refusal, "past the two hours"):
+                land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
     def test_light_members_compare_passing_results_in_a_batch(self):
         self.topic("Concepts/first.html")
