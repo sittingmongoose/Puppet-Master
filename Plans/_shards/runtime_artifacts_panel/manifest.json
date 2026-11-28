@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T21:40:04Z",
+  "generated_at_utc": "2026-11-28T21:56:51Z",
   "index_path": "Plans/_shards/runtime_artifacts_panel/00-index.md",
-  "index_sha256": "fda0b82ffa029f0f4c3530b7baceec111ad0001055418d8bcd290afd51515e2c",
+  "index_sha256": "8f7b2a8559a6412421d4f26f4966f2d23c8518c11c760ca35d13360f854b77be",
   "manifest_path": "Plans/_shards/runtime_artifacts_panel/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/runtime_artifacts_panel/001-preamble.md",
-      "sha256": "4813d9b2cbd31f2925b12092e99bdc02a8723a66d261043f034419cf1147206c",
+      "sha256": "496b92767a2ff4ba822d62283ca43e53ca80cdf4ee75d753a3b7c1e1c8f45548",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/runtime_artifacts_panel/002-canonical-owner-section-requirements.md",
-      "sha256": "f9aa3926f365af8c13e1c626bf3b3bf5fac2c7d21b3825c723b129a2011c67b4",
+      "sha256": "9f8781c032f760b1d635f9d157c986ddc5e21e5564e27bae97a51a098a00a81d",
       "shard_id": "002",
       "source_line_end": 16,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Purpose and scope",
       "path": "Plans/_shards/runtime_artifacts_panel/003-1.-purpose-and-scope.md",
-      "sha256": "629dee0f8de0dcb586db49c1bdb4ac8b1ea3db6c02bb6b344b64798f48fe3ff3",
+      "sha256": "31e14205d6b60732eebe494f499dd3ec68f4634c0b073cd2bef560bcf7d5afe3",
       "shard_id": "003",
       "source_line_end": 48,
       "source_line_start": 18,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Two artifact families (no conflation)",
       "path": "Plans/_shards/runtime_artifacts_panel/004-2.-two-artifact-families-no-conflation.md",
-      "sha256": "e8cda64c70ee61cccf5380bb7b33f0138e86c961f4ecd186fd0646ca505f3ff2",
+      "sha256": "7efa40bf17a2b3338e3218b932893248d80a822cca73b72b65c5a4a313ab5e40",
       "shard_id": "004",
       "source_line_end": 52,
       "source_line_start": 50,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Mechanism: one event type per artifact type",
       "path": "Plans/_shards/runtime_artifacts_panel/005-3.-mechanism-one-event-type-per-artifact-type.md",
-      "sha256": "ac7338f8848c0f8fcf15efd491cfe97d76abf160e10bce9d295f1e7cd224ab1d",
+      "sha256": "9e06edb2d7fdc0ed3126c107ad43185cc502f995be888ff56c379de37b6b6bdd",
       "shard_id": "005",
       "source_line_end": 80,
       "source_line_start": 54,
@@ -53,7 +53,7 @@
     {
       "heading": "4. redb key and projector",
       "path": "Plans/_shards/runtime_artifacts_panel/006-4.-redb-key-and-projector.md",
-      "sha256": "af010522e2407d0705cff10e8a5f7b5d4cc63f6addcd0163021ff9741235c127",
+      "sha256": "0b962bddd625eaf1a7e113b587a69402fee8340d355cb0382cdddf11ab58f355",
       "shard_id": "006",
       "source_line_end": 202,
       "source_line_start": 82,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Canonical IDs and task_id rule",
       "path": "Plans/_shards/runtime_artifacts_panel/007-5.-canonical-ids-and-task_id-rule.md",
-      "sha256": "5b24750f87e0556d7d777cc426a179164e2afd9df5d70ed3ba84047f862dd973",
+      "sha256": "55fa72e09d294da18f604255b2a552e175e67d2988debe3ebcff6c9862b251d2",
       "shard_id": "007",
       "source_line_end": 206,
       "source_line_start": 204,
@@ -71,7 +71,7 @@
     {
       "heading": "5A. Debug investigation grouping, manifests, and exports",
       "path": "Plans/_shards/runtime_artifacts_panel/008-5a.-debug-investigation-grouping-manifests-and-exports.md",
-      "sha256": "ca7025c4506b938c8cebebaee1a560f928e65ef5b1653d965fdb0cc16181aed2",
+      "sha256": "4a1c99de06fc869a0eb53a8481478b909d07350e8933100acc434be8da4a8863",
       "shard_id": "008",
       "source_line_end": 277,
       "source_line_start": 208,
@@ -80,7 +80,7 @@
     {
       "heading": "6. reasoning_tokens and cost_usage",
       "path": "Plans/_shards/runtime_artifacts_panel/009-6.-reasoning_tokens-and-cost_usage.md",
-      "sha256": "16e6232af5d62983dd90f94c0addf7059e5bbd9013d07d7993e0f247182f3ef3",
+      "sha256": "73a3354200a9626433f322393f46dab9a70c231988335b828da7589ef561938c",
       "shard_id": "009",
       "source_line_end": 304,
       "source_line_start": 279,
@@ -89,7 +89,7 @@
     {
       "heading": "7. JSON schemas (all required)",
       "path": "Plans/_shards/runtime_artifacts_panel/010-7.-json-schemas-all-required.md",
-      "sha256": "1d43117c3cd4968346e8714454f55dae2c5cebf652f0c305c26207b31669a03c",
+      "sha256": "6ff45291a276653e0f64a2a0675a4f4a4cbb4385fe8b4cc9fdd9d7b5f5d24c6a",
       "shard_id": "010",
       "source_line_end": 339,
       "source_line_start": 305,
@@ -98,7 +98,7 @@
     {
       "heading": "8. Browser recordings",
       "path": "Plans/_shards/runtime_artifacts_panel/011-8.-browser-recordings.md",
-      "sha256": "78998d63e662ac2d249f11bf56f6ca3ac29ffb08035b48cebaae6f0aa1842e18",
+      "sha256": "3a9fedbd02c274f1fc25a83a830243278605229b0e2b94e4672de6d72f94de98",
       "shard_id": "011",
       "source_line_end": 375,
       "source_line_start": 341,
@@ -107,7 +107,7 @@
     {
       "heading": "9. All differentiators MVP",
       "path": "Plans/_shards/runtime_artifacts_panel/012-9.-all-differentiators-mvp.md",
-      "sha256": "69c9a11f192f9f9ead48617a9e07f7181a91058584e6307f492ca094c60d9de4",
+      "sha256": "a2048c5804d3481c03376671dd2288baf4350cda175f0992b990d6171e943b5b",
       "shard_id": "012",
       "source_line_end": 381,
       "source_line_start": 377,
@@ -116,7 +116,7 @@
     {
       "heading": "10. References",
       "path": "Plans/_shards/runtime_artifacts_panel/013-10.-references.md",
-      "sha256": "c0fa70fcf69c060cab00c251596651a912a3852f0df0bcfcd6df1f69ca75554a",
+      "sha256": "9f772ef9b50315ff7962bf21051b5575a0e6689c4db86d61d7293ef6252d410f",
       "shard_id": "013",
       "source_line_end": 389,
       "source_line_start": 383,
@@ -125,7 +125,7 @@
     {
       "heading": "Cross-Surface Operation Receipt Linkage Addendum (2026-03-12)",
       "path": "Plans/_shards/runtime_artifacts_panel/014-cross-surface-operation-receipt-linkage-addendum-2026-03-12.md",
-      "sha256": "185b41602bfcaec537befe536d944e544d36ccad1c08e1bb6649d8bac229256f",
+      "sha256": "22b3ed3c324ced2d2b275a2a841978cb6874a64a0e81d5648c4e7a2dd376f95a",
       "shard_id": "014",
       "source_line_end": 421,
       "source_line_start": 391,
@@ -134,7 +134,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/runtime_artifacts_panel/015-owner-consumer-map.md",
-      "sha256": "3db36000832e3abc1227d934b1a6b153631faa9218144b9bcdfa4c1102a19047",
+      "sha256": "1662faa245b94e4ca31547a958fc70763845f9841aff63f402f4933c1ac7575f",
       "shard_id": "015",
       "source_line_end": 427,
       "source_line_start": 423,
@@ -143,7 +143,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/runtime_artifacts_panel/016-planunits.md",
-      "sha256": "c2840ffd834dfa744a8e366c514b58a79626fcbabf80991936ea1131087a7a2e",
+      "sha256": "2b43ee4ebc5308c3dd8f953fdd02b865b45594d786fb8035c4b049dcac37ab26",
       "shard_id": "016",
       "source_line_end": 435,
       "source_line_start": 429,
@@ -152,7 +152,7 @@
     {
       "heading": "Known-37 recovery artifact projection - 2026-07-18",
       "path": "Plans/_shards/runtime_artifacts_panel/017-known-37-recovery-artifact-projection-2026-07-18.md",
-      "sha256": "305d0075d50afce5704f11e06c2f9b52f89b6004ff30bc1dc3d307dd21d5fcaf",
+      "sha256": "8867f5cd68a0afb0a8cdbbc67c228423233c06feebcf4a9697b1e929e80b7b09",
       "shard_id": "017",
       "source_line_end": 441,
       "source_line_start": 437,
@@ -161,7 +161,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/runtime_artifacts_panel/018-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "c040c9f1df314f3a6ffe035c81913863777d38cb0fa3b718675909ad0273f67c",
+      "sha256": "9d2c06f8027d8cc25ed17a3f7a6f6994bc87731b87a17637d24a6dc9fa65a9b9",
       "shard_id": "018",
       "source_line_end": 668,
       "source_line_start": 443,
@@ -170,7 +170,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/runtime_artifacts_panel/019-migration-coverage.md",
-      "sha256": "1ce04e4dd50f2fa139b874b69c6ca11c87b2d611c2d499bc9e4a3f0be1e16be9",
+      "sha256": "24678f23cc14e0d3be9b513cd8ad0e5821886978ea6096d09052103cd9b4f989",
       "shard_id": "019",
       "source_line_end": 680,
       "source_line_start": 670,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/runtime_artifacts_panel/020-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "18acc65ef9638ef07cc6ae9558c8f82da28e4d068bdd9a23ea6996fc8aac28e9",
+      "sha256": "6768d39bc576b9f73504b3fe97b1bd2b0e5fe752250edab790c157c55675b8c1",
       "shard_id": "020",
       "source_line_end": 719,
       "source_line_start": 682,
@@ -188,7 +188,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/runtime_artifacts_panel/021-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "5cd9452118ae1ac97bd62d814a883bbeab56042ede9d98691a1ce71e4bea71df",
+      "sha256": "5eb4f7bb397dc9b107f1801535b681db73fda3dfdd82201bd11414569b9f62b7",
       "shard_id": "021",
       "source_line_end": 773,
       "source_line_start": 721,
@@ -197,7 +197,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/runtime_artifacts_panel/022-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "208b667f92b5e79252cc54f8ed37621cf597e68670ab44d8f390b77ee6cf5643",
+      "sha256": "edfb796a0c4fdad4f3aeafddaf0919ee801c3414e477f0e5ecd27ae014a36274",
       "shard_id": "022",
       "source_line_end": 848,
       "source_line_start": 775,
@@ -206,7 +206,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/runtime_artifacts_panel/023-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "c58e9526d25b0e89898b9c4fa4836a5a3e975f5badcd431527a4f13d51937c94",
+      "sha256": "5388b65cdd957ff02d5dfd5443cd152dadf61f1ac9d0209a5093204935176ed9",
       "shard_id": "023",
       "source_line_end": 912,
       "source_line_start": 850,
@@ -215,7 +215,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/runtime_artifacts_panel/024-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "659854bdaf46ce7f720cb36d86961f4275fe4b92eafb5123dbe3c8f55a853a80",
+      "sha256": "5ab5c7e7c23017bf6f25285c495a6ceedb28263dad35b092baa4c56d81fd98bb",
       "shard_id": "024",
       "source_line_end": 972,
       "source_line_start": 915,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/runtime_artifacts_panel/025-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "6470ef05be64714e48bba6e820bc31249bc03431e676829dea7393f1fae23b7b",
+      "sha256": "c813a55e05ea2c2264e1d94a3fa6290028ba06ae13d107498566dafed80033d9",
       "shard_id": "025",
       "source_line_end": 1019,
       "source_line_start": 974,
@@ -233,7 +233,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/runtime_artifacts_panel/026-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "a2343c18e0267d96f87a2d7e3c2f9a68acd59c8c5a7441e8f6ae404c05d4581f",
+      "sha256": "49b8190287228644bff8c97ad411cbfadc279ec0aa1cee5978e368fd127fffb3",
       "shard_id": "026",
       "source_line_end": 1432,
       "source_line_start": 1022,
@@ -242,7 +242,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/runtime_artifacts_panel/027-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "1ea18922d1dab47ba94e9ada7c0c32273c1d55fb6e6f4efc8e2329a0dc173359",
+      "sha256": "2a22322d69bb3614017b52105a3651bd0f7cf2456c37fb79d6e18909a1a0ac34",
       "shard_id": "027",
       "source_line_end": 1625,
       "source_line_start": 1434,
@@ -251,7 +251,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/runtime_artifacts_panel/028-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "c8577b3ab1d342d614d31629645ea5fb2903be8d2a9088080c44ee2738fdca6b",
+      "sha256": "6e397bd29b6f59a9ec40fc6f7e4a5ba27d9e96bdae446f1a3d6b30b36059ecf0",
       "shard_id": "028",
       "source_line_end": 1744,
       "source_line_start": 1627,
@@ -260,7 +260,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/runtime_artifacts_panel/029-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "4cdc521b50eba849b753a626cf2a586d0193779802fc13e969ba9c1c53390841",
+      "sha256": "cc95104a80c2a69fcb7e7fb825b1cb76b88ce35cf8f1be13bdddccb9aaed7ffb",
       "shard_id": "029",
       "source_line_end": 1841,
       "source_line_start": 1746,
@@ -269,7 +269,7 @@
     {
       "heading": "Usage Artifact Schema Strictness Addendum - 2026-07-09",
       "path": "Plans/_shards/runtime_artifacts_panel/030-usage-artifact-schema-strictness-addendum-2026-07-09.md",
-      "sha256": "a0c6e06d9b59a2af663d0c2208924602800d7568dc5baa55bf0f5123b86c6fb9",
+      "sha256": "532bd507f5ae6950a7c2fecfa88e3ca9206255257145197993c21741a6c9e004",
       "shard_id": "030",
       "source_line_end": 1927,
       "source_line_start": 1843,
@@ -278,7 +278,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/runtime_artifacts_panel/031-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "d08a2821f1ee9e1ace314835dc464177fda1e309a7497aa6040b64a794118bbf",
+      "sha256": "139387386b2b131b84d9ea5396e3e2dd79cb57996137eb4bf0bd80bfe6be3536",
       "shard_id": "031",
       "source_line_end": 1948,
       "source_line_start": 1929,
@@ -287,7 +287,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/runtime_artifacts_panel/032-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "61c5c0b3229a9f1b4759ef12e1afa270c3a22723dfb3b4ea0f4afa6af5a72d69",
+      "sha256": "2c77600e52e25f2e0791de4e1e2df9cfb9e0e4536af81630f631c10eddfc93dd",
       "shard_id": "032",
       "source_line_end": 1955,
       "source_line_start": 1949,
@@ -296,7 +296,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/runtime_artifacts_panel/033-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "210cd2178363a0fd54d0f87e457e26ba05e06edf01ec35a9412a441d0b079d1f",
+      "sha256": "a7b079fae319e6d89995a6358988447bb6ac7b09390828dc1065857938d21a38",
       "shard_id": "033",
       "source_line_end": 2034,
       "source_line_start": 1957,
@@ -305,7 +305,7 @@
     {
       "heading": "Case L Durable-State Consumer Addendum - 2026-07-17",
       "path": "Plans/_shards/runtime_artifacts_panel/034-case-l-durable-state-consumer-addendum-2026-07-17.md",
-      "sha256": "aaebac95bc064b631bcabed8ed47a7c347cba93c81d99c167390db068b77d597",
+      "sha256": "646671421e94fd522b6a07ff664b29941d977be8055f627299a779c7ce3832b4",
       "shard_id": "034",
       "source_line_end": 2245,
       "source_line_start": 2036,
@@ -314,7 +314,7 @@
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/runtime_artifacts_panel/035-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "e805cea4ff568d2b4f5b6a8a57b1b99b6efa8b8531aacfd9c4c0eb96609eb7ea",
+      "sha256": "f2c06e9c17794907db23c499555487e1de44b3dd4027bf4e84f3389e5c493b3f",
       "shard_id": "035",
       "source_line_end": 2492,
       "source_line_start": 2247,
@@ -323,7 +323,7 @@
     {
       "heading": "Runtime Artifact Event Authority Owner Contract - 2026-09-01",
       "path": "Plans/_shards/runtime_artifacts_panel/036-runtime-artifact-event-authority-owner-contract-2026-09-01.md",
-      "sha256": "96d1f3c485cb7d64ea0a403a4ffa14bde8b2df1186405c063cfab49723e3603b",
+      "sha256": "d2fe625ac20793896e4146832efe05cdebb6974b125bcd14a86e467e4a308366",
       "shard_id": "036",
       "source_line_end": 2675,
       "source_line_start": 2494,
@@ -332,7 +332,7 @@
     {
       "heading": "Run & Debug Revival Addendum - 2026-07-27",
       "path": "Plans/_shards/runtime_artifacts_panel/037-run-debug-revival-addendum-2026-07-27.md",
-      "sha256": "5288f274a1cbfb1da0169d3fa04892042e6189853fa2aed6d5fa7797b93a62fd",
+      "sha256": "6b69f034db6eb30536ca175afa94ae2e0fbd2ff055b69f5b5b394b95a2c88657",
       "shard_id": "037",
       "source_line_end": 2729,
       "source_line_start": 2677,
@@ -341,7 +341,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Plan Revisions, Embeds, And Execution Reports (2026-09-03)",
       "path": "Plans/_shards/runtime_artifacts_panel/038-additive-correction-v4-plan-revisions-embeds-and-execution-repor.md",
-      "sha256": "09b99d9a7478134387be92e815639fecb9aa36d0ebeefbcf2a4501ce3436469e",
+      "sha256": "551a363939821d11181dca0bef6a48e60052f808a428dccb3d8b89bae12e2a51",
       "shard_id": "038",
       "source_line_end": 2822,
       "source_line_start": 2731,
@@ -350,7 +350,7 @@
     {
       "heading": "Notebook Artifact Reference Addendum (2026-09-05)",
       "path": "Plans/_shards/runtime_artifacts_panel/039-notebook-artifact-reference-addendum-2026-09-05.md",
-      "sha256": "85f957ce62ba2a5ce52f1e9bd47e07e5a4bffd080100694b828d31130b8c77c2",
+      "sha256": "88e21b3bf6b20fc13babdfba2e0e59445951cf13cd4ce1fc2c1563847b9d02ef",
       "shard_id": "039",
       "source_line_end": 2859,
       "source_line_start": 2824,
@@ -359,7 +359,7 @@
     {
       "heading": "RAP-056 \u2014 Existing Recording Playback and Watch Bindings",
       "path": "Plans/_shards/runtime_artifacts_panel/040-rap-056-existing-recording-playback-and-watch-bindings.md",
-      "sha256": "faf2ddd626682f65dd92dbb5e33c51634c016f119446cceb72913e2555d254f5",
+      "sha256": "1f33668124f469679291ef4e583ab2ae70b9abd6e45eeb8d756dbc07a674440e",
       "shard_id": "040",
       "source_line_end": 2920,
       "source_line_start": 2861,
@@ -368,7 +368,7 @@
     {
       "heading": "Restore-point created passive record reader",
       "path": "Plans/_shards/runtime_artifacts_panel/041-restore-point-created-passive-record-reader.md",
-      "sha256": "012792208df7f10cbb05b69e3279aa6f69c7f82ba1d932f70a478299919a308b",
+      "sha256": "1f4c6692dcbf29651e69a938f89f7623ca27488e5834cfbd520e66ff94c9ccb5",
       "shard_id": "041",
       "source_line_end": 3027,
       "source_line_start": 2923,
@@ -377,7 +377,7 @@
     {
       "heading": "Deleted restore-point evidence admission",
       "path": "Plans/_shards/runtime_artifacts_panel/042-deleted-restore-point-evidence-admission.md",
-      "sha256": "efb2b4035dff403d91a489959083882cbaf6779be3603141dcfa3e14feceb0a1",
+      "sha256": "b44dc85549f2cf6c1a3f59735eda2b4ccc0ebdb1df156a266e791bc2fa0d7079",
       "shard_id": "042",
       "source_line_end": 3093,
       "source_line_start": 3030,
@@ -386,7 +386,7 @@
     {
       "heading": "Expired restore-point evidence admission",
       "path": "Plans/_shards/runtime_artifacts_panel/043-expired-restore-point-evidence-admission.md",
-      "sha256": "0434a7f42f512d12c282c5d900653ef3f1e6d5965f999477ae5b2ffe90706351",
+      "sha256": "4fdd25ee03c6d215064286499307e6b96b6ad3c0f42b0d8f9893bd63c449617d",
       "shard_id": "043",
       "source_line_end": 3156,
       "source_line_start": 3096,
@@ -395,7 +395,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 The Artifact Viewer Is A Tab Kind (2026-10-09)",
       "path": "Plans/_shards/runtime_artifacts_panel/044-dl-180-to-dl-185-the-artifact-viewer-is-a-tab-kind-2026-10-09.md",
-      "sha256": "cfe68ca0759e62b69a5949cf4162d7aeb5cc9a740a6336a0333aecbd04309e2d",
+      "sha256": "bb9f449b386c3464443fcd9903411fa1d848551ebc5aa825c45124d5bb699cad",
       "shard_id": "044",
       "source_line_end": 3276,
       "source_line_start": 3158,
@@ -404,7 +404,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/runtime_artifacts_panel/045-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "86e138076732c2ca9234cd9c76272354fff26de6868c1c9bff513d4ed517576b",
+      "sha256": "d64005acbf42b286b7e5ae147d73d14508f50141c076f7bab2bdc916000efc34",
       "shard_id": "045",
       "source_line_end": 3643,
       "source_line_start": 3278,
@@ -413,7 +413,7 @@
     {
       "heading": "Runtime artifact event contracts prepared without admission \u2014 2026-11-04",
       "path": "Plans/_shards/runtime_artifacts_panel/046-runtime-artifact-event-contracts-prepared-without-admission-2026.md",
-      "sha256": "5ee9ed853cb9a8a5b6cd5c3fcbd7e268d0c4a75f887c535fd1c5145783a0d554",
+      "sha256": "0560bc9a97c3090c8e4cc4fb496836095af758d1858f67b0202347f8104cf610",
       "shard_id": "046",
       "source_line_end": 4417,
       "source_line_start": 3646,
@@ -423,6 +423,6 @@
   "source": {
     "line_count": 4417,
     "path": "Plans/Runtime_Artifacts_Panel.md",
-    "sha256": "29b478c7cf189884107b1929539a3848bc9a49805971921b8a5a08214ee7228c"
+    "sha256": "21fe34ee13ccbecf0b9d88ff6584d0129e3cb843f76c8fedb40132d3f05aa49f"
   }
 }

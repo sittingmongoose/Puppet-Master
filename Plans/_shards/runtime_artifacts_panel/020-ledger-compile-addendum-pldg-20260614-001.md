@@ -4,7 +4,7 @@ Source: `Plans/Runtime_Artifacts_Panel.md`
 
 Source lines: L682-L719
 
-Source SHA256: `29b478c7cf189884107b1929539a3848bc9a49805971921b8a5a08214ee7228c`
+Source SHA256: `21fe34ee13ccbecf0b9d88ff6584d0129e3cb843f76c8fedb40132d3f05aa49f`
 
 ---
 
@@ -19,7 +19,7 @@ status: accepted
 owner_doc: Plans/Runtime_Artifacts_Panel.md
 canonical_text: >-
   The structural defect recorded as "Runtime_Artifacts_Panel missing §2 and §5" is resolved by the Section 2 and Section 5 headings and their anchors.
-  Section 2 routes to the artifact family boundary in RAP-003. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing.
+  Section 2 routes to the artifact family boundary in RAP-003 and to the index and manifest orientation. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing, states the Contracts task_id rule, and routes to 5A to 5C for investigation grouping, export taxonomy and external provider-native artifacts.
   Browser recordings are covered by RAP-021.
 gui_related: true
 gui_classification_reason: Runtime Artifacts Panel is a user-visible panel, and missing section anchors affect visual/navigation documentation.

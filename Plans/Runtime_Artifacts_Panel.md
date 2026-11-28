@@ -49,7 +49,7 @@ Behavioral rules:
 
 ## 2. Two artifact families (no conflation)
 
-See [RAP-003](#rap-003---purpose-scope-and-family-boundary) for the boundary between the Project Plan Package for user-project outputs and Runtime Artifacts for agent-run outputs.
+See [RAP-003](#rap-003---purpose-scope-and-family-boundary) for the boundary between the Project Plan Package for user-project outputs and Runtime Artifacts for agent-run outputs. For the artifact model, index and manifest orientation see [4. redb key and projector](#4-redb-key-and-projector), [Artifacts index exact indexed fields](#artifacts-index-exact-indexed-fields) and the [Export taxonomy and manifest contract](#export-taxonomy-and-manifest-contract).
 
 ## 3. Mechanism: one event type per artifact type
 
@@ -203,7 +203,7 @@ Runtime artifacts consume these cross-cutting owner contracts without re-owning 
 
 ## 5. Canonical IDs and task_id rule
 
-See [RAP-006](#rap-006---attribution-envelope-bridges) and the [4B attribution rules](#rap-4b-acceptance-carry-through) for canonical IDs and bridge precedence. Artifact opens resolve by `artifact_id`, and `attempt_id` anchors local execution attribution.
+See [RAP-006](#rap-006---attribution-envelope-bridges) and the [4B attribution rules](#rap-4b-acceptance-carry-through) for canonical IDs and bridge precedence. Artifact opens resolve by `artifact_id`, and `attempt_id` anchors local execution attribution. The task_id rule is Contracts' (`Plans/Contracts_V0.md`, artifact payload metadata): surviving `task_id` language in an artifact packet is compatibility metadata unless it is bound through node/package/seam/lane-native execution context. Investigation and export guidance follows in [5A](#5a-debug-investigation-grouping-manifests-and-exports) (debug investigation grouping, manifests and exports), [5B](#5b-export-taxonomy-and-manifests) (export taxonomy and manifests) and [5C](#5c-external-provider-native-artifacts) (external provider-native artifacts).
 
 ## 5A. Debug investigation grouping, manifests, and exports
 
@@ -690,7 +690,7 @@ status: accepted
 owner_doc: Plans/Runtime_Artifacts_Panel.md
 canonical_text: >-
   The structural defect recorded as "Runtime_Artifacts_Panel missing §2 and §5" is resolved by the Section 2 and Section 5 headings and their anchors.
-  Section 2 routes to the artifact family boundary in RAP-003. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing.
+  Section 2 routes to the artifact family boundary in RAP-003 and to the index and manifest orientation. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing, states the Contracts task_id rule, and routes to 5A to 5C for investigation grouping, export taxonomy and external provider-native artifacts.
   Browser recordings are covered by RAP-021.
 gui_related: true
 gui_classification_reason: Runtime Artifacts Panel is a user-visible panel, and missing section anchors affect visual/navigation documentation.
