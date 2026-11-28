@@ -4502,15 +4502,38 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
-  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked with a
-  failure_code from the shared owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and,
-  where the kind alone is not enough, a closed failure_detail (2026-11-28 spec completeness repair): target_not_found
-  when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
-  the confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the dispatcher
-  as invalid_args), with active_run_in_thread while a run is active in the thread,
-  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the dispatcher response carries the CV-333 code paired with its failure_code, following the Goal cancellation profile in Plans/storage-plan.md (drafted). invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable; command_not_registered with unknown_command; cancelled with internal_error. This failure_code rule applies to every command whose result is ChatOwnerCommandResultV2. Which of outcome rejected or blocked a refusal returns is not stated (provenance gap). A legal hold
-  is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
-  for the hold.
+  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked, and its
+  refusal is declared as a shared owner error kind (Plans/Commands_System.md, Typed error vocabulary, CS-078) with,
+  where the kind alone is not enough, a failure detail (2026-11-28 spec completeness repair) - target_not_found when
+  the thread is missing or already deleted; precondition_failed with detail confirmation_required when the
+  confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the
+  dispatcher as invalid_args), with detail active_run_in_thread while a run is active in the thread, and with no
+  detail when deletion_family_available is unmet; or permission_denied. A legal hold is not a
+  failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits for the
+  hold.
+
+  Owner-refusal rule for chat commands (this unit states it for every chat unit that cites it). Result carrier -
+  ChatOwnerCommandResultV2 has no field for the kind or the detail, and its digest binds the original result on
+  replay, so carrying them is a recorded gap (provenance: gap; gap_note: a successor edition of
+  ChatOwnerCommandResultV2 must add both, keep a reader for the V2 shape and digest, and constrain each detail to its
+  kind and command, as its own schema task; this unit does not widen the closed V2 result). Each detail belongs to one
+  kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
+  already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
+  precondition_failed, cmd.chat.web.cancel; web_operation_not_terminal, precondition_failed,
+  cmd.chat.web.request_again; worktree_already_bound, precondition_failed, cmd.chat.worktree.create and the binding of
+  ACD-327; branch_exists, precondition_failed, cmd.chat.worktree.create; worktree_create_failed, owner_unavailable,
+  cmd.chat.worktree.create. Layers - before dispatch the dispatcher refuses with its own CV-333 code and no owner
+  result (unknown_command only for a command it does not know, invalid_args for invalid or missing arguments,
+  blocked_state_required for a declared precondition unmet at admission). After dispatch the owner refuses with one of
+  the kinds above, including precondition_failed for a condition the dispatcher did not verify at admission (one first
+  evaluated during the operation included) or one that changed after admission. The response then carries the CV-333
+  code paired with the kind (drafted, following the Goal cancellation profile in Plans/storage-plan.md) -
+  invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and
+  stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with
+  blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable. An
+  owner never returns command_not_registered through this result, and a cancelled outcome carries no response error.
+  Which of outcome rejected or blocked a refusal returns is not stated (provenance: gap; gap_note: no owner text says
+  when a refusal is rejected and when it is blocked).
 
 
   Current projects-refresh contract: No project is genuine application scope, with a named fixed Computer after
@@ -11685,17 +11708,22 @@ canonical_text: >-
   cmd.terminal.restart_session is owner-doc lineage for the same replace-with-new-runtime action and is not a
   second command.
   Amended 2026-10-09 (DL-181): cmd.terminal.reveal reveals the session's tab wherever it is, never the bottom panel; cmd.terminal.reattach_section retires with detached sections; cmd.terminal.restart_session is a retired spelling, not lineage for an alias (UCC-201, UCC-202).
-  Failure results (2026-11-28 spec completeness repair): reveal, terminate_session and kill_session return
-  TerminalActionResultV2 status refused, and the CV-333 UICommandResponse error carries the declared code, narrowed
-  from the closed set as the UCC-230 error_narrowing rule does: stale_projection when terminal_session_id no longer
-  names a session; blocked_state_required when terminate_session or kill_session targets a session that is not live
-  (session_live unmet; this unit names no state list of its own, because
-  Section15 and Plans/assistant-chat-design.md list different terminal session states); and invalid_args, permission_denied, handler_unavailable or
-  internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a session that no longer
-  exists because the reveal acts on a projected terminal tab whose session is gone, the stale-disabled case of the
-  UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination, and the closed CV-333 set
-  has no closer code. Whether a repeat terminate_session or kill_session is accepted while termination is already in progress is not stated
-  (provenance gap). cmd.terminal.reattach_section is retired and has no handler or failure result.
+  Failure results (2026-11-28 spec completeness repair): a refusal before dispatch (invalid_args for invalid
+  arguments, permission_denied or handler_unavailable at admission, stale_projection when the dispatcher can tell
+  terminal_session_id no longer names a session, blocked_state_required when session_live is unmet at admission)
+  returns only the CV-333 UICommandResponse error and no TerminalActionResultV2, whose operation_id requires a
+  dispatched operation. After dispatch, reveal, terminate_session and kill_session refuse with TerminalActionResultV2
+  status refused and the response carries the code, narrowed from the closed set as the UCC-230 error_narrowing rule
+  does: stale_projection when terminal_session_id no longer names a session; blocked_state_required when
+  terminate_session or kill_session targets a session that is not live (session_live unmet; this unit names no state
+  list of its own, because Section15 and Plans/assistant-chat-design.md list different terminal session states);
+  permission_denied; or internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a
+  session that no longer exists because the reveal acts on a projected terminal tab whose session is gone, the
+  stale-disabled case of the UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination,
+  and the closed CV-333 set has no closer code. Whether a repeat terminate_session or kill_session is accepted while
+  termination is already in progress is a recorded gap (provenance: gap; gap_note: no owner text says whether a second
+  request is accepted, refused or ignored while the first is in progress). cmd.terminal.reattach_section is retired
+  and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.
 depends_on: [UCC-067, UCC-068, DL-181]
@@ -11943,17 +11971,19 @@ canonical_text: >-
   Provider -> models registry per ACD-437), and
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
-  All six return ChatOwnerCommandResultV2, and a rejected or blocked outcome carries a failure_code from the shared
-  owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and, where the kind alone is not
-  enough, a closed failure_detail (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found
-  for an unknown web_operation_id and precondition_failed with failure_detail already_terminal for an operation no
-  longer in flight; cmd.chat.web.request_again returns target_not_found, or precondition_failed with
-  web_operation_not_terminal while the operation is still in flight; cmd.chat.switch_thread returns target_not_found
-  for a missing or deleted thread; cmd.chat.queue.remove returns target_not_found for an entry that is no longer in
-  the queue and precondition_failed with already_dispatched for one already sent; cmd.chat.platform and
-  cmd.chat.plan_thoroughness return invalid_request for a value the owner refuses as outside the platform registry
-  or the three levels, and precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of
-  the six may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the response carries the CV-333 code that UCC-056 pairs with its failure_code.
+  All six return ChatOwnerCommandResultV2; a rejected or blocked outcome is an owner refusal declared as a shared
+  owner error kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, including its recorded
+  result-carrier gap (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
+  cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
+  precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or
+  precondition_failed with no detail for a terminal operation that was neither declined nor cancelled (such as one
+  that completed or failed); cmd.chat.switch_thread returns target_not_found for a missing or deleted thread;
+  cmd.chat.queue.remove returns target_not_found for an entry that is no longer in the queue and precondition_failed
+  with detail already_dispatched for one already sent; cmd.chat.platform and cmd.chat.plan_thoroughness return
+  invalid_request for a value the owner refuses as outside the platform registry or the three levels, and
+  precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of the six may also return
+  permission_denied.
 gui_related: true
 gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]
@@ -16898,10 +16928,9 @@ owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched message into the running turn
   without stopping the answer and emits chat.message.submitted for that message with delivery_mode steer; it
   never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
-  outcome rejected with failure_code target_not_found (the entry was removed) or precondition_failed with
-  failure_detail already_dispatched (it was already sent), from the shared owner error kinds of CS-078, emits no
-  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the response carries the CV-333 code that UCC-056 pairs with its failure_code. (2026-11-28
-  spec completeness repair).
+  outcome rejected, declared under the UCC-056 owner-refusal rule as target_not_found (the entry was removed) or
+  precondition_failed with detail already_dispatched (it was already sent); it emits no chat.message.submitted and
+  leaves the queue unchanged, and may also return permission_denied (2026-11-28 spec completeness repair).
   cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry
   that later dispatches through the same handler. The other chat controls of ACD-469 through ACD-475 reuse

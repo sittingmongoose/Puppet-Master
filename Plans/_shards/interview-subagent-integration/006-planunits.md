@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L993
+Source lines: L62-L994
 
-Source SHA256: `d7986fe7a49dd22b508a569d02583a3e9d58af156363906d21755d5745af6e7b`
+Source SHA256: `b85df91683497e7809ef3b4fe38adef3d0679fa9c10e42dffdbd2509aa2fc8d9`
 
 ---
 
@@ -71,10 +71,11 @@ canonical_text: >-
   and feed the Contract Layer outputs under the UI wiring SSOTs. GUI wiring is part of the
   Phase 3 (Product/UX) subagent responsibilities.
   Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and
-  completeness. Plans/chain-wizard-flexibility.md#662-contract-unification-pass-deterministic-end-of-interview
-  requires acceptance checks for every interactive element and wiring contract_refs in generated
-  UI plan nodes. Plans/chain-wizard-flexibility.md#663-validation-dry-run-before-execution
-  checks those node references, catalog and matrix coverage, and the absence of unbound actions.
+  completeness. Coverage is owned by the live wiring rules: Plans/UI_Wiring_Rules.md (every interactive element maps
+  to one catalog command, orphans fail, and each Wiring Matrix row carries acceptance_checks and evidence_required)
+  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). Wiring
+  contract_refs on generated UI plan nodes were required only by the retired chain wizard and are a recorded gap
+  (provenance: gap; gap_note: no live owner requires them).
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
 split_recommended: true

@@ -2108,7 +2108,7 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
   - Instructions must be **unambiguous** and **wire-explicit**: every component, config key, and feature must be explicitly wired (e.g. "wire X to Y", "ensure Z is passed to the run config").
   - **DRY Method** must be enforced in generated content (single source of truth, no duplicated logic, tag reusable items). See Plans/interview-subagent-integration.md §5.1.
   - **No partially complete components:** Generated tasks and plans must call out **completeness**: ensure components are fully implemented and wired to the GUI/config/API as intended, and that nothing is "built but not wired" or left as a stub.
-- **Interview plan:** The interview prompt templates and document generators must apply [ACD-199](#acd-199---ai-overseer-documentation) to generated PRD and AGENTS.md so the AI Overseer receives explicit wiring and completeness instructions. The wizard's [Contract Unification Pass](chain-wizard-flexibility.md#662-contract-unification-pass-deterministic-end-of-interview) requires acceptance checks for every interactive element and wiring references in generated UI plan nodes. The [pre-execution dry run](chain-wizard-flexibility.md#663-validation-dry-run-before-execution) checks those node references, catalog and matrix coverage, and the absence of unbound actions.
+- **Interview plan:** The interview prompt templates and document generators must apply [ACD-199](#acd-199---ai-overseer-documentation) to generated PRD and AGENTS.md so the AI Overseer receives explicit wiring and completeness instructions. Acceptance checks for every interactive element and the emitted wiring artifacts are owned by `Plans/UI_Wiring_Rules.md` and `Plans/Project_Output_Artifacts.md`; wiring references on generated UI plan nodes were required only by the retired chain wizard and are a recorded gap (provenance: gap; gap_note: no live owner requires them).
 
 ---
 
@@ -19408,12 +19408,12 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Reverse lookup `worktree_binding_reverse:{worktree_id}` enforces one worktree per thread and one thread per worktree, with explicit error and deep link when already bound.
-  The explicit error is failure_code precondition_failed (a shared owner error kind of CS-078) with failure_detail
-  worktree_already_bound (2026-11-28 spec completeness repair): a binding that would give a worktree a second thread,
-  or a thread a second worktree, is refused, writes no binding and emits no `chat.thread_worktree_bound`; through
-  cmd.chat.worktree.create it is returned as ChatOwnerCommandResultV2 outcome rejected with that failure_code and
-  failure_detail, and the deep link reads the owning thread_id from that reverse lookup (drafted) (the result's own thread_id is the
-  acting thread). Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the response carries the CV-333 code that UCC-056 pairs with its failure_code.
+  The explicit error is a refusal of kind precondition_failed with detail worktree_already_bound, declared under
+  the owner-refusal rule UCC-056 states, with its recorded result-carrier gap (2026-11-28 spec completeness repair):
+  a binding that would give a worktree a second thread, or a thread a second worktree, is refused, writes no binding
+  and emits no `chat.thread_worktree_bound`; through cmd.chat.worktree.create it is returned as
+  ChatOwnerCommandResultV2 outcome rejected, and the deep link reads the owning thread_id from that reverse lookup
+  (drafted; the result's own thread_id is the acting thread).
 gui_related: false
 gui_classification_reason: Reverse lookup and one-to-one enforcement are storage/runtime behavior.
 depends_on: [ACD-326]
@@ -19645,13 +19645,18 @@ canonical_text: >-
   writes `worktree_record`, writes thread binding, emits
   `chat.thread_worktree_bound`, and uses the generated
   `.puppet-master/worktrees/thread-{short_id}` path with numeric suffixes.
-  A failed create returns ChatOwnerCommandResultV2 outcome rejected with a failure_code from the shared owner error
-  kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and, where the kind alone is not enough, a closed
-  failure_detail (2026-11-28 spec completeness repair): precondition_failed with branch_exists when the branch name
-  still collides after the W.15 numeric-suffix attempts; target_not_found when base_ref names no existing branch or
-  ref; precondition_failed with worktree_already_bound when the one-to-one rule of ACD-327 refuses the binding;
-  owner_unavailable with worktree_create_failed when `WorktreeManager::create_worktree` reports any other git error;
-  invalid_request for a branch name that is not a valid git branch name; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the response carries the CV-333 code that UCC-056 pairs with its failure_code. chat.thread_worktree_create_failed (ACD-617) is emitted only where creation was attempted (worktree_create_failed, or branch_exists after the suffix attempts); a refusal before any attempt emits none. A failed create writes no thread binding and emits no
+  A failed create returns ChatOwnerCommandResultV2 outcome rejected, declared as a shared owner error kind with,
+  where needed, a detail under the owner-refusal rule UCC-056 states (2026-11-28 spec completeness repair):
+  precondition_failed with detail branch_exists when the branch name still collides after the W.15 numeric-suffix
+  attempts (first evaluated during creation); target_not_found when base_ref names no existing branch or ref;
+  precondition_failed with detail worktree_already_bound when the one-to-one rule of ACD-327 refuses the binding;
+  owner_unavailable with detail worktree_create_failed when `WorktreeManager::create_worktree` reports any other git
+  error whose effect is known; invalid_request for a branch name that is not a valid git branch name; or
+  permission_denied. A create whose git effect is indeterminate, such as a timeout or a lost process (ACD-617), is not
+  a refusal: the owner outcome is unknown, the dispatcher result is recovery_required with error internal_error, the
+  chat.thread_worktree_create_failed event and its reconciliation evidence are kept, and git is not replayed.
+  chat.thread_worktree_create_failed (ACD-617) is emitted only where creation was attempted; a refusal before any
+  attempt emits none. A refused or failed create writes no thread binding and emits no
   `chat.thread_worktree_bound`; the dialog keeps the inline error (ACD-333).
 gui_related: false
 gui_classification_reason: Worktree creation backend transaction is storage/runtime behavior.

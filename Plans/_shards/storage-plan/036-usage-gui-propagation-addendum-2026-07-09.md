@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L17497-L17576
 
-Source SHA256: `011a9501490dde39a1b11d82bf67e792cc604044560056d51b58776a6c9b8ca9`
+Source SHA256: `b746d3ecd2a12b1dba51cdc023167a6a3800c2ec6c3cef0291697ea24b6ab25a`
 
 ---
 
@@ -86,5 +86,5 @@ SP-234 usage projection field types. Each field is persisted when available, as 
 | receipt refs, as `receipt_refs` | array of nonempty strings | canon: `Plans/runtime_artifact_cost_usage.schema.json` |
 | `projection_freshness` | enum `current`, `refreshing`, `stale` | canon: `Plans/Glossary.md#G-012` |
 | `projection_health` | enum `healthy`, `degraded`, `unavailable` | canon: `Plans/Glossary.md#G-012` |
-| checkpoint cursor | not stated | provenance gap; gap_note: the registered candidate is `dt_usage_event_checkpoint` (`Plans/storage_value_registry.json`, SP-594; value `Plans/dt_event_contracts.schema.json#/$defs/usage_event_checkpoint`, cursor `index_read_token` plus `examined_through_sequence_id`), the `usage.event` reader's checkpoint; the unit does not say whether its cursor is that checkpoint, or which cursor the runtime-artifact projector records carry, so the type stays open for the storage owner |
-| rebuild provenance | not stated | provenance gap; gap_note: canon names rebuild provenance for these records but no fields or type, so it stays open for the storage owner |
+| checkpoint cursor | not stated | provenance: gap; gap_note: the registered candidate is `dt_usage_event_checkpoint` (`Plans/storage_value_registry.json`, SP-594; value `Plans/dt_event_contracts.schema.json#/$defs/usage_event_checkpoint`, cursor `index_read_token` plus `examined_through_sequence_id`), the `usage.event` reader's checkpoint; the unit does not say whether its cursor is that checkpoint, or which cursor the runtime-artifact projector records carry, so the type stays open for the storage owner |
+| rebuild provenance | not stated | provenance: gap; gap_note: canon names rebuild provenance for these records but no fields or type, so it stays open for the storage owner |

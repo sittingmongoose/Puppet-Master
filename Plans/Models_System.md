@@ -2900,15 +2900,16 @@ plan_unit_id: MS-028
 unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
+canonical_text: >-
+  Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
   counting_semantics before cost or budget enforcement reads UF-085 token buckets; raw provider counts may be retained
   for audit, while legacy input_tokens/output_tokens/cache_read_input_tokens/cache_creation_input_tokens/reasoning_tokens
   are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
   a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
   Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
   usage_event schema has no field for token_counting_adapter_id or token_counting_basis, although Plans/Contracts_V0.md
-  asks to preserve them when provider semantics differ, so their event representation is a recorded gap (provenance
-  gap; gap_note, a governed usage_event successor must add them, and this unit does not hand-widen the closed schema).
+  asks to preserve them when provider semantics differ, so their event representation is a recorded gap (provenance:
+  gap; gap_note: a governed usage_event successor must add them, and this unit does not hand-widen the closed schema).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
