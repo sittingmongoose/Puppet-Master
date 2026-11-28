@@ -165358,7 +165358,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-11-28T19:20:47Z",
+  "generated_at_utc": "2026-11-28T20:14:57Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -319577,8 +319577,8 @@
       "source_location": {
         "heading": "UCC-001 - UI Command Catalog Generated Artifact Residual",
         "heading_level": 3,
-        "heading_line": 7007,
-        "line": 7009,
+        "heading_line": 7008,
+        "line": 7010,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "retired",
@@ -320529,8 +320529,8 @@
       "source_location": {
         "heading": "UCC-057 - Context Lens Placement And Mode Controls",
         "heading_level": 3,
-        "heading_line": 4592,
-        "line": 4594,
+        "heading_line": 4593,
+        "line": 4595,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320546,8 +320546,8 @@
       "source_location": {
         "heading": "UCC-058 - Assistant Thread Worktree Rows And Mvp Negative Constraints",
         "heading_level": 3,
-        "heading_line": 4648,
-        "line": 4650,
+        "heading_line": 4649,
+        "line": 4651,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320563,8 +320563,8 @@
       "source_location": {
         "heading": "UCC-059 - Assistant Worktree Context Guard Variables",
         "heading_level": 3,
-        "heading_line": 4711,
-        "line": 4713,
+        "heading_line": 4712,
+        "line": 4714,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320580,8 +320580,8 @@
       "source_location": {
         "heading": "UCC-060 - Chat Context Detail Routing And Superseded Usage Ids",
         "heading_level": 3,
-        "heading_line": 4765,
-        "line": 4767,
+        "heading_line": 4766,
+        "line": 4768,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320597,8 +320597,8 @@
       "source_location": {
         "heading": "UCC-061 - Render Browser Terminal Dev Owner Boundaries",
         "heading_level": 3,
-        "heading_line": 4838,
-        "line": 4840,
+        "heading_line": 4839,
+        "line": 4841,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320614,8 +320614,8 @@
       "source_location": {
         "heading": "UCC-062 - Browser Packetization Permission And Stale Label Guard",
         "heading_level": 3,
-        "heading_line": 4893,
-        "line": 4895,
+        "heading_line": 4894,
+        "line": 4896,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320631,8 +320631,8 @@
       "source_location": {
         "heading": "UCC-063 - Browser Open Focus Detach Devtools Rows",
         "heading_level": 3,
-        "heading_line": 4950,
-        "line": 4952,
+        "heading_line": 4951,
+        "line": 4953,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320648,8 +320648,8 @@
       "source_location": {
         "heading": "UCC-064 - Browser Capture Share Revoke Event Rules",
         "heading_level": 3,
-        "heading_line": 5008,
-        "line": 5010,
+        "heading_line": 5009,
+        "line": 5011,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320665,8 +320665,8 @@
       "source_location": {
         "heading": "UCC-065 - Browser Takeover Promote Recovery Rows",
         "heading_level": 3,
-        "heading_line": 5070,
-        "line": 5072,
+        "heading_line": 5071,
+        "line": 5073,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320682,8 +320682,8 @@
       "source_location": {
         "heading": "UCC-066 - Terminal Promotion Handoff And Pty Boundary",
         "heading_level": 3,
-        "heading_line": 5128,
-        "line": 5130,
+        "heading_line": 5129,
+        "line": 5131,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320699,8 +320699,8 @@
       "source_location": {
         "heading": "UCC-067 - Terminal Command Rows And Labels",
         "heading_level": 3,
-        "heading_line": 5192,
-        "line": 5194,
+        "heading_line": 5193,
+        "line": 5195,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320716,8 +320716,8 @@
       "source_location": {
         "heading": "UCC-068 - Terminal Focus Reuse Layout Identity",
         "heading_level": 3,
-        "heading_line": 5259,
-        "line": 5261,
+        "heading_line": 5260,
+        "line": 5262,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320733,8 +320733,8 @@
       "source_location": {
         "heading": "UCC-069 - Terminal Cards Output Audit Persistence Rules",
         "heading_level": 3,
-        "heading_line": 5319,
-        "line": 5321,
+        "heading_line": 5320,
+        "line": 5322,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320750,8 +320750,8 @@
       "source_location": {
         "heading": "UCC-070 - Dev Session Lifecycle Reveal Commands",
         "heading_level": 3,
-        "heading_line": 5383,
-        "line": 5385,
+        "heading_line": 5384,
+        "line": 5386,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320767,8 +320767,8 @@
       "source_location": {
         "heading": "UCC-071 - Catalog Lifecycle Rows And Missing Command Rule",
         "heading_level": 3,
-        "heading_line": 5443,
-        "line": 5445,
+        "heading_line": 5444,
+        "line": 5446,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320784,8 +320784,8 @@
       "source_location": {
         "heading": "UCC-072 - Terminal Dev Recovery And Wiring Completeness Gate",
         "heading_level": 3,
-        "heading_line": 5501,
-        "line": 5503,
+        "heading_line": 5502,
+        "line": 5504,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320801,8 +320801,8 @@
       "source_location": {
         "heading": "UCC-073 - Chat Message Rows And File Reference Signature",
         "heading_level": 3,
-        "heading_line": 5563,
-        "line": 5565,
+        "heading_line": 5564,
+        "line": 5566,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320818,8 +320818,8 @@
       "source_location": {
         "heading": "UCC-074 - Message Availability And Code Block Rows",
         "heading_level": 3,
-        "heading_line": 5621,
-        "line": 5623,
+        "heading_line": 5622,
+        "line": 5624,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320835,8 +320835,8 @@
       "source_location": {
         "heading": "UCC-075 - Rewind Revert FileSafe Semantics",
         "heading_level": 3,
-        "heading_line": 5681,
-        "line": 5683,
+        "heading_line": 5682,
+        "line": 5684,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320852,8 +320852,8 @@
       "source_location": {
         "heading": "UCC-076 - Edit Delete Shorthand Questions Activity Dimensions",
         "heading_level": 3,
-        "heading_line": 5743,
-        "line": 5745,
+        "heading_line": 5744,
+        "line": 5746,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320869,8 +320869,8 @@
       "source_location": {
         "heading": "UCC-077 - Debug Mode Internal Uicommand Bridge",
         "heading_level": 3,
-        "heading_line": 5793,
-        "line": 5795,
+        "heading_line": 5794,
+        "line": 5796,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320886,8 +320886,8 @@
       "source_location": {
         "heading": "UCC-078 - Reserved Slash Web Skill Dispatcher Invariants",
         "heading_level": 3,
-        "heading_line": 5851,
-        "line": 5853,
+        "heading_line": 5852,
+        "line": 5854,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320903,8 +320903,8 @@
       "source_location": {
         "heading": "UCC-079 - Web Activity Provenance And Locked Labels",
         "heading_level": 3,
-        "heading_line": 5916,
-        "line": 5918,
+        "heading_line": 5917,
+        "line": 5919,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320920,8 +320920,8 @@
       "source_location": {
         "heading": "UCC-080 - Reserved Override Alias Retirement Policy",
         "heading_level": 3,
-        "heading_line": 5975,
-        "line": 5977,
+        "heading_line": 5976,
+        "line": 5978,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320937,8 +320937,8 @@
       "source_location": {
         "heading": "UCC-081 - Web Provider Help Options And Category Filters",
         "heading_level": 3,
-        "heading_line": 6041,
-        "line": 6043,
+        "heading_line": 6042,
+        "line": 6044,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320954,8 +320954,8 @@
       "source_location": {
         "heading": "UCC-082 - Web Do Not Overfit Approval And Help Boundaries",
         "heading_level": 3,
-        "heading_line": 6108,
-        "line": 6110,
+        "heading_line": 6109,
+        "line": 6111,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320971,8 +320971,8 @@
       "source_location": {
         "heading": "UCC-083 - Slash Labels Dispatcher Parity And Route Mapping",
         "heading_level": 3,
-        "heading_line": 6170,
-        "line": 6172,
+        "heading_line": 6171,
+        "line": 6173,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -320988,8 +320988,8 @@
       "source_location": {
         "heading": "UCC-084 - Gist Review Verification Edit Pin Commands",
         "heading_level": 3,
-        "heading_line": 6244,
-        "line": 6246,
+        "heading_line": 6245,
+        "line": 6247,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321005,8 +321005,8 @@
       "source_location": {
         "heading": "UCC-085 - Memory Maintenance Command Rows",
         "heading_level": 3,
-        "heading_line": 6306,
-        "line": 6308,
+        "heading_line": 6307,
+        "line": 6309,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321022,8 +321022,8 @@
       "source_location": {
         "heading": "UCC-086 - Artifact Side Panel Navigation Commands",
         "heading_level": 3,
-        "heading_line": 6371,
-        "line": 6373,
+        "heading_line": 6372,
+        "line": 6374,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321039,8 +321039,8 @@
       "source_location": {
         "heading": "UCC-087 - Search Panel Command Rows",
         "heading_level": 3,
-        "heading_line": 6427,
-        "line": 6429,
+        "heading_line": 6428,
+        "line": 6430,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321056,8 +321056,8 @@
       "source_location": {
         "heading": "UCC-088 - Search Routing Query Session Owner Policy",
         "heading_level": 3,
-        "heading_line": 6483,
-        "line": 6485,
+        "heading_line": 6484,
+        "line": 6486,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321073,8 +321073,8 @@
       "source_location": {
         "heading": "UCC-089 - Runtime Recovery Namespace And Allowed Action Mapping",
         "heading_level": 3,
-        "heading_line": 6536,
-        "line": 6538,
+        "heading_line": 6537,
+        "line": 6539,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321090,8 +321090,8 @@
       "source_location": {
         "heading": "UCC-090 - Runtime Recovery Worktree Baseline Validation",
         "heading_level": 3,
-        "heading_line": 6601,
-        "line": 6603,
+        "heading_line": 6602,
+        "line": 6604,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321107,8 +321107,8 @@
       "source_location": {
         "heading": "UCC-091 - Runtime Navigation Route Identity Commands",
         "heading_level": 3,
-        "heading_line": 6662,
-        "line": 6664,
+        "heading_line": 6663,
+        "line": 6665,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321124,8 +321124,8 @@
       "source_location": {
         "heading": "UCC-092 - Pre Attempt Blocked Sequence Identity",
         "heading_level": 3,
-        "heading_line": 6715,
-        "line": 6717,
+        "heading_line": 6716,
+        "line": 6718,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321141,8 +321141,8 @@
       "source_location": {
         "heading": "UCC-093 - Recovery Verb Copy Semantics",
         "heading_level": 3,
-        "heading_line": 6764,
-        "line": 6766,
+        "heading_line": 6765,
+        "line": 6767,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321158,8 +321158,8 @@
       "source_location": {
         "heading": "UCC-094 - Allowed Action Runtime Recovery Mapping",
         "heading_level": 3,
-        "heading_line": 6825,
-        "line": 6827,
+        "heading_line": 6826,
+        "line": 6828,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321175,8 +321175,8 @@
       "source_location": {
         "heading": "UCC-095 - Recovery Metadata Resolver And Permission Carry Through",
         "heading_level": 3,
-        "heading_line": 6880,
-        "line": 6882,
+        "heading_line": 6881,
+        "line": 6883,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321192,8 +321192,8 @@
       "source_location": {
         "heading": "UCC-096 - Assistant Chat Goal Slash Commands",
         "heading_level": 3,
-        "heading_line": 6947,
-        "line": 6949,
+        "heading_line": 6948,
+        "line": 6950,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321209,8 +321209,8 @@
       "source_location": {
         "heading": "UCC-097 - Planning Wizard And Plan Compile Command Family",
         "heading_level": 3,
-        "heading_line": 7174,
-        "line": 7176,
+        "heading_line": 7175,
+        "line": 7177,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321226,8 +321226,8 @@
       "source_location": {
         "heading": "UCC-098 - PRD And Planning Runtime Command Contracts",
         "heading_level": 3,
-        "heading_line": 7256,
-        "line": 7258,
+        "heading_line": 7257,
+        "line": 7259,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321243,8 +321243,8 @@
       "source_location": {
         "heading": "UCC-099 - Discovery-Routed Search And Picker Command Compatibility",
         "heading_level": 3,
-        "heading_line": 7317,
-        "line": 7319,
+        "heading_line": 7318,
+        "line": 7320,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321260,8 +321260,8 @@
       "source_location": {
         "heading": "UCC-100 - History Command Payloads And Action Wrappers",
         "heading_level": 3,
-        "heading_line": 7365,
-        "line": 7367,
+        "heading_line": 7366,
+        "line": 7368,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321277,8 +321277,8 @@
       "source_location": {
         "heading": "UCC-101 - Vision Bridge GUI Commands",
         "heading_level": 3,
-        "heading_line": 7539,
-        "line": 7541,
+        "heading_line": 7540,
+        "line": 7542,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321294,8 +321294,8 @@
       "source_location": {
         "heading": "UCC-102 - Teach Guided GUI Command Taxonomy",
         "heading_level": 3,
-        "heading_line": 7659,
-        "line": 7661,
+        "heading_line": 7660,
+        "line": 7662,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321311,8 +321311,8 @@
       "source_location": {
         "heading": "UCC-103 - Notifications And Sounds Command Catalog",
         "heading_level": 3,
-        "heading_line": 7845,
-        "line": 7847,
+        "heading_line": 7846,
+        "line": 7848,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321328,8 +321328,8 @@
       "source_location": {
         "heading": "UCC-104 - DRY Method Settings Command",
         "heading_level": 3,
-        "heading_line": 7924,
-        "line": 7926,
+        "heading_line": 7925,
+        "line": 7927,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321345,8 +321345,8 @@
       "source_location": {
         "heading": "UCC-105 - Containerized Host Commands And HostCapabilityCommand Envelope",
         "heading_level": 3,
-        "heading_line": 8443,
-        "line": 8445,
+        "heading_line": 8444,
+        "line": 8446,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321362,8 +321362,8 @@
       "source_location": {
         "heading": "UCC-106 - First-Run Onboarding Command-Era Lineage And Current Typed Local Actions",
         "heading_level": 3,
-        "heading_line": 8031,
-        "line": 8033,
+        "heading_line": 8032,
+        "line": 8034,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321379,8 +321379,8 @@
       "source_location": {
         "heading": "UCC-107 - GUI Dev Preview Command Controls",
         "heading_level": 3,
-        "heading_line": 8536,
-        "line": 8538,
+        "heading_line": 8537,
+        "line": 8539,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321396,8 +321396,8 @@
       "source_location": {
         "heading": "UCC-108 - FABLE GUI Command Families And Response Contracts",
         "heading_level": 3,
-        "heading_line": 8756,
-        "line": 8758,
+        "heading_line": 8757,
+        "line": 8759,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321413,8 +321413,8 @@
       "source_location": {
         "heading": "UCC-109 - Usage Route Payload And Legacy Chat Usage Alias Contract",
         "heading_level": 3,
-        "heading_line": 11007,
-        "line": 11009,
+        "heading_line": 11008,
+        "line": 11010,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321430,8 +321430,8 @@
       "source_location": {
         "heading": "UCC-110 - Run Graph Canvas Interaction Command Family",
         "heading_level": 3,
-        "heading_line": 11341,
-        "line": 11343,
+        "heading_line": 11342,
+        "line": 11344,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321447,8 +321447,8 @@
       "source_location": {
         "heading": "UCC-111 - Orchestrator Projection Actions And Safe Point Retry",
         "heading_level": 3,
-        "heading_line": 11411,
-        "line": 11413,
+        "heading_line": 11412,
+        "line": 11414,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321464,8 +321464,8 @@
       "source_location": {
         "heading": "UCC-112 - Wizard And Plan Compile Replay Commands",
         "heading_level": 3,
-        "heading_line": 11483,
-        "line": 11485,
+        "heading_line": 11484,
+        "line": 11486,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321481,8 +321481,8 @@
       "source_location": {
         "heading": "UCC-113 - Permissions Settings Command Family",
         "heading_level": 3,
-        "heading_line": 11537,
-        "line": 11539,
+        "heading_line": 11538,
+        "line": 11540,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321498,8 +321498,8 @@
       "source_location": {
         "heading": "UCC-114 - Testing Panel Command Rows",
         "heading_level": 3,
-        "heading_line": 11606,
-        "line": 11608,
+        "heading_line": 11607,
+        "line": 11609,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321515,8 +321515,8 @@
       "source_location": {
         "heading": "UCC-115 - Terminal Rule Coverage Completion Rows",
         "heading_level": 3,
-        "heading_line": 11669,
-        "line": 11671,
+        "heading_line": 11670,
+        "line": 11672,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321532,8 +321532,8 @@
       "source_location": {
         "heading": "UCC-116 - Account Provider Route And Usage Projection Commands",
         "heading_level": 3,
-        "heading_line": 11740,
-        "line": 11742,
+        "heading_line": 11743,
+        "line": 11745,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321549,8 +321549,8 @@
       "source_location": {
         "heading": "UCC-117 - Browser Pane Navigation Commands",
         "heading_level": 3,
-        "heading_line": 11805,
-        "line": 11807,
+        "heading_line": 11808,
+        "line": 11810,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321566,8 +321566,8 @@
       "source_location": {
         "heading": "UCC-118 - Projects List Lifecycle Commands",
         "heading_level": 3,
-        "heading_line": 11857,
-        "line": 11859,
+        "heading_line": 11860,
+        "line": 11862,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321583,8 +321583,8 @@
       "source_location": {
         "heading": "UCC-119 - Chat Composer Selector Queue And Web Operation Commands",
         "heading_level": 3,
-        "heading_line": 11927,
-        "line": 11929,
+        "heading_line": 11930,
+        "line": 11932,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321600,8 +321600,8 @@
       "source_location": {
         "heading": "UCC-120 - Settings Route And Transaction Composition",
         "heading_level": 3,
-        "heading_line": 12002,
-        "line": 12004,
+        "heading_line": 12005,
+        "line": 12007,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321617,8 +321617,8 @@
       "source_location": {
         "heading": "UCC-121 - Docker Container Start And Unraid Template Commands",
         "heading_level": 3,
-        "heading_line": 12121,
-        "line": 12123,
+        "heading_line": 12124,
+        "line": 12126,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321634,8 +321634,8 @@
       "source_location": {
         "heading": "UCC-122 - Forge Review Commands And Source Control Compatibility",
         "heading_level": 3,
-        "heading_line": 12175,
-        "line": 12177,
+        "heading_line": 12178,
+        "line": 12180,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321651,8 +321651,8 @@
       "source_location": {
         "heading": "UCC-123 - Case L Storage Access Root And Navigation Commands",
         "heading_level": 3,
-        "heading_line": 12235,
-        "line": 12237,
+        "heading_line": 12238,
+        "line": 12240,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321668,8 +321668,8 @@
       "source_location": {
         "heading": "UCC-124 - Case L Retention Hold Compaction And Deletion Commands",
         "heading_level": 3,
-        "heading_line": 12318,
-        "line": 12320,
+        "heading_line": 12321,
+        "line": 12323,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321685,8 +321685,8 @@
       "source_location": {
         "heading": "UCC-125 - Case L Exact Baseline And Restore Command Contract",
         "heading_level": 3,
-        "heading_line": 12431,
-        "line": 12433,
+        "heading_line": 12434,
+        "line": 12436,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321702,8 +321702,8 @@
       "source_location": {
         "heading": "UCC-126 - Case L Chat Revert And Conversation Restore Point Commands",
         "heading_level": 3,
-        "heading_line": 12508,
-        "line": 12510,
+        "heading_line": 12511,
+        "line": 12513,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321719,8 +321719,8 @@
       "source_location": {
         "heading": "UCC-127 - Cozy Shelves Reconciliation Adoption And Namespace Reservations",
         "heading_level": 3,
-        "heading_line": 12880,
-        "line": 12882,
+        "heading_line": 12883,
+        "line": 12885,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321736,8 +321736,8 @@
       "source_location": {
         "heading": "UCC-128 - GitHub Actions Namespace Promotion And Open-In-GitHub Adjudication",
         "heading_level": 3,
-        "heading_line": 12930,
-        "line": 12932,
+        "heading_line": 12933,
+        "line": 12935,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321753,8 +321753,8 @@
       "source_location": {
         "heading": "UCC-129 - Agents Panel Navigation Command Family",
         "heading_level": 3,
-        "heading_line": 12986,
-        "line": 12988,
+        "heading_line": 12989,
+        "line": 12991,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321770,8 +321770,8 @@
       "source_location": {
         "heading": "UCC-130 - Runtime Artifacts Panel Command Rows",
         "heading_level": 3,
-        "heading_line": 13035,
-        "line": 13037,
+        "heading_line": 13038,
+        "line": 13040,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321787,8 +321787,8 @@
       "source_location": {
         "heading": "UCC-131 - Source Control Branch Stash And Commit Rows",
         "heading_level": 3,
-        "heading_line": 13086,
-        "line": 13088,
+        "heading_line": 13089,
+        "line": 13091,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321804,8 +321804,8 @@
       "source_location": {
         "heading": "UCC-132 - Project-Scope Worktree Merge Lock Unlock And GitHub PR Create",
         "heading_level": 3,
-        "heading_line": 13144,
-        "line": 13146,
+        "heading_line": 13147,
+        "line": 13149,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321821,8 +321821,8 @@
       "source_location": {
         "heading": "UCC-133 - Search Result Navigation Scope And Flag Toggle Rows",
         "heading_level": 3,
-        "heading_line": 13201,
-        "line": 13203,
+        "heading_line": 13204,
+        "line": 13206,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321838,8 +321838,8 @@
       "source_location": {
         "heading": "UCC-134 - Testing Quarantine Rows And Run Session Scope Split",
         "heading_level": 3,
-        "heading_line": 13255,
-        "line": 13257,
+        "heading_line": 13258,
+        "line": 13260,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321855,8 +321855,8 @@
       "source_location": {
         "heading": "UCC-135 - File Manager Editor And Chat Navigation Rows",
         "heading_level": 3,
-        "heading_line": 13304,
-        "line": 13306,
+        "heading_line": 13307,
+        "line": 13309,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321872,8 +321872,8 @@
       "source_location": {
         "heading": "UCC-136 - Docker Container Lifecycle Adjudication Image And Cleanup Rows",
         "heading_level": 3,
-        "heading_line": 13395,
-        "line": 13397,
+        "heading_line": 13398,
+        "line": 13400,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321889,8 +321889,8 @@
       "source_location": {
         "heading": "UCC-137 - Docker Compose Group Verbs Scenario Aliases And Context Adjudication",
         "heading_level": 3,
-        "heading_line": 13462,
-        "line": 13464,
+        "heading_line": 13465,
+        "line": 13467,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321906,8 +321906,8 @@
       "source_location": {
         "heading": "UCC-138 - Panel Switch Destination Vocabulary Undock Alias And Terminal Focus Adjudication",
         "heading_level": 3,
-        "heading_line": 13520,
-        "line": 13522,
+        "heading_line": 13523,
+        "line": 13525,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321923,8 +321923,8 @@
       "source_location": {
         "heading": "UCC-139 - Run & Debug Family Catalog Registration",
         "heading_level": 3,
-        "heading_line": 13734,
-        "line": 13736,
+        "heading_line": 13737,
+        "line": 13739,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321940,8 +321940,8 @@
       "source_location": {
         "heading": "UCC-140 - Orchestrator Run-Control Trio Catalog Registration",
         "heading_level": 3,
-        "heading_line": 14011,
-        "line": 14013,
+        "heading_line": 14014,
+        "line": 14016,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321957,8 +321957,8 @@
       "source_location": {
         "heading": "UCC-141 - Debug Family Wiring Re-Home Record",
         "heading_level": 3,
-        "heading_line": 14069,
-        "line": 14071,
+        "heading_line": 14072,
+        "line": 14074,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321974,8 +321974,8 @@
       "source_location": {
         "heading": "UCC-142 - Debug Investigation Verification and Cleanup Catalog Registration",
         "heading_level": 3,
-        "heading_line": 14128,
-        "line": 14130,
+        "heading_line": 14131,
+        "line": 14133,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -321991,8 +321991,8 @@
       "source_location": {
         "heading": "UCC-143 - Chat Open Alias Adjudication",
         "heading_level": 3,
-        "heading_line": 14197,
-        "line": 14199,
+        "heading_line": 14200,
+        "line": 14202,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322008,8 +322008,8 @@
       "source_location": {
         "heading": "UCC-144 - Home Workspace Command Routing And Leaf Semantics",
         "heading_level": 3,
-        "heading_line": 14332,
-        "line": 14334,
+        "heading_line": 14335,
+        "line": 14337,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "superseded",
@@ -322025,8 +322025,8 @@
       "source_location": {
         "heading": "UCC-145 - Shared Runtime Command Catalog Registration",
         "heading_level": 3,
-        "heading_line": 14462,
-        "line": 14464,
+        "heading_line": 14465,
+        "line": 14467,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322042,8 +322042,8 @@
       "source_location": {
         "heading": "UCC-146 - Usage Forecast Command Registration And Settings Destination Identity",
         "heading_level": 3,
-        "heading_line": 14586,
-        "line": 14588,
+        "heading_line": 14589,
+        "line": 14591,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322059,8 +322059,8 @@
       "source_location": {
         "heading": "UCC-147 - PMConcept7 Existing Command Census And View-Local Dispositions",
         "heading_level": 3,
-        "heading_line": 14698,
-        "line": 14700,
+        "heading_line": 14701,
+        "line": 14703,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322076,8 +322076,8 @@
       "source_location": {
         "heading": "UCC-148 - Exact owner command rows and reverse consumer routes",
         "heading_level": 3,
-        "heading_line": 13969,
-        "line": 13971,
+        "heading_line": 13972,
+        "line": 13974,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322093,8 +322093,8 @@
       "source_location": {
         "heading": "UCC-149 - Agent plugin command rows and reverse consumers",
         "heading_level": 3,
-        "heading_line": 13881,
-        "line": 13883,
+        "heading_line": 13884,
+        "line": 13886,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322110,8 +322110,8 @@
       "source_location": {
         "heading": "UCC-150 - Guided Tour focus route is catalog-external local presentation",
         "heading_level": 3,
-        "heading_line": 13808,
-        "line": 13810,
+        "heading_line": 13811,
+        "line": 13813,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322127,8 +322127,8 @@
       "source_location": {
         "heading": "UCC-151 - Exact Server And Egolite Catalog Rows",
         "heading_level": 3,
-        "heading_line": 15039,
-        "line": 15041,
+        "heading_line": 15042,
+        "line": 15044,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322144,8 +322144,8 @@
       "source_location": {
         "heading": "UCC-152 - Remaining Touch Reverse-GUI Closure",
         "heading_level": 3,
-        "heading_line": 15361,
-        "line": 15363,
+        "heading_line": 15364,
+        "line": 15366,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322161,8 +322161,8 @@
       "source_location": {
         "heading": "UCC-153 - ConnectionDraft Activation Catalog And Reverse Coverage",
         "heading_level": 3,
-        "heading_line": 15460,
-        "line": 15462,
+        "heading_line": 15463,
+        "line": 15465,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322178,8 +322178,8 @@
       "source_location": {
         "heading": "UCC-154 - Post-Integration Auth Alias Reverse Coverage",
         "heading_level": 3,
-        "heading_line": 15505,
-        "line": 15507,
+        "heading_line": 15508,
+        "line": 15510,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322195,8 +322195,8 @@
       "source_location": {
         "heading": "UCC-155 - Neutral Source-Control Concrete Catalog And Reverse Coverage",
         "heading_level": 3,
-        "heading_line": 15549,
-        "line": 15551,
+        "heading_line": 15552,
+        "line": 15554,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322212,8 +322212,8 @@
       "source_location": {
         "heading": "UCC-156 - Assistant Redesign Command Registration And Alias Census",
         "heading_level": 3,
-        "heading_line": 15828,
-        "line": 15830,
+        "heading_line": 15831,
+        "line": 15833,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322229,8 +322229,8 @@
       "source_location": {
         "heading": "UCC-157 - Assistant Redesign Retired Command Surfaces",
         "heading_level": 3,
-        "heading_line": 15888,
-        "line": 15890,
+        "heading_line": 15891,
+        "line": 15893,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322246,8 +322246,8 @@
       "source_location": {
         "heading": "Working Notebook Command Rows Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 15993,
-        "line": 15997,
+        "heading_line": 15996,
+        "line": 16000,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322263,8 +322263,8 @@
       "source_location": {
         "heading": "15. UI Command Catalog Dispositions and Exact Reuse Rules (APR-023)",
         "heading_level": 3,
-        "heading_line": 16077,
-        "line": 16101,
+        "heading_line": 16080,
+        "line": 16104,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322280,8 +322280,8 @@
       "source_location": {
         "heading": "UCC-160 - Accepted Terminal Action Contracts",
         "heading_level": 3,
-        "heading_line": 16173,
-        "line": 16175,
+        "heading_line": 16176,
+        "line": 16178,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322297,8 +322297,8 @@
       "source_location": {
         "heading": "UCC-161 — Research Decision Review",
         "heading_level": 3,
-        "heading_line": 16274,
-        "line": 16276,
+        "heading_line": 16277,
+        "line": 16279,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322314,8 +322314,8 @@
       "source_location": {
         "heading": "UCC-162 — Jujutsu Accepted Action Planning And Admission Boundary",
         "heading_level": 3,
-        "heading_line": 16417,
-        "line": 16419,
+        "heading_line": 16420,
+        "line": 16422,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322331,8 +322331,8 @@
       "source_location": {
         "heading": "UCC-163 — Jujutsu Consumer Action Inventory And Return Context",
         "heading_level": 3,
-        "heading_line": 16522,
-        "line": 16524,
+        "heading_line": 16525,
+        "line": 16527,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322348,8 +322348,8 @@
       "source_location": {
         "heading": "UCC-164 - Consume The Central Command Response Contract",
         "heading_level": 3,
-        "heading_line": 16342,
-        "line": 16344,
+        "heading_line": 16345,
+        "line": 16347,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322365,8 +322365,8 @@
       "source_location": {
         "heading": "UCC-165 - Project Recovery And Forge Delete/CI Central Admission",
         "heading_level": 3,
-        "heading_line": 16581,
-        "line": 16583,
+        "heading_line": 16584,
+        "line": 16586,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322382,8 +322382,8 @@
       "source_location": {
         "heading": "UCC-166 - Commands Shortcuts Central Consumers",
         "heading_level": 3,
-        "heading_line": 16728,
-        "line": 16730,
+        "heading_line": 16731,
+        "line": 16733,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322399,8 +322399,8 @@
       "source_location": {
         "heading": "UCC-167 - Git Adapter Command Mapping And Availability",
         "heading_level": 3,
-        "heading_line": 16835,
-        "line": 16837,
+        "heading_line": 16838,
+        "line": 16840,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322416,8 +322416,8 @@
       "source_location": {
         "heading": "UCC-168 - Chat Busy Send Steer Command And Reused Chat Controls",
         "heading_level": 3,
-        "heading_line": 16888,
-        "line": 16890,
+        "heading_line": 16891,
+        "line": 16893,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322433,8 +322433,8 @@
       "source_location": {
         "heading": "UCC-169 - Wand Module Source Surfaces And Catalog Revisions",
         "heading_level": 3,
-        "heading_line": 17023,
-        "line": 17025,
+        "heading_line": 17025,
+        "line": 17027,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322450,8 +322450,8 @@
       "source_location": {
         "heading": "UCC-170 - Wand Module Command Census",
         "heading_level": 3,
-        "heading_line": 17178,
-        "line": 17482,
+        "heading_line": 17180,
+        "line": 17484,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322467,8 +322467,8 @@
       "source_location": {
         "heading": "UCC-171 - Wand Module New Command Rows",
         "heading_level": 3,
-        "heading_line": 17603,
-        "line": 17636,
+        "heading_line": 17605,
+        "line": 17638,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322484,8 +322484,8 @@
       "source_location": {
         "heading": "UCC-172 - Wand Module Surfaces And Row Revisions After The Owner's Answers",
         "heading_level": 3,
-        "heading_line": 17746,
-        "line": 17774,
+        "heading_line": 17748,
+        "line": 17776,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322501,8 +322501,8 @@
       "source_location": {
         "heading": "UCC-173 - Wand Module Labels",
         "heading_level": 3,
-        "heading_line": 17884,
-        "line": 17905,
+        "heading_line": 17886,
+        "line": 17907,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322518,8 +322518,8 @@
       "source_location": {
         "heading": "UCC-174 - Wand Module Closure Command Rows",
         "heading_level": 3,
-        "heading_line": 17991,
-        "line": 18028,
+        "heading_line": 17993,
+        "line": 18030,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322535,8 +322535,8 @@
       "source_location": {
         "heading": "UCC-175 - ELI5 Sheet Surface And The ELI5 Setting Command",
         "heading_level": 3,
-        "heading_line": 18140,
-        "line": 18168,
+        "heading_line": 18142,
+        "line": 18170,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322552,8 +322552,8 @@
       "source_location": {
         "heading": "UCC-176 - Open Plan And A Bound Goal's Open Exact Plan · Vn Open One Exact Plan Version",
         "heading_level": 3,
-        "heading_line": 18408,
-        "line": 18410,
+        "heading_line": 18410,
+        "line": 18412,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322569,8 +322569,8 @@
       "source_location": {
         "heading": "UCC-188 - 5.6 Pro Chat Round Command Census And Subagent Open Reuse",
         "heading_level": 3,
-        "heading_line": 18315,
-        "line": 18317,
+        "heading_line": 18317,
+        "line": 18319,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322586,8 +322586,8 @@
       "source_location": {
         "heading": "UCC-200 - Panel Tab And Layout Commands, Menus, Lists And Open Routes",
         "heading_level": 3,
-        "heading_line": 18767,
-        "line": 18769,
+        "heading_line": 18769,
+        "line": 18771,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322603,8 +322603,8 @@
       "source_location": {
         "heading": "UCC-201 - Terminal Commands Re-Scoped To One Session Per Tab",
         "heading_level": 3,
-        "heading_line": 19154,
-        "line": 19156,
+        "heading_line": 19156,
+        "line": 19158,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322620,8 +322620,8 @@
       "source_location": {
         "heading": "UCC-202 - Duplicate Command Ids Settled",
         "heading_level": 3,
-        "heading_line": 19305,
-        "line": 19307,
+        "heading_line": 19307,
+        "line": 19309,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322637,8 +322637,8 @@
       "source_location": {
         "heading": "UCC-203 - The Chat Column's Commands And The Retired Chat Docking Rows",
         "heading_level": 3,
-        "heading_line": 19405,
-        "line": 19407,
+        "heading_line": 19407,
+        "line": 19409,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322654,8 +322654,8 @@
       "source_location": {
         "heading": "UCC-204 - Editor Appearance And Shared Control Dispatch",
         "heading_level": 3,
-        "heading_line": 19494,
-        "line": 19496,
+        "heading_line": 19496,
+        "line": 19498,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322671,8 +322671,8 @@
       "source_location": {
         "heading": "UCC-205 - Check It Across The Three Collaborative Kinds",
         "heading_level": 3,
-        "heading_line": 19614,
-        "line": 19616,
+        "heading_line": 19616,
+        "line": 19618,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322688,8 +322688,8 @@
       "source_location": {
         "heading": "UCC-206 - Grilling Controls Reuse The Question Host",
         "heading_level": 3,
-        "heading_line": 19697,
-        "line": 19699,
+        "heading_line": 19699,
+        "line": 19701,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322705,8 +322705,8 @@
       "source_location": {
         "heading": "UCC-207 - Chat Room Pause Switch And User Next Round",
         "heading_level": 3,
-        "heading_line": 19777,
-        "line": 19779,
+        "heading_line": 19779,
+        "line": 19781,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322722,8 +322722,8 @@
       "source_location": {
         "heading": "UCC-208 - Hosted Chat Producers Keep Their Existing Commands",
         "heading_level": 3,
-        "heading_line": 19855,
-        "line": 19857,
+        "heading_line": 19857,
+        "line": 19859,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322739,8 +322739,8 @@
       "source_location": {
         "heading": "UCC-209 - Project Box Command And Shortcut Producers",
         "heading_level": 3,
-        "heading_line": 19988,
-        "line": 19990,
+        "heading_line": 19990,
+        "line": 19992,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322756,8 +322756,8 @@
       "source_location": {
         "heading": "UCC-210 - Work Commands And Navigation",
         "heading_level": 3,
-        "heading_line": 20044,
-        "line": 20046,
+        "heading_line": 20046,
+        "line": 20048,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322773,8 +322773,8 @@
       "source_location": {
         "heading": "UCC-211 - Pip Editor And Settings Hosts",
         "heading_level": 3,
-        "heading_line": 20144,
-        "line": 20146,
+        "heading_line": 20146,
+        "line": 20148,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322790,8 +322790,8 @@
       "source_location": {
         "heading": "UCC-212 - DL-270 Chat Load-Older Command And Storage Dispositions",
         "heading_level": 3,
-        "heading_line": 20221,
-        "line": 20223,
+        "heading_line": 20223,
+        "line": 20225,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322807,8 +322807,8 @@
       "source_location": {
         "heading": "UCC-213 — Free Models route disable command",
         "heading_level": 3,
-        "heading_line": 20326,
-        "line": 20328,
+        "heading_line": 20328,
+        "line": 20330,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322824,8 +322824,8 @@
       "source_location": {
         "heading": "UCC-214 - Projects Refresh Settings",
         "heading_level": 3,
-        "heading_line": 20456,
-        "line": 20458,
+        "heading_line": 20458,
+        "line": 20460,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322841,8 +322841,8 @@
       "source_location": {
         "heading": "UCC-215 - Projects Refresh Projects",
         "heading_level": 3,
-        "heading_line": 20640,
-        "line": 20642,
+        "heading_line": 20642,
+        "line": 20644,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322858,8 +322858,8 @@
       "source_location": {
         "heading": "UCC-216 - Projects Refresh No Project",
         "heading_level": 3,
-        "heading_line": 21011,
-        "line": 21013,
+        "heading_line": 21013,
+        "line": 21015,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322875,8 +322875,8 @@
       "source_location": {
         "heading": "UCC-217 - Projects Refresh Automation",
         "heading_level": 3,
-        "heading_line": 21446,
-        "line": 21448,
+        "heading_line": 21448,
+        "line": 21450,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322892,8 +322892,8 @@
       "source_location": {
         "heading": "UCC-218 - Projects Refresh Goal Crew",
         "heading_level": 3,
-        "heading_line": 21606,
-        "line": 21608,
+        "heading_line": 21608,
+        "line": 21610,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322909,8 +322909,8 @@
       "source_location": {
         "heading": "UCC-219 - Projects Refresh Plan Schedule",
         "heading_level": 3,
-        "heading_line": 21767,
-        "line": 21769,
+        "heading_line": 21769,
+        "line": 21771,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322926,8 +322926,8 @@
       "source_location": {
         "heading": "UCC-230 - Strict Schema Overlay Owner Definition Map",
         "heading_level": 3,
-        "heading_line": 8905,
-        "line": 8907,
+        "heading_line": 8906,
+        "line": 8908,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
@@ -322943,8 +322943,8 @@
       "source_location": {
         "heading": "UCC-231 - Existing Docker And Worktree Command Registration Coverage",
         "heading_level": 3,
-        "heading_line": 22056,
-        "line": 22058,
+        "heading_line": 22058,
+        "line": 22060,
         "path": "Plans/UI_Command_Catalog.md"
       },
       "status": "accepted",
