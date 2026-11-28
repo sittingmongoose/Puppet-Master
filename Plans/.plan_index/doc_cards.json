@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "be44a7e271087184c94f812d289737a0162246d181aeaf4422f02a5e4fa33e15",
+      "sha256": "31e14fcd8a0f94f475feaa5d5c033c02d6b2676b6b201744ba70d183366ed763",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -24082,7 +24082,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "ec0224b25779cf197337f593c8657a531aee7eed6ff16364872430026f8bff1e",
+      "sha256": "5117b5f80d7a1f6b001d9e1fa87d4f311c5243f837dc3ab75877d621adc59fe0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -24311,7 +24311,7 @@
         "version_exact_opener_drift",
         "wiring_duplication_or_teardown_leak"
       ],
-      "sha256": "9d1cbfb82458508cfd614efd0e309660c23075effe1fa539bdddedc3ddf7d3f2",
+      "sha256": "1825e7e5610c29ee4021788a7b4c9102cbadc53d18f7b3d1d75f68ca2188b52f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 41
@@ -25298,7 +25298,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T20:14:57Z",
+  "generated_at_utc": "2026-11-28T20:42:42Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
