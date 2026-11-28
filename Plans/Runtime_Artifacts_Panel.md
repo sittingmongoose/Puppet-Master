@@ -47,7 +47,7 @@ Behavioral rules:
 <a id="section-2"></a>
 <a id="2-artifact-contracts-and-ownership"></a>
 
-## 2. Two artifact families (no conflation)
+### 2. Two artifact families (no conflation)
 
 See [RAP-003](#rap-003---purpose-scope-and-family-boundary) for the boundary between the Project Plan Package for user-project outputs and Runtime Artifacts for agent-run outputs. For the artifact model, index and manifest orientation see [4. redb key and projector](#4-redb-key-and-projector), the [4A artifacts index families](#rap-4a-acceptance-carry-through) for the indexed fields and the [5B export taxonomy and manifests](#rap-5b-export-acceptance-carry-through) for the export manifest requirements.
 
@@ -201,7 +201,7 @@ Runtime artifacts consume these cross-cutting owner contracts without re-owning 
 <a id="section-5"></a>
 <a id="5-investigation-export-and-artifact-presentation"></a>
 
-## 5. Canonical IDs and task_id rule
+### 5. Canonical IDs and task_id rule
 
 See [RAP-006](#rap-006---attribution-envelope-bridges) and the [4B attribution rules](#rap-4b-acceptance-carry-through) for canonical IDs and bridge precedence. Artifact opens resolve by `artifact_id`, and `attempt_id` anchors local execution attribution. The task_id rule is Contracts' (`Plans/Contracts_V0.md`, artifact payload metadata): surviving `task_id` language in an artifact packet is compatibility metadata unless it is bound through node/package/seam/lane-native execution context. Investigation and export guidance follows in [5A](#5a-debug-investigation-grouping-manifests-and-exports) (debug investigation grouping, manifests and exports), [5B](#5b-export-taxonomy-and-manifests) (export taxonomy and manifests) and [5C](#5c-external-provider-native-artifacts) (external provider-native artifacts).
 
