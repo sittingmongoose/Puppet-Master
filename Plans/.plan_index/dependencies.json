@@ -165363,7 +165363,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-11-28T22:31:28Z",
+  "generated_at_utc": "2026-11-28T22:36:50Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -261527,8 +261527,8 @@
       "source_location": {
         "heading": "MS-001 - Models System Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 7557,
-        "line": 7559,
+        "heading_line": 7560,
+        "line": 7562,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262003,8 +262003,8 @@
       "source_location": {
         "heading": "MS-029 - Context Breakdown Usage View",
         "heading_level": 3,
-        "heading_line": 2956,
-        "line": 2958,
+        "heading_line": 2959,
+        "line": 2961,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262020,8 +262020,8 @@
       "source_location": {
         "heading": "MS-030 - Bedrock Region Prefix Lookup",
         "heading_level": 3,
-        "heading_line": 3018,
-        "line": 3020,
+        "heading_line": 3021,
+        "line": 3023,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262037,8 +262037,8 @@
       "source_location": {
         "heading": "MS-031 - Two Gemini Providers Structural Anchor",
         "heading_level": 3,
-        "heading_line": 3077,
-        "line": 3079,
+        "heading_line": 3080,
+        "line": 3082,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262054,8 +262054,8 @@
       "source_location": {
         "heading": "MS-032 - Web Capability Mirror And Site Reader Routing",
         "heading_level": 3,
-        "heading_line": 3125,
-        "line": 3127,
+        "heading_line": 3128,
+        "line": 3130,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262071,8 +262071,8 @@
       "source_location": {
         "heading": "MS-033 - Model Native Websearch Classification",
         "heading_level": 3,
-        "heading_line": 3187,
-        "line": 3189,
+        "heading_line": 3190,
+        "line": 3192,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262088,8 +262088,8 @@
       "source_location": {
         "heading": "MS-034 - DuckDuckGo And Google Adapter Semantics",
         "heading_level": 3,
-        "heading_line": 3240,
-        "line": 3242,
+        "heading_line": 3243,
+        "line": 3245,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262105,8 +262105,8 @@
       "source_location": {
         "heading": "MS-035 - Firecrawl Identity And Config Registry",
         "heading_level": 3,
-        "heading_line": 3298,
-        "line": 3300,
+        "heading_line": 3301,
+        "line": 3303,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262122,8 +262122,8 @@
       "source_location": {
         "heading": "MS-036 - Firecrawl Deployment Disclosure Boundary",
         "heading_level": 3,
-        "heading_line": 3360,
-        "line": 3362,
+        "heading_line": 3363,
+        "line": 3365,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262139,8 +262139,8 @@
       "source_location": {
         "heading": "MS-037 - Tavily Heavy Mode Non Default Policy",
         "heading_level": 3,
-        "heading_line": 3413,
-        "line": 3415,
+        "heading_line": 3416,
+        "line": 3418,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262156,8 +262156,8 @@
       "source_location": {
         "heading": "MS-038 - Web Operation Input Surface Mirror",
         "heading_level": 3,
-        "heading_line": 3469,
-        "line": 3471,
+        "heading_line": 3472,
+        "line": 3474,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262173,8 +262173,8 @@
       "source_location": {
         "heading": "MS-039 - Webresearch Tiering And Automation Session Boundary",
         "heading_level": 3,
-        "heading_line": 3528,
-        "line": 3530,
+        "heading_line": 3531,
+        "line": 3533,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262190,8 +262190,8 @@
       "source_location": {
         "heading": "MS-040 - Persona Runtime Preference Schema",
         "heading_level": 3,
-        "heading_line": 3583,
-        "line": 3585,
+        "heading_line": 3586,
+        "line": 3588,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262207,8 +262207,8 @@
       "source_location": {
         "heading": "MS-041 - Persona Preference Priority And Fallback",
         "heading_level": 3,
-        "heading_line": 3643,
-        "line": 3645,
+        "heading_line": 3646,
+        "line": 3648,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262224,8 +262224,8 @@
       "source_location": {
         "heading": "MS-042 - Unsupported Runtime Controls Skipped State",
         "heading_level": 3,
-        "heading_line": 3700,
-        "line": 3702,
+        "heading_line": 3703,
+        "line": 3705,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262241,8 +262241,8 @@
       "source_location": {
         "heading": "MS-043 - Variants Section Anchor",
         "heading_level": 3,
-        "heading_line": 3755,
-        "line": 3757,
+        "heading_line": 3758,
+        "line": 3760,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262258,8 +262258,8 @@
       "source_location": {
         "heading": "MS-044 - Variant Definition",
         "heading_level": 3,
-        "heading_line": 3803,
-        "line": 3805,
+        "heading_line": 3806,
+        "line": 3808,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262275,8 +262275,8 @@
       "source_location": {
         "heading": "MS-045 - Built In Variant Resolution",
         "heading_level": 3,
-        "heading_line": 3855,
-        "line": 3857,
+        "heading_line": 3858,
+        "line": 3860,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262292,8 +262292,8 @@
       "source_location": {
         "heading": "MS-046 - Custom Variant Config Schema",
         "heading_level": 3,
-        "heading_line": 3912,
-        "line": 3914,
+        "heading_line": 3915,
+        "line": 3917,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262309,8 +262309,8 @@
       "source_location": {
         "heading": "MS-047 - Disabled Variants Visibility",
         "heading_level": 3,
-        "heading_line": 3971,
-        "line": 3973,
+        "heading_line": 3974,
+        "line": 3976,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262326,8 +262326,8 @@
       "source_location": {
         "heading": "MS-048 - Variant Cycling Surfaces",
         "heading_level": 3,
-        "heading_line": 4023,
-        "line": 4025,
+        "heading_line": 4026,
+        "line": 4028,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262343,8 +262343,8 @@
       "source_location": {
         "heading": "MS-049 - Active Variant Priority And Persistence",
         "heading_level": 3,
-        "heading_line": 4076,
-        "line": 4078,
+        "heading_line": 4079,
+        "line": 4081,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262360,8 +262360,8 @@
       "source_location": {
         "heading": "MS-050 - Persona Default Variant Schema",
         "heading_level": 3,
-        "heading_line": 4131,
-        "line": 4133,
+        "heading_line": 4134,
+        "line": 4136,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262377,8 +262377,8 @@
       "source_location": {
         "heading": "MS-051 - Persona Variant Preselection",
         "heading_level": 3,
-        "heading_line": 4185,
-        "line": 4187,
+        "heading_line": 4188,
+        "line": 4190,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262394,8 +262394,8 @@
       "source_location": {
         "heading": "MS-052 - Model Alias Resolution",
         "heading_level": 3,
-        "heading_line": 4238,
-        "line": 4240,
+        "heading_line": 4241,
+        "line": 4243,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262411,8 +262411,8 @@
       "source_location": {
         "heading": "MS-053 - Canonical Media Alias Registry",
         "heading_level": 3,
-        "heading_line": 4295,
-        "line": 4297,
+        "heading_line": 4298,
+        "line": 4300,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262428,8 +262428,8 @@
       "source_location": {
         "heading": "MS-054 - GUI Model Label ID Separation",
         "heading_level": 3,
-        "heading_line": 4360,
-        "line": 4362,
+        "heading_line": 4363,
+        "line": 4365,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262445,8 +262445,8 @@
       "source_location": {
         "heading": "MS-055 - Chat Model Picker Display Contract",
         "heading_level": 3,
-        "heading_line": 4412,
-        "line": 4414,
+        "heading_line": 4415,
+        "line": 4417,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262462,8 +262462,8 @@
       "source_location": {
         "heading": "MS-056 - Picker Selection Requested Override",
         "heading_level": 3,
-        "heading_line": 4471,
-        "line": 4473,
+        "heading_line": 4474,
+        "line": 4476,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262479,8 +262479,8 @@
       "source_location": {
         "heading": "MS-057 - Settings Models Availability Display",
         "heading_level": 3,
-        "heading_line": 4527,
-        "line": 4529,
+        "heading_line": 4530,
+        "line": 4532,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262496,8 +262496,8 @@
       "source_location": {
         "heading": "MS-058 - Model Refresh And Threshold Actions",
         "heading_level": 3,
-        "heading_line": 4616,
-        "line": 4618,
+        "heading_line": 4619,
+        "line": 4621,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262513,8 +262513,8 @@
       "source_location": {
         "heading": "MS-059 - Runtime Qualified Effort Capability",
         "heading_level": 3,
-        "heading_line": 4674,
-        "line": 4676,
+        "heading_line": 4677,
+        "line": 4679,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262530,8 +262530,8 @@
       "source_location": {
         "heading": "MS-060 - Effort GUI Requested Effective Disclosure",
         "heading_level": 3,
-        "heading_line": 4735,
-        "line": 4737,
+        "heading_line": 4738,
+        "line": 4740,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262547,8 +262547,8 @@
       "source_location": {
         "heading": "MS-061 - Legacy Effort Wording Supersession",
         "heading_level": 3,
-        "heading_line": 4790,
-        "line": 4792,
+        "heading_line": 4793,
+        "line": 4795,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262564,8 +262564,8 @@
       "source_location": {
         "heading": "MS-062 - Detailed Inspector Runtime Identity",
         "heading_level": 3,
-        "heading_line": 4845,
-        "line": 4847,
+        "heading_line": 4848,
+        "line": 4850,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262581,8 +262581,8 @@
       "source_location": {
         "heading": "MS-063 - OpenCode Baseline Deltas Anchor",
         "heading_level": 3,
-        "heading_line": 4898,
-        "line": 4900,
+        "heading_line": 4901,
+        "line": 4903,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262598,8 +262598,8 @@
       "source_location": {
         "heading": "MS-064 - OpenCode Model Baseline",
         "heading_level": 3,
-        "heading_line": 4945,
-        "line": 4947,
+        "heading_line": 4948,
+        "line": 4950,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262615,8 +262615,8 @@
       "source_location": {
         "heading": "MS-065 - Puppet Master Non GUI Model Deltas",
         "heading_level": 3,
-        "heading_line": 5001,
-        "line": 5003,
+        "heading_line": 5004,
+        "line": 5006,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262632,8 +262632,8 @@
       "source_location": {
         "heading": "MS-066 - Puppet Master GUI Model Deltas",
         "heading_level": 3,
-        "heading_line": 5058,
-        "line": 5060,
+        "heading_line": 5061,
+        "line": 5063,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262649,8 +262649,8 @@
       "source_location": {
         "heading": "MS-067 - Acceptance Model Identity And Selection",
         "heading_level": 3,
-        "heading_line": 5112,
-        "line": 5114,
+        "heading_line": 5115,
+        "line": 5117,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262666,8 +262666,8 @@
       "source_location": {
         "heading": "MS-068 - Acceptance Persona Fallback",
         "heading_level": 3,
-        "heading_line": 5169,
-        "line": 5171,
+        "heading_line": 5172,
+        "line": 5174,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262683,8 +262683,8 @@
       "source_location": {
         "heading": "MS-069 - Acceptance Variant Resolution And Validation",
         "heading_level": 3,
-        "heading_line": 5228,
-        "line": 5230,
+        "heading_line": 5231,
+        "line": 5233,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262700,8 +262700,8 @@
       "source_location": {
         "heading": "MS-070 - Acceptance Model Picker And Settings UI",
         "heading_level": 3,
-        "heading_line": 5290,
-        "line": 5292,
+        "heading_line": 5293,
+        "line": 5295,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262717,8 +262717,8 @@
       "source_location": {
         "heading": "MS-071 - Persona Runtime Controls Addendum Header",
         "heading_level": 3,
-        "heading_line": 5348,
-        "line": 5350,
+        "heading_line": 5351,
+        "line": 5353,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262734,8 +262734,8 @@
       "source_location": {
         "heading": "MS-072 - Persona Runtime Request Set",
         "heading_level": 3,
-        "heading_line": 5396,
-        "line": 5398,
+        "heading_line": 5399,
+        "line": 5401,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262751,8 +262751,8 @@
       "source_location": {
         "heading": "MS-073 - Provider Capability Matrix Application Gate",
         "heading_level": 3,
-        "heading_line": 5453,
-        "line": 5455,
+        "heading_line": 5456,
+        "line": 5458,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262768,8 +262768,8 @@
       "source_location": {
         "heading": "MS-074 - Effective Selection Identity Fields",
         "heading_level": 3,
-        "heading_line": 5507,
-        "line": 5509,
+        "heading_line": 5510,
+        "line": 5512,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262785,8 +262785,8 @@
       "source_location": {
         "heading": "MS-075 - Effective Selection Precedence Chain",
         "heading_level": 3,
-        "heading_line": 5580,
-        "line": 5582,
+        "heading_line": 5583,
+        "line": 5585,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262802,8 +262802,8 @@
       "source_location": {
         "heading": "MS-076 - Direct Coding Plan Runtime Surfaces",
         "heading_level": 3,
-        "heading_line": 5645,
-        "line": 5647,
+        "heading_line": 5648,
+        "line": 5650,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262819,8 +262819,8 @@
       "source_location": {
         "heading": "MS-077 - Coding Plan Product Labels In Picker Recommendation Surfaces",
         "heading_level": 3,
-        "heading_line": 5707,
-        "line": 5709,
+        "heading_line": 5710,
+        "line": 5712,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262836,8 +262836,8 @@
       "source_location": {
         "heading": "MS-078 - Interview GUI UX Gemini Stage Default",
         "heading_level": 3,
-        "heading_line": 5762,
-        "line": 5764,
+        "heading_line": 5765,
+        "line": 5767,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262853,8 +262853,8 @@
       "source_location": {
         "heading": "MS-079 - Provider Persona Capability Matrix Baseline",
         "heading_level": 3,
-        "heading_line": 5826,
-        "line": 5828,
+        "heading_line": 5829,
+        "line": 5831,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262870,8 +262870,8 @@
       "source_location": {
         "heading": "MS-080 - Capability Support Granularity And Adapter Routing",
         "heading_level": 3,
-        "heading_line": 5893,
-        "line": 5895,
+        "heading_line": 5896,
+        "line": 5898,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262887,8 +262887,8 @@
       "source_location": {
         "heading": "MS-081 - Direct Coding Plan Adapter Identity Facts",
         "heading_level": 3,
-        "heading_line": 5959,
-        "line": 5961,
+        "heading_line": 5962,
+        "line": 5964,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262904,8 +262904,8 @@
       "source_location": {
         "heading": "MS-082 - Talkativeness Derived Persona Control",
         "heading_level": 3,
-        "heading_line": 6021,
-        "line": 6023,
+        "heading_line": 6024,
+        "line": 6026,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262921,8 +262921,8 @@
       "source_location": {
         "heading": "MS-083 - Canonical Capability Snapshot Resolver Contract",
         "heading_level": 3,
-        "heading_line": 6081,
-        "line": 6083,
+        "heading_line": 6084,
+        "line": 6086,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262938,8 +262938,8 @@
       "source_location": {
         "heading": "MS-084 - Account Routing Capability Metadata Snapshot",
         "heading_level": 3,
-        "heading_line": 6171,
-        "line": 6173,
+        "heading_line": 6174,
+        "line": 6176,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262955,8 +262955,8 @@
       "source_location": {
         "heading": "MS-085 - Talkativeness Snapshot Bridge And GUI Gating Rule",
         "heading_level": 3,
-        "heading_line": 6243,
-        "line": 6245,
+        "heading_line": 6246,
+        "line": 6248,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262972,8 +262972,8 @@
       "source_location": {
         "heading": "MS-086 - Unsupported Persona Control Skip Disclosure",
         "heading_level": 3,
-        "heading_line": 6297,
-        "line": 6299,
+        "heading_line": 6300,
+        "line": 6302,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -262989,8 +262989,8 @@
       "source_location": {
         "heading": "MS-087 - Persona Control GUI Support States",
         "heading_level": 3,
-        "heading_line": 6356,
-        "line": 6358,
+        "heading_line": 6359,
+        "line": 6361,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263006,8 +263006,8 @@
       "source_location": {
         "heading": "MS-088 - Runtime Surface Effective Choice Display",
         "heading_level": 3,
-        "heading_line": 6416,
-        "line": 6418,
+        "heading_line": 6419,
+        "line": 6421,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263023,8 +263023,8 @@
       "source_location": {
         "heading": "MS-089 - OpenCode Role Baseline And Persona Canonicalization",
         "heading_level": 3,
-        "heading_line": 6473,
-        "line": 6475,
+        "heading_line": 6476,
+        "line": 6478,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263040,8 +263040,8 @@
       "source_location": {
         "heading": "MS-090 - Effective Runtime Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 6534,
-        "line": 6536,
+        "heading_line": 6537,
+        "line": 6539,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263057,8 +263057,8 @@
       "source_location": {
         "heading": "MS-091 - Provider Failure Class Versus Model Fallback",
         "heading_level": 3,
-        "heading_line": 6593,
-        "line": 6595,
+        "heading_line": 6596,
+        "line": 6598,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263074,8 +263074,8 @@
       "source_location": {
         "heading": "MS-092 - Runtime Retry Fallback Ownership Split And Attempt Snapshots",
         "heading_level": 3,
-        "heading_line": 6650,
-        "line": 6652,
+        "heading_line": 6653,
+        "line": 6655,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263091,8 +263091,8 @@
       "source_location": {
         "heading": "MS-093 - Requested Effective Model Retry Canonical Alignment",
         "heading_level": 3,
-        "heading_line": 6712,
-        "line": 6714,
+        "heading_line": 6715,
+        "line": 6717,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263108,8 +263108,8 @@
       "source_location": {
         "heading": "MS-094 - Attempt Snapshot Identity Stability Across Retries",
         "heading_level": 3,
-        "heading_line": 6764,
-        "line": 6766,
+        "heading_line": 6767,
+        "line": 6769,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263125,8 +263125,8 @@
       "source_location": {
         "heading": "MS-095 - UI Artifact Snapshot ID Consumption",
         "heading_level": 3,
-        "heading_line": 6819,
-        "line": 6821,
+        "heading_line": 6822,
+        "line": 6824,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263142,8 +263142,8 @@
       "source_location": {
         "heading": "MS-096 - Child Run Runtime Snapshot Visibility And Effort Resolution",
         "heading_level": 3,
-        "heading_line": 6871,
-        "line": 6873,
+        "heading_line": 6874,
+        "line": 6876,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263159,8 +263159,8 @@
       "source_location": {
         "heading": "MS-097 - Default Crew Runtime Settings And Copilot Normalization",
         "heading_level": 3,
-        "heading_line": 6928,
-        "line": 6930,
+        "heading_line": 6931,
+        "line": 6933,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263176,8 +263176,8 @@
       "source_location": {
         "heading": "MS-098 - Provider Model Policy Inputs And Audit Scope",
         "heading_level": 3,
-        "heading_line": 6991,
-        "line": 6993,
+        "heading_line": 6994,
+        "line": 6996,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263193,8 +263193,8 @@
       "source_location": {
         "heading": "MS-099 - Provider Model Selection Precedence Chain",
         "heading_level": 3,
-        "heading_line": 7060,
-        "line": 7062,
+        "heading_line": 7063,
+        "line": 7065,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263210,8 +263210,8 @@
       "source_location": {
         "heading": "MS-100 - Settings Resolution Policy Modes",
         "heading_level": 3,
-        "heading_line": 7130,
-        "line": 7132,
+        "heading_line": 7133,
+        "line": 7135,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263227,8 +263227,8 @@
       "source_location": {
         "heading": "MS-101 - Provider Capability And Multi Account Selection Gate",
         "heading_level": 3,
-        "heading_line": 7192,
-        "line": 7194,
+        "heading_line": 7195,
+        "line": 7197,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263244,8 +263244,8 @@
       "source_location": {
         "heading": "MS-102 - Cost Budget Fallback Concern",
         "heading_level": 3,
-        "heading_line": 7254,
-        "line": 7256,
+        "heading_line": 7257,
+        "line": 7259,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263261,8 +263261,8 @@
       "source_location": {
         "heading": "MS-103 - Clamp Substitution Reason Code Taxonomy",
         "heading_level": 3,
-        "heading_line": 7315,
-        "line": 7317,
+        "heading_line": 7318,
+        "line": 7320,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263278,8 +263278,8 @@
       "source_location": {
         "heading": "MS-104 - Clamp Substitution Semantics And Partial Evidence Disclosure",
         "heading_level": 3,
-        "heading_line": 7373,
-        "line": 7375,
+        "heading_line": 7376,
+        "line": 7378,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263295,8 +263295,8 @@
       "source_location": {
         "heading": "MS-105 - Selection Reason Payload Contract",
         "heading_level": 3,
-        "heading_line": 7429,
-        "line": 7431,
+        "heading_line": 7432,
+        "line": 7434,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263312,8 +263312,8 @@
       "source_location": {
         "heading": "MS-106 - Selection Reason Audit Trail Traceability",
         "heading_level": 3,
-        "heading_line": 7506,
-        "line": 7508,
+        "heading_line": 7509,
+        "line": 7511,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263329,8 +263329,8 @@
       "source_location": {
         "heading": "MS-107 - Provider Model Precedence Owner Pointer Compile Addendum",
         "heading_level": 3,
-        "heading_line": 7644,
-        "line": 7646,
+        "heading_line": 7647,
+        "line": 7649,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263346,8 +263346,8 @@
       "source_location": {
         "heading": "MS-108 - Goal Runtime Model Role Resolution Consumer",
         "heading_level": 3,
-        "heading_line": 7681,
-        "line": 7683,
+        "heading_line": 7684,
+        "line": 7686,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263363,8 +263363,8 @@
       "source_location": {
         "heading": "MS-109 - Orchestrator Capability Lane Binding Policy",
         "heading_level": 3,
-        "heading_line": 7745,
-        "line": 7747,
+        "heading_line": 7748,
+        "line": 7750,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263380,8 +263380,8 @@
       "source_location": {
         "heading": "MS-110 - Condensed Plans-To-Code Model Settings",
         "heading_level": 3,
-        "heading_line": 7850,
-        "line": 7852,
+        "heading_line": 7853,
+        "line": 7855,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263397,8 +263397,8 @@
       "source_location": {
         "heading": "MS-111 - Plans-To-Code Model Resolution Receipt",
         "heading_level": 3,
-        "heading_line": 7944,
-        "line": 7946,
+        "heading_line": 7947,
+        "line": 7949,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263414,8 +263414,8 @@
       "source_location": {
         "heading": "MS-112 - Planning Product Role Routing Consumers",
         "heading_level": 3,
-        "heading_line": 8009,
-        "line": 8011,
+        "heading_line": 8012,
+        "line": 8014,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263482,8 +263482,8 @@
       "source_location": {
         "heading": "MS-116 - Vision Bridge Requested Effective Route Resolution",
         "heading_level": 3,
-        "heading_line": 8069,
-        "line": 8071,
+        "heading_line": 8072,
+        "line": 8074,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263499,8 +263499,8 @@
       "source_location": {
         "heading": "MS-117 - Teach Teacher Low End Model Setting",
         "heading_level": 3,
-        "heading_line": 8160,
-        "line": 8162,
+        "heading_line": 8163,
+        "line": 8165,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263516,8 +263516,8 @@
       "source_location": {
         "heading": "MS-118 - Free Models Wrapper Catalog And Route Readiness Identity",
         "heading_level": 3,
-        "heading_line": 8315,
-        "line": 8317,
+        "heading_line": 8318,
+        "line": 8320,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263533,8 +263533,8 @@
       "source_location": {
         "heading": "MS-119 - Free Models Auto Apply Source Resolver And Runtime Adapter Boundary",
         "heading_level": 3,
-        "heading_line": 8403,
-        "line": 8405,
+        "heading_line": 8406,
+        "line": 8408,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263550,8 +263550,8 @@
       "source_location": {
         "heading": "MS-120 - Free Models Top-10 Precedence And Deterministic Fallback Eligibility",
         "heading_level": 3,
-        "heading_line": 8493,
-        "line": 8495,
+        "heading_line": 8496,
+        "line": 8498,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263567,8 +263567,8 @@
       "source_location": {
         "heading": "MS-121 - Free Models Availability Reason Model And Setup Eligibility",
         "heading_level": 3,
-        "heading_line": 8735,
-        "line": 8737,
+        "heading_line": 8738,
+        "line": 8740,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263584,8 +263584,8 @@
       "source_location": {
         "heading": "MS-122 - First-Run Paid Provider And Free Models Sequencing",
         "heading_level": 3,
-        "heading_line": 8595,
-        "line": 8597,
+        "heading_line": 8598,
+        "line": 8600,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263601,8 +263601,8 @@
       "source_location": {
         "heading": "MS-123 - P0-PROVIDER-METADATA-REPLAY",
         "heading_level": 3,
-        "heading_line": 8829,
-        "line": 8831,
+        "heading_line": 8832,
+        "line": 8834,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263618,8 +263618,8 @@
       "source_location": {
         "heading": "MS-124 - P0-PROVIDER-CAPABILITY-EPOCH",
         "heading_level": 3,
-        "heading_line": 8914,
-        "line": 8916,
+        "heading_line": 8917,
+        "line": 8919,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263635,8 +263635,8 @@
       "source_location": {
         "heading": "MS-125 - P0-REASONING-REPLAY-MATRIX",
         "heading_level": 3,
-        "heading_line": 8995,
-        "line": 8997,
+        "heading_line": 8998,
+        "line": 9000,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263652,8 +263652,8 @@
       "source_location": {
         "heading": "MS-126 - P0-EFFORT-POLICY-SETTLEMENT",
         "heading_level": 3,
-        "heading_line": 9074,
-        "line": 9076,
+        "heading_line": 9077,
+        "line": 9079,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263669,8 +263669,8 @@
       "source_location": {
         "heading": "MS-127 - P0-PROVIDER-CAPABILITY-EPOCH-2",
         "heading_level": 3,
-        "heading_line": 9161,
-        "line": 9163,
+        "heading_line": 9164,
+        "line": 9166,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263686,8 +263686,8 @@
       "source_location": {
         "heading": "MS-128 - P1-MODEL-SELECTION-ROUTER",
         "heading_level": 3,
-        "heading_line": 9247,
-        "line": 9249,
+        "heading_line": 9250,
+        "line": 9252,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263703,8 +263703,8 @@
       "source_location": {
         "heading": "MS-129 - P2-MODEL-CATALOG-CONFIDENCE-UI",
         "heading_level": 3,
-        "heading_line": 9328,
-        "line": 9330,
+        "heading_line": 9331,
+        "line": 9333,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263720,8 +263720,8 @@
       "source_location": {
         "heading": "MS-130 - P0-ENTITLEMENT-QUOTA-SETTLEMENT",
         "heading_level": 3,
-        "heading_line": 9416,
-        "line": 9418,
+        "heading_line": 9419,
+        "line": 9421,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263737,8 +263737,8 @@
       "source_location": {
         "heading": "MS-131 - provider_policy",
         "heading_level": 3,
-        "heading_line": 9495,
-        "line": 9497,
+        "heading_line": 9498,
+        "line": 9500,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263754,8 +263754,8 @@
       "source_location": {
         "heading": "MS-132 - provider_metadata_replay",
         "heading_level": 3,
-        "heading_line": 9565,
-        "line": 9567,
+        "heading_line": 9568,
+        "line": 9570,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263771,8 +263771,8 @@
       "source_location": {
         "heading": "MS-133 - provider_error_observability",
         "heading_level": 3,
-        "heading_line": 9633,
-        "line": 9635,
+        "heading_line": 9636,
+        "line": 9638,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263788,8 +263788,8 @@
       "source_location": {
         "heading": "MS-134 - Platform Specs Retirement And Capability Snapshot Authority",
         "heading_level": 3,
-        "heading_line": 9701,
-        "line": 9703,
+        "heading_line": 9704,
+        "line": 9706,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263805,8 +263805,8 @@
       "source_location": {
         "heading": "MS-135 - Provider Capability, Fallback, Lifecycle, And Error Schema Closure",
         "heading_level": 3,
-        "heading_line": 9770,
-        "line": 9772,
+        "heading_line": 9773,
+        "line": 9775,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263822,8 +263822,8 @@
       "source_location": {
         "heading": "MS-136 - Model Capability Usage Signal Display Contract",
         "heading_level": 3,
-        "heading_line": 10189,
-        "line": 10191,
+        "heading_line": 10192,
+        "line": 10194,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263839,8 +263839,8 @@
       "source_location": {
         "heading": "MS-137 - Requested Effective Route And Capability Evidence Layers",
         "heading_level": 3,
-        "heading_line": 10260,
-        "line": 10262,
+        "heading_line": 10263,
+        "line": 10265,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263856,8 +263856,8 @@
       "source_location": {
         "heading": "Continuity Capability Snapshot Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 10309,
-        "line": 10313,
+        "heading_line": 10312,
+        "line": 10316,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263873,8 +263873,8 @@
       "source_location": {
         "heading": "MS-139 - Original complete Models activation resolution custody",
         "heading_level": 3,
-        "heading_line": 10346,
-        "line": 10372,
+        "heading_line": 10349,
+        "line": 10375,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263890,8 +263890,8 @@
       "source_location": {
         "heading": "MS-199 - Event Authority model.catalog_refreshed 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 10430,
-        "line": 10432,
+        "heading_line": 10433,
+        "line": 10435,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
