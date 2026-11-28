@@ -4,7 +4,7 @@ Source: `Plans/MCP_Integration.md`
 
 Source lines: L2135-L2648
 
-Source SHA256: `8ec36dbfe6099db9392519464963d6779970262a966ccf1a83240de4e1b83cc0`
+Source SHA256: `ad0d4e8c57b3074fcfa167abd124f005b7837bcee6dadc8af74b3d9a559363d5`
 
 ---
 
@@ -79,7 +79,7 @@ owner_hints:
 | Fields | Type |
 | --- | --- |
 | `record_id`, `server_id`, `tool_name` | Strings. `server_id` is the canonical MCP server identifier. |
-| `schema_version` | Integer revision incremented on a schema hash change. |
+| `schema_version` | Integer revision incremented on a schema hash change. The projection orders it by the UTF-8 bytes of its canonical decimal representation, as defined above. |
 | `schema_sha256` | String of 64 lowercase hexadecimal digits. |
 | `source_kind`, `compatibility_state` | String codes identifying the schema's source and compatibility state. |
 | `discovered_at_ms`, `expires_at_ms` | Integer UTC epoch timestamps in milliseconds. |
