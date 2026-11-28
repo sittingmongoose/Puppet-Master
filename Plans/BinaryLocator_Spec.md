@@ -1847,43 +1847,37 @@ This addendum defines BinaryLocator's discovery contribution to `SIR-002`, `SIR-
 
 Within the existing explicit probe layers, BinaryLocator must inventory every plausible candidate instead of discarding later candidates after the first valid hit. `BinaryInventoryResult` is the canonical lifecycle-facing result and contains ordered `BinaryCandidateProof[]`; the legacy single-result `BinaryLocateResult` remains a compatibility projection derived from the same inventory by the existing deterministic first-valid rule.
 
-Each `BinaryCandidateProof` records:
+`BinaryInventoryResult` contains `candidates` (ordered array of `BinaryCandidateProof`) and `failures`
+(array of discovery failure proofs, defined below). Each `BinaryCandidateProof` has these fields. `?` marks
+an optional field.
 
-```text
-provider_cli
-host_environment_ref
-execution_host_id
-execution_environment_id
-topology_generation
-configured_command?
-path_candidate
-launcher_or_shim_chain[]
-symlink_chain[]
-resolved_path
-real_path
-file_identity
-artifact_hash?
-architecture
-version?
-release_channel?
-publisher_or_signature_evidence_ref?
-package_or_native_owner_evidence_ref?
-package_or_formula_identity?
-manager_root_or_profile?
-source_layer
-probe_trace_ref
-ownership_confidence = proven | strongly_identified | probable | ambiguous | unknown
-validation_state = valid | invalid | unavailable
-failure_code?
-failure_fingerprint?
-observed_at
-```
+| Fields | Type |
+| --- | --- |
+| `provider_cli` | String provider CLI identifier from the provider registry. |
+| `execution_host_id`, `execution_environment_id` | SIR-002 `ExecutionHostId` and `ExecutionEnvironmentId` strings. |
+| `topology_generation` | SIR-002 `TopologyGeneration`, a nonnegative integer. |
+| `host_environment_ref?` | String reference that resolves to the same exact Host/Environment and generation. |
+| `configured_command?`, `path_candidate`, `resolved_path`, `real_path`, `manager_root_or_profile?` | Strings scoped to the probed environment. The resolved and real paths are absolute. |
+| `launcher_or_shim_chain[]`, `symlink_chain[]` | Ordered arrays of path strings. |
+| `file_identity` | `provenance: gap`, `gap_note: canonical executable identity is required, but the platform-specific file identity representation is unspecified`. |
+| `artifact_hash?`, `architecture`, `version?`, `release_channel?`, `package_or_formula_identity?` | Strings. |
+| `publisher_or_signature_evidence_ref?`, `package_or_native_owner_evidence_ref?`, `probe_trace_ref` | String evidence references. |
+| `source_layer` | BS-008 enum `Override`, `PATH`, `CommonLocations`, `Launchers`. |
+| `ownership_confidence` | String enum `proven`, `strongly_identified`, `probable`, `ambiguous`, `unknown`. |
+| `validation_state` | String enum `valid`, `invalid`, `unavailable`. |
+| `failure_code?`, `failure_fingerprint?` | Discovery failure code and fingerprint string as defined below. |
+| `observed_at` | UTC date-time string. |
 
 Package databases and provider-native metadata for the exact resolved file outrank package/path layout heuristics. A bare command, path shape, or provider name never proves npm, Homebrew, or any other owner. `ambiguous` requires user disambiguation; `unknown` is manual-only. Duplicate and shadowed installations remain distinct evidence rows and a stable selected `installation_id` must not move merely because PATH order changes.
 
 The compatibility shorthand `host_environment_ref`, when present, must resolve to canonical `ExecutionHostId`, `ExecutionEnvironmentId`, and `TopologyGeneration` from Shared Integration Runtime. Windows Native and each WSL2 distribution are distinct. A WSL proof retains its parent Windows host plus distribution identity. A container proof retains the Server/Execution Host, container runtime and instance/service identity, image digest, and persistent Tool Store identity. A Kubernetes proof retains cluster/context, namespace, workload/pod/container identity as applicable, image digest, and persistent Tool Store identity. Native macOS/Linux, Apple Linux containers, standalone Server, Docker/TrueNAS/Unraid Server, Kubernetes Server, and SSH Execution Hosts must not share discovery or cache identities merely because paths or binary names match.
 
 Discovery failures are typed as `not_found | override_missing | override_invalid | owner_unknown | owner_ambiguous | duplicate_shadow | wrong_architecture | version_incompatible | launch_failed | permission_denied | timeout_killed | malformed_version | environment_unreachable`. A failure proof includes `failure_code`, `execution_host_id`, `execution_environment_id`, `topology_generation`, candidate/real-path evidence when known, `probe_trace_ref`, `observed_at`, and a deterministic `failure_fingerprint`. BinaryLocator may invalidate a cache when relevant discovery evidence changes; only `InstallationResolver` / `InstallationLifecycleManager` may select, cool down, retry, coalesce, or suppress repeated lifecycle operations. No discovery proof, cache, trace, or failure record may contain a raw credential, token, cookie, or secret path. Canonical storage remains seglog + redb + Tantivy; SQLite is forbidden.
+
+In each failure proof, `failure_code` is a string from that enum and `failure_fingerprint` is a string. Host,
+Environment, generation, candidate/real-path evidence, `probe_trace_ref` and `observed_at` use the candidate
+field types above. Duplicate and shadowed proofs stay separate candidates. The SIR-003 inventory projection
+uses its own `disposition` values `duplicate` and `shadowed`.
 
 ### Conflict record
 
@@ -1914,6 +1908,7 @@ acceptance_criteria:
   - Provider CLI NotFound never triggers core/default-baseline/pre-seed/silent installation, including from Auto or On demand.
   - Every candidate and failure proof identifies the exact native, WSL distribution, container, Kubernetes, or remote Host/Environment.
   - Discovery failures carry stable typed codes and fingerprints while selection and retry/backoff/circuit/coalescing remain InstallationResolver and InstallationLifecycleManager policy.
+  - BinaryInventoryResult, BinaryCandidateProof and discovery failure proofs use the field types under Bounded inventory and typed proof above.
   - Traces, proofs, and caches contain no raw secret material and introduce no SQLite dependency.
 validation_surfaces:
   - bounded markdown/YAML structure check for BS-028

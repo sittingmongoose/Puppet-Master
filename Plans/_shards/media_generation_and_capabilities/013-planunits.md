@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1174-L6261
+Source lines: L1178-L6269
 
-Source SHA256: `59866e6dec8c7d4ecf7e2ec6a8bef3b056fd55803ee6c8d5ba7e4e1ea4413904`
+Source SHA256: `375518ae2296f5651e77b671dd6bff7e52471321680fe1777ba738da8e728af9`
 
 ---
 
@@ -124,7 +124,10 @@ plan_unit_id: MGAC-004
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities, with enablement status, machine-readable disabled reasons, and setup hints.
+canonical_text: >-
+  capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities,
+  with enablement status, machine-readable disabled reasons, and setup hints. If the current runtime registry snapshot
+  cannot be read or built, it returns a structured tool error with is_error true, error_code backend_unavailable, and a message.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false
@@ -133,6 +136,7 @@ unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - This behavior is addressable through MGAC-004 instead of broad MGAC-001 source-preserving coverage.
+- A readable current snapshot returns the capabilities array including disabled entries. An unreadable or unbuildable snapshot returns backend_unavailable via the same tool call and emits failure telemetry under MGAC-013.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:

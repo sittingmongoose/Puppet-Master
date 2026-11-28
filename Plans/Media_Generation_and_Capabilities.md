@@ -55,6 +55,10 @@ ContractRef: Primitive:DRYRules, ContractName:Plans/DRY_Rules.md
 
 `capabilities.get` is an internal tool that returns the full set of capabilities currently available to the running Puppet Master instance. The response includes **all** capabilities — both media capabilities and provider/tool capabilities — each annotated with enablement status, a machine-readable disabled reason (when disabled), and setup hints.
 
+If the current runtime registry snapshot cannot be read or built, return the standard tool error with
+`is_error: true`, `error_code: "backend_unavailable"` and the error message. Call failure carries the tool
+error shape. A readable snapshot returns the capabilities array even when one or more entries are disabled.
+
 ContractRef: ToolID:capabilities.get, ContractName:Plans/Tools.md
 
 ### 1.2 Response shape
@@ -1287,7 +1291,10 @@ plan_unit_id: MGAC-004
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities, with enablement status, machine-readable disabled reasons, and setup hints.
+canonical_text: >-
+  capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities,
+  with enablement status, machine-readable disabled reasons, and setup hints. If the current runtime registry snapshot
+  cannot be read or built, it returns a structured tool error with is_error true, error_code backend_unavailable, and a message.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false
@@ -1296,6 +1303,7 @@ unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - This behavior is addressable through MGAC-004 instead of broad MGAC-001 source-preserving coverage.
+- A readable current snapshot returns the capabilities array including disabled entries. An unreadable or unbuildable snapshot returns backend_unavailable via the same tool call and emits failure telemetry under MGAC-013.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:

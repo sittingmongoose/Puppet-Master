@@ -5258,8 +5258,8 @@ unblocks: []
 acceptance_criteria:
   - retry_budget defaults to max_attempts = 3 per credential_route_epoch_id per request_family, decrements on retryable provider_error, transport_error, timeout, and rate_limited, and never decrements on auth_required or permission_scope_denied.
   - Retry refill occurs on new credential_route_epoch_id, explicit user retry, or refill_after_ms elapsed; refill_after_ms defaults to 600000.
-  - TokenStoreRecord includes account_id, provider_id, credential_ref, credential_kind, encrypted_blob_ref, keyring_service, created_at_ms, updated_at_ms, expires_at_ms?, refresh_state, lock_owner?, lock_expires_at_ms?, and credential_route_epoch_id.
-  - Token-store writes use an exclusive lock, write temp encrypted blob, fsync, atomic rename, epoch increment, and stale-lock recovery after lock_expires_at_ms.
+  - TokenStoreRecord uses the field types below and follows MA-070 for live secret custody.
+  - Token-store metadata uses an exclusive lock, atomic replacement, epoch increment, and stale-lock recovery after lock_expires_at_ms. MA-070 supersedes the historical temp encrypted token-blob write, fsync, and rename for secret payloads.
   - MA-057 selection records reference credential_route_epoch_id but do not redefine MA-067 route, quota, entitlement, refresh, or failure-class fields.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5297,6 +5297,17 @@ owner_hints:
   - Plans/Models_System.md
   - Plans/Permissions_System.md
 ```
+
+**MA-068 TokenStoreRecord field types.** `?` marks an optional field.
+
+| Fields | Type |
+| --- | --- |
+| `account_id`, `provider_id`, `credential_route_epoch_id` | Strings. Account IDs use the canonical ULID format. |
+| `credential_ref` | String OS credential-store handle under MA-070. |
+| `credential_kind`, `keyring_service`, `refresh_state` | Strings for the credential kind, keyring service name and refresh state code. |
+| `encrypted_blob_ref` | String reference limited by MA-070 to an OS credential-store item or non-secret receipt or metadata. |
+| `created_at_ms`, `updated_at_ms`, `expires_at_ms?`, `lock_expires_at_ms?` | Integer UTC epoch timestamps in milliseconds. |
+| `lock_owner?` | String identifier of the lock holder. |
 
 ## FABLE Deferred Action Concrete Repair Addendum - 2026-07-08
 

@@ -1639,7 +1639,7 @@ depends_on:
 - PNC-001
 unblocks: []
 acceptance_criteria:
-- Version mismatch blocks before raw protocol noise hits terminal.
+- A compatible version passes the handshake's version check. A version mismatch on the same route returns protocol_error in the CBP-026 bridge outcome before raw protocol noise hits terminal. The provider readiness facade reports the existing adapter_incompatible failure class.
 - Bridge restores cooked mode/echo on crash or timeout.
 - Orphan process cleanup receipts written.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
@@ -1735,6 +1735,19 @@ usage_telemetry_state
 
 `ProviderReadinessProof` carries `provider_id`, `provider_route_id`, `installation_id`, `installation_generation`, `execution_host_id`, `execution_environment_id`, `topology_generation`, `profile_ref?`, `account_id?`, `connection_id?`, product/entitlement and catalog refs, adapter/capability probe refs, generation proof/refusal reason, Usage availability, required-check set, observed facts, `readiness_state`, `readiness_confidence`, `failure_class?`, `failure_evidence_refs[]`, and `observed_at`. A bridge attempt freezes the effective installation generation and profile/account/connection identity; activation of a later generation never rewrites in-flight or historical truth.
 
+| Proof fields | Type |
+| --- | --- |
+| `provider_id`, `provider_route_id`, `installation_id`, `account_id?`, `connection_id?` | Strings, using their owner's identity vocabulary. |
+| `execution_host_id`, `execution_environment_id` | SIR-002 `ExecutionHostId` and `ExecutionEnvironmentId` strings. |
+| `installation_generation`, `topology_generation` | Nonnegative integers in their respective SIR generation domains. |
+| `profile_ref?`, product/entitlement and catalog refs, adapter/capability probe refs | Non-secret string references to the owning records. |
+| Generation proof or refusal reason | String evidence reference for the optional generation check when run, or a string refusal reason when blocked. |
+| Usage availability | Boolean, separate from route readiness. |
+| Required-check set | Set of strings naming the required checks among the independent facts listed above. |
+| Observed facts | Object keyed by those fact names. `provenance: gap`, `gap_note: the typed values and evidence fields per fact are unspecified`. |
+| `readiness_state`, `readiness_confidence`, `failure_class?` | String codes. Failure classes use the provider-specific vocabulary below. |
+| `failure_evidence_refs[]`, `observed_at` | Array of non-secret string evidence references and a UTC date-time string, respectively. |
+
 Claude CLI and Antigravity CLI OAuth/native login remain CLI-owned. PM may select an isolated supported profile root, launch the CLI-owned login, handle a protected human-only browser/device-code step, and verify identity/readiness afterward, but it must not label or copy that flow as PM-direct OAuth. PM-direct OAuth exists only for explicitly supported direct-provider clients. Provider setup manifests own exact official URLs/domains and trusted probe procedure IDs; manifests and clients cannot inject arbitrary shell commands.
 
 Raw secrets never enter bridge envelopes, argv, logs, receipts, Project Sync, prompts, seglog, or redb. PM-owned secret material is referenced only through an OS credential-store handle. A CLI-owned profile is represented by a non-secret, host-local `profile_ref`; it is not a PM secret-store reference and its OAuth material is not copied. SQLite is forbidden.
@@ -1778,7 +1791,7 @@ acceptance_criteria:
 - Missing provider CLI demand returns typed provider_setup_required with exact Host/Environment and continuation evidence
   and never silently installs or cross-routes.
 - ProviderReadinessProof keeps installation, executable, auth, account, entitlement, model, adapter, capability, generation,
-  and Usage facts independent.
+  and Usage facts independent and uses the field types in Separate installation, authentication, and readiness truth above.
 - Claude CLI and Antigravity CLI auth remain CLI-owned; PM-direct OAuth is not fabricated.
 - Post-consent activation or rollback revalidates every dependent route while preserving in-flight installation-generation
   truth.
