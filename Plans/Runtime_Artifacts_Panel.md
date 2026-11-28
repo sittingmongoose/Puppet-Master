@@ -49,7 +49,7 @@ Behavioral rules:
 
 ## 2. Two artifact families (no conflation)
 
-See [RAP-003](#rap-003---purpose-scope-and-family-boundary) for the boundary between the Project Plan Package for user-project outputs and Runtime Artifacts for agent-run outputs. For the artifact model, index and manifest orientation see [4. redb key and projector](#4-redb-key-and-projector), [Artifacts index exact indexed fields](#artifacts-index-exact-indexed-fields) and the [Export taxonomy and manifest contract](#export-taxonomy-and-manifest-contract).
+See [RAP-003](#rap-003---purpose-scope-and-family-boundary) for the boundary between the Project Plan Package for user-project outputs and Runtime Artifacts for agent-run outputs. For the artifact model, index and manifest orientation see [4. redb key and projector](#4-redb-key-and-projector), the [4A artifacts index families](#rap-4a-acceptance-carry-through) for the indexed fields and the [5B export taxonomy and manifests](#rap-5b-export-acceptance-carry-through) for the export manifest requirements.
 
 ## 3. Mechanism: one event type per artifact type
 
