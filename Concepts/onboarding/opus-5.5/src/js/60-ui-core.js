@@ -1550,7 +1550,7 @@
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
   function setInert(on) {
     if (on) {
-      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
+      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-open-scrim' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
     } else {
@@ -1644,9 +1644,13 @@
         flash.id = 'o55-open-scrim'; flash.setAttribute('aria-hidden', 'true');
         document.body.appendChild(flash);
       }
-      /* A single rAF runs before the next paint, so the scrim would be added and removed with the build and never
-         drawn. The empty frame lets that paint happen; the build is the frame after. */
-      O55.motion.real.raf(() => { if (gen === openGen) O55.motion.real.raf(mount); });
+      /* Paint the click's scrim with the app hidden. The visibility change can then restyle the app in this
+         frame, before the next frame builds the window. Keep the scrim itself outside the held roots. */
+      O55.motion.real.raf(() => {
+        if (gen !== openGen || mounted) return;
+        if (SOLID) { setSolid(true); setInert(true); }
+        O55.motion.real.raf(mount);
+      });
       return true;
     }
     const wasShown = !!opts._wasShown;
@@ -1693,6 +1697,9 @@
     if (installHold) { installHold.disconnect(); installHold = null; }
     const r = S.root; r.hidden = false; r.setAttribute('data-open', 'true');
     document.documentElement.setAttribute('data-o55-open', 'true');
+    /* A same-turn caller can flush the pending mount before the scrim frame. Give it the same solid backdrop
+       before syncTheme/layoutClass read style and layout. */
+    if (SOLID && !wasShown) setSolid(true);
     if (window.PM_DEMO && window.PM_DEMO.clock && window.PM_DEMO.clock.pause) { try { window.PM_DEMO.clock.pause(); S.pausedClock = true; } catch (_) {} }
     if (S.env.lowResource) O55.motion.setLowResource(true, 'scenario');
     /* (the look chosen last wins, FO-216: one chosen since this run was closed is the run's now) */
@@ -1706,8 +1713,6 @@
        stays until this root is on screen, so the dim never drops out between the two. */
     if (!wasShown && !O55.motion.reduced()) r.classList.add('o55-hold');
     clearOpenScrim();
-    /* the backdrop is solid from the first frame (FO-253, above) */
-    if (SOLID && !wasShown) setSolid(true);
     O55.motion.settled(r.querySelector('.o55-win'), { subtree: false, fallback: 2800 }).then(() => { if (S.open) { r.classList.remove('o55-opening', 'o55-scrim-lit'); if (SOLID) setSolid(true); } });
     const pane = r.querySelector('.o55-pane'); pane.innerHTML = '';
     /* a transient left in the reused window from an earlier run (a toast) would play again now: none carries over */
@@ -1825,7 +1830,11 @@
      grows out of the same rectangle in the same frame (see O55.tour.start({from})) */
   function close(reason, o) {
     skipLook(); /* a look's reveal ends with the window (R33) */
-    if (pendingMount) { pendingMount = null; openGen++; clearOpenScrim(); }
+    if (pendingMount) {
+      pendingMount = null; openGen++; clearOpenScrim(); setSolid(false);
+      /* A previous window may still be closing and owns the hold until its own finish. */
+      if (!document.documentElement.hasAttribute('data-o55-open')) setInert(false);
+    }
     if (!S.open) return;
     const handoff = !!(o && o.handoff);
     const def = SCREENS.defs[S.sess.screen];
