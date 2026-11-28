@@ -13250,7 +13250,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6891,
+      "line_count": 6893,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13383,7 +13383,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "e530ce7e5840794a344e2c5b07236386149707071bc1d460bbafe09262e2069b",
+      "sha256": "6dcafc2b154468cae2fdf70ef3017a04029011171ede1360d4af32d87f98ad5f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -13668,7 +13668,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10609,
+      "line_count": 10625,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13951,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "b756a3bd6e9c91df570f99e783cf690cabcee9d59f589542c7855be38fb6d6c2",
+      "sha256": "950f2f14fcbe985c2e088a86ff321d4aebc49ea1a9db3fc186baf48580bd6179",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -25301,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T22:10:36Z",
+  "generated_at_utc": "2026-11-28T22:12:42Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
