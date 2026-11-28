@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1340-L1412
+Source lines: L1340-L1418
 
-Source SHA256: `b756a3bd6e9c91df570f99e783cf690cabcee9d59f589542c7855be38fb6d6c2`
+Source SHA256: `950f2f14fcbe985c2e088a86ff321d4aebc49ea1a9db3fc186baf48580bd6179`
 
 ---
 
@@ -77,6 +77,12 @@ For non-router selection, each `alternatives[]` entry names a skipped model by `
 A ModelSelectionRouter result uses the MS-135 router alternative element contract and lists every candidate,
 including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
 is a UTC date-time string.
+
+MS-105 requires the winning selection source's level and key and the actual work Server, Host, Environment
+and Project. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json` types the work
+location for workflow command contexts as `scope.server_id`, `execution_host_id`, `execution_environment_id`
+and `scope.project_id`. Under CV-365, Project scope records the actual Project ID and app scope records
+Project as null. The audit context attachment has `provenance: gap` and `gap_note: the current emit contract does not specify fields or a typed join for the winning source level and key or how the resolver record binds the actual work context across selection routes`.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 

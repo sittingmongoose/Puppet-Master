@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9758-L10164
+Source lines: L9766-L10180
 
-Source SHA256: `b756a3bd6e9c91df570f99e783cf690cabcee9d59f589542c7855be38fb6d6c2`
+Source SHA256: `950f2f14fcbe985c2e088a86ff321d4aebc49ea1a9db3fc186baf48580bd6179`
 
 ---
 
@@ -29,7 +29,7 @@ gui_classification_reason: Mostly backend provider/model contracts, but the unit
 depends_on: [MS-017, MS-031, MS-083, MS-124, MS-127, MS-134, MA-067]
 unblocks: []
 acceptance_criteria:
-  - Gemini provider variants are named gemini_api_key and vertex_ai. Their remaining field types are in the MS-135 provider records table below.
+  - Gemini Direct uses the API-key-backed gemini_api_key variant. The vertex_ai variant is retained for historical inspection only under RTIM-009. Their field types are in the MS-135 provider records table below.
   - ProviderCapabilityEpoch replacement rule is provider_id plus account_id plus credential_route_epoch_id plus capability_source plus epoch_started_at_ms; MS-124 and MS-127 references must merge into that identity instead of duplicating epochs.
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
@@ -90,9 +90,15 @@ owner_hints:
 
 **MS-135 provider records.** `?` marks an optional field.
 
+RTIM-009 applies to the Gemini records below. `gemini_api_key` is the active Gemini Direct variant.
+`vertex_ai` represents retired Google/Vertex credentials and quota lineage for historical inspection only.
+
+ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
+
 | Record | Field types |
 | --- | --- |
-| Gemini provider variants | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `project_id?` (string Google project ID), `location?` (string Google location ID), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
 | `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
 | `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
 | `EntitlementQuotaSettlement` | `quota_state` is a string state code. MS-130 owns the settlement classifications. |
@@ -115,8 +121,10 @@ future work only and preserves the provider's account/profile rows and saved def
 | `configured` | `disabled` | The provider is explicitly disabled. |
 | `healthy` | `disabled` | The provider is explicitly disabled. |
 | `degraded` | `disabled` | The provider is explicitly disabled. |
-| `disabled` | `configured` (draft) | Explicit re-enable. Returning to `configured` and requiring fresh route health verification are drafted. |
+| `disabled` | `configured` | The provider is explicitly re-enabled. |
 | `disabled` | `removed` | The disabled provider entry is removed. |
+
+Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
 
 Whether Disable is offered on a `discovered` entry is undecided. Remove is specified from `disabled`.
 Remove from `discovered`, `configured`, `healthy` or `degraded`, and the result of repeating Remove on a

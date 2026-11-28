@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1420-L7620
+Source lines: L1426-L7628
 
-Source SHA256: `b756a3bd6e9c91df570f99e783cf690cabcee9d59f589542c7855be38fb6d6c2`
+Source SHA256: `950f2f14fcbe985c2e088a86ff321d4aebc49ea1a9db3fc186baf48580bd6179`
 
 ---
 
@@ -6021,8 +6021,10 @@ owner_doc: Plans/Models_System.md
 canonical_text: Provider/model selection emits a selection_reason object carrying selected provider/model,
   precedence tier, optional fallback reason, alternatives considered, selection timestamp, and execution unit
   identity. The Selection reason and audit trail section defines its field types and per-route alternatives[]
-  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order and
-  names the source level/key; include actual work Server/Host/Environment and null Project in app scope.
+  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
+  The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
+  actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
+  Selection reason and audit trail is an explicit gap pending the fields or typed record join for these facts.
   Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
