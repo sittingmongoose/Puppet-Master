@@ -2,9 +2,9 @@
 
 Source: `Plans/CLI_Bridged_Providers.md`
 
-Source lines: L1706-L1833
+Source lines: L1706-L1846
 
-Source SHA256: `6e1ee908148cdf8fd6065f6e3121064753df6d5c65f7f56ab901f82d2ab71157`
+Source SHA256: `f93503728fbc0bcf917479cf97933d2858757949f2dd5f36f7e634efb7514a41`
 
 ---
 
@@ -39,6 +39,19 @@ usage_telemetry_state
 `installed`, `executable_healthy`, `authenticated`, and `ready` are not aliases. Authentication success alone cannot produce provider readiness. Usage telemetry may be unavailable while the route is otherwise ready. An optional model-backed generation check is a separately attributed validation-purpose Usage event; if policy, cost, privacy, or quota prevents it, the readiness proof records the lower confidence rather than fabricating success.
 
 `ProviderReadinessProof` carries `provider_id`, `provider_route_id`, `installation_id`, `installation_generation`, `execution_host_id`, `execution_environment_id`, `topology_generation`, `profile_ref?`, `account_id?`, `connection_id?`, product/entitlement and catalog refs, adapter/capability probe refs, generation proof/refusal reason, Usage availability, required-check set, observed facts, `readiness_state`, `readiness_confidence`, `failure_class?`, `failure_evidence_refs[]`, and `observed_at`. A bridge attempt freezes the effective installation generation and profile/account/connection identity; activation of a later generation never rewrites in-flight or historical truth.
+
+| Proof fields | Type |
+| --- | --- |
+| `provider_id`, `provider_route_id`, `installation_id`, `account_id?`, `connection_id?` | Strings, using their owner's identity vocabulary. |
+| `execution_host_id`, `execution_environment_id` | SIR-002 `ExecutionHostId` and `ExecutionEnvironmentId` strings. |
+| `installation_generation`, `topology_generation` | Nonnegative integers in their respective SIR generation domains. |
+| `profile_ref?`, product/entitlement and catalog refs, adapter/capability probe refs | Non-secret string references to the owning records. |
+| Generation proof or refusal reason | String evidence reference for the optional generation check when run, or a string refusal reason when blocked. |
+| Usage availability | Boolean, separate from route readiness. |
+| Required-check set | Set of strings naming the required checks among the independent facts listed above. |
+| Observed facts | Object keyed by those fact names. `provenance: gap`, `gap_note: the typed values and evidence fields per fact are unspecified`. |
+| `readiness_state`, `readiness_confidence`, `failure_class?` | String codes. Failure classes use the provider-specific vocabulary below. |
+| `failure_evidence_refs[]`, `observed_at` | Array of non-secret string evidence references and a UTC date-time string, respectively. |
 
 Claude CLI and Antigravity CLI OAuth/native login remain CLI-owned. PM may select an isolated supported profile root, launch the CLI-owned login, handle a protected human-only browser/device-code step, and verify identity/readiness afterward, but it must not label or copy that flow as PM-direct OAuth. PM-direct OAuth exists only for explicitly supported direct-provider clients. Provider setup manifests own exact official URLs/domains and trusted probe procedure IDs; manifests and clients cannot inject arbitrary shell commands.
 
@@ -83,7 +96,7 @@ acceptance_criteria:
 - Missing provider CLI demand returns typed provider_setup_required with exact Host/Environment and continuation evidence
   and never silently installs or cross-routes.
 - ProviderReadinessProof keeps installation, executable, auth, account, entitlement, model, adapter, capability, generation,
-  and Usage facts independent.
+  and Usage facts independent and uses the field types in Separate installation, authentication, and readiness truth above.
 - Claude CLI and Antigravity CLI auth remain CLI-owned; PM-direct OAuth is not fabricated.
 - Post-consent activation or rollback revalidates every dependent route while preserving in-flight installation-generation
   truth.

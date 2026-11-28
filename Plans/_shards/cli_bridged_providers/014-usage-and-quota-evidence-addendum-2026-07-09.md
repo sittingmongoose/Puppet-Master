@@ -2,9 +2,9 @@
 
 Source: `Plans/CLI_Bridged_Providers.md`
 
-Source lines: L1835-L1920
+Source lines: L1848-L1933
 
-Source SHA256: `6e1ee908148cdf8fd6065f6e3121064753df6d5c65f7f56ab901f82d2ab71157`
+Source SHA256: `f93503728fbc0bcf917479cf97933d2858757949f2dd5f36f7e634efb7514a41`
 
 ---
 

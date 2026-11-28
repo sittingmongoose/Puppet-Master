@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1327-L1393
+Source lines: L1338-L1410
 
-Source SHA256: `c4e0c6fb1ec69e4f5db3fb393db554fab570c6b49f5153d770afe9f052e413d1`
+Source SHA256: `1fbaccb0487021a182e81940ae24080b838243db75d940b733693b0659b56abf`
 
 ---
 
@@ -65,12 +65,18 @@ selection_reason {
   selected_model: string,              // e.g., 'gpt-4', 'claude-3-opus'
   precedence_tier: number,             // 1–6, using the versioned MS-005/099 source order
   fallback_reason?: string,            // If a fallback was triggered (capability, cost, unavailability)
-  alternatives: Array,                 // Other models that were considered and why they were skipped; a ModelSelectionRouter result lists every candidate, the winner included (MS-135)
+  alternatives: Array,                // Element types depend on the resolver route (see below).
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
 }
 ```
+
+For non-router selection, each `alternatives[]` entry names a skipped model by `provider_id` (string) and
+`model_id` (string), with `eligible` (boolean) and `exclusion_reason` (string reason code), as in MS-135 Example 2.
+A ModelSelectionRouter result uses the MS-135 router alternative element contract and lists every candidate,
+including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
+is a UTC date-time string.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 

@@ -651,9 +651,9 @@ gui_classification_reason: Release signing, SBOM, update, and migration contract
 depends_on: [RSC-001, RSC-002, RSC-003, RSC-004, RSC-005, RSC-006, RSC-007]
 unblocks: []
 acceptance_criteria:
-  - ReleaseArtifactReceipt includes artifact_name, platform, artifact_sha256, size_bytes, signature_ref, key_id, trust_root_ref, notarization_ref?, sbom_ref, and provenance_ref.
-  - SBOM receipt uses SPDX JSON or CycloneDX JSON, records generator identity, component_count, dependency_hashes_present, license_summary_ref, and reproducibility_notes_ref.
-  - UpdateMetadata records channel, version, previous_version, minimum_supported_version, rollout_percentage, migration_plan_ref, rollback_ref, release_notes_ref, and failure_state_copy_ref.
+  - ReleaseArtifactReceipt includes artifact_name, platform, artifact_sha256, size_bytes, signature_ref, key_id, trust_root_ref, notarization_ref?, sbom_ref, and provenance_ref, using the field types below.
+  - SBOM receipt uses SPDX JSON or CycloneDX JSON, records generator identity, component_count, dependency_hashes_present, license_summary_ref, and reproducibility_notes_ref, using the field types below.
+  - UpdateMetadata records channel, version, previous_version, minimum_supported_version, rollout_percentage, migration_plan_ref, rollback_ref, release_notes_ref, and failure_state_copy_ref, using the field types below.
   - MigrationReceipt round-trips schema_id, schema_version, receipt_id, migration_id, from_version, to_version, schema_ids[], store_transitions[], family_transitions[], preflight_result, backup_ref, applied_steps[], verification_result, rollback_available, rollback_result, data_loss_risk, terminal_status, started_at_utc, completed_at_utc, app_version, journal_ref, and redaction_profile from pm.storage_value.migration_receipt.v1; rollback_result is required-present on every receipt and its value may be null only as allowed by that registered schema.
   - terminal_status is storage-owned and closed to committed, rolled_back, or blocked; each release fixture must match its expected terminal state, and committed is not accepted without verification_result plus receipt read-back.
   - preflight_result carries exact required and available space evidence; insufficient space fails before backup or mutation and preserves before/after target equality.
@@ -717,6 +717,14 @@ owner_hints:
   - Plans/BinaryLocator_Spec.md
   - Plans/Project_Output_Artifacts.md
 ```
+
+**RSC-008 release record field types.** `?` marks an optional field. References are non-secret strings.
+
+| Record | Fields and types |
+| --- | --- |
+| `ReleaseArtifactReceipt` | `artifact_name`, `platform` and `key_id` are strings. `artifact_sha256` is a 64-digit lowercase hexadecimal string. `size_bytes` is a nonnegative integer. `signature_ref`, `trust_root_ref`, `notarization_ref?`, `sbom_ref` and `provenance_ref` are references. |
+| SBOM receipt | Format is a string identifying SPDX JSON or CycloneDX JSON. Generator identity is a string and generation time is a UTC date-time string. `component_count` is a nonnegative integer. `dependency_hashes_present` is boolean. `license_summary_ref` and `reproducibility_notes_ref` are references. |
+| `UpdateMetadata` | `channel`, `version`, `previous_version` and `minimum_supported_version` are strings. `rollout_percentage` is a number from 0 to 100 inclusive. `migration_plan_ref`, `rollback_ref`, `release_notes_ref` and `failure_state_copy_ref` are references. |
 
 ## Case L Release Migration And Recovery Gate Propagation - 2026-07-17
 

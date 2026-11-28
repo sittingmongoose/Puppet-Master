@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1401-L7591
+Source lines: L1418-L7615
 
-Source SHA256: `c4e0c6fb1ec69e4f5db3fb393db554fab570c6b49f5153d770afe9f052e413d1`
+Source SHA256: `1fbaccb0487021a182e81940ae24080b838243db75d940b733693b0659b56abf`
 
 ---
 
@@ -1319,7 +1319,9 @@ unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Cost attribution is keyed by model_id, provider_id, and billing_entity when quota semantics depend on billing
-  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases.
+  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases. The key
+  is (model_id, provider_id, billing_entity) with string model and provider IDs and the optional string billing entity
+  specified in Models §3.3.1.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -1486,7 +1488,9 @@ owner_doc: Plans/Models_System.md
 canonical_text: Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
   counting_semantics before cost or budget enforcement reads UF-085 token buckets; raw provider counts may be retained
   for audit, while legacy input_tokens/output_tokens/cache_read_input_tokens/cache_creation_input_tokens/reasoning_tokens
-  are compatibility aliases only.
+  are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
+  a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
+  Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -4669,7 +4673,8 @@ owner_doc: Plans/Models_System.md
 canonical_text: GUI disclosure and runtime filtering resolve support state, context-window limits, max-token
   limits, fallback-chain eligibility, provenance, and requested/effective model identity from one canonical
   machine-readable capability snapshot produced by the shared capability resolver and provider/model metadata
-  inputs.
+  inputs. Models §10.4.3 defines the typed snapshot shape, §3.3.1 types its token limits, and the MS-135 resolver
+  record supplies requested/effective identity and fallback/clamp state for the pinned snapshot.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or
   backend execution semantics rather than direct GUI presentation.
@@ -6012,8 +6017,10 @@ status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Provider/model selection emits a selection_reason object carrying selected provider/model,
   precedence tier, optional fallback reason, alternatives considered, selection timestamp, and execution unit
-  identity. precedence_tier uses the versioned MS-005/099 1–6 order and names the source level/key; include
-  actual work Server/Host/Environment and null Project in app scope. Original historical audit records retain
+  identity. The Selection reason and audit trail section defines its field types and per-route alternatives[]
+  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order and
+  names the source level/key; include actual work Server/Host/Environment and null Project in app scope.
+  Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
 gui_related: false
