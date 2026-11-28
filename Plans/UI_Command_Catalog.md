@@ -3021,10 +3021,10 @@ canonical_text: >-
   store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
   the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
   emitted only after the token delete succeeds, never with a failure result. What a disconnect with no stored GitHub
-  token returns is not yet decided. How a result carries credential_unavailable has provenance gap, because
-  cmd.github.disconnect binds no owner result schema (its production wiring row has no result_schema_ref) and the
+  token returns is not yet decided. How a result carries credential_unavailable is a recorded gap (provenance: gap; gap_note:
+  cmd.github.disconnect binds no owner result schema, its production wiring row having no result_schema_ref, and the
   CV-333 UICommandError code set is closed without it; the code is reserved for that owner result once one is bound
-  to this command. The CV-333 codes travel in UICommandResponse.error as usual.
+  to this command). The CV-333 codes travel in UICommandResponse.error as usual.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -4506,8 +4506,9 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   failure_code from the shared owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and,
   where the kind alone is not enough, a closed failure_detail (2026-11-28 spec completeness repair): target_not_found
   when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
-  the separate thread-delete confirmation is absent, with active_run_in_thread while a run is active in the thread,
-  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code. A legal hold
+  the confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the dispatcher
+  as invalid_args), with active_run_in_thread while a run is active in the thread,
+  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. A legal hold
   is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
   for the hold.
 
@@ -11688,11 +11689,13 @@ canonical_text: >-
   TerminalActionResultV2 status refused, and the CV-333 UICommandResponse error carries the declared code, narrowed
   from the closed set as the UCC-230 error_narrowing rule does: stale_projection when terminal_session_id no longer
   names a session; blocked_state_required when terminate_session or kill_session targets a session that is not live
-  (session_live unmet: exited, failed or terminated); and invalid_args, permission_denied, handler_unavailable or
+  (session_live unmet; this unit names no state list of its own, because
+  Section15 and Plans/assistant-chat-design.md list different terminal session states); and invalid_args, permission_denied, handler_unavailable or
   internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a session that no longer
   exists because the reveal acts on a projected terminal tab whose session is gone, the stale-disabled case of the
   UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination, and the closed CV-333 set
-  has no closer code. cmd.terminal.reattach_section is retired and has no handler or failure result.
+  has no closer code. Whether a repeat terminate_session or kill_session is accepted while termination is already in progress is not stated
+  (provenance gap). cmd.terminal.reattach_section is retired and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.
 depends_on: [UCC-067, UCC-068, DL-181]
@@ -11950,7 +11953,7 @@ canonical_text: >-
   the queue and precondition_failed with already_dispatched for one already sent; cmd.chat.platform and
   cmd.chat.plan_thoroughness return invalid_request for a value the owner refuses as outside the platform registry
   or the three levels, and precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of
-  the six may also return permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code.
+  the six may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses.
 gui_related: true
 gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]
@@ -16897,8 +16900,7 @@ canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched m
   never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
   outcome rejected with failure_code target_not_found (the entry was removed) or precondition_failed with
   failure_detail already_dispatched (it was already sent), from the shared owner error kinds of CS-078, emits no
-  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures
-  keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code (2026-11-28
+  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. (2026-11-28
   spec completeness repair).
   cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry

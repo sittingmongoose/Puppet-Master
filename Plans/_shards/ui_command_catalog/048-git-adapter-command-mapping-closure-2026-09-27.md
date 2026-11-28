@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L16819-L16976
+Source lines: L16822-L16978
 
-Source SHA256: `de5ce53a41a7811ca71118daa6729d13e1b492f1045a865c1e19cafd61d8423d`
+Source SHA256: `ec0224b25779cf197337f593c8657a531aee7eed6ff16364872430026f8bff1e`
 
 ---
 
@@ -89,8 +89,7 @@ canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched m
   never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
   outcome rejected with failure_code target_not_found (the entry was removed) or precondition_failed with
   failure_detail already_dispatched (it was already sent), from the shared owner error kinds of CS-078, emits no
-  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures
-  keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code (2026-11-28
+  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. (2026-11-28
   spec completeness repair).
   cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry

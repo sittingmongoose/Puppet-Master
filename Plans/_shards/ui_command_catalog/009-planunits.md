@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7155
+Source lines: L1301-L7156
 
-Source SHA256: `de5ce53a41a7811ca71118daa6729d13e1b492f1045a865c1e19cafd61d8423d`
+Source SHA256: `ec0224b25779cf197337f593c8657a531aee7eed6ff16364872430026f8bff1e`
 
 ---
 
@@ -1731,10 +1731,10 @@ canonical_text: >-
   store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
   the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
   emitted only after the token delete succeeds, never with a failure result. What a disconnect with no stored GitHub
-  token returns is not yet decided. How a result carries credential_unavailable has provenance gap, because
-  cmd.github.disconnect binds no owner result schema (its production wiring row has no result_schema_ref) and the
+  token returns is not yet decided. How a result carries credential_unavailable is a recorded gap (provenance: gap; gap_note:
+  cmd.github.disconnect binds no owner result schema, its production wiring row having no result_schema_ref, and the
   CV-333 UICommandError code set is closed without it; the code is reserved for that owner result once one is bound
-  to this command. The CV-333 codes travel in UICommandResponse.error as usual.
+  to this command). The CV-333 codes travel in UICommandResponse.error as usual.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -3216,8 +3216,9 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   failure_code from the shared owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and,
   where the kind alone is not enough, a closed failure_detail (2026-11-28 spec completeness repair): target_not_found
   when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
-  the separate thread-delete confirmation is absent, with active_run_in_thread while a run is active in the thread,
-  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code. A legal hold
+  the confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the dispatcher
+  as invalid_args), with active_run_in_thread while a run is active in the thread,
+  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. A legal hold
   is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
   for the hold.
 
