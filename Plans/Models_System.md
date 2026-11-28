@@ -1407,6 +1407,12 @@ A ModelSelectionRouter result uses the MS-135 router alternative element contrac
 including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
 is a UTC date-time string.
 
+MS-105 requires the winning selection source's level and key and the actual work Server, Host, Environment
+and Project. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json` types the work
+location for workflow command contexts as `scope.server_id`, `execution_host_id`, `execution_environment_id`
+and `scope.project_id`. Under CV-365, Project scope records the actual Project ID and app scope records
+Project as null. The audit context attachment has `provenance: gap` and `gap_note: the current emit contract does not specify fields or a typed join for the winning source level and key or how the resolver record binds the actual work context across selection routes`.
+
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 
 ContractRef: Primitive:Persona, Primitive:ExecutionUnitContext, ContractName:Plans/Executor_Protocol.md
@@ -7430,8 +7436,10 @@ owner_doc: Plans/Models_System.md
 canonical_text: Provider/model selection emits a selection_reason object carrying selected provider/model,
   precedence tier, optional fallback reason, alternatives considered, selection timestamp, and execution unit
   identity. The Selection reason and audit trail section defines its field types and per-route alternatives[]
-  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order and
-  names the source level/key; include actual work Server/Host/Environment and null Project in app scope.
+  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
+  The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
+  actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
+  Selection reason and audit trail is an explicit gap pending the fields or typed record join for these facts.
   Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
@@ -9776,7 +9784,7 @@ gui_classification_reason: Mostly backend provider/model contracts, but the unit
 depends_on: [MS-017, MS-031, MS-083, MS-124, MS-127, MS-134, MA-067]
 unblocks: []
 acceptance_criteria:
-  - Gemini provider variants are named gemini_api_key and vertex_ai. Their remaining field types are in the MS-135 provider records table below.
+  - Gemini Direct uses the API-key-backed gemini_api_key variant. The vertex_ai variant is retained for historical inspection only under RTIM-009. Their field types are in the MS-135 provider records table below.
   - ProviderCapabilityEpoch replacement rule is provider_id plus account_id plus credential_route_epoch_id plus capability_source plus epoch_started_at_ms; MS-124 and MS-127 references must merge into that identity instead of duplicating epochs.
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
@@ -9837,9 +9845,15 @@ owner_hints:
 
 **MS-135 provider records.** `?` marks an optional field.
 
+RTIM-009 applies to the Gemini records below. `gemini_api_key` is the active Gemini Direct variant.
+`vertex_ai` represents retired Google/Vertex credentials and quota lineage for historical inspection only.
+
+ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
+
 | Record | Field types |
 | --- | --- |
-| Gemini provider variants | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `project_id?` (string Google project ID), `location?` (string Google location ID), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
 | `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
 | `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
 | `EntitlementQuotaSettlement` | `quota_state` is a string state code. MS-130 owns the settlement classifications. |
@@ -9862,8 +9876,10 @@ future work only and preserves the provider's account/profile rows and saved def
 | `configured` | `disabled` | The provider is explicitly disabled. |
 | `healthy` | `disabled` | The provider is explicitly disabled. |
 | `degraded` | `disabled` | The provider is explicitly disabled. |
-| `disabled` | `configured` (draft) | Explicit re-enable. Returning to `configured` and requiring fresh route health verification are drafted. |
+| `disabled` | `configured` | The provider is explicitly re-enabled. |
 | `disabled` | `removed` | The disabled provider entry is removed. |
+
+Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
 
 Whether Disable is offered on a `discovered` entry is undecided. Remove is specified from `disabled`.
 Remove from `discovered`, `configured`, `healthy` or `degraded`, and the result of repeating Remove on a
