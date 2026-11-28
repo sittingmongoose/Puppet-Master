@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L16810-L16965
+Source lines: L16819-L16976
 
-Source SHA256: `403026f8e00c7e1e3b36d5ac7cfbd34f533d2e562b7c723ba63beed33313b847`
+Source SHA256: `de5ce53a41a7811ca71118daa6729d13e1b492f1045a865c1e19cafd61d8423d`
 
 ---
 
@@ -87,9 +87,11 @@ owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched message into the running turn
   without stopping the answer and emits chat.message.submitted for that message with delivery_mode steer; it
   never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
-  outcome rejected with failure_code queue_entry_not_found (the entry was removed) or already_dispatched (it was already
-  sent), emits no chat.message.submitted and leaves the queue unchanged; the other failure codes are
-  permission_denied, stale_projection, handler_unavailable and internal_error (2026-11-28 spec completeness repair).
+  outcome rejected with failure_code target_not_found (the entry was removed) or precondition_failed with
+  failure_detail already_dispatched (it was already sent), from the shared owner error kinds of CS-078, emits no
+  chat.message.submitted and leaves the queue unchanged; it may also return permission_denied. Dispatch-level failures
+  keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code (2026-11-28
+  spec completeness repair).
   cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry
   that later dispatches through the same handler. The other chat controls of ACD-469 through ACD-475 reuse
