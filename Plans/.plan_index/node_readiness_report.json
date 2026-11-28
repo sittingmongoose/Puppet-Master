@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27908,
+    "depends_on_edge_count": 27909,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31143,
+    "edge_count": 31144,
     "node_count": 9636,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-28T21:21:22Z",
+  "generated_at_utc": "2026-11-28T21:41:05Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -24827,8 +24827,8 @@
         "source_location": {
           "heading": "ISI-010 - Required Question Submit And Draft State",
           "heading_level": 3,
-          "heading_line": 468,
-          "line": 470,
+          "heading_line": 476,
+          "line": 478,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -24838,8 +24838,8 @@
         "source_location": {
           "heading": "ISI-011 - Runtime Identity Visibility",
           "heading_level": 3,
-          "heading_line": 522,
-          "line": 524,
+          "heading_line": 530,
+          "line": 532,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -32494,8 +32494,8 @@
         "source_location": {
           "heading": "RAP-002 - Authority And Owner Preface",
           "heading_level": 3,
-          "heading_line": 429,
-          "line": 431,
+          "heading_line": 431,
+          "line": 433,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32505,8 +32505,8 @@
         "source_location": {
           "heading": "RAP-003 - Purpose Scope And Family Boundary",
           "heading_level": 3,
-          "heading_line": 530,
-          "line": 532,
+          "heading_line": 532,
+          "line": 534,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32516,8 +32516,8 @@
         "source_location": {
           "heading": "RAP-004 - Runtime Artifact Event Taxonomy",
           "heading_level": 3,
-          "heading_line": 536,
-          "line": 538,
+          "heading_line": 538,
+          "line": 540,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32527,8 +32527,8 @@
         "source_location": {
           "heading": "RAP-007 - Route-State Versus Shell-State",
           "heading_level": 3,
-          "heading_line": 554,
-          "line": 556,
+          "heading_line": 556,
+          "line": 558,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32538,8 +32538,8 @@
         "source_location": {
           "heading": "RAP-008 - Identity-Native Opens And Exports",
           "heading_level": 3,
-          "heading_line": 560,
-          "line": 562,
+          "heading_line": 562,
+          "line": 564,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32549,8 +32549,8 @@
         "source_location": {
           "heading": "RAP-009 - P5 Gap And Stale-Disposition Evidence",
           "heading_level": 3,
-          "heading_line": 566,
-          "line": 568,
+          "heading_line": 568,
+          "line": 570,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32560,8 +32560,8 @@
         "source_location": {
           "heading": "RAP-011 - Stream Audit And Instrumentation Boundaries",
           "heading_level": 3,
-          "heading_line": 578,
-          "line": 580,
+          "heading_line": 580,
+          "line": 582,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32571,8 +32571,8 @@
         "source_location": {
           "heading": "RAP-012 - Debug Investigation Grouping",
           "heading_level": 3,
-          "heading_line": 584,
-          "line": 586,
+          "heading_line": 586,
+          "line": 588,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32582,8 +32582,8 @@
         "source_location": {
           "heading": "RAP-013 - Investigation Bundle Manifest",
           "heading_level": 3,
-          "heading_line": 590,
-          "line": 592,
+          "heading_line": 592,
+          "line": 594,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32593,8 +32593,8 @@
         "source_location": {
           "heading": "RAP-014 - Export Taxonomy And Manifests",
           "heading_level": 3,
-          "heading_line": 596,
-          "line": 598,
+          "heading_line": 598,
+          "line": 600,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32604,8 +32604,8 @@
         "source_location": {
           "heading": "RAP-016 - Reasoning Tokens And Cost Usage",
           "heading_level": 3,
-          "heading_line": 608,
-          "line": 610,
+          "heading_line": 610,
+          "line": 612,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32615,8 +32615,8 @@
         "source_location": {
           "heading": "RAP-018 - Payload Schema Owner Split",
           "heading_level": 3,
-          "heading_line": 620,
-          "line": 622,
+          "heading_line": 622,
+          "line": 624,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32626,8 +32626,8 @@
         "source_location": {
           "heading": "RAP-019 - Identity-Native Open And Preview",
           "heading_level": 3,
-          "heading_line": 626,
-          "line": 628,
+          "heading_line": 628,
+          "line": 630,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32637,8 +32637,8 @@
         "source_location": {
           "heading": "RAP-021 - Browser Evidence Session Ownership",
           "heading_level": 3,
-          "heading_line": 638,
-          "line": 640,
+          "heading_line": 640,
+          "line": 642,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32648,8 +32648,8 @@
         "source_location": {
           "heading": "RAP-022 - MVP Differentiators",
           "heading_level": 3,
-          "heading_line": 644,
-          "line": 646,
+          "heading_line": 646,
+          "line": 648,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32659,8 +32659,8 @@
         "source_location": {
           "heading": "RAP-025 - Structural Parent Section Recovery Compile Addendum",
           "heading_level": 3,
-          "heading_line": 682,
-          "line": 684,
+          "heading_line": 684,
+          "line": 686,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32670,8 +32670,8 @@
         "source_location": {
           "heading": "RAP-026 - Artifacts Index Identity And Open Resolution",
           "heading_level": 3,
-          "heading_line": 720,
-          "line": 722,
+          "heading_line": 723,
+          "line": 725,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32681,8 +32681,8 @@
         "source_location": {
           "heading": "RAP-027 - Goal Runtime Receipt And Verification Evidence Projection",
           "heading_level": 3,
-          "heading_line": 774,
-          "line": 776,
+          "heading_line": 777,
+          "line": 779,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32692,8 +32692,8 @@
         "source_location": {
           "heading": "RAP-029 - Plans-To-Code Receipt And Test Evidence Projection",
           "heading_level": 3,
-          "heading_line": 849,
-          "line": 851,
+          "heading_line": 852,
+          "line": 854,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32703,8 +32703,8 @@
         "source_location": {
           "heading": "RAP-030 - Visible Testing And Compile Evidence Projection",
           "heading_level": 3,
-          "heading_line": 916,
-          "line": 918,
+          "heading_line": 919,
+          "line": 921,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32714,8 +32714,8 @@
         "source_location": {
           "heading": "RAP-031 - Discovery Receipt Browsing, Redaction, And Retention Projection",
           "heading_level": 3,
-          "heading_line": 973,
-          "line": 975,
+          "heading_line": 976,
+          "line": 978,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32725,8 +32725,8 @@
         "source_location": {
           "heading": "RAP-032 - Provider Native Artifact Envelope Projection",
           "heading_level": 3,
-          "heading_line": 445,
-          "line": 447,
+          "heading_line": 447,
+          "line": 449,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32736,8 +32736,8 @@
         "source_location": {
           "heading": "RAP-033 - Generated Media Receipt And Expiry Projection",
           "heading_level": 3,
-          "heading_line": 488,
-          "line": 490,
+          "heading_line": 490,
+          "line": 492,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32747,8 +32747,8 @@
         "source_location": {
           "heading": "RAP-034 - History Runtime Artifact And Evidence Projection",
           "heading_level": 3,
-          "heading_line": 1023,
-          "line": 1025,
+          "heading_line": 1026,
+          "line": 1028,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32758,8 +32758,8 @@
         "source_location": {
           "heading": "RAP-035 - Vision Bridge Derived Description Artifacts",
           "heading_level": 3,
-          "heading_line": 1176,
-          "line": 1178,
+          "heading_line": 1179,
+          "line": 1181,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32769,8 +32769,8 @@
         "source_location": {
           "heading": "RAP-036 - Teacher Activity Transparency Projection",
           "heading_level": 3,
-          "heading_line": 1312,
-          "line": 1314,
+          "heading_line": 1315,
+          "line": 1317,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32780,8 +32780,8 @@
         "source_location": {
           "heading": "RAP-037 - Inline Visualizer Artifact Projection And Export Routing",
           "heading_level": 3,
-          "heading_line": 1435,
-          "line": 1437,
+          "heading_line": 1438,
+          "line": 1440,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32791,8 +32791,8 @@
         "source_location": {
           "heading": "RAP-038 - DRY Method Receipt And Disclosure Projection",
           "heading_level": 3,
-          "heading_line": 1489,
-          "line": 1491,
+          "heading_line": 1492,
+          "line": 1494,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32802,8 +32802,8 @@
         "source_location": {
           "heading": "RAP-039 - Notification Delivery Receipt Projection And Export Routing",
           "heading_level": 3,
-          "heading_line": 1551,
-          "line": 1553,
+          "heading_line": 1554,
+          "line": 1556,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32813,8 +32813,8 @@
         "source_location": {
           "heading": "RAP-040 - Free Models Auto Apply Diagnostics And Runtime Evidence Projection",
           "heading_level": 3,
-          "heading_line": 1628,
-          "line": 1630,
+          "heading_line": 1631,
+          "line": 1633,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32824,8 +32824,8 @@
         "source_location": {
           "heading": "RAP-041 - Free Models Route Provenance And Usage Receipt Projection",
           "heading_level": 3,
-          "heading_line": 1686,
-          "line": 1688,
+          "heading_line": 1689,
+          "line": 1691,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32835,8 +32835,8 @@
         "source_location": {
           "heading": "RAP-042 - Containerized Host Evidence Projection And Receipt Browsing Boundary",
           "heading_level": 3,
-          "heading_line": 1747,
-          "line": 1749,
+          "heading_line": 1750,
+          "line": 1752,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32846,8 +32846,8 @@
         "source_location": {
           "heading": "RAP-043 - Usage And Tool Trace Schema Strictness",
           "heading_level": 3,
-          "heading_line": 1844,
-          "line": 1846,
+          "heading_line": 1847,
+          "line": 1849,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32857,8 +32857,8 @@
         "source_location": {
           "heading": "RAP-044 - Usage Artifact Drill-Through And Raw Curated Contract",
           "heading_level": 3,
-          "heading_line": 1958,
-          "line": 1960,
+          "heading_line": 1961,
+          "line": 1963,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32868,8 +32868,8 @@
         "source_location": {
           "heading": "RAP-045 - Case L Canonical History And Projection Trust Consumer",
           "heading_level": 3,
-          "heading_line": 2078,
-          "line": 2080,
+          "heading_line": 2081,
+          "line": 2083,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32879,8 +32879,8 @@
         "source_location": {
           "heading": "RAP-046 - Case L Restore Point And Exact Restore Projection",
           "heading_level": 3,
-          "heading_line": 2142,
-          "line": 2144,
+          "heading_line": 2145,
+          "line": 2147,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32890,8 +32890,8 @@
         "source_location": {
           "heading": "RAP-047 - Case L Storage Access And Blocked Action Affordances",
           "heading_level": 3,
-          "heading_line": 2194,
-          "line": 2196,
+          "heading_line": 2197,
+          "line": 2199,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32901,8 +32901,8 @@
         "source_location": {
           "heading": "RAP-048 - Cozy Shelves Action-To-Command Binding",
           "heading_level": 3,
-          "heading_line": 2248,
-          "line": 2250,
+          "heading_line": 2251,
+          "line": 2253,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32912,8 +32912,8 @@
         "source_location": {
           "heading": "RAP-049 - Freshness x Health Visual Mapping",
           "heading_level": 3,
-          "heading_line": 2312,
-          "line": 2314,
+          "heading_line": 2315,
+          "line": 2317,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32923,8 +32923,8 @@
         "source_location": {
           "heading": "RAP-050 - Positive Empty States",
           "heading_level": 3,
-          "heading_line": 2370,
-          "line": 2372,
+          "heading_line": 2373,
+          "line": 2375,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32934,8 +32934,8 @@
         "source_location": {
           "heading": "RAP-051 - Receipt-Row Unified Expander Consumption",
           "heading_level": 3,
-          "heading_line": 2423,
-          "line": 2425,
+          "heading_line": 2426,
+          "line": 2428,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32945,8 +32945,8 @@
         "source_location": {
           "heading": "RAP-052 - Retention, Pin, And Tombstone Surface",
           "heading_level": 3,
-          "heading_line": 2614,
-          "line": 2616,
+          "heading_line": 2617,
+          "line": 2619,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32956,8 +32956,8 @@
         "source_location": {
           "heading": "RAP-058 — Deleted restore-point evidence admission",
           "heading_level": 3,
-          "heading_line": 3037,
-          "line": 3039,
+          "heading_line": 3040,
+          "line": 3042,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32967,8 +32967,8 @@
         "source_location": {
           "heading": "RAP-059 — Restore-point created consumers",
           "heading_level": 3,
-          "heading_line": 2936,
-          "line": 2938,
+          "heading_line": 2939,
+          "line": 2941,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32978,8 +32978,8 @@
         "source_location": {
           "heading": "RAP-060 — Expired restore-point evidence admission",
           "heading_level": 3,
-          "heading_line": 3099,
-          "line": 3101,
+          "heading_line": 3102,
+          "line": 3104,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32989,8 +32989,8 @@
         "source_location": {
           "heading": "RAP-065 - The Artifact Viewer Tab",
           "heading_level": 3,
-          "heading_line": 3166,
-          "line": 3168,
+          "heading_line": 3169,
+          "line": 3171,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33000,8 +33000,8 @@
         "source_location": {
           "heading": "RAP-129 - Runtime Artifacts Navigation Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 3277,
-          "line": 3279,
+          "heading_line": 3280,
+          "line": 3282,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33363,8 +33363,8 @@
         "source_location": {
           "heading": "RM-005 - GUI Workflow Affordance Boundary",
           "heading_level": 3,
-          "heading_line": 815,
-          "line": 817,
+          "heading_line": 817,
+          "line": 819,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33374,8 +33374,8 @@
         "source_location": {
           "heading": "RM-010 - Surface State Runtime Normalization Table",
           "heading_level": 3,
-          "heading_line": 982,
-          "line": 984,
+          "heading_line": 984,
+          "line": 986,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33385,8 +33385,8 @@
         "source_location": {
           "heading": "RM-012 - Debug Overlay Runtime Resolution",
           "heading_level": 3,
-          "heading_line": 1060,
-          "line": 1062,
+          "heading_line": 1062,
+          "line": 1064,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33396,8 +33396,8 @@
         "source_location": {
           "heading": "RM-014 - Runtime Governance UI And Explanation Terminology",
           "heading_level": 3,
-          "heading_line": 1149,
-          "line": 1151,
+          "heading_line": 1151,
+          "line": 1153,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33407,8 +33407,8 @@
         "source_location": {
           "heading": "RM-033 - UI Workflow Runtime Normalization Acceptance Criterion",
           "heading_level": 3,
-          "heading_line": 1336,
-          "line": 1338,
+          "heading_line": 1338,
+          "line": 1340,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33418,8 +33418,8 @@
         "source_location": {
           "heading": "RM-036 - Terminal Session Identity Acceptance Criteria",
           "heading_level": 3,
-          "heading_line": 1354,
-          "line": 1356,
+          "heading_line": 1356,
+          "line": 1358,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33429,8 +33429,8 @@
         "source_location": {
           "heading": "RM-041 - Worktree GUI Controls Across Modes",
           "heading_level": 3,
-          "heading_line": 1446,
-          "line": 1448,
+          "heading_line": 1448,
+          "line": 1450,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33440,8 +33440,8 @@
         "source_location": {
           "heading": "RM-045 - Headless UI Badge And GUI Recovery Exclusions",
           "heading_level": 3,
-          "heading_line": 1534,
-          "line": 1536,
+          "heading_line": 1536,
+          "line": 1538,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -33451,8 +33451,8 @@
         "source_location": {
           "heading": "RM-051 - Sustainable Concurrency And Reserve Capacity",
           "heading_level": 3,
-          "heading_line": 1795,
-          "line": 1797,
+          "heading_line": 1797,
+          "line": 1799,
           "path": "Plans/Run_Modes.md"
         }
       },
@@ -41470,8 +41470,8 @@
         "source_location": {
           "heading": "UF-095 - Usage Workspace Settled-State Persistence Consumer Contract",
           "heading_level": 3,
-          "heading_line": 6839,
-          "line": 6841,
+          "heading_line": 6840,
+          "line": 6842,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41481,8 +41481,8 @@
         "source_location": {
           "heading": "UF-096 - Polished Usage Widget Width Coverage Set",
           "heading_level": 3,
-          "heading_line": 6916,
-          "line": 6918,
+          "heading_line": 6917,
+          "line": 6919,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41514,8 +41514,8 @@
         "source_location": {
           "heading": "UF-102 - Run-start attribution context reader",
           "heading_level": 3,
-          "heading_line": 7197,
-          "line": 7199,
+          "heading_line": 7199,
+          "line": 7201,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41525,8 +41525,8 @@
         "source_location": {
           "heading": "UF-103 - Browser Operational Attribution Without Synthetic Usage",
           "heading_level": 3,
-          "heading_line": 7152,
-          "line": 7154,
+          "heading_line": 7154,
+          "line": 7156,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41536,8 +41536,8 @@
         "source_location": {
           "heading": "UF-104 - Pre-Start Run Estimate",
           "heading_level": 3,
-          "heading_line": 7257,
-          "line": 7259,
+          "heading_line": 7259,
+          "line": 7261,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41547,8 +41547,8 @@
         "source_location": {
           "heading": "UF-105 - Live Run Cost From The Run Group",
           "heading_level": 3,
-          "heading_line": 7300,
-          "line": 7302,
+          "heading_line": 7302,
+          "line": 7304,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41558,8 +41558,8 @@
         "source_location": {
           "heading": "UF-106 - Live Run Cost Against The Run's Effective Limit",
           "heading_level": 3,
-          "heading_line": 7338,
-          "line": 7340,
+          "heading_line": 7340,
+          "line": 7342,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41569,8 +41569,8 @@
         "source_location": {
           "heading": "UF-107 - Redesigned Usage Page: One Provider Catalog, Every Account, Accounts In Place, Honest Pace And Live Readings",
           "heading_level": 3,
-          "heading_line": 7384,
-          "line": 7386,
+          "heading_line": 7386,
+          "line": 7388,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -41580,8 +41580,8 @@
         "source_location": {
           "heading": "UF-108 - Usage Loads From Rollups And Keeps Its Daily Totals",
           "heading_level": 3,
-          "heading_line": 7626,
-          "line": 7628,
+          "heading_line": 7628,
+          "line": 7630,
           "path": "Plans/usage-feature.md"
         }
       },
@@ -47965,7 +47965,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "1825e7e5610c29ee4021788a7b4c9102cbadc53d18f7b3d1d75f68ca2188b52f",
+        "expected": "adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71",
         "source_path": "Plans/UI_Wiring_Rules.md"
       },
       {
@@ -48255,6 +48255,10 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/orchestrator-subagent-integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/path_reference_registry.json"
       },
       {
         "error": "event_authority_currentness_source_drift",

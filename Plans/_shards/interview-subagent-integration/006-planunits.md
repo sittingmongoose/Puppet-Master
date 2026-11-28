@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L985
+Source lines: L62-L993
 
-Source SHA256: `6f683baf41d056ce4f15778de3894a50baa3fc72bf8aa3fd22bf7fe44677176a`
+Source SHA256: `d7986fe7a49dd22b508a569d02583a3e9d58af156363906d21755d5745af6e7b`
 
 ---
 
@@ -66,7 +66,15 @@ plan_unit_id: ISI-003
 unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
-canonical_text: For GUI projects, Interview outputs include UI wiring artifacts ui/wiring_matrix.json and ui/ui_command_catalog.json, update Phase 3 Product/UX subagent responsibilities, follow the wiring completeness checks in Plans/chain-wizard-flexibility.md#certification-or-critical-block-cycle, and feed Contract Layer outputs under the UI wiring SSOTs.
+canonical_text: >-
+  For GUI projects, Interview outputs include ui/wiring_matrix.json and ui/ui_command_catalog.json
+  and feed the Contract Layer outputs under the UI wiring SSOTs. GUI wiring is part of the
+  Phase 3 (Product/UX) subagent responsibilities.
+  Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and
+  completeness. Plans/chain-wizard-flexibility.md#662-contract-unification-pass-deterministic-end-of-interview
+  requires acceptance checks for every interactive element and wiring contract_refs in generated
+  UI plan nodes. Plans/chain-wizard-flexibility.md#663-validation-dry-run-before-execution
+  checks those node references, catalog and matrix coverage, and the absence of unbound actions.
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
 split_recommended: true
@@ -101,7 +109,7 @@ preserved_exact_tokens:
 - Plans/Wiring_Matrix.schema.json
 negative_constraints: []
 compatibility_only_notes:
-- The former §5.2 citation has no target in this document. The wizard certification checks cover GUI wiring completeness.
+- Former §5.2 described documentation and plans for AI execution, including wiring and completeness. The live requirements are linked above.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/UI_Wiring_Rules.md and Plans/Wiring_Matrix.schema.json own wiring schema semantics; this document owns interview output obligations.

@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L6223-L23675
 
-Source SHA256: `e6d22399262fb02cf6d4920dbe1363aa9b27ff323c9bb60a9e88c237388fc97d`
+Source SHA256: `e2e8789bb740e9526c633cb971a1addf6ff4aed0eae5dd6505598037253f5d17`
 
 ---
 
@@ -7110,10 +7110,10 @@ status: accepted
 owner_doc: Plans/Decision_Log.md
 canonical_text: >-
   Decision_Log is the human-authored decision ledger for plan-document update
-  decisions not captured in auto_decisions or Decision_Policy; auto_decisions is
-  pipeline-managed and must not be hand-edited here, and research_packet is
-  regenerated after owner/consumer reconciliation and is not fidelity-complete
-  Decision_Log canon.
+  decisions not captured in auto_decisions or Decision_Policy. `Plans/auto_decisions.jsonl`
+  is pipeline-managed and must not be hand-edited here. `Plans/.pipeline/research_packet.json`
+  (`/.pipeline/research_packet.json`) names the historical reconciliation packet removed in
+  d70419961c. The retired packet has no Decision_Log authority.
 gui_related: false
 gui_classification_reason: This unit defines decision-ledger governance boundaries, not UI presentation.
 split_recommended: false
@@ -7122,7 +7122,7 @@ unblocks: [DL-003]
 acceptance_criteria:
   - Decision_Log remains human-authored and final for its recorded decisions.
   - Plans/auto_decisions.jsonl remains pipeline-managed and is not hand-edited here.
-  - Plans/.pipeline/research_packet.json is not treated as fidelity-complete Decision_Log canon.
+  - References to the retired research packet serve only as historical process lineage.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

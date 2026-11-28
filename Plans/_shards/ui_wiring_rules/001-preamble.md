@@ -4,7 +4,7 @@ Source: `Plans/UI_Wiring_Rules.md`
 
 Source lines: L1-L15
 
-Source SHA256: `1825e7e5610c29ee4021788a7b4c9102cbadc53d18f7b3d1d75f68ca2188b52f`
+Source SHA256: `adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71`
 
 ---
 
