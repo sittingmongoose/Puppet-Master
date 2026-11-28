@@ -16374,8 +16374,6 @@
         "thread_id",
         "operation_id",
         "outcome",
-        "failure_code",
-        "failure_detail",
         "owner_result_schema_ref",
         "owner_result_ref",
         "owner_result_sha256",
@@ -16543,37 +16541,6 @@
             "cancelled"
           ]
         },
-        "failure_code": {
-          "description": "The owner error kind of a rejected or blocked outcome, from the shared typed error vocabulary of Plans/Commands_System.md (Typed error vocabulary, CS-078). Null for accepted, cancelled and unknown. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated here.",
-          "anyOf": [
-            {
-              "$ref": "https://puppetmaster.local/schemas/assistant_chat_contracts/1.0.0/schema.json#/$defs/assistant_chat_command_error_code"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "failure_detail": {
-          "description": "A closed narrowing of failure_code for the situations a screen must tell apart and the command plus the kind cannot. Null whenever failure_code is null, and null when the kind alone says enough.",
-          "anyOf": [
-            {
-              "enum": [
-                "active_run_in_thread",
-                "confirmation_required",
-                "already_dispatched",
-                "already_terminal",
-                "web_operation_not_terminal",
-                "worktree_already_bound",
-                "branch_exists",
-                "worktree_create_failed"
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "owner_result_schema_ref": {
           "type": "string",
           "minLength": 1,
@@ -16619,41 +16586,7 @@
           "minLength": 1,
           "maxLength": 256
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "outcome": {
-                "enum": [
-                  "rejected",
-                  "blocked"
-                ]
-              }
-            },
-            "required": [
-              "outcome"
-            ]
-          },
-          "then": {
-            "properties": {
-              "failure_code": {
-                "$ref": "https://puppetmaster.local/schemas/assistant_chat_contracts/1.0.0/schema.json#/$defs/assistant_chat_command_error_code"
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "failure_code": {
-                "type": "null"
-              },
-              "failure_detail": {
-                "type": "null"
-              }
-            }
-          }
-        }
-      ]
+      }
     },
     "PermissionSnapshotRecordStorageApplicationV1": {
       "type": "object",

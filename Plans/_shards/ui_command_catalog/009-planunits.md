@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7156
+Source lines: L1301-L7179
 
-Source SHA256: `7779a3ddb6cf8e13604376a04f1f64003bc8c31a43f0b4172afeab34c2e40cf0`
+Source SHA256: `e3e5dafa26872457d4590ca20df7fbece066ac35836147c44d3ee98f6c38b8db`
 
 ---
 
@@ -3212,15 +3212,38 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
-  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked with a
-  failure_code from the shared owner error kinds (Plans/Commands_System.md, Typed error vocabulary, CS-078) and,
-  where the kind alone is not enough, a closed failure_detail (2026-11-28 spec completeness repair): target_not_found
-  when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
-  the confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the dispatcher
-  as invalid_args), with active_run_in_thread while a run is active in the thread,
-  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the dispatcher response carries the CV-333 code paired with its failure_code, following the Goal cancellation profile in Plans/storage-plan.md (drafted). invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable; command_not_registered with unknown_command; cancelled with internal_error. This failure_code rule applies to every command whose result is ChatOwnerCommandResultV2. Which of outcome rejected or blocked a refusal returns is not stated (provenance gap). A legal hold
-  is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
-  for the hold.
+  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked, and its
+  refusal is declared as a shared owner error kind (Plans/Commands_System.md, Typed error vocabulary, CS-078) with,
+  where the kind alone is not enough, a failure detail (2026-11-28 spec completeness repair) - target_not_found when
+  the thread is missing or already deleted; precondition_failed with detail confirmation_required when the
+  confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the
+  dispatcher as invalid_args), with detail active_run_in_thread while a run is active in the thread, and with no
+  detail when deletion_family_available is unmet; or permission_denied. A legal hold is not a
+  failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits for the
+  hold.
+
+  Owner-refusal rule for chat commands (this unit states it for every chat unit that cites it). Result carrier -
+  ChatOwnerCommandResultV2 has no field for the kind or the detail, and its digest binds the original result on
+  replay, so carrying them is a recorded gap (provenance: gap; gap_note: a successor edition of
+  ChatOwnerCommandResultV2 must add both, keep a reader for the V2 shape and digest, and constrain each detail to its
+  kind and command, as its own schema task; this unit does not widen the closed V2 result). Each detail belongs to one
+  kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
+  already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
+  precondition_failed, cmd.chat.web.cancel; web_operation_not_terminal, precondition_failed,
+  cmd.chat.web.request_again; worktree_already_bound, precondition_failed, cmd.chat.worktree.create and the binding of
+  ACD-327; branch_exists, precondition_failed, cmd.chat.worktree.create; worktree_create_failed, owner_unavailable,
+  cmd.chat.worktree.create. Layers - before dispatch the dispatcher refuses with its own CV-333 code and no owner
+  result (unknown_command only for a command it does not know, invalid_args for invalid or missing arguments,
+  blocked_state_required for a declared precondition unmet at admission). After dispatch the owner refuses with one of
+  the kinds above, including precondition_failed for a condition the dispatcher did not verify at admission (one first
+  evaluated during the operation included) or one that changed after admission. The response then carries the CV-333
+  code paired with the kind (drafted, following the Goal cancellation profile in Plans/storage-plan.md) -
+  invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and
+  stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with
+  blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable. An
+  owner never returns command_not_registered through this result, and a cancelled outcome carries no response error.
+  Which of outcome rejected or blocked a refusal returns is not stated (provenance: gap; gap_note: no owner text says
+  when a refusal is rejected and when it is blocked).
 
 
   Current projects-refresh contract: No project is genuine application scope, with a named fixed Computer after

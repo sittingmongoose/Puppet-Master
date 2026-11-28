@@ -10,7 +10,7 @@
     {
       "path": "Plans/application_workflow_contracts.schema.json",
       "schema_uri": "https://puppetmaster.local/schemas/application-workflows/1.0.0/contracts.schema.json",
-      "sha256": "0f060b2eca5f1a4aca9a4c557ac5c6b961f77dea011265ec3dfce87bc8211c80"
+      "sha256": "2cf0d5972765362907d6d4eb05eb7bc0f06cdf5e15d6a89e777f38f4b7ebab82"
     },
     {
       "path": "Plans/shared_integration_runtime.schema.json",
@@ -160,5 +160,5 @@
     "withdrawal": "fence exact v2 writer, settle original full receipts, fence exact v2 reader/publication before successor; retain original V1/V2 bytes and independent generic index"
   },
   "adoption_disposition": "specified_unimplemented",
-  "graph_sha256": "c084859f64b2deca1202ffb84f9c3a827b837088dea335f1d40f459ac6ca7c61"
+  "graph_sha256": "8d27246d7aa92b7a054935472571e8f7b91dd160c7d461f7d1d8b6301f3be062"
 }

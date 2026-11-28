@@ -60,7 +60,7 @@
     {
       "retrieval_uri": "https://puppetmaster.local/schemas/application-workflows/1.0.0/contracts.schema.json",
       "path": "Plans/application_workflow_contracts.schema.json",
-      "whole_resource_sha256": "0f060b2eca5f1a4aca9a4c557ac5c6b961f77dea011265ec3dfce87bc8211c80",
+      "whole_resource_sha256": "2cf0d5972765362907d6d4eb05eb7bc0f06cdf5e15d6a89e777f38f4b7ebab82",
       "resource_role": "selected_application_or_current_aggregate",
       "literal_root_pointers": [
         "#/$defs/AgentMessageApplicationV1",
@@ -2128,5 +2128,5 @@
       "adoption_disposition": "specified_unimplemented"
     }
   ],
-  "graph_sha256": "b2806fad35c2587dc416a3b9664313e5bce82de077ffefad00b2f29b0eeee4f6"
+  "graph_sha256": "0bc43ff50666103e187fd4dde4408be2b381c09c0730a43aadf4412d93a41321"
 }
