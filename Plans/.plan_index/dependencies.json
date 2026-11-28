@@ -165358,7 +165358,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-11-28T20:42:42Z",
+  "generated_at_utc": "2026-11-28T21:17:21Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -253617,8 +253617,8 @@
       "source_location": {
         "heading": "ISI-001 - Interview Feature Subagent Integration Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 929,
-        "line": 931,
+        "heading_line": 930,
+        "line": 932,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253668,8 +253668,8 @@
       "source_location": {
         "heading": "ISI-004 - Sharded-Only Plan Graph Output",
         "heading_level": 3,
-        "heading_line": 163,
-        "line": 165,
+        "heading_line": 164,
+        "line": 166,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253685,8 +253685,8 @@
       "source_location": {
         "heading": "ISI-005 - Requirements Quality Reviewer Gate",
         "heading_level": 3,
-        "heading_line": 212,
-        "line": 214,
+        "heading_line": 213,
+        "line": 215,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253702,8 +253702,8 @@
       "source_location": {
         "heading": "ISI-006 - Phase Plan And Contract Unification",
         "heading_level": 3,
-        "heading_line": 265,
-        "line": 267,
+        "heading_line": 266,
+        "line": 268,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253719,8 +253719,8 @@
       "source_location": {
         "heading": "ISI-007 - Shared Runtime Identity Packet",
         "heading_level": 3,
-        "heading_line": 314,
-        "line": 316,
+        "heading_line": 315,
+        "line": 317,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253736,8 +253736,8 @@
       "source_location": {
         "heading": "ISI-008 - Actor Kind Boundary",
         "heading_level": 3,
-        "heading_line": 364,
-        "line": 366,
+        "heading_line": 365,
+        "line": 367,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253753,8 +253753,8 @@
       "source_location": {
         "heading": "ISI-009 - Shared Question Contract Consumption",
         "heading_level": 3,
-        "heading_line": 414,
-        "line": 416,
+        "heading_line": 415,
+        "line": 417,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253770,8 +253770,8 @@
       "source_location": {
         "heading": "ISI-010 - Required Question Submit And Draft State",
         "heading_level": 3,
-        "heading_line": 467,
-        "line": 469,
+        "heading_line": 468,
+        "line": 470,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253787,8 +253787,8 @@
       "source_location": {
         "heading": "ISI-011 - Runtime Identity Visibility",
         "heading_level": 3,
-        "heading_line": 521,
-        "line": 523,
+        "heading_line": 522,
+        "line": 524,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253804,8 +253804,8 @@
       "source_location": {
         "heading": "ISI-012 - Requested/Effective Interview Alignment",
         "heading_level": 3,
-        "heading_line": 572,
-        "line": 574,
+        "heading_line": 573,
+        "line": 575,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253821,8 +253821,8 @@
       "source_location": {
         "heading": "ISI-013 - Contract Unification Conflict Rules",
         "heading_level": 3,
-        "heading_line": 623,
-        "line": 625,
+        "heading_line": 624,
+        "line": 626,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253838,8 +253838,8 @@
       "source_location": {
         "heading": "ISI-014 - Wizard/Interview Handoff Packet Fields",
         "heading_level": 3,
-        "heading_line": 672,
-        "line": 674,
+        "heading_line": 673,
+        "line": 675,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253855,8 +253855,8 @@
       "source_location": {
         "heading": "ISI-015 - Missing Thread Typed Absence",
         "heading_level": 3,
-        "heading_line": 723,
-        "line": 725,
+        "heading_line": 724,
+        "line": 726,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253872,8 +253872,8 @@
       "source_location": {
         "heading": "ISI-016 - Provider-Native Delegation Boundary",
         "heading_level": 3,
-        "heading_line": 770,
-        "line": 772,
+        "heading_line": 771,
+        "line": 773,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253889,8 +253889,8 @@
       "source_location": {
         "heading": "ISI-017 - Reviewer Cap Boundary",
         "heading_level": 3,
-        "heading_line": 820,
-        "line": 822,
+        "heading_line": 821,
+        "line": 823,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253906,8 +253906,8 @@
       "source_location": {
         "heading": "ISI-018 - Auditor Cycle Report Bridge",
         "heading_level": 3,
-        "heading_line": 871,
-        "line": 873,
+        "heading_line": 872,
+        "line": 874,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253923,8 +253923,8 @@
       "source_location": {
         "heading": "ISI-019 - Interview Prompt Route DRY Consumer",
         "heading_level": 3,
-        "heading_line": 1002,
-        "line": 1004,
+        "heading_line": 1003,
+        "line": 1005,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -256269,8 +256269,8 @@
       "source_location": {
         "heading": "M-001 - Misc Plan Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 6298,
-        "line": 6300,
+        "heading_line": 6299,
+        "line": 6301,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257510,8 +257510,8 @@
       "source_location": {
         "heading": "M-074 - Cleanup Crew Coordination Boundary",
         "heading_level": 3,
-        "heading_line": 5795,
-        "line": 5797,
+        "heading_line": 5796,
+        "line": 5798,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257527,8 +257527,8 @@
       "source_location": {
         "heading": "M-075 - Cleanup Blocked Lifecycle And Continuity Contracts",
         "heading_level": 3,
-        "heading_line": 5851,
-        "line": 5853,
+        "heading_line": 5852,
+        "line": 5854,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257544,8 +257544,8 @@
       "source_location": {
         "heading": "M-076 - Safe-Point And Remediation Cleanup Preservation",
         "heading_level": 3,
-        "heading_line": 5910,
-        "line": 5912,
+        "heading_line": 5911,
+        "line": 5913,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257561,8 +257561,8 @@
       "source_location": {
         "heading": "M-077 - Cleanup Lane Lifecycle And User Action Separation",
         "heading_level": 3,
-        "heading_line": 5981,
-        "line": 5983,
+        "heading_line": 5982,
+        "line": 5984,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257578,8 +257578,8 @@
       "source_location": {
         "heading": "M-078 - Debug Investigation Restore-Point And Scope Tracking",
         "heading_level": 3,
-        "heading_line": 6047,
-        "line": 6049,
+        "heading_line": 6048,
+        "line": 6050,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257595,8 +257595,8 @@
       "source_location": {
         "heading": "M-079 - Temporary Instrumentation Pipeline Lifecycle",
         "heading_level": 3,
-        "heading_line": 6104,
-        "line": 6106,
+        "heading_line": 6105,
+        "line": 6107,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257612,8 +257612,8 @@
       "source_location": {
         "heading": "M-080 - Debug Cleanup Residue Visibility And Bundle Records",
         "heading_level": 3,
-        "heading_line": 6174,
-        "line": 6176,
+        "heading_line": 6175,
+        "line": 6177,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257629,8 +257629,8 @@
       "source_location": {
         "heading": "M-081 - Debug Env Secret Tooling And Profiler Cleanup Boundary",
         "heading_level": 3,
-        "heading_line": 6234,
-        "line": 6236,
+        "heading_line": 6235,
+        "line": 6237,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257646,8 +257646,8 @@
       "source_location": {
         "heading": "M-082 - References Status And Section 9.1.20 Recovery",
         "heading_level": 3,
-        "heading_line": 6387,
-        "line": 6389,
+        "heading_line": 6388,
+        "line": 6390,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257663,8 +257663,8 @@
       "source_location": {
         "heading": "M-083 - Runner Platform Specs Skill Injection Contract",
         "heading_level": 3,
-        "heading_line": 6424,
-        "line": 6426,
+        "heading_line": 6425,
+        "line": 6427,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -257680,8 +257680,8 @@
       "source_location": {
         "heading": "M-084 - Workspace Cleanup Manager Sole Owner",
         "heading_level": 3,
-        "heading_line": 6513,
-        "line": 6515,
+        "heading_line": 6514,
+        "line": 6516,
         "path": "Plans/MiscPlan.md"
       },
       "status": "accepted",
@@ -267200,8 +267200,8 @@
       "source_location": {
         "heading": "OCM-001 - OpenCode Coverage Matrix Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 1124,
-        "line": 1126,
+        "heading_line": 1125,
+        "line": 1127,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267319,8 +267319,8 @@
       "source_location": {
         "heading": "OCM-008 - DRY Duplication Audit Findings",
         "heading_level": 3,
-        "heading_line": 587,
-        "line": 589,
+        "heading_line": 588,
+        "line": 590,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267336,8 +267336,8 @@
       "source_location": {
         "heading": "OCM-009 - Stable Anchor Gap Audit Findings",
         "heading_level": 3,
-        "heading_line": 640,
-        "line": 642,
+        "heading_line": 641,
+        "line": 643,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267353,8 +267353,8 @@
       "source_location": {
         "heading": "OCM-010 - GUI Config Wiring Audit Permissions Commands Skills",
         "heading_level": 3,
-        "heading_line": 694,
-        "line": 696,
+        "heading_line": 695,
+        "line": 697,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267370,8 +267370,8 @@
       "source_location": {
         "heading": "OCM-011 - GUI Config Wiring Audit Plugins Models Formatters",
         "heading_level": 3,
-        "heading_line": 753,
-        "line": 755,
+        "heading_line": 754,
+        "line": 756,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267387,8 +267387,8 @@
       "source_location": {
         "heading": "OCM-012 - Fix List Boundary And Completed SSOT Cross References",
         "heading_level": 3,
-        "heading_line": 810,
-        "line": 812,
+        "heading_line": 811,
+        "line": 813,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267404,8 +267404,8 @@
       "source_location": {
         "heading": "OCM-013 - Open Anchor Addition Fixes",
         "heading_level": 3,
-        "heading_line": 862,
-        "line": 864,
+        "heading_line": 863,
+        "line": 865,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267421,8 +267421,8 @@
       "source_location": {
         "heading": "OCM-014 - DRY Tightening And Provider Account Model Linkage",
         "heading_level": 3,
-        "heading_line": 914,
-        "line": 916,
+        "heading_line": 915,
+        "line": 917,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267438,8 +267438,8 @@
       "source_location": {
         "heading": "OCM-015 - Doctor Preflight Audit Gap Recommendations",
         "heading_level": 3,
-        "heading_line": 967,
-        "line": 969,
+        "heading_line": 968,
+        "line": 970,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267455,8 +267455,8 @@
       "source_location": {
         "heading": "OCM-016 - Coverage Summary Counts And ContractRefs",
         "heading_level": 3,
-        "heading_line": 1018,
-        "line": 1020,
+        "heading_line": 1019,
+        "line": 1021,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -267472,8 +267472,8 @@
       "source_location": {
         "heading": "OCM-017 - Matrix Owner Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 1075,
-        "line": 1077,
+        "heading_line": 1076,
+        "line": 1078,
         "path": "Plans/OpenCode_Coverage_Matrix.md"
       },
       "status": "accepted",
@@ -289980,8 +289980,8 @@
       "source_location": {
         "heading": "RAP-001 - Runtime Artifacts Panel Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 649,
-        "line": 651,
+        "heading_line": 662,
+        "line": 664,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "retired",
@@ -289997,8 +289997,8 @@
       "source_location": {
         "heading": "RAP-002 - Authority And Owner Preface",
         "heading_level": 3,
-        "heading_line": 416,
-        "line": 418,
+        "heading_line": 429,
+        "line": 431,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290014,8 +290014,8 @@
       "source_location": {
         "heading": "RAP-003 - Purpose Scope And Family Boundary",
         "heading_level": 3,
-        "heading_line": 517,
-        "line": 519,
+        "heading_line": 530,
+        "line": 532,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290031,8 +290031,8 @@
       "source_location": {
         "heading": "RAP-004 - Runtime Artifact Event Taxonomy",
         "heading_level": 3,
-        "heading_line": 523,
-        "line": 525,
+        "heading_line": 536,
+        "line": 538,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290048,8 +290048,8 @@
       "source_location": {
         "heading": "RAP-005 - Artifact Index And Projector Families",
         "heading_level": 3,
-        "heading_line": 529,
-        "line": 531,
+        "heading_line": 542,
+        "line": 544,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290065,8 +290065,8 @@
       "source_location": {
         "heading": "RAP-006 - Attribution Envelope Bridges",
         "heading_level": 3,
-        "heading_line": 535,
-        "line": 537,
+        "heading_line": 548,
+        "line": 550,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290082,8 +290082,8 @@
       "source_location": {
         "heading": "RAP-007 - Route-State Versus Shell-State",
         "heading_level": 3,
-        "heading_line": 541,
-        "line": 543,
+        "heading_line": 554,
+        "line": 556,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290099,8 +290099,8 @@
       "source_location": {
         "heading": "RAP-008 - Identity-Native Opens And Exports",
         "heading_level": 3,
-        "heading_line": 547,
-        "line": 549,
+        "heading_line": 560,
+        "line": 562,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290116,8 +290116,8 @@
       "source_location": {
         "heading": "RAP-009 - P5 Gap And Stale-Disposition Evidence",
         "heading_level": 3,
-        "heading_line": 553,
-        "line": 555,
+        "heading_line": 566,
+        "line": 568,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290133,8 +290133,8 @@
       "source_location": {
         "heading": "RAP-010 - Retention Classes And Usage Bridge",
         "heading_level": 3,
-        "heading_line": 559,
-        "line": 561,
+        "heading_line": 572,
+        "line": 574,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290150,8 +290150,8 @@
       "source_location": {
         "heading": "RAP-011 - Stream Audit And Instrumentation Boundaries",
         "heading_level": 3,
-        "heading_line": 565,
-        "line": 567,
+        "heading_line": 578,
+        "line": 580,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290167,8 +290167,8 @@
       "source_location": {
         "heading": "RAP-012 - Debug Investigation Grouping",
         "heading_level": 3,
-        "heading_line": 571,
-        "line": 573,
+        "heading_line": 584,
+        "line": 586,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290184,8 +290184,8 @@
       "source_location": {
         "heading": "RAP-013 - Investigation Bundle Manifest",
         "heading_level": 3,
-        "heading_line": 577,
-        "line": 579,
+        "heading_line": 590,
+        "line": 592,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290201,8 +290201,8 @@
       "source_location": {
         "heading": "RAP-014 - Export Taxonomy And Manifests",
         "heading_level": 3,
-        "heading_line": 583,
-        "line": 585,
+        "heading_line": 596,
+        "line": 598,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290218,8 +290218,8 @@
       "source_location": {
         "heading": "RAP-015 - External Provider-Native Artifacts",
         "heading_level": 3,
-        "heading_line": 589,
-        "line": 591,
+        "heading_line": 602,
+        "line": 604,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290235,8 +290235,8 @@
       "source_location": {
         "heading": "RAP-016 - Reasoning Tokens And Cost Usage",
         "heading_level": 3,
-        "heading_line": 595,
-        "line": 597,
+        "heading_line": 608,
+        "line": 610,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290252,8 +290252,8 @@
       "source_location": {
         "heading": "RAP-017 - JSON Schema Materialization",
         "heading_level": 3,
-        "heading_line": 601,
-        "line": 603,
+        "heading_line": 614,
+        "line": 616,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290269,8 +290269,8 @@
       "source_location": {
         "heading": "RAP-018 - Payload Schema Owner Split",
         "heading_level": 3,
-        "heading_line": 607,
-        "line": 609,
+        "heading_line": 620,
+        "line": 622,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290286,8 +290286,8 @@
       "source_location": {
         "heading": "RAP-019 - Identity-Native Open And Preview",
         "heading_level": 3,
-        "heading_line": 613,
-        "line": 615,
+        "heading_line": 626,
+        "line": 628,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290303,8 +290303,8 @@
       "source_location": {
         "heading": "RAP-020 - Index Projection And Owner Triangle",
         "heading_level": 3,
-        "heading_line": 619,
-        "line": 621,
+        "heading_line": 632,
+        "line": 634,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290320,8 +290320,8 @@
       "source_location": {
         "heading": "RAP-021 - Browser Evidence Session Ownership",
         "heading_level": 3,
-        "heading_line": 625,
-        "line": 627,
+        "heading_line": 638,
+        "line": 640,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290337,8 +290337,8 @@
       "source_location": {
         "heading": "RAP-022 - MVP Differentiators",
         "heading_level": 3,
-        "heading_line": 631,
-        "line": 633,
+        "heading_line": 644,
+        "line": 646,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290354,8 +290354,8 @@
       "source_location": {
         "heading": "RAP-023 - Reference Anchors",
         "heading_level": 3,
-        "heading_line": 637,
-        "line": 639,
+        "heading_line": 650,
+        "line": 652,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290371,8 +290371,8 @@
       "source_location": {
         "heading": "RAP-024 - Receipt Linkage And Bridge Viewer",
         "heading_level": 3,
-        "heading_line": 643,
-        "line": 645,
+        "heading_line": 656,
+        "line": 658,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290388,8 +290388,8 @@
       "source_location": {
         "heading": "RAP-025 - Structural Parent Section Recovery Compile Addendum",
         "heading_level": 3,
-        "heading_line": 669,
-        "line": 671,
+        "heading_line": 682,
+        "line": 684,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290405,8 +290405,8 @@
       "source_location": {
         "heading": "RAP-026 - Artifacts Index Identity And Open Resolution",
         "heading_level": 3,
-        "heading_line": 708,
-        "line": 710,
+        "heading_line": 720,
+        "line": 722,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290422,8 +290422,8 @@
       "source_location": {
         "heading": "RAP-027 - Goal Runtime Receipt And Verification Evidence Projection",
         "heading_level": 3,
-        "heading_line": 762,
-        "line": 764,
+        "heading_line": 774,
+        "line": 776,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290439,8 +290439,8 @@
       "source_location": {
         "heading": "RAP-029 - Plans-To-Code Receipt And Test Evidence Projection",
         "heading_level": 3,
-        "heading_line": 837,
-        "line": 839,
+        "heading_line": 849,
+        "line": 851,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290456,8 +290456,8 @@
       "source_location": {
         "heading": "RAP-030 - Visible Testing And Compile Evidence Projection",
         "heading_level": 3,
-        "heading_line": 904,
-        "line": 906,
+        "heading_line": 916,
+        "line": 918,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290473,8 +290473,8 @@
       "source_location": {
         "heading": "RAP-031 - Discovery Receipt Browsing, Redaction, And Retention Projection",
         "heading_level": 3,
-        "heading_line": 961,
-        "line": 963,
+        "heading_line": 973,
+        "line": 975,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290490,8 +290490,8 @@
       "source_location": {
         "heading": "RAP-032 - Provider Native Artifact Envelope Projection",
         "heading_level": 3,
-        "heading_line": 432,
-        "line": 434,
+        "heading_line": 445,
+        "line": 447,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290507,8 +290507,8 @@
       "source_location": {
         "heading": "RAP-033 - Generated Media Receipt And Expiry Projection",
         "heading_level": 3,
-        "heading_line": 475,
-        "line": 477,
+        "heading_line": 488,
+        "line": 490,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290524,8 +290524,8 @@
       "source_location": {
         "heading": "RAP-034 - History Runtime Artifact And Evidence Projection",
         "heading_level": 3,
-        "heading_line": 1011,
-        "line": 1013,
+        "heading_line": 1023,
+        "line": 1025,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290541,8 +290541,8 @@
       "source_location": {
         "heading": "RAP-035 - Vision Bridge Derived Description Artifacts",
         "heading_level": 3,
-        "heading_line": 1164,
-        "line": 1166,
+        "heading_line": 1176,
+        "line": 1178,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290558,8 +290558,8 @@
       "source_location": {
         "heading": "RAP-036 - Teacher Activity Transparency Projection",
         "heading_level": 3,
-        "heading_line": 1300,
-        "line": 1302,
+        "heading_line": 1312,
+        "line": 1314,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290575,8 +290575,8 @@
       "source_location": {
         "heading": "RAP-037 - Inline Visualizer Artifact Projection And Export Routing",
         "heading_level": 3,
-        "heading_line": 1423,
-        "line": 1425,
+        "heading_line": 1435,
+        "line": 1437,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290592,8 +290592,8 @@
       "source_location": {
         "heading": "RAP-038 - DRY Method Receipt And Disclosure Projection",
         "heading_level": 3,
-        "heading_line": 1477,
-        "line": 1479,
+        "heading_line": 1489,
+        "line": 1491,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290609,8 +290609,8 @@
       "source_location": {
         "heading": "RAP-039 - Notification Delivery Receipt Projection And Export Routing",
         "heading_level": 3,
-        "heading_line": 1539,
-        "line": 1541,
+        "heading_line": 1551,
+        "line": 1553,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290626,8 +290626,8 @@
       "source_location": {
         "heading": "RAP-040 - Free Models Auto Apply Diagnostics And Runtime Evidence Projection",
         "heading_level": 3,
-        "heading_line": 1616,
-        "line": 1618,
+        "heading_line": 1628,
+        "line": 1630,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290643,8 +290643,8 @@
       "source_location": {
         "heading": "RAP-041 - Free Models Route Provenance And Usage Receipt Projection",
         "heading_level": 3,
-        "heading_line": 1674,
-        "line": 1676,
+        "heading_line": 1686,
+        "line": 1688,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290660,8 +290660,8 @@
       "source_location": {
         "heading": "RAP-042 - Containerized Host Evidence Projection And Receipt Browsing Boundary",
         "heading_level": 3,
-        "heading_line": 1735,
-        "line": 1737,
+        "heading_line": 1747,
+        "line": 1749,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290677,8 +290677,8 @@
       "source_location": {
         "heading": "RAP-043 - Usage And Tool Trace Schema Strictness",
         "heading_level": 3,
-        "heading_line": 1832,
-        "line": 1834,
+        "heading_line": 1844,
+        "line": 1846,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290694,8 +290694,8 @@
       "source_location": {
         "heading": "RAP-044 - Usage Artifact Drill-Through And Raw Curated Contract",
         "heading_level": 3,
-        "heading_line": 1946,
-        "line": 1948,
+        "heading_line": 1958,
+        "line": 1960,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290711,8 +290711,8 @@
       "source_location": {
         "heading": "RAP-045 - Case L Canonical History And Projection Trust Consumer",
         "heading_level": 3,
-        "heading_line": 2066,
-        "line": 2068,
+        "heading_line": 2078,
+        "line": 2080,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290728,8 +290728,8 @@
       "source_location": {
         "heading": "RAP-046 - Case L Restore Point And Exact Restore Projection",
         "heading_level": 3,
-        "heading_line": 2130,
-        "line": 2132,
+        "heading_line": 2142,
+        "line": 2144,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290745,8 +290745,8 @@
       "source_location": {
         "heading": "RAP-047 - Case L Storage Access And Blocked Action Affordances",
         "heading_level": 3,
-        "heading_line": 2182,
-        "line": 2184,
+        "heading_line": 2194,
+        "line": 2196,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290762,8 +290762,8 @@
       "source_location": {
         "heading": "RAP-048 - Cozy Shelves Action-To-Command Binding",
         "heading_level": 3,
-        "heading_line": 2236,
-        "line": 2238,
+        "heading_line": 2248,
+        "line": 2250,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290779,8 +290779,8 @@
       "source_location": {
         "heading": "RAP-049 - Freshness x Health Visual Mapping",
         "heading_level": 3,
-        "heading_line": 2300,
-        "line": 2302,
+        "heading_line": 2312,
+        "line": 2314,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290796,8 +290796,8 @@
       "source_location": {
         "heading": "RAP-050 - Positive Empty States",
         "heading_level": 3,
-        "heading_line": 2358,
-        "line": 2360,
+        "heading_line": 2370,
+        "line": 2372,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290813,8 +290813,8 @@
       "source_location": {
         "heading": "RAP-051 - Receipt-Row Unified Expander Consumption",
         "heading_level": 3,
-        "heading_line": 2411,
-        "line": 2413,
+        "heading_line": 2423,
+        "line": 2425,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290830,8 +290830,8 @@
       "source_location": {
         "heading": "RAP-052 - Retention, Pin, And Tombstone Surface",
         "heading_level": 3,
-        "heading_line": 2602,
-        "line": 2604,
+        "heading_line": 2614,
+        "line": 2616,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290847,8 +290847,8 @@
       "source_location": {
         "heading": "RAP-053 - Debug Adapter Model Deferral Closure",
         "heading_level": 3,
-        "heading_line": 2666,
-        "line": 2668,
+        "heading_line": 2678,
+        "line": 2680,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290864,8 +290864,8 @@
       "source_location": {
         "heading": "RAP-054 - Runtime Artifact Event Authority Owner And Payload Depth",
         "heading_level": 3,
-        "heading_line": 2511,
-        "line": 2513,
+        "heading_line": 2523,
+        "line": 2525,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290881,8 +290881,8 @@
       "source_location": {
         "heading": "Notebook Artifact Reference Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2809,
-        "line": 2813,
+        "heading_line": 2821,
+        "line": 2825,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290898,8 +290898,8 @@
       "source_location": {
         "heading": "RAP-056 — Existing Recording Playback and Watch Bindings",
         "heading_level": 2,
-        "heading_line": 2846,
-        "line": 2880,
+        "heading_line": 2858,
+        "line": 2892,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290915,8 +290915,8 @@
       "source_location": {
         "heading": "RAP-058 — Deleted restore-point evidence admission",
         "heading_level": 3,
-        "heading_line": 3025,
-        "line": 3027,
+        "heading_line": 3037,
+        "line": 3039,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290932,8 +290932,8 @@
       "source_location": {
         "heading": "RAP-059 — Restore-point created consumers",
         "heading_level": 3,
-        "heading_line": 2924,
-        "line": 2926,
+        "heading_line": 2936,
+        "line": 2938,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290949,8 +290949,8 @@
       "source_location": {
         "heading": "RAP-060 — Expired restore-point evidence admission",
         "heading_level": 3,
-        "heading_line": 3087,
-        "line": 3089,
+        "heading_line": 3099,
+        "line": 3101,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290966,8 +290966,8 @@
       "source_location": {
         "heading": "RAP-065 - The Artifact Viewer Tab",
         "heading_level": 3,
-        "heading_line": 3154,
-        "line": 3156,
+        "heading_line": 3166,
+        "line": 3168,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -290983,8 +290983,8 @@
       "source_location": {
         "heading": "RAP-100 — runtime_artifact.api_web_call",
         "heading_level": 3,
-        "heading_line": 3633,
-        "line": 3635,
+        "heading_line": 3645,
+        "line": 3647,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291000,8 +291000,8 @@
       "source_location": {
         "heading": "RAP-101 — runtime_artifact.artifact_version",
         "heading_level": 3,
-        "heading_line": 3673,
-        "line": 3675,
+        "heading_line": 3685,
+        "line": 3687,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291017,8 +291017,8 @@
       "source_location": {
         "heading": "RAP-102 — runtime_artifact.before_after_snapshot",
         "heading_level": 3,
-        "heading_line": 3713,
-        "line": 3715,
+        "heading_line": 3725,
+        "line": 3727,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291034,8 +291034,8 @@
       "source_location": {
         "heading": "RAP-103 — runtime_artifact.browser_recording",
         "heading_level": 3,
-        "heading_line": 3753,
-        "line": 3755,
+        "heading_line": 3765,
+        "line": 3767,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291051,8 +291051,8 @@
       "source_location": {
         "heading": "RAP-104 — runtime_artifact.code_diff",
         "heading_level": 3,
-        "heading_line": 3795,
-        "line": 3797,
+        "heading_line": 3807,
+        "line": 3809,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291068,8 +291068,8 @@
       "source_location": {
         "heading": "RAP-105 — runtime_artifact.context_snapshot",
         "heading_level": 3,
-        "heading_line": 3835,
-        "line": 3837,
+        "heading_line": 3847,
+        "line": 3849,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291085,8 +291085,8 @@
       "source_location": {
         "heading": "RAP-106 — runtime_artifact.cost_usage",
         "heading_level": 3,
-        "heading_line": 3875,
-        "line": 3877,
+        "heading_line": 3887,
+        "line": 3889,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291102,8 +291102,8 @@
       "source_location": {
         "heading": "RAP-107 — runtime_artifact.document",
         "heading_level": 3,
-        "heading_line": 3918,
-        "line": 3920,
+        "heading_line": 3930,
+        "line": 3932,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291119,8 +291119,8 @@
       "source_location": {
         "heading": "RAP-108 — runtime_artifact.evidence",
         "heading_level": 3,
-        "heading_line": 3958,
-        "line": 3960,
+        "heading_line": 3970,
+        "line": 3972,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291136,8 +291136,8 @@
       "source_location": {
         "heading": "RAP-109 — runtime_artifact.failed_attempts",
         "heading_level": 3,
-        "heading_line": 3998,
-        "line": 4000,
+        "heading_line": 4010,
+        "line": 4012,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291153,8 +291153,8 @@
       "source_location": {
         "heading": "RAP-110 — runtime_artifact.hitl_approval",
         "heading_level": 3,
-        "heading_line": 4038,
-        "line": 4040,
+        "heading_line": 4050,
+        "line": 4052,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291170,8 +291170,8 @@
       "source_location": {
         "heading": "RAP-111 — runtime_artifact.implementation_plan",
         "heading_level": 3,
-        "heading_line": 4079,
-        "line": 4081,
+        "heading_line": 4091,
+        "line": 4093,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291187,8 +291187,8 @@
       "source_location": {
         "heading": "RAP-112 — runtime_artifact.reasoning_summary",
         "heading_level": 3,
-        "heading_line": 4119,
-        "line": 4121,
+        "heading_line": 4131,
+        "line": 4133,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291204,8 +291204,8 @@
       "source_location": {
         "heading": "RAP-113 — runtime_artifact.restore_point",
         "heading_level": 3,
-        "heading_line": 4160,
-        "line": 4162,
+        "heading_line": 4172,
+        "line": 4174,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291221,8 +291221,8 @@
       "source_location": {
         "heading": "RAP-114 — runtime_artifact.screenshot",
         "heading_level": 3,
-        "heading_line": 4203,
-        "line": 4205,
+        "heading_line": 4215,
+        "line": 4217,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291238,8 +291238,8 @@
       "source_location": {
         "heading": "RAP-115 — runtime_artifact.subagent_lineage",
         "heading_level": 3,
-        "heading_line": 4243,
-        "line": 4245,
+        "heading_line": 4255,
+        "line": 4257,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291255,8 +291255,8 @@
       "source_location": {
         "heading": "RAP-116 — runtime_artifact.suggested_next_steps",
         "heading_level": 3,
-        "heading_line": 4283,
-        "line": 4285,
+        "heading_line": 4295,
+        "line": 4297,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291272,8 +291272,8 @@
       "source_location": {
         "heading": "RAP-117 — runtime_artifact.tool_llm_trace",
         "heading_level": 3,
-        "heading_line": 4323,
-        "line": 4325,
+        "heading_line": 4335,
+        "line": 4337,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291289,8 +291289,8 @@
       "source_location": {
         "heading": "RAP-118 — runtime_artifact.validation_test",
         "heading_level": 3,
-        "heading_line": 4365,
-        "line": 4367,
+        "heading_line": 4377,
+        "line": 4379,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291306,8 +291306,8 @@
       "source_location": {
         "heading": "RAP-129 - Runtime Artifacts Navigation Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 3265,
-        "line": 3267,
+        "heading_line": 3277,
+        "line": 3279,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -292071,8 +292071,8 @@
       "source_location": {
         "heading": "RM-001 - Run Modes Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 1549,
-        "line": 1551,
+        "heading_line": 1552,
+        "line": 1554,
         "path": "Plans/Run_Modes.md"
       },
       "status": "retired",
@@ -292088,8 +292088,8 @@
       "source_location": {
         "heading": "RM-002 - Run Modes Document Identity And Compliance",
         "heading_level": 3,
-        "heading_line": 731,
-        "line": 733,
+        "heading_line": 734,
+        "line": 736,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292105,8 +292105,8 @@
       "source_location": {
         "heading": "RM-003 - Run Modes SSOT And DRY Boundary",
         "heading_level": 3,
-        "heading_line": 737,
-        "line": 739,
+        "heading_line": 740,
+        "line": 742,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292122,8 +292122,8 @@
       "source_location": {
         "heading": "RM-004 - Runtime Mode And Overlay Enum Separation",
         "heading_level": 3,
-        "heading_line": 743,
-        "line": 745,
+        "heading_line": 746,
+        "line": 748,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292139,8 +292139,8 @@
       "source_location": {
         "heading": "RM-005 - GUI Workflow Affordance Boundary",
         "heading_level": 3,
-        "heading_line": 812,
-        "line": 814,
+        "heading_line": 815,
+        "line": 817,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292156,8 +292156,8 @@
       "source_location": {
         "heading": "RM-006 - Read-Only Ask And Plan Modes",
         "heading_level": 3,
-        "heading_line": 818,
-        "line": 820,
+        "heading_line": 821,
+        "line": 823,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292173,8 +292173,8 @@
       "source_location": {
         "heading": "RM-007 - Execution-Capable Regular And Yolo Modes",
         "heading_level": 3,
-        "heading_line": 824,
-        "line": 826,
+        "heading_line": 827,
+        "line": 829,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292190,8 +292190,8 @@
       "source_location": {
         "heading": "RM-008 - HTE Hosted Tool Execution Strategy",
         "heading_level": 3,
-        "heading_line": 895,
-        "line": 897,
+        "heading_line": 898,
+        "line": 900,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292207,8 +292207,8 @@
       "source_location": {
         "heading": "RM-009 - DAE Jail And Worktree Strategy",
         "heading_level": 3,
-        "heading_line": 901,
-        "line": 903,
+        "heading_line": 904,
+        "line": 906,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292224,8 +292224,8 @@
       "source_location": {
         "heading": "RM-010 - Surface State Runtime Normalization Table",
         "heading_level": 3,
-        "heading_line": 979,
-        "line": 981,
+        "heading_line": 982,
+        "line": 984,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292241,8 +292241,8 @@
       "source_location": {
         "heading": "RM-011 - Deterministic Strategy Selection Algorithm",
         "heading_level": 3,
-        "heading_line": 985,
-        "line": 987,
+        "heading_line": 988,
+        "line": 990,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292258,8 +292258,8 @@
       "source_location": {
         "heading": "RM-012 - Debug Overlay Runtime Resolution",
         "heading_level": 3,
-        "heading_line": 1057,
-        "line": 1059,
+        "heading_line": 1060,
+        "line": 1062,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292275,8 +292275,8 @@
       "source_location": {
         "heading": "RM-013 - Runtime Governance Recovery Gap Register",
         "heading_level": 3,
-        "heading_line": 1063,
-        "line": 1065,
+        "heading_line": 1066,
+        "line": 1068,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292292,8 +292292,8 @@
       "source_location": {
         "heading": "RM-014 - Runtime Governance UI And Explanation Terminology",
         "heading_level": 3,
-        "heading_line": 1146,
-        "line": 1148,
+        "heading_line": 1149,
+        "line": 1151,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292309,8 +292309,8 @@
       "source_location": {
         "heading": "RM-015 - Global Concurrency Cap Defaults",
         "heading_level": 3,
-        "heading_line": 1152,
-        "line": 1154,
+        "heading_line": 1155,
+        "line": 1157,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292326,8 +292326,8 @@
       "source_location": {
         "heading": "RM-016 - Run Envelope Budget Field Defaults",
         "heading_level": 3,
-        "heading_line": 1158,
-        "line": 1160,
+        "heading_line": 1161,
+        "line": 1163,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292343,8 +292343,8 @@
       "source_location": {
         "heading": "RM-017 - Universal Kill And Terminal Reason Contract",
         "heading_level": 3,
-        "heading_line": 1164,
-        "line": 1166,
+        "heading_line": 1167,
+        "line": 1169,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292360,8 +292360,8 @@
       "source_location": {
         "heading": "RM-018 - Exact-Match Doom Loop Guard",
         "heading_level": 3,
-        "heading_line": 1170,
-        "line": 1172,
+        "heading_line": 1173,
+        "line": 1175,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292377,8 +292377,8 @@
       "source_location": {
         "heading": "RM-019 - Signal Handling Shutdown And Startup Recovery",
         "heading_level": 3,
-        "heading_line": 1176,
-        "line": 1178,
+        "heading_line": 1179,
+        "line": 1181,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292394,8 +292394,8 @@
       "source_location": {
         "heading": "RM-020 - Resource Disposal And Helper Health Monitoring",
         "heading_level": 3,
-        "heading_line": 1182,
-        "line": 1184,
+        "heading_line": 1185,
+        "line": 1187,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292411,8 +292411,8 @@
       "source_location": {
         "heading": "RM-021 - HTE Tool Observation Kill Contract",
         "heading_level": 3,
-        "heading_line": 1188,
-        "line": 1190,
+        "heading_line": 1191,
+        "line": 1193,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292428,8 +292428,8 @@
       "source_location": {
         "heading": "RM-022 - DAE Shell Failure And Write Thrash Counting",
         "heading_level": 3,
-        "heading_line": 1194,
-        "line": 1196,
+        "heading_line": 1197,
+        "line": 1199,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292445,8 +292445,8 @@
       "source_location": {
         "heading": "RM-023 - DAE Mandatory End-Of-Run Scans",
         "heading_level": 3,
-        "heading_line": 1200,
-        "line": 1202,
+        "heading_line": 1203,
+        "line": 1205,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292462,8 +292462,8 @@
       "source_location": {
         "heading": "RM-024 - Run Outcome Taxonomy",
         "heading_level": 3,
-        "heading_line": 1206,
-        "line": 1208,
+        "heading_line": 1209,
+        "line": 1211,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292479,8 +292479,8 @@
       "source_location": {
         "heading": "RM-025 - Terminal Stop-Reason Refinements",
         "heading_level": 3,
-        "heading_line": 1212,
-        "line": 1214,
+        "heading_line": 1215,
+        "line": 1217,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292496,8 +292496,8 @@
       "source_location": {
         "heading": "RM-026 - Context Overlay And Rotation Effects",
         "heading_level": 3,
-        "heading_line": 1218,
-        "line": 1220,
+        "heading_line": 1221,
+        "line": 1223,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292513,8 +292513,8 @@
       "source_location": {
         "heading": "RM-027 - OpenCode Reference Boundary",
         "heading_level": 3,
-        "heading_line": 1224,
-        "line": 1226,
+        "heading_line": 1227,
+        "line": 1229,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292530,8 +292530,8 @@
       "source_location": {
         "heading": "RM-028 - Cross-Mode Read-Only Search",
         "heading_level": 3,
-        "heading_line": 1230,
-        "line": 1232,
+        "heading_line": 1233,
+        "line": 1235,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292547,8 +292547,8 @@
       "source_location": {
         "heading": "RM-029 - Ask And Plan Mode Tooling Deltas",
         "heading_level": 3,
-        "heading_line": 1236,
-        "line": 1238,
+        "heading_line": 1239,
+        "line": 1241,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292564,8 +292564,8 @@
       "source_location": {
         "heading": "RM-030 - Regular Yolo And Crew Authority Deltas",
         "heading_level": 3,
-        "heading_line": 1242,
-        "line": 1244,
+        "heading_line": 1245,
+        "line": 1247,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292581,8 +292581,8 @@
       "source_location": {
         "heading": "RM-031 - Strategy And Determinism Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 1321,
-        "line": 1323,
+        "heading_line": 1324,
+        "line": 1326,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292598,8 +292598,8 @@
       "source_location": {
         "heading": "RM-032 - Read-Only FileSafe Budget And Outcome Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 1327,
-        "line": 1329,
+        "heading_line": 1330,
+        "line": 1332,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292615,8 +292615,8 @@
       "source_location": {
         "heading": "RM-033 - UI Workflow Runtime Normalization Acceptance Criterion",
         "heading_level": 3,
-        "heading_line": 1333,
-        "line": 1335,
+        "heading_line": 1336,
+        "line": 1338,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292632,8 +292632,8 @@
       "source_location": {
         "heading": "RM-034 - DAE Provider Policy Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 1339,
-        "line": 1341,
+        "heading_line": 1342,
+        "line": 1344,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292649,8 +292649,8 @@
       "source_location": {
         "heading": "RM-035 - Kill Counting And Context Inheritance Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 1345,
-        "line": 1347,
+        "heading_line": 1348,
+        "line": 1350,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292666,8 +292666,8 @@
       "source_location": {
         "heading": "RM-036 - Terminal Session Identity Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 1351,
-        "line": 1353,
+        "heading_line": 1354,
+        "line": 1356,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292683,8 +292683,8 @@
       "source_location": {
         "heading": "RM-037 - Failure Classification And Failover Continuity",
         "heading_level": 3,
-        "heading_line": 1357,
-        "line": 1359,
+        "heading_line": 1360,
+        "line": 1362,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292700,8 +292700,8 @@
       "source_location": {
         "heading": "RM-038 - Headless Ask Denial And Counter Exclusion",
         "heading_level": 3,
-        "heading_line": 1363,
-        "line": 1365,
+        "heading_line": 1366,
+        "line": 1368,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292717,8 +292717,8 @@
       "source_location": {
         "heading": "RM-039 - Safe-Point Applicability And Addendum Acceptance",
         "heading_level": 3,
-        "heading_line": 1369,
-        "line": 1371,
+        "heading_line": 1372,
+        "line": 1374,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292734,8 +292734,8 @@
       "source_location": {
         "heading": "RM-040 - Worktree Binding Across Modes",
         "heading_level": 3,
-        "heading_line": 1437,
-        "line": 1439,
+        "heading_line": 1440,
+        "line": 1442,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292751,8 +292751,8 @@
       "source_location": {
         "heading": "RM-041 - Worktree GUI Controls Across Modes",
         "heading_level": 3,
-        "heading_line": 1443,
-        "line": 1445,
+        "heading_line": 1446,
+        "line": 1448,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292768,8 +292768,8 @@
       "source_location": {
         "heading": "RM-042 - Blocked Classification Resume And Restore Rules",
         "heading_level": 3,
-        "heading_line": 1449,
-        "line": 1451,
+        "heading_line": 1452,
+        "line": 1454,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292785,8 +292785,8 @@
       "source_location": {
         "heading": "RM-043 - Deferred Waiting Run State",
         "heading_level": 3,
-        "heading_line": 1519,
-        "line": 1521,
+        "heading_line": 1522,
+        "line": 1524,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292802,8 +292802,8 @@
       "source_location": {
         "heading": "RM-044 - Headless Blocked Notice And Status Semantics",
         "heading_level": 3,
-        "heading_line": 1525,
-        "line": 1527,
+        "heading_line": 1528,
+        "line": 1530,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292819,8 +292819,8 @@
       "source_location": {
         "heading": "RM-045 - Headless UI Badge And GUI Recovery Exclusions",
         "heading_level": 3,
-        "heading_line": 1531,
-        "line": 1533,
+        "heading_line": 1534,
+        "line": 1536,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292836,8 +292836,8 @@
       "source_location": {
         "heading": "RM-046 - Mutation Classifier And Safe-Point Alignment",
         "heading_level": 3,
-        "heading_line": 1537,
-        "line": 1539,
+        "heading_line": 1540,
+        "line": 1542,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292853,8 +292853,8 @@
       "source_location": {
         "heading": "RM-047 - Runtime Identity And Blocked-Policy Continuity",
         "heading_level": 3,
-        "heading_line": 1543,
-        "line": 1545,
+        "heading_line": 1546,
+        "line": 1548,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292870,8 +292870,8 @@
       "source_location": {
         "heading": "RM-048 - Containerized Host Run-Mode Authority And Blocked Outcomes",
         "heading_level": 3,
-        "heading_line": 1571,
-        "line": 1573,
+        "heading_line": 1574,
+        "line": 1576,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292887,8 +292887,8 @@
       "source_location": {
         "heading": "RM-049 - Usage Settlement And Background Contribution Run-Mode Projection",
         "heading_level": 3,
-        "heading_line": 1676,
-        "line": 1678,
+        "heading_line": 1679,
+        "line": 1681,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292904,8 +292904,8 @@
       "source_location": {
         "heading": "RM-050 - BSD Effective Mode Policy",
         "heading_level": 3,
-        "heading_line": 1759,
-        "line": 1761,
+        "heading_line": 1762,
+        "line": 1764,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292921,8 +292921,8 @@
       "source_location": {
         "heading": "RM-051 - Sustainable Concurrency And Reserve Capacity",
         "heading_level": 3,
-        "heading_line": 1792,
-        "line": 1794,
+        "heading_line": 1795,
+        "line": 1797,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292938,8 +292938,8 @@
       "source_location": {
         "heading": "Fresh Context Versus Rotation Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1857,
-        "line": 1861,
+        "heading_line": 1860,
+        "line": 1864,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -292955,8 +292955,8 @@
       "source_location": {
         "heading": "RM-053 - YOLO, App Workflows And Scoped Build Automation",
         "heading_level": 3,
-        "heading_line": 1895,
-        "line": 1897,
+        "heading_line": 1898,
+        "line": 1900,
         "path": "Plans/Run_Modes.md"
       },
       "status": "accepted",
@@ -295318,8 +295318,8 @@
       "source_location": {
         "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2015,
-        "line": 2023,
+        "heading_line": 2017,
+        "line": 2025,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295335,8 +295335,8 @@
       "source_location": {
         "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2015,
-        "line": 2058,
+        "heading_line": 2017,
+        "line": 2060,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295352,8 +295352,8 @@
       "source_location": {
         "heading": "SIR-038 - Compaction Completion Replay Binding",
         "heading_level": 3,
-        "heading_line": 2108,
-        "line": 2110,
+        "heading_line": 2110,
+        "line": 2112,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295369,8 +295369,8 @@
       "source_location": {
         "heading": "SIR-039 - Adaptive Physical-Core And Multi-Resource Admission",
         "heading_level": 3,
-        "heading_line": 2176,
-        "line": 2178,
+        "heading_line": 2178,
+        "line": 2180,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295386,8 +295386,8 @@
       "source_location": {
         "heading": "SIR-040 - Staged Native Startup And Selected-Surface Hydration",
         "heading_level": 3,
-        "heading_line": 2207,
-        "line": 2209,
+        "heading_line": 2209,
+        "line": 2211,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295403,8 +295403,8 @@
       "source_location": {
         "heading": "SIR-041 - Hot Warm Cold Residency And Bounded Representations",
         "heading_level": 3,
-        "heading_line": 2238,
-        "line": 2240,
+        "heading_line": 2240,
+        "line": 2242,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295420,8 +295420,8 @@
       "source_location": {
         "heading": "SIR-042 - Full Thread Typed Result Binding And Central Response Projection",
         "heading_level": 3,
-        "heading_line": 2274,
-        "line": 2276,
+        "heading_line": 2276,
+        "line": 2278,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295437,8 +295437,8 @@
       "source_location": {
         "heading": "SIR-043 - Profile-First Optimization And Portable Kernels",
         "heading_level": 3,
-        "heading_line": 2146,
-        "line": 2148,
+        "heading_line": 2148,
+        "line": 2150,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295454,8 +295454,8 @@
       "source_location": {
         "heading": "SIR-044 - Original create-command outcome delegated custody",
         "heading_level": 3,
-        "heading_line": 2310,
-        "line": 2312,
+        "heading_line": 2312,
+        "line": 2314,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295471,8 +295471,8 @@
       "source_location": {
         "heading": "SIR-045 — Original delete-command delegated custody",
         "heading_level": 3,
-        "heading_line": 2492,
-        "line": 2494,
+        "heading_line": 2494,
+        "line": 2496,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295488,8 +295488,8 @@
       "source_location": {
         "heading": "Original Home command outcome custody",
         "heading_level": 3,
-        "heading_line": 2388,
-        "line": 2405,
+        "heading_line": 2390,
+        "line": 2407,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295505,8 +295505,8 @@
       "source_location": {
         "heading": "SIR-047 - Original Legal Hold Pending And Terminal Delegated Custody",
         "heading_level": 3,
-        "heading_line": 2580,
-        "line": 2582,
+        "heading_line": 2582,
+        "line": 2584,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295522,8 +295522,8 @@
       "source_location": {
         "heading": "SIR-048 - Original Goal start pending and terminal source custody",
         "heading_level": 2,
-        "heading_line": 2663,
-        "line": 2665,
+        "heading_line": 2665,
+        "line": 2667,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295539,8 +295539,8 @@
       "source_location": {
         "heading": "SIR-049 - Original Goal Update Capture And Immutable Terminal Join",
         "heading_level": 3,
-        "heading_line": 2742,
-        "line": 2743,
+        "heading_line": 2744,
+        "line": 2745,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295556,8 +295556,8 @@
       "source_location": {
         "heading": "SIR-050 - Original Cancel acknowledgement terminal and replay",
         "heading_level": 3,
-        "heading_line": 2823,
-        "line": 2825,
+        "heading_line": 2825,
+        "line": 2827,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295573,8 +295573,8 @@
       "source_location": {
         "heading": "SIR-051 - Original bound Plan acknowledgement, terminal and retained replay custody",
         "heading_level": 3,
-        "heading_line": 2893,
-        "line": 2915,
+        "heading_line": 2895,
+        "line": 2917,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295590,8 +295590,8 @@
       "source_location": {
         "heading": "SIR-052 - Original Workflow cancellation acceptance, terminal and retained replay",
         "heading_level": 3,
-        "heading_line": 2969,
-        "line": 2991,
+        "heading_line": 2971,
+        "line": 2993,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295607,8 +295607,8 @@
       "source_location": {
         "heading": "SIR-053 - Explicit private Workflow cancellation inspector selection",
         "heading_level": 3,
-        "heading_line": 3064,
-        "line": 3074,
+        "heading_line": 3066,
+        "line": 3076,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295624,8 +295624,8 @@
       "source_location": {
         "heading": "SIR-054 - Process Facts And Server Resource Projection",
         "heading_level": 3,
-        "heading_line": 3148,
-        "line": 3150,
+        "heading_line": 3150,
+        "line": 3152,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295641,8 +295641,8 @@
       "source_location": {
         "heading": "SIR-055 - Application Execution Custody Attribution And Fairness",
         "heading_level": 3,
-        "heading_line": 3250,
-        "line": 3252,
+        "heading_line": 3252,
+        "line": 3254,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295658,8 +295658,8 @@
       "source_location": {
         "heading": "SIR-056 - Where Work Runs: Auto, Pins And Safe Reassignment",
         "heading_level": 3,
-        "heading_line": 3365,
-        "line": 3367,
+        "heading_line": 3367,
+        "line": 3369,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295675,8 +295675,8 @@
       "source_location": {
         "heading": "SIR-1120 - Original approved exception invocation and immutable result",
         "heading_level": 3,
-        "heading_line": 3319,
-        "line": 3321,
+        "heading_line": 3321,
+        "line": 3323,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295692,8 +295692,8 @@
       "source_location": {
         "heading": "SIR-1130 - Goal update approval source and result joins",
         "heading_level": 3,
-        "heading_line": 3422,
-        "line": 3424,
+        "heading_line": 3424,
+        "line": 3426,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295709,8 +295709,8 @@
       "source_location": {
         "heading": "SIR-1131 - Goal cancellation migration of original pending command custody",
         "heading_level": 3,
-        "heading_line": 3477,
-        "line": 3479,
+        "heading_line": 3479,
+        "line": 3481,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -324558,8 +324558,8 @@
       "source_location": {
         "heading": "UF-095 - Usage Workspace Settled-State Persistence Consumer Contract",
         "heading_level": 3,
-        "heading_line": 6838,
-        "line": 6840,
+        "heading_line": 6839,
+        "line": 6841,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324575,8 +324575,8 @@
       "source_location": {
         "heading": "UF-096 - Polished Usage Widget Width Coverage Set",
         "heading_level": 3,
-        "heading_line": 6915,
-        "line": 6917,
+        "heading_line": 6916,
+        "line": 6918,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324626,8 +324626,8 @@
       "source_location": {
         "heading": "Working Notebook Usage Fidelity Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 7039,
-        "line": 7047,
+        "heading_line": 7041,
+        "line": 7049,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324643,8 +324643,8 @@
       "source_location": {
         "heading": "Working Notebook Usage Fidelity Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 7039,
-        "line": 7082,
+        "heading_line": 7041,
+        "line": 7084,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324660,8 +324660,8 @@
       "source_location": {
         "heading": "Working Notebook Usage Fidelity Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 7039,
-        "line": 7117,
+        "heading_line": 7041,
+        "line": 7119,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324677,8 +324677,8 @@
       "source_location": {
         "heading": "UF-102 - Run-start attribution context reader",
         "heading_level": 3,
-        "heading_line": 7195,
-        "line": 7197,
+        "heading_line": 7197,
+        "line": 7199,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324694,8 +324694,8 @@
       "source_location": {
         "heading": "UF-103 - Browser Operational Attribution Without Synthetic Usage",
         "heading_level": 3,
-        "heading_line": 7150,
-        "line": 7152,
+        "heading_line": 7152,
+        "line": 7154,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324711,8 +324711,8 @@
       "source_location": {
         "heading": "UF-104 - Pre-Start Run Estimate",
         "heading_level": 3,
-        "heading_line": 7255,
-        "line": 7257,
+        "heading_line": 7257,
+        "line": 7259,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324728,8 +324728,8 @@
       "source_location": {
         "heading": "UF-105 - Live Run Cost From The Run Group",
         "heading_level": 3,
-        "heading_line": 7298,
-        "line": 7300,
+        "heading_line": 7300,
+        "line": 7302,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324745,8 +324745,8 @@
       "source_location": {
         "heading": "UF-106 - Live Run Cost Against The Run's Effective Limit",
         "heading_level": 3,
-        "heading_line": 7336,
-        "line": 7338,
+        "heading_line": 7338,
+        "line": 7340,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324762,8 +324762,8 @@
       "source_location": {
         "heading": "UF-107 - Redesigned Usage Page: One Provider Catalog, Every Account, Accounts In Place, Honest Pace And Live Readings",
         "heading_level": 3,
-        "heading_line": 7382,
-        "line": 7384,
+        "heading_line": 7384,
+        "line": 7386,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
@@ -324779,8 +324779,8 @@
       "source_location": {
         "heading": "UF-108 - Usage Loads From Rollups And Keeps Its Daily Totals",
         "heading_level": 3,
-        "heading_line": 7624,
-        "line": 7626,
+        "heading_line": 7626,
+        "line": 7628,
         "path": "Plans/usage-feature.md"
       },
       "status": "accepted",
