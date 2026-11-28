@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1426-L7628
+Source lines: L1426-L7631
 
-Source SHA256: `1b2553d4680f5d661d4b0a2fe313e86e404c42a58e64e339b6c0b4538af38802`
+Source SHA256: `233b4c40d10ee94e2f00df9707f2caf074b3952c53ea53704fd20db814aca6b3`
 
 ---
 
@@ -1490,7 +1490,10 @@ canonical_text: Provider-sensitive token counting uses token_counting_adapter_id
   for audit, while legacy input_tokens/output_tokens/cache_read_input_tokens/cache_creation_input_tokens/reasoning_tokens
   are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
   a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
-  Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset.
+  Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
+  usage_event schema has no field for token_counting_adapter_id or token_counting_basis, although Plans/Contracts_V0.md
+  asks to preserve them when provider semantics differ, so their event representation is a recorded gap (provenance
+  gap; gap_note, a governed usage_event successor must add them, and this unit does not hand-widen the closed schema).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
