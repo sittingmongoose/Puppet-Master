@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3752-L23163
 
-Source SHA256: `69dd8f03a676e7943017bec569bcb73e1a11d1db6c242a73de69b9a1542dbc51`
+Source SHA256: `be44a7e271087184c94f812d289737a0162246d181aeaf4422f02a5e4fa33e15`
 
 ---
 
@@ -15671,8 +15671,8 @@ canonical_text: >-
   worktree_already_bound (2026-11-28 spec completeness repair): a binding that would give a worktree a second thread,
   or a thread a second worktree, is refused, writes no binding and emits no `chat.thread_worktree_bound`; through
   cmd.chat.worktree.create it is returned as ChatOwnerCommandResultV2 outcome rejected with that failure_code and
-  failure_detail, and the owning thread's identity for the deep link travels through the result's reason_ref when
-  available (the result's own thread_id is the acting thread).
+  failure_detail, and the deep link reads the owning thread_id from that reverse lookup (the result's own thread_id is the
+  acting thread). Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses.
 gui_related: false
 gui_classification_reason: Reverse lookup and one-to-one enforcement are storage/runtime behavior.
 depends_on: [ACD-326]
@@ -15910,7 +15910,7 @@ canonical_text: >-
   still collides after the W.15 numeric-suffix attempts; target_not_found when base_ref names no existing branch or
   ref; precondition_failed with worktree_already_bound when the one-to-one rule of ACD-327 refuses the binding;
   owner_unavailable with worktree_create_failed when `WorktreeManager::create_worktree` reports any other git error;
-  invalid_request for a branch name that is not a valid git branch name; or permission_denied. Dispatch-level failures (for example args that fail the args schema, a stale projection, a handler that is not available, or an internal error) keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code. A failed create writes no thread binding and emits no
+  invalid_request for a branch name that is not a valid git branch name; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. A failed create writes no thread binding and emits no
   `chat.thread_worktree_bound`; the dialog keeps the inline error (ACD-333).
 gui_related: false
 gui_classification_reason: Worktree creation backend transaction is storage/runtime behavior.
