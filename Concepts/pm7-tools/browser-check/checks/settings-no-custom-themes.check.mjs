@@ -7,7 +7,12 @@
 // no row; (2) Settings Search, typed as a person types it, for each of the phrases below: no result names either id and
 // no result's drawn text is custom-theme text; (3) App & Input, every More options opened: no row of either id, and no
 // custom-theme text anywhere in the page's drawn text (Settings and the rest of the page); (4) the built-in looks stay:
-// Settings' Theme row still offers Basic, Friendly, Glass, Retro and NieR.
+// Settings' Theme row still offers Basic, Friendly, Glass, Retro and NieR; (5) pm-fo-lead, relaying Jared (1:13 PM EST,
+// 2026-11-28: keep and keep supporting every existing appearance control, FO-254 removes only user-made theme files):
+// the other appearance controls are all still drawn and work. Theme, Light or dark, Accent color, Spacing, Text size and
+// App font are each revealed, changed by their own control (the dropdown's option, the option drawn in the row, or the number typed), and each change
+// is saved (PM51.value) and changes what the page paints (html's attributes and inline style, or the computed accent,
+// font family or font size).
 // The page still carries both rows in its data while main's Plans/settings_inventory.json lists them (the concept's
 // placement retire_ids keeps them drawn nowhere and found by no search); once DL-2607 lands they are gone from the
 // data too. Both surfaces. Fails on main before 2026-11-28; passes on the FO-254 branch.
@@ -15,6 +20,23 @@ const IDS = ['general.visual.manage-custom-themes', 'general.visual.custom-theme
 const PHRASES = ['custom theme', 'your own themes', 'Start custom themes from', 'Manage your themes', 'themes folder', 'theme file', 'create theme', 'import theme', 'export theme', 'Manage Custom Themes', 'Custom Theme Starting Point'];
 /* custom-theme text, as the retired rows, their flow and the Plans buttons word it */
 const CUSTOM = /custom[- ]?themes?|your own themes?|own theme files?|theme files?|themes folder|manage your themes|add a theme|your themes|create (a |new )?theme|import (a )?theme\b|export (a |this )?theme|open (the )?themes? folder|start custom themes/i;
+/* the appearance controls that stay, the value each is changed to, and how it is set */
+const KEEP = [
+	{ id: 'general.visual.theme', to: 'Glass', kind: 'select' },
+	{ id: 'general.visual.theme-mode', to: 'Light', kind: 'select' },
+	{ id: 'general.visual.accent-color', to: 'Rose', kind: 'select' },
+	{ id: 'general.visual.interface-density', to: 'Compact', kind: 'select' },
+	{ id: 'general.visual.font-size', to: '17', kind: 'number' },
+	/* its dropdown names the choices by what they do: whichever is not the current one */
+	{ id: 'general.visual.app-font', kind: 'select', alts: [{ to: 'System Fonts', label: "My computer's fonts" }, { to: 'Orbitron + Rajdhani (Retro)', label: "The theme's own fonts" }] },
+];
+/* what the page paints that an appearance change moves */
+const PAINT = () => {
+	const h = document.documentElement, cs = getComputedStyle(h), b = getComputedStyle(document.body);
+	const row = document.querySelector('#pm-settings-root .setting-row, #pm-settings-root [id^="setting-"]');
+	return JSON.stringify({ attrs: [...h.attributes].filter((a) => a.name !== 'style').map((a) => a.name + '=' + a.value).sort(), style: h.getAttribute('style') || '',
+		accent: cs.getPropertyValue('--accent').trim(), font: b.fontFamily, size: b.fontSize, rowPad: row ? getComputedStyle(row).paddingTop + ' ' + row.getBoundingClientRect().height : '' });
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function settings(t, surface) {
@@ -83,5 +105,57 @@ for (const surface of ['normal', 'sandbox']) {
 		/* (4) the built-in looks stay */
 		const fams = await f.evaluate(() => [...document.querySelectorAll('select[data-setting="general.visual.theme"] option')].map((o) => o.textContent.trim()));
 		await t.check('(4) the Theme row still offers Basic, Friendly, Glass, Retro and NieR', ['Basic', 'Friendly', 'Glass', 'Retro', 'NieR'].every((n) => fams.some((x) => x === n || x.startsWith(n + ' '))), fams.join(', '));
+	});
+
+	T('FO-254 the other appearance controls stay and work', async (t) => {
+		const f = await settings(t, surface);
+		for (const c of KEEP) {
+			const asked = await f.evaluate((i) => PM51.revealSetting(i), c.id);
+			await f.waitForSelector(`[id="setting-${c.id}"], select[data-setting="${c.id}"]`, { state: 'attached', timeout: 15000 }).catch(() => {});
+			await t.settle(); await sleep(600);
+			const row = await drawnRow(f, c.id);
+			const drawn = asked === true && !!row && row.shown;
+			await t.check(`(5) ${c.id} is drawn`, drawn, JSON.stringify({ asked, row }));
+			if (!drawn) continue;
+			const was = await f.evaluate((i) => PM51.value(i), c.id);
+			if (c.alts) { const alt = c.alts.find((a) => a.to !== String(was)) || c.alts[0]; c.to = alt.to; c.label = alt.label; }
+			const before = await f.evaluate(PAINT);
+			let how = '';
+			const trig = f.locator(`select[data-setting="${c.id}"]`).locator('..').locator('.pm51-dd-trigger');
+			if (c.kind === 'select' && !(await trig.count())) {
+				/* a short choice drawn as its options (swatches or a segmented row): the option named for the value */
+				const rowEl = f.locator(`[id="setting-${c.id}"]`).first();
+				let opt = rowEl.getByRole('radio', { name: c.to, exact: true });
+				if (!(await opt.count())) opt = rowEl.getByRole('button', { name: c.to, exact: true });
+				if (!(await opt.count())) opt = rowEl.getByText(c.to, { exact: true });
+				await opt.first().scrollIntoViewIfNeeded();
+				await opt.first().click({ timeout: 8000 });
+				how = 'its option';
+			} else if (c.kind === 'select') {
+				const trigger = trig.first();
+				await trigger.scrollIntoViewIfNeeded();
+				await trigger.click();
+				/* the option as the dropdown names it: the value itself, or the value and a mode (Theme lists families) */
+				const labels = await f.locator(`select[data-setting="${c.id}"] option`).allTextContents();
+				const name = (c.label && labels.map((x) => x.trim()).find((x) => x === c.label)) || labels.map((x) => x.trim()).find((x) => x === c.to) || labels.map((x) => x.trim()).find((x) => x.startsWith(c.to + ' ')) || c.to;
+				await f.getByRole('option', { name, exact: true }).click({ timeout: 8000 });
+				await f.locator('.pm51-dd-list').waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {});
+				how = 'its dropdown';
+			} else {
+				const input = f.locator(`[id="setting-${c.id}"] input[data-action="input-setting"]`).first();
+				await input.scrollIntoViewIfNeeded();
+				await input.click();
+				await t.page.keyboard.press('Control+A');
+				await t.page.keyboard.type(c.to, { delay: 40 });
+				await t.page.keyboard.press('Enter');
+				how = 'its box, typed';
+			}
+			await f.waitForFunction(() => !(window.PM_LOOK_COVERED && PM_LOOK_COVERED()) && !(window.PM_THEME_TRANSITION && PM_THEME_TRANSITION.busy && PM_THEME_TRANSITION.busy()), null, { timeout: 15000 }).catch(() => {});
+			await sleep(900);
+			const now = await f.evaluate((i) => PM51.value(i), c.id);
+			const after = await f.evaluate(PAINT);
+			await t.check(`(5) ${c.id} changed by ${how} to ${c.to} is saved`, String(now) !== String(was) && (String(now) === c.to || String(now).startsWith(c.to) || String(now).toLowerCase().replace(/[^a-z0-9]/g, '') === c.to.toLowerCase().replace(/[^a-z0-9]/g, '') || Number(now) === Number(c.to)), `${JSON.stringify(was)} -> ${JSON.stringify(now)}`);
+			await t.check(`(5) ${c.id} changed to ${c.to} changes what the page paints`, after !== before, `before ${before}\nafter ${after}`);
+		}
 	});
 }

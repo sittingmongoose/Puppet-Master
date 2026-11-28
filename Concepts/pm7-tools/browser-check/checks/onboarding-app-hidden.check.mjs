@@ -16,6 +16,9 @@
 //     within a few percent of before;
 // (4) no flash: in every frame from the close press until 600 ms after the window is gone, the app is never hidden
 //     while the scrim is less than fully dim (a hidden app under a fading scrim would flash the bare background).
+// (2) also: the whole screen around the window matches the same dim with the app hidden by the page's own switch
+//     (O55.solid.set(true), then put back): in Glass the dim hides the app pixel-for-pixel even on main, so Glass is red
+//     on main by rows (1) only. Logged, not judged: the longest frame gap from the press until settled, and at the close.
 // Default looks Basic Dark and Glass Dark (--set looks=basic-light,glass-light,... picks), both surfaces, and Basic Dark
 // once under Reduced Motion (--set extra=0 leaves it out). Fails on main from 2026-11-28 on a GPU computer: rows (1)
 // and (2) (the dimmed live app is drawn); passes on the FO-253 branch.
@@ -157,10 +160,14 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	const before2 = await f.evaluate(STATE);   /* the press may scroll the row into view: the state the close gives back is the one at the press */
 	/* the parts of the app drawn before the open (some, a probe or a closed menu, are hidden at rest) */
 	await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && getComputedStyle(n).visibility === 'visible'); });
+	/* logged, not judged: the longest gap between animation frames from the press until the window has settled */
+	await f.evaluate(() => { const g = window.__fo253gaps = { last: performance.now(), max: 0, over50: 0, on: true }; const tick = (ts) => { const d = ts - g.last; if (d > g.max) g.max = d; if (d > 50) g.over50 += d; g.last = ts; if (g.on) requestAnimationFrame(tick); }; requestAnimationFrame((ts) => { g.last = ts; requestAnimationFrame(tick); }); });
 	await replay.click({ timeout: 10000 });
 	await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-open'), null, { timeout: 15000 });
 	await f.waitForFunction(() => { const r = document.getElementById('pm-o55-onboarding'); return !!r && !r.classList.contains('o55-opening') && !!document.querySelector('#pm-o55-onboarding .o55-pane > .o55-layer[data-screen]'); }, null, { timeout: 20000 });
 	await sleep(1800);   /* well past the opening's 0.9 s frame sample, so a computer the old rule judged slow has had its say */
+	const gapsOpen = await f.evaluate(() => { const g = window.__fo253gaps; g.on = false; return { max: Math.round(g.max), over50: Math.round(g.over50) }; });
+	t.log(`${tag}: open: longest frame gap from the press to settled ${gapsOpen.max} ms; frame gaps over 50 ms add up to ${gapsOpen.over50} ms (logged, not judged)`);
 	const open = await f.evaluate(OPEN_STATE);
 	t.log(`${tag}: open: ${JSON.stringify(open)}`);
 	await t.check(`${tag}: (1) open: html carries data-o55-solid`, open.solidAttr, `solid attribute ${open.solidAttr}; O55.solid.get() ${open.solid}; software rendered ${open.soft}`);
@@ -215,6 +222,8 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	await sleep(1200);
 	const frames = await f.evaluate(() => window.__fo253 || []);
 	const flash = frames.filter((x) => x.hidden && x.op < 0.98);
+	let gapClose = 0; for (let i = 1; i < frames.length; i++) gapClose = Math.max(gapClose, frames[i].t - frames[i - 1].t);
+	t.log(`${tag}: close: longest frame gap ${gapClose} ms (logged, not judged)`);
 	t.log(`${tag}: close: ${frames.length} frames; the app hidden in ${frames.filter((x) => x.hidden).length}; first frames ${JSON.stringify(frames.slice(0, 4))}`);
 	await t.check(`${tag}: (4) no flash: the app is never hidden while the scrim is less than fully dim`, frames.length > 3 && flash.length === 0, frames.length <= 3 ? `only ${frames.length} frames logged` : JSON.stringify(flash.slice(0, 4)));
 	const closed = await f.evaluate(CLOSED_STATE);
