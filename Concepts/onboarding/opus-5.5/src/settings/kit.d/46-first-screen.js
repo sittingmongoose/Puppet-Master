@@ -185,6 +185,8 @@ renderApp = function () {
   /* INTEG4 fix 1 (A152 M4): the never-laid-out set lets go of a replaced chapter's sections here too; it held every
      retired chapter document (47 roots, +86 MiB after 48 chapter switches) */
   for (const s of o55fsUnseen) if (!s.isConnected) o55fsUnseen.delete(s);
+  /* R153 L3: nor does the pressed-node memory keep a replaced chapter's node */
+  if (o55fsPressed && !o55fsPressed.isConnected) o55fsPressed = null;
   return r;
 };
 
@@ -404,9 +406,10 @@ window.addEventListener('keydown', e => {
   const cold = o55fsCold(sc);
   if (!sc || (step ? !cold : !(cold || o55fsUnlaid(sc))) || !o55fsInteractive()) return;
   if (step) { o55fsStepAt = performance.now(); o55fsStepDir = e.key === ' ' && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key]; return; }
-  /* INTEG4 fix 1 (A152 M2): a key whose focus is inside a scroller of the document that takes it (a provider row in
-     the roster) is that scroller's: no note, so a pending wheel's movement of the document is never landed as the key's */
-  if (t instanceof Element && sc.contains(t) && o55fsInnerTakes(t, sc, e.key === 'End' ? 1 : -1)) return;
+  /* INTEG4 fix 1 (A152 M2) and fix 2 (R153): a key the take-over's rule gives to anything but the document (a focused or
+     pressed roster row or background, a widget, a node outside the document, Ctrl on macOS) gets no note, so a pending
+     wheel's movement of the document is never landed as the key's */
+  if (o55fsEdgeOwner(e, sc, e.key === 'End') === 'other') return;
   const k = o55fsEdge = { at: performance.now(), end: e.key === 'End', top: sc.scrollTop };
   const watch = () => { if (o55fsEdge !== k) return; const s = root.querySelector('#settings-document'); if (s) o55fsEdgeScroll(s); if (o55fsEdge === k) requestAnimationFrame(watch); };
   requestAnimationFrame(watch);
@@ -433,22 +436,35 @@ window.addEventListener('keydown', e => {
      (o55fsInnerTakes, Chrome's own rule: one that can still move that way or contains its overscroll; R144's roster);
    - the document is not already at that edge. */
 const O55FS_MAC = /^Mac/.test(navigator.platform || '');
-const O55FS_EDGE_OWN = '[role="tablist"], [role="tab"], [role="listbox"], [role="option"], [role="menu"], [role="menubar"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="grid"], [role="treegrid"], [role="tree"], [role="treeitem"], [role="slider"], [role="spinbutton"], [aria-expanded="true"], .wpk-row';
+const O55FS_EDGE_OWN = '[role="tablist"], [role="tab"], [role="listbox"], [role="option"], [role="menu"], [role="menubar"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="grid"], [role="treegrid"], [role="tree"], [role="treeitem"], [role="slider"], [role="spinbutton"], input[type="range"], [aria-expanded="true"], .wpk-row';
 let o55fsPressed = null;   /* the last node pressed in Settings: Chrome's scroller for a key with focus on the body */
 root.addEventListener('pointerdown', e => { o55fsPressed = e.target; }, { capture: true, passive: true });
+/* INTEG4 fix 2 (R153): one rule for who an End / Home belongs to, read by this take-over and by FO-248P's note, so the
+   two can never disagree. 'doc': the browser would scroll the settings document with it. 'other': a modifier that does
+   not scroll it, a text field, a node outside the document, a widget that owns these keys or an inner scroller that
+   takes the key (Chrome's own rule). 'unknown': focus on the body with no live press, which the take-over leaves alone
+   and the note may still complete. R153 M1: the note read only the key's target, so after a press on the roster's
+   background (focus on the body) it was armed while Chrome gave End to the roster, and a pending wheel's move of the
+   document was landed as End's (RTX 3090: the document went 5,235 px down in 7 of 9 trials; main 120 px). */
+function o55fsEdgeOwner(e, sc, end) {
+  if (e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return 'other';
+  const t = e.target;
+  if (t && t.nodeType === 1 && (t.isContentEditable || t.closest(O55FS_EDGE_TEXT))) return 'other';
+  const from = !t || t === document.body || t === document.documentElement ? o55fsPressed : t;
+  if (!(from instanceof Node) || !from.isConnected) return 'unknown';
+  if (!sc.contains(from)) return 'other';
+  const el = from instanceof Element ? from : from.parentElement;
+  if ((el && el.closest(O55FS_EDGE_OWN)) || o55fsInnerTakes(from, sc, end ? 1 : -1)) return 'other';
+  return 'doc';
+}
 window.addEventListener('keydown', e => {
-  if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return;
-  /* e.metaKey is reached only on macOS: Cmd+Down / Cmd+Up */
+  if (!e.isTrusted || e.isComposing || e.defaultPrevented) return;
+  /* e.metaKey is reached only on macOS (o55fsEdgeOwner declines it elsewhere): Cmd+Down / Cmd+Up */
   const end = e.metaKey ? e.key === 'ArrowDown' : e.key === 'End';
   if (!end && !(e.metaKey ? e.key === 'ArrowUp' : e.key === 'Home')) return;
-  const t = e.target;
-  if (t && t.nodeType === 1 && (t.isContentEditable || t.closest(O55FS_EDGE_TEXT))) return;
   const sc = root.querySelector('#settings-document');
   if (!sc || !(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
-  const from = !t || t === document.body || t === document.documentElement ? o55fsPressed : t;
-  if (!(from instanceof Node) || !from.isConnected || !sc.contains(from)) return;
-  const el = from instanceof Element ? from : from.parentElement;
-  if ((el && el.closest(O55FS_EDGE_OWN)) || o55fsInnerTakes(from, sc, end ? 1 : -1)) return;
+  if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;
   if (end ? sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0) return;
   e.preventDefault();
   /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */

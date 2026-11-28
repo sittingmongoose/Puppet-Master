@@ -1586,29 +1586,50 @@ export async function filteredRosterRoute(t, surface) {
    wheel, then End within 0-32 ms. Main: the document moves the wheel's 120 px and End scrolls the roster (A152:
    integration landed the document 5,235 px down). */
 export const A152_FOCUSED = { delays: [0, 0, 0, 4, 12, 32], notch: 120 };
-export function focusedEndVerdict(list) {
+/* INTEG4 fix 2 (R153 M1): the same sequence after a press on the roster's own background (between rows, on no control),
+   which leaves focus on the body: Chrome still gives End to the roster, the last scroller pressed. d8300df4f5 landed the
+   document 5,235 px down in 7 of 9 trials on the RTX 3090 (End 0-4 ms after the wheel); main 120 px in 9 of 9. */
+export const A152_BACKGROUND = { delays: [0, 0, 0, 0, 0, 0, 4, 4, 4] };
+export function focusedEndVerdict(list, mode = 'row') {
 	const runs = Array.isArray(list) ? list : [];
-	const ran = (r) => !!r && r.wheel && r.wheel.inDoc && !r.wheel.inList && r.key && r.key.focusInList && r.key.at >= r.wheel.at && r.key.at - r.wheel.at < 1000 && r.cold > 0 && r.range - r.child > 50 && r.room > 600;
+	const owner = (r) => mode === 'background' ? r.key.focusBody && r.pressInList === true : r.key.focusInList;
+	const ran = (r) => !!r && r.wheel && r.wheel.inDoc && !r.wheel.inList && r.key && owner(r) && r.key.at >= r.wheel.at && r.key.at - r.wheel.at < 1000 && r.cold > 0 && r.range - r.child > 50 && r.room > 600;
 	const kept = (r) => ran(r) && r.docEnd - r.parent >= -2 && r.docEnd - r.parent <= A152_FOCUSED.notch + 5 && r.range - r.listEnd <= 16;
 	const line = (r) => r ? `${r.delay} ms: document ${r.parent} -> ${r.docEnd} px, roster ${r.child} -> ${r.listEnd} of ${r.range}` : 'no reading';
 	return [
-		{ name: `every trial was a trusted wheel over the document outside the roster, then End on a focused roster row with unmounted pages and room in both`, ok: runs.length > 0 && runs.every(ran), detail: runs.filter((r) => !ran(r)).map(line).join('; ') || `${runs.length} trials` },
+		{ name: mode === 'background' ? 'every trial was a press on the roster\'s background (focus on the body), a trusted wheel over the document outside the roster, then End, with unmounted pages and room in both' : `every trial was a trusted wheel over the document outside the roster, then End on a focused roster row with unmounted pages and room in both`, ok: runs.length > 0 && runs.every(ran), detail: runs.filter((r) => !ran(r)).map(line).join('; ') || `${runs.length} trials` },
 		{ name: `the document moved only the wheel's distance and End scrolled the roster to its end (main's behaviour; A152 M2)`, ok: runs.length > 0 && runs.every(kept), detail: runs.map(line).join('; ') || 'no trial' }
 	];
 }
-export async function focusedEndRoute(t, surface) {
+export async function focusedEndRoute(t, surface, mode = 'row') {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 	const f = await a152Settings(t, surface), runs = [];
-	for (const delay of A152_FOCUSED.delays) {
+	for (const delay of mode === 'background' ? A152_BACKGROUND.delays : A152_FOCUSED.delays) {
 		await a152Chapter(t, f, 'general', 700); await a152Chapter(t, f, 'ai', 700);
-		const row = f.locator('#settings-document .roster-list button.resource-row:visible').first();
-		await row.click({position:{x:12, y:8}}); await t.page.waitForTimeout(450);
+		let pressInList = null;
+		if (mode === 'background') {
+			/* a point of the roster on no focusable control (R153's procedure), pressed for real */
+			const spot = await f.evaluate(() => {
+				const l = document.querySelector('#pm-settings-root #settings-document .roster-list'); l.scrollTop = 0; const b = l.getBoundingClientRect();
+				const foc = 'button, a[href], input, select, textarea, [tabindex], [contenteditable]';
+				for (let y = b.top + 2; y < b.bottom - 2; y += 3) for (let x = b.left + 2; x < b.right - 2; x += 6) { const e = document.elementFromPoint(x, y); if (e && l.contains(e) && !e.closest(foc)) return { x, y }; }
+				return null;
+			});
+			if (!spot) { runs.push(null); continue; }
+			const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
+			await f.evaluate(() => { window.__pscPress = null; window.addEventListener('pointerdown', (e) => { window.__pscPress = document.querySelector('#pm-settings-root #settings-document .roster-list').contains(e.target); }, { capture: true, passive: true, once: true }); });
+			await t.page.mouse.click((off ? off.x : 0) + spot.x, (off ? off.y : 0) + spot.y); await t.page.waitForTimeout(450);
+			pressInList = await f.evaluate(() => window.__pscPress);
+		} else {
+			const row = f.locator('#settings-document .roster-list button.resource-row:visible').first();
+			await row.click({position:{x:12, y:8}}); await t.page.waitForTimeout(450);
+		}
 		const rb = await f.locator('#settings-document .roster-list').first().boundingBox(), db = await f.locator('#settings-document').boundingBox();
 		await t.page.mouse.move(Math.min(db.x + db.width - 25, rb.x + rb.width + 80), Math.min(db.y + db.height - 70, Math.max(db.y + 75, rb.y + 75)));
 		await f.evaluate(() => {
 			const d = document.querySelector('#pm-settings-root #settings-document'), l = d.querySelector('.roster-list');
 			const R = window.__pscFocused = { parent: d.scrollTop, room: d.scrollHeight - d.clientHeight - d.scrollTop, child: l.scrollTop, range: l.scrollHeight - l.clientHeight, cold: d.querySelectorAll('[data-workspace-mounted="false"]').length, wheel: null, key: null };
-			const watch = (e) => { if (!e.isTrusted || (e.type === 'keydown' && e.key !== 'End')) return; const x = { at: e.timeStamp, inDoc: d.contains(e.target), inList: l.contains(e.target), focusInList: l.contains(document.activeElement) }; if (e.type === 'wheel') R.wheel = R.wheel || x; else R.key = R.key || x; };
+			const watch = (e) => { if (!e.isTrusted || (e.type === 'keydown' && e.key !== 'End')) return; const x = { at: e.timeStamp, inDoc: d.contains(e.target), inList: l.contains(e.target), focusInList: l.contains(document.activeElement), focusBody: document.activeElement === document.body }; if (e.type === 'wheel') R.wheel = R.wheel || x; else R.key = R.key || x; };
 			const opt = { capture:true, passive:true };
 			window.addEventListener('wheel', watch, opt); window.addEventListener('keydown', watch, opt);
 			R.close = () => { window.removeEventListener('wheel', watch, opt); window.removeEventListener('keydown', watch, opt); const { close, ...o } = R; return { ...o, docEnd: d.scrollTop, listEnd: l.scrollTop }; };
@@ -1617,11 +1638,11 @@ export async function focusedEndRoute(t, surface) {
 		if (delay) await t.page.waitForTimeout(delay);
 		await t.page.keyboard.press('End');
 		await t.page.waitForTimeout(1400);
-		const r = { delay, ...(await f.evaluate(() => window.__pscFocused.close())) };
-		t.log(`${surface} focused roster End: ${JSON.stringify(r)}`);
+		const r = { delay, mode, pressInList, ...(await f.evaluate(() => window.__pscFocused.close())) };
+		t.log(`${surface} ${mode === 'background' ? 'roster background' : 'focused roster'} End: ${JSON.stringify(r)}`);
 		runs.push(r);
 	}
-	for (const row of focusedEndVerdict(runs)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+	for (const row of focusedEndVerdict(runs, mode)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
 }
 /* A152 M3: End from a fresh Code & Tools after a click on plain text, then a trusted wheel up as soon as the bottom
    first appears: a view-scale wheel (0.8 of the view) and one 120 px notch. Main keeps every reversal (the document
@@ -1724,6 +1745,8 @@ for (const surface of ['normal', 'sandbox']) {
 	/* INTEG4 fix 1 (A152 M1-M4): the four real input sequences A152 found; red on 90286cf58f (page a61bcce0) */
 	tests[`R93 #4 a long wheel over a roster filtered to one row or none leaves the document still (${surface})`] = (t) => filteredRosterRoute(t, surface);
 	tests[`R93 #4 End on a focused roster row during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface);
+	/* INTEG4 fix 2 (R153 M1): the same after a press on the roster's background (focus on the body) */
+	tests[`R93 #4 End after a press on the roster background during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface, 'background');
 	tests[`R93 #4 a wheel up as End reaches the bottom holds (${surface})`] = (t) => reverseAfterEndRoute(t, surface);
 	tests[`R93 #4 chapter switches release the replaced chapter documents (${surface})`] = (t) => chapterLifetimeRoute(t, surface);
 	/* FO-245 round 5 (option C) reverted the End/Home key listener, so End smooth-scrolled through unmounted pages again,

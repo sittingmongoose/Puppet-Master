@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -796,7 +796,7 @@ const modeSpread = (img, rect) => {
 	for (const gone of ['o55fsMountEnd', 'o55fsEdgeKeyOwner', 'O55FS_OWN_KEYS', 'o55fsDownInDoc'])
 		assert.equal(code.includes(gone), false, `${gone} (rounds 3-4's End/Home jump) is gone`);
 	// no keydown listener scrolls, mounts or prevents a key's default
-	const keys = [...code.matchAll(/addEventListener\('keydown',/g)].map((m) => block(m.index)).filter((body) => !body.includes('O55FS_EDGE_OWN'));
+	const keys = [...code.matchAll(/addEventListener\('keydown',/g)].map((m) => block(m.index)).filter((body) => !body.includes("o55fsEdgeOwner(e, sc, end) !== 'doc'"));
 	assert.equal(keys.length, 4, 'FO-251\'s take-over (pinned below) is the only keydown listener left out of this contract');
 	for (const body of keys) assert.equal(/preventDefault|scrollTo\(|scrollBy\(|scrollTop\s*=(?!=)|scrollIntoView|mountContinuousWorkspace|o55fsMount|o55fsEdgeLand/.test(body), false, `a keydown listener neither scrolls, mounts nor takes a key's default: ${body.split('\n')[0]}`);
 	assert.equal(/document\.addEventListener\('pointerdown'/.test(code), false, 'no pointer-down memory on document (round 4\'s text-click route)');
@@ -809,9 +809,9 @@ const modeSpread = (img, rect) => {
 	assert.match(note, /if \(t && t\.nodeType === 1 && \(t\.isContentEditable \|\| t\.closest\(O55FS_EDGE_TEXT\)\)\) return;/, 'never from a text field');
 	// INTEG4 fix 1 (A152 M2): a key whose focus is in a scroller of the document that takes it (a focused provider row of
 	// the roster) gets no note, so a pending wheel's move of the document is never landed as that key's
-	assert.match(note, /O55FS_STEP_KEYS\[e\.key\]; return; \}\n\s*if \(t instanceof Element && sc\.contains\(t\) && o55fsInnerTakes\(t, sc, e\.key === 'End' \? 1 : -1\)\) return;\n\s*const k = o55fsEdge = /, 'the focused inner scroller owns End / Home: tested after the step keys, before the note is made');
+	assert.match(note, /O55FS_STEP_KEYS\[e\.key\]; return; \}\n\s*if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) === 'other'\) return;\n\s*const k = o55fsEdge = /, 'the owner rule (focused or pressed inner scroller, widget, outside node, macOS Ctrl) is tested after the step keys, before the note is made');
 	// INTEG4 fix 1 (A152 M4): every render lets go of disconnected sections in the never-laid-out set, as in the skipped set
-	assert.match(code, /for \(const s of o55fsSkipped\) if \(!s\.isConnected\) o55fsSkipped\.delete\(s\);\s*for \(const s of o55fsUnseen\) if \(!s\.isConnected\) o55fsUnseen\.delete\(s\);\n  return r;\n\};/, 'renderApp prunes o55fsUnseen of a replaced chapter\'s sections (A152 M4: 47 retired chapter roots held)');
+	assert.match(code, /for \(const s of o55fsSkipped\) if \(!s\.isConnected\) o55fsSkipped\.delete\(s\);\s*for \(const s of o55fsUnseen\) if \(!s\.isConnected\) o55fsUnseen\.delete\(s\);\s*if \(o55fsPressed && !o55fsPressed\.isConnected\) o55fsPressed = null;\n  return r;\n\};/, 'renderApp prunes o55fsUnseen of a replaced chapter\'s sections (A152 M4: 47 retired chapter roots held) and lets go of a disconnected pressed node (R153 L3)');
 	assert.equal((code.match(/new (?:Set|Map)\(/g) || []).length, 5, 'five strong collections: main\'s End/Home key set, and four that can hold sections (pending, skipped, unseen, fresh), each pruned or reset; a new one is reviewed here');
 	assert.match(note, /const cold = o55fsCold\(sc\);\n  if \(!sc \|\| \(step \? !cold : !\(cold \|\| o55fsUnlaid\(sc\)\)\) \|\| !o55fsInteractive\(\)\) return;/, 'End / Home only while the chapter has unmounted pages or sections never laid out, a step key only while pages are unmounted, and only while Settings takes input');
 	assert.ok(note.indexOf('if ((!step && !edge)') < note.indexOf('O55FS_EDGE_TEXT') && note.indexOf('O55FS_EDGE_TEXT') < note.indexOf('o55fsInteractive()'), 'the key test, then the text field, then the style read');
@@ -875,12 +875,20 @@ const modeSpread = (img, rect) => {
 	const mac = cut("root.addEventListener('pointerdown', e => { o55fsPressed = e.target; }", '\n});\n');
 	assert.equal((code.match(/O55FS_MAC/g) || []).length, 2, 'O55FS_MAC: declared and read once, by the modifier rule (no gate on the registration)');
 	assert.equal(code.includes('if (O55FS_MAC)'), false, 'the take-over is registered on every platform (pm7-build, 2026-11-28)');
-	assert.match(mac, /^root\.addEventListener\('pointerdown', e => \{ o55fsPressed = e\.target; \}, \{ capture: true, passive: true \}\);\nwindow\.addEventListener\('keydown', e => \{\n/, 'the pressed-node memory (passive) and the key listener on window, at the top level');
+	assert.match(mac, /^root\.addEventListener\('pointerdown', e => \{ o55fsPressed = e\.target; \}, \{ capture: true, passive: true \}\);\n\s*function o55fsEdgeOwner\(e, sc, end\) \{\n[\s\S]*?\n\}\nwindow\.addEventListener\('keydown', e => \{\n/, 'the pressed-node memory (passive), the shared owner rule (fix 2) and the key listener on window, at the top level');
 	assert.match(mac, /\n\}\);\n$/, 'the key listener is bubble phase (no options): it runs after every widget\'s own handler and after the note');
 	assert.ok(code.indexOf("root.addEventListener('pointerdown', e => { o55fsPressed") > code.indexOf("window.addEventListener('keydown', e => {\n  o55fsEdge = null;"), 'registered after FO-248P\'s note');
-	const order = ['!e.isTrusted || e.isComposing || e.defaultPrevented || e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)', "e.metaKey ? e.key === 'ArrowDown' : e.key === 'End'", "e.metaKey ? e.key === 'ArrowUp' : e.key === 'Home'", 't.closest(O55FS_EDGE_TEXT)', '!(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()', 'o55fsPressed : t', '!sc.contains(from)', 'el.closest(O55FS_EDGE_OWN)', 'o55fsInnerTakes(from, sc, end ? 1 : -1)', 'sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0', 'e.preventDefault()'];
+	// INTEG4 fix 2 (R153): the ownership rule is one function, o55fsEdgeOwner, which the take-over and FO-248P's note both read
+	const owner = cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n');
+	const ownOrder = ['e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return \'other\'', "t.closest(O55FS_EDGE_TEXT))) return 'other'", 'o55fsPressed : t', "!from.isConnected) return 'unknown'", "!sc.contains(from)) return 'other'", 'el.closest(O55FS_EDGE_OWN)', "o55fsInnerTakes(from, sc, end ? 1 : -1)) return 'other'", "return 'doc'"];
 	let last = -1;
-	for (const g of order) { const i = mac.indexOf(g); assert.ok(i > last, `in order, before the cancel: ${g}`); last = i; }
+	for (const g of ownOrder) { const i = owner.indexOf(g); assert.ok(i > last, `the owner rule, in order: ${g}`); last = i; }
+	const take = mac.slice(mac.indexOf("window.addEventListener('keydown', e => {"));
+	const order = ['!e.isTrusted || e.isComposing || e.defaultPrevented) return;', "e.metaKey ? e.key === 'ArrowDown' : e.key === 'End'", "e.metaKey ? e.key === 'ArrowUp' : e.key === 'Home'", '!(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()', "if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;", 'sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0', 'e.preventDefault()'];
+	last = -1;
+	for (const g of order) { const i = take.indexOf(g); assert.ok(i > last, `in order, before the cancel: ${g}`); last = i; }
+	assert.match(code, /\n  if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) === 'other'\) return;\n  const k = o55fsEdge = /, 'FO-248P\'s note reads the same rule and declines what it gives to anything but the document (R153 M1, L1)');
+	assert.equal((code.match(/o55fsEdgeOwner\(/g) || []).length, 3, 'o55fsEdgeOwner: defined, read by the take-over and by the note');
 	assert.match(mac, /e\.preventDefault\(\);\s*o55fsEdge = \{ at: performance\.now\(\), end, top: sc\.scrollTop \+ \(end \? -1 : 1\) \};\s*o55fsEdgeScroll\(sc\);\n\}\);/, 'then the note\'s own take-over, landing and three-frame hold (no second landing path)');
 	for (const own of ['[role="tablist"]', '[role="tab"]', '[role="listbox"]', '[role="option"]', '[role="menu"]', '[role="slider"]', '[role="spinbutton"]', '[role="grid"]', '[role="tree"]', '[aria-expanded="true"]', '.wpk-row'])
 		assert.ok(code.slice(code.indexOf('const O55FS_EDGE_OWN')).split('\n')[0].includes(own), `a widget that owns End / Home keeps it: ${own}`);
@@ -1201,7 +1209,14 @@ const modeSpread = (img, rect) => {
 	assert.equal(focusedEndVerdict([fe({ cold: 0 })])[0].ok, false, 'unmounted pages are needed at the key');
 	assert.deepEqual(focusedEndVerdict([]).map((x) => x.ok), [false, false], 'no trial cannot pass');
 	assert.ok(A152_FOCUSED.delays.length >= 6 && A152_FOCUSED.delays.filter((d) => d === 0).length >= 3, 'six trials, the immediate ones repeated (A152: End 15-29 ms after the wheel event)');
-	// M3: wheel up as End reaches the bottom
+	// INTEG4 fix 2 (R153 M1): the roster-background variant: focus on the body, the press inside the roster
+	const bg = (o) => fe({ mode: 'background', pressInList: true, key: { at: 120, focusInList: false, focusBody: true }, ...o });
+	assert.deepEqual(focusedEndVerdict(A152_BACKGROUND.delays.map((delay) => bg({ delay })), 'background').map((x) => x.ok), [true, true], 'background press: document +120 px, roster at its end: pass');
+	assert.equal(focusedEndVerdict([bg({}), bg({ docEnd: 5235 })], 'background')[1].ok, false, 'R153 M1: the document landed 5,235 px down fails');
+	assert.equal(focusedEndVerdict([bg({ pressInList: false })], 'background')[0].ok, false, 'the press must be inside the roster');
+	assert.equal(focusedEndVerdict([bg({ key: { at: 120, focusInList: true, focusBody: false } })], 'background')[0].ok, false, 'focus must be on the body (a row press is the other variant)');
+	assert.equal(focusedEndVerdict([fe({})], 'background')[0].ok, false, 'a row-focus reading is not this variant');
+	assert.ok(A152_BACKGROUND.delays.length >= 9 && A152_BACKGROUND.delays.every((d) => d <= 4), 'nine trials, End 0-4 ms after the wheel (R153)');
 	const rv = (o) => ({ kind: 'large', delay: 0, dist: 730, arrived: true, view: 912, key: { focus: 'BODY', cold: 7, top: 0 }, wheel: { top: 19178, room: 1, dy: -730, doc: true, focus: 'BODY' }, finalTop: 18448, finalRoom: 731, ...o });
 	assert.deepEqual(reverseVerdict([rv({}), rv({ kind: 'notch', dist: 120, wheel: { top: 19178, room: 1, dy: -120, doc: true }, finalTop: 19058, finalRoom: 121 })]).map((x) => x.ok), [true, true], 'a large wheel and a notch that hold pass');
 	assert.equal(reverseVerdict([rv({ finalTop: 19179, finalRoom: 0 })])[1].ok, false, 'A152 M3: snapped back to the bottom fails');
@@ -1225,15 +1240,70 @@ const modeSpread = (img, rect) => {
 			assert.equal(typeof tests[name], 'function', `A152: ${route} is a live test on the ${surface} surface`);
 			assert.ok(live(String(tests[name]), new RegExp(`${route}\\(t, surface\\)`)), `the ${surface} test runs ${route}`);
 		}
+	for (const surface of ['normal', 'sandbox']) {
+		const name = `R93 #4 End after a press on the roster background during a document wheel scrolls the roster, not the document (${surface})`;
+		assert.equal(typeof tests[name], 'function', `R153: the roster-background row is a live test on the ${surface} surface`);
+		assert.ok(live(String(tests[name]), /focusedEndRoute\(t, surface, 'background'\)/), 'it runs focusedEndRoute in its background mode');
+	}
+	assert.ok(live(String(focusedEndRoute), /window\.__pscPress = document\.querySelector\('#pm-settings-root #settings-document \.roster-list'\)\.contains\(e\.target\);/) && live(String(focusedEndRoute), /!e\.closest\(foc\)\) return \{ x, y \};/), 'the background mode presses a roster point on no focusable control and records that the press was in the roster');
+	assert.ok(live(String(focusedEndRoute), /for \(const row of focusedEndVerdict\(runs, mode\)\) await t\.check\(/), 'and judges with its mode');
 	// the routes record what their verdicts read
 	assert.ok(live(String(filteredRosterRoute), /for \(const row of filteredRosterVerdict\(r\)\) await t\.check\(/), 'the filtered roster route judges with its verdict');
 	assert.ok(live(String(filteredRosterRoute), /for \(const want of \[1, 0\]\)/), 'one row, then none');
 	assert.ok(live(String(focusedEndRoute), /await t\.page\.mouse\.wheel\(0, A152_FOCUSED\.notch\);\n\t*if \(delay\) await t\.page\.waitForTimeout\(delay\);\n\t*await t\.page\.keyboard\.press\('End'\);/), 'the focused route: a trusted wheel, then End after its delay');
-	assert.ok(live(String(focusedEndRoute), /for \(const row of focusedEndVerdict\(runs\)\) await t\.check\(/), 'the focused route judges with its verdict');
 	assert.ok(live(String(reverseAfterEndRoute), /await t\.page\.keyboard\.press\('End'\);\n\t*const arrived = await f\.waitForFunction\(/), 'the reverse route waits for the bottom after End');
 	assert.ok(live(String(reverseAfterEndRoute), /await t\.page\.mouse\.wheel\(0, -dist\);/), 'then a trusted wheel up');
 	assert.ok(live(String(reverseAfterEndRoute), /for \(const row of reverseVerdict\(runs\)\) await t\.check\(/), 'the reverse route judges with its verdict');
 	assert.ok(live(String(chapterLifetimeRoute), /HeapProfiler\.collectGarbage/) && live(String(chapterLifetimeRoute), /new WeakRef\(b\)/), 'the lifetime route holds each body weakly and collects before counting');
 	assert.ok(live(String(chapterLifetimeRoute), /for \(const row of lifetimeVerdict\(r\)\) await t\.check\(/), 'the lifetime route judges with its verdict');
 	console.log('PASS A152 rows: a filtered roster keeps the wheel, a focused roster keeps End during a document wheel, a wheel up as End lands holds, replaced chapters are released; live on both surfaces');
+}
+
+/* INTEG4 fix 2 (R153): the shared owner rule, run as written on stand-ins, and read by both key listeners */
+{
+	const fs = await import('node:fs');
+	const prod = fs.readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8');
+	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
+	const src = [cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'), cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'),
+		'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, owner: o55fsEdgeOwner, press: (n) => { o55fsPressed = n; } };'].join('\n');
+	assert.ok(cut('const O55FS_EDGE_OWN', ';\n').includes('input[type="range"]'), 'R153 L2: a native range slider owns End / Home');
+	let S = null;
+	class Node { constructor(o) { Object.assign(this, { parentElement: null, scrollTop: 0, scrollHeight: 50, clientHeight: 50, style: { overflowY: 'visible', overscrollBehaviorY: 'auto' }, isConnected: true, kinds: [] }, o); } }
+	class Element extends Node {
+		constructor(o) { super({ nodeType: 1, ...o }); }
+		matches(sel) { return (sel === S.TEXT && this.kinds.includes('text')) || (sel === S.OWN && this.kinds.includes('own')); }
+		closest(sel) { for (let n = this; n; n = n.parentElement) if (n.matches && n.matches(sel)) return n; return null; }
+	}
+	const make = (platform = 'Win32') => {
+		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900 });
+		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
+		const body = new Element({}), documentElement = new Element({});
+		S = new Function('document', 'navigator', 'getComputedStyle', 'Node', 'Element', src)({ body, documentElement }, { platform }, (n) => n.style, Node, Element);
+		const roster = new Element({ parentElement: sc, scrollHeight: 900, clientHeight: 413, style: { overflowY: 'auto', overscrollBehaviorY: 'contain' } });
+		const key = (o = {}) => ({ key: 'End', target: body, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...o });
+		return { sc, body, roster, key };
+	};
+	{ const { sc, body, roster, key } = make();
+		S.press(new Element({ parentElement: roster }));
+		assert.equal(S.owner(key(), sc, true), 'other', 'R153 M1: body focus after a press on the roster\'s background: the roster owns End (the note must not arm)');
+		S.press(new Element({ parentElement: sc }));
+		assert.equal(S.owner(key(), sc, true), 'doc', 'body focus after a press on the document\'s text: the document\'s');
+		assert.equal(S.owner(key({ target: new Element({ parentElement: roster }) }), sc, true), 'other', 'A152 M2: a focused roster row owns End');
+		assert.equal(S.owner(key({ target: new Element({ parentElement: sc, kinds: ['own'] }) }), sc, true), 'other', 'a widget that owns End / Home keeps it');
+		assert.equal(S.owner(key({ target: new Element({ parentElement: sc, kinds: ['text'] }) }), sc, true), 'other', 'a text field keeps it');
+		S.press(new Element({ parentElement: body }));
+		assert.equal(S.owner(key(), sc, true), 'other', 'a press outside the document: its own scroller');
+		S.press(new Element({ parentElement: sc, isConnected: false }));
+		assert.equal(S.owner(key(), sc, true), 'unknown', 'a stale press: unknown (the take-over leaves it, the note may complete it)');
+		S.press(null);
+		assert.equal(S.owner(key(), sc, true), 'unknown', 'no press: unknown');
+		S.press(new Element({ parentElement: sc }));
+		assert.equal(S.owner(key({ ctrlKey: true }), sc, true), 'doc', 'Ctrl+End off macOS scrolls the document');
+		for (const o of [{ metaKey: true }, { shiftKey: true }, { altKey: true }]) assert.equal(S.owner(key(o), sc, true), 'other', `not the document's: ${Object.keys(o)[0]}`); }
+	{ const { sc, key } = make('MacIntel');
+		S.press(new Element({ parentElement: sc }));
+		assert.equal(S.owner(key({ ctrlKey: true }), sc, true), 'other', 'R153 L1: Ctrl+End on macOS does not scroll the document (the note must not arm)');
+		assert.equal(S.owner(key({ metaKey: true, key: 'ArrowDown' }), sc, true), 'doc', 'Cmd+Down on macOS is End'); }
+	console.log('PASS R153: one owner rule for the take-over and the note: a pressed roster background, a focused roster row, widgets, text fields, outside presses and macOS Ctrl are not the document\'s');
 }
