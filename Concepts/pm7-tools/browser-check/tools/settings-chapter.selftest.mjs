@@ -1305,5 +1305,34 @@ const modeSpread = (img, rect) => {
 		S.press(new Element({ parentElement: sc }));
 		assert.equal(S.owner(key({ ctrlKey: true }), sc, true), 'other', 'R153 L1: Ctrl+End on macOS does not scroll the document (the note must not arm)');
 		assert.equal(S.owner(key({ metaKey: true, key: 'ArrowDown' }), sc, true), 'doc', 'Cmd+Down on macOS is End'); }
+	// the note itself, run as written: after a press on the roster's background it is not armed (R153 M1); after a press
+	// on the document's text it is (the take-over then replaces it); on macOS Ctrl+End does not arm it (R153 L1)
+	{
+		const noteSrc = cut("window.addEventListener('keydown', e => {\n  o55fsEdge = null;", '}, { passive: true });');
+		const nsrc = ['let o55fsEdge = null, o55fsEdgeHeld = null, o55fsStepAt = -Infinity, o55fsStepDir = 0, o55fsLandStep = null;', cut('const O55FS_STEP_KEYS', ';\n'), cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'),
+			cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), noteSrc,
+			'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, edge: () => o55fsEdge, press: (n) => { o55fsPressed = n; } };'].join('\n');
+		const run = (platform) => {
+			const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900 });
+			sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
+			const body = new Element({}); let L = null;
+			S = new Function('root', 'window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', 'o55fsCold', 'o55fsUnlaid', 'o55fsInteractive', 'o55fsEdgeScroll', 'requestAnimationFrame', 'performance', nsrc)(
+				{ querySelector: (q) => q === '#settings-document' ? sc : null }, { addEventListener: (type, fn) => { if (type === 'keydown') L = fn; } }, { body, documentElement: new Element({}) }, { platform }, (n) => n.style, Node, Element, () => true, () => false, () => true, () => {}, () => 0, { now: () => 0 });
+			const roster = new Element({ parentElement: sc, scrollHeight: 900, clientHeight: 413, style: { overflowY: 'auto', overscrollBehaviorY: 'contain' } });
+			const key = (o = {}) => { L({ key: 'End', target: body, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, defaultPrevented: false, ...o }); return S.edge(); };
+			return { sc, roster, key };
+		};
+		{ const { sc, roster, key } = run('Win32');
+			S.press(new Element({ parentElement: roster }));
+			assert.equal(key(), null, 'R153 M1: after a press on the roster background (focus on the body) the note is not armed, so a pending wheel is never landed as End');
+			assert.equal(key({ target: new Element({ parentElement: roster }) }), null, 'A152 M2: nor with a roster row focused');
+			S.press(new Element({ parentElement: sc }));
+			assert.ok(key(), 'after a press on the document\'s text the note is armed (the browser scrolls the document)');
+			assert.ok(key({ ctrlKey: true }), 'Ctrl+End off macOS arms it too'); }
+		{ const { sc, key } = run('MacIntel');
+			S.press(new Element({ parentElement: sc }));
+			assert.equal(key({ ctrlKey: true }), null, 'R153 L1: on macOS Ctrl+End does not arm the note');
+			assert.ok(key(), 'plain End does'); }
+	}
 	console.log('PASS R153: one owner rule for the take-over and the note: a pressed roster background, a focused roster row, widgets, text fields, outside presses and macOS Ctrl are not the document\'s');
 }
