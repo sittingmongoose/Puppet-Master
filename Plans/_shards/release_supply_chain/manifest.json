@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-10-31T21:26:06Z",
+  "generated_at_utc": "2026-11-28T21:20:10Z",
   "index_path": "Plans/_shards/release_supply_chain/00-index.md",
-  "index_sha256": "51dc3fcdf7a798f025702d3742e32335d4853d90977070fcdb05f567cafdc3d9",
+  "index_sha256": "336a5fc47f12e6e0e4d31e487b4de3ebede597d7ec67b52fc4f5a1c174a19356",
   "manifest_path": "Plans/_shards/release_supply_chain/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/release_supply_chain/001-preamble.md",
-      "sha256": "c7a3488d23e15f66ee89d6a1ecf83a8e813273832c2637acc8f0123780362fc2",
+      "sha256": "f12ea6b82b7b882225e6034e6961803ff2d38e120f5c0b9b3b7910d8c2abde12",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/release_supply_chain/002-0.-scope.md",
-      "sha256": "5b64acafc0840361dcdc534df8c6dab5a8881898a6193db854d2fb75ab8c0d39",
+      "sha256": "95f795d638df88aa3261342021fb2bac41e51cc170c051f1fdc5b9978cbf72b9",
       "shard_id": "002",
       "source_line_end": 10,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Ownership And Consumers",
       "path": "Plans/_shards/release_supply_chain/003-1.-ownership-and-consumers.md",
-      "sha256": "9bf4cfc49937aa2269a1f90b90df53b82e0a066bc7acad05066781f5839e964b",
+      "sha256": "f49c4e60d8eda420a004e5e0a43d775c0d215eb0b93188da6d93de24185dae80",
       "shard_id": "003",
       "source_line_end": 36,
       "source_line_start": 12,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Canonical PlanUnits",
       "path": "Plans/_shards/release_supply_chain/004-2.-canonical-planunits.md",
-      "sha256": "04d1e4eb8766b059fd9686ed45fbde35d5c181e03e459767a7c89fc8f2300942",
+      "sha256": "d14dd359a817bdec9953dba76aeffeb9a4cdf8a6ffa7c69c452c0b6b68b7a7c2",
       "shard_id": "004",
       "source_line_end": 602,
       "source_line_start": 38,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Contracts, Schemas, Events, Or Data Shapes",
       "path": "Plans/_shards/release_supply_chain/005-3.-contracts-schemas-events-or-data-shapes.md",
-      "sha256": "55762c3e71e5971a71b6bf04c9dd37a17f0de7b5b6c6b1b1eb8b02a36c694e05",
+      "sha256": "8deee07848215fa95eab1af397bde0e6fa04eaa03b9ba14c74598277ac382468",
       "shard_id": "005",
       "source_line_end": 606,
       "source_line_start": 604,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Integration Surfaces",
       "path": "Plans/_shards/release_supply_chain/006-4.-integration-surfaces.md",
-      "sha256": "85a352304cb77fb920a23116465e842585b0bf2d79dc33b49a9c95c5db1f9e19",
+      "sha256": "8c5c9e93edc0a2346f83264ce5f30057a0b50ef2757eef1f609e335107d1b147",
       "shard_id": "006",
       "source_line_end": 610,
       "source_line_start": 608,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Validation And Acceptance",
       "path": "Plans/_shards/release_supply_chain/007-5.-validation-and-acceptance.md",
-      "sha256": "1ef24ed2485768cd25f421c75727c697ae27c8929ee107a78c01ca0badeb8eac",
+      "sha256": "f1352d972aa3890ad2e94c3dc6417a3df572208235cdc308f04a74766dc49e2b",
       "shard_id": "007",
       "source_line_end": 614,
       "source_line_start": 612,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Plan-To-Node Readiness",
       "path": "Plans/_shards/release_supply_chain/008-6.-plan-to-node-readiness.md",
-      "sha256": "addd117df95f44fc859c3da0889739bed29fec7f9a51ecfeebc8acdc859b225b",
+      "sha256": "fc8c12115099174727183ac62c2d2860521f7da0c1cc75b54d5a7d7569d9a592",
       "shard_id": "008",
       "source_line_end": 618,
       "source_line_start": 616,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Deferred, Retired, Compatibility, And Non-Goals",
       "path": "Plans/_shards/release_supply_chain/009-7.-deferred-retired-compatibility-and-non-goals.md",
-      "sha256": "93f51b48550dac99db4da25dc76815c93d1812ecd68ff7a6d362599bc821a952",
+      "sha256": "5a66040c359d21bdb3c8a0defaa6a65ed27e4bb0cced967602c64e7df4e9f4c3",
       "shard_id": "009",
       "source_line_end": 622,
       "source_line_start": 620,
@@ -89,7 +89,7 @@
     {
       "heading": "8. Source Lineage And Governance",
       "path": "Plans/_shards/release_supply_chain/010-8.-source-lineage-and-governance.md",
-      "sha256": "526488de54ea2c4cecf7526a4688c98b0662839bdec60f0ad9c31493be1387aa",
+      "sha256": "1db49bba6268e0964159358d82a1cfddc0dd33671a92994f2680c88868d3ef61",
       "shard_id": "010",
       "source_line_end": 628,
       "source_line_start": 624,
@@ -98,115 +98,115 @@
     {
       "heading": "FABLE Residual Release Supply Chain Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/release_supply_chain/011-fable-residual-release-supply-chain-cleanup-addendum-2026-07-07.md",
-      "sha256": "9b5f62b2f6dca8693a2c8681fb314a07766e115982a95748e1966b271f1e723e",
+      "sha256": "47adb8b0dc9fc344250e5d8b47f8ec037735ea72f19c817c39af7f61716ac236",
       "shard_id": "011",
-      "source_line_end": 719,
+      "source_line_end": 727,
       "source_line_start": 630,
       "split_rule": "heading-##"
     },
     {
       "heading": "Case L Release Migration And Recovery Gate Propagation - 2026-07-17",
       "path": "Plans/_shards/release_supply_chain/012-case-l-release-migration-and-recovery-gate-propagation-2026-07-1.md",
-      "sha256": "4e6aecf7941d9fceb3fe19a3d618306b86cb95712c1af067f3442adda7a94139",
+      "sha256": "ed4f48849e65ac5decc35424dda164f918ceaad5c99a2d7220afe68581ed6e7b",
       "shard_id": "012",
-      "source_line_end": 810,
-      "source_line_start": 721,
+      "source_line_end": 818,
+      "source_line_start": 729,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/release_supply_chain/013-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "86eb6bd678e749e0a654af9afe919d6d29dee85cb18c6b353ee5586c76183d7a",
+      "sha256": "25d7e42185a11d9b1e2105adf00c59b908d5961128282356f1b76eabee06c579",
       "shard_id": "013",
-      "source_line_end": 821,
-      "source_line_start": 812,
+      "source_line_end": 829,
+      "source_line_start": 820,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Repair Notes (2026-07-08)",
       "path": "Plans/_shards/release_supply_chain/014-fable-remaining-action-plan-repair-notes-2026-07-08.md",
-      "sha256": "66e7a7079dabf737c0cd4c68213a16e9a132654133751c6dd1afee3cbcc5a137",
+      "sha256": "3a6e26eb8c9b9192e88c9282584cb0976c7fba9bc7767751470ba533a5a4403b",
       "shard_id": "014",
-      "source_line_end": 831,
-      "source_line_start": 822,
+      "source_line_end": 839,
+      "source_line_start": 830,
       "split_rule": "heading-##"
     },
     {
       "heading": "Provider CLI Acquisition Supply-Chain Addendum - 2026-08-13",
       "path": "Plans/_shards/release_supply_chain/015-provider-cli-acquisition-supply-chain-addendum-2026-08-13.md",
-      "sha256": "866565731ade4167b22bbf38490d512149083abe123de4df471c16a2e7b1a44b",
+      "sha256": "3faf5cfcc9fb99804ab8467c632e69086162b7aa9888414eae87ff272a6ead3f",
       "shard_id": "015",
-      "source_line_end": 962,
-      "source_line_start": 833,
+      "source_line_end": 970,
+      "source_line_start": 841,
       "split_rule": "heading-##"
     },
     {
       "heading": "Plugin Package And Full-Thread Artifact Addendum - 2026-08-31",
       "path": "Plans/_shards/release_supply_chain/016-plugin-package-and-full-thread-artifact-addendum-2026-08-31.md",
-      "sha256": "c6dd511925fde1dea0eb59c613a6e278a22e7484821293418d612f4435f5a0a1",
+      "sha256": "074a13762b9a8214c6a3d27a6cd8cfcc9154c034d1023b76b4feb19329473d7f",
       "shard_id": "016",
-      "source_line_end": 1105,
-      "source_line_start": 964,
+      "source_line_end": 1113,
+      "source_line_start": 972,
       "split_rule": "heading-##"
     },
     {
       "heading": "Typed Command Supply-Chain Handoff Addendum",
       "path": "Plans/_shards/release_supply_chain/017-typed-command-supply-chain-handoff-addendum.md",
-      "sha256": "543d05f924976ec699ca1e0a48edd6304421c3a0c29f1a59402f8302d0d72d9e",
+      "sha256": "837bf4ccb710a1f5f0971ac1b4cf97c89b955c78a554cb0d63d1a49e1e237f91",
       "shard_id": "017",
-      "source_line_end": 1170,
-      "source_line_start": 1107,
+      "source_line_end": 1178,
+      "source_line_start": 1115,
       "split_rule": "heading-##"
     },
     {
       "heading": "Server command-gap owner closure - application update lifecycle (2026-09-01)",
       "path": "Plans/_shards/release_supply_chain/018-server-command-gap-owner-closure-application-update-lifecycle-20.md",
-      "sha256": "fa839ea568b9efb2ca4dfa714550a9aa6e749acaefdf4274941e09f98f4920e1",
+      "sha256": "06b6380ffaf518946e45b77a4dec82fed04d9d59d16bc9204703ab1f703bce5c",
       "shard_id": "018",
-      "source_line_end": 1212,
-      "source_line_start": 1172,
+      "source_line_end": 1220,
+      "source_line_start": 1180,
       "split_rule": "heading-##"
     },
     {
       "heading": "Post-Integration Bundled Dependency And Provider-Registration Addendum - 2026-09-01",
       "path": "Plans/_shards/release_supply_chain/019-post-integration-bundled-dependency-and-provider-registration-ad.md",
-      "sha256": "94c8b521e1c9e1f3c0a396a2faa6197aaa51a6e8ea65b78c7000559072dd2844",
+      "sha256": "1a3de35d441e899064d11667463a11f05e753496b43d61636de2bb3879587f85",
       "shard_id": "019",
-      "source_line_end": 1294,
-      "source_line_start": 1214,
+      "source_line_end": 1302,
+      "source_line_start": 1222,
       "split_rule": "heading-##"
     },
     {
       "heading": "Platform package support carrier and current installation authority",
       "path": "Plans/_shards/release_supply_chain/020-platform-package-support-carrier-and-current-installation-author.md",
-      "sha256": "eccd72cec4a606ce0492c0813c507e6f7517f07fca4881bc12627a14a0526453",
+      "sha256": "8f4bf380cacd3ad7861c36d35b2f8b2358aac15379c79feb55391f3cd5c62e57",
       "shard_id": "020",
-      "source_line_end": 1371,
-      "source_line_start": 1295,
+      "source_line_end": 1379,
+      "source_line_start": 1303,
       "split_rule": "heading-##"
     },
     {
       "heading": "Goal-created reader package graph and original installation",
       "path": "Plans/_shards/release_supply_chain/021-goal-created-reader-package-graph-and-original-installation.md",
-      "sha256": "0c0068537f8ef72e8d97d24f50f939e112b625d54ead35454ad3823c7fe40222",
+      "sha256": "31efe2b69a4e209bf10480ba59781360060fb2610e9bb7049a1c1121560fcabd",
       "shard_id": "021",
-      "source_line_end": 1471,
-      "source_line_start": 1372,
+      "source_line_end": 1479,
+      "source_line_start": 1380,
       "split_rule": "heading-##"
     },
     {
       "heading": "Application check scheduling and managed WSL image admission \u2014 2026-09-27",
       "path": "Plans/_shards/release_supply_chain/022-application-check-scheduling-and-managed-wsl-image-admission-202.md",
-      "sha256": "628db610aea078fe750cc92c2ea6eee3e8713a0bf13a7f3d61d487ae0450c41d",
+      "sha256": "9ee38212fcfc9c59531e3e4316ca3e67bfc8c626923c999c188c8f83689a13e3",
       "shard_id": "022",
-      "source_line_end": 1546,
-      "source_line_start": 1473,
+      "source_line_end": 1554,
+      "source_line_start": 1481,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1546,
+    "line_count": 1554,
     "path": "Plans/Release_Supply_Chain.md",
-    "sha256": "3d544077b7a9aab12c0834d5aaa8b887e7f037cc567cc93bf09112b6e39f900d"
+    "sha256": "f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42"
   }
 }

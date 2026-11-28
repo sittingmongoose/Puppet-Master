@@ -2,9 +2,9 @@
 
 Source: `Plans/MCP_Integration.md`
 
-Source lines: L2638-L2825
+Source lines: L2650-L2837
 
-Source SHA256: `8828c2151d68074096ab61a89e2b2a83e705b3dbcacbc10fb1e0dafaa221b6aa`
+Source SHA256: `8ec36dbfe6099db9392519464963d6779970262a966ccf1a83240de4e1b83cc0`
 
 ---
 

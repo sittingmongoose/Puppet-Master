@@ -4,7 +4,7 @@ Source: `Plans/CLI_Bridged_Providers.md`
 
 Source lines: L1622-L1704
 
-Source SHA256: `6e1ee908148cdf8fd6065f6e3121064753df6d5c65f7f56ab901f82d2ab71157`
+Source SHA256: `f93503728fbc0bcf917479cf97933d2858757949f2dd5f36f7e634efb7514a41`
 
 ---
 
@@ -28,7 +28,7 @@ depends_on:
 - PNC-001
 unblocks: []
 acceptance_criteria:
-- Version mismatch blocks before raw protocol noise hits terminal.
+- A compatible version passes the handshake's version check. A version mismatch on the same route returns protocol_error in the CBP-026 bridge outcome before raw protocol noise hits terminal. The provider readiness facade reports the existing adapter_incompatible failure class.
 - Bridge restores cooked mode/echo on crash or timeout.
 - Orphan process cleanup receipts written.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.

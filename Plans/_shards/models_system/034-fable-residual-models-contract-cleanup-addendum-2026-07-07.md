@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9729-L10100
+Source lines: L9753-L10150
 
-Source SHA256: `c4e0c6fb1ec69e4f5db3fb393db554fab570c6b49f5153d770afe9f052e413d1`
+Source SHA256: `1fbaccb0487021a182e81940ae24080b838243db75d940b733693b0659b56abf`
 
 ---
 
@@ -29,11 +29,11 @@ gui_classification_reason: Mostly backend provider/model contracts, but the unit
 depends_on: [MS-017, MS-031, MS-083, MS-124, MS-127, MS-134, MA-067]
 unblocks: []
 acceptance_criteria:
-  - Gemini provider variants are named gemini_api_key and vertex_ai, with credential_kind, endpoint_base, project_id?, location?, quota_scope, and capability_snapshot_ref fields.
+  - Gemini provider variants are named gemini_api_key and vertex_ai. Their remaining field types are in the MS-135 provider records table below.
   - ProviderCapabilityEpoch replacement rule is provider_id plus account_id plus credential_route_epoch_id plus capability_source plus epoch_started_at_ms; MS-124 and MS-127 references must merge into that identity instead of duplicating epochs.
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
-  - Provider lifecycle transitions are discovered -> configured -> healthy -> degraded -> disabled -> removed, with degraded -> healthy and disabled -> configured recovery routes and no removed recovery.
+  - Provider lifecycle states, transition triggers and the terminal removed state are defined in the MS-135 provider lifecycle table below.
   - EffortSettlementReceipt records requested_effort, effective_effort, clamp_reason, model_id, account_id, token_budget, cost_ceiling_microusd?, and settlement_reason.
   - ModelSelectionRouter applies account_entitlement as an eligibility gate and scores eligible provider/model candidates by capability_match, route_health, cost, latency, context_window, and user_preference with deterministic tie-break by configured priority then provider_id/model_id.
   - EntitlementQuotaSettlement, ProviderPolicyRuleset, ProviderMetadataReplayPolicy, and ProviderErrorEnvelope carry concrete fields for quota_state, policy_decision, replay_window_ms, HTTP/status/body_class/request_id/retryability, and redaction policy.
@@ -86,6 +86,32 @@ owner_hints:
   - Plans/Multi-Account.md
   - Plans/CLI_Bridged_Providers.md
 ```
+
+**MS-135 provider records.** `?` marks an optional field.
+
+| Record | Field types |
+| --- | --- |
+| Gemini provider variants | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `project_id?` (string Google project ID), `location?` (string Google location ID), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
+| `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
+| `EntitlementQuotaSettlement` | `quota_state` is a string state code. MS-130 owns the settlement classifications. |
+| `ProviderPolicyRuleset` | `policy_decision` is a string decision code under MS-131. |
+| `ProviderMetadataReplayPolicy` | `replay_window_ms` is an integer duration in milliseconds. |
+| `ProviderErrorEnvelope` | HTTP status, when observed, is an integer. `body_class` and `request_id` are strings, retryability is boolean, and redaction policy is a string policy reference. |
+
+**MS-135 provider lifecycle.** `provider_lifecycle_state` is a string closed to `discovered`, `configured`,
+`healthy`, `degraded`, `disabled` and `removed`. Discovery of a provider entry starts it in `discovered`.
+Only `healthy` and `degraded` pass the router's provider health gate. `removed` is terminal for that entry.
+
+| From | To | Trigger |
+| --- | --- | --- |
+| `discovered` | `configured` | The entry's provider configuration is saved. |
+| `configured` | `healthy` | Route health verification succeeds. |
+| `healthy` | `degraded` | Route health evidence reports degraded service. |
+| `degraded` | `healthy` | Route health verification confirms recovery. |
+| `degraded` | `disabled` | The provider is explicitly disabled. |
+| `disabled` | `configured` | The provider is explicitly re-enabled and must be verified again. |
+| `disabled` | `removed` | The disabled provider entry is removed. |
 
 **MS-135 resolver record example (2026-11-25).** The resolver record is the shared record from "Resolver inputs and emit shape" above; that section stays the authority for its fields. The MS-135 spellings below carry exactly the same values under the names that fallback, clamp and picker consumers read. A record where an MS-135 spelling and its emit-shape field differ is invalid and is rejected with `resolver_record_invalid`.
 
