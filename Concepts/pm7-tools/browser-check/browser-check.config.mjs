@@ -152,7 +152,10 @@ export default (ctx) => {
 			}
 		},
 		afterEach: async (t) => {
-			if (t.test.name !== 'retro-stage-fit › pip clear of the stage words every look normal') return;
+			if (![
+				'retro-stage-fit › pip clear of the stage words every look normal',
+				'retro-stage-fit › awake motion over props normal',
+			].includes(t.test.name)) return;
 			// Glass creates temporary ring/spec image URLs. The fresh opens in this
 			// matrix can abandon a load when the page resizes or navigates away.
 			const blobImageUrl = new RegExp(
