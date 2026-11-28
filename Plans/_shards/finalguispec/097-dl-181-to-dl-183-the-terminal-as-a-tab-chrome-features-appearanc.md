@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L47249-L50508
 
-Source SHA256: `b440c740ef39e8cfafd798eb45173ba60f82fe869d71c430b307e4c8c8ef631b`
+Source SHA256: `b5d3ef9125684b59d3dc2b3e1a51b8bd937ec13f174c8b2b016b5b45ff656061`
 
 ---
 
@@ -88,7 +88,7 @@ canonical_text: >-
   reports the mouse: Open in editor and Copy path on a file reference, Open link and Copy link on a URL,
   then Copy, Paste, Select all, Find and Clear. The command-mark menu opens on a click on a gutter glyph:
   a header row with the command, its state, its duration and who typed it ("You typed this" or "<agent>
-  typed this"), then Copy command, Copy output, Rerun, Insert command (without Enter), Open output in an
+  typed this" from its `by` record, or "Writer unknown" when the record carries no `by`, F3-641), then Copy command, Copy output, Rerun, Insert command (without Enter), Open output in an
   editor tab and Select output. Every menu opens in the one overlay root (DR-067). Keys while a terminal
   has focus, macOS in brackets: Find Ctrl+Shift+F (Cmd+F), and in the find bar Enter for the previous
   match (upward), Shift+Enter for the next, Alt+C case, Alt+W whole word, Alt+R regular expression and Esc
@@ -236,7 +236,7 @@ canonical_text: >-
   gets one glyph in the gutter, never a stripe, showing its command's state (running, exit 0, exit N, or ended with
   the earlier session), and a command an agent typed shows the agent's square mark in the gutter. A click on the
   glyph opens the command-mark menu (F3-640), whose header names who typed the command from its `by` record ("You
-  typed this" or "<agent> typed this"). Copy command and Copy output copy; Rerun dispatches the catalogue's rerun
+  typed this" or "<agent> typed this"), or reads "Writer unknown" when the record carries no `by` (absent or null because no trusted record attributed the command, CV-362). Copy command and Copy output copy; Rerun dispatches the catalogue's rerun
   command (F3-360); Insert command puts the command line at the prompt without Enter and executes nothing (F3-547);
   Open output in an editor tab opens the output as an editor buffer, never a preview; Select output selects it. The
   sticky command header (F3-640) names the command you are scrolled into, and Ctrl+Up and Ctrl+Down (Cmd+Up,
@@ -296,7 +296,7 @@ depends_on: [DL-181, DL-187, F3-640, F3-634, F3-546, F3-547, SMPFS-183, SMPFS-18
 unblocks: [ATS-076]
 acceptance_criteria:
   - "Every prompt line with a verified mark has one gutter glyph showing its command's state, no mark is drawn as a stripe, and a mark without the terminal's secret creates no glyph."
-  - "The command-mark menu names who typed the command, Insert command sends no Enter, and Open output in an editor tab opens a buffer, never a preview."
+  - "The command-mark menu names who typed the command when its record carries `by` and shows the writer as unknown otherwise, Insert command sends no Enter, and Open output in an editor tab opens a buffer, never a preview."
   - "A plain click on a link selects text; Ctrl+click (Cmd+click) on a `path:line:col` reference opens the panel's preview tab at that line and column, Ctrl+double-click keeps it, Ctrl+Alt+click opens a new panel, and a URL opens a Browser tab."
   - "Find supports case, whole word and regular expressions, highlights every match and marks the matches on the scrollbar."
   - "Copy mode and quick select work with the keys above and leave with Esc."
@@ -1009,9 +1009,9 @@ canonical_text: >-
   `cmd.terminal.allow_agent_input` with their scope (CV-362). More, Agent input lists Ask each time and then one row
   per agent holding Allow in this terminal, each reading "Allowed in this terminal: <agent>" with Revoke, which revokes
   that agent's grant (`cmd.terminal.revoke_agent_input`); UCC-201 records these commands. Password and secret prompts always go to the
-  person: while one is open the cursor is a padlock and every agent input is refused as `secret_input`. Each command records who typed it (`by`): a
+  person: while one is open the cursor is a padlock and every agent input is refused as `secret_input`. Each command records who typed it (`by`) when a trusted record attributed it (CV-362): a
   command an agent typed shows the agent's square mark in the gutter, and the command-mark menu says "<agent> typed
-  this" or "You typed this" (F3-641). A terminal an agent is driving shows the 7 px square agent mark on its tab, and
+  this" or "You typed this", or "Writer unknown" for a command with no `by` (F3-641). A terminal an agent is driving shows the 7 px square agent mark on its tab, and
   its hover tag adds "· <agent> is driving" (F3-640). A terminal an agent opened by itself lands as a background tab
   with the 6 px hollow square and a polite announcement, never takes keyboard focus and never changes the active tab
   of a panel the person is typing in (F3-634). Agent reads return rendered text with a read state, never raw bytes and
@@ -1037,7 +1037,7 @@ acceptance_criteria:
   - "No control in the terminal is labelled Always allow here."
   - "Hovering Allow once shows \"<agent> types this one command\" and hovering Allow in this terminal shows \"<agent> may type here until its run ends or you take over. Each command still needs its own approval.\"; while the grant lasts the Driving row stays between commands, and More, Agent input lists \"Allowed in this terminal: <agent>\" with Revoke."
   - "While a secret prompt is open the cursor is a padlock and agent input is refused as `secret_input`."
-  - "Agent-typed commands carry the square mark in the gutter, the mark menu names who typed each command, and an agent-driven tab shows the square agent mark."
+  - "Agent-typed commands carry the square mark in the gutter, the mark menu names who typed each command that carries `by` and shows the writer as unknown for one that does not, and an agent-driven tab shows the square agent mark."
   - "A terminal an agent opens lands in the background with the hollow square and never takes focus."
   - "No WorkNodes, NodeSeeds, executable queues, implementation files, runtime launches, or production build tasks are created by this unit."
 validation_surfaces:

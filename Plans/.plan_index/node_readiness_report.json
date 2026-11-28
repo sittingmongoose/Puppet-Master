@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-28T20:07:48Z",
+  "generated_at_utc": "2026-11-28T21:54:10Z",
   "gui_related_units": {
     "count": 3947,
     "units": [
@@ -47931,7 +47931,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "008eb99a192c8e9745ae34de8b3bdc8ab7dc5a926265cdf9603226c053577f10",
+        "expected": "4bf935f489987dfcc901aef5c1c845920b734e87dc134b8daca041dff4a3849d",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {

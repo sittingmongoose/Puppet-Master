@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L5414-L27037
 
-Source SHA256: `b440c740ef39e8cfafd798eb45173ba60f82fe869d71c430b307e4c8c8ef631b`
+Source SHA256: `b5d3ef9125684b59d3dc2b3e1a51b8bd937ec13f174c8b2b016b5b45ff656061`
 
 ---
 
@@ -14836,10 +14836,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Former future considerations are MVP scope and route to their owner docs for
+  Former future considerations other than custom themes are MVP scope and route to their owner docs for
   browser/click-to-context, search, instant project switch, sound effects, hot reload,
-  instructions editor, custom themes, language/LSP navigation, catalog, sync, SSH, run/debug,
-  and browser/terminal tabs. Custom themes were since removed by DL-2607 (2026-11-28); the five
+  instructions editor, language/LSP navigation, catalog, sync, SSH, run/debug,
+  and browser/terminal tabs. Custom themes were removed by DL-2607 (2026-11-28) and are not MVP; the five
   built-in theme families stay MVP.
 gui_related: true
 gui_classification_reason: >-
@@ -15107,7 +15107,7 @@ unit_type: decision
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Former future considerations are MVP, the bottom runtime zone includes the classical
+  Former future considerations other than custom themes (removed by DL-2607) are MVP, the bottom runtime zone includes the classical
   debugger surface, browser runtime is capability-first rather than crate-name-first, and the
   classical debugger uses DAP distinct from Assistant Debug Mode.
 gui_related: true
