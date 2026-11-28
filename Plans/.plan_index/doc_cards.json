@@ -3330,7 +3330,7 @@
         "future provider setup health registry",
         "future typed UICommand implementation crate"
       ],
-      "line_count": 1955,
+      "line_count": 1950,
       "path": "Plans/BinaryLocator_Spec.md",
       "plan_unit_count": 28,
       "plan_unit_ids": [
@@ -3397,7 +3397,7 @@
         "validation_coverage",
         "validation_outcome_drift"
       ],
-      "sha256": "3a2ef514e89e24a91cd69abecc37c3330fbd05d8e192138f8c23a4fd38ac095b",
+      "sha256": "f2187932909e79fb5f6bcd88011eaf194cbca27f61786cc623004c656e7f7989",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 28
@@ -4075,7 +4075,7 @@
         "future ProviderRequestEnvelope and CLI bridge context payloads",
         "future bridged-provider adapter contracts"
       ],
-      "line_count": 2133,
+      "line_count": 2146,
       "path": "Plans/CLI_Bridged_Providers.md",
       "plan_unit_count": 31,
       "plan_unit_ids": [
@@ -4148,7 +4148,7 @@
         "stream_resilience_drift",
         "worktree_context_drift"
       ],
-      "sha256": "6e1ee908148cdf8fd6065f6e3121064753df6d5c65f7f56ab901f82d2ab71157",
+      "sha256": "f93503728fbc0bcf917479cf97933d2858757949f2dd5f36f7e634efb7514a41",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 31
@@ -13114,7 +13114,7 @@
         "Plans/storage-plan.md",
         "future MCP tool registry and provider bridge context payloads"
       ],
-      "line_count": 2970,
+      "line_count": 2982,
       "path": "Plans/MCP_Integration.md",
       "plan_unit_count": 44,
       "plan_unit_ids": [
@@ -13183,7 +13183,7 @@
         "p1_terminal_runtime_hardening",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "8828c2151d68074096ab61a89e2b2a83e705b3dbcacbc10fb1e0dafaa221b6aa",
+      "sha256": "8ec36dbfe6099db9392519464963d6779970262a966ccf1a83240de4e1b83cc0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 44
@@ -13250,7 +13250,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6874,
+      "line_count": 6882,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13383,7 +13383,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "59866e6dec8c7d4ecf7e2ec6a8bef3b056fd55803ee6c8d5ba7e4e1ea4413904",
+      "sha256": "375518ae2296f5651e77b671dd6bff7e52471321680fe1777ba738da8e728af9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -13668,7 +13668,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10545,
+      "line_count": 10595,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13951,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "c4e0c6fb1ec69e4f5db3fb393db554fab570c6b49f5153d770afe9f052e413d1",
+      "sha256": "1fbaccb0487021a182e81940ae24080b838243db75d940b733693b0659b56abf",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -14092,7 +14092,7 @@
         "future provider account/profile and credential-reference contracts",
         "future shared Rust interface model and sole owner services; no implementation claimed"
       ],
-      "line_count": 5868,
+      "line_count": 5879,
       "path": "Plans/Multi-Account.md",
       "plan_unit_count": 74,
       "plan_unit_ids": [
@@ -14251,7 +14251,7 @@
         "usage_pressure_owner",
         "usage_runtime_visibility"
       ],
-      "sha256": "5428a3a6244d5d451d2b68857de5b7035b2d85ba353dd0f9f19a8a0c9c51240d",
+      "sha256": "e73c57efe8a7d8329ac0168f3b45ee97b98e137cb9936d9b32cb724d5706159c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 74
@@ -18754,7 +18754,7 @@
         "future Release artifact verifier",
         "future release/supply-chain receipt contracts"
       ],
-      "line_count": 1546,
+      "line_count": 1554,
       "path": "Plans/Release_Supply_Chain.md",
       "plan_unit_count": 20,
       "plan_unit_ids": [
@@ -18803,7 +18803,7 @@
         "unproved_or_incompatible_reader_installation",
         "untrusted_wsl_image_or_cross_owner_repair"
       ],
-      "sha256": "3d544077b7a9aab12c0834d5aaa8b887e7f037cc567cc93bf09112b6e39f900d",
+      "sha256": "f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 20
@@ -25298,7 +25298,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T20:42:42Z",
+  "generated_at_utc": "2026-11-28T21:21:21Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

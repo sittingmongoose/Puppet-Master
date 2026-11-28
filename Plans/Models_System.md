@@ -1153,6 +1153,17 @@ Canonical snapshot shape:
 ```
 
 Rules:
+- MS-083 binds this shape to the following field types. The token limits use the types in §3.3.1. The snapshot's
+  `provider_id`, `transport`, `model_id`, `capability_snapshot_id`, `provider_entry_id`, `runtime_surface_id`,
+  `source_kind`, `verification_state` and `staleness_state` are strings. `variant` is a string or null.
+  `source_refs[]` is an array of strings and `observed_at_utc` is a UTC date-time string.
+- `controls` is an object keyed by control name. Each control has `state` and `reason` strings and a `source`
+  string with the three values below. The snapshot's `fallback_chain` is an ordered array of objects with
+  integer `rank`, string `provider_entry_id`, `model_id`, `candidate_source` and `eligibility_state`, a string
+  array `capability_delta_refs`, boolean `selected` and a string rejection reason when a candidate is rejected.
+- `boot_refresh_enabled` is boolean, `model_catalog_status` is a string, `last_model_refresh_at` is a date-time
+  string when observed, and `selectable_unit_ids[]` is an array of string IDs. Requested/effective identity and
+  the fallback/clamp fields come from the MS-135 resolver record linked by `capability_snapshot_ref`.
 - The canonical effective support state for a run is the intersection of transport support, model metadata, and variant/runtime-path constraints.
 - Provider/model catalog snapshots carry `boot_refresh_enabled`, `model_catalog_status`, `last_model_refresh_at`, and `selectable_unit_ids[]` / `selectable_unit_ids` so boot-time refresh, stale catalog state, and the selectable units tied to a catalog entry remain inspectable.
 - Capability resolution records may include `resolved_capability_deltas[]`, `pool_scope`, and `provider_entry`; `pool_scope` can be `provider_entry` when capability differences must be pinned to the concrete runtime surface rather than a provider family.
@@ -1381,12 +1392,18 @@ selection_reason {
   selected_model: string,              // e.g., 'gpt-4', 'claude-3-opus'
   precedence_tier: number,             // 1–6, using the versioned MS-005/099 source order
   fallback_reason?: string,            // If a fallback was triggered (capability, cost, unavailability)
-  alternatives: Array,                 // Other models that were considered and why they were skipped; a ModelSelectionRouter result lists every candidate, the winner included (MS-135)
+  alternatives: Array,                // Element types depend on the resolver route (see below).
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
 }
 ```
+
+For non-router selection, each `alternatives[]` entry names a skipped model by `provider_id` (string) and
+`model_id` (string), with `eligible` (boolean) and `exclusion_reason` (string reason code), as in MS-135 Example 2.
+A ModelSelectionRouter result uses the MS-135 router alternative element contract and lists every candidate,
+including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
+is a UTC date-time string.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 
@@ -2709,7 +2726,9 @@ unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Cost attribution is keyed by model_id, provider_id, and billing_entity when quota semantics depend on billing
-  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases.
+  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases. The key
+  is (model_id, provider_id, billing_entity) with string model and provider IDs and the optional string billing entity
+  specified in Models §3.3.1.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -2876,7 +2895,9 @@ owner_doc: Plans/Models_System.md
 canonical_text: Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
   counting_semantics before cost or budget enforcement reads UF-085 token buckets; raw provider counts may be retained
   for audit, while legacy input_tokens/output_tokens/cache_read_input_tokens/cache_creation_input_tokens/reasoning_tokens
-  are compatibility aliases only.
+  are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
+  a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
+  Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -6059,7 +6080,8 @@ owner_doc: Plans/Models_System.md
 canonical_text: GUI disclosure and runtime filtering resolve support state, context-window limits, max-token
   limits, fallback-chain eligibility, provenance, and requested/effective model identity from one canonical
   machine-readable capability snapshot produced by the shared capability resolver and provider/model metadata
-  inputs.
+  inputs. Models §10.4.3 defines the typed snapshot shape, §3.3.1 types its token limits, and the MS-135 resolver
+  record supplies requested/effective identity and fallback/clamp state for the pinned snapshot.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or
   backend execution semantics rather than direct GUI presentation.
@@ -7402,8 +7424,10 @@ status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Provider/model selection emits a selection_reason object carrying selected provider/model,
   precedence tier, optional fallback reason, alternatives considered, selection timestamp, and execution unit
-  identity. precedence_tier uses the versioned MS-005/099 1–6 order and names the source level/key; include
-  actual work Server/Host/Environment and null Project in app scope. Original historical audit records retain
+  identity. The Selection reason and audit trail section defines its field types and per-route alternatives[]
+  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order and
+  names the source level/key; include actual work Server/Host/Environment and null Project in app scope.
+  Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
 gui_related: false
@@ -9747,11 +9771,11 @@ gui_classification_reason: Mostly backend provider/model contracts, but the unit
 depends_on: [MS-017, MS-031, MS-083, MS-124, MS-127, MS-134, MA-067]
 unblocks: []
 acceptance_criteria:
-  - Gemini provider variants are named gemini_api_key and vertex_ai, with credential_kind, endpoint_base, project_id?, location?, quota_scope, and capability_snapshot_ref fields.
+  - Gemini provider variants are named gemini_api_key and vertex_ai. Their remaining field types are in the MS-135 provider records table below.
   - ProviderCapabilityEpoch replacement rule is provider_id plus account_id plus credential_route_epoch_id plus capability_source plus epoch_started_at_ms; MS-124 and MS-127 references must merge into that identity instead of duplicating epochs.
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
-  - Provider lifecycle transitions are discovered -> configured -> healthy -> degraded -> disabled -> removed, with degraded -> healthy and disabled -> configured recovery routes and no removed recovery.
+  - Provider lifecycle states, transition triggers and the terminal removed state are defined in the MS-135 provider lifecycle table below.
   - EffortSettlementReceipt records requested_effort, effective_effort, clamp_reason, model_id, account_id, token_budget, cost_ceiling_microusd?, and settlement_reason.
   - ModelSelectionRouter applies account_entitlement as an eligibility gate and scores eligible provider/model candidates by capability_match, route_health, cost, latency, context_window, and user_preference with deterministic tie-break by configured priority then provider_id/model_id.
   - EntitlementQuotaSettlement, ProviderPolicyRuleset, ProviderMetadataReplayPolicy, and ProviderErrorEnvelope carry concrete fields for quota_state, policy_decision, replay_window_ms, HTTP/status/body_class/request_id/retryability, and redaction policy.
@@ -9804,6 +9828,32 @@ owner_hints:
   - Plans/Multi-Account.md
   - Plans/CLI_Bridged_Providers.md
 ```
+
+**MS-135 provider records.** `?` marks an optional field.
+
+| Record | Field types |
+| --- | --- |
+| Gemini provider variants | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `project_id?` (string Google project ID), `location?` (string Google location ID), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
+| `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
+| `EntitlementQuotaSettlement` | `quota_state` is a string state code. MS-130 owns the settlement classifications. |
+| `ProviderPolicyRuleset` | `policy_decision` is a string decision code under MS-131. |
+| `ProviderMetadataReplayPolicy` | `replay_window_ms` is an integer duration in milliseconds. |
+| `ProviderErrorEnvelope` | HTTP status, when observed, is an integer. `body_class` and `request_id` are strings, retryability is boolean, and redaction policy is a string policy reference. |
+
+**MS-135 provider lifecycle.** `provider_lifecycle_state` is a string closed to `discovered`, `configured`,
+`healthy`, `degraded`, `disabled` and `removed`. Discovery of a provider entry starts it in `discovered`.
+Only `healthy` and `degraded` pass the router's provider health gate. `removed` is terminal for that entry.
+
+| From | To | Trigger |
+| --- | --- | --- |
+| `discovered` | `configured` | The entry's provider configuration is saved. |
+| `configured` | `healthy` | Route health verification succeeds. |
+| `healthy` | `degraded` | Route health evidence reports degraded service. |
+| `degraded` | `healthy` | Route health verification confirms recovery. |
+| `degraded` | `disabled` | The provider is explicitly disabled. |
+| `disabled` | `configured` | The provider is explicitly re-enabled and must be verified again. |
+| `disabled` | `removed` | The disabled provider entry is removed. |
 
 **MS-135 resolver record example (2026-11-25).** The resolver record is the shared record from "Resolver inputs and emit shape" above; that section stays the authority for its fields. The MS-135 spellings below carry exactly the same values under the names that fallback, clamp and picker consumers read. A record where an MS-135 spelling and its emit-shape field differ is invalid and is rejected with `resolver_record_invalid`.
 
