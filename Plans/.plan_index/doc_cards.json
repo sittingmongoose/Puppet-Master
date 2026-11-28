@@ -7144,8 +7144,6 @@
         "Plans/concern_created_contracts/concern_created_operation.schema.json",
         "Plans/concern_created_contracts/concern_record.schema.json",
         "Plans/coordination_event_admission.json",
-        "Plans/ds15_deck2_contracts.json",
-        "Plans/ds15_deck2_fixtures.json",
         "Plans/event_family_registry.json",
         "Plans/event_family_registry.schema.json",
         "Plans/event_record.schema.json",
@@ -7205,7 +7203,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 63892,
+      "line_count": 63890,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1011,
       "plan_unit_ids": [
@@ -8428,7 +8426,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "13e4c16fb3de8a5bb3e97ed781136c8a1fe15caa1600bd3db00638716ca4c635",
+      "sha256": "46cbe74cb3b388218ec01a1766bc602c825c970aa6f6ee32e041d657787883b6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1011
@@ -20199,7 +20197,7 @@
         "workspace_tab_identity_drift",
         "worktree_owner_boundary_drift"
       ],
-      "sha256": "19c7b99009806153ce156f7a31c73d3f8480643cdbf16744b1791b671b85474b",
+      "sha256": "a2f912243432bd67a82cb30ddc6556b8a2aeed056b8b254e66eee6fe9bd9aeb6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 195,
@@ -25306,7 +25304,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T18:40:35Z",
+  "generated_at_utc": "2026-11-28T20:00:14Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

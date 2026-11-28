@@ -4,7 +4,7 @@ Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
 Source lines: L14095-L19193
 
-Source SHA256: `19c7b99009806153ce156f7a31c73d3f8480643cdbf16744b1791b671b85474b`
+Source SHA256: `a2f912243432bd67a82cb30ddc6556b8a2aeed056b8b254e66eee6fe9bd9aeb6`
 
 ---
 
@@ -3604,7 +3604,7 @@ canonical_text: 'catalog.install.started 1.0.0 — newly authored owner contract
   Producer: catalog lifecycle controller records the existing subsystem owner beginning actual installation work
   after current consent/policy/source validation, with the immutable owner start outcome committed; dispatch, admission,
   queued or accepted-only command state is insufficient. Keep cmd.catalog.install_item as the existing route; item_type
-  is command, skill, plugin, hook or mcp_config (theme removed by DL-2607). No update/remove admission, active-item/deferred outcome
+  is command, skill, plugin, hook or mcp_config (theme removed by DL-2607; the DS15 payload enum keeps it until the stream E owner change after S11, see section 3.13). No update/remove admission, active-item/deferred outcome
   or deletion choice is made. Existing owners resolve item, version, source and actual namespace; an unavailable
   or ambiguous owner outcome stays unavailable without a fabricated install success.
 
@@ -3741,9 +3741,9 @@ canonical_text: 'catalog.install.completed 1.0.0 — newly authored owner contra
 
   Producer: catalog lifecycle controller records the existing subsystem owner effective installation commit. For
   an executable installation this is verified activation/ready under Shared Runtime §4.5; commands, skills, plugins/hooks,
-  and MCP configs use their own canonical install commit (themes removed by DL-2607). Never substitute download, queue acceptance, a
+  and MCP configs use their own canonical install commit (themes removed by DL-2607; the DS15 payload enum keeps theme until the stream E owner change after S11, see section 3.13). Never substitute download, queue acceptance, a
   UI acknowledgement or a universal executable machine for that owner outcome. Keep cmd.catalog.install_item as
-  the existing route; item_type is command, skill, plugin, hook or mcp_config (theme removed by DL-2607). No update/remove admission,
+  the existing route; item_type is command, skill, plugin, hook or mcp_config (theme removed by DL-2607; the DS15 payload enum keeps it until the stream E owner change after S11, see section 3.13). No update/remove admission,
   active-item/deferred outcome or deletion choice is made. Existing owners resolve item, version, source and actual
   namespace; an unavailable or ambiguous owner outcome stays unavailable without a fabricated install success.
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L63892
+Source lines: L28747-L63890
 
-Source SHA256: `13e4c16fb3de8a5bb3e97ed781136c8a1fe15caa1600bd3db00638716ca4c635`
+Source SHA256: `46cbe74cb3b388218ec01a1766bc602c825c970aa6f6ee32e041d657787883b6`
 
 ---
 
@@ -35103,7 +35103,7 @@ acceptance_criteria:
 - "settings_inventory.json has no active general.visual.manage-custom-themes or general.visual.custom-theme-base row; both are retired_input_ids with compatibility reads."
 - "cmd.theme.create, cmd.theme.import and cmd.theme.export stay rejected_with_reason and their reasons cite DL-2607."
 - "F3-125, the FinalGUISpec concern action paragraph and the Contracts_V0 concern action policy name cmd.concern.acknowledge and cmd.concern.dismiss and say they are admitted after S11; no catalog row or wiring entry names them before then."
-- "No Catalog item type, schema enum, listed use or fixture admits a theme: Section 15 section 3.13, SMPFS-055, SMPFS-318, SMPFS-319 and SMPFS-322 to SMPFS-325 say themes were removed by DL-2607, and a catalog payload with item_type theme is refused."
+- "Section 15 section 3.13, SMPFS-055, SMPFS-318, SMPFS-319 and SMPFS-322 to SMPFS-325 say themes were removed as a Catalog item type by DL-2607 and a Catalog request with item_type theme is refused; the ds15_catalog_* payload schemas, the DS15 deck-2 contracts and fixtures, the custody manifest and tests/fixtures/pnc019_s4o1/families.json keep theme until stream E lands that owner change after S11 (pm-ea-lead, 2026-11-28: they are inputs to E's census, custody and the S8-S10 seal)."
 - "Every Settings appearance row (general.visual, code.terminal and code.editing look rows) keeps its inventory row and owner text; the theme selector lists five family rows with Light/Dark/Auto as the one separate scheme control (DL-301)."
 - No earlier Decision_Log entry is rewritten.
 validation_surfaces:
@@ -35121,8 +35121,6 @@ implementation_surfaces:
 - Plans/Contracts_V0.md
 - Plans/UI_Command_Catalog.md
 - Plans/Section15_MVP_Promoted_Features_Spec.md
-- Plans/ds15_deck2_contracts.json
-- Plans/ds15_deck2_fixtures.json
 node_compile_hint:
   mode: owner_decision_contract
   create_worknodes: false

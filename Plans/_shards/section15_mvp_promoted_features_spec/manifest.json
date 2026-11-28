@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T18:39:12Z",
+  "generated_at_utc": "2026-11-28T19:59:20Z",
   "index_path": "Plans/_shards/section15_mvp_promoted_features_spec/00-index.md",
-  "index_sha256": "60e89fa1531c16874660cad451715f601db914c05a35807c7bc246442b3d5463",
+  "index_sha256": "2e22e5613ad620dd194ddbc80e1aa5719cf272471dd28a59b3ba97a66ebc69a6",
   "manifest_path": "Plans/_shards/section15_mvp_promoted_features_spec/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/001-preamble.md",
-      "sha256": "119bd92d7e3cb6879403125f3dfcc2f0c67c6ec774825f3524c8607f61e6b14c",
+      "sha256": "4dda43ac8405a7b4965b6d899171185a14f5c34191c189567d83cca0378e8eb0",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/002-0.-scope-and-ssot-status.md",
-      "sha256": "80ff733edc012d66299a8f6d36e1c4189fff9a6cf0ed43bfbffdd85085dff87b",
+      "sha256": "730bbf9a4d2a456195e66223c6411f798d99839149369d97e01a6655124f2125",
       "shard_id": "002",
       "source_line_end": 19,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Canonical shell and surface model",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/003-1.-canonical-shell-and-surface-model.md",
-      "sha256": "4a5114131769cd17d41d8189696e494d05ab7d3f6e0cf4e357c16672dabd746f",
+      "sha256": "6325d6f8a17f584b94611141fa96a9c92685f7ee7c7ddeb90f69aa7fdc200dca",
       "shard_id": "003",
       "source_line_end": 371,
       "source_line_start": 21,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Cross-feature runtime contracts",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/004-2.-cross-feature-runtime-contracts.md",
-      "sha256": "d2718a5ef3f9ac1619dce20756c57c5995deb416c38563b25a9643e7494dd5ca",
+      "sha256": "d9721da735efb959f2d5b841e9d6d2b6aca92b3e16d7a3af1fe01a5d6446d51f",
       "shard_id": "004",
       "source_line_end": 455,
       "source_line_start": 372,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Feature requirements",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/005-3.-feature-requirements.md",
-      "sha256": "f99f0686cf14c35ebdf97d45e226e5b69d97a34fd796655f45940520d212e6f6",
+      "sha256": "0ed24c78975720c6a9baf36b8b971f4a50fff41bfa1a425dbfef42df924dcee5",
       "shard_id": "005",
       "source_line_end": 974,
       "source_line_start": 457,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Command families required by the promoted features",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/006-4.-command-families-required-by-the-promoted-features.md",
-      "sha256": "bd90f60a120848e6d31c38eb653c9bdd7a16fb6b317cc4caf4c1640c36697494",
+      "sha256": "3644d4e73068af9864d6e2d86dcf275167e27b1bb76a81bfff6cf95670dfd745",
       "shard_id": "006",
       "source_line_end": 995,
       "source_line_start": 976,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Persistence and restore rules",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/007-5.-persistence-and-restore-rules.md",
-      "sha256": "8c6def425ce1e5f8cddb4401bac394c6f05f2de4a462b7758ec4588a347e63c0",
+      "sha256": "1ccb0ad445168c7ff7786362019556de3484e7cbf1b757fb04b209feca73afc1",
       "shard_id": "007",
       "source_line_end": 1031,
       "source_line_start": 996,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Non-goals and anti-drift rules",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/008-6.-non-goals-and-anti-drift-rules.md",
-      "sha256": "f13b4c692210531e0beca42bc7a2f8ed56ebad5bcffdab7e71e3804d0af2cf97",
+      "sha256": "7de96cf2aa8a0dab307777ea4e84cf9ad65372244445184a228992bfd4afcea9",
       "shard_id": "008",
       "source_line_end": 1048,
       "source_line_start": 1032,
@@ -80,7 +80,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/009-owner-consumer-map.md",
-      "sha256": "f34eba5fbbf074deae8c4373556fdcca02804f52edd720d4bcc4274fa4c30829",
+      "sha256": "8e56f4b0decd236927378fe1429aaf68f3da1f564876ae7d864ecda157a8cba6",
       "shard_id": "009",
       "source_line_end": 1054,
       "source_line_start": 1050,
@@ -89,7 +89,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/010-planunits.md",
-      "sha256": "281aac3d987c4c314672e3a6a9ef76d1c6812d1c026dd289d4f2d5944a8aa90a",
+      "sha256": "a47b61497f7d51ceba15e103bcebca7d8d5cfad566800bd0d5756f0e6440df84",
       "shard_id": "010",
       "source_line_end": 8896,
       "source_line_start": 1056,
@@ -98,7 +98,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/011-migration-coverage.md",
-      "sha256": "1fdf06a5f5545b7819aafa8fb9f12c915bdf4e929900144f92dd245aa494d6a8",
+      "sha256": "476a72a46d6011990e1366479c4c2314de82ce513570737786188d82f172f4da",
       "shard_id": "011",
       "source_line_end": 8908,
       "source_line_start": 8898,
@@ -107,7 +107,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/012-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "9c4942662fe54efcc6485464d9e0da82516da1b5d51cb5dabb991c80db6b13d3",
+      "sha256": "dc65fa5e1f88977e9ac4b0d304015400c23a0dca68494c24e29a9c3dcae84901",
       "shard_id": "012",
       "source_line_end": 9014,
       "source_line_start": 8910,
@@ -116,7 +116,7 @@
     {
       "heading": "Browser Program Central-Route Binding Addendum - 2026-09-01",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/013-browser-program-central-route-binding-addendum-2026-09-01.md",
-      "sha256": "3099fc0851c113199a7ffca9a43417701470d69105bc74065816c3bd16987921",
+      "sha256": "f4b3e771e4ad016bf64dad5ba5191fb0528e5a841e8027cd8a60943ba8b39f56",
       "shard_id": "013",
       "source_line_end": 9136,
       "source_line_start": 9016,
@@ -125,7 +125,7 @@
     {
       "heading": "Browser Program contract closure addendum \u2014 2026-08-31",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/014-browser-program-contract-closure-addendum-2026-08-31.md",
-      "sha256": "93063ef581965acb315b0651fe0e3acd0aa152a1d2a1d4cb5538b54c9f698253",
+      "sha256": "6d82d6ca41d2787f1ea9a4ee60cd4fcaf73274a51fbb033401d70d90707c3a79",
       "shard_id": "014",
       "source_line_end": 9386,
       "source_line_start": 9138,
@@ -134,7 +134,7 @@
     {
       "heading": "Remaining Runtime Onboarding Ownership Addendum (2026-08-14)",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/015-remaining-runtime-onboarding-ownership-addendum-2026-08-14.md",
-      "sha256": "ca64acc1c5c6cef2642a9fe8e481351bd4ad59b909b6d33ef87f9b8a61c0eb27",
+      "sha256": "d3dacc468811fa9dd7f7a1d44f66ceb6336d022c15b17d89a128784edbdc33e9",
       "shard_id": "015",
       "source_line_end": 9432,
       "source_line_start": 9388,
@@ -143,7 +143,7 @@
     {
       "heading": "Runtime Integration Addendum - 2026-08-13",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/016-runtime-integration-addendum-2026-08-13.md",
-      "sha256": "6d5cd541fac21726b6684f451a707fff1d5da136f84294d21a1d620915d4fff1",
+      "sha256": "f015a1ec3f237fab710c65aacd28c6801a0a3d27c6266a59a80a44d05c231514",
       "shard_id": "016",
       "source_line_end": 9856,
       "source_line_start": 9434,
@@ -152,7 +152,7 @@
     {
       "heading": "PMConcept7 Home Workspace terminal reconciliation \u2014 2026-08-04",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/017-pmconcept7-home-workspace-terminal-reconciliation-2026-08-04.md",
-      "sha256": "184e6bea3cb17eb77bfe48efd0a74d698742c8b171d2714814aa641a99ca5a74",
+      "sha256": "21a54b938bd04532892ae229b536832930a8c839402eaa3d243e1d06137bb2cb",
       "shard_id": "017",
       "source_line_end": 9941,
       "source_line_start": 9858,
@@ -161,7 +161,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/018-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "3d1392be5cf7d5e6130a90c45a534994a7b2a9921c45b89578c7a9c2b0496604",
+      "sha256": "b29735427f9719b41ce872b49eb7b860ac4fad22f0d0c2f026f830c16e99317b",
       "shard_id": "018",
       "source_line_end": 11033,
       "source_line_start": 9943,
@@ -170,7 +170,7 @@
     {
       "heading": "Central Sole Future Handler Binding Addendum - 2026-09-01",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/019-central-sole-future-handler-binding-addendum-2026-09-01.md",
-      "sha256": "61c3f13868f37be0bad9947260b0e8499c5e502d50c962dea67ca73e81e74912",
+      "sha256": "d14523349590ba029a7d4f4283d8b2f32ce379b3ae09fdf7f8eeae8fed13579d",
       "shard_id": "019",
       "source_line_end": 11109,
       "source_line_start": 11035,
@@ -179,7 +179,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Browser Component Currentness At Dispatch (2026-09-03)",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/020-additive-correction-v4-browser-component-currentness-at-dispatch.md",
-      "sha256": "77860b3f8b2bbdc71ba77f3be4775f93c072fc66153a4b7d7f63475ae3dcb2f2",
+      "sha256": "490681ae20f2da761171b2a7b4c04b9efddc36954d5fb238f873f3bb7cdc0aaa",
       "shard_id": "020",
       "source_line_end": 11190,
       "source_line_start": 11111,
@@ -188,7 +188,7 @@
     {
       "heading": "Accepted Terminal Research Capabilities \u2014 DL-035 (2026-09-09)",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/021-accepted-terminal-research-capabilities-dl-035-2026-09-09.md",
-      "sha256": "06a5a08e2e334a339f3b38992a2cb182c0053d79f62dee0fafb3a7c838d03d47",
+      "sha256": "3de8cd314166f347bb01e3b2bd5c67dc796c96743953ef13784077067e90e5a8",
       "shard_id": "021",
       "source_line_end": 11854,
       "source_line_start": 11193,
@@ -197,7 +197,7 @@
     {
       "heading": "Browser Event Contract Admission \u2014 2026-09-10",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/022-browser-event-contract-admission-2026-09-10.md",
-      "sha256": "70035d8eb3b572a8d06506a17dc976051e4e5af35c3674167f76bf0da29b56ee",
+      "sha256": "e331213013fa90a60d289264423f038fa4434f15ba34b54ac83edbadb42e92c3",
       "shard_id": "022",
       "source_line_end": 11898,
       "source_line_start": 11856,
@@ -206,7 +206,7 @@
     {
       "heading": "Scoped Browser Event Admission \u2014 2026-09-10",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/023-scoped-browser-event-admission-2026-09-10.md",
-      "sha256": "539afdc3ade4984026840696ef585bf89500929edbf553ee766752a921429bba",
+      "sha256": "67fec549130f8e9f66c6a3881c742254c30a93dff522711a339fad1848c97ccf",
       "shard_id": "023",
       "source_line_end": 11948,
       "source_line_start": 11900,
@@ -215,7 +215,7 @@
     {
       "heading": "Workspace-created event authority \u2014 2026-09-11",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/024-workspace-created-event-authority-2026-09-11.md",
-      "sha256": "c9c52cab9da0bdceba468454c45c816f115e66f378b0f5c260402e79ef9cbc83",
+      "sha256": "45258ee193d875eb5ede9b625bf765e54c953ad15e77237d0ca46b979cb652c7",
       "shard_id": "024",
       "source_line_end": 12192,
       "source_line_start": 11950,
@@ -224,7 +224,7 @@
     {
       "heading": "Workspace-reset event authority \u2014 2026-09-11",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/025-workspace-reset-event-authority-2026-09-11.md",
-      "sha256": "14640d6e7a4ef3589dbe61e1544ab894779914d0f84466d5a70c9988b57d78ef",
+      "sha256": "e337f7af14e91dc06b4e6ca38312cc15e9dfec4f796d6a5148428c49d93effd1",
       "shard_id": "025",
       "source_line_end": 12415,
       "source_line_start": 12194,
@@ -233,7 +233,7 @@
     {
       "heading": "Browser Program prepared event authority \u2014 2026-11-14",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/026-browser-program-prepared-event-authority-2026-11-14.md",
-      "sha256": "b502955a0dfa6570a2021b7b4474544cd20519affdcfc5a12d9d066705e09aa3",
+      "sha256": "f0bc68f0afe8a56b3a33b83f09eb31b311b6e7ffb58f0f83bdd142b3d4db7883",
       "shard_id": "026",
       "source_line_end": 13286,
       "source_line_start": 12417,
@@ -242,7 +242,7 @@
     {
       "heading": "Browser Program Result Binding - 2026-09-11",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/027-browser-program-result-binding-2026-09-11.md",
-      "sha256": "6e1461dd8e12dfa2609cdb45bb52b07d9b30babfe418532cd15e94de15248f20",
+      "sha256": "1bf1f357e7ecbc4e211c5c6e3a11bef6cb50a0864d003d8917facdd540568f44",
       "shard_id": "027",
       "source_line_end": 13323,
       "source_line_start": 13288,
@@ -251,7 +251,7 @@
     {
       "heading": "Terminal workgroup moved \u2014 original operation and passive history contract",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/028-terminal-workgroup-moved-original-operation-and-passive-history-.md",
-      "sha256": "9201d8b8a198e6dfceaf39dd5895b6a155c85108b663250eba749a7ee9bb60f5",
+      "sha256": "d64caac30f65d00c062e06fd6e7765ca0aef64d713be52bef2c96c22e82a8351",
       "shard_id": "028",
       "source_line_end": 13365,
       "source_line_start": 13325,
@@ -260,7 +260,7 @@
     {
       "heading": "DL-181 and DL-182 \u2014 The Terminal As One Session Per Tab, Images, And Agents Sharing Terminals (2026-10-09)",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/029-dl-181-and-dl-182-the-terminal-as-one-session-per-tab-images-and.md",
-      "sha256": "1b8333f06cd4f81ce42a0aaa96d7b47425598097e393b9c6f61c01edfaf81e10",
+      "sha256": "a4900d2317bb817509eb0d995ad3d4a8c392039b5b34a132ac4e482160faf3bb",
       "shard_id": "029",
       "source_line_end": 14093,
       "source_line_start": 13367,
@@ -269,7 +269,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/030-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "9743c71e8ca3aababf2944c08f57e83a9cb4027af6e42b6c9d6498fe4c8c4e9e",
+      "sha256": "de65259d889f122a80fbf142806d56ca768585efded7312d08089cb7cfae12ad",
       "shard_id": "030",
       "source_line_end": 19193,
       "source_line_start": 14095,
@@ -278,7 +278,7 @@
     {
       "heading": "Terminal Protocol Fixture Rows And Terminal Record Wire Contract \u2014 2026-11-25",
       "path": "Plans/_shards/section15_mvp_promoted_features_spec/031-terminal-protocol-fixture-rows-and-terminal-record-wire-contract.md",
-      "sha256": "df409cf1277f3f8b2385b50145d25b359142c5b6d13d906978e3d3b09d792ebe",
+      "sha256": "0885f023b948a9f03a283f851771af7a2915c8d84fb896e459f74fbf590e4e30",
       "shard_id": "031",
       "source_line_end": 19333,
       "source_line_start": 19195,
@@ -288,6 +288,6 @@
   "source": {
     "line_count": 19333,
     "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
-    "sha256": "19c7b99009806153ce156f7a31c73d3f8480643cdbf16744b1791b671b85474b"
+    "sha256": "a2f912243432bd67a82cb30ddc6556b8a2aeed056b8b254e66eee6fe9bd9aeb6"
   }
 }
