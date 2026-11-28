@@ -43,6 +43,13 @@ Canonical terms and values:
 Behavioral rules:
 - Project Plan Package and Runtime Artifacts remain distinct families.
 - Runtime artifact lookup/indexing remains a projection concern rather than canonical artifact truth.
+
+<a id="section-2"></a>
+
+## 2. Artifact contracts and ownership
+
+See RAP-004 for the event taxonomy, RAP-005 for the index and projector, RAP-017 and RAP-018 for schemas and their owners, and RAP-020 for the Contracts and storage boundary.
+
 ## 3. Mechanism: one event type per artifact type
 
 
@@ -189,6 +196,12 @@ The artifact panel exposes artifact audit visibility as a dedicated searchable l
 Temporary instrumentation artifacts declare `instrumentation_id`, `collector_state` (`collector-state` in audit vocabulary), install/collect/remove lifecycle state, evidence sink, cleanup or rollback state, and owning Debug investigation refs. Debug instrumentation MUST NOT outlive its declared cleanup policy without an explicit failed-cleanup artifact or blocked recovery record.
 
 Runtime artifacts consume these cross-cutting owner contracts without re-owning them: large-dataset scaling contracts, cross-surface filter persistence, canonical time-source precedence, Debug evidence budgets and redaction defaults, debug adapter model, stale/live data signaling, chat/file-tree deep-link panel context, and receipt identity-extension fields after the storage/receipt owners land their fuller contract.
+
+<a id="section-5"></a>
+
+## 5. Investigation, export, and artifact presentation
+
+See RAP-012 through RAP-015 for investigation grouping, manifests, export, and external artifacts, RAP-021 for Browser recordings, and RAP-022 for MVP differentiators.
 
 ## 5A. Debug investigation grouping, manifests, and exports
 
@@ -674,9 +687,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Runtime_Artifacts_Panel.md
 canonical_text: >-
-  Runtime_Artifacts_Panel missing Section 2 and Section 5 parent headings are structural defects. Recovery is heading and anchor repair only:
-  parent sections should point to existing artifact event, projector, schema, browser recording, differentiator, storage, and contract PlanUnits
-  without creating new runtime artifact behavior.
+  The structural defect recorded as "Runtime_Artifacts_Panel missing §2 and §5" is resolved by the Section 2 and Section 5 headings and their anchors.
+  These headings route readers to the existing artifact event, projector, schema, Browser recordings, differentiator, storage, and contract PlanUnits.
 gui_related: true
 gui_classification_reason: Runtime Artifacts Panel is a user-visible panel, and missing section anchors affect visual/navigation documentation.
 depends_on: [RAP-002, RAP-003]
@@ -1345,7 +1357,7 @@ source_lineage:
 - Plans/FinalGUISpec.md
 - chat:teach-visual-specificity-challenge
 - chat:work-through-teach-gaps
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 - chat:teach-bundle-accepted-pmconcept-reference
 - Plans/Personas.md#11.8-teacher
 source_atom_ids:

@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L984
+Source lines: L62-L985
 
-Source SHA256: `810e2cb3b16993f5add2acb295d309834c2aba3cc0ce222ca184e06d9ecaf7ed`
+Source SHA256: `6f683baf41d056ce4f15778de3894a50baa3fc72bf8aa3fd22bf7fe44677176a`
 
 ---
 
@@ -66,7 +66,7 @@ plan_unit_id: ISI-003
 unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
-canonical_text: For GUI projects, Interview outputs include UI wiring artifacts ui/wiring_matrix.json and ui/ui_command_catalog.json, update Phase 3 Product/UX subagent responsibilities, preserve section 5.2 wiring/completeness requirements, and feed Contract Layer outputs under the UI wiring SSOTs.
+canonical_text: For GUI projects, Interview outputs include UI wiring artifacts ui/wiring_matrix.json and ui/ui_command_catalog.json, update Phase 3 Product/UX subagent responsibilities, follow the wiring completeness checks in Plans/chain-wizard-flexibility.md#certification-or-critical-block-cycle, and feed Contract Layer outputs under the UI wiring SSOTs.
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
 split_recommended: true
@@ -100,7 +100,8 @@ preserved_exact_tokens:
 - Plans/UI_Wiring_Rules.md
 - Plans/Wiring_Matrix.schema.json
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- The former §5.2 citation has no target in this document. The wizard certification checks cover GUI wiring completeness.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/UI_Wiring_Rules.md and Plans/Wiring_Matrix.schema.json own wiring schema semantics; this document owns interview output obligations.

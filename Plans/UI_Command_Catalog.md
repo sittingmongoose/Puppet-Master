@@ -7720,7 +7720,7 @@ source_lineage:
 - Plans/FinalGUISpec.md#19.6-natural-language-invocation-feedback
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Media_Generation_and_Capabilities.md#capability-usability-semantics
+- Plans/Media_Generation_and_Capabilities.md#MGAC-092
 source_atom_ids:
 - atom-0097
 - atom-0098

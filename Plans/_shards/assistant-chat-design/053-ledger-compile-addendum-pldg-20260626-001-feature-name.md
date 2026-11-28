@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L23969-L24309
 
-Source SHA256: `31e14fcd8a0f94f475feaa5d5c033c02d6b2676b6b201744ba70d183366ed763`
+Source SHA256: `073ac6e61b4e38ed2cfe14968991db7fdabdbbc5b3a09cc891f1e822719ba2ae`
 
 ---
 
@@ -217,7 +217,7 @@ source_lineage:
 - Plans/FinalGUISpec.md#F3-016-help-and-contextual-affordances
 - chat:teach-bundle-accepted-pmconcept-reference
 - Plans/FinalGUISpec.md#19.5-runtime-display-requirements
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 - Plans/assistant-chat-design.md#6-teach
 - chat:assistant-chat-threads-modeled-in-concept
 - Concepts/PMConcept.html#chat-panel

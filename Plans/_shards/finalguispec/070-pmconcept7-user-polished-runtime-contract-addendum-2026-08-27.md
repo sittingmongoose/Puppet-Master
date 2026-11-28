@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L35864-L36361
 
-Source SHA256: `7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180`
+Source SHA256: `c6c55eb92cc52d7147f93b5d07dd29e6b38e95ba8194f7e6e782ff8cc932eef8`
 
 ---
 
@@ -72,7 +72,7 @@ source_lineage:
   - Concepts/pm7-tools/base/PM7-base.html (retired PM7 input; source-lineage-only)
   - Concepts/pm7-tools/build_pm7.py (retired PM7 builder; source-lineage-only)
   - Concepts/PMConcept7.html (generated artifact; terminal bytes and hash are audit-owned)
-  - Plans/.audits/audit-20260830-001-pmconcept7-live-resize-preview/audit_report.json (current repo-local successor audit status; verdict remains report-owned)
+  - The 2026-08-30 live resize preview successor audit has browser-run and film records. Its audit-level report is absent, so these records establish only their own run or film results.
 preserved_exact_tokens: [Basic Dark, Basic Light, Friendly Dark, Friendly Light, Retro Dark, Retro Light, Glass Dark, Glass Light]
 negative_constraints:
   - "Do not treat PMConcept7 as product canon or as an implementation source."

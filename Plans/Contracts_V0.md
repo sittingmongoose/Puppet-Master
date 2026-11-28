@@ -24158,7 +24158,7 @@ source_lineage:
 - Plans/Runtime_Artifacts_Panel.md#runtime-artifact-identity-index-and-preview-rules
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 source_atom_ids:
 - atom-0097
 - atom-0098

@@ -2,9 +2,9 @@
 
 Source: `Plans/Shared_Integration_Runtime.md`
 
-Source lines: L1941-L2002
+Source lines: L1941-L2004
 
-Source SHA256: `9a52ef8e2a419be518431c82e2795ba07d3759f4950194e5cd485eed1f92eaae`
+Source SHA256: `8583cbb9f69fbce7f756e6e1438864dbf725f96799871d80456b3c5d1accbc9e`
 
 ---
 
@@ -68,5 +68,7 @@ negative_constraints:
   - Do not activate from request acceptance, stale cache, missing auth/profile proof, a destructive test, or static schema/catalog/wiring evidence.
   - Do not expose auth codes, tokens, credentials, protected browser content, raw provider errors, or unrelated provider/Backup data.
   - Do not claim native dispatch, handler execution, persistence, provider effects, protected-auth completion, capability verification, GUI execution, or runtime readiness.
-owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Multi-Account.md, Plans/Forge_Integrations.md, Plans/Repository_Automation.md, Plans/Backup_Restore_System.md]
+owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Multi-Account.md, Plans/Forge_Integrations.md, Plans/Backup_Restore_System.md]
+owner_boundary_notes:
+  - The former Repository_Automation.md hint named no existing owner document.
 ```
