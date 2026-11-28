@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L6649-L7022
+Source lines: L6649-L7024
 
-Source SHA256: `e4f7a846dd9cff29edd445aff37435b66049be00d2a4236128824ad1f255ab85`
+Source SHA256: `954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b`
 
 ---
 
@@ -144,7 +144,7 @@ canonical_text: >-
   widths and alignment; a partial final row does not stretch a lone card to full width, provider-heavy rooms
   prefer narrower taller cards, and the mixed-size stress/demo arrangement is not a product default. The seven-widget four-column table retained by UF-058 is legacy source
   lineage and migration compatibility, not the current default-board authority. A saved layout may override
-  current defaults only after its schema and default-set version migrate and its widget identities and supported
+  current defaults only after its schema and default-set version migrate and each widget identity and the supported
   geometry validate; otherwise the room falls back to the corrected current default with an explicit migration
   or reset disposition.
 gui_related: true
@@ -162,10 +162,10 @@ validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - tests/fixtures/usage_gui/presentation/curated_size_matrix.json (static contract fixture only)
   - tests/fixtures/usage_gui/presentation/persistence_migration_matrix.json (static contract fixture only)
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/runtime_size_render_observations"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/migration_observations"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-a.json (SHA-256 8854ac29226953201e1e3471afcbda815229ef82e8aacc86fea9afaa0b5bc288; first Usage pixel-review slice; readiness_claim=false)"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-b.json (SHA-256 5c59b7a3e0a57e2ba2c7b3593ac43a90e231adf895a950b32f577c21042869c1; second Usage pixel-review slice; readiness_claim=false)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/raw-results.json#/runtime_size_render_observations (SHA-256 542bdb65b7720d2c760779368a6972a64ed1d8d8d9a99fe52b887eab0ca2415d)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/raw-results.json#/migration_observations (SHA-256 542bdb65b7720d2c760779368a6972a64ed1d8d8d9a99fe52b887eab0ca2415d)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/audit_report.json#/runtime/evidence_roles/independent_visual (SHA-256 141afe4a18499ad795018fd00d401f692ba869b9f2eda20df66fd26f14c59ea7; audit-owned final-exact review mapping)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/independent-visual-review.json (SHA-256 309904d127cfdee813ab1a9171a2ea36d8134fe856742d9004e4c80021953f0f; exact-target concept review; readiness_claim=false)"
 risk_class: usage_bad_default_or_stale_layout_override
 reasoning_tier: high
 context_scope: usage_curated_defaults_migration
@@ -178,6 +178,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - The run-002 observations and split pixel-review receipts are historical audit material. The audit-owned mapping identifies the final-exact independent review.
   - "Concepts/pm7-tools/base/PM7-base.html (historical PM7 prototype lineage only)"
   - "Concepts/pm7-tools/build_pm7.py (historical PM7 prototype lineage only)"
   - "Concepts/PMConcept7.html (look-and-behaviour reference only)"
@@ -321,11 +322,11 @@ validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - tests/fixtures/usage_gui/presentation/curated_size_matrix.json (static contract fixture only)
   - tests/fixtures/usage_gui/presentation/widget_content_tiers.json (static contract fixture only)
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/runtime_size_render_observations"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/t35-t37-focused-verification.json"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/visual-census.json"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-a.json (SHA-256 8854ac29226953201e1e3471afcbda815229ef82e8aacc86fea9afaa0b5bc288; first Usage pixel-review slice; readiness_claim=false)"
-  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-b.json (SHA-256 5c59b7a3e0a57e2ba2c7b3593ac43a90e231adf895a950b32f577c21042869c1; second Usage pixel-review slice; readiness_claim=false)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/raw-results.json#/runtime_size_render_observations (SHA-256 542bdb65b7720d2c760779368a6972a64ed1d8d8d9a99fe52b887eab0ca2415d)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/t35-t37-focused-verification.json (SHA-256 002f2dbdd49b9df698a59bbd6e552768f85ac7d599ad4e77901d0563c0847721)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/visual-census.json (SHA-256 67603721480117cc999366d21ef811ee25cda0da7c64f50b6df3df45bf70a610)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/audit_report.json#/runtime/evidence_roles/independent_visual (SHA-256 141afe4a18499ad795018fd00d401f692ba869b9f2eda20df66fd26f14c59ea7; audit-owned final-exact review mapping)"
+  - "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/independent-visual-review.json (SHA-256 309904d127cfdee813ab1a9171a2ea36d8134fe856742d9004e4c80021953f0f; exact-target concept review; readiness_claim=false)"
 risk_class: usage_named_widget_width_regression
 reasoning_tier: high
 context_scope: usage_polished_widget_width_coverage
@@ -338,6 +339,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - The run-002 observations and split pixel-review receipts are historical audit material. The audit-owned mapping identifies the final-exact independent review.
   - "Concepts/pm7-tools/base/PM7-base.html (historical PM7 prototype lineage only)"
   - "Concepts/pm7-tools/build_pm7.py (historical PM7 prototype lineage only)"
   - "Concepts/PMConcept7.html (look-and-behaviour reference only)"

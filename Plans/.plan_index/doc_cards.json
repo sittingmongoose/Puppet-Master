@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "073ac6e61b4e38ed2cfe14968991db7fdabdbbc5b3a09cc891f1e822719ba2ae",
+      "sha256": "a2d7b44f7ccc087fec66b021dfbb7eed5e2cc361ad62d539c41b2e196a7a0df0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -8423,7 +8423,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "e6d22399262fb02cf6d4920dbe1363aa9b27ff323c9bb60a9e88c237388fc97d",
+      "sha256": "e2e8789bb740e9526c633cb971a1addf6ff4aed0eae5dd6505598037253f5d17",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1009
@@ -12716,7 +12716,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1079,
+      "line_count": 1087,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "6f683baf41d056ce4f15778de3894a50baa3fc72bf8aa3fd22bf7fe44677176a",
+      "sha256": "d7986fe7a49dd22b508a569d02583a3e9d58af156363906d21755d5745af6e7b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -19257,7 +19257,7 @@
         "Plans/usage-feature.md",
         "future run-mode resolver"
       ],
-      "line_count": 2011,
+      "line_count": 2013,
       "path": "Plans/Run_Modes.md",
       "plan_unit_count": 53,
       "plan_unit_ids": [
@@ -19371,7 +19371,7 @@
         "worktree_binding_drift",
         "worktree_gui_affordance_drift"
       ],
-      "sha256": "0b14cf125b2b0fa0ef91f570f760eb11ea3a3daf8a33de628d38caac8f588e6a",
+      "sha256": "bdf8abf7584f28433ed2dc23e8d59d4502295f9a63f19358435f4c0010a27701",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 52,
@@ -19453,7 +19453,7 @@
         "future runtime artifact rows",
         "future runtime artifacts panel"
       ],
-      "line_count": 4414,
+      "line_count": 4417,
       "path": "Plans/Runtime_Artifacts_Panel.md",
       "plan_unit_count": 79,
       "plan_unit_ids": [
@@ -19603,7 +19603,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "06581f2cdd37d156acdea5c20d027c8c539e71e4ab43a7511134b8bcdf7835a6",
+      "sha256": "29b478c7cf189884107b1929539a3848bc9a49805971921b8a5a08214ee7228c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -24311,7 +24311,7 @@
         "version_exact_opener_drift",
         "wiring_duplication_or_teardown_leak"
       ],
-      "sha256": "1825e7e5610c29ee4021788a7b4c9102cbadc53d18f7b3d1d75f68ca2188b52f",
+      "sha256": "adf1c208b3847ab7ee8c73b52e417e76c3d26b4346ceee58303100a98dac4f71",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 41
@@ -24426,7 +24426,7 @@
         "Plans/usage_run_estimate_contracts.schema.json",
         "future usage events"
       ],
-      "line_count": 7687,
+      "line_count": 7689,
       "path": "Plans/usage-feature.md",
       "plan_unit_count": 108,
       "plan_unit_ids": [
@@ -24581,7 +24581,7 @@
         "usage_workspace_state_orphan_or_preview_persistence",
         "vision_usage_attribution_gap"
       ],
-      "sha256": "e4f7a846dd9cff29edd445aff37435b66049be00d2a4236128824ad1f255ab85",
+      "sha256": "954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -24624,16 +24624,18 @@
         "acknowledgement rollback",
         "and low-resource fixtures",
         "continuity",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/audit_report.json#/runtime/evidence_roles/independent_visual (SHA-256 141afe4a18499ad795018fd00d401f692ba869b9f2eda20df66fd26f14c59ea7; audit-owned final-exact review mapping)",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/browser-verification-report.json",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/interaction-visual-supplement-verification.json",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/migration_observations",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/room_disclosure_width_observations",
-        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/runtime_size_render_observations",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/raw-results.json#/transaction_interaction_observations",
-        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-a.json (SHA-256 8854ac29226953201e1e3471afcbda815229ef82e8aacc86fea9afaa0b5bc288; first Usage pixel-review slice; readiness_claim=false)",
-        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/reviews/independent-usage-review-b.json (SHA-256 5c59b7a3e0a57e2ba2c7b3593ac43a90e231adf895a950b32f577c21042869c1; second Usage pixel-review slice; readiness_claim=false)",
         "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/t35-t37-focused-verification.json",
-        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-002/visual-census.json",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/independent-visual-review.json (SHA-256 309904d127cfdee813ab1a9171a2ea36d8134fe856742d9004e4c80021953f0f; exact-target concept review; readiness_claim=false)",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/raw-results.json#/migration_observations (SHA-256 542bdb65b7720d2c760779368a6972a64ed1d8d8d9a99fe52b887eab0ca2415d)",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/raw-results.json#/runtime_size_render_observations (SHA-256 542bdb65b7720d2c760779368a6972a64ed1d8d8d9a99fe52b887eab0ca2415d)",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/t35-t37-focused-verification.json (SHA-256 002f2dbdd49b9df698a59bbd6e552768f85ac7d599ad4e77901d0563c0847721)",
+        "evidence_ref: Plans/.audits/audit-20260828-001-pmconcept7-usage-successor/browser/runs/run-063-final-exact-matrix/visual-census.json (SHA-256 67603721480117cc999366d21ef811ee25cda0da7c64f50b6df3df45bf70a610)",
         "future GUI Usage fixture suite",
         "future GUI usage projection fixture suite",
         "future Usage page projection and policy-boundary fixtures",
@@ -25299,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T21:33:28Z",
+  "generated_at_utc": "2026-11-28T21:41:04Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

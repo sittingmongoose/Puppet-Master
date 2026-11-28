@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L680-L716
+Source lines: L682-L719
 
-Source SHA256: `06581f2cdd37d156acdea5c20d027c8c539e71e4ab43a7511134b8bcdf7835a6`
+Source SHA256: `29b478c7cf189884107b1929539a3848bc9a49805971921b8a5a08214ee7228c`
 
 ---
 
@@ -19,13 +19,14 @@ status: accepted
 owner_doc: Plans/Runtime_Artifacts_Panel.md
 canonical_text: >-
   The structural defect recorded as "Runtime_Artifacts_Panel missing §2 and §5" is resolved by the Section 2 and Section 5 headings and their anchors.
-  These headings route readers to the existing artifact event, projector, schema, Browser recordings, differentiator, storage, and contract PlanUnits.
+  Section 2 routes to the artifact family boundary in RAP-003. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing.
+  Browser recordings are covered by RAP-021.
 gui_related: true
 gui_classification_reason: Runtime Artifacts Panel is a user-visible panel, and missing section anchors affect visual/navigation documentation.
-depends_on: [RAP-002, RAP-003]
+depends_on: [RAP-002, RAP-003, RAP-006]
 unblocks: []
 acceptance_criteria:
-  - Section 2 and Section 5 anchors are restored or explicitly aliased without changing runtime artifact semantics.
+  - Section 2 resolves to the two artifact families. Section 5 resolves to canonical IDs and the task_id rule. Historical heading slugs resolve to the restored sections.
   - Artifact envelope routing remains owned by Contracts and storage where applicable.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

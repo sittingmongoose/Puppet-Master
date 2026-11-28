@@ -45,10 +45,11 @@ Behavioral rules:
 - Runtime artifact lookup/indexing remains a projection concern rather than canonical artifact truth.
 
 <a id="section-2"></a>
+<a id="2-artifact-contracts-and-ownership"></a>
 
-## 2. Artifact contracts and ownership
+## 2. Two artifact families (no conflation)
 
-See RAP-004 for the event taxonomy, RAP-005 for the index and projector, RAP-017 and RAP-018 for schemas and their owners, and RAP-020 for the Contracts and storage boundary.
+See [RAP-003](#rap-003---purpose-scope-and-family-boundary) for the boundary between the Project Plan Package for user-project outputs and Runtime Artifacts for agent-run outputs.
 
 ## 3. Mechanism: one event type per artifact type
 
@@ -198,10 +199,11 @@ Temporary instrumentation artifacts declare `instrumentation_id`, `collector_sta
 Runtime artifacts consume these cross-cutting owner contracts without re-owning them: large-dataset scaling contracts, cross-surface filter persistence, canonical time-source precedence, Debug evidence budgets and redaction defaults, debug adapter model, stale/live data signaling, chat/file-tree deep-link panel context, and receipt identity-extension fields after the storage/receipt owners land their fuller contract.
 
 <a id="section-5"></a>
+<a id="5-investigation-export-and-artifact-presentation"></a>
 
-## 5. Investigation, export, and artifact presentation
+## 5. Canonical IDs and task_id rule
 
-See RAP-012 through RAP-015 for investigation grouping, manifests, export, and external artifacts, RAP-021 for Browser recordings, and RAP-022 for MVP differentiators.
+See [RAP-006](#rap-006---attribution-envelope-bridges) and the [4B attribution rules](#rap-4b-acceptance-carry-through) for canonical IDs and bridge precedence. Artifact opens resolve by `artifact_id`, and `attempt_id` anchors local execution attribution.
 
 ## 5A. Debug investigation grouping, manifests, and exports
 
@@ -688,13 +690,14 @@ status: accepted
 owner_doc: Plans/Runtime_Artifacts_Panel.md
 canonical_text: >-
   The structural defect recorded as "Runtime_Artifacts_Panel missing §2 and §5" is resolved by the Section 2 and Section 5 headings and their anchors.
-  These headings route readers to the existing artifact event, projector, schema, Browser recordings, differentiator, storage, and contract PlanUnits.
+  Section 2 routes to the artifact family boundary in RAP-003. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing.
+  Browser recordings are covered by RAP-021.
 gui_related: true
 gui_classification_reason: Runtime Artifacts Panel is a user-visible panel, and missing section anchors affect visual/navigation documentation.
-depends_on: [RAP-002, RAP-003]
+depends_on: [RAP-002, RAP-003, RAP-006]
 unblocks: []
 acceptance_criteria:
-  - Section 2 and Section 5 anchors are restored or explicitly aliased without changing runtime artifact semantics.
+  - Section 2 resolves to the two artifact families. Section 5 resolves to canonical IDs and the task_id rule. Historical heading slugs resolve to the restored sections.
   - Artifact envelope routing remains owned by Contracts and storage where applicable.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
