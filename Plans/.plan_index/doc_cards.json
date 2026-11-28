@@ -14961,7 +14961,7 @@
         "skills_plugins_coverage_rows",
         "stable_anchor_repair_audit_findings"
       ],
-      "sha256": "ac5db5315a061fe749f6fd14ff6bc3acf2fa4cd8b3a89f8c67094cffb2dc1e1f",
+      "sha256": "1d48b53fe4473a9e492b663600ef4f7c347e87745e41723935b192a7c81917b2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 17
@@ -19603,7 +19603,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "29b478c7cf189884107b1929539a3848bc9a49805971921b8a5a08214ee7228c",
+      "sha256": "21fe34ee13ccbecf0b9d88ff6584d0129e3cb843f76c8fedb40132d3f05aa49f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -25301,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T21:41:04Z",
+  "generated_at_utc": "2026-11-28T21:57:43Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
