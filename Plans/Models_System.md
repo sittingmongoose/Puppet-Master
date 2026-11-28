@@ -9789,7 +9789,7 @@ acceptance_criteria:
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
   - Provider lifecycle states, transition triggers and the terminal removed state are defined in the MS-135 provider lifecycle table below.
-  - Explicit provider Disable from configured, healthy or degraded changes eligibility for future work only.
+  - Explicit provider Disable is offered from discovered, configured, healthy and degraded and changes eligibility for future work only; Remove is offered only from disabled, so removal always takes two steps (Jared, card TS-Q4, 2026-11-28).
   - EffortSettlementReceipt records requested_effort, effective_effort, clamp_reason, model_id, account_id, token_budget, cost_ceiling_microusd?, and settlement_reason.
   - ModelSelectionRouter applies account_entitlement as an eligibility gate and scores eligible provider/model candidates by capability_match, route_health, cost, latency, context_window, and user_preference with deterministic tie-break by configured priority then provider_id/model_id.
   - EntitlementQuotaSettlement, ProviderPolicyRuleset, ProviderMetadataReplayPolicy, and ProviderErrorEnvelope carry concrete fields for quota_state, policy_decision, replay_window_ms, HTTP/status/body_class/request_id/retryability, and redaction policy.
@@ -9870,20 +9870,23 @@ future work only and preserves the provider's account/profile rows and saved def
 | From | To | Trigger |
 | --- | --- | --- |
 | `discovered` | `configured` | The entry's provider configuration is saved. |
+| `discovered` | `disabled` | The provider is explicitly disabled. |
 | `configured` | `healthy` | Route health verification succeeds. |
 | `healthy` | `degraded` | Route health evidence reports degraded service. |
 | `degraded` | `healthy` | Route health verification confirms recovery. |
 | `configured` | `disabled` | The provider is explicitly disabled. |
 | `healthy` | `disabled` | The provider is explicitly disabled. |
 | `degraded` | `disabled` | The provider is explicitly disabled. |
-| `disabled` | `configured` | The provider is explicitly re-enabled. |
+| `disabled` | `configured` | The provider is explicitly re-enabled and a provider configuration is saved. |
+| `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
 Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
 
-Whether Disable is offered on a `discovered` entry is undecided. Remove is specified from `disabled`.
-Remove from `discovered`, `configured`, `healthy` or `degraded`, and the result of repeating Remove on a
-`removed` entry, are undecided. The `removed` state remains terminal.
+Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
+included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
+`degraded` must be turned off first, so removal always takes two steps and a setup is hard to lose by accident
+(Jared, card TS-Q4, 2026-11-28: "B. Turn off first, then remove"). The `removed` state remains terminal.
 
 **MS-135 resolver record example (2026-11-25).** The resolver record is the shared record from "Resolver inputs and emit shape" above; that section stays the authority for its fields. The MS-135 spellings below carry exactly the same values under the names that fallback, clamp and picker consumers read. A record where an MS-135 spelling and its emit-shape field differ is invalid and is rejected with `resolver_record_invalid`.
 

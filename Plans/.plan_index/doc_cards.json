@@ -13668,7 +13668,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10625,
+      "line_count": 10628,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13951,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "950f2f14fcbe985c2e088a86ff321d4aebc49ea1a9db3fc186baf48580bd6179",
+      "sha256": "1b2553d4680f5d661d4b0a2fe313e86e404c42a58e64e339b6c0b4538af38802",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -25301,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-28T22:12:42Z",
+  "generated_at_utc": "2026-11-28T22:31:28Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
