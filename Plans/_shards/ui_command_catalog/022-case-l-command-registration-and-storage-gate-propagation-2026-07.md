@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L11270-L12629
 
-Source SHA256: `ec0224b25779cf197337f593c8657a531aee7eed6ff16364872430026f8bff1e`
+Source SHA256: `5117b5f80d7a1f6b001d9e1fa87d4f311c5243f837dc3ab75877d621adc59fe0`
 
 ---
 
@@ -694,7 +694,7 @@ canonical_text: >-
   the queue and precondition_failed with already_dispatched for one already sent; cmd.chat.platform and
   cmd.chat.plan_thoroughness return invalid_request for a value the owner refuses as outside the platform registry
   or the three levels, and precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of
-  the six may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses.
+  the six may also return permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the response carries the CV-333 code that UCC-056 pairs with its failure_code.
 gui_related: true
 gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]

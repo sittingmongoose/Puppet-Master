@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-28T20:14:58Z",
+  "generated_at_utc": "2026-11-28T20:42:44Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -47953,7 +47953,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "ec0224b25779cf197337f593c8657a531aee7eed6ff16364872430026f8bff1e",
+        "expected": "5117b5f80d7a1f6b001d9e1fa87d4f311c5243f837dc3ab75877d621adc59fe0",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -47965,7 +47965,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "9d1cbfb82458508cfd614efd0e309660c23075effe1fa539bdddedc3ddf7d3f2",
+        "expected": "1825e7e5610c29ee4021788a7b4c9102cbadc53d18f7b3d1d75f68ca2188b52f",
         "source_path": "Plans/UI_Wiring_Rules.md"
       },
       {

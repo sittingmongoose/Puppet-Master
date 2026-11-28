@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L1301-L7156
 
-Source SHA256: `ec0224b25779cf197337f593c8657a531aee7eed6ff16364872430026f8bff1e`
+Source SHA256: `5117b5f80d7a1f6b001d9e1fa87d4f311c5243f837dc3ab75877d621adc59fe0`
 
 ---
 
@@ -3218,7 +3218,7 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   when the thread is missing or already deleted; precondition_failed with failure_detail confirmation_required when
   the confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the dispatcher
   as invalid_args), with active_run_in_thread while a run is active in the thread,
-  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. A legal hold
+  and with a null failure_detail when deletion_family_available is unmet; or permission_denied. Dispatch-level failures keep their CV-333 UICommandError codes on the dispatcher response and are not repeated in failure_code: the dispatcher refuses invalid or missing arguments (invalid_args) and a declared precondition unmet at admission (blocked_state_required); the owner reports precondition_failed, with its failure_detail, only for a condition that changed after admission, which it rechecks when it commits, and invalid_request only for a value the args schema accepts and the owner refuses. When the owner refuses, the dispatcher response carries the CV-333 code paired with its failure_code, following the Goal cancellation profile in Plans/storage-plan.md (drafted). invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable; command_not_registered with unknown_command; cancelled with internal_error. This failure_code rule applies to every command whose result is ChatOwnerCommandResultV2. Which of outcome rejected or blocked a refusal returns is not stated (provenance gap). A legal hold
   is not a failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits
   for the hold.
 
