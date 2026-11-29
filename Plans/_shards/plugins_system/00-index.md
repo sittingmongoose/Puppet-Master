@@ -1,36 +1,36 @@
 # Shard Index: Plans/Plugins_System.md
 
-Generated: 2026-11-28T23:01:11Z
+Generated: 2026-11-29T21:18:19Z
 
-Source SHA256: `b9097061cec19afed61e951f285cdc138176889c75b1bbe7f16b811284090aab`
+Source SHA256: `52197632b0b0c62ca4eac42bb2b3787e031faf3979cc6994396d875092736d3b`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `9542841cc7213ad29827088e63df2c68966340279e5c516f49d68f9b477cf44b`
-- [002 - 0. Scope and SSOT status](002-0.-scope-and-ssot-status.md) L6-L36 `e4769617e52d882601eee4705499f95b0af65a7e99e236a76e3a21b28c2b8355`
-- [003 - 1. Definitions](003-1.-definitions.md) L38-L52 `fdb617ba7ff2fe18508797bfab8ba51425db3e15fe71057c9b397350ccb70d3a`
-- [004 - 2. Discovery and storage](004-2.-discovery-and-storage.md) L54-L107 `d9de690aaa921ca0ac219aa8eacb34a3ec3b7592a28bf5789a2a3f76b22d9538`
-- [005 - 3. Load order and execution model](005-3.-load-order-and-execution-model.md) L109-L171 `518194679a8af6aea32be5dbdad9d343b3b85a06b090fa93e9756b744a4c8a03`
-- [006 - 4. Hook events](006-4.-hook-events.md) L173-L323 `aa573c6383e780fbc9a375e07de20cd23956cd7cd4a2b0152c6dbc4b3061a410`
-- [007 - 5. Hook return semantics](007-5.-hook-return-semantics.md) L325-L345 `d2771942a10e517d949b6d73f66cdd2dec46bb78904465ba611c3998fd6af64a`
-- [008 - 6. Custom tool registration](008-6.-custom-tool-registration.md) L347-L390 `ca8070f8599368c5a6fc7b90c9c5d18bacabd2316d5acf7aa73236cea34b8be3`
-- [009 - 7. Plugin configuration](009-7.-plugin-configuration.md) L392-L446 `6484172e418439bb87462b57af7bc2c26a6b6042cc170b23047127bba1def542`
-- [010 - 8. Structured plugin logging](010-8.-structured-plugin-logging.md) L448-L475 `0c73dd6497c9f13803734b50aa9755c211c728bde2e06927b96963394bd41b24`
-- [011 - 9. GUI requirements](011-9.-gui-requirements.md) L477-L521 `c424e09f91aef57da6121612d044bc6b319416346c5899761939e549b767bc4b`
-- [012 - 10. OpenCode baseline and Puppet Master deltas](012-10.-opencode-baseline-and-puppet-master-deltas.md) L523-L545 `dd50ee6249e90930e2d3af5e5464b27116799f63ca1ad803ceea53e6b065f0da`
-- [013 - 11. Acceptance criteria](013-11.-acceptance-criteria.md) L547-L589 `a28c1af47aeb10491aca0c639c8f6be3137b130e34c49fe81bfc205f7dd98f9d`
-- [014 - Hook/Block Integration Addendum (2026-03-08)](014-hook-block-integration-addendum-2026-03-08.md) L591-L602 `a22450c9ef004582bf9530429dcb9c6f63ec5007a863588d5341a0f2958066d7`
-- [015 - Plugin Block Runtime Canonical Alignment (2026-03-09)](015-plugin-block-runtime-canonical-alignment-2026-03-09.md) L603-L610 `f423aa224521c1d91e06b27569c24c91bc4f958a75beb0be9f0d771060a71eec`
-- [016 - Plugin Block Runtime Taxonomy Consolidation Addendum (2026-03-09)](016-plugin-block-runtime-taxonomy-consolidation-addendum-2026-03-09.md) L611-L618 `d2f1ba5630eb2e392bfbf8e5ed9133dd29b26f2e7263038da51f559b9c0a1655`
-- [017 - Plugin Hook Blocked Specification Addendum](017-plugin-hook-blocked-specification-addendum.md) L620-L642 `459074eefada726bf66013b8bda3ae4a52300853b5b0a54217a648638c4f2344`
-- [018 - Owner / Consumer Map](018-owner-consumer-map.md) L644-L648 `56aa1b324cd56a6ccf39756bde3e5327e3d9f8169d4b2bdb2d7079f38fd0331c`
-- [019 - PlanUnits](019-planunits.md) L650-L4087 `4355eab0891c22d4a2f3624ecaff1db3e0245b43d39b2555e895fcaba925fef5`
-- [020 - Migration Coverage](020-migration-coverage.md) L4089-L4102 `4ea28e2775604f56456506e3685a4be10d3e584d5270e530005124d1c7379177`
-- [021 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](021-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L4104-L4183 `22dafe1c24575743a45aa5543ee0119cd543fc6a01da92d14a1a41f37fdf95f2`
-- [022 - FABLE Residual Plugin Contract Cleanup Addendum - 2026-07-07](022-fable-residual-plugin-contract-cleanup-addendum-2026-07-07.md) L4185-L4251 `83b5acd3b89c6d0b7a1cb35bf15e48767071a5787f795ac80c40aaaf1a139f1f`
-- [023 - PM-Internal Interchange, Target Adapter, And PM-Native Package Contract Addendum - 2026-08-31](023-pm-internal-interchange-target-adapter-and-pm-native-package-con.md) L4253-L4456 `af535db9802d2f388d23ce2fe9d630b0106cc5d86456a59a0377c0520de08b75`
-- [024 - Typed Lifecycle Command Closure Addendum](024-typed-lifecycle-command-closure-addendum.md) L4458-L4534 `d4071215328fd39dc960940e0d412abe37380adfde66ac776863344246d8c976`
-- [025 - Owner Static Contract Gap Closure Addendum - 2026-09-01](025-owner-static-contract-gap-closure-addendum-2026-09-01.md) L4536-L4594 `1079fcb9a323b3375b974935834b9c96c25ae959b5905530fd498d42b98c8ba8`
-- [026 - Retained Packet Candidate Inventory (Non-Canonical And Non-Emitting)](026-retained-packet-candidate-inventory-non-canonical-and-non-emitti.md) L4596-L4979 `e88247a23f091aab30b13c51aea2f0b51dd2c0c26be7cd044ca984dbfc6d1f3b`
+- [001 - Preamble](001-preamble.md) L1-L4 `cf569e861db7f2821b34c54723182b5a8899914e83ad2363c81359f342400b67`
+- [002 - 0. Scope and SSOT status](002-0.-scope-and-ssot-status.md) L6-L36 `24d00fa34db089029ad4a4964ef9c942a7f18c1658a9a2d3f38ce5a2e20e4977`
+- [003 - 1. Definitions](003-1.-definitions.md) L38-L52 `5309c9bebe2b30418142e55ae285fa38d9a649c9566c2cb93372043e5b2ae46c`
+- [004 - 2. Discovery and storage](004-2.-discovery-and-storage.md) L54-L107 `e274b10968e304fd95c4fa36d6925ffa695f24e89e9dc4eb3a9778f93f7b3ca6`
+- [005 - 3. Load order and execution model](005-3.-load-order-and-execution-model.md) L109-L171 `7d411f35d222603d318c6f3df915b4313f9ac16fca33834eb13b8d3409f08e40`
+- [006 - 4. Hook events](006-4.-hook-events.md) L173-L323 `1962111a620a31b091e45f9d9181d4700e8f8630a2a83fe9ae793ec6b7c1ce37`
+- [007 - 5. Hook return semantics](007-5.-hook-return-semantics.md) L325-L345 `e351b92fce7302dfe9efc3e4cc422abc08aa3802de28ff90f6b26dd7e3b4b043`
+- [008 - 6. Custom tool registration](008-6.-custom-tool-registration.md) L347-L390 `c01105b8a150da42c0a209fe0ed62bfb628e0bb61218491e194e338438ee3802`
+- [009 - 7. Plugin configuration](009-7.-plugin-configuration.md) L392-L446 `eb507f76c3798c54e4e89748d1f59a0695d706e6d87232cbd44f901e4f244b36`
+- [010 - 8. Structured plugin logging](010-8.-structured-plugin-logging.md) L448-L475 `b14827554aae511ab5492d377cc3c16e376a128c22ff396c261aabbda2d93613`
+- [011 - 9. GUI requirements](011-9.-gui-requirements.md) L477-L521 `efc31c0389ea552c94b904eaafb3ac6dbadf377c5a2efbd437cb28eab4b13266`
+- [012 - 10. OpenCode baseline and Puppet Master deltas](012-10.-opencode-baseline-and-puppet-master-deltas.md) L523-L545 `c453aea202bc6672a631b3290acc66bf39a01541e765ce5f52d5a3b66e43a78e`
+- [013 - 11. Acceptance criteria](013-11.-acceptance-criteria.md) L547-L589 `1bbcbe4185c7f49dff55c21bdce48a7b21fdf470aa1c32b793772a5ce61013c4`
+- [014 - Hook/Block Integration Addendum (2026-03-08)](014-hook-block-integration-addendum-2026-03-08.md) L591-L602 `55a15537aad835d96893ef49ad5a6036a4651d760655f55262042d6852efb26d`
+- [015 - Plugin Block Runtime Canonical Alignment (2026-03-09)](015-plugin-block-runtime-canonical-alignment-2026-03-09.md) L603-L610 `978af0517295ec667c0086ca8356426f81c3a07cdd9bdaa198d214b33dead9b1`
+- [016 - Plugin Block Runtime Taxonomy Consolidation Addendum (2026-03-09)](016-plugin-block-runtime-taxonomy-consolidation-addendum-2026-03-09.md) L611-L618 `5b65dc30488aac541dc69333129f65a3eb121f5adb828d2fed13136b63322fa5`
+- [017 - Plugin Hook Blocked Specification Addendum](017-plugin-hook-blocked-specification-addendum.md) L620-L642 `e6c3f3ce26f6ab02282465707a80cff06a1cc671ba14b4cdf7567e4016942565`
+- [018 - Owner / Consumer Map](018-owner-consumer-map.md) L644-L648 `ee1f97280c752ae797ea74a700cc366ed9b68190e49e5174160c4a78d18f07c2`
+- [019 - PlanUnits](019-planunits.md) L650-L4087 `88e84af99541a74bfcd3e4f6a892f39300cd58b22495b2075b7a3603ff33f744`
+- [020 - Migration Coverage](020-migration-coverage.md) L4089-L4102 `c8b216fac83542c6e9f76ef070697a3df23a4055ce778325371077dcd6f9dcca`
+- [021 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](021-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L4104-L4183 `5318a0a1540ae41a2d926c4966911eb47b159e44e2e7657ef189d31012aebdcf`
+- [022 - FABLE Residual Plugin Contract Cleanup Addendum - 2026-07-07](022-fable-residual-plugin-contract-cleanup-addendum-2026-07-07.md) L4185-L4251 `dfca414e0f3ccbc564c96aa5557e9bde62263283dca6162023213a043eaddb6e`
+- [023 - PM-Internal Interchange, Target Adapter, And PM-Native Package Contract Addendum - 2026-08-31](023-pm-internal-interchange-target-adapter-and-pm-native-package-con.md) L4253-L4456 `ba78238069844b49d526ea9afb0fcf52f8759696c7c39f51d2ae097e098d0871`
+- [024 - Typed Lifecycle Command Closure Addendum](024-typed-lifecycle-command-closure-addendum.md) L4458-L4534 `82b82ff9e8ec73fc62ed4f98fe84cc2708677da3ab7a8b16c21d23e0782df8ce`
+- [025 - Owner Static Contract Gap Closure Addendum - 2026-09-01](025-owner-static-contract-gap-closure-addendum-2026-09-01.md) L4536-L4594 `e0a832c85feb5f4c4de49687e118bc4807a82a5c95364b6cd8b6091efc8bb599`
+- [026 - Retained Packet Candidate Inventory (Non-Canonical And Non-Emitting)](026-retained-packet-candidate-inventory-non-canonical-and-non-emitti.md) L4596-L4979 `95c1976b6d304705b095d303250465aa2900c8feaa66e5649ecba9f7feb22996`

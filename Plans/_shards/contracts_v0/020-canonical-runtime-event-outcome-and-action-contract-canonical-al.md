@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L7982-L8270
 
-Source SHA256: `9040fe4c382ee2b719f80c60d56aab1ae98dc5fcecd7ba999733ed4e7565c9b9`
+Source SHA256: `edd01991d1edda294d4e72de56b543313dbfb8bb92a1d2df7889c12b4bc2c571`
 
 ---
 
@@ -198,7 +198,7 @@ Each family definition is a closed object (`additionalProperties: false`). The s
 7. **Closed domains.** `status`, `terminal_status`, `claim_kind`, `claim_confidence`, `crash_reason` and `abort_reason` take exactly the values OSI-438 lists. `status` never takes a terminal value.
 8. **EventRecord joins.** A coordination EventRecord has `scope_kind` `project` and the payload's `project_id` and `run_id`. Its `thread_id` and `node_id` equal the payload's, or are null when the payload omits them; `attempt_id` is null. Its `event_type` names the family and its `payload_schema_id` is the family's schema ID. Its `idempotency_key` equals the payload's. `payload_ref` is null, `redaction_profile` is `no_secrets` and `replay_policy` is `dedupe_by_idempotency_key`. `event_id` and `idempotency_key` follow SP-320's recipe. `occurred_at_utc` equals the payload's family timestamp: `started_at_utc`, `observed_at_utc`, `finished_at_utc`, `detected_at_utc` or `aborted_at_utc`. The payload's `observed_at_utc` is the time the producer observed the change. The envelope's `observed_at_utc` stays Storage's writer-observed time. `actor_ref` names the component that initiated the event through `AgentCoordinator`: the Orchestrator or scheduler path for registration, updates and unregistration, the scheduler or crash detector for a crash, and the resolving component for an abort.
 9. **Precedence.** These rows and the closed schema govern over the Orchestrator sketch structs: `RegisterAgent`, `AgentStatusUpdate`, `AgentOperationUpdate`, `AgentFileOwnershipUpdate`, `AgentTerminalUpdate`, `FileActivityClaim` and the projection JSON example. Those sketches are source lineage, and OSI-438 maps their fields.
-10. **The debug mirror row.** `debug_mirror_exported` is prepared from its row, with `schema_version`, so that Storage's record family covers every key shape. It stays not admitted, and gets no identity recipe or producer binding here. The family is retired (Plans/Decision_Log.md#DL-270, Plans/storage-plan.md#SP-339): no mirror file is exported and nothing emits it, so it has no producer, command, route, storage port or reader binding to name; `pm export` writes JSON or JSONL on request and emits no event.
+10. **The debug mirror row.** `debug_mirror_exported` is prepared from its row, with `schema_version`, so that Storage's record family covers every key shape. It stays not admitted, and gets no identity recipe or producer binding here. The family is retired (Plans/Decision_Log.md#DL-270, Plans/storage-plan.md#SP-339): no mirror file is exported and nothing emits it, so it has no producer, command, route, storage port or reader binding to name; `pm export` writes JSON on request and emits no event.
 
 ##### CV-353 - Closed Coordination Payload Schema Binding
 
