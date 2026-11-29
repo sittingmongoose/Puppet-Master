@@ -1697,6 +1697,69 @@ export async function reverseAfterEndRoute(t, surface) {
 	}
 	for (const row of reverseVerdict(runs)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
 }
+/* INTEG4 fix 3 (R154 M1): a trusted press on plain text of a fresh Code & Tools (focus on the body; Chrome's scroller for
+   the key is the paragraph pressed), then a trusted press on a non-interactive point of the app header, outside the
+   Settings document, then End. Main leaves the document still at its top; c6c61196ca kept the paragraph, took End and
+   landed the document 19,179 px down (19,214 in the sandbox), 3/3 per surface on the Quadro P1000 and the RTX 3090. The
+   kit's own stand-in for the pressed node passed an outside node straight to the listener, which is how this went unseen. */
+export const R154_HEADER = { trials: 3 };
+export function headerEndVerdict(runs) {
+	const list = Array.isArray(runs) ? runs : [];
+	const ran = (r) => !!r && r.presses.length === 2 && r.presses.every((p) => p.trusted) && r.presses[0].inDoc &&
+		!r.presses[0].shell && r.presses[1].shell && r.before.body === true && r.before.top < 2 && r.before.cold > 0 && r.before.room > 600 && r.key && r.key.trusted && r.key.focus === 'BODY';
+	const kept = (r) => ran(r) && r.key.prevented === false && r.after.top < 2 && r.after.room > 600;
+	const line = (r) => r && r.after ? `document ${Math.round(r.before.top)} -> ${Math.round(r.after.top)} px (room ${Math.round(r.after.room)}), End taken ${!!(r.key && r.key.prevented)}, focus ${r.key ? r.key.focus : '?'}, presses ${r.presses.map((p) => `${p.tag}${p.shell ? ' outside' : ''}`).join(' then ')}` : 'no reading';
+	return [
+		{ name: 'every trial was a trusted press on plain Settings text, then a trusted press in the app header outside Settings (non-interactive), with focus on the body and unmounted pages ahead',
+			ok: list.length > 0 && list.every(ran), detail: list.filter((r) => !ran(r)).map(line).join('; ') || `${list.length} trials` },
+		{ name: 'End after the app-header press is not cancelled and leaves the Settings document still (main\'s behaviour; R154 M1)', ok: list.length > 0 && list.every(kept), detail: list.map(line).join('; ') || 'no trial' }
+	];
+}
+export async function headerEndRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface), off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null, runs = [];
+	for (let k = 1; k <= R154_HEADER.trials; k++) {
+		await a152Chapter(t, f, 'general', 700); await a152Chapter(t, f, 'code', 300);
+		/* plain text of the first view (a paragraph inside no control) and a non-interactive point of the app header above
+		   the document, under no pointer cursor (R154's own procedure) */
+		const at = await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), root = document.querySelector('#pm-settings-root'), b = d.getBoundingClientRect();
+			const blocked = 'a,button,input,textarea,select,summary,label,[tabindex],[contenteditable],[role="button"],[data-action]';
+			let text = null, shell = null;
+			for (const p of d.querySelectorAll('p')) {
+				const a = p.getBoundingClientRect(), x = a.left + 16, y = a.top + a.height / 2, el = document.elementFromPoint(x, y);
+				if (a.width > 50 && a.height > 8 && y > b.top + 30 && y < b.bottom - 40 && p.contains(el) && !el.closest(blocked)) { text = { x, y }; break; }
+			}
+			for (let y = 10; y < b.top - 2 && !shell; y += 8) for (let x = 24; x < innerWidth - 24; x += 18) {
+				const el = document.elementFromPoint(x, y);
+				if (!el || root.contains(el) || el.closest(blocked) || getComputedStyle(el).cursor === 'pointer') continue;
+				if (el === document.body || el === document.documentElement || el.closest('header,[id],[class]')) { shell = { x, y }; break; }
+			}
+			return { text, shell };
+		});
+		if (!at.text || !at.shell) { t.log(`${surface} header End ${k}: no plain text point or no app-header point (${JSON.stringify(at)})`); runs.push(null); continue; }
+		await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), root = document.querySelector('#pm-settings-root');
+			const R = window.__pscHeader = { presses: [], key: null };
+			const press = (e) => R.presses.push({ trusted: e.isTrusted, inDoc: d.contains(e.target), shell: !root.contains(e.target) && !d.contains(e.target), tag: e.target.tagName });
+			/* bubble, as the page's take-over is: prevented is read after it ran */
+			const key = (e) => { if (e.key === 'End') R.key = R.key || { trusted: e.isTrusted, prevented: e.defaultPrevented, focus: document.activeElement.tagName }; };
+			window.addEventListener('pointerdown', press, { capture: true, passive: true }); window.addEventListener('keydown', key);
+			window.__pscHeaderClose = () => { window.removeEventListener('pointerdown', press, { capture: true }); window.removeEventListener('keydown', key); };
+		});
+		await t.page.mouse.click((off ? off.x : 0) + at.text.x, (off ? off.y : 0) + at.text.y); await t.page.waitForTimeout(200);
+		await t.page.mouse.click((off ? off.x : 0) + at.shell.x, (off ? off.y : 0) + at.shell.y); await t.page.waitForTimeout(200);
+		const read = () => f.evaluate(() => { const d = document.querySelector('#pm-settings-root #settings-document'); return { top: d.scrollTop, room: d.scrollHeight - d.clientHeight - d.scrollTop, cold: d.querySelectorAll('[data-workspace-mounted="false"]').length, body: document.activeElement === document.body }; });
+		const before = await read();
+		await t.page.keyboard.press('End');
+		await t.page.waitForTimeout(900);
+		const after = await read();
+		const r = { before, after, ...(await f.evaluate(() => { window.__pscHeaderClose(); const { presses, key } = window.__pscHeader; return { presses, key }; })) };
+		t.log(`${surface} header End ${k}: ${JSON.stringify(r)}`);
+		runs.push(r);
+	}
+	for (const row of headerEndVerdict(runs)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
 /* A152 M4: alternating General and Code & Tools from the rail must let each replaced chapter document go. Each visit's
    page body is held by a WeakRef; after two collections, a body still alive but disconnected is a retained old root.
    Main retains none; A152: integration kept 47 roots (95,058 elements, +86 MiB) after 48 visits. */
@@ -1747,6 +1810,8 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 End on a focused roster row during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface);
 	/* INTEG4 fix 2 (R153 M1): the same after a press on the roster's background (focus on the body) */
 	tests[`R93 #4 End after a press on the roster background during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface, 'background');
+	/* INTEG4 fix 3 (R154 M1): Settings text press, then an app-header press outside Settings, then End */
+	tests[`R93 #4 End after a press in the app header outside Settings leaves the document still (${surface})`] = (t) => headerEndRoute(t, surface);
 	tests[`R93 #4 a wheel up as End reaches the bottom holds (${surface})`] = (t) => reverseAfterEndRoute(t, surface);
 	tests[`R93 #4 chapter switches release the replaced chapter documents (${surface})`] = (t) => chapterLifetimeRoute(t, surface);
 	/* FO-245 round 5 (option C) reverted the End/Home key listener, so End smooth-scrolled through unmounted pages again,

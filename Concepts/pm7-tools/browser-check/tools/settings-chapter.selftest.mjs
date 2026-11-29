@@ -872,12 +872,12 @@ const modeSpread = (img, rect) => {
 	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
 	assert.match(code, /\nconst O55FS_MAC = \/\^Mac\/\.test\(navigator\.platform \|\| ''\);\n/, 'macOS is told by the browser (its navigator.platform)');
-	const mac = cut("root.addEventListener('pointerdown', e => { o55fsPressed = e.target; }", '\n});\n');
+	const mac = cut("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.target; }", '\n});\n');
 	assert.equal((code.match(/O55FS_MAC/g) || []).length, 2, 'O55FS_MAC: declared and read once, by the modifier rule (no gate on the registration)');
 	assert.equal(code.includes('if (O55FS_MAC)'), false, 'the take-over is registered on every platform (pm7-build, 2026-11-28)');
-	assert.match(mac, /^root\.addEventListener\('pointerdown', e => \{ o55fsPressed = e\.target; \}, \{ capture: true, passive: true \}\);\n\s*function o55fsEdgeOwner\(e, sc, end\) \{\n[\s\S]*?\n\}\nwindow\.addEventListener\('keydown', e => \{\n/, 'the pressed-node memory (passive), the shared owner rule (fix 2) and the key listener on window, at the top level');
+	assert.match(mac, /^window\.addEventListener\('pointerdown', e => \{ if \(e\.isTrusted\) o55fsPressed = e\.target; \}, \{ capture: true, passive: true \}\);\n\s*function o55fsEdgeOwner\(e, sc, end\) \{\n[\s\S]*?\n\}\nwindow\.addEventListener\('keydown', e => \{\n/, 'the pressed-node memory at the window (passive, trusted only, INTEG4 fix 3), the shared owner rule (fix 2) and the key listener, at the top level');
 	assert.match(mac, /\n\}\);\n$/, 'the key listener is bubble phase (no options): it runs after every widget\'s own handler and after the note');
-	assert.ok(code.indexOf("root.addEventListener('pointerdown', e => { o55fsPressed") > code.indexOf("window.addEventListener('keydown', e => {\n  o55fsEdge = null;"), 'registered after FO-248P\'s note');
+	assert.ok(code.indexOf("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed") > code.indexOf("window.addEventListener('keydown', e => {\n  o55fsEdge = null;"), 'registered after FO-248P\'s note');
 	// INTEG4 fix 2 (R153): the ownership rule is one function, o55fsEdgeOwner, which the take-over and FO-248P's note both read
 	const owner = cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n');
 	const ownOrder = ['e.shiftKey || e.altKey || (O55FS_MAC ? e.ctrlKey : e.metaKey)) return \'other\'', "t.closest(O55FS_EDGE_TEXT))) return 'other'", 'o55fsPressed : t', "!from.isConnected) return 'unknown'", "!sc.contains(from)) return 'other'", 'el.closest(O55FS_EDGE_OWN)', "o55fsInnerTakes(from, sc, end ? 1 : -1)) return 'other'", "return 'doc'"];
@@ -906,18 +906,21 @@ const modeSpread = (img, rect) => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 0 });
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
 		const body = new Element({}), documentElement = new Element({}), takes = [];
-		const L = { keydown: null, pointerdown: null };
-		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null, addEventListener: (type, fn) => { L[type] = fn; } };
-		const win = { addEventListener: (type, fn) => { L[type] = fn; } };
+		/* the two scopes a press can reach, as the browser delivers it (INTEG4 fix 3): the window's capture listener sees
+		   every press, a root listener only the presses inside the document. R154 M1 happened because this stand-in handed
+		   an outside node to the root listener the real page never runs. */
+		const W = { keydown: null, pointerdown: null }, R = { keydown: null, pointerdown: null };
+		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null, addEventListener: (type, fn) => { R[type] = fn; } };
+		const win = { addEventListener: (type, fn) => { W[type] = fn; } };
 		S = new Function('root', 'window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', 'o55fsCold', 'o55fsUnlaid', 'o55fsInteractive', 'o55fsEdgeScroll', src)(
 			root, win, { body, documentElement }, { platform }, (n) => n.style, Node, Element, () => cold, () => unlaid, () => interactive, (s) => takes.push({ s, edge: S.edge() }));
-		const key = (key, target, o = {}) => { const e = { key, target, isTrusted: true, isComposing: false, defaultPrevented: false, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; if (L.keydown) L.keydown(e); return e; };
-		const press = (target) => L.pointerdown && L.pointerdown({ target });
-		return { sc, body, L, key, press, takes };
+		const key = (key, target, o = {}) => { const e = { key, target, isTrusted: true, isComposing: false, defaultPrevented: false, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; if (W.keydown) W.keydown(e); return e; };
+		const press = (target, o = {}) => { if (W.pointerdown) W.pointerdown({ target, isTrusted: true, ...o }); if (R.pointerdown && sc.contains(target)) R.pointerdown({ target, isTrusted: true, ...o }); };
+		return { sc, body, W, R, key, press, takes };
 	};
 	for (const platform of ['Win32', 'Linux x86_64']) {
-		const { sc, body, L, key, press, takes } = make({ platform });
-		assert.equal(typeof L.keydown, 'function', `${platform}: the take-over is registered (every platform)`); assert.equal(typeof L.pointerdown, 'function', `${platform}: so is the pressed-node memory`);
+		const { sc, body, W, key, press, takes } = make({ platform });
+		assert.equal(typeof W.keydown, 'function', `${platform}: the take-over is registered (every platform)`); assert.equal(typeof W.pointerdown, 'function', `${platform}: so is the pressed-node memory, at the window`);
 		press(new Element({ parentElement: sc }));
 		assert.equal(key('End', body).defaultPrevented, true, `${platform}: End after a text click is taken`);
 		assert.equal(key('End', body, { ctrlKey: true }).defaultPrevented, true, `${platform}: Ctrl+End is taken (it scrolls the document off macOS)`);
@@ -952,6 +955,9 @@ const modeSpread = (img, rect) => {
 		const { sc, key } = make(o); assert.equal(key('End', new Element({ parentElement: sc })).defaultPrevented, false, `left alone: ${why}`); }
 	{ const { sc, key } = make({ cold: false, unlaid: true }); assert.equal(key('End', new Element({ parentElement: sc })).defaultPrevented, true, 'sections never laid out count as cold'); }
 	{ const { body, key, press } = make(); const rail = new Element({}); press(rail); assert.equal(key('End', body).defaultPrevented, false, 'a press outside the document leaves the key to the browser'); }
+	{ const { sc, body, key, press } = make(); press(new Element({ parentElement: sc })); const header = new Element({});
+		press(header); assert.equal(key('End', body).defaultPrevented, false, 'R154 M1: a press outside the document after one on its text leaves End to the browser (the window listener sees both, the root one only the first)'); }
+	{ const { sc, body, key, press } = make(); press(new Element({ parentElement: sc })); press(new Element({}), { isTrusted: false }); assert.equal(key('End', body).defaultPrevented, true, 'a script\'s synthetic press does not replace the trusted one (it has no default action to give the key)'); }
 	{ const { sc, body, key, press } = make(); const gone = new Element({ parentElement: sc, isConnected: false }); press(gone); assert.equal(key('End', body).defaultPrevented, false, 'so does a pressed node that is gone'); }
 	{ const { body, key } = make(); assert.equal(key('End', body).defaultPrevented, false, 'and no press at all'); }
 	const inner = (style, top, k = 'End') => { const { sc, body, key, press } = make(); if (k === 'Home') sc.scrollTop = 5000; const box = new Element({ parentElement: sc, scrollHeight: 1200, clientHeight: 700, scrollTop: top, style: { overflowY: 'auto', ...style } }); const item = new Element({ parentElement: box }); press(item); return key(k, body); };
@@ -981,7 +987,7 @@ const modeSpread = (img, rect) => {
 	// FO-250: the one cancelling listener is the long-wheel jump (below); nothing else in the file cancels a default
 	assert.equal((code.match(/preventDefault/g) || []).length, 2, 'only FO-250\'s long-wheel jump and FO-251\'s End / Home take-over cancel an event\'s default');
 	assert.ok(code.lastIndexOf('preventDefault') > code.indexOf("window.addEventListener('wheel', e => {"), 'one cancel is inside the FO-250 wheel listener');
-	assert.ok(code.indexOf('preventDefault') > code.indexOf("root.addEventListener('pointerdown', e => { o55fsPressed") && code.indexOf('preventDefault') < code.indexOf("window.addEventListener('wheel', e => {"), 'the other is inside FO-251\'s take-over');
+	assert.ok(code.indexOf('preventDefault') > code.indexOf("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed") && code.indexOf('preventDefault') < code.indexOf("window.addEventListener('wheel', e => {"), 'the other is inside FO-251\'s take-over');
 	assert.equal((code.match(/o55fsWheelAt\s*=(?!=)/g) || []).length, 2, 'o55fsWheelAt is set only where it is declared and in the wheel listener');
 	assert.match(code, /\nconst o55fsWheeling = \(\) => performance\.now\(\) - o55fsWheelAt <= O55FS_WHEEL_MS;\n/, 'the gate compares the time since the last wheel with O55FS_WHEEL_MS');
 	const ms = Number((code.match(/\nconst O55FS_WHEEL_MS = (\d+);\n/) || [])[1]);
@@ -1265,8 +1271,9 @@ const modeSpread = (img, rect) => {
 	const prod = fs.readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8');
 	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
-	const src = [cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'), cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'),
-		'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, owner: o55fsEdgeOwner, press: (n) => { o55fsPressed = n; } };'].join('\n');
+	const src = [cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'), cut("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed", 'passive: true });\n'),
+		cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'),
+		'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, owner: o55fsEdgeOwner };'].join('\n');
 	assert.ok(cut('const O55FS_EDGE_OWN', ';\n').includes('input[type="range"]'), 'R153 L2: a native range slider owns End / Home');
 	let S = null;
 	class Node { constructor(o) { Object.assign(this, { parentElement: null, scrollTop: 0, scrollHeight: 50, clientHeight: 50, style: { overflowY: 'visible', overscrollBehaviorY: 'auto' }, isConnected: true, kinds: [] }, o); } }
@@ -1278,8 +1285,11 @@ const modeSpread = (img, rect) => {
 	const make = (platform = 'Win32') => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900 });
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
-		const body = new Element({}), documentElement = new Element({});
-		S = new Function('document', 'navigator', 'getComputedStyle', 'Node', 'Element', src)({ body, documentElement }, { platform }, (n) => n.style, Node, Element);
+		const body = new Element({}), documentElement = new Element({}), W = {};
+		S = new Function('window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', src)({ addEventListener: (type, fn) => { W[type] = fn; } }, { body, documentElement }, { platform }, (n) => n.style, Node, Element);
+		/* every press goes through the page's own listener (INTEG4 fix 3): a node handed straight to the owner hid the press
+		   the real page never recorded */
+		S.press = (n, o = {}) => W.pointerdown({ target: n, isTrusted: true, ...o });
 		const roster = new Element({ parentElement: sc, scrollHeight: 900, clientHeight: 413, style: { overflowY: 'auto', overscrollBehaviorY: 'contain' } });
 		const key = (o = {}) => ({ key: 'End', target: body, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...o });
 		return { sc, body, roster, key };
@@ -1310,14 +1320,16 @@ const modeSpread = (img, rect) => {
 	{
 		const noteSrc = cut("window.addEventListener('keydown', e => {\n  o55fsEdge = null;", '}, { passive: true });');
 		const nsrc = ['let o55fsEdge = null, o55fsEdgeHeld = null, o55fsStepAt = -Infinity, o55fsStepDir = 0, o55fsLandStep = null;', cut('const O55FS_STEP_KEYS', ';\n'), cut('const O55FS_EDGE_TEXT', ';\n'), cut('const O55FS_MAC', ';\n'), cut('const O55FS_EDGE_OWN', ';\n'), cut('let o55fsPressed', ';'),
+			cut("window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed", 'passive: true });\n'),
 			cut('function o55fsEdgeOwner(e, sc, end) {', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), noteSrc,
-			'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, edge: () => o55fsEdge, press: (n) => { o55fsPressed = n; } };'].join('\n');
+			'return { OWN: O55FS_EDGE_OWN, TEXT: O55FS_EDGE_TEXT, edge: () => o55fsEdge };'].join('\n');
 		const run = (platform) => {
 			const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900 });
 			sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
-			const body = new Element({}); let L = null;
+			const body = new Element({}); let L = null, P = null;
 			S = new Function('root', 'window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', 'o55fsCold', 'o55fsUnlaid', 'o55fsInteractive', 'o55fsEdgeScroll', 'requestAnimationFrame', 'performance', nsrc)(
-				{ querySelector: (q) => q === '#settings-document' ? sc : null }, { addEventListener: (type, fn) => { if (type === 'keydown') L = fn; } }, { body, documentElement: new Element({}) }, { platform }, (n) => n.style, Node, Element, () => true, () => false, () => true, () => {}, () => 0, { now: () => 0 });
+				{ querySelector: (q) => q === '#settings-document' ? sc : null }, { addEventListener: (type, fn) => { if (type === 'keydown') L = fn; else if (type === 'pointerdown') P = fn; } }, { body, documentElement: new Element({}) }, { platform }, (n) => n.style, Node, Element, () => true, () => false, () => true, () => {}, () => 0, { now: () => 0 });
+			S.press = (n, o = {}) => P({ target: n, isTrusted: true, ...o });
 			const roster = new Element({ parentElement: sc, scrollHeight: 900, clientHeight: 413, style: { overflowY: 'auto', overscrollBehaviorY: 'contain' } });
 			const key = (o = {}) => { L({ key: 'End', target: body, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, defaultPrevented: false, ...o }); return S.edge(); };
 			return { sc, roster, key };

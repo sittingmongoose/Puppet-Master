@@ -437,8 +437,12 @@ window.addEventListener('keydown', e => {
    - the document is not already at that edge. */
 const O55FS_MAC = /^Mac/.test(navigator.platform || '');
 const O55FS_EDGE_OWN = '[role="tablist"], [role="tab"], [role="listbox"], [role="option"], [role="menu"], [role="menubar"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="grid"], [role="treegrid"], [role="tree"], [role="treeitem"], [role="slider"], [role="spinbutton"], input[type="range"], [aria-expanded="true"], .wpk-row';
-let o55fsPressed = null;   /* the last node pressed in Settings: Chrome's scroller for a key with focus on the body */
-root.addEventListener('pointerdown', e => { o55fsPressed = e.target; }, { capture: true, passive: true });
+/* INTEG4 fix 3 (R154 M1): the latest press anywhere at the window, Settings or not. Pressed only in Settings, a click on
+   its text followed by one in the app header left the paragraph as the key's scroller, so End was taken and the document
+   landed 19,179 px down (19,214 in the sandbox) where main leaves it still. A press outside the document now reads
+   'other' through the same rule below. Only a trusted press is one: a script's synthetic press has no default action. */
+let o55fsPressed = null;   /* the last node pressed at the window: Chrome's scroller for a key with focus on the body */
+window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.target; }, { capture: true, passive: true });
 /* INTEG4 fix 2 (R153): one rule for who an End / Home belongs to, read by this take-over and by FO-248P's note, so the
    two can never disagree. 'doc': the browser would scroll the settings document with it. 'other': a modifier that does
    not scroll it, a text field, a node outside the document, a widget that owns these keys or an inner scroller that
