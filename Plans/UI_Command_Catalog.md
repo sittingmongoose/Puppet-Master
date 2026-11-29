@@ -4528,11 +4528,10 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   (string,
   present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
   below. Presence of refusal_kind follows the outcome this rule fixes rather than a schema: a result carrying one of
-  these refusals is outcome rejected and carries the kind, and a succeeded or cancelled result carries neither the kind
-  nor the detail, because every refusal here returns rejected and a cancelled outcome carries no response error. What a
-  failed result, or an outcome unknown, carries is provenance: gap; gap_note: Plans/application_workflow_contracts.schema.json
-  carries ChatOwnerCommandResultV2 only and that shape holds no refusal field, so the V3 presence rule for those two
-  outcomes is left to the V3 schema task. A reader for the V2 shape and digest stays, replayed V2 results keep
+  these refusals is outcome rejected and carries the kind, and an accepted, blocked, cancelled or unknown result
+  carries neither the kind nor the detail, because every refusal here returns rejected, outcome blocked never carries
+  one, a cancelled outcome carries no response error and an outcome unknown is no refusal at all (all stated below);
+  those are the five outcomes of ChatOwnerCommandResultV2. A reader for the V2 shape and digest stays, replayed V2 results keep
   their original bytes and digest, and authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
   kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
   already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
@@ -11748,9 +11747,9 @@ canonical_text: >-
   adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
   while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
   kill_session is still accepted and a repeat terminate_session is refused; once the session has exited or has been
-  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. Every accepted
-  kill_session escalates the termination already in progress, so a terminate the program ignores still ends on the
-  user's own click. Which declared code refuses a repeat terminate_session while a termination is in progress has
+  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. During a
+  termination in progress, an accepted kill_session escalates the termination already under way, so a terminate the
+  program ignores still ends on the user's own click. Which declared code refuses a repeat terminate_session while a termination is in progress has
   provenance: gap; gap_note: session_live is still met in that phase, so blocked_state_required does not describe it, and
   the closed CV-333 set this unit narrows from names no already-terminating code. The terminal session states stay their
   owners' business rather than this unit's: Plans/Section15_MVP_Promoted_Features_Spec.md and
@@ -12004,9 +12003,9 @@ canonical_text: >-
   Provider -> models registry per ACD-437), and
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
-  All six return ChatOwnerCommandResultV2; a rejected or blocked outcome is an owner refusal declared as a shared
-  owner error kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, including its recorded
-  result-carrier gap (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
+  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, carried by ChatOwnerCommandResultV3
+  as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
   unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
   cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
   precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or

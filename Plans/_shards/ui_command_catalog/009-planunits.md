@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7201
+Source lines: L1301-L7200
 
-Source SHA256: `1845f40c8ac7c66d8b8171ee16e7ef168cdfcf715aad5ac86f55e40929942405`
+Source SHA256: `17e0bea1a0cab79d9ff1dae2415801a1f0eb8c6ee339af79a5444674f6ad6466`
 
 ---
 
@@ -3238,11 +3238,10 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   (string,
   present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
   below. Presence of refusal_kind follows the outcome this rule fixes rather than a schema: a result carrying one of
-  these refusals is outcome rejected and carries the kind, and a succeeded or cancelled result carries neither the kind
-  nor the detail, because every refusal here returns rejected and a cancelled outcome carries no response error. What a
-  failed result, or an outcome unknown, carries is provenance: gap; gap_note: Plans/application_workflow_contracts.schema.json
-  carries ChatOwnerCommandResultV2 only and that shape holds no refusal field, so the V3 presence rule for those two
-  outcomes is left to the V3 schema task. A reader for the V2 shape and digest stays, replayed V2 results keep
+  these refusals is outcome rejected and carries the kind, and an accepted, blocked, cancelled or unknown result
+  carries neither the kind nor the detail, because every refusal here returns rejected, outcome blocked never carries
+  one, a cancelled outcome carries no response error and an outcome unknown is no refusal at all (all stated below);
+  those are the five outcomes of ChatOwnerCommandResultV2. A reader for the V2 shape and digest stays, replayed V2 results keep
   their original bytes and digest, and authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
   kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
   already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
