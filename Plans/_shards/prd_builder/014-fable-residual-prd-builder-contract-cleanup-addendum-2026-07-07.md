@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1431-L1532
+Source lines: L1431-L1536
 
-Source SHA256: `f90bc6fc137777c288f38bb06bda50635979afc375996298e61d46f604b698b9`
+Source SHA256: `402d34fa61b124c96b5a186fce7dfa0689aa9176ebaa126480e5e435de786acd`
 
 ---
 
@@ -50,7 +50,8 @@ canonical_text: >-
   null, exactly when resolution_state is blocked_requires_user_decision; selected_value? is null in that state and
   otherwise holds the selected claims' common value, which may itself be JSON null.
   ConflictRecord resolution states and triggers. When the controller's reduction records the conflict (the
-  reduction_receipt conflict_refs), and again whenever competing_values[] changes or the conflict is reopened through
+  reduction_receipt conflict_refs), and again whenever competing_values[] changes (except under a standing user
+  resolution, below) or the conflict is reopened through
   the resolve command's reopen_conflict route, the tie-break steps after explicit user resolution run in order over the
   claims: higher-authority source_ref, then latest accepted user correction, then higher confidence (compared only when
   every remaining claim has a score). Each step keeps the claims it ranks highest, and a step that ranks no claim above
@@ -59,8 +60,11 @@ canonical_text: >-
   state is blocked_requires_user_decision. An accepted cmd.prd_builder.conflict.resolve sets resolved_by_user from any
   state with its selected_claim_refs; an empty selection or a selection whose claims carry different values is
   refused with invalid_args and writes nothing, and a selected ref that is not a claim of the record is the command's
-  missing_claims state. No state
-  is terminal: a change to competing_values[] or a reopen replaces the current resolution, which stays in its receipt.
+  missing_claims state. A resolved_by_user resolution stands while every claim it selected is still in
+  competing_values[]: a claim that joins later is recorded as an overridden claim and changes nothing, and only a
+  reopen or the removal or invalidation of a selected claim reruns the tie-break. No state is terminal: a reopen, or a
+  change to competing_values[] outside a standing user resolution, replaces the current resolution, which stays in its
+  receipt.
   blocked_requires_user_decision is a blocking conflict for approval, and an Approved PRD Pack freezes the records it
   holds, an edit making a new draft.
 gui_related: true
@@ -74,7 +78,7 @@ acceptance_criteria:
   - Readiness score defaults are completeness 0.35, evidence 0.25, conflicts 0.20, dependencies 0.10, resources 0.10, with approve threshold >= 0.85 and conflicts axis requiring no blocking conflicts.
   - Resource defaults include estimated_tokens = unknown, estimated_cost_microusd = unknown, max_review_minutes = 30, provider_preference = unset, and required_human_review = true when estimates are unknown.
   - The canonical approval command is cmd.prd_builder.approve_for_planning_wizard; compatibility alias cmd.prd_builder.approve_for_planning must project to the canonical command and emit the same approval receipt.
-  - confidence_scores[] has the length and order of competing_values[], each entry null or a number from 0 to 1 inclusive; resolution_state takes only resolved_by_user, resolved_by_source_authority, resolved_by_user_correction, resolved_by_confidence and blocked_requires_user_decision, set only by the tie-break on detection, on a change to competing_values[] or on a reopen, and by an accepted cmd.prd_builder.conflict.resolve; selected_claim_refs[] is empty and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are null exactly when the state is blocked_requires_user_decision, and selected_value? is null in that state and otherwise the selected claims' common value (possibly JSON null); an empty resolve selection, or one whose claims carry different values, is refused with invalid_args and writes nothing.
+  - confidence_scores[] has the length and order of competing_values[], each entry null or a number from 0 to 1 inclusive; resolution_state takes only resolved_by_user, resolved_by_source_authority, resolved_by_user_correction, resolved_by_confidence and blocked_requires_user_decision, set only by the tie-break on detection, on a change to competing_values[] or on a reopen, and by an accepted cmd.prd_builder.conflict.resolve, a resolved_by_user resolution standing across a new claim while all its selected claims remain; selected_claim_refs[] is empty and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are null exactly when the state is blocked_requires_user_decision, and selected_value? is null in that state and otherwise the selected claims' common value (possibly JSON null); an empty resolve selection, or one whose claims carry different values, is refused with invalid_args and writes nothing.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

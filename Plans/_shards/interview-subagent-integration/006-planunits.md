@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L1006
+Source lines: L62-L1008
 
-Source SHA256: `a11c76a608f5d9fc4652f6035abc549c63cbebd4ab426f289248888ff58bf063`
+Source SHA256: `752ba42db469d18bc1865dfdeb33fde85bb8c322255795973a53616b25a160e0`
 
 ---
 
@@ -80,8 +80,10 @@ canonical_text: >-
   the node's interactive elements dispatch, the elements themselves being found through those commands' rows in
   ui/wiring_matrix.json. They sit beside the at least one
   ProjectContract:* entry every node shard carries (Plans/Project_Output_Artifacts.md section 5.1), which still
-  resolves through contracts/index.json, and they inline no wiring specification. The orchestrator's start-of-tier UI
-  wiring check verifies them for such a node when .puppet-master/project/ui/ exists, and its end-of-tier check reruns
+  resolves through contracts/index.json, and they inline no wiring specification. Plan generation verifies that every
+  command such a node's elements dispatch has its reference, and a node missing one fails generation. When
+  .puppet-master/project/ui/ exists, the orchestrator's start-of-tier UI wiring check then requires a UI-scoped node's
+  contract_refs to include at least one wiring matrix entry or command catalog ID, and its end-of-tier check reruns
   the no unbound UI actions check
   (Plans/orchestrator-subagent-integration.md OSI-103 and OSI-108, start and end verification).
 gui_related: true
@@ -95,7 +97,7 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - A GUI project with interactive surfaces gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
-- In a project with interactive GUI surfaces, every generated plan node whose scope creates or changes interactive elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and inlines no wiring specification; a UI-scoped node without one fails the orchestrator's start-of-tier UI wiring check.
+- In a project with interactive GUI surfaces, every generated plan node whose scope creates or changes interactive elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and one for every command its elements dispatch, inlining no wiring specification; plan generation fails a node missing one, and the orchestrator's start-of-tier UI wiring check fails a UI-scoped node with no wiring matrix entry or command catalog ID in contract_refs.
 - At the end of a UI-scoped tier the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

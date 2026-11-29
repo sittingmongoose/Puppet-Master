@@ -4,7 +4,7 @@ Source: `Plans/interview-subagent-integration.md`
 
 Source lines: L4-L9
 
-Source SHA256: `a11c76a608f5d9fc4652f6035abc549c63cbebd4ab426f289248888ff58bf063`
+Source SHA256: `752ba42db469d18bc1865dfdeb33fde85bb8c322255795973a53616b25a160e0`
 
 ---
 

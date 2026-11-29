@@ -1,20 +1,20 @@
 # Shard Index: Plans/interview-subagent-integration.md
 
-Generated: 2026-11-29T22:04:35Z
+Generated: 2026-11-29T22:27:53Z
 
-Source SHA256: `a11c76a608f5d9fc4652f6035abc549c63cbebd4ab426f289248888ff58bf063`
+Source SHA256: `752ba42db469d18bc1865dfdeb33fde85bb8c322255795973a53616b25a160e0`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `5ea7d6d0b626910d7f5181f212596307a53b912edb19118fa2816fb17fb54059`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `ff285f7b476d7314161e2fde1539a875cf99e877c4a6ae5116f81bb9fde419c5`
-- [003 - Change Summary](003-change-summary.md) L12-L18 `37f0bcd9d103bdbc277e6c76de1d37cb884ee8c781f10669ae3d13d252bf2af3`
-- [004 - Interview runtime boundary and handoff lineage](004-interview-runtime-boundary-and-handoff-lineage.md) L20-L54 `294e85fe908b3a096d7dfae3afdb991637888bbb512ba541dfa59404a73a02f2`
-- [005 - Owner / Consumer Map](005-owner-consumer-map.md) L56-L60 `c62a8f406f899878d0aa9ad1505ec6c704a2e35463fdb8bcba4c55c9da227e5e`
-- [006 - PlanUnits](006-planunits.md) L62-L1006 `29e69da7a84f1b9d9fa10e269ff990da2b39cb9b67acc49a922bc942b6253546`
-- [007 - Migration Coverage](007-migration-coverage.md) L1008-L1018 `9dfd1197066017fc5bd7f0b65d80440c2773ab2d0130ce6e3a4de61052e72839`
-- [008 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](008-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L1020-L1078 `8f7dcfffb6ac24a8a54edeafc3d68c720bba6f49a5714f5570458433fabd3c55`
-- [009 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](009-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1079-L1085 `42c82bad5cd17a3b7425fca5c334ae95aeaa3d3364a8b867bc413618240cade0`
-- [010 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](010-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1087-L1100 `c136259480c20e4bc526048134a8297931f00ba9c5bd88d9fd89fcd21619067b`
+- [001 - Preamble](001-preamble.md) L1-L1 `4b3040db39f7a48b19d28153696551710675ba38cd2de26a3543ed03d08c04d4`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `c0bd1e1f1dea9f561e38fe50088027f66857a055ae2b4283d3e7495d26fa87e7`
+- [003 - Change Summary](003-change-summary.md) L12-L18 `384bfd3d77393222d9ea63665fa2a2f2d5c45b19cd151002d4cce32539a1b79c`
+- [004 - Interview runtime boundary and handoff lineage](004-interview-runtime-boundary-and-handoff-lineage.md) L20-L54 `eeaab2ac70b9e1797ac6bbf08713d454af81b74cd21287829e615f6b028a292a`
+- [005 - Owner / Consumer Map](005-owner-consumer-map.md) L56-L60 `f2312ffea34493eb04ba647ed2d83c9aca5fe7b078173851a360e0d3bf57e842`
+- [006 - PlanUnits](006-planunits.md) L62-L1008 `50b02f9457d307380f17f892ec93f39c3d004db4dbbd77a55398583f977ce445`
+- [007 - Migration Coverage](007-migration-coverage.md) L1010-L1020 `bd1e6e176856cebef9135399cfb3a613d84464128561e40033f1220d707737a7`
+- [008 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](008-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L1022-L1080 `b0e7d7311acbdce4353f2b0805e7fa09bd6f2c4589e8185603b328c5ff62f647`
+- [009 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](009-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1081-L1087 `08365f580ea765e44d6349feb3244673b6fbeba3bff2653992e334fc084629ce`
+- [010 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](010-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1089-L1102 `51101804353e7128da03bdc196e206d163b52a0ad08b46c0bb15dab15cdb7690`

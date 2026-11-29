@@ -4,7 +4,7 @@ Source: `Plans/Planning_Ledger_System.md`
 
 Source lines: L421-L511
 
-Source SHA256: `daea5e543c7012e77276e76b9775d2a4e86825a405f09502bc2764c049d8f89a`
+Source SHA256: `017a11e412775fde858dc3745750f83dc3a443894eb9976294579bc5890f17fa`
 
 ---
 

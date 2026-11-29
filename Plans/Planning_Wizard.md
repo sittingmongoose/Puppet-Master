@@ -5184,42 +5184,51 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  A requirement whose only acceptance criteria are placeholders, such as the plan migration's boilerplate families
-  (the unit is addressable through fine-grained PlanUnits; lineage, exact tokens and owner boundaries stay traceable;
-  the covered source span stays lossless; no WorkNodes or NodeSeeds are created), has PWIZ-110's completeness finding
-  of a requirement without acceptance criteria. A risky requirement, one with any of PWIZ-111's four risk properties,
-  gets real criteria before approval. For a requirement that is not risky, the user may defer its criteria to WorkNode
-  creation, and only by approving that requirement by name: each deferred requirement has exactly one
-  user_approved_incomplete_item (PWIZ-012), generated from the deferral list the user approved, with gap class
-  defer_to_worknode_system. The item carries every field PWIZ-012 names: the exact artifact and span (the owner
-  document, the plan_unit_id, its acceptance_criteria as the span, and the SHA-256 of the unit's acceptance_criteria
-  and of its canonical_text when the item was approved); the reason, criteria deferred to WorkNode creation; the risk,
-  which is that criteria written at WorkNode creation are checked by PWIZ-110 and PWIZ-111 but are written after
-  approval rather than before it, together with the unit's risk-sort result; the approver and the approval the item
-  comes from; the downstream disposition, which is that a WorkNodeRequest drafted from the unit stays blocked under
+  A PlanUnit of any unit_type whose only acceptance criteria are placeholders, such as the plan migration's
+  boilerplate families (the unit is addressable through fine-grained PlanUnits; lineage, exact tokens and owner
+  boundaries stay traceable; the covered source span stays lossless; no WorkNodes or NodeSeeds are created), has
+  PWIZ-110's completeness finding of a requirement without acceptance criteria, and this unit calls it a requirement. A
+  risky requirement, one with any of PWIZ-111's four risk properties, gets real criteria before approval. For a
+  requirement that is not risky, the user may defer its criteria to WorkNode creation, and only by approving that
+  requirement by name: each deferred requirement has exactly one user_approved_incomplete_item (PWIZ-012), generated
+  only while its current acceptance_criteria are still the placeholder-only criteria its completeness finding recorded,
+  with gap class defer_to_worknode_system. The item carries every field PWIZ-012 names: the exact artifact and span
+  (the owner document, the plan_unit_id, its acceptance_criteria as the span, and the SHA-256 of the unit's
+  acceptance_criteria and of its canonical_text); the reason, criteria deferred to WorkNode creation; the risk, which
+  is that criteria written at WorkNode creation are checked by PWIZ-110 and PWIZ-111 but are written after approval
+  rather than before it, together with the unit's risk-sort result; the approver and the approval the item comes
+  from; the downstream disposition, which is that a WorkNodeRequest drafted from the unit stays blocked under
   Plans/Plan_To_Node_Compilation.md#PNC-039; the reopen condition, WorkNodeRequest creation; and the evidence (the
-  approved list's SHA-256, the unit's risk-sort record and its completeness finding). Broad permission is invalid: an
-  approval of a category, a count, a pattern or the remainder of a set approves nothing, an item names exactly one
-  unit, a unit that is not on an approved list stays incomplete under PWIZ-012, and a unit added to or changed in a
-  list after its approval is approved only by a new approval that names it. An item's state is proposed until an
-  approval names it, then approved; it becomes closed, its only terminal state, when real acceptance criteria are
-  added to its unit (through the PNC-039 successor version or a plan edit), and lapsed when the unit's canonical_text
-  or acceptance_criteria change in any other way, and a lapsed item returns to approved only through a new approval
-  that names it and records the unit's new hashes, each approval recording, for every unit it names, the hashes it
-  approved. A lapsed or proposed item defers nothing, so its unit is
-  incomplete under PWIZ-012. A gap marker, a recorded open question, a risk-sort result or a decision card's option
-  text carries no approval authority (PWIZ-110); only an approved item does. The completeness finding stays open,
-  carried by the item, until the criteria are written and pass PWIZ-110, and PWIZ-111 when it applies. This
-  repository's own Plans keep their deferral list as Plans/deferred_acceptance_criteria_registry.json, typed by
-  Plans/deferred_acceptance_criteria_registry.schema.json, with each approval recorded beside the items it names.
+  approved list's SHA-256, the unit's risk-sort record and its completeness finding). An approval binds one immutable
+  list: the base commit it was taken at and, for every unit it names, the unit id and both hashes as of that base, with
+  the list's SHA-256, and the decision that approves it must show that SHA-256; a decision that does not show it, such
+  as an answer about deferral in general, approves nothing. Broad permission is invalid: an approval of a category, a
+  count, a pattern or the remainder of a set approves nothing, an item names exactly one unit, a unit that is not on
+  an approved list stays incomplete under PWIZ-012, and an item is approved only when its current hashes equal the
+  ones its approval lists. An item's state is proposed until an approval names it, then approved. It becomes closed,
+  its only terminal state, when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
+  their tests are bound under PNC-039, or, for criteria written in the plan before compilation, when that plan edit's
+  criteria pass those checks; the closure records the version that added the criteria, the check results and, under
+  PNC-039, the test-binding receipt. It becomes lapsed when the unit's canonical_text or acceptance_criteria change in
+  any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse
+  recording which; a lapsed item returns to approved only through a new approval that names it with the unit's
+  current hashes. A lapsed or proposed item defers nothing, so its unit is incomplete under PWIZ-012. A gap marker, a
+  recorded open question, a risk-sort result or a decision card's option text carries no approval authority
+  (PWIZ-110); only an approved item does. Before a topic becomes Ready, the PWIZ-006 audit closes the completeness
+  finding with a closure row that names the current approved item, which carries the open obligation to PNC-039;
+  final integration and certification recheck that the item is still approved, and a lapsed item reopens the
+  finding. This repository's own Plans keep their deferral list as Plans/deferred_acceptance_criteria_registry.json,
+  typed by Plans/deferred_acceptance_criteria_registry.schema.json, with each approval recorded beside the items it
+  names.
 gui_related: false
 gui_classification_reason: Backend planning gate; the user approves the deferral list through a plain decision card.
 depends_on: [PWIZ-012, PWIZ-110, PWIZ-111]
 unblocks: [PNC-039]
 acceptance_criteria:
-  - "Every approved item names exactly one unit, carries every PWIZ-012 field with the reason criteria deferred to WorkNode creation, the reopen condition WorkNodeRequest creation and gap class defer_to_worknode_system, and records hashes that match its unit's current canonical_text and acceptance_criteria; an approved item whose unit changed in any way other than gaining real criteria is lapsed, and a lapsed or proposed item defers nothing."
+  - "Every approved item names exactly one unit, carries every PWIZ-012 field with the reason criteria deferred to WorkNode creation, the reopen condition WorkNodeRequest creation and gap class defer_to_worknode_system, and records hashes that match both its unit's current canonical_text and acceptance_criteria and the ones its approval lists; an approved item whose unit changed other than by closure, or that PWIZ-111 later finds risky, is lapsed, and a lapsed or proposed item defers nothing."
+  - "An approval lists its base commit, each unit id with both hashes and the list's SHA-256, and a decision that does not show that SHA-256 approves nothing; an item closes only when its unit's real criteria passed PWIZ-110 (and PWIZ-111 where it applies) and, under PNC-039, their tests are bound, the closure recording the version, the check results and the binding receipt; the topic audit closes the completeness finding only by naming a current approved item, and final integration and certification recheck it."
   - "A requirement whose only acceptance criteria are placeholders passes PWIZ-012's zero-incomplete gate only through a current approved item; an approval of a category, count, pattern or remainder, a gap marker, a recorded open question, a risk-sort result or a card's option text approves nothing."
-  - "No requirement with any of PWIZ-111's four risk properties is on a deferral list, and an approval records its approver, the approval it came from and the SHA-256 of the unit ids it names."
+  - "No requirement with any of PWIZ-111's four risk properties is on a deferral list, an item is generated only while its unit's acceptance_criteria are still the placeholder-only ones its completeness finding recorded, and an approval records its approver and the decision it came from."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-deferred-criteria-check.py

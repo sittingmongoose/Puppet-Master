@@ -158,7 +158,7 @@ def row_problems(row: Any, position: int) -> list[dict[str, Any]]:
     return problems
 
 
-def build_item(unit: dict[str, Any], record_ref: str, evidence_refs: list[str]) -> dict[str, Any]:
+def build_item(unit: dict[str, Any], record_ref: str, evidence_refs: list[str], finding_ref: str) -> dict[str, Any]:
     plan_unit_id = unit["plan_unit_id"]
     return {
         "item_id": f"dac-{plan_unit_id}",
@@ -178,7 +178,9 @@ def build_item(unit: dict[str, Any], record_ref: str, evidence_refs: list[str]) 
         "evidence_refs": evidence_refs,
         "approval_id": None,
         "state": "proposed",
-        "closed_by_ref": None,
+        "completeness_finding_ref": finding_ref,
+        "lapse": None,
+        "closure": None,
     }
 
 
@@ -189,6 +191,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     try:
         rows = read_json(args.sort)
         units = load_index(args.index)
+        finding_units = load_index(args.finding_index)
     except (OSError, json.JSONDecodeError) as exc:
         return fail_input(str(exc))
     if not isinstance(rows, list):
@@ -245,6 +248,14 @@ def cmd_build(args: argparse.Namespace) -> int:
         if not isinstance(unit.get("owner_doc"), str) or not unit["owner_doc"]:
             problems.append({"code": "unit_missing_owner_doc", "plan_unit_id": plan_unit_id})
             continue
+        found = finding_units.get(plan_unit_id)
+        if found is None or criteria_hash(found.get("acceptance_criteria") or []) != criteria_hash(
+            unit.get("acceptance_criteria") or []
+        ):
+            # PWIZ-112: an item is generated only while the unit's criteria are still the placeholder-only
+            # criteria its completeness finding recorded (the finding index is the scan's base index).
+            problems.append({"code": "criteria_changed_since_finding", "plan_unit_id": plan_unit_id})
+            continue
         existing = existing_by_unit.get(plan_unit_id)
         if existing is not None and existing.get("state") == "lapsed" and args.repropose_lapsed:
             pass
@@ -254,7 +265,9 @@ def cmd_build(args: argparse.Namespace) -> int:
             )
             continue
         evidence_refs = list(dict.fromkeys(list(args.evidence) + [record_ref]))
-        items.append(build_item(unit, record_ref, evidence_refs))
+        finding_ref = f"{args.finding_source}#{plan_unit_id}"
+        evidence_refs = list(dict.fromkeys(evidence_refs + [finding_ref]))
+        items.append(build_item(unit, record_ref, evidence_refs, finding_ref))
 
     if problems:
         summary = {
@@ -298,84 +311,109 @@ def cmd_build(args: argparse.Namespace) -> int:
     return run_checker(args.registry, args.index)
 
 
+LIST_SCHEMA_ID = "pm.deferred_acceptance_criteria_list.v1"
+BASE_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def list_hash(entries: list[dict[str, Any]]) -> str:
+    """SHA-256 of an approval list: one line per unit, '<id> <canonical_text_sha256> <acceptance_criteria_sha256>'."""
+    return sha256_text(
+        "".join(
+            f"{e['plan_unit_id']} {e['canonical_text_sha256']} {e['acceptance_criteria_sha256']}\n" for e in entries
+        )
+    )
+
+
+def refused(mode: str, problems: list[dict[str, Any]]) -> int:
+    print(json.dumps({"status": "refused", "mode": mode, "write": False, "refused": len(problems), "problems": problems}, indent=2))
+    return 2
+
+
+def cmd_export_list(args: argparse.Namespace) -> int:
+    """Write the immutable list an approver is shown: every proposed item's unit id and hashes, at a named base."""
+    registry = load_registry(args.registry)
+    if isinstance(registry, int):
+        return registry
+    if not BASE_COMMIT_RE.match(args.base_commit or ""):
+        return fail_input("--base-commit must be a full 40-character commit id")
+    proposed = sorted(
+        (i for i in registry["items"] if isinstance(i, dict) and i.get("state") == "proposed"),
+        key=lambda i: i["plan_unit_id"],
+    )
+    if not proposed:
+        return refused("export_list", [{"code": "no_proposed_items"}])
+    entries = [
+        {k: i[k] for k in ("plan_unit_id", "canonical_text_sha256", "acceptance_criteria_sha256")} for i in proposed
+    ]
+    doc = {"schema_id": LIST_SCHEMA_ID, "base_commit": args.base_commit, "units": entries, "list_sha256": list_hash(entries)}
+    args.export_list.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"status": "ok", "mode": "export_list", "units": len(entries), "list_sha256": doc["list_sha256"],
+                      "path": str(args.export_list)}, indent=2))
+    return 0
+
+
 def cmd_approve(args: argparse.Namespace) -> int:
     registry = load_registry(args.registry)
     if isinstance(registry, int):
         return registry
-    proposed = [item for item in registry["items"] if isinstance(item, dict) and item.get("state") == "proposed"]
-    proposed_ids_hash = unit_ids_hash(sorted(item["plan_unit_id"] for item in proposed))
-    if proposed and proposed_ids_hash != args.expected_ids_sha256:
-        print(json.dumps({"status": "refused", "mode": "approve", "write": False, "refused": 1,
-                          "problems": [{"code": "proposed_set_not_the_approved_list",
-                                        "expected": args.expected_ids_sha256, "actual": proposed_ids_hash}]}, indent=2))
-        return 2
-    if not proposed:
-        summary = {
-            "status": "refused",
-            "mode": "approve",
-            "write": False,
-            "approved": 0,
-            "refused": 1,
-            "problems": [{"code": "no_proposed_items"}],
-        }
-        print(json.dumps(summary, indent=2))
-        return 2
-    numbers = []
-    for approval in registry["approvals"]:
-        if isinstance(approval, dict):
-            match = APPROVAL_ID_RE.match(str(approval.get("approval_id") or ""))
-            if match:
-                numbers.append(int(match.group(1)))
+    try:
+        listed = read_json(args.approved_list)
+    except (OSError, json.JSONDecodeError) as exc:
+        return fail_input(str(exc))
+    problems: list[dict[str, Any]] = []
+    if not isinstance(listed, dict) or listed.get("schema_id") != LIST_SCHEMA_ID or not isinstance(listed.get("units"), list):
+        return refused("approve", [{"code": "approved_list_malformed"}])
+    entries = listed["units"]
+    if not BASE_COMMIT_RE.match(str(listed.get("base_commit") or "")):
+        problems.append({"code": "approved_list_base_commit_invalid"})
+    actual = list_hash(entries)
+    if actual != args.expected_list_sha256 or actual != listed.get("list_sha256"):
+        problems.append({"code": "approved_list_not_the_one_shown", "expected": args.expected_list_sha256, "actual": actual})
+    ids = [e.get("plan_unit_id") for e in entries]
+    if ids != sorted(ids) or len(set(ids)) != len(ids):
+        problems.append({"code": "approved_list_ids_not_sorted_unique"})
+    by_unit = {i.get("plan_unit_id"): i for i in registry["items"] if isinstance(i, dict)}
+    for e in entries:
+        if by_unit.get(e.get("plan_unit_id"), {}).get("state") != "proposed":
+            problems.append({"code": "listed_unit_not_proposed", "plan_unit_id": e.get("plan_unit_id")})
+    if problems:
+        return refused("approve", problems)
+    numbers = [int(m.group(1)) for a in registry["approvals"] if isinstance(a, dict)
+               for m in [APPROVAL_ID_RE.match(str(a.get("approval_id") or ""))] if m]
     next_number = max(numbers, default=0) + 1
     if next_number > 999:
-        summary = {
-            "status": "refused",
-            "mode": "approve",
-            "write": False,
-            "approved": 0,
-            "refused": 1,
-            "problems": [{"code": "approval_id_exhausted"}],
-        }
-        print(json.dumps(summary, indent=2))
-        return 2
+        return refused("approve", [{"code": "approval_id_exhausted"}])
     approval_id = f"dac-approval-{next_number:03d}"
-    proposed.sort(key=lambda item: item["plan_unit_id"])
-    plan_unit_ids = [item["plan_unit_id"] for item in proposed]
     approval = {
         "approval_id": approval_id,
         "approver": args.approver,
         "approval_ref": args.approval_ref,
         "approval_words": args.approval_words,
         "approved_at_utc": args.approved_at,
-        "plan_unit_ids": plan_unit_ids,
-        "plan_unit_ids_sha256": unit_ids_hash(plan_unit_ids),
-        "unit_hashes": [
-            {
-                "plan_unit_id": item["plan_unit_id"],
-                "canonical_text_sha256": item["canonical_text_sha256"],
-                "acceptance_criteria_sha256": item["acceptance_criteria_sha256"],
-            }
-            for item in proposed
-        ],
+        "base_commit": listed["base_commit"],
+        "plan_unit_ids": ids,
+        "plan_unit_ids_sha256": unit_ids_hash(ids),
+        "unit_hashes": entries,
+        "list_sha256": actual,
     }
-    for item in proposed:
-        item["state"] = "approved"
-        item["approval_id"] = approval_id
+    approved, changed = [], []
+    for e in entries:
+        item = by_unit[e["plan_unit_id"]]
+        if (item["canonical_text_sha256"], item["acceptance_criteria_sha256"]) == (
+            e["canonical_text_sha256"], e["acceptance_criteria_sha256"]):
+            item["state"] = "approved"
+            item["approval_id"] = approval_id
+            approved.append(e["plan_unit_id"])
+        else:
+            changed.append(e["plan_unit_id"])
     registry["approvals"].append(approval)
-    summary = {
-        "status": "ok",
-        "mode": "approve",
-        "write": args.write,
-        "approved": len(proposed),
-        "approval_id": approval_id,
-        "plan_unit_ids": plan_unit_ids,
-        "refused": 0,
-    }
+    summary = {"status": "ok", "mode": "approve", "write": args.write, "approval_id": approval_id,
+               "approved": len(approved), "refused": 0,
+               "not_approved_unit_changed_since_shown": changed}
     findings = precheck(registry, args.index)
     if findings:
         return refuse_on_findings("approve", findings)
     if not args.write:
-        summary["changes"] = {"approval": approval}
         print(json.dumps(summary, indent=2))
         return 0
     write_registry(registry, args.registry)
@@ -395,7 +433,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--approval-ref")
     parser.add_argument("--approval-words")
     parser.add_argument("--approved-at", metavar="YYYY-MM-DDTHH:MM:SSZ")
-    parser.add_argument("--expected-ids-sha256", help="with --approve: SHA-256 of the sorted unit ids, one per line, of the list the approver saw")
+    parser.add_argument("--approved-list", type=Path, help="with --approve: the immutable list file the approver was shown (--export-list)")
+    parser.add_argument("--expected-list-sha256", help="with --approve: the list SHA-256 the approver's decision shows")
+    parser.add_argument("--export-list", type=Path, help="write the list of proposed units and hashes an approver is shown")
+    parser.add_argument("--base-commit", help="with --export-list: the full commit the hashes were taken at")
+    parser.add_argument("--finding-index", type=Path, help="with --sort: plan_units.jsonl at the completeness scan's base")
+    parser.add_argument("--finding-source", help="with --sort: the completeness scan's finding source, e.g. a COUNT.md path and SHA-256")
     parser.add_argument("--repropose-lapsed", action="store_true", help="let a sort row re-propose a lapsed item with its unit's current hashes")
     args = parser.parse_args(argv)
     if args.approve:
@@ -408,7 +451,8 @@ def main(argv: list[str] | None = None) -> int:
                 ("--approval-ref", args.approval_ref),
                 ("--approval-words", args.approval_words),
                 ("--approved-at", args.approved_at),
-                ("--expected-ids-sha256", args.expected_ids_sha256),
+                ("--approved-list", args.approved_list),
+                ("--expected-list-sha256", args.expected_list_sha256),
             )
             if not value
         ]
@@ -417,10 +461,14 @@ def main(argv: list[str] | None = None) -> int:
         if not APPROVED_AT_RE.match(args.approved_at):
             return fail_input("--approved-at must be YYYY-MM-DDTHH:MM:SSZ")
         return cmd_approve(args)
+    if args.export_list is not None:
+        return cmd_export_list(args)
     if args.sort is None:
         return fail_input("--sort is required unless --approve is given")
     if not args.evidence:
         return fail_input("at least one --evidence is required")
+    if args.finding_index is None or not args.finding_source:
+        return fail_input("--finding-index and --finding-source are required with --sort")
     if any(not evidence for evidence in args.evidence):
         return fail_input("--evidence refs must be non-empty")
     return cmd_build(args)
