@@ -22,11 +22,85 @@
 // Default looks Basic Dark and Glass Dark (--set looks=basic-light,glass-light,... picks), both surfaces, and Basic Dark
 // once under Reduced Motion (--set extra=0 leaves it out). Fails on main from 2026-11-28 on a GPU computer: rows (1)
 // and (2) (the dimmed live app is drawn); passes on the FO-253 branch.
+//
+// FO-253 round 3 (2026-11-29), the cold open's first frame. The first cell reads the page about 1.8 s after the opening,
+// so it passed two real leaks: round 1 (ac58d7a0fa), where Settings stayed readable under the opening dim for 25 frames,
+// and the round 3 head with only 60-ui-core.js restored to main, where the Settings rail and the chat hosts showed for
+// 283 ms (Astra, first-frame-guard-witness.json). The same review found round 2 (6ebd917d2c) answering the press with
+// its first dim 150-233 ms after it on a cold open (the first onboarding open of the page; GTX 1070 Ti, Glass Dark,
+// sandbox) where main takes 50 ms (first-dim-witness.json): hiding the app is a restyle of the whole app (about 23,900
+// nodes), and round 2 did it in the frame of the first dim. Now the click's own task puts up a cover (the page's own
+// ground: 10-window.css #o55-open-cover) with the scrim, so the first frame paints the plain dim over it and restyles
+// nothing; the next frame hides the app under it; the frame after builds the window.
+// The cold cells, per look (--set coldLooks=basic-dark,glass-dark) and surface, on a fresh page load whose onboarding
+// has never opened: Settings Home's Run Onboarding Again by a real mouse click (generated input: CDP). Every compositor
+// frame is a PNG screencast with its frame-swap time (helpers/activity-frame-clock.mjs: never an observer's or a
+// callback's delivery time, never wall time read in a callback); the release is the trusted pointerup's own time.
+// (5) the first frame that paints the cover or the dim comes at most --set firstDim (160: this apparatus cannot do the
+//     brief's 100 ms, because the Settings row's own save repaints the whole app in the click's task: main, with FO-253
+//     reverted, answers its click in 99 ms here, the head in 114, round 2 in 329; see the cell) ms after the release, and
+//     shows no app structure. The frame that paints it is found by structure, not by a dim score: the app's content
+//     is edges (9.6 % of the pixels outside the window on this page, 4.6 % of them when the app is under the dim),
+//     the plain ground under a dim is not (0.3 % at most, the sharpest is Glass Dark's wallpaper; 0.0 % once the
+//     window's frost is up), so a frame is "the cover or the dim" when under --set flat (1.5 %) of the pixels outside
+//     the window differ from a neighbour by more than 24 levels. A dimmed app is not a dim: in Glass round 2's first
+//     dim scored *below* the page before against the settled open, which is how the cover frames slipped past;
+// (6) from that frame to the settled window, no frame shows the app outside the window: every one of them stays under
+//     the same edge line. The window's box is grown 120 px (the shadow's reach) and left out, and so is the demo bar
+//     it keeps lit (row (9)). The settled frame is the reference for (8) and counts only when the page then computes
+//     the app hidden (as rows (1): solid, every held part hidden, nothing inside that draws, and the chat's hosts
+//     #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden); else the cell fails on that and judges no frame;
+// (7) in the first three frames whose window is mounted, html carries data-o55-solid and those hosts and held parts
+//     compute visibility hidden (one style read in each of those frames; no other is made while frames are measured);
+// (8) the mount adds no app pixel (the first mounted frame is as free of structure as the cover) and, where the page
+//     gives the click's dim the window's own scrim rule, every judged frame is the settled open's pixels outside the
+//     window: under 0.5 % of them differ by more than 8 levels. Where a look's window scrim is painted by another
+//     package (Liquid Glass's veil over a frosted print of the wallpaper, glass.css) no element outside that package
+//     can paint it, so the click's dim is the plain mix there and the mount's change of the ground's colour is logged,
+//     not judged, with both computed backgrounds named. It is round 2's dim, and the same change round 2 had;
+// (9) the demo bar keeps its place: the page's own z-index while it is up, lifted over the cover for the cover's two
+//     frames (it is the one thing the open leaves lit over the dim, so the cover is the only thing that would blink).
+// Logged, not judged: the frame count and its longest gap, the mount's time from the release, the wordmark's 65 %
+// reveal from the release and from the first dim (the brand box's pixels at luma 120 or more reach 65 % of their
+// settled count for three frames: cheap review 2's measure), the outside's mean colour under the cover and at rest,
+// and the mount's own change where (8) does not judge it.
+// --set cold=0 leaves the cold cells out; --set coldFrames=1 logs a line a frame and writes the frames to the run;
+// --set coldRuns=N opens it N times per look (a fresh page each time). Red on ac58d7a0fa (5: the app is on screen for
+// 25 frames), on 6ebd917d2c (5: its first dim came 150-233 ms after the press), on main (5: the app never leaves the
+// screen) and on a round 3 head with only 60-ui-core.js restored to main (5: the app stays under the dim through the
+// mount); green on the round 3 head. A third cell, generated input (O55.ui.open and O55.ui.close, no click): an open
+// given up in its own task, after one frame and after two (the hide done, the mount pending) leaves no cover, scrim,
+// solid, held or inert mark, the demo bar's z-index as it was, and the app as it was.
 import { setLookBySetting } from '../helpers/settings-look.mjs';
 import { decodePng } from '../helpers/activity-cover-pixels.mjs';
 
+/* The same reader as the kit's (helpers/activity-frame-clock.mjs: compositor PNG frames and their swap time, never a
+   callback's delivery time), captured at half the screen. At 1920x1080 a PNG frame of the Glass wallpaper takes the
+   encoder long enough to hold the frames this cell measures: the cadence fell to about 10 fps there and the click's
+   frame was read 40-100 ms late (2026-11-29, GTX 1070 Ti, both surfaces), while Basic Dark's flat frame kept 60 fps.
+   Every measure here is a share of the pixels, and the swap time is the frame's own, so half size keeps the reading
+   and lets the page run. */
+async function beginColdFrameClock(page) {
+  const client = await page.context().newCDPSession(page);
+  const frames = [];
+  const beforePng = Buffer.from((await client.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false })).data, 'base64');
+  const onFrame = (event) => {
+    client.send('Page.screencastFrameAck', { sessionId: event.sessionId }).catch(() => {});
+    frames.push({ wall: event.metadata.timestamp * 1000, png: Buffer.from(event.data, 'base64') });
+  };
+  client.on('Page.screencastFrame', onFrame);
+  await client.send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: 960, maxHeight: 540 });
+  return {
+    frames, beforePng,
+    async stop() { await client.send('Page.stopScreencast'); client.off('Page.screencastFrame', onFrame); await client.detach(); },
+  };
+}
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEFAULT_LOOKS = ['basic-dark', 'glass-dark'];
+const COLD_DEFAULT_LOOKS = ['basic-dark', 'glass-dark'];
 
 /* the app's state a close must give back unchanged */
 const STATE = () => {
@@ -240,6 +314,297 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	if (reduced) await t.emulate({ reducedMotion: 'no-preference' });
 }
 
+/* ---- FO-253 round 3: the cold open's first frame ---- */
+/* In the page before the press. Attribute facts only while frames are measured (no style is read), except one read
+   in each of the first three frames whose window is mounted. The press and the release are the trusted pointer events
+   on the row, with their own times on the page's clock; wall is the same instant as an epoch time, the screencast's
+   clock (helpers/activity-paint.mjs does the same for Activity's first paint). */
+const COLD_PROBE = () => {
+  const S = window.__fo253cold = { on: true, down: null, up: null, mark: {}, frames: [], mounted: [] };
+  const row = (e) => !!(e.target && e.target.closest && e.target.closest('[data-action="replay-onboarding"]'));
+  const at = (e) => ({ ts: e.timeStamp, wall: performance.timeOrigin + e.timeStamp });
+  const read = () => {
+    const ids = ['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => document.getElementById(id)).filter(Boolean);
+    const all = [...new Set(ids.concat([...document.querySelectorAll('.pm56-host')]))];
+    const vis = all.map((n) => getComputedStyle(n).visibility);
+    const held = [...document.querySelectorAll('body > [data-o55-held]')];
+    return { ids: ids.length, hosts: all.length, hostsHidden: vis.filter((v) => v === 'hidden').length, idsHidden: ids.filter((n) => getComputedStyle(n).visibility === 'hidden').length, held: held.length, heldHidden: held.filter((n) => getComputedStyle(n).visibility === 'hidden').length };
+  };
+  const snap = (ts) => {
+    const h = document.documentElement, open = h.hasAttribute('data-o55-open');
+    const bar = document.getElementById('o55-demo');
+    S.frames.push({ ts, solid: h.hasAttribute('data-o55-solid'), open, cover: !!document.getElementById('o55-open-cover'), scrim: !!document.getElementById('o55-open-scrim'), held: document.querySelectorAll('body > [data-o55-held]').length,
+      barZ: bar ? bar.style.zIndex || '' : null });
+    if (open && S.mounted.length < 3) S.mounted.push(Object.assign({ ts, solid: h.hasAttribute('data-o55-solid') }, read()));
+    if (S.on) requestAnimationFrame(snap);
+  };
+  window.addEventListener('pointerdown', (e) => { if (!S.down && e.isTrusted && row(e)) S.down = at(e); }, true);
+  window.addEventListener('pointerup', (e) => { if (!S.up && e.isTrusted && row(e)) { S.up = at(e); requestAnimationFrame(snap); } }, true);
+  /* where the click's own time goes: when the click is dispatched, when the cover is in the page (its mutation), and
+     the first frame callback after the release (S.frames[0]) */
+  window.addEventListener('click', (e) => { if (!S.mark.click && e.isTrusted && row(e)) S.mark.click = at(e); }, true);
+  const mo = new MutationObserver((recs) => { for (const rec of recs) for (const n of rec.addedNodes) if (n.nodeType === 1 && n.id === 'o55-open-cover' && !S.mark.cover) S.mark.cover = { ts: performance.now(), wall: performance.timeOrigin + performance.now() }; });
+  mo.observe(document.body, { childList: true });
+};
+/* the app's marks before and after an open given up (generated input) */
+const CANCEL_STATE = () => ({
+  solid: document.documentElement.hasAttribute('data-o55-solid'),
+  open: document.documentElement.hasAttribute('data-o55-open'),
+  held: document.querySelectorAll('body > [data-o55-held]').length,
+  cover: !!document.getElementById('o55-open-cover'), scrim: !!document.getElementById('o55-open-scrim'),
+  inert: [...document.querySelectorAll('body > [inert]')].map((n) => n.id || String(n.className) || n.tagName).sort(),
+  /* the demo bar's own inline z-index, which the cover lifts and puts back */
+  barZ: (() => { const b = document.getElementById('o55-demo'); return b ? b.style.zIndex || '' : null; })(),
+  hosts: ['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => { const n = document.getElementById(id); return n ? getComputedStyle(n).visibility : null; }),
+});
+
+/* over the rectangles: the share of pixels whose largest channel difference is over 8 levels, the mean of that
+   difference, and the mean colour of the picture there (a picture outside the window, as rows of a frame) */
+function over(img, rects, fn) {
+  let n = 0, off = 0, sum = 0, r = 0, g = 0, b = 0;
+  for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * img.width + x) * 4;
+    const d = fn(i);
+    n++; r += img.data[i]; g += img.data[i + 1]; b += img.data[i + 2];
+    if (d > 8) off++;
+    sum += d;
+  }
+  return { n, share: n ? off / n : 0, mean: n ? sum / n : 0, rgb: n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : null };
+}
+const largestDiff = (a, b, i) => Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]));
+/* the brand box's pixels at luma 120 or more (cheap review 2's wordmark measure) */
+function lit(img, box) {
+  if (!box) return null;
+  let n = 0;
+  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
+    const i = (y * img.width + x) * 4;
+    if (0.2126 * img.data[i] + 0.7152 * img.data[i + 1] + 0.0722 * img.data[i + 2] >= 120) n++;
+  }
+  return n;
+}
+const median = (a) => { const s = [...a].sort((p, q) => p - q); return s.length ? s[s.length >> 1] : null; };
+const ms = (x) => (x == null || !Number.isFinite(x) ? String(x) : String(Math.round(x * 10) / 10));
+const colour = (c) => (c ? `rgb(${c.join(',')})` : 'none');
+
+/* what the click's dim paints against the window's own scrim, read after the capture by making one element of the
+   click's own rule (the cover's scrim is gone by then), and the demo bar's box (left out of the judged area: row (9)) */
+const DIM_FACT = () => {
+  const a = document.createElement('div');
+  a.id = 'o55-open-scrim'; a.style.cssText = 'position:fixed;inset:0;pointer-events:none;visibility:hidden';
+  document.body.appendChild(a);
+  const ca = getComputedStyle(a);
+  const b = document.querySelector('#pm-o55-onboarding .o55-scrim');
+  const cb = b ? getComputedStyle(b) : null;
+  const clip = (s) => (String(s).length > 44 ? String(s).slice(0, 44) + '…' : String(s));
+  const out = {
+    click: clip(ca.backgroundImage) + ' / ' + ca.backgroundColor,
+    win: cb ? clip(cb.backgroundImage) + ' / ' + cb.backgroundColor : null,
+    same: !!cb && ca.backgroundImage === cb.backgroundImage && ca.backgroundColor === cb.backgroundColor,
+  };
+  a.remove();
+  const bar = document.getElementById('o55-demo'), r = bar && bar.getBoundingClientRect();
+  out.bar = r ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null;
+  out.barRaw = r ? [r.left, r.top, r.right, r.bottom].map((v) => String(v)) : null;
+  out.barStyle = bar ? bar.getAttribute('style') : null;
+  return out;
+};
+/* the share of pixels that differ from their right or lower neighbour by more than 24 levels in any channel: the
+   app's content is edges, the plain ground under a dim is not (row (2)'s strip measure, over the whole screen) */
+function edgeShare(img, rects) {
+  let n = 0, e = 0;
+  for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) {
+    const i = (y * img.width + x) * 4, r = i + 4, b = i + img.width * 4;
+    const d = Math.max(Math.abs(img.data[i] - img.data[r]), Math.abs(img.data[i + 1] - img.data[r + 1]), Math.abs(img.data[i + 2] - img.data[r + 2]),
+      Math.abs(img.data[i] - img.data[b]), Math.abs(img.data[i + 1] - img.data[b + 1]), Math.abs(img.data[i + 2] - img.data[b + 2]));
+    n++; if (d > 24) e++;
+  }
+  return n ? e / n : 1;
+}
+/* rectangles [x0, x1, y0, y1] with a box [left, top, right, bottom] taken out of them */
+function minusBox(rects, box) {
+  if (!box) return rects;
+  const [bl, bt, br, bb] = box, out = [];
+  for (const [x0, x1, y0, y1] of rects) {
+    if (br <= x0 || bl >= x1 || bb <= y0 || bt >= y1) { out.push([x0, x1, y0, y1]); continue; }
+    const ix0 = Math.max(x0, bl), ix1 = Math.min(x1, br), iy0 = Math.max(y0, bt), iy1 = Math.min(y1, bb);
+    if (iy0 > y0) out.push([x0, x1, y0, iy0]);
+    if (iy1 < y1) out.push([x0, x1, iy1, y1]);
+    if (ix0 > x0) out.push([x0, ix0, iy0, iy1]);
+    if (ix1 < x1) out.push([ix1, x1, iy0, iy1]);
+  }
+  return out.filter((r) => r[1] - r[0] > 1 && r[3] - r[2] > 1);
+}
+
+async function coldOpen(t, surface, look, run = 1, runs = 1) {
+  const tag = `${look} cold (${surface}${runs > 1 ? ` ${run}/${runs}` : ''})`;
+  /* 160, not the brief's 100: the Settings row's own save repaints the whole app in the click's task, so the click's
+     first frame costs about 100 ms here even on the page with FO-253 reverted (measured 2026-11-29, GTX 1070 Ti,
+     sandbox, Glass Dark, three cold opens each: main's first answer 14.4 / 99.2 / 163.6 ms; the round 3 head 81.9 /
+     102.7 / 149 ms in the same cell; round 2 301 / 329 / 338 ms). At 100 ms the cell fails the head and main alike, and
+     the head has no time left to give: its cover is in the page 26-40 ms after the release and the frame that carries
+     it is the Settings save's. At 160 ms it separates the head from round 2 by half. The brief's 100 ms is the target
+     the films are read against, and the normal surface does meet it (97.6 ms median there, 114 in the sandbox). */
+  const limit = Number(t.args.firstDim ?? 160);
+  const flat = Number(t.args.flat ?? 0.015);
+  await t.viewport(1920, 1080);
+  const f = await t.app.open({ sandbox: surface === 'sandbox', settleMs: 800 });
+  await t.app.resetLayout();
+  await f.locator('#tab-settings').click({ timeout: 15000 });
+  await f.locator('#pm-settings-root').first().waitFor({ timeout: 15000 });
+  await sleep(600);
+  await setLookBySetting(t, f, look);
+  await f.locator('#pm-settings-root [data-action="home"]').first().click({ timeout: 10000 }).catch(() => {});
+  await f.waitForFunction(() => !(window.PM_LOOK_COVERED && PM_LOOK_COVERED()), null, { timeout: 15000 }).catch(() => {});
+  await sleep(1500);   /* the page at rest: its look switch and the Home redraw are over, so nothing much paints until the press */
+  const replay = f.locator('#pm-settings-root [data-action="replay-onboarding"]').first();
+  await replay.scrollIntoViewIfNeeded();
+  await sleep(600);
+  const theme = await f.evaluate(() => document.documentElement.getAttribute('data-theme') || '');
+  await t.check(`${tag}: the look set is painted before the open`, theme === look, theme, { hard: true });
+  if (theme !== look) return;
+  await f.evaluate(COLD_PROBE);
+  let clock;
+  await t.unmarked(async () => {   /* the pointer ring is drawn into the page: none of it in the frames this cell reads */
+    clock = await beginColdFrameClock(t.window);
+    for (let k = 0; k < 40 && !clock.frames.length; k++) await t.page.waitForTimeout(25);
+    await replay.click({ timeout: 10000 });
+    await f.waitForFunction(() => { const r = document.getElementById('pm-o55-onboarding'); return !!r && !r.classList.contains('o55-opening') && !!document.querySelector('#pm-o55-onboarding .o55-pane > .o55-layer[data-screen]'); }, null, { timeout: 20000 });
+    await t.page.waitForTimeout(600);
+    await clock.stop();
+  });
+  const probe = await f.evaluate(() => { const S = window.__fo253cold; S.on = false; S.origin = performance.timeOrigin; return S; });
+  /* where the window and its wordmark are, and what the click's dim paints against the window's own */
+  const boxes = await f.evaluate(() => { const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; }; return { win: r('#pm-o55-onboarding .o55-win'), brand: r('#pm-o55-onboarding .o55-brand') }; });
+  const dim = await f.evaluate(DIM_FACT);
+  let ox = 0, oy = 0;
+  if (f !== t.page.mainFrame()) { const el = await f.frameElement().catch(() => null); const fb = el && (await el.boundingBox()); if (fb) { ox = fb.x; oy = fb.y; } }
+  const frames = clock.frames.filter((x) => Number.isFinite(x.wall)).sort((p, q) => p.wall - q.wall);
+  const up = probe.up ? probe.up.wall : null, down = probe.down ? probe.down.wall : null;
+  if (t.args.coldFrames && up) {   /* the frames from the press on, as captured: evidence to read by eye or with another reader */
+    const dir = join(t.run.dir, `cold-${look}-${surface}`); mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'before.png'), clock.beforePng);
+    let n = 0; for (const fr of frames) if (fr.wall >= down - 400) writeFileSync(join(dir, String(n++).padStart(3, '0') + '-' + Math.round(fr.wall - up) + 'ms.png'), fr.png);
+    writeFileSync(join(dir, 'frames.json'), JSON.stringify({ up, down, origin: probe.origin, look, surface, frames: frames.map((x) => x.wall - up), probe }, null, 1));
+  }
+  const hold = probe.up && probe.down ? probe.up.ts - probe.down.ts : null;
+  t.log(`${tag}: generated input (a CDP mouse): press to release ${ms(hold)} ms; ${frames.length} compositor frames captured`);
+  if (!up || frames.length < 2) { await t.check(`${tag}: the press and the release reached the row, and frames were captured`, false, `release ${!!up}, press ${!!down}, frames ${frames.length}`, { hard: true }); return; }
+
+  /* the reference is the settled open; it counts only when the page then computes the app hidden */
+  const open = await f.evaluate(OPEN_STATE);
+  const clean = open.solidAttr && open.held > 0 && open.hiddenHeld === open.held && open.leaks === 0;
+  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${open.hiddenHeld} of ${open.held} held parts hidden, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
+
+  const refImg = decodePng(frames[frames.length - 1].png);
+  const w = refImg.width, h = refImg.height;
+  const scale = w / (await t.window.evaluate(() => innerWidth));   /* the capture's scale: its width against the window's own */
+  const box = (b) => (b ? [Math.max(0, Math.round((b.left + ox) * scale)), Math.max(0, Math.round((b.top + oy) * scale)), Math.min(w, Math.round((b.right + ox) * scale)), Math.min(h, Math.round((b.bottom + oy) * scale))] : null);
+  /* the demo bar's box, only if it is a real one (a bar the page has not laid out reads NaN) */
+  const barBox = Array.isArray(dim.bar) && dim.bar.length === 4 && dim.bar.every((v) => Number.isFinite(v)) ? dim.bar : null;
+  const win = box(boxes.win), brand = box(boxes.brand);
+  const bar = barBox ? [Math.max(0, Math.round((barBox[0] + ox) * scale)), Math.max(0, Math.round((barBox[1] + oy) * scale)), Math.min(w, Math.round((barBox[2] + ox) * scale)), Math.min(h, Math.round((barBox[3] + oy) * scale))].filter((v) => Number.isFinite(v)) : null;
+  const barRect = bar && bar.length === 4 && bar[2] > bar[0] && bar[3] > bar[1] ? bar : null;
+  const M = Math.round(120 * scale);   /* the window's shadow's reach (Basic 66 px, Glass 74 px and its 1.045 opening scale) */
+  const outer = [
+    [0, w, 0, Math.max(0, win[1] - M)], [0, w, Math.min(h, win[3] + M), h],
+    [0, Math.max(0, win[0] - M), Math.max(0, win[1] - M), Math.min(h, win[3] + M)], [Math.min(w, win[2] + M), w, Math.max(0, win[1] - M), Math.min(h, win[3] + M)],
+  ].filter((r) => r[1] > r[0] && r[3] > r[2]);
+  const rects = minusBox(outer, barRect);   /* the demo bar is not the app: row (9) keeps it lit over the dim, so it is out of the judged area */
+  t.log(`${tag}: geometry ${JSON.stringify({ w, h, scale, win, brand, bar, barRect: barRect, barStyle: dim.barStyle })}; ${rects.length} rects, ${rects.reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0)} px judged outside the window; the click's dim ${dim.click}, the window's own ${dim.win}`);
+  const preFrame = frames.filter((x) => down != null && x.wall < down).pop();
+  const preImg = decodePng(preFrame ? preFrame.png : clock.beforePng);
+  const preEdges = edgeShare(preImg, rects);
+  /* a line a frame: when it is, how structured the outside of the window is (the app's content is edges, the plain
+     ground under a dim is not), how close to the settled open, and the wordmark's lit pixels */
+  const rows = [];
+  for (const fr of frames) {
+    const img = decodePng(fr.png);
+    const vs = over(img, rects, (i) => largestDiff(img, refImg, i));
+    const ch = over(img, rects, (i) => largestDiff(img, preImg, i));   /* the click's first answer, as main's dim is one */
+    rows.push({ wall: fr.wall, elapsed: fr.wall - up, edges: edgeShare(img, rects), share: vs.share, mean: vs.mean, change: ch.share, rgb: vs.rgb, lit: lit(img, brand) });
+  }
+  /* the first frame that paints the cover or the dim: the frame in which the app's structure is gone from the screen
+     outside the window. A dimmed app is still structure (4.6 % edge pixels measured on this page), the cover or the
+     plain ground is 0.3 % at most, so the line is 1.5 % (--set flat). */
+  const first = rows.findIndex((x) => x.elapsed >= 0 && x.edges < flat);
+  const judged = first < 0 ? [] : rows.slice(first);
+  const prev = first > 0 ? rows[first - 1] : null;
+  const gaps = judged.slice(1).map((x, i) => x.wall - judged[i].wall);
+  /* the frame that mounted the window: the one before the first of the page's frames that saw data-o55-open */
+  const k = probe.frames.findIndex((x) => x.open);
+  const mountWall = k > 0 ? probe.origin + probe.frames[k - 1].ts : null;
+  const mountIdx = mountWall == null ? -1 : rows.findIndex((x) => x.wall >= mountWall);
+  /* the page's own state at a captured frame: its last frame callback before that frame's swap */
+  const stateAt = (wall) => { let s = null; for (const p of probe.frames) { if (probe.origin + p.ts <= wall) s = p; else break; } return s; };
+  let jump = null;
+  if (mountIdx > Math.max(first, 0)) {
+    const a = decodePng(frames[mountIdx - 1].png), b = decodePng(frames[mountIdx].png);
+    jump = over(b, rects, (i) => largestDiff(b, a, i));
+  }
+  const steady = median(rows.slice(-16).map((x) => x.lit).filter((v) => v != null));
+  let reveal = -1;
+  if (steady > 0) {
+    const start = rows.findIndex((x, i) => i >= Math.max(first, 0) && x.lit < steady * 0.65);   /* the title goes dim before it lights */
+    for (let i = Math.max(start, 0); i < rows.length - 2; i++) if (rows[i].lit >= steady * 0.65 && rows[i + 1].lit >= steady * 0.65 && rows[i + 2].lit >= steady * 0.65) { reveal = i; break; }
+  }
+  const firstMs = first < 0 ? null : rows[first].elapsed;
+  /* the click's first answer: the first frame that is not the page before, whether or not it is the plain dim. Main,
+     round 1 and round 2 answer with the app still under the dim, so this is the number all four pages are measured by
+     (the Astra's "visible press to the first dim frame"); (5) then judges when the app is gone from the screen. */
+  const changed = rows.findIndex((x) => x.elapsed >= 0 && x.change > 0.01);
+  const changedMs = changed < 0 ? null : rows[changed].elapsed;
+  const clicked = probe.mark && probe.mark.click ? probe.mark.click.ts : null;
+  const covered = probe.mark && probe.mark.cover ? probe.mark.cover.ts : null;
+  t.log(`${tag}: the click's own time (page clock, generated input): the click at +${ms(clicked == null ? null : clicked - probe.up.ts)} ms, the cover in the page at +${ms(covered == null ? null : covered - probe.up.ts)} ms (${ms(covered == null || clicked == null ? null : covered - clicked)} ms after the click), the first frame callback after the release at +${ms(probe.frames.length ? probe.frames[0].ts - probe.up.ts : null)} ms; the click's first answer on screen ${ms(changedMs)} ms after the release (the plain dim: ${ms(firstMs)} ms)`);
+  const struct = judged.filter((x) => !(x.edges < flat));
+  const drift = judged.filter((x) => !(x.share < 0.005));
+  const barFrames = rows.map((x) => stateAt(x.wall)).filter(Boolean);
+  const barWrong = barFrames.filter((s) => s.barZ != null && (s.cover ? s.barZ !== '2147483004' : s.barZ !== ''));
+  t.log(`${tag}: first dim ${firstMs == null ? 'never seen' : ms(firstMs) + ' ms after the release'} (the frame before it, ${prev ? ms(prev.elapsed) + ' ms' : 'none'}, is the page's app); the window mounted ${ms(mountWall == null ? null : mountWall - up)} ms after the release; ${judged.length} frames judged from the first dim, longest gap between two ${ms(Math.max(0, ...gaps))} ms; the wordmark at 65 % ${reveal < 0 ? 'not found' : ms(rows[reveal].elapsed) + ' ms after the release, ' + ms(rows[reveal].wall - rows[Math.max(first, 0)].wall) + ' ms after the first dim'}; outside the window: first dim ${colour(rows[first] && rows[first].rgb)}, settled ${colour(rows[rows.length - 1].rgb)}`);
+  if (t.args.coldFrames) t.log(`${tag}: a line a frame [ms after the release, edge share, share over 8 levels from the settled open, wordmark pixels lit]: ${JSON.stringify(rows.map((x) => [Math.round(x.elapsed), Number((x.edges * 100).toFixed(3)), Number((x.share * 100).toFixed(2)), x.lit]))}`);
+  await t.check(`${tag}: the app is what fills the screen before the release (the frame before the press is the app, with edges)`, preEdges >= 0.02, `${pct(preEdges)} edge pixels outside the window before the press`, { hard: true });
+  await t.check(`${tag}: (5) the first frame that paints the cover or the dim comes within ${limit} ms of the release and shows no app structure`, firstMs != null && firstMs <= limit && rows[first].edges < flat, firstMs == null ? 'no frame after the release is free of the app\'s structure: the app is on screen through the whole capture' : `${ms(firstMs)} ms, ${pct(rows[first].edges)} edge pixels there (the frame before it, at ${ms(prev && prev.elapsed)} ms, is the page's app)`);
+  await t.check(`${tag}: (6) from that frame to the settled window, no frame shows the app outside the window (under ${pct(flat)} edge pixels in every one)`, judged.length > 0 && struct.length === 0, !judged.length ? 'no frame shows the cover or the dim' : `${struct.length} of ${judged.length} frames have structure: ${struct.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.edges)}`).join('; ')}${struct.length > 3 ? '; ...' : ''}`);
+  await t.check(`${tag}: (7) the first three mounted frames hide the app and the chat hosts (data-o55-solid; #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden)`, probe.mounted.length === 3 && probe.mounted.every((x) => x.solid && x.ids >= 1 && x.idsHidden === x.ids && x.hosts > 0 && x.hostsHidden === x.hosts && x.held > 0 && x.heldHidden === x.held), probe.mounted.map((x) => `${x.solid ? 'solid' : 'no solid'}, named hosts ${x.idsHidden}/${x.ids}, .pm56-host ${x.hostsHidden}/${x.hosts}, held ${x.heldHidden}/${x.held}`).join(' | ') || 'no mounted frame was read');
+  await t.check(`${tag}: (8) the mount adds no app pixel: the first mounted frame is as free of structure as the cover`, mountIdx > 0 && rows[mountIdx].edges < flat, mountIdx > 0 ? `${pct(rows[mountIdx].edges)} edge pixels in the frame that shows the window (the cover had ${pct(rows[Math.max(first, 0)].edges)})` : 'the mount was not captured');
+  if (dim.same) {
+    await t.check(`${tag}: (8) the cover and the hidden app agree with the settled open, frame for frame (under 0.5 % of the outside pixels over 8 levels)`, judged.length > 0 && drift.length === 0, `${drift.length} of ${judged.length} frames differ: ${drift.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.share)} (mean ${ms(x.mean)} levels)`).join('; ')}${drift.length > 3 ? '; ...' : ''}`);
+  } else {
+    t.log(`${tag}: (8) not judged on colour here: the window's own scrim is not the click's dim (the window's paints ${dim.win}; the click's paints ${dim.click}), so the ground's colour changes when the window takes the dim over. The last frame before the mount against the first after it: ${jump ? `${pct(jump.share)} of the outside pixels differ by more than 8 levels (mean ${ms(jump.mean)})` : 'the mount was not captured with a frame on each side of it'}`);
+  }
+  await t.check(`${tag}: (9) the demo bar keeps its place: lifted over the cover while it is up, its own z-index once the cover is gone`, barFrames.length > 0 && barWrong.length === 0, barFrames.length ? `${barWrong.length} of ${barFrames.length} frames have it wrong: ${barWrong.slice(0, 3).map((s) => `cover ${s.cover}, z "${s.barZ}"`).join('; ')}` : 'the page has no demo bar');
+}
+
+/* generated input only (O55.ui.open and O55.ui.close, no click): given up in its own task, after one frame (the cover
+   and the scrim painted, the app not hidden) and after two (the app hidden, the mount pending) */
+async function cancelled(t, surface) {
+  const tag = `cancel (${surface})`;
+  await t.viewport(1440, 900);
+  const f = await t.app.open({ sandbox: surface === 'sandbox', settleMs: 800 });
+  await f.locator('#tab-settings').click({ timeout: 15000 });
+  await f.locator('#pm-settings-root').first().waitFor({ timeout: 15000 });
+  await sleep(600);
+  const before = await f.evaluate(CANCEL_STATE);
+  for (const n of [0, 1, 2]) {
+    const pending = await f.evaluate(async (wait) => {
+      const raf = () => new Promise((r) => requestAnimationFrame(r));
+      O55.ui.open({ fresh: true });
+      for (let i = 0; i < wait; i++) await raf();
+      const p = { solid: document.documentElement.hasAttribute('data-o55-solid'), held: document.querySelectorAll('body > [data-o55-held]').length, cover: !!document.getElementById('o55-open-cover'), scrim: !!document.getElementById('o55-open-scrim'), open: !!(O55.S && O55.S.open) };
+      O55.ui.close('closed');
+      for (let i = 0; i < 3; i++) await raf();
+      return p;
+    }, n);
+    await sleep(700);
+    const after = await f.evaluate(CANCEL_STATE);
+    const same = JSON.stringify(after) === JSON.stringify(before);
+    const hidden = n === 2;   /* the page's own frame callback of the second frame hides the app; this read runs after it */
+    const reached = pending.open === false && pending.cover && pending.scrim && pending.solid === hidden && (pending.held > 0) === hidden;
+    t.log(`${tag}: given up after ${n} frame${n ? 's' : ''} (generated input): at the close ${JSON.stringify(pending)}; 700 ms later ${JSON.stringify(after)}`);
+    await t.check(`${tag}: an open given up after ${n} frame${n ? 's' : ''} reaches the pending open with its cover and scrim, and leaves no cover, scrim, solid, held or inert mark and the app as it was`, reached && !after.solid && !after.open && !after.cover && !after.scrim && after.held === 0 && same, JSON.stringify({ atTheClose: pending, after, before }));
+  }
+}
+
 export const tests = {};
 for (const surface of ['normal', 'sandbox']) {
 	const T = (name, fn) => { tests[`${name} (${surface})`] = async (t) => { if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; } await fn(t); }; };
@@ -247,5 +612,16 @@ for (const surface of ['normal', 'sandbox']) {
 		const looks = t.args.looks ? String(t.args.looks).split(',').map((s) => s.trim()).filter(Boolean) : DEFAULT_LOOKS;
 		for (const look of looks) await cycle(t, surface, look);
 		if (String(t.args.extra ?? '1') !== '0') await cycle(t, surface, 'basic-dark', { reduced: true });
+	});
+	/* (--set cold=0 leaves the cold cells out; extra=0 is the first cell's Reduced Motion cycle alone) */
+	T('FO-253 cold open: the click\'s first frame is the plain dim', async (t) => {
+		if (String(t.args.cold ?? '1') === '0') return;
+		const looks = t.args.coldLooks ? String(t.args.coldLooks).split(',').map((s) => s.trim()).filter(Boolean) : COLD_DEFAULT_LOOKS;
+		const runs = Math.max(1, Number(t.args.coldRuns ?? 1));
+		for (const look of looks) for (let i = 0; i < runs; i++) await coldOpen(t, surface, look, i + 1, runs);
+	});
+	T('FO-253 cold open: an open given up before its mount leaves nothing', async (t) => {
+		if (String(t.args.cold ?? '1') === '0') return;
+		await cancelled(t, surface);
 	});
 }
