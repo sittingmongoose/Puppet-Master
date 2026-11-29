@@ -290,7 +290,8 @@ def cmd_approve(args: argparse.Namespace) -> int:
         print(json.dumps(summary, indent=2))
         return 2
     approval_id = f"dac-approval-{next_number:03d}"
-    plan_unit_ids = sorted(item["plan_unit_id"] for item in proposed)
+    proposed.sort(key=lambda item: item["plan_unit_id"])
+    plan_unit_ids = [item["plan_unit_id"] for item in proposed]
     approval = {
         "approval_id": approval_id,
         "approver": args.approver,
@@ -299,6 +300,14 @@ def cmd_approve(args: argparse.Namespace) -> int:
         "approved_at_utc": args.approved_at,
         "plan_unit_ids": plan_unit_ids,
         "plan_unit_ids_sha256": unit_ids_hash(plan_unit_ids),
+        "unit_hashes": [
+            {
+                "plan_unit_id": item["plan_unit_id"],
+                "canonical_text_sha256": item["canonical_text_sha256"],
+                "acceptance_criteria_sha256": item["acceptance_criteria_sha256"],
+            }
+            for item in proposed
+        ],
     }
     for item in proposed:
         item["state"] = "approved"
