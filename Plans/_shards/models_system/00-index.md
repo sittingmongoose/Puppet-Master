@@ -1,49 +1,49 @@
 # Shard Index: Plans/Models_System.md
 
-Generated: 2026-11-29T22:12:59Z
+Generated: 2026-11-29T22:44:36Z
 
-Source SHA256: `5b43ff7ce377aebde19233cff156aa05b60829dc435404eef980d803a041f719`
+Source SHA256: `7b5c90e2420a18aeb2a808c81a189a4bc08805eee4d5304a34ac82163ade1d0d`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `5a6e5d4df4910c9e357e34ec8c7fcb1d50573ddc8f9672d677314ac6a21dc951`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `a3d0753b40f21850f41186bfa5058cb7c531dbb96fc8d6cbf4a63bd86124c659`
-- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L11-L32 `c2ecd9d3af71c6ac74047d39c38d2b948211d0768aa4282aa1dc198eae9abd1b`
-- [004 - Provider/model precedence and settings resolution](004-provider-model-precedence-and-settings-resolution.md) L34-L204 `2d43256ca3252082b011add10e35d0b2822b1e000f2141465e038beb3b966fd7`
-- [005 - 1. Canonical model identifier](005-1.-canonical-model-identifier.md) L206-L246 `28e15502d0f1a9136621192e3ff842c44195233295e3b28b6cb1457afe1cb5bd`
-- [006 - 2. Model and runtime selection priority](006-2.-model-and-runtime-selection-priority.md) L247-L276 `c11414a58c327c0c078ef53bbdbac0f27f4f4a3eb169d6e027eb2116030d4d04`
-- [007 - 3. Model options configuration](007-3.-model-options-configuration.md) L277-L292 `dca6badd30e4a9b1484526b5d50761cd54e160966ae3b0800541b69f2ce775f7`
-- [008 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](008-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L294-L540 `57bb06b9f81d154c5bd875e91c2f2be003c9cc0805a5593bbf9960f9d1b0630b`
-- [009 - 4. Model availability and error handling](009-4.-model-availability-and-error-handling.md) L542-L672 `d0c0ef6facf4c0b6c64bc9603ebc0c3e29cda611fe7f8e95acbe578d84ef9e79`
-- [010 - 5. Per-Persona runtime preferences](010-5.-per-persona-runtime-preferences.md) L673-L683 `fa94e065cd6e0ff1fe4948f6430029a7ff24bb649f2d3fde14ef5718aa88063b`
-- [011 - 6. Variants system](011-6.-variants-system.md) L685-L795 `7607eb7769c4058ac2d29d65d864d609a83fec118f2ff3d154a09a7c85d6f16e`
-- [012 - 7. GUI requirements](012-7.-gui-requirements.md) L797-L870 `b3dd70516fc786f104e911930d9393c5e177e62a31c683850a03e1ebe6baa117`
-- [013 - 8. OpenCode baseline and Puppet Master deltas](013-8.-opencode-baseline-and-puppet-master-deltas.md) L871-L893 `a35fe7190212dd4b5936e006249f56ec8cc7545f4c62213acab54b7bdf42907d`
-- [014 - 9. Acceptance criteria](014-9.-acceptance-criteria.md) L895-L929 `f230ebd721efc60d025fe66271871730f9b02cd882d02eb7b35f6070c3478373`
-- [015 - 10. Persona Runtime Controls and Provider Capability Matrix (2026-03-06)](015-10.-persona-runtime-controls-and-provider-capability-matrix-2026.md) L930-L1266 `a144821491bcdbb1a811f963d38b55a778c9b5ca3c357a935c51d5876dd46d06`
-- [016 - Provider Failure-Class Alignment Addendum (2026-03-08)](016-provider-failure-class-alignment-addendum-2026-03-08.md) L1268-L1275 `76c595796584941ebefbebd28f4d7e7e4082e2e70d9e3f397caa2119ff338805`
-- [017 - Runtime Retry / Fallback Ownership Addendum (2026-03-09)](017-runtime-retry-fallback-ownership-addendum-2026-03-09.md) L1276-L1291 `637b6199560f6f59b2bb6f8db768ebcb61364ea01c9e4c6351fcf48c236d9e26`
-- [018 - Requested/Effective Model and Retry Ownership Canonical Alignment (2026-03-09)](018-requested-effective-model-and-retry-ownership-canonical-alignmen.md) L1292-L1299 `fc128867b60475ff603516c818ec714aef61cb8f0719e2b1fee6784debb90df6`
-- [019 - Model Selection Versus Runtime Retry Ownership Consolidation Addendum (2026-03-09)](019-model-selection-versus-runtime-retry-ownership-consolidation-add.md) L1300-L1309 `50b63862c439672be6c490ad0037716018ed32b770f653e698e70f3d37677f8c`
-- [020 - Requested / Effective Model Snapshot Alignment](020-requested-effective-model-snapshot-alignment.md) L1310-L1338 `d36ec8705b3a587fc2932b3976706d9e93ba74301a1ccb614bc0dfb6e694eb09`
-- [021 - Provider/model selection policy and audit addendum](021-provider-model-selection-policy-and-audit-addendum.md) L1340-L1432 `0b7d3473abeb81ef48ba3aa82d8726eb332b4c9ba709896d5b21f1501054c684`
-- [022 - Owner / Consumer Map](022-owner-consumer-map.md) L1434-L1438 `b0fd091d9bb944ab006e24609100b7da7fa2fe2665b2ee8f5786b340ba4b5c76`
-- [023 - PlanUnits](023-planunits.md) L1440-L7661 `740d5a544074fde56bc330908fbb5fbc019555712870362bed2ec6fa6879c07e`
-- [024 - Migration Coverage](024-migration-coverage.md) L7663-L7673 `0d0cab7e146f46a557d7f0f463cf04bb8e02b59ddd7aa237a8e38f5ef0064d19`
-- [025 - Ledger Compile Addendum - pldg-20260614-001](025-ledger-compile-addendum-pldg-20260614-001.md) L7675-L7710 `63a4066a808b41e0691d93ee59e6ee448237dba43f808485dd982ffc24314bc5`
-- [026 - Ledger Compile Addendum - pldg-20260616-001](026-ledger-compile-addendum-pldg-20260616-001.md) L7712-L7774 `e4a1105b8cdc892f733eaf9715281567a5b4c6b69b24a9d4949c304248a62744`
-- [027 - Ledger Compile Addendum - pldg-20260616-002](027-ledger-compile-addendum-pldg-20260616-002.md) L7776-L7879 `a360d5fb7c3726d9a94492035b14cd445d6fd7d61996cd09d9ebd9373464f0f8`
-- [028 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L7881-L8035 `a8ee2aad2d49f6305c149afef66ebddebbe285a500eea029d07ede1b8dbb7c4b`
-- [029 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L8038-L8095 `3782f8b086efbe8fb8a59ca0fe28887c27fedb6e4a3262e97a420b48343cd69f`
-- [030 - Ledger Compile Addendum - pldg-20260626-001-feature-name](030-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L8098-L8342 `541b2f0219225b7277f674419c68dd7fa0f1698c349c7cf1ec41a0b317c0bfc6`
-- [031 - Ledger Compile Addendum - pldg-20260629-001-feature-name](031-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L8344-L8622 `5d76238747b2b47c624694a948e7adcee596d5439bb27b56848fbb24088e40a2`
-- [032 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](032-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L8624-L8856 `856d48333356f611daf7e7cd170d04fb3fcfd6f663754e1eaed1039cc7627728`
-- [033 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](033-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L8858-L9797 `32fffc1f8400796d57bea298b759f826963dc5fa0af677c4a7f7cb62a8140eaa`
-- [034 - FABLE Residual Models Contract Cleanup Addendum - 2026-07-07](034-fable-residual-models-contract-cleanup-addendum-2026-07-07.md) L9799-L10216 `4ee6c6d8dce85aab876363157802d723c8a893012712784909ab71073c961d52`
-- [035 - Usage GUI Propagation Addendum - 2026-07-09](035-usage-gui-propagation-addendum-2026-07-09.md) L10218-L10280 `203e15d15990820d5239731ac404e03d0104a3deb209d3bae1455a82262f1962`
-- [036 - `run.started` Models owner join](036-run.started-models-owner-join.md) L10283-L10289 `9b8420be230e50aed193430d11c50e0ad86239d052e11d500ee2f70975c6f055`
-- [037 - Remaining Runtime Canon Closure Addendum (2026-08-14)](037-remaining-runtime-canon-closure-addendum-2026-08-14.md) L10291-L10318 `7782b8b234ea2dee312c09111c860ca4fc60f2cde4d48c4d9271f4fc7845e3fe`
-- [038 - Additive Correction v4 — Requested Versus Effective, And No Silent Fallback (2026-09-03)](038-additive-correction-v4-requested-versus-effective-and-no-silent-.md) L10320-L10340 `6d5532aef486acc59f36ebfb4b2f9f810431d6a6e368602af382dd211d637d79`
-- [039 - Continuity Capability Snapshot Addendum (2026-09-05)](039-continuity-capability-snapshot-addendum-2026-09-05.md) L10342-L10661 `b2cdf0a57bf4fc6608f9d61f9c016b61af43a29234df1c6f4fa9f1541b7bb1f6`
+- [001 - Preamble](001-preamble.md) L1-L1 `cfdcd636433f786768452e5f7ff4c68dcdf89e4d9a167c2f8f9460eb13182f73`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `0049e2b332d33a8e79abd2a971755e1487f70e0c1245c6f43ae5fc27e6b882df`
+- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L11-L32 `afd841ca2dff0a1f5789e0efd0a85a8a9d12f63b40d9cd00f6c7d196873eb296`
+- [004 - Provider/model precedence and settings resolution](004-provider-model-precedence-and-settings-resolution.md) L34-L204 `940f04b03ee4647a2ec5b337cbe69e2b2dcf486db49bad72dad724ba42995b08`
+- [005 - 1. Canonical model identifier](005-1.-canonical-model-identifier.md) L206-L246 `37cd4bf28f3945319c8ad9a44a668072f78f162d17b4c9bd412e9944b2dd813f`
+- [006 - 2. Model and runtime selection priority](006-2.-model-and-runtime-selection-priority.md) L247-L276 `c053158458435fcdd3bc0769361874880f2d461af56e741dab62a476f6e34c2a`
+- [007 - 3. Model options configuration](007-3.-model-options-configuration.md) L277-L292 `ebada272beddcd7febb8bcb684bf3db0a99214e962b85596d2c5a7cb540980d2`
+- [008 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](008-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L294-L540 `e99434538812e90948dfa22ced3cda29e086d1ef8fb5d203dd7d97630bb88076`
+- [009 - 4. Model availability and error handling](009-4.-model-availability-and-error-handling.md) L542-L672 `8f9cf23c1cb4c8eebfd7c409d9b066200ab73484f6f04f990f44377ad9fe6153`
+- [010 - 5. Per-Persona runtime preferences](010-5.-per-persona-runtime-preferences.md) L673-L683 `2c0c7dbc4126f6a5447dc54824c34ae753cb05d3b04c89e673c03d61a6cdfde3`
+- [011 - 6. Variants system](011-6.-variants-system.md) L685-L795 `d91ed6124dbd789fab0d228d4b536af25c7e159213f3b1be393c64a677c0f3d4`
+- [012 - 7. GUI requirements](012-7.-gui-requirements.md) L797-L870 `f574042a0f23e653f22de8965b3eb5cc9d32635f89c1c2c4f069eedbe8f4122e`
+- [013 - 8. OpenCode baseline and Puppet Master deltas](013-8.-opencode-baseline-and-puppet-master-deltas.md) L871-L893 `64e91ca80458d62ace4110c1c55a1fae21435c7ca3a8c1947cc83bd33fd61b87`
+- [014 - 9. Acceptance criteria](014-9.-acceptance-criteria.md) L895-L929 `5bcdb1aadd22fd0b62b896c5aa38977aa747fc48b0086b593b393bd05f4ae8d0`
+- [015 - 10. Persona Runtime Controls and Provider Capability Matrix (2026-03-06)](015-10.-persona-runtime-controls-and-provider-capability-matrix-2026.md) L930-L1266 `f94b17ab61de97648a36335d3c1fea064787a94fbe064390306fffdcdbee1a76`
+- [016 - Provider Failure-Class Alignment Addendum (2026-03-08)](016-provider-failure-class-alignment-addendum-2026-03-08.md) L1268-L1275 `19885d64d8c912aaf7fa792bfe0b768cfd612dae01bf8c34163b61328d7f8cb7`
+- [017 - Runtime Retry / Fallback Ownership Addendum (2026-03-09)](017-runtime-retry-fallback-ownership-addendum-2026-03-09.md) L1276-L1291 `92ef8572d1af17a3a7e20368872f6b0797c157c1606d29bf9ce2a49d8977e70e`
+- [018 - Requested/Effective Model and Retry Ownership Canonical Alignment (2026-03-09)](018-requested-effective-model-and-retry-ownership-canonical-alignmen.md) L1292-L1299 `ce45c2cd44fb9052e04ca44418fd3cd55304ea0485428582beeddda9a411e114`
+- [019 - Model Selection Versus Runtime Retry Ownership Consolidation Addendum (2026-03-09)](019-model-selection-versus-runtime-retry-ownership-consolidation-add.md) L1300-L1309 `d376aa4d9379dec477dd7d2e03ff29c4470c9c54db87144c5b36ed7ba872e9db`
+- [020 - Requested / Effective Model Snapshot Alignment](020-requested-effective-model-snapshot-alignment.md) L1310-L1338 `63f76fb0eb6983be2e470fb0610e2fbba78a700cf8e379ce3fcf698f38aa5334`
+- [021 - Provider/model selection policy and audit addendum](021-provider-model-selection-policy-and-audit-addendum.md) L1340-L1434 `0ec85797b68edf80ba0f63cfbcc5ffa8ee3495f01d9304f331749b0d97232e24`
+- [022 - Owner / Consumer Map](022-owner-consumer-map.md) L1436-L1440 `6751ee1a946841a282dd06848f57e9116c42bc852306d8ed82e3ffde5c4504e0`
+- [023 - PlanUnits](023-planunits.md) L1442-L7664 `fd1c345acc1471de9be12746c34ce11c7d12f659fde47ef050018c0f18a71d55`
+- [024 - Migration Coverage](024-migration-coverage.md) L7666-L7676 `4651541b90354a11fb69e4a1c5f4b84ed7eca72078602cc479a71309508d535e`
+- [025 - Ledger Compile Addendum - pldg-20260614-001](025-ledger-compile-addendum-pldg-20260614-001.md) L7678-L7713 `dcbfad253198362569bbe13ffd0708022ca4975bd372ad86e02519e7d5aa43aa`
+- [026 - Ledger Compile Addendum - pldg-20260616-001](026-ledger-compile-addendum-pldg-20260616-001.md) L7715-L7777 `ef1d0096ee5845e0cf3a5e54cea0e4adc2761fda08a3847bab4010c167298e14`
+- [027 - Ledger Compile Addendum - pldg-20260616-002](027-ledger-compile-addendum-pldg-20260616-002.md) L7779-L7882 `921721b9f86504ac69adf8e1490c1024f3fbd8d9f1077aa8a406e4ad5be28433`
+- [028 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L7884-L8038 `d5e994dbf5c2839e3af3c8d2a47c2815c945707ae16e1e2d34e8e2bcbb7adacf`
+- [029 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L8041-L8098 `ece600f5f10151401657dc3c58b490f6cc4677a9a8e2a8eb5fe203d9e156364b`
+- [030 - Ledger Compile Addendum - pldg-20260626-001-feature-name](030-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L8101-L8345 `31cadfe0be7077c641b26a360c7b0978d341b2ceb21468bcfaa1e5aa275c2577`
+- [031 - Ledger Compile Addendum - pldg-20260629-001-feature-name](031-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L8347-L8625 `15d537125ac0e7d4171ba4bb46de569b2a498002d6b6cc16f5a0a5ac612a962a`
+- [032 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](032-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L8627-L8859 `ad443fcf1c7c481903e14f5facfb6f506e37a71fcf090ca5b82d3cdb7f398530`
+- [033 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](033-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L8861-L9800 `93fccde3a40b67922b47c30cb9ec10d8681a8ece04d770325db9d1540f4c0e04`
+- [034 - FABLE Residual Models Contract Cleanup Addendum - 2026-07-07](034-fable-residual-models-contract-cleanup-addendum-2026-07-07.md) L9802-L10225 `ed4010f3338eea2431ac1e9d4ec39ccc984718a59020c50842fbdbd3d2964d19`
+- [035 - Usage GUI Propagation Addendum - 2026-07-09](035-usage-gui-propagation-addendum-2026-07-09.md) L10227-L10289 `cdf643de5b0dc5b7e20992e1190d7c0edddc30b7cce272ecd457173919778b3b`
+- [036 - `run.started` Models owner join](036-run.started-models-owner-join.md) L10292-L10298 `c8a0b5f87a6010df56827084dc97fc8d839f524f40364732226e9e5df2523025`
+- [037 - Remaining Runtime Canon Closure Addendum (2026-08-14)](037-remaining-runtime-canon-closure-addendum-2026-08-14.md) L10300-L10327 `ee0e97582a83c803feebed39253453670cf9bbca8775fff0837595b5c989e3fb`
+- [038 - Additive Correction v4 — Requested Versus Effective, And No Silent Fallback (2026-09-03)](038-additive-correction-v4-requested-versus-effective-and-no-silent-.md) L10329-L10349 `2af3b43ccfab7c3dab2d61bded683d0344d46797bb9228bb4126c96c19c1d424`
+- [039 - Continuity Capability Snapshot Addendum (2026-09-05)](039-continuity-capability-snapshot-addendum-2026-09-05.md) L10351-L10670 `ce4bdcc97c160e14c543b1cb26f0239ce970d3a54f802706bd57b5b1b6ccf1da`

@@ -638,7 +638,7 @@
         "future composer",
         "future run status UI"
       ],
-      "line_count": 33877,
+      "line_count": 33878,
       "path": "Plans/assistant-chat-design.md",
       "plan_unit_count": 525,
       "plan_unit_ids": [
@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "099066c835177c756f08a137fdf7769a3aafae9115b9193072869c52c8fa920b",
+      "sha256": "470d7efb290b2d8501eeb3122a7068ced5e139e6af4fd7ddf106e29a3ed13b49",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -4221,7 +4221,7 @@
         "Plans/orchestrator-subagent-integration.md",
         "Plans/storage-plan.md"
       ],
-      "line_count": 5529,
+      "line_count": 5546,
       "path": "Plans/Collaborative_Workflows.md",
       "plan_unit_count": 64,
       "plan_unit_ids": [
@@ -4343,7 +4343,7 @@
         "wonderer_converges_or_contaminates_blind_phase",
         "wonderer_or_grill_me_misrepresented"
       ],
-      "sha256": "4be80971a467a19983023763f51765b3a7a418916e1d9624e25c0e463a523152",
+      "sha256": "a4989617f521b40323ea4cfeb173486e26ce9651d24e46b06b8a95a677227b96",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 64
@@ -4377,8 +4377,18 @@
         "Plans/collaboration_event_payloads.schema.json",
         "Plans/collaboration_projection_contracts.schema.json",
         "Plans/working_notebook_contract_fixtures.json",
-        "node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)",
-        "node tests/activity-detail-verify.mjs",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs\" (5.6 Pro concept behaviour check; a helper that fails mid-stream stops streaming and its lane says it did not finish)",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs\" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs\" (5.6 Pro concept behaviour check; one Next Round advances exactly one round and promotes nothing)",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs\" (5.6 Pro concept behaviour check; the BrainStorm 20 + Grill Me 25 = 45 maximum and the one run-wide question bank, so no per-agent inflation)",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" (5.6 Pro concept behaviour check; the Grill Me frontier, What we agreed, Confirm, Keep going and Wrap up rules).",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" (5.6 Pro concept behaviour check; the Wonderer engine rules this unit states).",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" (5.6 Pro concept behaviour check; the Wonderer participant role, its never-voting rule and the Grill Me switch)",
+        "provenance: gap; gap_note: no verifier tests automatic rounds, pause_between_rounds being switched while the room runs, or the room's dock tone between two automatic rounds.",
+        "provenance: gap; gap_note: no verifier tests provider-native state never being read back as canonical, a constrained adapter disclosed on the participant row and in the configuration modal, or temporary research provisioning being permission-gated, run-scoped and torn down at the run's end.",
+        "provenance: gap; gap_note: no verifier tests restart rehydration of the run, roster, transcripts and artifacts from durable records, a denied permission stopping only the affected participant, or the quota wait that preserves transcripts without restarting the run.",
+        "provenance: gap; gap_note: no verifier tests restart survival of the target ribbon and participant transcripts (this unit's fourth criterion), or the per-thread Activity domains it states.",
+        "provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem boundary, the additive option rows in the three sheets, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me.",
         "python3 scripts/pm-plan-index.py validate",
         "python3 scripts/pm-plan-migration.py",
         "python3 scripts/pm-plans-verify.py run-gates",
@@ -6450,7 +6460,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "14a92e1c47c5540c54ee4d42fd0347c39ececcaadd589cfa959d676d735012d9",
+      "sha256": "b085fea0f2e24731c1c24b40c75f2b24b6239728b9c07e4621a8ed110d5e7303",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -13250,7 +13260,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6900,
+      "line_count": 6908,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13383,7 +13393,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "172d09f895cbb032e4ddb3e091b89015fdc5c697b33906133e4cb51bfd03453d",
+      "sha256": "aeeba1d40efc1202cd73f2a4474b54abe9719bc4912cd67f2dc1a8dd80c04723",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -13668,7 +13678,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10661,
+      "line_count": 10670,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13961,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "5b43ff7ce377aebde19233cff156aa05b60829dc435404eef980d803a041f719",
+      "sha256": "7b5c90e2420a18aeb2a808c81a189a4bc08805eee4d5304a34ac82163ade1d0d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -17107,7 +17117,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "26e5e852c1e67339ea93b769794ed6195af0f4cf4ffa2c26cdee7c0b0463bee4",
+      "sha256": "56d68e64d6e60afed808152d7c9e50977a8d67c9f581918406da07f2ba989a04",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 28
@@ -20965,7 +20975,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "16c1d7b76efbe96192d61225ee19fb767096d0b2428925d2ddd3f8ed2aac70f6",
+      "sha256": "1999d5436048c415628050d6a932dd72d899e4b09a6d142ab26105d5983dc713",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -22667,7 +22677,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "94e26cdf55c2930a61e576ea8cc7cf84ea9336a82aed799adf2d4e316c77d693",
+      "sha256": "f83d7171ee3d49ae943aaeda9633f3e8e4a1dc197c1dee4bb524876470409d3a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23795,7 +23805,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22198,
+      "line_count": 22211,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24082,7 +24092,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "7631a8d5ab946440ad9c790d3ebe610b238099ba7b7019b9e5c6492f4ce0b3e9",
+      "sha256": "1845f40c8ac7c66d8b8171ee16e7ef168cdfcf715aad5ac86f55e40929942405",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25301,7 +25311,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T22:16:45Z",
+  "generated_at_utc": "2026-11-29T22:55:02Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

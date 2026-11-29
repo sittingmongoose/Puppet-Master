@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1440-L7661
+Source lines: L1442-L7664
 
-Source SHA256: `5b43ff7ce377aebde19233cff156aa05b60829dc435404eef980d803a041f719`
+Source SHA256: `7b5c90e2420a18aeb2a808c81a189a4bc08805eee4d5304a34ac82163ade1d0d`
 
 ---
 
@@ -6040,8 +6040,9 @@ canonical_text: Provider/model selection emits a selection_reason object carryin
   elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
   The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
   actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
-  Selection reason and audit trail is carried on the selection_reason object itself as selection_source_level
-  (integer 1–6), selection_source_key (string) and work_context (server_id, execution_host_id,
+  Selection reason and audit trail is carried on the selection_reason object itself as precedence_tier
+  (integer 1–6, the MS-005/099 level of the winning source, so no second level field is added),
+  selection_source_key (string, the winning source's key) and work_context (server_id, execution_host_id,
   execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
   so every selection route binds the actual work context the same way.
   Original historical audit records retain

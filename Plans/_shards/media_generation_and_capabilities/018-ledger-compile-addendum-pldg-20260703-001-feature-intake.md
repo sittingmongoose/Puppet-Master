@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L6520-L6692
+Source lines: L6528-L6700
 
-Source SHA256: `172d09f895cbb032e4ddb3e091b89015fdc5c697b33906133e4cb51bfd03453d`
+Source SHA256: `aeeba1d40efc1202cd73f2a4474b54abe9719bc4912cd67f2dc1a8dd80c04723`
 
 ---
 

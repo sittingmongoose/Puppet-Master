@@ -1398,8 +1398,7 @@ selection_reason {
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
-  selection_source_level: number,      // 1–6, the winning source's level (MS-005/099 order)
-  selection_source_key: string,        // the winning source's key
+  selection_source_key: string,        // the winning source's key: the value this record reports as resolver_matrix_entry
   work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
     server_id: string,
     execution_host_id: string,
@@ -1415,15 +1414,18 @@ A ModelSelectionRouter result uses the MS-135 router alternative element contrac
 including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
 is a UTC date-time string.
 
-MS-105 requires the winning selection source's level and key and the actual work Server, Host, Environment
-and Project. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json` types the work
-location for workflow command contexts as `scope.server_id`, `execution_host_id`, `execution_environment_id`
-and `scope.project_id`. Under CV-365, Project scope records the actual Project ID and app scope records
-Project as null. The audit context attachment is carried on `selection_reason` itself, so every selection
-route binds it identically: `selection_source_level` (integer 1–6, the winning source's level),
-`selection_source_key` (string, the winning source's key) and `work_context` (an object with `server_id`,
-`execution_host_id` and `execution_environment_id` strings and `project_id` string or null, the same four
-members `WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
+MS-105 requires the winning selection source's key and the actual work Server, Host, Environment and
+Project. The winning source's level needs no field of its own: `precedence_tier` already carries it, both
+naming the MS-005/099 1–6 order, so the two would hold one number under two names and `selection_source_level`
+is dropped rather than duplicated. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json`
+types the work location for workflow command contexts as `scope.server_id`, `execution_host_id`,
+`execution_environment_id` and `scope.project_id`. Under CV-365, Project scope records the actual Project ID
+and app scope records Project as null. The audit context attachment is carried on `selection_reason` itself,
+so every selection route binds it identically: `precedence_tier` (integer 1–6, the winning source's level),
+`selection_source_key` (string, the winning source's key, the value the same record reports as
+`resolver_matrix_entry`) and `work_context` (an object with `server_id`, `execution_host_id` and
+`execution_environment_id` strings and `project_id` string or null, the same four members
+`WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
 same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a
 router decision and a direct decision are read through one join rather than two.
 
@@ -7469,8 +7471,9 @@ canonical_text: Provider/model selection emits a selection_reason object carryin
   elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
   The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
   actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
-  Selection reason and audit trail is carried on the selection_reason object itself as selection_source_level
-  (integer 1–6), selection_source_key (string) and work_context (server_id, execution_host_id,
+  Selection reason and audit trail is carried on the selection_reason object itself as precedence_tier
+  (integer 1–6, the MS-005/099 level of the winning source, so no second level field is added),
+  selection_source_key (string, the winning source's key) and work_context (server_id, execution_host_id,
   execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
   so every selection route binds the actual work context the same way.
   Original historical audit records retain
@@ -9914,7 +9917,7 @@ future work only and preserves the provider's account/profile rows and saved def
 | `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
-Re-enable never reuses route health evidence collected before the disable: it lands the entry in `configured`, which the router's health gate does not pass, and only a fresh `Route health verification succeeds` observation moves it to `healthy`; the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it `configured` rather than degraded on old evidence.
+Re-enable never reuses route health evidence collected before the disable: per the table it lands the entry in `configured`, or in `discovered` when no configuration was ever saved, and neither state passes the router's health gate; only a fresh `Route health verification succeeds` observation moves it to `healthy`, and the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it in the state re-enable gave it rather than degraded on old evidence.
 
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
@@ -9960,6 +9963,8 @@ Example 1, the run's own pick is honored:
     "selected_provider": "claude-code",
     "selected_model": "anthropic/claude-opus-4-6",
     "precedence_tier": 1,
+    "selection_source_key": "run_envelope_override",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "alternatives": [],
     "selection_time_utc": "2026-11-25T15:04:05Z",
     "execution_unit_id": "node_0042"
@@ -9997,6 +10002,8 @@ Example 2, the picked model is sunset, the first fallback runs, and effort is cl
     "selected_provider": "codex",
     "selected_model": "openai/gpt-5.5-codex",
     "precedence_tier": 5,
+    "selection_source_key": "project_defaults_list",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "fallback_reason": "model_not_dispatchable",
     "alternatives": [
       { "provider_id": "codex", "model_id": "openai/gpt-5.2-codex", "eligible": false, "exclusion_reason": "model_not_dispatchable" }
@@ -10190,6 +10197,8 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "claude-sonnet-4-6",
   "precedence_tier": 2,
+  "selection_source_key": "model_selection_router",
+  "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
     { "provider_id": "claude-code", "model_id": "claude-sonnet-4-6", "eligible": true, "estimated_cost_microusd": 120000,

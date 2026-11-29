@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11307-L12679
+Source lines: L11315-L12692
 
-Source SHA256: `7631a8d5ab946440ad9c790d3ebe610b238099ba7b7019b9e5c6492f4ce0b3e9`
+Source SHA256: `1845f40c8ac7c66d8b8171ee16e7ef168cdfcf715aad5ac86f55e40929942405`
 
 ---
 
@@ -440,13 +440,18 @@ canonical_text: >-
   stale-disabled case of the UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination,
   and the closed CV-333 set has no closer code. When a program ignores terminate_session, the session stays running and
   kill_session stays available; terminate never escalates to kill by itself (Jared, card TS-Q3, 2026-11-29: "A. Keep
-  running, offer Kill"). A repeat terminate_session or kill_session while termination is already in progress is
-  refused, neither accepted nor silently ignored: the terminal session states are the ones
-  Plans/assistant-chat-design.md lists (creating, attaching, ready, running, interrupting, terminating, killing,
-  exited, failed, restoring), a session in terminating or killing is not live, so session_live unmet refuses the
-  second request with blocked_state_required after dispatch and the first attempt keeps running to its own outcome.
-  kill_session therefore stays available only while the session is still live, which is the TS-Q3 case of a terminate
-  the program ignores. cmd.terminal.reattach_section is retired
+  running, offer Kill"). The two commands are therefore accepted or refused by phase, not by a state list this unit
+  adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
+  while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
+  kill_session is still accepted and a repeat terminate_session is refused; once the session has exited or has been
+  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. Every accepted
+  kill_session escalates the termination already in progress, so a terminate the program ignores still ends on the
+  user's own click. Which declared code refuses a repeat terminate_session while a termination is in progress has
+  provenance: gap; gap_note: session_live is still met in that phase, so blocked_state_required does not describe it, and
+  the closed CV-333 set this unit narrows from names no already-terminating code. The terminal session states stay their
+  owners' business rather than this unit's: Plans/Section15_MVP_Promoted_Features_Spec.md and
+  Plans/assistant-chat-design.md list different terminal session states, that disagreement is left to those two owners,
+  and the phase rules above name no state of their own. cmd.terminal.reattach_section is retired
   and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.

@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9799-L10216
+Source lines: L9802-L10225
 
-Source SHA256: `5b43ff7ce377aebde19233cff156aa05b60829dc435404eef980d803a041f719`
+Source SHA256: `7b5c90e2420a18aeb2a808c81a189a4bc08805eee4d5304a34ac82163ade1d0d`
 
 ---
 
@@ -126,7 +126,7 @@ future work only and preserves the provider's account/profile rows and saved def
 | `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
-Re-enable never reuses route health evidence collected before the disable: it lands the entry in `configured`, which the router's health gate does not pass, and only a fresh `Route health verification succeeds` observation moves it to `healthy`; the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it `configured` rather than degraded on old evidence.
+Re-enable never reuses route health evidence collected before the disable: per the table it lands the entry in `configured`, or in `discovered` when no configuration was ever saved, and neither state passes the router's health gate; only a fresh `Route health verification succeeds` observation moves it to `healthy`, and the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it in the state re-enable gave it rather than degraded on old evidence.
 
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
@@ -172,6 +172,8 @@ Example 1, the run's own pick is honored:
     "selected_provider": "claude-code",
     "selected_model": "anthropic/claude-opus-4-6",
     "precedence_tier": 1,
+    "selection_source_key": "run_envelope_override",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "alternatives": [],
     "selection_time_utc": "2026-11-25T15:04:05Z",
     "execution_unit_id": "node_0042"
@@ -209,6 +211,8 @@ Example 2, the picked model is sunset, the first fallback runs, and effort is cl
     "selected_provider": "codex",
     "selected_model": "openai/gpt-5.5-codex",
     "precedence_tier": 5,
+    "selection_source_key": "project_defaults_list",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "fallback_reason": "model_not_dispatchable",
     "alternatives": [
       { "provider_id": "codex", "model_id": "openai/gpt-5.2-codex", "eligible": false, "exclusion_reason": "model_not_dispatchable" }
@@ -402,6 +406,8 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "claude-sonnet-4-6",
   "precedence_tier": 2,
+  "selection_source_key": "model_selection_router",
+  "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
     { "provider_id": "claude-code", "model_id": "claude-sonnet-4-6", "eligible": true, "estimated_cost_microusd": 120000,
