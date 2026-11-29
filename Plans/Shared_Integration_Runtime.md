@@ -2003,6 +2003,21 @@ owner_boundary_notes:
   - The former Repository_Automation.md hint named no existing owner document.
 ```
 
+The ConnectionDraft state machine (added 2026-11-29). The closed state set is `ConnectionDraftRecord.draft_state`, inactive, authentication_pending, verification_pending, activation_ready, activated and cancelled, and the rules above with the record's own field requirements state these transitions, and no other:
+
+| From | To | Trigger | What the state requires |
+| --- | --- | --- | --- |
+| none | inactive | `cmd.integration.connection.add` persists the non-active draft, before protected authentication begins | the typed non-secret configuration; profile, credential, capability snapshot, verification evidence and active connection refs null |
+| inactive | authentication_pending | protected authentication begins for that draft | an opaque `auth_continuation_ref` carried on the record; no code, token, credential byte or raw provider error |
+| authentication_pending | verification_pending | authentication settles with the authenticated profile and credential attached | current profile and credential refs and the capability snapshot; the auth continuation has settled |
+| verification_pending | activation_ready | the bounded non-destructive verification evidence is recorded | `verification_evidence_ref` with the capability requirement it satisfies; no write probe |
+| activation_ready | activated | `cmd.integration.connection.activate` commits under the expected generation with current profile, capability, verification, permission and lease proof | `active_connection_ref` set, `auth_continuation_ref` null, one registry generation advance |
+| inactive, authentication_pending, verification_pending, activation_ready | cancelled | cancellation, or restart reconciliation of an uncommitted draft | uncommitted draft attachments removed after safe cleanup; user-owned profiles and provider data preserved |
+
+Activated and cancelled are the terminal draft states: activation hands over to the persisted connection record, and the draft lifecycle continues past neither.
+
+Open question for this owner, stated nowhere above: which surface carries the draft from authentication_pending through verification_pending to activation_ready (the protected-auth continuation's own settlement, `cmd.integration.connection.update`, or `cmd.integration.connection.test`), whether a failed verification returns it to authentication_pending, and whether a cancelled draft reopens. This repair states no transition for those pairs.
+
 ## Additive Correction v4 — Provisioning Only After Start (2026-09-03)
 
 `MODAL-016`. Temporary MCP, tool, or package provisioning requested by a collaborative workflow —

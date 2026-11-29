@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1340-L1432
+Source lines: L1340-L1418
 
-Source SHA256: `d00c56e889feea3f09287296be8511dd909e469e46286f1d0e2870b363a89a3c`
+Source SHA256: `6e55fdd2eb4e154248da5bff526f9b7ccc7b0fb5835575e56a9abb5a8bad08c7`
 
 ---
 
@@ -69,14 +69,6 @@ selection_reason {
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
-  selection_source_level: number,      // 1–6, the winning source's level (MS-005/099 order)
-  selection_source_key: string,        // the winning source's key
-  work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
-    server_id: string,
-    execution_host_id: string,
-    execution_environment_id: string,
-    project_id: string | null,         // the actual Project ID in Project scope, null in app scope (CV-365)
-  },
 }
 ```
 
@@ -90,13 +82,7 @@ MS-105 requires the winning selection source's level and key and the actual work
 and Project. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json` types the work
 location for workflow command contexts as `scope.server_id`, `execution_host_id`, `execution_environment_id`
 and `scope.project_id`. Under CV-365, Project scope records the actual Project ID and app scope records
-Project as null. The audit context attachment is carried on `selection_reason` itself, so every selection
-route binds it identically: `selection_source_level` (integer 1–6, the winning source's level),
-`selection_source_key` (string, the winning source's key) and `work_context` (an object with `server_id`,
-`execution_host_id` and `execution_environment_id` strings and `project_id` string or null, the same four
-members `WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
-same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a
-router decision and a direct decision are read through one join rather than two.
+Project as null. The audit context attachment has `provenance: gap` and `gap_note: the current emit contract does not specify fields or a typed join for the winning source level and key or how the resolver record binds the actual work context across selection routes`.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 
