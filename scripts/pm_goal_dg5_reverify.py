@@ -144,6 +144,47 @@ def reconstruct(v, nodes, clause, entry, controls, raw):
     return None, 'no accepted stored control rebuilds the recorded path/edit with the recorded verdict'
 
 
+def file_sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def report_pins(reports, ident):
+    """The pins each report covering ``ident`` was produced at (TOOL-ISSUES T314)."""
+    pins = []
+    for path, source in reports:
+        if ident not in source.get('roots', {}):
+            continue
+        pins.append(dict(report=str(path),
+                         dg5_adapter_sha256=source.get('dg5_adapter_sha256'),
+                         closure_tool=source.get('closure_tool'),
+                         closure_tool_sha256=source.get('closure_tool_sha256'),
+                         from_dump_sha256=(source.get('from_dump') or {}).get('sha256')))
+    return pins
+
+
+def used_pins(dump_path):
+    """The pins this process actually walks with: its closure modules and the dump it loaded."""
+    return dict(dg5_adapter_sha256=file_sha256(c.__file__),
+                closure_tool_sha256=file_sha256(c.go.__file__),
+                from_dump_sha256=file_sha256(dump_path))
+
+
+def pin_refusals(pins, used):
+    """Every pin difference that makes this walk a different crawl than the report's own.
+
+    A report verified at another closure module or on another crawl re-derives a
+    different clause list, so a reconstituted verdict is not evidence against it: the
+    root is refused rather than judged, and a refusal is never a failure.
+    """
+    refusals = []
+    for pin in pins:
+        for key in ('dg5_adapter_sha256', 'closure_tool_sha256', 'from_dump_sha256'):
+            declared = pin.get(key)
+            if declared and declared != used[key]:
+                refusals.append(dict(report=pin['report'], pin=key, declared=declared, used=used[key]))
+    return refusals
+
+
 def reverify(dump_path, report_paths, out_path, root_filter=()):
     data = pickle.loads(dump_path.read_bytes())
     reports = [(p, json.loads(p.read_text())) for p in report_paths]
@@ -152,8 +193,19 @@ def reverify(dump_path, report_paths, out_path, root_filter=()):
                   inputs=[dict(path=str(p), sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in report_paths],
                   roots={}, native_execution='NOT_RUN')
     failed = 0
+    used = used_pins(dump_path)
     for ident in sorted({i for _, r in reports for i in r['roots']}):
         if root_filter and not any(x in ident for x in root_filter):
+            continue
+        refusals = pin_refusals(report_pins(reports, ident), used)
+        if refusals:
+            report['roots'][ident] = dict(pins=used, refused_pins=refusals, clauses={}, counts={},
+                                          verify=dict(failed=0, passed=0, unverifiable=0, failures=[],
+                                                      controls_checked=0),
+                                          refusal='the report was verified at another closure module or on '
+                                                  'another crawl, so this walk is a different clause list')
+            out_path.write_text(json.dumps(report, indent=1, sort_keys=True) + '\n')
+            print(ident, 'REFUSED', refusals, flush=True)
             continue
         dumped = data['roots'][ident]
         plain = c._rebuild_plain(dumped)
