@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L7878-L7948
 
-Source SHA256: `54472a5b2b9f34800bb06e78cd18dacf38181eef0a6109b4638ab3434dac85b5`
+Source SHA256: `5833a68ecfcf2469350a0287ddfe4532be481fad7a72e938968e9a9e0f20441b`
 
 ---
 

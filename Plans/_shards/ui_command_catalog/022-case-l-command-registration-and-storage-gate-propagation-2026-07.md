@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11295-L12663
+Source lines: L11307-L12679
 
-Source SHA256: `a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05`
+Source SHA256: `7631a8d5ab946440ad9c790d3ebe610b238099ba7b7019b9e5c6492f4ce0b3e9`
 
 ---
 
@@ -440,9 +440,13 @@ canonical_text: >-
   stale-disabled case of the UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination,
   and the closed CV-333 set has no closer code. When a program ignores terminate_session, the session stays running and
   kill_session stays available; terminate never escalates to kill by itself (Jared, card TS-Q3, 2026-11-29: "A. Keep
-  running, offer Kill"). Whether a repeat terminate_session or kill_session is accepted while
-  termination is already in progress is a recorded gap (provenance: gap; gap_note: no owner text says whether a second
-  request is accepted, refused or ignored while the first is in progress). cmd.terminal.reattach_section is retired
+  running, offer Kill"). A repeat terminate_session or kill_session while termination is already in progress is
+  refused, neither accepted nor silently ignored: the terminal session states are the ones
+  Plans/assistant-chat-design.md lists (creating, attaching, ready, running, interrupting, terminating, killing,
+  exited, failed, restoring), a session in terminating or killing is not live, so session_live unmet refuses the
+  second request with blocked_state_required after dispatch and the first attempt keeps running to its own outcome.
+  kill_session therefore stays available only while the session is still live, which is the TS-Q3 case of a terminate
+  the program ignores. cmd.terminal.reattach_section is retired
   and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.

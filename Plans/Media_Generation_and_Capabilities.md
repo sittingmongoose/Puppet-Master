@@ -1302,8 +1302,15 @@ canonical_text: >-
   cannot be read or built, it returns a structured tool error with is_error true, error_code backend_unavailable, and a message.
   The same code is preserved in the normalized error referenced by ToolTurnSettlement.error_ref, with a
   ToolRecoveryEnvelope with status unavailable. The recovery mapping for specific snapshot read or build
-  failures is an explicit gap covering failure_class, retryable and settlement_state. Tools §3.5.0A governs
-  automatic retry.
+  failures, using ToolRecoveryEnvelope's failure_class, retryable and the settlement_state, and the closed
+  storage_io_class of Plans/storage-plan.md#SP-238 or Executor_Protocol.md §7.1's closed classes: a read that meets
+  the redb transient-busy state is failure_class storage_io with storage_io_class transient_busy, retryable true for
+  exactly one retry after 250 ms, settling retryable; an interrupted read is failure_class storage_io with
+  storage_io_class interrupted, retryable true for at most three immediate adapter attempts, settling retryable; a
+  missing snapshot because no build has run, or a build that fails on invalid registry content, is not retryable as a
+  read: it takes blocked_reason_code validation_blocked with retryable false and settles fatal, because
+  Executor_Protocol.md §7.1 fails an unclassified value closed as validation_blocked until its owner extends the enum.
+  Tools §3.5.0A governs automatic retry.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false

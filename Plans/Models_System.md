@@ -1184,10 +1184,10 @@ Account-routing capability fields are part of the same canonical snapshot when a
 | Fields | Type and value domain |
 | --- | --- |
 | `supports_multi_account`, `supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_rate_limit_detection`, `supports_reset_countdown`, `supports_manual_set_active`, `supports_cooldown`, `supports_retry_budget`, `supports_role_scoped_account_pools` | Booleans. |
-| `quota_signal_sources[]` | Array of string kinds from the shared `signal_source_kinds[]` vocabulary, specialized to quota/account pressure. Usage's UF-022 family-pooling rule names direct provider quota signals, structured runtime output, provider heuristics, error hints and local rollups. `provenance: gap`, `gap_note: canonical serialized kind names and the complete member set are unspecified`. |
-| `account_identity_kind` | String code. `provenance: gap`, `gap_note: the accepted account identity kind codes are unspecified`. |
-| `quota_signal_confidence` | String code on the shared `signal_confidence` axis. `provenance: gap`, `gap_note: accepted confidence codes for quota capability metadata are unspecified`. |
-| `switch_boundary` | String code. `provenance: gap`, `gap_note: the accepted switch boundary codes are unspecified`. |
+| `quota_signal_sources[]` | Array of string kinds from the shared `signal_source_kinds[]` vocabulary, specialized to quota/account pressure, closed to `direct_provider_quota`, `structured_runtime_output`, `provider_heuristic`, `error_hint` and `local_rollup`. Canon states the five sources: Usage's UF-022 family-pooling rule and the active shared-provider posture in Plans/usage-feature.md name direct provider quota signals, structured runtime output, provider heuristics, error hints and local rollups; the serialized member names are drafted from them and this list is the complete set. |
+| `account_identity_kind` | String code, closed to `account`, `team_or_organization`, `billing_entity`, `project` and `api_key`: the identity a provider route keys its quota to. Drafted from the auth/setup contexts the Plans/usage-feature.md family-pooling table names per provider entry (subscription/account rows, team-admin reporting, billing/entity context, Google project attribution, direct API keys); canon names no code list. |
+| `quota_signal_confidence` | String code on the shared `signal_confidence` axis, closed to `authoritative`, `structured`, `heuristic` and `local_only`. Canon: the axis and its four values are locked by Plans/00-plans-index.md's signal_confidence rule; the quota specialization reuses them and adds no value. |
+| `switch_boundary` | String code, closed to `threshold`, `hard_exhaustion`, `manual` and `cooldown`: the event at which the route may hand off to another account. Drafted from the family's own `supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_manual_set_active` and `supports_cooldown` facts, one boundary per supported fact; canon names no code list. |
 | `provider_limit_notes?` | Optional text string. |
 
 The generic signal axes remain `signal_source_kinds[]` and `signal_confidence` for signal sources/confidence. `quota_signal_sources[]` plus `quota_signal_confidence` are the quota/account-pressure specialization of those axes for account-pressure interpretation. The resolver treats these as provider capability metadata, not account state. `retry_budget?`, `cooldown_until?`, and `reset_at?` may appear on account-health records only when the capability snapshot says the provider path supports or can infer those facts. A provider path that lacks cooldown/retry-budget support or reset countdown support MUST disclose `unsupported`, `opaque`, `inferred`, or `stale` rather than pretending the provider account pool is safely switchable.
@@ -1398,6 +1398,14 @@ selection_reason {
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
+  selection_source_level: number,      // 1–6, the winning source's level (MS-005/099 order)
+  selection_source_key: string,        // the winning source's key
+  work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
+    server_id: string,
+    execution_host_id: string,
+    execution_environment_id: string,
+    project_id: string | null,         // the actual Project ID in Project scope, null in app scope (CV-365)
+  },
 }
 ```
 
@@ -1411,7 +1419,13 @@ MS-105 requires the winning selection source's level and key and the actual work
 and Project. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json` types the work
 location for workflow command contexts as `scope.server_id`, `execution_host_id`, `execution_environment_id`
 and `scope.project_id`. Under CV-365, Project scope records the actual Project ID and app scope records
-Project as null. The audit context attachment has `provenance: gap` and `gap_note: the current emit contract does not specify fields or a typed join for the winning source level and key or how the resolver record binds the actual work context across selection routes`.
+Project as null. The audit context attachment is carried on `selection_reason` itself, so every selection
+route binds it identically: `selection_source_level` (integer 1–6, the winning source's level),
+`selection_source_key` (string, the winning source's key) and `work_context` (an object with `server_id`,
+`execution_host_id` and `execution_environment_id` strings and `project_id` string or null, the same four
+members `WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
+same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a
+router decision and a direct decision are read through one join rather than two.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 
@@ -2907,9 +2921,12 @@ canonical_text: >-
   are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
   a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
   Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
-  usage_event schema has no field for token_counting_adapter_id or token_counting_basis, although Plans/Contracts_V0.md
-  asks to preserve them when provider semantics differ, so their event representation is a recorded gap (provenance:
-  gap; gap_note: a governed usage_event successor must add them, and this unit does not hand-widen the closed schema).
+  usage_event payload (pm.event_payload.usage_event.v1) has no field for token_counting_adapter_id or
+  token_counting_basis, although Plans/Contracts_V0.md asks to preserve them when provider semantics differ. Their
+  event representation is the governed successor payload edition pm.event_payload.usage_event.v2, which carries both
+  as strings beside the v1 fields and keeps every v1 field, value and digest unchanged for historical records. The
+  successor edition is its own event-authority schema task under DL-045; this unit does not hand-widen the closed v1
+  payload and authors no v2 schema.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -7443,7 +7460,10 @@ canonical_text: Provider/model selection emits a selection_reason object carryin
   elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
   The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
   actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
-  Selection reason and audit trail is an explicit gap pending the fields or typed record join for these facts.
+  Selection reason and audit trail is carried on the selection_reason object itself as selection_source_level
+  (integer 1–6), selection_source_key (string) and work_context (server_id, execution_host_id,
+  execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
+  so every selection route binds the actual work context the same way.
   Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
@@ -9856,7 +9876,7 @@ ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
 
 | Record | Field types |
 | --- | --- |
-| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` is an object of `quota_scope_kind` (string code from the closed set `account_identity_kind` uses in §10.4.3: `account`, `team_or_organization`, `billing_entity`, `project` or `api_key`), `quota_scope_ref` (nonempty string reference to that identity) and `quota_bucket_ref?` (optional nonempty string reference to the bucket when the route splits buckets). Drafted from Plans/usage-feature.md, which states that quota identity may depend on the effective Google project context as well as the key itself and that plan-backed and API-billed buckets stay separate. |
 | Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
 | `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
 | `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
@@ -9885,7 +9905,7 @@ future work only and preserves the provider's account/profile rows and saved def
 | `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
-Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
+Re-enable never reuses route health evidence collected before the disable: it lands the entry in `configured`, which the router's health gate does not pass, and only a fresh `Route health verification succeeds` observation moves it to `healthy`; the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it `configured` rather than degraded on old evidence.
 
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or

@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L17497-L17576
 
-Source SHA256: `b746d3ecd2a12b1dba51cdc023167a6a3800c2ec6c3cef0291697ea24b6ab25a`
+Source SHA256: `8b2ff0fa9cbac36f533066eef693d6e8c3e8efa1bdc95ca445dd31b9612e9aa9`
 
 ---
 
@@ -20,7 +20,7 @@ unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  Storage owns the durable projection joins that let GUI surfaces recover UsageRecord identity and route/open state without recomputing accounting. Usage projection records and runtime-artifact projector families carry usage_record_id, usage_event_ref, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, projection_freshness, projection_health, checkpoint cursor, and rebuild provenance, typed in the SP-234 field table directly after this unit (checkpoint cursor and rebuild provenance are recorded gaps there). Compatibility aliases such as usage_id, input_tokens, output_tokens, cache_read_tokens, cache_creation_input_tokens, cost_usd, usage_source_kind, UnifiedUsageRecord, estimated_cost_microdollars, and final_cost_microdollars are migration/display inputs only and normalize to UF-085 fields before persistence, aggregation, or GUI projection. `usage_event_ref` remains a usage/storage join and normalizes through route_target.object_kind = usage_event for route/open; it does not become a separate route selector.
+  Storage owns the durable projection joins that let GUI surfaces recover UsageRecord identity and route/open state without recomputing accounting. Usage projection records and runtime-artifact projector families carry usage_record_id, usage_event_ref, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, projection_freshness, projection_health, checkpoint cursor, and rebuild provenance, each typed in the SP-234 field table directly after. Compatibility aliases such as usage_id, input_tokens, output_tokens, cache_read_tokens, cache_creation_input_tokens, cost_usd, usage_source_kind, UnifiedUsageRecord, estimated_cost_microdollars, and final_cost_microdollars are migration/display inputs only and normalize to UF-085 fields before persistence, aggregation, or GUI projection. `usage_event_ref` remains a usage/storage join and normalizes through route_target.object_kind = usage_event for route/open; it does not become a separate route selector.
 gui_related: false
 gui_classification_reason: Storage projection fields support GUI consumers but are backend persistence contracts.
 depends_on: [SP-230, SP-231, UF-087, CV-316, RAP-044]
@@ -86,5 +86,5 @@ SP-234 usage projection field types. Each field is persisted when available, as 
 | receipt refs, as `receipt_refs` | array of nonempty strings | canon: `Plans/runtime_artifact_cost_usage.schema.json` |
 | `projection_freshness` | enum `current`, `refreshing`, `stale` | canon: `Plans/Glossary.md#G-012` |
 | `projection_health` | enum `healthy`, `degraded`, `unavailable` | canon: `Plans/Glossary.md#G-012` |
-| checkpoint cursor | not stated | provenance: gap; gap_note: the registered candidate is `dt_usage_event_checkpoint` (`Plans/storage_value_registry.json`, SP-594; value `Plans/dt_event_contracts.schema.json#/$defs/usage_event_checkpoint`, cursor `index_read_token` plus `examined_through_sequence_id`), the `usage.event` reader's checkpoint; the unit does not say whether its cursor is that checkpoint, or which cursor the runtime-artifact projector records carry, so the type stays open for the storage owner |
-| rebuild provenance | not stated | provenance: gap; gap_note: canon names rebuild provenance for these records but no fields or type, so it stays open for the storage owner |
+| checkpoint cursor, as `checkpoint_cursor` | the `usage.event` reader cursor: the `usage_event_checkpoint` members `index_read_token` plus integer `examined_through_sequence_id` | canon: `Plans/dt_event_contracts.schema.json#/$defs/usage_event_checkpoint` is the registered `dt_usage_event_checkpoint` family (`Plans/storage_value_registry.json`, SP-594, key `projector.checkpoint.dt.usage_event:{storage_instance_id}:{scope_partition}`), so the usage projection record's cursor is that reader's checkpoint. A runtime-artifact projector record's cursor is the registered `projector.checkpoint.runtime_artifacts:{project_id}` family, which is deferred with no value schema yet under its own owner Plans/Runtime_Artifacts_Panel.md, so it is an opaque nonempty cursor string there |
+| rebuild provenance, as `rebuild_provenance` | object of `rebuilt_at_utc` (RFC 3339 UTC timestamp) and `rebuild_source_ref` (nonempty string), absent on a record a live projection wrote | drafted: the registered families state that these projections rebuild from canonical events and receipts and that missing history returns unavailable rather than empty success, and state no shape of their own, so the two members are chosen from that rule |
