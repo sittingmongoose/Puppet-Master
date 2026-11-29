@@ -170043,13 +170043,18 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
    or a shadow root's insides, finite animations too; transitions never take a play state. Nothing differs under Reduced
    Motion: the window holds what runs there as it did. NieR's loaders keep their by-name rule (10-window.css) for a
    loader that first appears under the window.
-   Checks only: window.PM_WINDOW_HOLD = { on(), marked(): elements marked }.
+   Checks only: window.PM_WINDOW_HOLD = { on(), marked(): elements marked, free(bodyChild): the window never holds it }.
    Kit check: pm7-tools/browser-check/checks/window-hold-jump.check.mjs. */
 (function () {
   'use strict';
   const MARK = 'data-o55-loop', SCRIM = 'o55-open-scrim', OPEN = 'data-o55-open';
-  /* body children the window never holds (60-ui-core.js setInert) */
-  const FREE = new Set(['pm-o55-onboarding', 'pm-hover-tag-root', 'o55-demo', SCRIM]);
+  /* The body children the window never holds: one list, read here by the loop hold and by setInert's mark
+     (60-ui-core.js), so a part is added in one place. The window itself, the demo bar, the global hover tags, the open's
+     own scrim and cover (round 3), and the page's NieR focus reticle, which has to draw over the window: FO-253 round 4,
+     the always-on data-o55-solid hid the reticle with the app, so Tab in NieR onboarding showed no focus mark at all
+     (cheap review 3, M1). Nothing else of the page is free: the app beneath and the page's other NieR effects stay held. */
+  const FREE = new Set(['pm-o55-onboarding', 'pm-hover-tag-root', 'o55-demo', SCRIM, 'o55-open-cover', 'o55np-reticle']);
+  const free = (n) => !!n && (n.tagName === 'SCRIPT' || FREE.has(n.id));
   const html = document.documentElement;
   const raf = (fn) => ((window.O55 && window.O55.motion && window.O55.motion.real && window.O55.motion.real.raf) || window.requestAnimationFrame.bind(window))(fn);
   const marked = new Set();
@@ -170064,7 +170069,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     if (!el || el.nodeType !== 1 || !document.body || el.getRootNode() !== document) return false;
     let top = el;
     while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
-    return top.parentElement === document.body && !FREE.has(top.id) && top.tagName !== 'SCRIPT';
+    return top.parentElement === document.body && !free(top);
   };
   const mark = (el) => { marked.add(el); if (!el.hasAttribute(MARK)) el.setAttribute(MARK, ''); };
 
@@ -170174,7 +170179,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     }).observe(html, { attributes: true, attributeFilter: [OPEN] });
   }
 
-  window.PM_WINDOW_HOLD = { on: () => on, marked: () => marked.size };
+  window.PM_WINDOW_HOLD = { on: () => on, marked: () => marked.size, free };
 })();
 
 /* ---- js/15-sound-pip.js ---- */
@@ -186854,7 +186859,11 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
   function setInert(on) {
     if (on) {
-      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-open-scrim' && n.id !== 'o55-open-cover' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
+      /* which body children the window never holds is one list, 14-window-hold.js's FREE (its loop hold reads the same
+         test), so a part of the page that must draw over the window is added there and nowhere else; the window itself is
+         not free of the hold, it is the thing holding, so it is named here */
+      const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
+      const add = Array.from(document.body.children).filter((n) => n !== S.root && !free(n) && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
     } else {
