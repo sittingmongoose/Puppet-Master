@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7193
+Source lines: L1301-L7201
 
-Source SHA256: `7631a8d5ab946440ad9c790d3ebe610b238099ba7b7019b9e5c6492f4ce0b3e9`
+Source SHA256: `1845f40c8ac7c66d8b8171ee16e7ef168cdfcf715aad5ac86f55e40929942405`
 
 ---
 
@@ -1733,13 +1733,16 @@ canonical_text: >-
   emitted only after the token delete succeeds, never with a failure result. Settings shows Connect when no GitHub token is
   stored and Disconnect only when one is; reached any other way while not connected, cmd.github.disconnect is refused
   with a not-connected error (the dispatcher's blocked_state_required with reason not connected), changing no token
-  and emitting no event (Jared, card TS-Q2, 2026-11-29). credential_unavailable is carried in the shared-runtime owner error
+  and emitting no event (Jared, card TS-Q2, 2026-11-29). credential_unavailable is a member of the shared-runtime owner error
   Plans/shared_runtime_command_contracts.schema.json#/$defs/command_error, whose code is an open lowercase identifier
-  rather than a closed list, with category external_dependency and retryability retry_after_state_change; it reaches
-  the caller through that schema's command_result_envelope, which UICommandResponse binds by owner_result_schema_ref
-  and owner_result_ref. The production wiring row catalog.github_disconnect still omits its result_schema_ref, which
-  is that row's own typed-args/result obligation and not a second place the code can go. The CV-333 codes travel in
-  UICommandResponse.error as usual, and the closed CV-333 code set gains no value.
+  rather than a closed list, with category external_dependency and retryability retry_after_state_change. The result
+  carrier for cmd.github.disconnect has provenance: gap; gap_note: that schema's command_result_envelope types command_id
+  by the closed $defs canonical_command_id enum, which does not admit cmd.github.disconnect, so no envelope can carry this
+  command's result today; a governed successor edition of that envelope that admits the command, or a GitHub-owned
+  disconnect result schema, is a separate schema task, and neither is authored here. The production wiring row
+  catalog.github_disconnect still omits its result_schema_ref, which is that row's own typed-args/result obligation and
+  not a second place the code can go. The CV-333 codes travel in UICommandResponse.error as usual, and the closed CV-333
+  code set gains no value.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -3234,8 +3237,13 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   twelve shared owner error kinds of the Typed error vocabulary in Plans/Commands_System.md) and refusal_detail
   (string,
   present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
-  below. A reader for the V2 shape and digest stays, replayed V2 results keep their original bytes and digest, and
-  authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
+  below. Presence of refusal_kind follows the outcome this rule fixes rather than a schema: a result carrying one of
+  these refusals is outcome rejected and carries the kind, and a succeeded or cancelled result carries neither the kind
+  nor the detail, because every refusal here returns rejected and a cancelled outcome carries no response error. What a
+  failed result, or an outcome unknown, carries is provenance: gap; gap_note: Plans/application_workflow_contracts.schema.json
+  carries ChatOwnerCommandResultV2 only and that shape holds no refusal field, so the V3 presence rule for those two
+  outcomes is left to the V3 schema task. A reader for the V2 shape and digest stays, replayed V2 results keep
+  their original bytes and digest, and authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
   kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
   already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
   precondition_failed, cmd.chat.web.cancel; web_operation_not_terminal, precondition_failed,

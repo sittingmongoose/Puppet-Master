@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9779-L10196
+Source lines: L9802-L10225
 
-Source SHA256: `6e55fdd2eb4e154248da5bff526f9b7ccc7b0fb5835575e56a9abb5a8bad08c7`
+Source SHA256: `7b5c90e2420a18aeb2a808c81a189a4bc08805eee4d5304a34ac82163ade1d0d`
 
 ---
 
@@ -97,7 +97,7 @@ ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
 
 | Record | Field types |
 | --- | --- |
-| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` is an object of `quota_scope_kind` (string code from the closed set `account_identity_kind` uses in §10.4.3: `account`, `team_or_organization`, `billing_entity`, `project` or `api_key`), `quota_scope_ref` (nonempty string reference to that identity) and `quota_bucket_ref?` (optional nonempty string reference to the bucket when the route splits buckets). Drafted from Plans/usage-feature.md, which states that quota identity may depend on the effective Google project context as well as the key itself and that plan-backed and API-billed buckets stay separate. |
 | Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
 | `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
 | `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
@@ -126,7 +126,7 @@ future work only and preserves the provider's account/profile rows and saved def
 | `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
-Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
+Re-enable never reuses route health evidence collected before the disable: per the table it lands the entry in `configured`, or in `discovered` when no configuration was ever saved, and neither state passes the router's health gate; only a fresh `Route health verification succeeds` observation moves it to `healthy`, and the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it in the state re-enable gave it rather than degraded on old evidence.
 
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
@@ -172,6 +172,8 @@ Example 1, the run's own pick is honored:
     "selected_provider": "claude-code",
     "selected_model": "anthropic/claude-opus-4-6",
     "precedence_tier": 1,
+    "selection_source_key": "run_envelope_override",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "alternatives": [],
     "selection_time_utc": "2026-11-25T15:04:05Z",
     "execution_unit_id": "node_0042"
@@ -209,6 +211,8 @@ Example 2, the picked model is sunset, the first fallback runs, and effort is cl
     "selected_provider": "codex",
     "selected_model": "openai/gpt-5.5-codex",
     "precedence_tier": 5,
+    "selection_source_key": "project_defaults_list",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "fallback_reason": "model_not_dispatchable",
     "alternatives": [
       { "provider_id": "codex", "model_id": "openai/gpt-5.2-codex", "eligible": false, "exclusion_reason": "model_not_dispatchable" }
@@ -402,6 +406,8 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "claude-sonnet-4-6",
   "precedence_tier": 2,
+  "selection_source_key": "model_selection_router",
+  "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
     { "provider_id": "claude-code", "model_id": "claude-sonnet-4-6", "eligible": true, "estimated_cost_microusd": 120000,
