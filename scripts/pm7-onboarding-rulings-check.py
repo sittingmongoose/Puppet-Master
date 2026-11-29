@@ -34,8 +34,10 @@ def check():
         jsonschema.Draft202012Validator.check_schema(schema)
         positives = fixtures.get('valid', [])
         by_name = {case['name']: case['value'] for case in positives}
+        selected_by_name = {}
         for case in positives:
             definition, selected = verifier['select_definition'](schema, case, case['value'], require_valid=True)
+            selected_by_name[case['name']] = definition
             errors = list(verifier['validator_for'](schema, selected, registry).iter_errors(case['value']))
             semantic = [] if errors else verifier['contract_semantic_failures'](
                 'Plans/' + schema_name, definition, case['value'], context=case.get('context'))
@@ -46,8 +48,12 @@ def check():
                         fixture_name + ': aggregate rejects ' + case['name'])
         negatives = fixtures.get('invalid', [])
         for case in negatives:
-            value = verifier['materialize_invalid'](case, by_name)
-            definition, selected = verifier['select_definition'](schema, case, value, require_valid=False)
+            try:
+                value = verifier['materialize_invalid'](case, by_name)
+                definition, selected = verifier['select_negative_definition'](schema, case, value, selected_by_name)
+            except ValueError as exc:
+                failures.append(f"{fixture_name}: negative {case['name']}: {exc}")
+                continue
             valid = verifier['validator_for'](schema, selected, registry).is_valid(value)
             semantic = verifier['contract_semantic_failures'](
                 'Plans/' + schema_name, definition, value, context=case.get('context')) if valid else []
