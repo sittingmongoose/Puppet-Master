@@ -106,6 +106,24 @@ def run_checker(registry_path: Path, index_path: Path) -> int:
     return proc.returncode
 
 
+def precheck(registry: dict[str, Any], index_path: Path) -> list[dict[str, Any]]:
+    """Run the checker's rules on the registry as it would be written, before anything is written."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("pm_deferred_criteria_check", CHECKER)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    schema = json.loads(module.DEFAULT_SCHEMA.read_text(encoding="utf-8"))
+    return module.check(registry, schema, module.load_index(index_path))
+
+
+def refuse_on_findings(mode: str, findings: list[dict[str, Any]]) -> int:
+    print(json.dumps({"status": "refused", "mode": mode, "write": False, "refused": len(findings),
+                      "problems": [{"code": "checker_finding", **f} for f in findings]}, indent=2))
+    return 2
+
+
 def row_problems(row: Any, position: int) -> list[dict[str, Any]]:
     where = {"row": position}
     if not isinstance(row, dict):
@@ -115,6 +133,8 @@ def row_problems(row: Any, position: int) -> list[dict[str, Any]]:
         if field not in row:
             problems.append({"code": "row_missing_field", "field": field, **where})
     plan_unit_id = row.get("plan_unit_id")
+    if "plan_unit_id" in row and not isinstance(plan_unit_id, str):
+        problems.append({"code": "row_invalid_field", "field": "plan_unit_id", **where})
     if isinstance(plan_unit_id, str):
         if not plan_unit_id:
             problems.append({"code": "row_empty_field", "field": "plan_unit_id", **where})
@@ -127,6 +147,8 @@ def row_problems(row: Any, position: int) -> list[dict[str, Any]]:
     if "quote" in row and not isinstance(row["quote"], str):
         problems.append({"code": "row_invalid_field", "field": "quote", **where})
     record_ref = row.get("record_ref")
+    if "record_ref" in row and not isinstance(record_ref, str):
+        problems.append({"code": "row_invalid_field", "field": "record_ref", **where})
     if isinstance(record_ref, str) and not record_ref:
         problems.append({"code": "row_empty_field", "field": "record_ref", **where})
     return problems
@@ -185,6 +207,7 @@ def cmd_build(args: argparse.Namespace) -> int:
             existing_by_unit.setdefault(item["plan_unit_id"], item)
 
     items: list[dict[str, Any]] = []
+    dropped_risky: set[str] = set()
     skipped_risky = 0
     for row in rows:
         if not isinstance(row, dict) or any(field not in row for field in ROW_FIELDS):
@@ -195,6 +218,13 @@ def cmd_build(args: argparse.Namespace) -> int:
             continue
         if row["risky"] is True:
             skipped_risky += 1
+            existing = existing_by_unit.get(plan_unit_id)
+            if existing is not None and existing.get("state") != "proposed":
+                problems.append(
+                    {"code": "risky_unit_has_item", "plan_unit_id": plan_unit_id, "state": existing.get("state")}
+                )
+            elif existing is not None:
+                dropped_risky.add(plan_unit_id)
             continue
         if row["risky"] is not False:
             continue
@@ -238,18 +268,22 @@ def cmd_build(args: argparse.Namespace) -> int:
         "skipped_risky": skipped_risky,
         "refused": 0,
         "replaced": sorted(item["plan_unit_id"] for item in items if item["plan_unit_id"] in existing_by_unit),
+        "dropped_risky_proposals": sorted(dropped_risky),
     }
-    if not args.write:
-        summary["changes"] = {"items": items}
-        print(json.dumps(summary, indent=2))
-        return 0
     new_by_unit = {item["plan_unit_id"]: item for item in items}
     kept = [
         item
         for item in registry["items"]
-        if not (isinstance(item, dict) and item.get("plan_unit_id") in new_by_unit)
+        if not (isinstance(item, dict) and (item.get("plan_unit_id") in new_by_unit or item.get("plan_unit_id") in dropped_risky))
     ]
     registry["items"] = sorted(kept + items, key=lambda item: item.get("plan_unit_id", ""))
+    findings = precheck(registry, args.index)
+    if findings:
+        return refuse_on_findings("build", findings)
+    if not args.write:
+        summary["changes"] = {"items": items}
+        print(json.dumps(summary, indent=2))
+        return 0
     write_registry(registry, args.registry)
     print(json.dumps(summary, indent=2))
     return run_checker(args.registry, args.index)
@@ -322,6 +356,9 @@ def cmd_approve(args: argparse.Namespace) -> int:
         "plan_unit_ids": plan_unit_ids,
         "refused": 0,
     }
+    findings = precheck(registry, args.index)
+    if findings:
+        return refuse_on_findings("approve", findings)
     if not args.write:
         summary["changes"] = {"approval": approval}
         print(json.dumps(summary, indent=2))

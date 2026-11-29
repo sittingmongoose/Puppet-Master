@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-13T15:35:54Z",
+  "generated_at_utc": "2026-11-29T21:35:23Z",
   "index_path": "Plans/_shards/project_output_artifacts/00-index.md",
-  "index_sha256": "f21ec37fb91cb523fd4bb441e450c81e8abfa885404ead1327deef930db0dfb4",
+  "index_sha256": "0658b89c2d0f49738f7524141dca5d0541f3ceeb6ba29eb8cfc3a5c8af1fc29e",
   "manifest_path": "Plans/_shards/project_output_artifacts/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/project_output_artifacts/001-preamble.md",
-      "sha256": "89bf291c5c99ea4c03db74dcaf1779d784503d6dd9d0dc3162a5028d528b940e",
+      "sha256": "a3cbaa319231aadd0847b7968da3ef9914f5d2d529f6976ebf7c8fd9fdde4292",
       "shard_id": "001",
       "source_line_end": 15,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope (normative)",
       "path": "Plans/_shards/project_output_artifacts/002-0.-scope-normative.md",
-      "sha256": "02f46ba630cdbc1a47a95002b8af02a1fddc94fb5455fa9c8ea45ffcb22035ae",
+      "sha256": "68ace26f673a8f45172fba8e10e800ecd1200140e0304153598edb45db05770b",
       "shard_id": "002",
       "source_line_end": 70,
       "source_line_start": 17,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Canonical persistence vs filesystem staging",
       "path": "Plans/_shards/project_output_artifacts/003-1.-canonical-persistence-vs-filesystem-staging.md",
-      "sha256": "041ff4d1d76cef712e47eea6b6b26d7ef74a097ee81f2d94c0f65aa99c7e1c15",
+      "sha256": "7dca3aad8a0a0adcadc40d6d7fd4a44458fb36fa711abcac9bcf497f83bca0ec",
       "shard_id": "003",
       "source_line_end": 79,
       "source_line_start": 71,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Required artifact set (SSOT) \u2014 Project Plan Package",
       "path": "Plans/_shards/project_output_artifacts/004-2.-required-artifact-set-ssot-project-plan-package.md",
-      "sha256": "3df91eb7c3d508193e81d210a40d9ce15465b5e148b9d2f7674455302e0c97a0",
+      "sha256": "60c93b72ce6b067abf3ccff98bbc22b895a219265da842028197174359c5c9f3",
       "shard_id": "004",
       "source_line_end": 140,
       "source_line_start": 81,
@@ -44,7 +44,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/project_output_artifacts/005-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "e3b4366faca1cc98f0f285ba1eaab13fc98a2949f644a45db2808e3647d524c3",
+      "sha256": "022c4c6932d65049b3563d9d45f10905facb9e30310badc63a5b1b739943810b",
       "shard_id": "005",
       "source_line_end": 250,
       "source_line_start": 142,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Schema alignment (critical; do not rename fields)",
       "path": "Plans/_shards/project_output_artifacts/006-3.-schema-alignment-critical-do-not-rename-fields.md",
-      "sha256": "e7f10cb3ad978a0adc52e870fdecfb6a22c7c8af6a2acd54a2baa8ceb0cfee13",
+      "sha256": "3e7d1832ffb3d3004bc0de73dbc47484bece4982da4d449d3b5c5752b93fdc17",
       "shard_id": "006",
       "source_line_end": 270,
       "source_line_start": 252,
@@ -62,7 +62,7 @@
     {
       "heading": "4. Contract layers (two-layer model)",
       "path": "Plans/_shards/project_output_artifacts/007-4.-contract-layers-two-layer-model.md",
-      "sha256": "50cc951b00c7847a38b984597643303c77473fded3efda55ad99d3a60634c085",
+      "sha256": "57238dc9cd399734e63f6e0c766b6a934a67349354cbcf99227a6d64925a2226",
       "shard_id": "007",
       "source_line_end": 302,
       "source_line_start": 272,
@@ -71,7 +71,7 @@
     {
       "heading": "5. DRY enforcement (contract-referenced graph)",
       "path": "Plans/_shards/project_output_artifacts/008-5.-dry-enforcement-contract-referenced-graph.md",
-      "sha256": "023eb668c4f4677356e78d9cf9f68fcc8bf071a3ca94ab77af352183404789b9",
+      "sha256": "109b6aa1e43d8e442ea1a98d40e3e005c05d53b2132021cd3e28066355b32be1",
       "shard_id": "008",
       "source_line_end": 333,
       "source_line_start": 304,
@@ -80,7 +80,7 @@
     {
       "heading": "6. Autonomy + decision logging (no human-required decisions)",
       "path": "Plans/_shards/project_output_artifacts/009-6.-autonomy-decision-logging-no-human-required-decisions.md",
-      "sha256": "1f6f326792a85c9bc5e0b862474dfc4e95f9490189f67c6635bc4d7413dcbf2f",
+      "sha256": "16ce0fe7eb0ba69f7bc81fdc633241bce6f587f7a6ce16a841ff23a708121308",
       "shard_id": "009",
       "source_line_end": 349,
       "source_line_start": 335,
@@ -89,7 +89,7 @@
     {
       "heading": "7. Plan graph requirements (**sharded-only canonical** + optional derived export)",
       "path": "Plans/_shards/project_output_artifacts/010-7.-plan-graph-requirements-sharded-only-canonical-optional-deriv.md",
-      "sha256": "b82854b1fbf2f3987b478e9206ecba67b77f4fb4133827234b9dc27011e27f89",
+      "sha256": "054739dcf68ed73de211f82515b23e51f5c9e27f1425449b385c948e5cba9ee9",
       "shard_id": "010",
       "source_line_end": 471,
       "source_line_start": 351,
@@ -98,7 +98,7 @@
     {
       "heading": "8. Seglog canonical persistence contract (artifact events)",
       "path": "Plans/_shards/project_output_artifacts/011-8.-seglog-canonical-persistence-contract-artifact-events.md",
-      "sha256": "ab5b46e2619cc49bcfe448e37d3b821254449740a3f293d8a346920fccb4180e",
+      "sha256": "84bdf12e1a0a1b16c1faaec64fa4d48ebbd756cc52f26653df86b27d5f0839d4",
       "shard_id": "011",
       "source_line_end": 521,
       "source_line_start": 473,
@@ -107,7 +107,7 @@
     {
       "heading": "9. Acceptance criteria (validator requirements)",
       "path": "Plans/_shards/project_output_artifacts/012-9.-acceptance-criteria-validator-requirements.md",
-      "sha256": "5bed2a76d0049f344171dd72b3c054ff934af05e3110f02a2833fac61262301b",
+      "sha256": "a2e1052bef1237bdb77948fa0e6c16e86bb3fef2d6ad528f904a93be557be570",
       "shard_id": "012",
       "source_line_end": 637,
       "source_line_start": 523,
@@ -116,7 +116,7 @@
     {
       "heading": "11. Traceability outputs",
       "path": "Plans/_shards/project_output_artifacts/013-11.-traceability-outputs.md",
-      "sha256": "0925afe387db1c53a6d0813a1cca2a250021f2e10ace12f46cb999dbd563cfd7",
+      "sha256": "25a143e69ead2ece018bca00f280b529f3368f278806e10f2e5c75aea85a6015",
       "shard_id": "013",
       "source_line_end": 774,
       "source_line_start": 638,
@@ -125,7 +125,7 @@
     {
       "heading": "12. Optional derived `quickstart.md` contract (human convenience only)",
       "path": "Plans/_shards/project_output_artifacts/014-12.-optional-derived-quickstart.md-contract-human-convenience-on.md",
-      "sha256": "24a78fccc44eaaf9189f4a83a9c7fd260fcce777e388483a97cf1fa292de5727",
+      "sha256": "dd116be0f34f99b2a47b439043e56b34508094540a1f9519396850e2c2a77a3d",
       "shard_id": "014",
       "source_line_end": 808,
       "source_line_start": 776,
@@ -134,7 +134,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/project_output_artifacts/015-change-summary.md",
-      "sha256": "a58fca25d2fecd8d69a014a72ab18076c781bda8cd982a3925acb813154bdaa4",
+      "sha256": "9a068ea4bcb3f286c454bd465129a08640da47bdf3bc45574809384bef329fd2",
       "shard_id": "015",
       "source_line_end": 823,
       "source_line_start": 810,
@@ -143,7 +143,7 @@
     {
       "heading": "Runtime Evidence and Degradation Artifact Addendum (2026-03-08)",
       "path": "Plans/_shards/project_output_artifacts/016-runtime-evidence-and-degradation-artifact-addendum-2026-03-08.md",
-      "sha256": "3b73e10ec18d6089d71a3bac4574cde4f28bc032a7b41bd14c9abc2965da6b0e",
+      "sha256": "4bc9187cda6887e81f4b77f9119c785723d7dbd6cb7426a822f0ad9ebde81300",
       "shard_id": "016",
       "source_line_end": 839,
       "source_line_start": 825,
@@ -152,7 +152,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/project_output_artifacts/017-owner-consumer-map.md",
-      "sha256": "8fc756476221958c6d91c0ee4fa44e216041496df4f9825676039e3ec78c3a0d",
+      "sha256": "3dea0d20ad9e75724f3deeab8f061bf26ee0839dc8b416eb3326fc1d3f3123c8",
       "shard_id": "017",
       "source_line_end": 845,
       "source_line_start": 841,
@@ -161,7 +161,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/project_output_artifacts/018-planunits.md",
-      "sha256": "594fc64e302694c4ae32fa478cd34afa67bec11349d77da4510700f24f110841",
+      "sha256": "079fb9e059f4ab0799fb52dd77ea62f740e2f07f3426a06146cfc5a2ee53ddbc",
       "shard_id": "018",
       "source_line_end": 3158,
       "source_line_start": 847,
@@ -170,7 +170,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/project_output_artifacts/019-migration-coverage.md",
-      "sha256": "18d8825e58243f612342b35ca93bdf93b4148df40c6d181e18021e57d85b462c",
+      "sha256": "40a5c3b734a773028b1f5080beb2a6270f69268ee3c5c00a26da5bdddff31363",
       "shard_id": "019",
       "source_line_end": 3170,
       "source_line_start": 3160,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/project_output_artifacts/020-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "f41bb9ee3685e44f341d791975f5347782f001bce305d01c268345d7f41809a5",
+      "sha256": "4c00324fda4ea3381a722f68953edd90b0794b9ae51acc00c73ad6ec3fab65d2",
       "shard_id": "020",
       "source_line_end": 3220,
       "source_line_start": 3172,
@@ -188,7 +188,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/project_output_artifacts/021-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "ff04103c668f7c37cbd345129af1d4b205b88aa037e99f92f431d730f494f501",
+      "sha256": "15ef7a4da59ad5678a3131d6df7c49b6bc5eb63c0d2f61ec05407f04b50e1cba",
       "shard_id": "021",
       "source_line_end": 3332,
       "source_line_start": 3222,
@@ -197,7 +197,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/project_output_artifacts/022-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "91f0f69d04d537b7c315b7516dc837477895bd6661871d3924231251cccb9cf6",
+      "sha256": "f09ecda48231bd54774b1d533f821981668c255c6f7bdcc62501f2f568fecf9e",
       "shard_id": "022",
       "source_line_end": 3427,
       "source_line_start": 3335,
@@ -206,7 +206,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/project_output_artifacts/023-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "737301e83794efdf6f82e9370ab90bf3cd10d9220cf2c4714a9e8ed8d98c5368",
+      "sha256": "4a15d4199d917d87dfae0557aed14e725a87cb7d0b131539b3aaa2ee2a17d196",
       "shard_id": "023",
       "source_line_end": 3533,
       "source_line_start": 3430,
@@ -215,7 +215,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Plan And Review Exports (2026-09-03)",
       "path": "Plans/_shards/project_output_artifacts/024-additive-correction-v4-plan-and-review-exports-2026-09-03.md",
-      "sha256": "66f9d9b8183e13a3f9bfdf2a572e45bd55f04c121724b6beff312ba590a399b0",
+      "sha256": "524815b92ff1be06d1f4bf57e126ac1816b7c99d2bb77b920e4d9b3fc52c44c3",
       "shard_id": "024",
       "source_line_end": 3550,
       "source_line_start": 3535,
@@ -225,6 +225,6 @@
   "source": {
     "line_count": 3550,
     "path": "Plans/Project_Output_Artifacts.md",
-    "sha256": "06b99d2b75ddd6f9e5a03a973e3829440f39ab16f05b4c042fbb9838acbfa5fa"
+    "sha256": "1b48bcfd3771e340b811c0bf5a0daa4c84cfd85dadc31b367f10d9c9636a6ab0"
   }
 }

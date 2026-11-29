@@ -12716,7 +12716,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1098,
+      "line_count": 1099,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "37502863caeca35c019a63d388de6bde1a57a7ea0ef39c03126a55bf87041005",
+      "sha256": "d1ee50bd20a73156fd76da9e44faae411e8f9dc950bd45e27674b13860dbbab6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -17047,7 +17047,7 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 2556,
+      "line_count": 2560,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 29,
       "plan_unit_ids": [
@@ -17109,7 +17109,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "72b2adfa323a4d710ad5a58d5bcc01f8bb04f47569fd35d68d71b09c922cbed3",
+      "sha256": "86b3c4594fa5ed1b9fbed5091122f30d44d2e70feb39b282e002b1f9bf28b7ef",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 29
@@ -17214,7 +17214,7 @@
         "scripts/pm-prd-planning-runtime-validate.py",
         "tests/test_pm_audit_closure.py"
       ],
-      "line_count": 1887,
+      "line_count": 1888,
       "path": "Plans/Planning_Ledger_System.md",
       "plan_unit_count": 27,
       "plan_unit_ids": [
@@ -17275,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "6d42173707b1250814a918e54142b838fc17d832f53a421ca3efd2a7b9e32626",
+      "sha256": "bea71df62dbd8db6f3b8e11775ee437084f67c4c431901ff8528f972938045f8",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17744,7 +17744,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2129,
+      "line_count": 2131,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17780,7 +17780,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "fbe77ca876e18413320c9ae0d74873bb2e11c85f3241d76c77a419d07a480960",
+      "sha256": "f90bc6fc137777c288f38bb06bda50635979afc375996298e61d46f604b698b9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -18068,7 +18068,7 @@
         "validation_sweep_finality_drift",
         "validator_graph_integrity_drift"
       ],
-      "sha256": "06b99d2b75ddd6f9e5a03a973e3829440f39ab16f05b4c042fbb9838acbfa5fa",
+      "sha256": "1b48bcfd3771e340b811c0bf5a0daa4c84cfd85dadc31b367f10d9c9636a6ab0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 50,
@@ -25308,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T21:06:23Z",
+  "generated_at_utc": "2026-11-29T21:36:31Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
