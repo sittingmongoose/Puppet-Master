@@ -1052,17 +1052,20 @@ canonical_text: >-
   bootstrap ledgers use the pldg- id form of Plans/ledgers/v2/schemas/ledger_core.schema.json ledger_id); event_id,
   turn_id,
   last_committed_turn_id and recommended_replay_start_event_id are non-empty strings, the last two null when no turn
-  has committed or nothing needs replay; idempotency_key is a non-empty string; event_type is a non-empty string;
-  payload is a JSON object; source_ref is a nullable non-empty string; actor_ref is a non-empty string;
-  parent_event_ids[], accepted_atom_ids[], rejected_atom_ids[] and unapplied_event_ids[] are arrays of unique
-  non-empty strings; expected_projection_version, expected_current_version, committed_projection_version and
-  projection_version are non-negative integers, expected_projection_version nullable when omitted;
-  validation_receipt_ref is a non-empty string. Three shapes are gap markers: event_type values (provenance: gap;
-  gap_note: no closed list of ledger event types exists), the per-event_type payload schema (provenance: gap;
-  gap_note: no payload schema per event type exists), and the item shapes of open_item_updates[] and
-  conflict_records[] (provenance: gap; gap_note: no record shape is defined for either).
-  Failure results, each a refusal that writes nothing. After scope and authorization checks, append_event and
-  commit_turn first resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
+  has committed or nothing needs replay; idempotency_key is a non-empty string; event_type is one of the closed list
+  ledger_opened, exchange_recorded, command_recorded, source_intake_recorded, compile_recorded, audit_recorded,
+  recovery_recorded and bootstrap_event_imported; payload is the closed JSON object the Native Ledger Service event
+  types table after this unit gives its event_type; source_ref is a nullable non-empty string; actor_ref is a
+  non-empty string; parent_event_ids[], accepted_atom_ids[], rejected_atom_ids[] and unapplied_event_ids[] are arrays
+  of unique non-empty strings; open_item_updates[] is an array of OpenItemUpdate objects and conflict_records[] an
+  array of RecoveryConflict objects, both typed in the item tables after this unit; expected_projection_version,
+  expected_current_version, committed_projection_version and projection_version are non-negative integers,
+  expected_projection_version nullable when omitted; validation_receipt_ref is a non-empty string.
+  Failure results, each a refusal that writes nothing. After scope and authorization checks, request validation runs
+  first: append_event refuses with invalid_request an event_type outside the closed list or a payload
+  that does not match its event_type's payload schema, and commit_turn refuses with invalid_request an
+  open_item_updates[] item whose record_id is not upserted in the same turn at its record_revision. Then append_event and
+  commit_turn resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
   same key and digest returns the original event or result, and a different digest is idempotency_conflict. Only a
   new write runs the version check, returning stale_revision when expected_projection_version (append_event, when set)
   or expected_current_version (commit_turn) differs from the current version. A commit that fails after partial writes
@@ -1080,6 +1083,8 @@ acceptance_criteria:
   - recover_turn returns last_committed_turn_id, unapplied_event_ids[], projection_version, conflict_records[], and recommended_replay_start_event_id.
   - import_package rejects path traversal, absolute paths, symlink escape, package-size overflow, expanded-size overflow, and ledger id/name collision unless explicit replace or keep-both policy is recorded.
   - Storage bindings name the seglog EventRecord stream as the canonical source memory of the Native Ledger Service and mark redb/search/projection/export surfaces as rebuildable derived views. Amended 2026-10-31 (DL-270): per SP-339 the service keeps no always-on JSONL mirror or JSON state files; JSONL or JSON appear only as pm export output on request. JSONL/JSON files remain canonical only for the bootstrap ledger under Plans/ledgers/v2/.
+  - append_event accepts only an event_type of the Native Ledger Service event types table with a payload that matches that type's closed payload schema, and refuses any other request with invalid_request before key resolution, writing nothing; ledger_opened is a ledger's first event, and compact_ledger, export_package and import_package append no event of their own.
+  - commit_turn refuses with invalid_request, writing nothing, an open_item_updates[] item (item_kind, record_id, record_revision, change) whose record is not upserted in the same turn at that revision; recover_turn returns each disagreement it finds as a RecoveryConflict whose repair_action is the one its conflict_kind fixes, and the thread stays ledger_sync_blocked while any remains.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs
@@ -1114,6 +1119,40 @@ owner_hints:
   - Plans/Planning_Ledger_System.md
   - Plans/storage-plan.md
 ```
+
+Native Ledger Service event types (PLS-019). Every payload is a closed object: the fields listed are all of its fields and each is required. The thread and topic binding travels in the event envelope (`Plans/prd_planning_runtime_contracts.json` `native_ledger_service` `append_event`: `thread_id`, `topic_id_or_null`), not in the payload, and a record upsert cites the events it comes from in `source_event_ids` (`upsert_record`). `compact_ledger`, `export_package` and `import_package` append no event of their own: their receipts (`ledger_compaction_receipt`, `ledger_import_export_receipt`) record them, an imported native package's events keep their `event_id` and `event_type`, and a bootstrap ledger's events arrive as `bootstrap_event_imported`.
+
+| `event_type` | Appended when | Payload fields and types |
+| --- | --- | --- |
+| `ledger_opened` | A native ledger is created; it is the ledger's first event (PLS-002, PLS-009, PLS-015, and PLS-020 for a Deep Plan session). | `ledger_profile`: enum `prd_builder`, `planning_run`, `compile_source` or `assistant_deep_plan` (topics are `topic_id`-scoped records inside their Planning Run ledger, PLS-014); `owner_ref`: non-empty string, the PRD Builder workspace, PlanningRun, compile source or DeepPlanLedgerSession the ledger backs; `summary`: non-empty string. |
+| `exchange_recorded` | A substantive PRD Builder, Planning Wizard or Deep Plan conversation exchange (PLS-006, PLS-014). | `turn_id`: non-empty string, the turn its `commit_turn` commits; `message_refs`: array of at least one unique non-empty string, the exchange's user and assistant messages; `summary`: non-empty string. |
+| `command_recorded` | A user command whose receipt effects write the ledger, such as `cmd.prd_builder.answer.upsert` (receipt effect `append_event`), the PRD Builder annotation, conflict, reopen and revision commands, and Planning Wizard topic operations and amendments. | `turn_id`: non-empty string; `command_id`: non-empty string, the canonical catalog id (a compatibility alias is recorded as the canonical id it projects to); `dispatch_id`: non-empty string, the `dispatch_id` of the command's response (`Plans/ui_command_response.schema.json`); `summary`: non-empty string. |
+| `source_intake_recorded` | PRD Builder source intake, projection, extraction or controller reduction results are recorded (PLS-014; the `source_manifest`, `source_projection`, `extraction_result` and `reduction_receipt` records of `Plans/prd_planning_runtime_contracts.json`). | `turn_id`: non-empty string; `source_ids`: array of at least one unique non-empty string; `receipt_refs`: array of at least one unique non-empty string, the intake, projection, extraction and reduction receipts recorded; `summary`: non-empty string. |
+| `compile_recorded` | A ledger-to-Plans compile phase or a topic compile writes its targets (PLS-011, PLS-014; the `topic_plan_draft` record). | `turn_id`: non-empty string; `compiled_atom_ids`: array of at least one unique non-empty string; `target_refs`: array of at least one unique non-empty string, the Plans documents, PlanUnits or topic plan drafts written; `summary`: non-empty string. |
+| `audit_recorded` | An audit, repair or closure cycle is recorded (PLS-012, PLS-014; the `topic_audit_cycle` record). | `turn_id`: non-empty string; `audit_id`: non-empty string; `finding_refs`: array of unique non-empty strings; `closure_refs`: array of unique non-empty strings; `summary`: non-empty string. |
+| `recovery_recorded` | `recover_turn` repairs records, projections or handoff state; the repair's record upserts cite it in `source_event_ids` (PLS-015). | `recovered_turn_id`: non-empty string, the turn being recovered; `repaired_conflict_ids`: array of at least one unique non-empty string, the `conflict_id` values of the RecoveryConflict items the repair resolves; `summary`: non-empty string. |
+| `bootstrap_event_imported` | `import_package` brings in an event of a bootstrap ledger, which keeps its `event_id` (PLS-002). | `bootstrap_ledger_id`: string in the `pldg-` id form of `Plans/ledgers/v2/schemas/ledger_core.schema.json` `ledger_id`; `bootstrap_event_type`: non-empty string, the event's original `event_type`; `bootstrap_record`: JSON object, the original `events.jsonl` record unchanged; `summary`: non-empty string, the record's `summary`, or its `event_type` when it has none. |
+
+OpenItemUpdate, the item of `commit_turn` `open_item_updates[]`. Every field is required; the item names an open-item record that the same turn upserts.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `item_kind` | enum `question`, `blocker`, `conflict` or `invalidation` | Question and blocker records (PLS-006, PLS-009), PRD conflict records (PRDB-007, PRDB-011), and Planning Wizard invalidations (PLS-014). |
+| `record_id` | non-empty string | The open item's record. |
+| `record_revision` | non-negative integer | That record's revision after this turn's upsert. |
+| `change` | enum `opened`, `updated`, `deferred`, `resolved` or `reopened` | What the turn did to the open item. |
+
+RecoveryConflict, the item of `recover_turn` `conflict_records[]`: one disagreement among the append log, records, projections and handoff state, which must all agree before `ledger_sync_blocked` clears (PLS-015). Every field is required, and each `conflict_kind` fixes its `repair_action` and which comparison fields are null.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `conflict_id` | non-empty string, unique within the response | The conflict. |
+| `conflict_kind` | enum `unapplied_event`, `record_revision_mismatch`, `projection_stale`, `handoff_stale` or `orphan_write` | `unapplied_event`: an event appended by a turn that never committed. `record_revision_mismatch`: a record's revision differs from the one the last commit receipt naming it records. `projection_stale`: a projection's revision or hash differs from what its source records produce. `handoff_stale`: the handoff or currentness projection names a revision other than the last committed one. `orphan_write`: a record or projection write that no committed turn's receipt names. |
+| `subject_kind` | enum `event`, `record`, `projection` or `handoff` | `event` for `unapplied_event`; `record` for `record_revision_mismatch`; `projection` for `projection_stale`; `handoff` for `handoff_stale`; `record` or `projection` for `orphan_write`. |
+| `subject_id` | non-empty string | The event, record, projection or handoff id. |
+| `expected_revision`, `observed_revision` | non-negative integer, or null | Non-null for `record_revision_mismatch`, `projection_stale` and `handoff_stale`; null for `unapplied_event` and `orphan_write`. |
+| `expected_hash`, `observed_hash` | 64-character lowercase hexadecimal SHA-256, or null | Non-null for `projection_stale`; null for the other kinds. |
+| `repair_action` | enum `replay_from_event`, `rebuild_projection`, `rewrite_handoff` or `discard_orphan_write` | `replay_from_event` for `unapplied_event` and `record_revision_mismatch`, starting at `recommended_replay_start_event_id`; `rebuild_projection` for `projection_stale`; `rewrite_handoff` for `handoff_stale`; `discard_orphan_write` for `orphan_write`. |
 
 ### PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE
 

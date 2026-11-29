@@ -124,9 +124,15 @@ canonical_text: >-
   Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and
   completeness. Coverage is owned by the live wiring rules: Plans/UI_Wiring_Rules.md (every interactive element maps
   to one catalog command, orphans fail, and each Wiring Matrix row carries acceptance_checks and evidence_required)
-  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). Wiring
-  contract_refs on generated UI plan nodes were required only by the retired chain wizard and are a recorded gap
-  (provenance: gap; gap_note: no live owner requires them).
+  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). Every
+  generated plan node whose scope involves UI work (creating screens, adding interactive elements or wiring handlers)
+  carries wiring references in contract_refs: at least one command catalog ID, written UICommand:<UICommandID> and
+  resolving in ui/ui_command_catalog.json, or wiring matrix entry, written as its ui_element_id and resolving in
+  ui/wiring_matrix.json, for the commands and elements the node creates or changes. They sit beside the at least one
+  ProjectContract:* entry every node shard carries (Plans/Project_Output_Artifacts.md section 5.1), which still
+  resolves through contracts/index.json, and they inline no wiring specification. The orchestrator's start-of-tier UI
+  wiring check verifies them for a UI-scoped node, and its end-of-tier check reruns the no unbound UI actions check
+  (Plans/orchestrator-subagent-integration.md OSI-103 and OSI-108, start and end verification).
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
 split_recommended: true
