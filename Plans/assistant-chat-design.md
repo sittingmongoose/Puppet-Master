@@ -19409,11 +19409,12 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Reverse lookup `worktree_binding_reverse:{worktree_id}` enforces one worktree per thread and one thread per worktree, with explicit error and deep link when already bound.
   The explicit error is a refusal of kind precondition_failed with detail worktree_already_bound, declared under
-  the owner-refusal rule UCC-056 states, with its recorded result-carrier gap (2026-11-28 spec completeness repair):
-  a binding that would give a worktree a second thread, or a thread a second worktree, is refused, writes no binding
-  and emits no `chat.thread_worktree_bound`; through cmd.chat.worktree.create it is returned as
-  ChatOwnerCommandResultV2 outcome rejected, and the deep link reads the owning thread_id from that reverse lookup
-  (drafted; the result's own thread_id is the acting thread).
+  the owner-refusal rule UCC-056 states, whose carrier is that rule's ChatOwnerCommandResultV3 refusal_kind and
+  refusal_detail (2026-11-28 spec completeness repair): a binding that would give a worktree a second thread, or a
+  thread a second worktree, is refused, writes no binding and emits no `chat.thread_worktree_bound`; through
+  cmd.chat.worktree.create it is returned as ChatOwnerCommandResultV2 outcome rejected today, with the kind and the
+  detail carried by the V3 successor that rule describes, and the deep link reads the owning thread_id from that
+  reverse lookup (drafted; the result's own thread_id is the acting thread).
 gui_related: false
 gui_classification_reason: Reverse lookup and one-to-one enforcement are storage/runtime behavior.
 depends_on: [ACD-326]

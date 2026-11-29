@@ -555,7 +555,7 @@ acceptance_criteria:
   - The kind enum is closed at four values.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
 risk_class: four_duplicate_collaborative_runtimes
 reasoning_tier: high
 context_scope: collaborative_shared_runtime
@@ -615,7 +615,7 @@ acceptance_criteria:
   - Repeated model choices across participants are permitted.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
 risk_class: silent_model_substitution_or_retroactive_default
 reasoning_tier: high
 context_scope: collaborative_configuration
@@ -673,8 +673,10 @@ acceptance_criteria:
   - Ribbon and participant transcripts survive a restart.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
-  - node tests/activity-detail-verify.mjs
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - >-
+    provenance: gap; gap_note: no verifier tests restart survival of the target ribbon and participant
+    transcripts (this unit's fourth criterion), or the per-thread Activity domains it states.
 risk_class: separate_workflow_input_or_invisible_destination
 reasoning_tier: standard
 context_scope: collaborative_surfaces
@@ -729,7 +731,7 @@ acceptance_criteria:
   - "No uncommitted draft, roster-length cap change, implicit authority widening or first-run confirmation sheet."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
 risk_class: crew_auto_starts_unconfigured_or_widens_authority
 reasoning_tier: high
 context_scope: crew_protocol
@@ -782,7 +784,7 @@ acceptance_criteria:
   - User messages reach the room through the ordinary composer.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
 risk_class: implicit_promotion_from_room_discussion
 reasoning_tier: standard
 context_scope: chat_room_protocol
@@ -827,7 +829,7 @@ acceptance_criteria:
   - Review performs no automatic repair.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
 risk_class: cross_version_review_consensus_or_auto_repair
 reasoning_tier: high
 context_scope: review_protocol
@@ -885,7 +887,7 @@ acceptance_criteria:
   - The run outputs exactly one Deep Plan document.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
 risk_class: hidden_brainstorm_overlay_or_target_mutation
 reasoning_tier: high
 context_scope: brainstorm_protocol
@@ -936,7 +938,12 @@ acceptance_criteria:
   - PRD Builder and Planning Wizard start flows offer BSD, Wonderer, and Grill Me.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs" (5.6 Pro concept behaviour check; the Wonderer participant role, its never-voting rule and the Grill Me switch)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; the BrainStorm 20 + Grill Me 25 = 45 maximum and the one run-wide question bank, so no per-agent inflation)
+  - >-
+    provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem
+    boundary, the additive option rows in the three sheets, or the PRD Builder and Planning Wizard start flows naming
+    BSD, Wonderer and Grill Me.
 risk_class: duplicate_question_inflation_or_persona_skill_conflation
 reasoning_tier: standard
 context_scope: wonderer_and_grill_me_roles
@@ -996,7 +1003,11 @@ acceptance_criteria:
   - A quota wait preserves transcripts and does not restart the run.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; a helper that fails mid-stream stops streaming and its lane says it did not finish)
+  - >-
+    provenance: gap; gap_note: no verifier tests restart rehydration of the run, roster, transcripts and artifacts from
+    durable records, a denied permission stopping only the affected participant, or the quota wait that preserves
+    transcripts without restarting the run.
 risk_class: fabricated_participant_output_or_lost_transcript
 reasoning_tier: high
 context_scope: collaborative_recovery
@@ -1053,7 +1064,10 @@ acceptance_criteria:
   - Temporary provisioning is permission-gated, run-scoped, and torn down.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - >-
+    provenance: gap; gap_note: no verifier tests provider-native state never being read back as canonical, a constrained
+    adapter disclosed on the participant row and in the configuration modal, or temporary research provisioning being
+    permission-gated, run-scoped and torn down at the run's end.
 risk_class: provider_native_collaborative_authority_or_hidden_constraint
 reasoning_tier: high
 context_scope: collaborative_provider_boundary
@@ -3383,7 +3397,7 @@ acceptance_criteria:
   - "Wonderer never votes or self-dispatches research; the BrainStorm command remains a one-to-one alias."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs" (5.6 Pro concept behaviour check; the Wonderer engine rules this unit states).
 risk_class: wonderer_converges_or_contaminates_blind_phase
 reasoning_tier: high
 context_scope: wonderer_and_grill_me_roles
@@ -3469,7 +3483,7 @@ acceptance_criteria:
   - "Wrap up and typed exhaustion show all open items without confirming them."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs" (5.6 Pro concept behaviour check; the Grill Me frontier, What we agreed, Confirm, Keep going and Wrap up rules).
 risk_class: grill_me_answers_for_the_user
 reasoning_tier: high
 context_scope: wonderer_and_grill_me_roles
@@ -3646,7 +3660,10 @@ acceptance_criteria:
   - "A room between two automatic rounds publishes a live dock item when no existing user gate or manual pause requires attention. Every Grill Me session waiting for its current Confirm is yourmove; questions, approvals and failures remain needs."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; one Next Round advances exactly one round and promotes nothing)
+  - >-
+    provenance: gap; gap_note: no verifier tests automatic rounds, pause_between_rounds being switched while the room
+    runs, or the room's dock tone between two automatic rounds.
 risk_class: chat_room_waits_without_cause
 reasoning_tier: standard
 context_scope: chat_room

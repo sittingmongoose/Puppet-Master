@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L48111-L53908
 
-Source SHA256: `17b446d25c82cf5fdfe87ff8acb998cf1d68bea09482366df7926d4d39d95c6e`
+Source SHA256: `f83d7171ee3d49ae943aaeda9633f3e8e4a1dc197c1dee4bb524876470409d3a`
 
 ---
 
@@ -3682,7 +3682,7 @@ plan_unit_id: SP-666
 unit_type: contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under DL-045, prepared without admission.
+canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under DL-045, registered for project_only by Plans/Decision_Log.md#DL-2268.
   Semantic authority remains Orchestrator_Page OP-002/OP-004 and Executor_Protocol: runtime, package overseer, seam
   overseer, corroboration outcome and graph-patch logic may create canonical concerns. Workers nominate; they cannot
   directly mint concern records. The owner labels User, External Resource and Recovery do not grant direct creation.
@@ -3929,7 +3929,7 @@ preserved_exact_tokens:
 - SP-286
 - PENDING_RETENTION_DECISION
 negative_constraints:
-- No creator expansion, worker direct creation, admission, sibling action grants, retention decision or native proof.
+- No creator expansion, worker direct creation, sibling action grants, retention decision, native proof or producer adoption; the project_only registration in DL-2268 is recorded here, and this unit grants none of them.
 ```
 
 

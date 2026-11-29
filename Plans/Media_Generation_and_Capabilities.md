@@ -59,8 +59,9 @@ If the current runtime registry snapshot cannot be read or built, return the sta
 `is_error: true`, `error_code: "backend_unavailable"` and the error message. The tool adapter preserves the
 returned code in the normalized structured error and attaches the `ToolRecoveryEnvelope` from Tools §3.5.0A.
 The envelope has `status = unavailable`. The adapter writes `ToolTurnSettlement` with `error_ref` resolving
-to that structured error and recovery envelope. The recovery mapping has `provenance: gap` and
-`gap_note: the mapping from specific snapshot read or build failures to failure_class, retryable and settlement_state is unspecified`.
+to that structured error and recovery envelope. The recovery mapping from specific snapshot read or build failures
+to `failure_class`, `retryable` and `settlement_state` is specified in MGAC-004 below, and the two cases it leaves
+open carry their own `provenance: gap` markers there.
 Automatic retry requires a permitted `failure_class` and the remaining conditions in Tools §3.5.0A.
 A readable snapshot returns the capabilities array even when one or more entries are disabled.
 
@@ -1301,16 +1302,23 @@ canonical_text: >-
   with enablement status, machine-readable disabled reasons, and setup hints. If the current runtime registry snapshot
   cannot be read or built, it returns a structured tool error with is_error true, error_code backend_unavailable, and a message.
   The same code is preserved in the normalized error referenced by ToolTurnSettlement.error_ref, with a
-  ToolRecoveryEnvelope with status unavailable. The recovery mapping for specific snapshot read or build
-  failures, using ToolRecoveryEnvelope's failure_class, retryable and the settlement_state, and the closed
-  storage_io_class of Plans/storage-plan.md#SP-238 or Executor_Protocol.md §7.1's closed classes: a read that meets
-  the redb transient-busy state is failure_class storage_io with storage_io_class transient_busy, retryable true for
-  exactly one retry after 250 ms, settling retryable; an interrupted read is failure_class storage_io with
-  storage_io_class interrupted, retryable true for at most three immediate adapter attempts, settling retryable; a
-  missing snapshot because no build has run, or a build that fails on invalid registry content, is not retryable as a
-  read: it takes blocked_reason_code validation_blocked with retryable false and settles fatal, because
-  Executor_Protocol.md §7.1 fails an unclassified value closed as validation_blocked until its owner extends the enum.
-  Tools §3.5.0A governs automatic retry.
+  ToolRecoveryEnvelope with status unavailable. The recovery mapping for specific snapshot read or build failures
+  uses ToolRecoveryEnvelope's failure_class as
+  Plans/Tools.md §3.5.0A and Executor_Protocol.md §7.1 type it, one owner-set closed class, together with retryable
+  and the ToolTurnSettlement settlement_state, over the closed storage_io_class of Plans/storage-plan.md#SP-238: a
+  read that meets the redb transient-busy state is failure_class storage_io with storage_io_class transient_busy,
+  retryable true for exactly one retry after 250 ms, settling retryable; an interrupted read is failure_class
+  storage_io with storage_io_class interrupted, retryable true for at most three immediate adapter attempts, settling
+  retryable; every other storage_io_class read failure is non-retryable, which is where §7.1 states that owner retry
+  budget beyond those two classes, and which settlement_state each of them settles has provenance: gap; gap_note:
+  neither Plans/storage-plan.md#SP-238 nor Executor_Protocol.md §7.1 states the ToolTurnSettlement settlement_state a
+  non-retryable storage read failure settles in. A missing snapshot because no build has run, or a build that fails on
+  invalid registry content, is not retryable as a read and is not a failure_class at all: §7.1 keeps validation
+  blockers as blocked reason codes and fails an unclassified value closed as blocked_reason_code validation_blocked
+  until its owner extends the enum, so this case carries retryable false and the ToolTurnSettlement settles fatal,
+  while the value its failure_class field carries has provenance: gap; gap_note: §7.1's closed failure_class set has
+  no validation-blocker member and the envelope typed in Plans/Tools.md §3.5.0A has no blocked_reason_code field, so
+  the typed carrier for validation_blocked on one tool attempt is still needed. Tools §3.5.0A governs automatic retry.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false
