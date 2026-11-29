@@ -4221,7 +4221,7 @@
         "Plans/orchestrator-subagent-integration.md",
         "Plans/storage-plan.md"
       ],
-      "line_count": 5546,
+      "line_count": 5547,
       "path": "Plans/Collaborative_Workflows.md",
       "plan_unit_count": 64,
       "plan_unit_ids": [
@@ -4343,7 +4343,7 @@
         "wonderer_converges_or_contaminates_blind_phase",
         "wonderer_or_grill_me_misrepresented"
       ],
-      "sha256": "a4989617f521b40323ea4cfeb173486e26ce9651d24e46b06b8a95a677227b96",
+      "sha256": "7f2e1ac2e2239eac87a07319c0b03ea6ff8a512dc5b773cded3415633a799940",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 64
@@ -4384,11 +4384,12 @@
         "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" (5.6 Pro concept behaviour check; the Grill Me frontier, What we agreed, Confirm, Keep going and Wrap up rules).",
         "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" (5.6 Pro concept behaviour check; the Wonderer engine rules this unit states).",
         "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" (5.6 Pro concept behaviour check; the Wonderer participant role, its never-voting rule and the Grill Me switch)",
-        "provenance: gap; gap_note: no verifier tests automatic rounds, pause_between_rounds being switched while the room runs, or the room's dock tone between two automatic rounds.",
+        "node \"Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs\" --browser (5.6 Pro concept behaviour check, browser pass; automatic rounds, AR1 to AR6; Pause between rounds on the sheet and switched mid-run on the card and the panel, PB1 to PB6; the live dock between two automatic rounds, AR2)",
+        "provenance: gap; gap_note: no verifier tests ask_everyone_once, the definition revision bump when Pause between rounds is switched, or that an automatic round start dispatches no command.",
         "provenance: gap; gap_note: no verifier tests provider-native state never being read back as canonical, a constrained adapter disclosed on the participant row and in the configuration modal, or temporary research provisioning being permission-gated, run-scoped and torn down at the run's end.",
         "provenance: gap; gap_note: no verifier tests restart rehydration of the run, roster, transcripts and artifacts from durable records, a denied permission stopping only the affected participant, or the quota wait that preserves transcripts without restarting the run.",
         "provenance: gap; gap_note: no verifier tests restart survival of the target ribbon and participant transcripts (this unit's fourth criterion), or the per-thread Activity domains it states.",
-        "provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem boundary, the additive option rows in the three sheets, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me.",
+        "provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem boundary, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me; the additive option rows in the three sheets are tested by the same verifier's --browser pass (B1 to B1d).",
         "python3 scripts/pm-plan-index.py validate",
         "python3 scripts/pm-plan-migration.py",
         "python3 scripts/pm-plans-verify.py run-gates",
@@ -6460,7 +6461,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "b085fea0f2e24731c1c24b40c75f2b24b6239728b9c07e4621a8ed110d5e7303",
+      "sha256": "4a23bc496aad230734969620fbf4047c51bc9f511a4661ac94d95e43b6f3ca13",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -13678,7 +13679,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10670,
+      "line_count": 10669,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13961,7 +13962,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "7b5c90e2420a18aeb2a808c81a189a4bc08805eee4d5304a34ac82163ade1d0d",
+      "sha256": "26ee6cb768d26f6d21b2e72107323e03a264a5675ddc78fcb57bcb207fc6e6c7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -20975,7 +20976,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "1999d5436048c415628050d6a932dd72d899e4b09a6d142ab26105d5983dc713",
+      "sha256": "103670a2f2dd39f18a236915bed4dbe90922e1e2d9aea74eb06056f340c11528",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -23805,7 +23806,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22211,
+      "line_count": 22210,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24092,7 +24093,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "1845f40c8ac7c66d8b8171ee16e7ef168cdfcf715aad5ac86f55e40929942405",
+      "sha256": "17e0bea1a0cab79d9ff1dae2415801a1f0eb8c6ee339af79a5444674f6ad6466",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25311,7 +25312,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T22:55:02Z",
+  "generated_at_utc": "2026-11-29T23:20:50Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

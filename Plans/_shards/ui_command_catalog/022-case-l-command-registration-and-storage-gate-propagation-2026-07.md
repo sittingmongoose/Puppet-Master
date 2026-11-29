@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11315-L12692
+Source lines: L11314-L12691
 
-Source SHA256: `1845f40c8ac7c66d8b8171ee16e7ef168cdfcf715aad5ac86f55e40929942405`
+Source SHA256: `17e0bea1a0cab79d9ff1dae2415801a1f0eb8c6ee339af79a5444674f6ad6466`
 
 ---
 
@@ -444,9 +444,9 @@ canonical_text: >-
   adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
   while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
   kill_session is still accepted and a repeat terminate_session is refused; once the session has exited or has been
-  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. Every accepted
-  kill_session escalates the termination already in progress, so a terminate the program ignores still ends on the
-  user's own click. Which declared code refuses a repeat terminate_session while a termination is in progress has
+  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. During a
+  termination in progress, an accepted kill_session escalates the termination already under way, so a terminate the
+  program ignores still ends on the user's own click. Which declared code refuses a repeat terminate_session while a termination is in progress has
   provenance: gap; gap_note: session_live is still met in that phase, so blocked_state_required does not describe it, and
   the closed CV-333 set this unit narrows from names no already-terminating code. The terminal session states stay their
   owners' business rather than this unit's: Plans/Section15_MVP_Promoted_Features_Spec.md and
@@ -700,9 +700,9 @@ canonical_text: >-
   Provider -> models registry per ACD-437), and
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
-  All six return ChatOwnerCommandResultV2; a rejected or blocked outcome is an owner refusal declared as a shared
-  owner error kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, including its recorded
-  result-carrier gap (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
+  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, carried by ChatOwnerCommandResultV3
+  as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
   unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
   cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
   precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or

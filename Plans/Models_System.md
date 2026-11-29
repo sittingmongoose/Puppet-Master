@@ -1415,9 +1415,8 @@ including the winner. Current `precedence_tier` values are integers in the range
 is a UTC date-time string.
 
 MS-105 requires the winning selection source's key and the actual work Server, Host, Environment and
-Project. The winning source's level needs no field of its own: `precedence_tier` already carries it, both
-naming the MS-005/099 1–6 order, so the two would hold one number under two names and `selection_source_level`
-is dropped rather than duplicated. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json`
+Project. The winning source's level needs no field of its own: `precedence_tier` already carries it in the
+MS-005/099 1–6 order. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json`
 types the work location for workflow command contexts as `scope.server_id`, `execution_host_id`,
 `execution_environment_id` and `scope.project_id`. Under CV-365, Project scope records the actual Project ID
 and app scope records Project as null. The audit context attachment is carried on `selection_reason` itself,
