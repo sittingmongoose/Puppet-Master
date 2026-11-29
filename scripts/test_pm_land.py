@@ -4167,6 +4167,219 @@ class CheckBatchBaseTests(unittest.TestCase):
             land.check_topic(self.shared, self.branch, "nas1", self.head)
 
 
+class ConceptsLandingTests(unittest.TestCase):
+    setUp = LandingFixture.setUp
+    git = LandingFixture.git
+    put = LandingFixture.put
+    cleanup = LandingFixture.cleanup
+    make_record = LandingFixture.make_record
+    local_verify = LandingFixture.local_verify
+    verify = LandingFixture.verify
+
+    def topic(self, *paths):
+        for path in paths:
+            self.put(self.shared, path, "candidate\n")
+            self.git(self.shared, "add", "--", path)
+        self.git(self.shared, "commit", "-m", "Concepts candidate")
+        self.head = land.revision(self.shared, "HEAD")
+        self.tree = land.revision(self.shared, "HEAD^{tree}")
+        self.git(self.shared, "branch", "-f", self.branch, self.head)
+        self.git(self.shared, "push", "--force", "origin", f"{self.head}:{self.ref}")
+        self.git(self.shared, "reset", "--keep", self.base)
+
+    def concept_receipt(self, *, lint=0, shard=0, full=None, main=None):
+        self.cleanup()
+        self.folder = self.runs / "concepts-run"
+        self.folder.mkdir()
+        self.path = self.folder / "record.json"
+        calls = []
+
+        def capture(args, root, stdout, stderr):
+            self.assertEqual(root, self.remote)
+            if tuple(args) == land.SHARD:
+                calls.append("shards")
+                land.write_json(stdout, {"status": "pass" if not shard else "fail"})
+                return shard, 1
+            if tuple(args) == land.PATH_LINT:
+                calls.append("paths")
+                land.write_json(stdout, {"check": "lint-path-refs", "status": "pass" if not lint else "fail",
+                                         "failures": [] if not lint else [{"error": "missing_ref"}]})
+                return lint, 2
+            self.assertIsNotNone(full)
+            self.assertEqual(tuple(args[:len(land.CHECK)]), land.CHECK)
+            calls.append("full")
+            land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
+                                     "base": self.base, "blocking": int(full == 2),
+                                     "subcheck_timeout_seconds": land.TIMEOUT})
+            return full, 3
+
+        with (patch.object(land, "capture", side_effect=capture),
+              patch.object(land, "enable_child_subreaper", return_value=False)):
+            land.remote_check(self.folder, "nas1", self.ref, self.head, self.tree, self.base,
+                              main=main, concepts_only=True, compare_full=full is not None)
+        self.assertEqual(calls, ["shards", "paths"] + (["full"] if full is not None else []))
+        return land.read_json(self.path)
+
+    def test_check_refuses_mixed_topic_before_waiting(self):
+        self.topic("Concepts/page.html", "scripts/also.py")
+        with (patch.object(land, "start_remote_job") as start,
+              self.assertRaisesRegex(land.Refusal, "outside Concepts/: scripts/also.py")):
+            land.check_topic(self.shared, self.branch, "nas1", concepts_only=True)
+        self.probe.assert_not_called()
+        start.assert_not_called()
+
+    def test_cross_directory_move_checks_both_sides(self):
+        (self.shared / "Concepts").mkdir()
+        self.git(self.shared, "mv", "tracked.txt", "Concepts/page.txt")
+        self.git(self.shared, "commit", "-m", "move into Concepts")
+        with self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt"):
+            land.require_concepts_diff(self.shared, self.base, land.revision(self.shared, "HEAD"))
+
+    def test_worker_refuses_mixed_topic_before_checkout(self):
+        self.topic("Concepts/page.html", "Plans/also.md")
+        self.cleanup()
+        with self.assertRaisesRegex(land.Refusal, "outside Concepts/: Plans/also.md"):
+            land.prepare_remote(self.folder, self.ref, self.head, self.tree, self.base, concepts_only=True)
+        self.assertFalse(self.remote.exists())
+
+    def test_light_check_passes_and_verifies_and_publishes_to_private_remote(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt()
+        self.assertEqual((record["kind"], record["exit_code"], record["check_seconds"]), ("concepts-only", 0, 3))
+        self.assertEqual(record["concepts_base"], self.base)
+        self.assertIsNone(record["row_report"])
+        self.assertNotIn("concepts_comparison", record)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(self.verify(self.head, self.base), 0)
+        self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
+        self.assertIn(f"--receipt {self.path}", output.getvalue())
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            self.assertEqual(land.publish_main(self.shared, self.base, self.head, receipt=self.path), 0)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
+
+    def test_light_failure_is_a_blocker_and_publish_stops(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt(lint=1)
+        self.assertEqual(record["exit_code"], 2)
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with self.assertRaisesRegex(land.Refusal, "checker exit 2 blocks publication"):
+            land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_failed_shard_check_also_blocks_light_mode(self):
+        self.topic("Concepts/page.html")
+        self.assertEqual(self.concept_receipt(shard=1)["exit_code"], 2)
+
+    def test_comparison_binds_both_reports_and_uses_the_full_verdict(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt(lint=1, full=0)
+        self.assertEqual(record["kind"], "concepts-only")
+        self.assertEqual(record["exit_code"], 0)
+        self.assertEqual(record["concepts_comparison"]["exit_code"], 2)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.verify(self.head, self.base), 0)
+        (self.folder / "path-refs.json").write_text("{}")
+        with self.assertRaisesRegex(land.Refusal, "path_ref_report_sha256"):
+            self.verify(self.head, self.base)
+
+    def test_verify_and_publish_reject_scope_even_with_a_matching_receipt(self):
+        def lint(args, root, out, err):
+            land.write_json(out, {"check": "lint-path-refs", "status": "pass", "failures": []})
+            return 0, 1
+
+        with patch.object(land, "capture", side_effect=lint):
+            fields = land.run_concepts_check(self.folder, self.remote, self.head, self.base, 0, 1)
+        self.make_record(fields.pop("exit_code"), **fields, kind="concepts-only", concepts_base=self.base)
+        with (patch.object(land, "ssh") as witness,
+              self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt")):
+            land.verify_receipt(self.path, self.head, self.base)
+        witness.assert_not_called()
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt"):
+            land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_pinned_check_transports_comparison_options(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt(full=0)
+        with (patch.object(land, "new_run", return_value=self.folder),
+              patch.object(land, "start_remote_job") as start,
+              patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO()) as output):
+            self.assertEqual(land.check_topic(self.shared, self.branch, "nas1",
+                                              concepts_only=True, compare_full=True), 0)
+        start.assert_called_once_with(self.folder, "nas1", self.ref, self.head, self.tree,
+                                      self.base, self.base, False, concepts_only=True, compare_full=True)
+        self.assertIn("Landing checker exit 0", output.getvalue())
+        self.assertIn("Concepts-only comparison exit 0", output.getvalue())
+
+    def test_publish_rejects_light_member_after_a_full_batch_predecessor(self):
+        self.put(self.shared, "scripts/first.py", "full check\n")
+        self.git(self.shared, "add", "--", "scripts/first.py")
+        self.git(self.shared, "commit", "-m", "first batch member requires the full check")
+        predecessor = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "push", "origin", f"{predecessor}:{land.MAIN_REF}")
+        self.git(self.shared, "fetch", "origin")
+        self.topic("Concepts/page.html")
+        self.concept_receipt(main=predecessor)
+        self.lock = land.LOCK_DIR
+        BatchVerifyTests.earlier_receipt(self, predecessor)
+        BatchVerifyTests.holder(self, self.base,
+                                [f"fix/first {predecessor} {self.folder / 'earlier.record.json'}"])
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            reason = "the previous member has a full landing report"
+            with self.assertRaisesRegex(land.Refusal, reason):
+                land.verify_receipt(self.path, self.head, batch_start=self.base)
+            with self.assertRaisesRegex(land.Refusal, reason):
+                land.publish_main(self.shared, predecessor, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), predecessor)
+
+    def test_publish_rechecks_batch_age_after_verify(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        self.lock = land.LOCK_DIR
+        BatchVerifyTests.holder(self, self.base)
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.verify_receipt(self.path, self.head, batch_start=self.base), 0)
+            held = self.lock / "held/holder.txt"
+            first_push = land.iso(land.now_utc() - timedelta(hours=3))
+            held.write_text(held.read_text() + f"batch-first-push: {first_push}\n", encoding="utf-8")
+            with self.assertRaisesRegex(land.Refusal, "past the two hours"):
+                land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_light_members_compare_passing_results_in_a_batch(self):
+        self.topic("Concepts/first.html")
+        prior_head = self.head
+        prior = self.concept_receipt()
+        land.require_batch_judgment(self.shared, self.base, prior_head, self.base, prior, [], 1)
+        prior_path = self.path
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        self.put(self.shared, "Concepts/second.html", "second\n")
+        self.git(self.shared, "add", "--", "Concepts/second.html")
+        self.git(self.shared, "commit", "-m", "second member")
+        head = land.revision(self.shared, "HEAD")
+        second = self.runs / "second"
+        second.mkdir()
+
+        def lint(args, root, out, err):
+            land.write_json(out, {"check": "lint-path-refs", "status": "pass", "failures": []})
+            return 0, 1
+
+        with patch.object(land, "capture", side_effect=lint):
+            current = land.run_concepts_check(second, self.shared, head, prior_head, 0, 1)
+        current.update(kind="concepts-only", concepts_base=prior_head, shard_exit_code=0)
+        rows = [{"sha": prior_head, "receipt": str(prior_path)}]
+        land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
+        prior.pop("kind")
+        land.write_json(prior_path, prior)
+        with self.assertRaisesRegex(land.Refusal, "use --compare-full"):
+            land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
+
+
 class PublishAllTargetsTests(unittest.TestCase):
     """publish pushes the landed SHA to every configured push target under one lease and verifies each."""
 

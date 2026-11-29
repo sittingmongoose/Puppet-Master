@@ -5,6 +5,6 @@ Review only. Search for contradictions, stale-era framing, owner-map violations,
 Prioritize concrete drift findings with canonical owner references and suggested reconciliation targets.
 Do not write files, modify Plans prose, or unlock deferred ledgers.
 """
-model = "gpt-5.5"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
