@@ -15,6 +15,10 @@
 //            Lines: the drawer's rows draw main's label-and-meta line total in every look. FO-174 changed those rows' own
 //            padding, and settings-min-text never opens this drawer, so this is where FO-159's line rule is kept for
 //            them (pm-fo-lead, 2026-11-13). Main's totals are pinned below; they hold at every size and in both modes.
+//            A later approved item's rows are listed beside this check: the ones it adds (added-rows.json: held to every
+//            inset rule, and each must be drawn) and the ones it retires (retired-rows.json: main's 72 rows less those
+//            are what must be drawn, each family's total drops by their own lines as recorded on main, and one still
+//            drawn fails). The rest of the drawer must stay main's rows with main's totals.
 //
 // Cells: all ten looks, each chosen through Settings' own Theme and Light-or-dark rows and guarded as painted
 // (helpers/settings-look.mjs), at 1920x1080 with Files docked (the app's default there), at 1280x500 with Files kept
@@ -50,12 +54,17 @@ const MAIN_DRAWER_ROWS = 72;
 const MAIN_DRAWER_LINES = { basic: 194, friendly: 198, glass: 194, nier: 196, retro: 215 };
 /* Rows a later approved item adds to that drawer (settings-home-row-inset.added-rows.json, beside this check): each is
    matched by its section title and label, held to every inset rule, and its lines logged; the rest must be main's 72
-   rows with main's totals. --set addedRows=<json>|none names another file or turns it off. */
-function addedRows(t) {
-	if (t.args.addedRows === 'none') return { path: 'none', rows: [] };
-	const p = t.args.addedRows ? String(t.args.addedRows) : fileURLToPath(new URL('./settings-home-row-inset.added-rows.json', import.meta.url));
+   rows with main's totals. Rows it retires (settings-home-row-inset.retired-rows.json, same shape, with each row's
+   recorded lines) are taken off that inventory instead: main's 72 rows less the retired are what must be drawn, each
+   family's total drops by their own lines, and one still drawn fails. --set addedRows=<json>|none and
+   --set retiredRows=<json>|none name another file or turn one off. */
+function listedRows(t, arg, file) {
+	if (t.args[arg] === 'none') return { path: 'none', rows: [] };
+	const p = t.args[arg] ? String(t.args[arg]) : fileURLToPath(new URL(`./${file}`, import.meta.url));
 	return { path: p, rows: JSON.parse(fs.readFileSync(p, 'utf8')).rows || [] };
 }
+const ADDED = 'settings-home-row-inset.added-rows.json';
+const RETIRED = 'settings-home-row-inset.retired-rows.json';
 
 const r1 = (n) => Math.round(n * 10) / 10;
 
@@ -195,8 +204,10 @@ for (const surface of ['normal', 'sandbox']) {
 		const sizes = want ? SIZES.filter((s) => want.some((x) => s.id.startsWith(x))) : SIZES;
 		const dialog = !/^(0|false|no|off)$/i.test(String(t.args.dialog ?? '1'));
 		const probe = !!t.args.probe;
-		const added = addedRows(t);
+		const added = listedRows(t, 'addedRows', ADDED);
+		const retired = listedRows(t, 'retiredRows', RETIRED);
 		t.log(`added drawer rows: ${added.path} (${added.rows.length})`);
+		t.log(`retired drawer rows: ${retired.path} (${retired.rows.length})`);
 		const shots = String(t.args.shots || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 		await t.viewport(1920, 1080);
@@ -272,18 +283,26 @@ for (const surface of ['normal', 'sandbox']) {
 					await t.page.waitForTimeout(250);
 					const rows = await f.evaluate(DIALOG);
 					const isAdded = (r) => added.rows.some((a) => a.section === r.section && a.label.slice(0, 40) === r.label);
-					const extra = rows.filter(isAdded), mains = rows.filter((r) => !isAdded(r));
+					const isRetired = (r) => retired.rows.some((x) => x.section === r.section && x.label.slice(0, 40) === r.label);
+					const extra = rows.filter(isAdded), gone = rows.filter(isRetired), mains = rows.filter((r) => !isAdded(r) && !isRetired(r));
 					const missing = added.rows.filter((a) => !extra.some((r) => r.section === a.section && r.label === a.label.slice(0, 40)));
-					const drawn = mains.reduce((n, r) => n + r.lines, 0), want = MAIN_DRAWER_LINES[look.split('-')[0]];
-					t.log(`${cell} dialog: ${rows.length} rows; main's ${mains.length} draw ${drawn} label and meta lines; added ${extra.map((r) => `${r.section} › ${r.label}: ${r.lines} lines`).join(', ') || 'none'}`);
-					await t.check(`${cell} "Show all explanations": main's rows draw main's ${want} label and meta lines`,
-						mains.length === MAIN_DRAWER_ROWS && drawn === want,
-						mains.length !== MAIN_DRAWER_ROWS ? `the drawer has ${mains.length} rows besides the ${extra.length} listed in ${added.path}; main's totals are pinned for ${MAIN_DRAWER_ROWS}: record them again` : `${drawn} drawn, ${drawn - want > 0 ? '+' : ''}${drawn - want} against main`);
+					/* a family's retired lines are main's own, recorded in the list; a family it left out is not a 0 */
+					const family = look.split('-')[0];
+					const retiredLines = retired.rows.reduce((n, x) => n + (x.lines && typeof x.lines[family] === 'number' ? x.lines[family] : NaN), 0);
+					const drawn = mains.reduce((n, r) => n + r.lines, 0), want = MAIN_DRAWER_LINES[family] - retiredLines;
+					const wantRows = MAIN_DRAWER_ROWS - retired.rows.length;
+					t.log(`${cell} dialog: ${rows.length} rows; main's ${mains.length} draw ${drawn} label and meta lines; added ${extra.map((r) => `${r.section} › ${r.label}: ${r.lines} lines`).join(', ') || 'none'}; retired ${gone.map((r) => `${r.section} › ${r.label}: ${r.lines} lines`).join(', ') || 'none drawn'} of ${retired.rows.length} listed`);
+					await t.check(`${cell} "Show all explanations": main's rows${retired.rows.length ? ` less the ${retired.rows.length} listed retired` : ''} draw main's ${want} label and meta lines`,
+						mains.length === wantRows && drawn === want,
+						mains.length !== wantRows ? `the drawer has ${mains.length} rows besides the ${extra.length} added and ${retired.rows.length} retired listed in ${added.path} and ${retired.path}; main's totals are pinned for ${MAIN_DRAWER_ROWS} less the ${retired.rows.length} retired: record them again`
+							: Number.isNaN(want) ? `a listed retired row records no ${family} lines: main's total cannot drop by them`
+							: `${drawn} drawn, ${drawn - want > 0 ? '+' : ''}${drawn - want} against main`);
 					if (added.rows.length) await t.check(`${cell} "Show all explanations": every listed added row is drawn (${extra.length}/${added.rows.length})`, missing.length === 0, missing.map((a) => `${a.section} › ${a.label}`).join('; ') || 'all drawn');
+					if (retired.rows.length) await t.check(`${cell} "Show all explanations": no listed retired row is still drawn (${gone.length}/${retired.rows.length})`, gone.length === 0, gone.map((r) => `${r.section} › ${r.label}`).join('; ') || 'none drawn');
 					if (shots.includes(look) && surface === 'normal' && size.id === '1920x1080') {
 						await t.crop(`${t.args.build || 'page'}-${look}-${size.id}-drawer`, f.locator('#panel-settings .drawer').first(), 'each section title against its card edge and its rows\' labels (14 px in), next to the home crop\'s card headers');
 					}
-					if (probe) for (const r of rows.slice(0, 6)) t.log(`${cell} dialog | ${r.label} | label ${r1(r.labelDx ?? NaN)} chevron in ${r1(r.chevIn ?? NaN)}`);
+					if (probe) for (const r of rows) t.log(`${cell} dialog | ${r.section} › ${r.label} | ${r.lines} lines | label ${r1(r.labelDx ?? NaN)} chevron in ${r1(r.chevIn ?? NaN)}`);
 					const badL = rows.filter((r) => r.labelDx === null || Math.abs(r.labelDx - MAIN_DIALOG_INSET) > TOL);
 					const badC = rows.filter((r) => r.chevIn === null || Math.abs(r.chevIn - MAIN_DIALOG_INSET) > TOL);
 					await t.check(`${cell} "Show all explanations": every row's label starts ${MAIN_DIALOG_INSET} px right of its section title, as on main (${rows.length} rows)`,

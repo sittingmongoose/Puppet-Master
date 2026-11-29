@@ -1,0 +1,20 @@
+{
+ "v": 1,
+ "about": "settings-home-row-inset: rows a later, approved item removes from General > App & Input > 'Show all explanations', which FO-174 pins at main's 72 rows and their per-family line totals. Each entry is explicit and reviewed (never a pattern): its section title as main draws it, its label as main draws it, its setting id, the label and meta lines it draws in each look family (recorded on main 552c657b88, never guessed) and its reason. main's 72 rows less these are what the page must draw, each family's total drops by exactly these rows' recorded lines, and a listed row that is still drawn fails. --set retiredRows=<json>|none names another file or turns this one off (the bite: without it FO-254's page fails on the row count, as it does before this list exists).",
+ "rows": [
+  {
+   "section": "Custom themes",
+   "label": "Manage Custom Themes",
+   "id": "general.visual.manage-custom-themes",
+   "lines": { "basic": 3, "friendly": 3, "glass": 3, "nier": 3, "retro": 3 },
+   "why": "FO-254 (DL-2607: Jared, 2026-11-27) retires custom themes: the theme folder and the create, import and export actions go, so this row is drawn nowhere and no search finds it. o55/placement.d/60-app-input.json lists general.visual.manage-custom-themes in retire_ids and says both rows stay in the concept's base Settings data whatever Plans says. main 552c657b88 draws it in the 'Custom themes' section as 'Manage Custom Themes' (the o55 label is 'Your own themes')."
+  },
+  {
+   "section": "Custom themes",
+   "label": "Custom Theme Starting Point",
+   "id": "general.visual.custom-theme-base",
+   "lines": { "basic": 2, "friendly": 2, "glass": 2, "nier": 2, "retro": 2 },
+   "why": "FO-254 (DL-2607: Jared, 2026-11-27) retires custom themes with the row above: a custom theme has no starting point left to pick. o55/placement.d/60-app-input.json lists general.visual.custom-theme-base in retire_ids. main 552c657b88 draws it in the 'Custom themes' section as 'Custom Theme Starting Point' (the o55 label is 'Start custom themes from')."
+  }
+ ]
+}
