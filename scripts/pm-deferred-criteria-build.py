@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Build and approve deferred acceptance criteria registry items (Plans/Planning_Wizard.md#PWIZ-112).
+
+Reads a risk sort, a JSON array of rows naming plan units whose acceptance criteria were deferred to
+WorkNode creation, and writes one proposed user_approved_incomplete_item per non-risky row into
+Plans/deferred_acceptance_criteria_registry.json; with --approve it instead turns every currently
+proposed item into approved items under one new approval. Without --write nothing is written and the
+planned change is printed instead. After a write the registry is re-checked with
+scripts/pm-deferred-criteria-check.py and this script exits with that check's code.
+
+Hashes are reused from scripts/pm-deferred-criteria-check.py: canonical_text_sha256 over the unit's
+canonical_text and acceptance_criteria_sha256 over its acceptance_criteria serialized as compact
+JSON, both as Plans/.plan_index/plan_units.jsonl records them, UTF-8 encoded; an approval's
+plan_unit_ids_sha256 over its plan_unit_ids in order, each followed by a newline.
+
+Refuses (exit 2, writes nothing, lists every problem): a row whose unit is missing from the index or
+not status accepted; a duplicate plan_unit_id in the sort; a unit that already has a registry item
+in a state other than proposed; a row missing a field. Rows with risky true are skipped and counted.
+
+Exit 0 on success, 2 when refused, 1 for input or read errors.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+ROOT = SCRIPTS_DIR.parent
+DEFAULT_REGISTRY = ROOT / "Plans/deferred_acceptance_criteria_registry.json"
+DEFAULT_INDEX = ROOT / "Plans/.plan_index/plan_units.jsonl"
+CHECKER = SCRIPTS_DIR / "pm-deferred-criteria-check.py"
+
+_spec = importlib.util.spec_from_file_location("pm_deferred_criteria_check", CHECKER)
+if _spec is None or _spec.loader is None:  # pragma: no cover
+    print(json.dumps({"status": "error", "error": f"cannot load {CHECKER}"}))
+    raise SystemExit(1)
+_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_check)
+sha256_text = _check.sha256_text
+criteria_hash = _check.criteria_hash
+unit_ids_hash = _check.unit_ids_hash
+load_index = _check.load_index
+
+ROW_FIELDS = ("plan_unit_id", "risky", "property", "quote", "record_ref")
+ITEM_KIND = "user_approved_incomplete_item"
+SPAN = "acceptance_criteria"
+REASON = "criteria deferred to WorkNode creation"
+RISK_TEMPLATE = (
+    "Criteria written at WorkNode creation are checked by PWIZ-110 and PWIZ-111 but are written "
+    "after approval rather than before it; risk sort: not risky ({record_ref})."
+)
+GAP_CLASS = "defer_to_worknode_system"
+DOWNSTREAM_DISPOSITION = "WorkNodeRequest drafted blocked under Plans/Plan_To_Node_Compilation.md#PNC-039"
+REOPEN_CONDITION = "WorkNodeRequest creation"
+UNIT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*$")
+APPROVED_AT_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
+APPROVAL_ID_RE = re.compile(r"^dac-approval-([0-9]{3})$")
+
+
+class _Parser(argparse.ArgumentParser):
+    """argparse exits 2 on usage errors; this script reserves 2 for refusals."""
+
+    def error(self, message: str) -> None:
+        print(json.dumps({"status": "error", "error": message}))
+        raise SystemExit(1)
+
+
+def fail_input(message: str) -> int:
+    print(json.dumps({"status": "error", "error": message}))
+    return 1
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_registry(path: Path) -> dict[str, Any] | int:
+    try:
+        registry = read_json(path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return fail_input(str(exc))
+    if (
+        not isinstance(registry, dict)
+        or not isinstance(registry.get("approvals"), list)
+        or not isinstance(registry.get("items"), list)
+    ):
+        return fail_input(f"{path} is not a registry object with approvals and items arrays")
+    return registry
+
+
+def write_registry(registry: dict[str, Any], path: Path) -> None:
+    path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def run_checker(registry_path: Path, index_path: Path) -> int:
+    proc = subprocess.run(
+        [sys.executable, str(CHECKER), "--registry", str(registry_path), "--index", str(index_path)],
+        check=False,
+    )
+    return proc.returncode
+
+
+def row_problems(row: Any, position: int) -> list[dict[str, Any]]:
+    where = {"row": position}
+    if not isinstance(row, dict):
+        return [{"code": "row_not_object", **where}]
+    problems: list[dict[str, Any]] = []
+    for field in ROW_FIELDS:
+        if field not in row:
+            problems.append({"code": "row_missing_field", "field": field, **where})
+    plan_unit_id = row.get("plan_unit_id")
+    if isinstance(plan_unit_id, str):
+        if not plan_unit_id:
+            problems.append({"code": "row_empty_field", "field": "plan_unit_id", **where})
+        elif not UNIT_ID_RE.match(plan_unit_id):
+            problems.append({"code": "invalid_plan_unit_id", "plan_unit_id": plan_unit_id, **where})
+    if "risky" in row and not isinstance(row["risky"], bool):
+        problems.append({"code": "row_invalid_field", "field": "risky", **where})
+    if "property" in row and row["property"] is not None and not isinstance(row["property"], str):
+        problems.append({"code": "row_invalid_field", "field": "property", **where})
+    if "quote" in row and not isinstance(row["quote"], str):
+        problems.append({"code": "row_invalid_field", "field": "quote", **where})
+    record_ref = row.get("record_ref")
+    if isinstance(record_ref, str) and not record_ref:
+        problems.append({"code": "row_empty_field", "field": "record_ref", **where})
+    return problems
+
+
+def build_item(unit: dict[str, Any], record_ref: str, evidence_refs: list[str]) -> dict[str, Any]:
+    plan_unit_id = unit["plan_unit_id"]
+    return {
+        "item_id": f"dac-{plan_unit_id}",
+        "item_kind": ITEM_KIND,
+        "artifact": unit["owner_doc"],
+        "plan_unit_id": plan_unit_id,
+        "span": SPAN,
+        # Mirror pm-deferred-criteria-check.py's current-hash expressions exactly.
+        "canonical_text_sha256": sha256_text(str(unit.get("canonical_text") or "")),
+        "acceptance_criteria_sha256": criteria_hash(unit.get("acceptance_criteria") or []),
+        "reason": REASON,
+        "risk": RISK_TEMPLATE.format(record_ref=record_ref),
+        "risk_sort": {"risky": False, "record_ref": record_ref},
+        "gap_class": GAP_CLASS,
+        "downstream_disposition": DOWNSTREAM_DISPOSITION,
+        "reopen_condition": REOPEN_CONDITION,
+        "evidence_refs": evidence_refs,
+        "approval_id": None,
+        "state": "proposed",
+        "closed_by_ref": None,
+    }
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    registry = load_registry(args.registry)
+    if isinstance(registry, int):
+        return registry
+    try:
+        rows = read_json(args.sort)
+        units = load_index(args.index)
+    except (OSError, json.JSONDecodeError) as exc:
+        return fail_input(str(exc))
+    if not isinstance(rows, list):
+        return fail_input(f"{args.sort} is not a JSON array of rows")
+
+    problems: list[dict[str, Any]] = []
+    for position, row in enumerate(rows):
+        problems.extend(row_problems(row, position))
+    counts: dict[str, int] = {}
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get("plan_unit_id"), str) and row["plan_unit_id"]:
+            counts[row["plan_unit_id"]] = counts.get(row["plan_unit_id"], 0) + 1
+    for plan_unit_id, count in counts.items():
+        if count > 1:
+            problems.append({"code": "duplicate_plan_unit_id", "plan_unit_id": plan_unit_id})
+
+    existing_by_unit: dict[str, dict[str, Any]] = {}
+    for item in registry["items"]:
+        if isinstance(item, dict) and isinstance(item.get("plan_unit_id"), str):
+            existing_by_unit.setdefault(item["plan_unit_id"], item)
+
+    items: list[dict[str, Any]] = []
+    skipped_risky = 0
+    for row in rows:
+        if not isinstance(row, dict) or any(field not in row for field in ROW_FIELDS):
+            continue
+        plan_unit_id = row["plan_unit_id"]
+        record_ref = row["record_ref"]
+        if not isinstance(plan_unit_id, str) or not plan_unit_id or not isinstance(record_ref, str) or not record_ref:
+            continue
+        if row["risky"] is True:
+            skipped_risky += 1
+            continue
+        if row["risky"] is not False:
+            continue
+        unit = units.get(plan_unit_id)
+        if unit is None:
+            problems.append({"code": "unit_missing", "plan_unit_id": plan_unit_id})
+            continue
+        if unit.get("status") != "accepted":
+            problems.append({"code": "unit_not_accepted", "plan_unit_id": plan_unit_id, "status": unit.get("status")})
+            continue
+        if not isinstance(unit.get("owner_doc"), str) or not unit["owner_doc"]:
+            problems.append({"code": "unit_missing_owner_doc", "plan_unit_id": plan_unit_id})
+            continue
+        existing = existing_by_unit.get(plan_unit_id)
+        if existing is not None and existing.get("state") != "proposed":
+            problems.append(
+                {"code": "unit_item_not_proposed", "plan_unit_id": plan_unit_id, "state": existing.get("state")}
+            )
+            continue
+        evidence_refs = list(dict.fromkeys(list(args.evidence) + [record_ref]))
+        items.append(build_item(unit, record_ref, evidence_refs))
+
+    if problems:
+        summary = {
+            "status": "refused",
+            "mode": "build",
+            "write": False,
+            "proposed": 0,
+            "skipped_risky": skipped_risky,
+            "refused": len(problems),
+            "problems": problems,
+        }
+        print(json.dumps(summary, indent=2))
+        return 2
+
+    summary = {
+        "status": "ok",
+        "mode": "build",
+        "write": args.write,
+        "proposed": len(items),
+        "skipped_risky": skipped_risky,
+        "refused": 0,
+        "replaced": sorted(item["plan_unit_id"] for item in items if item["plan_unit_id"] in existing_by_unit),
+    }
+    if not args.write:
+        summary["changes"] = {"items": items}
+        print(json.dumps(summary, indent=2))
+        return 0
+    new_by_unit = {item["plan_unit_id"]: item for item in items}
+    kept = [
+        item
+        for item in registry["items"]
+        if not (isinstance(item, dict) and item.get("plan_unit_id") in new_by_unit)
+    ]
+    registry["items"] = sorted(kept + items, key=lambda item: item.get("plan_unit_id", ""))
+    write_registry(registry, args.registry)
+    print(json.dumps(summary, indent=2))
+    return run_checker(args.registry, args.index)
+
+
+def cmd_approve(args: argparse.Namespace) -> int:
+    registry = load_registry(args.registry)
+    if isinstance(registry, int):
+        return registry
+    proposed = [item for item in registry["items"] if isinstance(item, dict) and item.get("state") == "proposed"]
+    if not proposed:
+        summary = {
+            "status": "refused",
+            "mode": "approve",
+            "write": False,
+            "approved": 0,
+            "refused": 1,
+            "problems": [{"code": "no_proposed_items"}],
+        }
+        print(json.dumps(summary, indent=2))
+        return 2
+    numbers = []
+    for approval in registry["approvals"]:
+        if isinstance(approval, dict):
+            match = APPROVAL_ID_RE.match(str(approval.get("approval_id") or ""))
+            if match:
+                numbers.append(int(match.group(1)))
+    next_number = max(numbers, default=0) + 1
+    if next_number > 999:
+        summary = {
+            "status": "refused",
+            "mode": "approve",
+            "write": False,
+            "approved": 0,
+            "refused": 1,
+            "problems": [{"code": "approval_id_exhausted"}],
+        }
+        print(json.dumps(summary, indent=2))
+        return 2
+    approval_id = f"dac-approval-{next_number:03d}"
+    plan_unit_ids = sorted(item["plan_unit_id"] for item in proposed)
+    approval = {
+        "approval_id": approval_id,
+        "approver": args.approver,
+        "approval_ref": args.approval_ref,
+        "approval_words": args.approval_words,
+        "approved_at_utc": args.approved_at,
+        "plan_unit_ids": plan_unit_ids,
+        "plan_unit_ids_sha256": unit_ids_hash(plan_unit_ids),
+    }
+    for item in proposed:
+        item["state"] = "approved"
+        item["approval_id"] = approval_id
+    registry["approvals"].append(approval)
+    summary = {
+        "status": "ok",
+        "mode": "approve",
+        "write": args.write,
+        "approved": len(proposed),
+        "approval_id": approval_id,
+        "plan_unit_ids": plan_unit_ids,
+        "refused": 0,
+    }
+    if not args.write:
+        summary["changes"] = {"approval": approval}
+        print(json.dumps(summary, indent=2))
+        return 0
+    write_registry(registry, args.registry)
+    print(json.dumps(summary, indent=2))
+    return run_checker(args.registry, args.index)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _Parser(description=__doc__.splitlines()[0])
+    parser.add_argument("--sort", type=Path, help="JSON array of risk-sort rows")
+    parser.add_argument("--evidence", action="append", default=[], help="evidence ref; repeatable")
+    parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    parser.add_argument("--write", action="store_true", help="write the registry; default prints the change only")
+    parser.add_argument("--approve", action="store_true", help="approve every currently proposed item instead of building")
+    parser.add_argument("--approver")
+    parser.add_argument("--approval-ref")
+    parser.add_argument("--approval-words")
+    parser.add_argument("--approved-at", metavar="YYYY-MM-DDTHH:MM:SSZ")
+    args = parser.parse_args(argv)
+    if args.approve:
+        if args.sort is not None:
+            return fail_input("--sort cannot be combined with --approve")
+        missing = [
+            flag
+            for flag, value in (
+                ("--approver", args.approver),
+                ("--approval-ref", args.approval_ref),
+                ("--approval-words", args.approval_words),
+                ("--approved-at", args.approved_at),
+            )
+            if not value
+        ]
+        if missing:
+            return fail_input("missing required with --approve: " + " ".join(missing))
+        if not APPROVED_AT_RE.match(args.approved_at):
+            return fail_input("--approved-at must be YYYY-MM-DDTHH:MM:SSZ")
+        return cmd_approve(args)
+    if args.sort is None:
+        return fail_input("--sort is required unless --approve is given")
+    if not args.evidence:
+        return fail_input("at least one --evidence is required")
+    if any(not evidence for evidence in args.evidence):
+        return fail_input("--evidence refs must be non-empty")
+    return cmd_build(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
