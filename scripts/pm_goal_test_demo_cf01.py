@@ -93,8 +93,7 @@ def source_json(value):
         elif v is not None and type(v) is not bool:
             raise A.AdapterRefusal('source_json/type')
     check(value)
-    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True,
-                      allow_nan=False).encode('utf-8')
+    return A.exact_json_digits(value).encode('utf-8')
 
 
 def lp(raw: bytes) -> bytes:

@@ -405,6 +405,63 @@ class MethodRecorder:
 
 # ------------------------------------------------------------------ owners
 
+# CPython caps int-to-str at 4,300 digits (sys.get_int_max_str_digits), so json.dumps raises
+# ValueError on a custody integer longer than that before any schema decision is taken. The
+# digits are produced by chunked division below the cap instead, and the exact path is taken
+# only when a tree actually carries such an integer: every other tree keeps json.dumps' bytes.
+_INT_CAP_BITS = 12000
+_INT_CHUNK = 10 ** 1000
+
+
+def _int_digits(value):
+    """The decimal digits of an int, exact, computed below CPython's int-to-str cap."""
+    if value.bit_length() <= _INT_CAP_BITS:
+        return str(value)
+    chunks, rest = [], abs(value)
+    while rest:
+        rest, low = divmod(rest, _INT_CHUNK)
+        chunks.append(low)
+    digits = str(chunks.pop()) + ''.join(str(chunk).rjust(1000, '0') for chunk in reversed(chunks))
+    return '-' + digits if value < 0 else digits
+
+
+def _over_int_cap(value):
+    if type(value) is int:
+        return value.bit_length() > _INT_CAP_BITS
+    if type(value) is dict:
+        return any(_over_int_cap(k) or _over_int_cap(v) for k, v in value.items())
+    if type(value) is list:
+        return any(_over_int_cap(item) for item in value)
+    return False
+
+
+def _exact_int_json(value):
+    """exact_json_digits' encoder, reached only for a tree that carries an over-cap integer."""
+    if value is None:
+        return 'null'
+    if value is True:
+        return 'true'
+    if value is False:
+        return 'false'
+    if type(value) is int:
+        return _int_digits(value)
+    if type(value) is str:
+        return json.dumps(value, ensure_ascii=False)
+    if type(value) is list:
+        return '[' + ','.join(_exact_int_json(item) for item in value) + ']'
+    if type(value) is dict:
+        return '{' + ','.join(json.dumps(k, ensure_ascii=False) + ':' + _exact_int_json(v)
+                              for k, v in sorted(value.items())) + '}'
+    raise AdapterRefusal('exact_json/type')
+
+
+def exact_json_digits(value):
+    """Compact sorted-key JSON with exact integers, whatever their digit count."""
+    if _over_int_cap(value):
+        return _exact_int_json(value)
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True, allow_nan=False)
+
+
 def exact_json(value, where='custody/exact_json'):
     """Exact source JSON custody codec: sorted keys, exact integers, no floats.
 
@@ -428,8 +485,7 @@ def exact_json(value, where='custody/exact_json'):
         else:
             require(where + '/type', v is None or type(v) is bool)
     check(value)
-    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True,
-                      allow_nan=False).encode('utf-8')
+    return exact_json_digits(value).encode('utf-8')
 
 
 CODECS = {
