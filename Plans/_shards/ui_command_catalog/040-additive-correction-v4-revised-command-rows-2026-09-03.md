@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L15996-L16024
+Source lines: L16000-L16028
 
-Source SHA256: `e3e5dafa26872457d4590ca20df7fbece066ac35836147c44d3ee98f6c38b8db`
+Source SHA256: `a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05`
 
 ---
 

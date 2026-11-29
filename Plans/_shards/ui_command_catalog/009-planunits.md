@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7179
+Source lines: L1301-L7181
 
-Source SHA256: `e3e5dafa26872457d4590ca20df7fbece066ac35836147c44d3ee98f6c38b8db`
+Source SHA256: `a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05`
 
 ---
 
@@ -1730,8 +1730,10 @@ canonical_text: >-
   AuthProfileErrorCode in Plans/multi_account_contracts.schema.json): credential_unavailable when the OS credential
   store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
   the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
-  emitted only after the token delete succeeds, never with a failure result. What a disconnect with no stored GitHub
-  token returns is not yet decided. How a result carries credential_unavailable is a recorded gap (provenance: gap; gap_note:
+  emitted only after the token delete succeeds, never with a failure result. Settings shows Connect when no GitHub token is
+  stored and Disconnect only when one is; reached any other way while not connected, cmd.github.disconnect is refused
+  with a not-connected error (the dispatcher's blocked_state_required with reason not connected), changing no token
+  and emitting no event (Jared, card TS-Q2, 2026-11-29). How a result carries credential_unavailable is a recorded gap (provenance: gap; gap_note:
   cmd.github.disconnect binds no owner result schema, its production wiring row having no result_schema_ref, and the
   CV-333 UICommandError code set is closed without it; the code is reserved for that owner result once one is bound
   to this command). The CV-333 codes travel in UICommandResponse.error as usual.

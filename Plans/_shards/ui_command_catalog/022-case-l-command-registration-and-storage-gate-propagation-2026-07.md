@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11293-L12659
+Source lines: L11295-L12663
 
-Source SHA256: `e3e5dafa26872457d4590ca20df7fbece066ac35836147c44d3ee98f6c38b8db`
+Source SHA256: `a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05`
 
 ---
 
@@ -438,7 +438,9 @@ canonical_text: >-
   permission_denied; or internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a
   session that no longer exists because the reveal acts on a projected terminal tab whose session is gone, the
   stale-disabled case of the UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination,
-  and the closed CV-333 set has no closer code. Whether a repeat terminate_session or kill_session is accepted while
+  and the closed CV-333 set has no closer code. When a program ignores terminate_session, the session stays running and
+  kill_session stays available; terminate never escalates to kill by itself (Jared, card TS-Q3, 2026-11-29: "A. Keep
+  running, offer Kill"). Whether a repeat terminate_session or kill_session is accepted while
   termination is already in progress is a recorded gap (provenance: gap; gap_note: no owner text says whether a second
   request is accepted, refused or ignored while the first is in progress). cmd.terminal.reattach_section is retired
   and has no handler or failure result.
