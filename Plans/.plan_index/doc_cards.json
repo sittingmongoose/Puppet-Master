@@ -3121,7 +3121,7 @@
         "future security adapter registry",
         "future verify dispatcher"
       ],
-      "line_count": 2808,
+      "line_count": 2807,
       "path": "Plans/Backup_Restore_System.md",
       "plan_unit_count": 36,
       "plan_unit_ids": [
@@ -3200,7 +3200,7 @@
         "unverified_or_mispriced_backup_verification",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1dff843ed23e8a1c4b1230da0bffad6243944c30cf2e588dd9040719e370998e",
+      "sha256": "fee167da42f421f0646db00ada6e9e03bc725d11ab8cb202c3f2f8b21c5079ce",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 36
@@ -4343,7 +4343,7 @@
         "wonderer_converges_or_contaminates_blind_phase",
         "wonderer_or_grill_me_misrepresented"
       ],
-      "sha256": "99a06e62128ffe448dff17bfce8343896b3b5612a952469cf9615aa62a6e5f7a",
+      "sha256": "4be80971a467a19983023763f51765b3a7a418916e1d9624e25c0e463a523152",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 64
@@ -4377,8 +4377,8 @@
         "Plans/collaboration_event_payloads.schema.json",
         "Plans/collaboration_projection_contracts.schema.json",
         "Plans/working_notebook_contract_fixtures.json",
+        "node Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs (5.6 Pro concept behaviour check; no repository-level collaboration verifier exists yet)",
         "node tests/activity-detail-verify.mjs",
-        "node tests/collaboration-verify.mjs",
         "python3 scripts/pm-plan-index.py validate",
         "python3 scripts/pm-plan-migration.py",
         "python3 scripts/pm-plans-verify.py run-gates",
@@ -5265,7 +5265,7 @@
         "scripts/pm_event_numbers.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 57883,
+      "line_count": 57899,
       "path": "Plans/Contracts_V0.md",
       "plan_unit_count": 785,
       "plan_unit_ids": [
@@ -6450,7 +6450,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "edd01991d1edda294d4e72de56b543313dbfb8bb92a1d2df7889c12b4bc2c571",
+      "sha256": "12e6e76479324b5aae4bb02cf0c51fa119d3ecd62924f90a632ab6e1b023891e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -13114,7 +13114,7 @@
         "Plans/storage-plan.md",
         "future MCP tool registry and provider bridge context payloads"
       ],
-      "line_count": 2982,
+      "line_count": 2990,
       "path": "Plans/MCP_Integration.md",
       "plan_unit_count": 44,
       "plan_unit_ids": [
@@ -13183,7 +13183,7 @@
         "p1_terminal_runtime_hardening",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "ad0d4e8c57b3074fcfa167abd124f005b7837bcee6dadc8af74b3d9a559363d5",
+      "sha256": "2bb875b2721403c33269941a460ae1811636cf3b21b24368687209ea626b76a5",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 44
@@ -13250,7 +13250,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6900,
+      "line_count": 6893,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13383,7 +13383,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "172d09f895cbb032e4ddb3e091b89015fdc5c697b33906133e4cb51bfd03453d",
+      "sha256": "6dcafc2b154468cae2fdf70ef3017a04029011171ede1360d4af32d87f98ad5f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -13668,7 +13668,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10652,
+      "line_count": 10641,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13951,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "d00c56e889feea3f09287296be8511dd909e469e46286f1d0e2870b363a89a3c",
+      "sha256": "6e55fdd2eb4e154248da5bff526f9b7ccc7b0fb5835575e56a9abb5a8bad08c7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -16577,7 +16577,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "5833a68ecfcf2469350a0287ddfe4532be481fad7a72e938968e9a9e0f20441b",
+      "sha256": "54472a5b2b9f34800bb06e78cd18dacf38181eef0a6109b4638ab3434dac85b5",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -17046,7 +17046,7 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 2488,
+      "line_count": 2504,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 28,
       "plan_unit_ids": [
@@ -17107,7 +17107,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf",
+      "sha256": "26e5e852c1e67339ea93b769794ed6195af0f4cf4ffa2c26cdee7c0b0463bee4",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 28
@@ -17641,7 +17641,7 @@
         "residual_bridge_overreach",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "52197632b0b0c62ca4eac42bb2b3787e031faf3979cc6994396d875092736d3b",
+      "sha256": "b9097061cec19afed61e951f285cdc138176889c75b1bbe7f16b811284090aab",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 79
@@ -20840,7 +20840,7 @@
         "future owner-local UI controllers",
         "tests"
       ],
-      "line_count": 3533,
+      "line_count": 3548,
       "path": "Plans/Shared_Integration_Runtime.md",
       "plan_unit_count": 58,
       "plan_unit_ids": [
@@ -20965,7 +20965,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "8583cbb9f69fbce7f756e6e1438864dbf725f96799871d80456b3c5d1accbc9e",
+      "sha256": "16c1d7b76efbe96192d61225ee19fb767096d0b2428925d2ddd3f8ed2aac70f6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -21678,7 +21678,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 79116,
+      "line_count": 79119,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22667,7 +22667,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "8b2ff0fa9cbac36f533066eef693d6e8c3e8efa1bdc95ca445dd31b9612e9aa9",
+      "sha256": "17b446d25c82cf5fdfe87ff8acb998cf1d68bea09482366df7926d4d39d95c6e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23795,7 +23795,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22198,
+      "line_count": 22182,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24082,7 +24082,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "7631a8d5ab946440ad9c790d3ebe610b238099ba7b7019b9e5c6492f4ce0b3e9",
+      "sha256": "a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25301,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T21:19:34Z",
+  "generated_at_utc": "2026-11-29T21:16:05Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

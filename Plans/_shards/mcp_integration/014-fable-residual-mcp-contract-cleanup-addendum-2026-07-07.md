@@ -2,9 +2,9 @@
 
 Source: `Plans/MCP_Integration.md`
 
-Source lines: L2135-L2648
+Source lines: L2135-L2656
 
-Source SHA256: `ad0d4e8c57b3074fcfa167abd124f005b7837bcee6dadc8af74b3d9a559363d5`
+Source SHA256: `2bb875b2721403c33269941a460ae1811636cf3b21b24368687209ea626b76a5`
 
 ---
 
@@ -36,6 +36,14 @@ acceptance_criteria:
   - initialize_timeout_ms defaults to 10000, tool_call_timeout_ms defaults to 120000, heartbeat_interval_ms defaults to 15000, and interrupt_grace_ms defaults to 3000.
   - Synthetic ToolSettlementReceipt is emitted for schema_unavailable, timeout, interrupted, heartbeat_lost, server_unhealthy, and provider_schema_budget_exceeded.
   - Record versioning increments schema_version on schema hash change and preserves prior schema refs for audit/replay until retention policy expires.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    No route, command, function or storage port is named for the schema resolver. Its pinned order, result
+    fields and MCPToolSchemaRecord are declared here, MI-025 and MI-032 to MI-038 name its inputs and policy, and
+    SP-337 and SP-340 bind the record's payload store and size only; no plan, catalog row or storage family names
+    the surface that resolves a tool schema or serves MCPToolSchemaRecord. The resolver entry point and its
+    record's storage port are still needed, and neither is invented here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

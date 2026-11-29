@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1440-L7652
+Source lines: L1426-L7641
 
-Source SHA256: `d00c56e889feea3f09287296be8511dd909e469e46286f1d0e2870b363a89a3c`
+Source SHA256: `6e55fdd2eb4e154248da5bff526f9b7ccc7b0fb5835575e56a9abb5a8bad08c7`
 
 ---
 
@@ -263,6 +263,15 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The resolver's inputs and emitted record are declared while no route, command, function or storage port is
+    named for the resolver itself in this document, Prompt_Pipeline or the command catalog. Two neighbouring names
+    are not it: models.resolve_plans_to_code_role.v1 is the plans-to-code activation resolver (MS-139) and does
+    not cover this general request, and models.storage.capture_role_resolution.v1 is that route's capture
+    publisher. Consumers (runtime snapshots, inspectors, owner transitions) are named, but the resolver entry
+    point and the port that serves the shared record are still needed; neither is invented here.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1492,12 +1501,9 @@ canonical_text: >-
   are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
   a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
   Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
-  usage_event payload (pm.event_payload.usage_event.v1) has no field for token_counting_adapter_id or
-  token_counting_basis, although Plans/Contracts_V0.md asks to preserve them when provider semantics differ. Their
-  event representation is the governed successor payload edition pm.event_payload.usage_event.v2, which carries both
-  as strings beside the v1 fields and keeps every v1 field, value and digest unchanged for historical records. The
-  successor edition is its own event-authority schema task under DL-045; this unit does not hand-widen the closed v1
-  payload and authors no v2 schema.
+  usage_event schema has no field for token_counting_adapter_id or token_counting_basis, although Plans/Contracts_V0.md
+  asks to preserve them when provider semantics differ, so their event representation is a recorded gap (provenance:
+  gap; gap_note: a governed usage_event successor must add them, and this unit does not hand-widen the closed schema).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -6031,10 +6037,7 @@ canonical_text: Provider/model selection emits a selection_reason object carryin
   elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
   The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
   actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
-  Selection reason and audit trail is carried on the selection_reason object itself as selection_source_level
-  (integer 1–6), selection_source_key (string) and work_context (server_id, execution_host_id,
-  execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
-  so every selection route binds the actual work context the same way.
+  Selection reason and audit trail is an explicit gap pending the fields or typed record join for these facts.
   Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
