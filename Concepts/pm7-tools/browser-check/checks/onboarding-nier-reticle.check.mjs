@@ -9,9 +9,11 @@
 //
 // By the app's own controls, per surface (--set sandbox=0|1) and per look (--set looks=nier-dark,nier-light overrides):
 // the look through Settings' Theme and "Light or dark" rows (helpers/settings-look.mjs), the window through Settings
-// Home's Run Onboarding Again. Then, in the open window, a keyboard-only walk: focus the screen's title (the heading the
-// window focuses by script, tabindex="-1", where the brackets stand aside), read the talk button's own box as the
-// unfocused reference, press Tab until focus lands on that button (its visible name, "Plain English"), and read:
+// Home's Run Onboarding Again. Then, in the open window, a keyboard-only walk: take focus off everything (the screen's
+// title, the heading the window focuses by script at tabindex="-1", where the brackets stand aside), keep that frame as
+// the unfocused reference, press Tab until focus lands on the header's talk button (its visible name, "Plain English"),
+// and read:
+//   (0) the reference frame draws no bracket (nothing holds focus), so (3) cannot be won by a bracket already there;
 //   (1) the reticle is not held: #o55np-reticle is not a body child carrying data-o55-held;
 //   (2) the reticle shows: it computes visibility visible, carries data-on, and its opacity is 1;
 //   (3) pixels: in the frame around the focused button, at least 20 pixels differ from the unfocused reference by more
@@ -133,8 +135,10 @@ async function cell(t, surface, look) {
     return { n: all.length, hidden: all.filter((n) => getComputedStyle(n).visibility === 'hidden').length };
   });
 
-  /* the unfocused reference: the screen's title holds focus, so no bracket is drawn anywhere */
+  /* the unfocused reference: nothing holds focus, so no bracket is drawn anywhere. The window focuses the screen's title
+     by script (where the sandbox's policy refuses that focus, the first Tab reaches the same first control anyway) */
   const titleFocus = await f.evaluate(FOCUS_TITLE);
+  if (!titleFocus) await f.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await sleep(500);
   const quiet = await f.evaluate(RETICLE);
   const { ox, oy } = await offset(t, f);
@@ -144,7 +148,8 @@ async function cell(t, surface, look) {
     width: Math.round(quiet.talk.right - quiet.talk.left) + 28, height: Math.round(quiet.talk.bottom - quiet.talk.top) + 28,
   };
   const before = decodePng(await t.page.screenshot({ clip }));
-  t.log(`${tag}: with the screen title focused (${titleFocus}): the reticle ${JSON.stringify({ exists: quiet.exists, held: quiet.held, vis: quiet.vis, on: quiet.on, opacity: quiet.opacity, sideways: quiet.sideways })}; the reference clip ${JSON.stringify(clip)}`);
+  await t.check(`${tag}: the reference frame draws no bracket (nothing holds focus)`, !quiet.on || Number(quiet.opacity) < 0.05 || quiet.sideways || quiet.vis === 'hidden', `the title took focus ${titleFocus}; data-on ${quiet.on}, opacity ${quiet.opacity}, visibility ${quiet.vis}, standing aside ${quiet.sideways}`);
+  t.log(`${tag}: with nothing focused (the title took it: ${titleFocus}): the reticle ${JSON.stringify({ exists: quiet.exists, held: quiet.held, vis: quiet.vis, on: quiet.on, opacity: quiet.opacity, sideways: quiet.sideways })}; the reference clip ${JSON.stringify(clip)}`);
 
   /* Tab onto the control: a keyboard walk, as a person reaches it */
   const limit = Math.max(1, Number(t.args.tabwalks ?? 40));
