@@ -28,12 +28,21 @@
 //          fuller line count on each side. Sections past the second are content-visibility:auto, so the check
 //          lays all of them out (a measured line is the same wherever the scroller sits). --set out=<json>
 //          keeps the whole comparison: every cell's counters and every element that gained a line.
+//          A baseline entry a later, approved item removes on purpose is listed in
+//          checks/settings-min-text.retired.json: the state the cell records it in and the row key (`tag|words`)
+//          exactly as the baseline stores them, the setting id it belongs to and the reason. The row comparison
+//          skips exactly those entries, and a listed entry still drawn in its own state fails, so the excuse is
+//          the state's own row and never another 'Basic Dark' button elsewhere (FO-254 retires the 'Manage your
+//          themes' row and 'Custom Theme Starting Point's two choice buttons, listed in the App & Input state and
+//          in the 740 px 'home' state that measures the whole stage). --set retired=<json>|none names another
+//          file or turns the list off; a listed entry no cell exercises is reported.
 // A control that is built to ellipsize its own text (text-overflow: ellipsis: resource names and meta) is
 // exempt from the cut rule and still held to its line count.
 //   browser-check run Concepts/pm7-tools/browser-check/checks/settings-min-text.check.mjs --set page=<build>
 // --set only=size|cut|lines, --set looks=a,b,c, --set fitLooks=a,b,c, --set widths=740x900,860x900,1280x500,
 // --set strict=1, --set list=1 (logs every sub-11 px element and asserts no size),
 // --set lineBaseline=<main-lines.json> [--set record=<out.json>] [--set out=<comparison.json>]
+// --set retired=<json>|none
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LOOKS } from '../browser-check.config.mjs';
@@ -42,6 +51,12 @@ const SIZES = [[740, 900], [860, 900], [1280, 500]];
 const FIT_LOOKS = ['basic-dark', 'retro-light', 'nier-dark'];
 /* FO-159 round 2's line matrix: every look, and the fourth size the 1920 desktop paints at. */
 const LINE_SIZES = [[740, 900], [860, 900], [1280, 500], [1920, 1080]];
+
+/* Baseline entries a later, approved item removes on purpose (settings-min-text.retired.json, beside this check):
+   each one is a state the baseline records and the row key it stores there, with its setting id and reason. The
+   row comparison skips exactly those, and one still drawn in its own state fails. --set retired=<json>|none
+   names another file or turns the list off. */
+const RETIRED = 'settings-min-text.retired.json';
 
 /* A hook for pinning an individual pre-existing micro-label rule by selector; empty today, because the residue
    is reported as a whole under NOTE rather than excused rule by rule. Matched with Element.matches. */
@@ -562,9 +577,13 @@ for (const surface of ['normal', 'sandbox']) {
 		};
 		const mapPath = record ? '' : sideFile('keyMap', 'settings-min-text.keymap.json');
 		const suppPath = record ? '' : sideFile('lineSupplement', 'settings-min-text.lines-fo167.json');
+		const retPath = record ? '' : sideFile('retired', RETIRED);
 		const retiredStates = new Set();
 		const rowRenames = new Map();
 		const retiredRows = new Map();
+		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
+		const listedRetired = new Map();
+		const listedByState = new Map();
 		let renamed = 0, supplemented = 0;
 		const mapErrors = [];
 		if (baseline && mapPath) {
@@ -594,8 +613,18 @@ for (const surface of ['normal', 'sandbox']) {
 				for (const [k, rows] of Object.entries(states)) { baseline.cells[id][k] = rows; supplemented++; }
 			}
 		}
+		if (baseline && retPath) {
+			const listed = JSON.parse(fs.readFileSync(retPath, 'utf8'));
+			for (const e of listed.entries || []) {
+				const k = JSON.stringify([e.context, e.row]);
+				listedRetired.set(k, { ...e, key: k });
+				const rows = listedByState.get(e.context) || new Set();
+				rows.add(e.row);
+				listedByState.set(e.context, rows);
+			}
+		}
 		if (baseline) {
-			t.log(`line baseline ${baselinePath}; key map ${mapPath || 'none'} (${renamed} state keys renamed, ${retiredStates.size} retired); supplement ${suppPath || 'none'} (${supplemented} states)`);
+			t.log(`line baseline ${baselinePath}; key map ${mapPath || 'none'} (${renamed} state keys renamed, ${retiredStates.size} retired); supplement ${suppPath || 'none'} (${supplemented} states); retired list ${retPath || 'none'} (${listedRetired.size} entries)`);
 			await t.check(`${surface}: the key map and supplement apply cleanly`, mapErrors.length === 0, mapErrors.slice(0, 4).join(' | ') || `${renamed} renamed, ${supplemented} supplemented`);
 		}
 		const looks = String(t.args.fitLooks || LOOKS.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
@@ -610,6 +639,9 @@ for (const surface of ['normal', 'sandbox']) {
 		const counters = {};
 		const diffs = [];
 		let cellsRun = 0, cellsWithoutBaseline = 0, unmatchedAll = 0, missingAll = 0;
+		const exercisedRetired = new Set();
+		/* the listed entries the cells this run compares actually record, and how many cells record each */
+		const listedHeld = new Map();
 		for (const look of looks) {
 			await setLookBySetting(t, f, look);
 			for (const [w, h] of sizes) {
@@ -625,6 +657,11 @@ for (const surface of ['normal', 'sandbox']) {
 					await f.evaluate(LAYOUT_ALL);
 					const id = key(surface, look, [w, h]);
 					const base = baseline?.cells[id];
+					if (base) for (const [ctx, rows] of Object.entries(base)) {
+						const want = listedByState.get(ctx);
+						if (!want) continue;
+						for (const r of rows) if (want.has(r[0])) { const k = JSON.stringify([ctx, r[0]]); listedHeld.set(k, (listedHeld.get(k) || 0) + 1); }
+					}
 					const aliases = recordedTabs(base || {});
 					const wants = new Map();
 					const headKey = (where, row) => rowRenames.get(rowRuleKey(where, row)) || row;
@@ -650,6 +687,10 @@ for (const surface of ['normal', 'sandbox']) {
 					else {
 						if (!base) { cellsWithoutBaseline++; diffs.push({ id, why: 'no baseline cell' }); return; }
 						let compared = 0, resized = 0, renamedRows = 0;
+						/* the listed retired entries this cell's baseline holds, how many are gone as listed, and any
+						   still drawn in their own state */
+						let listedHere = 0, retiredTaken = 0;
+						const stillDrawn = [];
 						const byState = new Map(states.map((s) => [s.where, s.rows]));
 						const gone = [];
 						const headStates = new Set(states.filter((s) => s && s.where).map((s) => s.where));
@@ -673,6 +714,21 @@ for (const surface of ['normal', 'sandbox']) {
 							for (const [p, b] of was) {
 								const expected = headKey(s.where, p);
 								const cur = now.get(expected);
+								/* A listed retired entry is keyed by the state the baseline stores it in and the row
+								   key it stores there: in its own state only, never another state's 'Basic Dark'. */
+								const listed = listedRetired.get(JSON.stringify([s.where, p]));
+								if (listed) {
+									listedHere++;
+									exercisedRetired.add(listed.key);
+									if (cur) {
+										stillDrawn.push(`${s.where} ${p}`);
+										if (t.args.probe) t.log(`still drawn: ${s.where} ${p} — ${listed.id}`);
+									} else {
+										retiredTaken++;
+										if (t.args.probe) t.log(`retired: ${s.where} ${p} — ${listed.id}`);
+									}
+									continue;
+								}
 								if (!cur) {
 									const reason = retiredRows.get(JSON.stringify([id, s.where, p]));
 									if (reason) {
@@ -694,10 +750,12 @@ for (const surface of ['normal', 'sandbox']) {
 						const missing = gone.length;
 						missingAll += missing;
 						diffs.push(...gone);
-						counters[id] = { states: states.length, rows: measured, compared, resized, missing, changed: renamedRows, unmatched: unmatched.length };
-						t.log(`${id}: ${states.length} states, ${measured} baseline rows seen, ${compared} of ${resized} resized elements compared, ${missing} gone, ${renamedRows} retexted, ${unmatched.length} baseline states unmatched`);
+						counters[id] = { states: states.length, rows: measured, compared, resized, missing, changed: renamedRows, unmatched: unmatched.length, retired: listedHere, retiredTaken };
+						t.log(`${id}: ${states.length} states, ${measured} baseline rows seen, ${compared} of ${resized} resized elements compared, ${missing} gone, ${retiredTaken} of ${listedHere} listed retired gone, ${renamedRows} retexted, ${unmatched.length} baseline states unmatched`);
 						await t.check(`${id}: every baseline row has its head row (${missing} gone)`, missing === 0,
 							gone.map((d) => `${d.where} ${d.expected}`).join(' | ') || 'every baseline row matched or was explicitly retired');
+						if (listedHere) await t.check(`${id}: every listed retired row is gone (${retiredTaken}/${listedHere} taken off)`, stillDrawn.length === 0,
+							stillDrawn.slice(0, 6).join(' | ') || 'none of them drawn');
 						await t.check(`${id}: every resized element keeps its line count (${compared} compared)`, ok && compared > 0 && diffs.filter((d) => d.id === id && d.fix).length === 0, diffs.filter((d) => d.id === id && d.fix).slice(0, 6).map((d) => `${d.where} ${d.text.slice(0, 40)} ${d.base}->${d.fix} lines @${d.width}px`).join(' | ') || 'no element behind the baseline');
 						await t.check(`${id}: every baseline state has its head state (${unmatched.length} unmatched)`, unmatched.length === 0, unmatched.slice(0, 4).map((k) => `${k} (${base[k].length} rows)`).join(' | ') || `${Object.keys(base).length} states matched`);
 					}
@@ -718,6 +776,15 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check(`${surface}: every cell had a main baseline (${cellsRun - cellsWithoutBaseline}/${cellsRun})`, cellsWithoutBaseline === 0, `${cellsWithoutBaseline} cells missing from ${baselinePath}`);
 		await t.check(`${surface}: no baseline row went uncompared (${missingAll} gone)`, missingAll === 0,
 			diffs.filter((d) => d.why === 'baseline row with no head match').slice(0, 8).map((d) => `${d.id} ${d.where} ${d.expected}`).join(' | '));
+		/* A listed entry no cell holds compares nothing, so a typo in a context or a row key would silently excuse
+		   nothing at all: a full matrix holds every entry, so every entry must have been taken off somewhere; a
+		   narrowed run (--set fitLooks/widths) is held to the entries its own cells record. */
+		const narrowed = !!(t.args.fitLooks || t.args.widths);
+		const heldHere = narrowed ? [...listedRetired.values()].filter((e) => listedHeld.has(e.key)) : [...listedRetired.values()];
+		const notExercised = heldHere.filter((e) => !exercisedRetired.has(e.key));
+		if (listedRetired.size) await t.check(`${surface}: every listed retired entry in this run's cells was exercised (${heldHere.length - notExercised.length}/${heldHere.length})`,
+			notExercised.length === 0,
+			notExercised.slice(0, 6).map((e) => `${e.context} ${e.row}`).join(' | ') || `${listedRetired.size} listed, ${heldHere.length} in these cells`);
 		await t.check(`${surface}: no baseline state went uncompared (${unmatchedAll} unmatched)`, unmatchedAll === 0, diffs.filter((x) => x.why === 'baseline state with no head match').slice(0, 6).map((x) => `${x.id} ${x.where}`).join(' | ') || 'every baseline state matched');
 		await t.noConsoleErrors('no console errors');
 	};
