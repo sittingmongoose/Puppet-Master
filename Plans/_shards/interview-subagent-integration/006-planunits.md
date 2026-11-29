@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L1005
+Source lines: L62-L1006
 
-Source SHA256: `d1ee50bd20a73156fd76da9e44faae411e8f9dc950bd45e27674b13860dbbab6`
+Source SHA256: `a11c76a608f5d9fc4652f6035abc549c63cbebd4ab426f289248888ff58bf063`
 
 ---
 
@@ -73,15 +73,16 @@ canonical_text: >-
   Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and
   completeness. Coverage is owned by the live wiring rules: Plans/UI_Wiring_Rules.md (every interactive element maps
   to one catalog command, orphans fail, and each Wiring Matrix row carries acceptance_checks and evidence_required)
-  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). Every
-  generated plan node whose scope involves UI work (creating screens, adding interactive elements or wiring handlers)
-  carries wiring references in contract_refs: at least one command catalog ID, written UICommand:<UICommandID> (the
+  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). In a
+  project with interactive GUI surfaces, every generated plan node whose scope creates or changes interactive elements
+  or wires their handlers carries wiring references in contract_refs: at least one command catalog ID, written UICommand:<UICommandID> (the
   UICommand ContractRef category of Plans/DRY_Rules.md) and resolving in ui/ui_command_catalog.json, for each command
   the node's interactive elements dispatch, the elements themselves being found through those commands' rows in
   ui/wiring_matrix.json. They sit beside the at least one
   ProjectContract:* entry every node shard carries (Plans/Project_Output_Artifacts.md section 5.1), which still
   resolves through contracts/index.json, and they inline no wiring specification. The orchestrator's start-of-tier UI
-  wiring check verifies them for a UI-scoped node, and its end-of-tier check reruns the no unbound UI actions check
+  wiring check verifies them for such a node when .puppet-master/project/ui/ exists, and its end-of-tier check reruns
+  the no unbound UI actions check
   (Plans/orchestrator-subagent-integration.md OSI-103 and OSI-108, start and end verification).
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
@@ -94,7 +95,7 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - A GUI project with interactive surfaces gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
-- Every generated plan node whose scope involves UI work has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and inlines no wiring specification; a UI-scoped node without one fails the orchestrator's start-of-tier UI wiring check.
+- In a project with interactive GUI surfaces, every generated plan node whose scope creates or changes interactive elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and inlines no wiring specification; a UI-scoped node without one fails the orchestrator's start-of-tier UI wiring check.
 - At the end of a UI-scoped tier the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

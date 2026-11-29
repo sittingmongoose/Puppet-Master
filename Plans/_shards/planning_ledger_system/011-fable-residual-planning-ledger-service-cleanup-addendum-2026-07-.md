@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L1034-L1292
+Source lines: L1034-L1294
 
-Source SHA256: `bea71df62dbd8db6f3b8e11775ee437084f67c4c431901ff8528f972938045f8`
+Source SHA256: `daea5e543c7012e77276e76b9775d2a4e86825a405f09502bc2764c049d8f89a`
 
 ---
 
@@ -41,11 +41,13 @@ canonical_text: >-
   Failure results, each a refusal that writes nothing. After scope and authorization checks, request validation runs
   first: append_event refuses with invalid_request an event_type outside the closed list or a payload
   that does not match its event_type's payload schema, and commit_turn refuses with invalid_request an
-  open_item_updates[] item whose record_id is not upserted in the same turn at its record_revision. Then append_event and
+  open_item_updates[] item that is not an OpenItemUpdate object of the item table. Then append_event and
   commit_turn resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
   same key and digest returns the original event or result, and a different digest is idempotency_conflict. Only a
   new write runs the version check, returning stale_revision when expected_projection_version (append_event, when set)
-  or expected_current_version (commit_turn) differs from the current version, and a new append_event refuses with
+  or expected_current_version (commit_turn) differs from the current version, a new commit_turn refuses with
+  invalid_request an open_item_updates[] item whose record_id is not upserted in the same turn at its record_revision,
+  and a new append_event refuses with
   invalid_request a ledger_opened on a ledger that already has an event and any other event_type as the first event of
   a newly created native ledger (an imported bootstrap ledger starts with its bootstrap_event_imported events). A commit that fails after partial writes
   leaves the thread
@@ -63,7 +65,7 @@ acceptance_criteria:
   - import_package rejects path traversal, absolute paths, symlink escape, package-size overflow, expanded-size overflow, and ledger id/name collision unless explicit replace or keep-both policy is recorded.
   - Storage bindings name the seglog EventRecord stream as the canonical source memory of the Native Ledger Service and mark redb/search/projection/export surfaces as rebuildable derived views. Amended 2026-10-31 (DL-270): per SP-339 the service keeps no always-on JSONL mirror or JSON state files; JSONL or JSON appear only as pm export output on request. JSONL/JSON files remain canonical only for the bootstrap ledger under Plans/ledgers/v2/.
   - append_event accepts only an event_type of the Native Ledger Service event types table with a payload that matches that type's closed payload schema, and refuses any other request with invalid_request before key resolution, writing nothing; ledger_opened is the first event of a newly created native ledger and is refused on a ledger that already has an event, while an imported bootstrap ledger starts with its bootstrap_event_imported events and import_package never synthesizes a ledger_opened (a new write that breaks this is refused with invalid_request after key resolution), and compact_ledger, export_package and import_package append no event of their own.
-  - commit_turn refuses with invalid_request, writing nothing, an open_item_updates[] item (item_kind, record_id, record_revision, change) whose record is not upserted in the same turn at that revision; recover_turn returns each disagreement it finds as a RecoveryConflict whose repair_action is the one its conflict_kind fixes, and the thread stays ledger_sync_blocked while any remains.
+  - commit_turn refuses with invalid_request, writing nothing, a malformed open_item_updates[] item before key resolution and, on a new write after it, an item (item_kind, record_id, record_revision, change) whose record is not upserted in the same turn at that revision, so an exact replay returns its original result; recover_turn returns each disagreement it finds as a RecoveryConflict whose repair_action is the one its conflict_kind fixes, and the thread stays ledger_sync_blocked while any remains.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

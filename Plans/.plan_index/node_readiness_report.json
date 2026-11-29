@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-29T21:36:32Z",
+  "generated_at_utc": "2026-11-29T22:05:40Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -24827,8 +24827,8 @@
         "source_location": {
           "heading": "ISI-010 - Required Question Submit And Draft State",
           "heading_level": 3,
-          "heading_line": 488,
-          "line": 490,
+          "heading_line": 489,
+          "line": 491,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -24838,8 +24838,8 @@
         "source_location": {
           "heading": "ISI-011 - Runtime Identity Visibility",
           "heading_level": 3,
-          "heading_line": 542,
-          "line": 544,
+          "heading_line": 543,
+          "line": 545,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -30492,8 +30492,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1159,
-          "line": 1161,
+          "heading_line": 1161,
+          "line": 1163,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },

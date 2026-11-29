@@ -297,7 +297,7 @@ They are the **canonical** source for project-specific specs/boundaries, and the
 
 ContractRef: SchemaID:pm.project_contracts_index.schema.v1
 
-DRY rule (normative): node shard `contract_refs` and acceptance check `contract_refs` MUST reference `contracts[].contract_id` values from this index. A UI-scope node shard also carries `UICommand:<UICommandID>` wiring references that resolve in `ui/ui_command_catalog.json` (`Plans/interview-subagent-integration.md` ISI-003); they reference, and never inline, the wiring artifacts and add to its `ProjectContract:*` entries rather than replacing them.
+DRY rule (normative): node shard `contract_refs` and acceptance check `contract_refs` MUST reference `contracts[].contract_id` values from this index. In a project with interactive GUI surfaces, a node shard whose scope creates or changes interactive elements or wires their handlers also carries `UICommand:<UICommandID>` wiring references that resolve in `ui/ui_command_catalog.json` (`Plans/interview-subagent-integration.md` ISI-003); they reference, and never inline, the wiring artifacts and add to its `ProjectContract:*` entries rather than replacing them.
 
 ContractRef: SchemaID:pm.project_contracts_index.schema.v1, ContractName:Plans/DRY_Rules.md#7
 

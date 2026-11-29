@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-29T21:35:23Z",
+  "generated_at_utc": "2026-11-29T22:04:35Z",
   "index_path": "Plans/_shards/interview-subagent-integration/00-index.md",
-  "index_sha256": "fdb8bc4ff8260da32cd971050a9aea42dcbc4d161d4b5ec2f55e06f76c7813e5",
+  "index_sha256": "cf4b1030e6d53b241ef40faa4c27beb667d41a3017ef92490f94022166eae9cf",
   "manifest_path": "Plans/_shards/interview-subagent-integration/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/interview-subagent-integration/001-preamble.md",
-      "sha256": "2f01fadcb29a32b2ef24c5b7ca7dd9bc967c4cdd3696a4f4f5b97251a2f4dbe0",
+      "sha256": "5ea7d6d0b626910d7f5181f212596307a53b912edb19118fa2816fb17fb54059",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/interview-subagent-integration/002-canonical-owner-section-requirements.md",
-      "sha256": "ed8878662259ff348010ea1b8400aa01a806b810e9e4d502df02f056808c0544",
+      "sha256": "ff285f7b476d7314161e2fde1539a875cf99e877c4a6ae5116f81bb9fde419c5",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/interview-subagent-integration/003-change-summary.md",
-      "sha256": "9b9ce2b717dd53b9ffbb06d20a26ed515e8cdf2fa7e4f833e9967f345b6a8905",
+      "sha256": "37f0bcd9d103bdbc277e6c76de1d37cb884ee8c781f10669ae3d13d252bf2af3",
       "shard_id": "003",
       "source_line_end": 18,
       "source_line_start": 12,
@@ -35,7 +35,7 @@
     {
       "heading": "Interview runtime boundary and handoff lineage",
       "path": "Plans/_shards/interview-subagent-integration/004-interview-runtime-boundary-and-handoff-lineage.md",
-      "sha256": "75906a349ecc462e4d90f4bb784876476501ada7442ca22f22efcb525bc62068",
+      "sha256": "294e85fe908b3a096d7dfae3afdb991637888bbb512ba541dfa59404a73a02f2",
       "shard_id": "004",
       "source_line_end": 54,
       "source_line_start": 20,
@@ -44,7 +44,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/interview-subagent-integration/005-owner-consumer-map.md",
-      "sha256": "83a254d2b3429da94c0abe94f9498cb482a433b17b6c4e7bb6a8d90ad406f64c",
+      "sha256": "c62a8f406f899878d0aa9ad1505ec6c704a2e35463fdb8bcba4c55c9da227e5e",
       "shard_id": "005",
       "source_line_end": 60,
       "source_line_start": 56,
@@ -53,52 +53,52 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/interview-subagent-integration/006-planunits.md",
-      "sha256": "7e5f7d8d4dd0febe1b697f6b6076b824a59db22eee6ddc8836d397e69664aa88",
+      "sha256": "29e69da7a84f1b9d9fa10e269ff990da2b39cb9b67acc49a922bc942b6253546",
       "shard_id": "006",
-      "source_line_end": 1005,
+      "source_line_end": 1006,
       "source_line_start": 62,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/interview-subagent-integration/007-migration-coverage.md",
-      "sha256": "c84198cecb87c5ac214f0720f66972c599a5e9cb8d67211b9a52a95eeb96ca27",
+      "sha256": "9dfd1197066017fc5bd7f0b65d80440c2773ab2d0130ce6e3a4de61052e72839",
       "shard_id": "007",
-      "source_line_end": 1017,
-      "source_line_start": 1007,
+      "source_line_end": 1018,
+      "source_line_start": 1008,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/interview-subagent-integration/008-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "b8d84d2433165bf25de7583991953f7e7896fd91d3fe96ab7dd8ea7b3538fd13",
+      "sha256": "8f7dcfffb6ac24a8a54edeafc3d68c720bba6f49a5714f5570458433fabd3c55",
       "shard_id": "008",
-      "source_line_end": 1077,
-      "source_line_start": 1019,
+      "source_line_end": 1078,
+      "source_line_start": 1020,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/interview-subagent-integration/009-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "ddfeaa861131c149bcf0837fb2c7b348564e0d8e262408888a7f01d4c3fad93b",
+      "sha256": "42c82bad5cd17a3b7425fca5c334ae95aeaa3d3364a8b867bc413618240cade0",
       "shard_id": "009",
-      "source_line_end": 1084,
-      "source_line_start": 1078,
+      "source_line_end": 1085,
+      "source_line_start": 1079,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/interview-subagent-integration/010-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "56d684a3018e7c70246e18cc263d5746e08ea6b89aac29d2d37c4d5c8ad9c4b5",
+      "sha256": "c136259480c20e4bc526048134a8297931f00ba9c5bd88d9fd89fcd21619067b",
       "shard_id": "010",
-      "source_line_end": 1099,
-      "source_line_start": 1086,
+      "source_line_end": 1100,
+      "source_line_start": 1087,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1099,
+    "line_count": 1100,
     "path": "Plans/interview-subagent-integration.md",
-    "sha256": "d1ee50bd20a73156fd76da9e44faae411e8f9dc950bd45e27674b13860dbbab6"
+    "sha256": "a11c76a608f5d9fc4652f6035abc549c63cbebd4ab426f289248888ff58bf063"
   }
 }

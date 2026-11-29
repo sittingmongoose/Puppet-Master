@@ -144,6 +144,10 @@ def row_problems(row: Any, position: int) -> list[dict[str, Any]]:
         problems.append({"code": "row_invalid_field", "field": "risky", **where})
     if "property" in row and row["property"] is not None and not isinstance(row["property"], str):
         problems.append({"code": "row_invalid_field", "field": "property", **where})
+    if row.get("risky") is False and row.get("property") is not None:
+        problems.append({"code": "row_property_on_not_risky", **where})
+    if row.get("risky") is True and not row.get("property"):
+        problems.append({"code": "row_risky_without_property", **where})
     if "quote" in row and not isinstance(row["quote"], str):
         problems.append({"code": "row_invalid_field", "field": "quote", **where})
     record_ref = row.get("record_ref")
@@ -216,6 +220,9 @@ def cmd_build(args: argparse.Namespace) -> int:
         record_ref = row["record_ref"]
         if not isinstance(plan_unit_id, str) or not plan_unit_id or not isinstance(record_ref, str) or not record_ref:
             continue
+        if row["risky"] is True and plan_unit_id not in units:
+            problems.append({"code": "unit_missing", "plan_unit_id": plan_unit_id})
+            continue
         if row["risky"] is True:
             skipped_risky += 1
             existing = existing_by_unit.get(plan_unit_id)
@@ -239,7 +246,9 @@ def cmd_build(args: argparse.Namespace) -> int:
             problems.append({"code": "unit_missing_owner_doc", "plan_unit_id": plan_unit_id})
             continue
         existing = existing_by_unit.get(plan_unit_id)
-        if existing is not None and existing.get("state") != "proposed":
+        if existing is not None and existing.get("state") == "lapsed" and args.repropose_lapsed:
+            pass
+        elif existing is not None and existing.get("state") != "proposed":
             problems.append(
                 {"code": "unit_item_not_proposed", "plan_unit_id": plan_unit_id, "state": existing.get("state")}
             )
@@ -294,6 +303,12 @@ def cmd_approve(args: argparse.Namespace) -> int:
     if isinstance(registry, int):
         return registry
     proposed = [item for item in registry["items"] if isinstance(item, dict) and item.get("state") == "proposed"]
+    proposed_ids_hash = unit_ids_hash(sorted(item["plan_unit_id"] for item in proposed))
+    if proposed and proposed_ids_hash != args.expected_ids_sha256:
+        print(json.dumps({"status": "refused", "mode": "approve", "write": False, "refused": 1,
+                          "problems": [{"code": "proposed_set_not_the_approved_list",
+                                        "expected": args.expected_ids_sha256, "actual": proposed_ids_hash}]}, indent=2))
+        return 2
     if not proposed:
         summary = {
             "status": "refused",
@@ -380,6 +395,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--approval-ref")
     parser.add_argument("--approval-words")
     parser.add_argument("--approved-at", metavar="YYYY-MM-DDTHH:MM:SSZ")
+    parser.add_argument("--expected-ids-sha256", help="with --approve: SHA-256 of the sorted unit ids, one per line, of the list the approver saw")
+    parser.add_argument("--repropose-lapsed", action="store_true", help="let a sort row re-propose a lapsed item with its unit's current hashes")
     args = parser.parse_args(argv)
     if args.approve:
         if args.sort is not None:
@@ -391,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
                 ("--approval-ref", args.approval_ref),
                 ("--approval-words", args.approval_words),
                 ("--approved-at", args.approved_at),
+                ("--expected-ids-sha256", args.expected_ids_sha256),
             )
             if not value
         ]
