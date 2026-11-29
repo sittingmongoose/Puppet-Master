@@ -50,6 +50,9 @@ BASELINE_FILE = "reports/landing-checks/baseline.json"
 BASELINE_LIMIT_SECONDS = 7 * 24 * 60 * 60
 BASELINE_MARGIN_SECONDS = 2 * 60 * 60  # a batch's base stays behind origin/main for up to its two hours
 CHECK = ("python3", "-B", "scripts/pm-landing-check.py")
+PATH_LINT = ("python3", "-B", "scripts/pm-plans-verify.py", "lint-path-refs")
+CONCEPTS_ONLY = "concepts-only"
+CONCEPTS_REPORT_SCHEMA = "pm.land.concepts_check.v1"
 SHARD = ("python3", "-B", "scripts/pm-shard-plans.py", "--check", "--config",
          "Plans/sharding_config.json")
 # Roots used by the aggregates, the separate migration check, and the PM7 build check.
@@ -739,8 +742,24 @@ def check_ref(branch):
 
 
 def changed_paths(root, base, head):
-    return set(git(root, "diff", "--no-ext-diff", "--no-renames", "--name-only",
-                   "-z", base, head, "--").stdout.rstrip("\0").split("\0")) - {""}
+    return set(git(root, "diff", "--no-ext-diff", "--no-renames", "--ignore-submodules=none",
+                   "--name-only", "-z", base, head, "--").stdout.rstrip("\0").split("\0")) - {""}
+
+
+def require_concepts_diff(root, main, head):
+    if not is_ancestor(root, main, head):
+        raise Refusal(f"Concepts-only check requires a fast-forward from origin/main {main}: rebase and check again")
+    outside = sorted(path for path in changed_paths(root, main, head) if not path.startswith("Concepts/"))
+    if outside:
+        raise Refusal("Concepts-only check found paths outside Concepts/: " + ", ".join(outside[:20]))
+
+
+def require_concepts_scope(root, record, main, head):
+    if record.get("kind") == CONCEPTS_ONLY:
+        require_concepts_diff(root, main, head)
+        if record.get("concepts_base") != main:
+            raise Refusal(f"Concepts-only receipt was checked against origin/main {record.get('concepts_base')}, "
+                          f"which differs from the publication base {main}; check again")
 
 
 def status_paths(root):
@@ -947,7 +966,7 @@ def behind_publish_target(root: Path, url: str, tip: Optional[str], lease: str) 
     return f"main at {tip} is behind publication lease {lease}. One-time catch-up:\n{repair}"
 
 
-def publish_main(root: Path, lease: str, commit: str) -> int:
+def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     """Push the landed SHA to every configured push target under the verify lease, and verify each.
 
     The hand-push workflow only verified origin's fetch URL. Read main at every push target
@@ -973,6 +992,8 @@ def publish_main(root: Path, lease: str, commit: str) -> int:
         probe += "-"
     for _, url in targets:
         require_literal_push_target(root, probe, url)
+    if receipt is not None:
+        verify_concepts_publication(root, lease, commit, receipt)
     destinations = [(f"remote {', '.join(names)} ({url})", url) for names, url in targets]
     say("Push targets:\n" + "\n".join(f"  {label}" for label, _ in destinations))
     push_errors: dict[str, str] = {}
@@ -1194,7 +1215,7 @@ def cleanup_receipt(folder):
     return folder / "cleanup-receipt.json"
 
 
-def prepare_remote(folder, ref, head, tree, base, main=None):
+def prepare_remote(folder, ref, head, tree, base, main=None, *, concepts_only=False):
     branch = ref.removeprefix("refs/heads/")
     if check_ref(branch) != ref:
         raise Refusal(f"invalid pinned topic ref: {ref}")
@@ -1212,6 +1233,8 @@ def prepare_remote(folder, ref, head, tree, base, main=None):
     if not is_ancestor(CLONE, base, main):
         raise Refusal(f"checked base {base} is not on origin/main {main}")
     git(CLONE, "merge-base", "--is-ancestor", base, head)
+    if concepts_only:
+        require_concepts_diff(CLONE, main, head)
     root = worktree_path(folder)
     root.parent.mkdir(parents=True, exist_ok=True)
     if os.path.lexists(root):
@@ -1224,9 +1247,52 @@ def prepare_remote(folder, ref, head, tree, base, main=None):
     return root, manifest
 
 
-def remote_check(folder, host, ref, head, tree, base, main=None, rows=False):
+def concepts_exit(shard, lint):
+    if shard not in (0, 1) or lint not in (0, 1):
+        return 3
+    return 2 if shard or lint else 0
+
+
+def run_concepts_check(folder, root, head, main, shard, shard_seconds):
+    lint, lint_seconds = capture(PATH_LINT, root, folder / "path-refs.json", folder / "path-refs.stderr")
+    path = folder / "concepts-check.json"
+    code = concepts_exit(shard, lint)
+    write_json(path, {"schema_id": CONCEPTS_REPORT_SCHEMA, "commit": head, "base": main,
+                      "shard_exit_code": shard, "path_ref_exit_code": lint, "exit_code": code,
+                      "path_ref_report_sha256": file_hash(folder / "path-refs.json")})
+    return {"argv": list(PATH_LINT), "exit_code": code, "report": str(path), "report_sha256": file_hash(path),
+            "check_seconds": round(shard_seconds + lint_seconds, 2)}
+
+
+def validate_concepts_report(folder, result, head, main, shard):
+    path = folder / "concepts-check.json"
+    if result.get("report") != str(path):
+        raise Refusal(f"Concepts-only report path changed: {path}")
+    report = json.loads(receipt_report(result, "Concepts-only receipt"))
+    if not isinstance(report, dict):
+        raise Refusal(f"Concepts-only report is not a JSON object: {path}")
+    lint = report.get("path_ref_exit_code")
+    if type(lint) is not int:
+        raise Refusal(f"Concepts-only report has no path-reference lint exit: {path}")
+    code = concepts_exit(shard, lint)
+    for key, expected in {"schema_id": CONCEPTS_REPORT_SCHEMA, "commit": head, "base": main,
+                          "shard_exit_code": shard, "exit_code": code,
+                          "path_ref_report_sha256": file_hash(folder / "path-refs.json")}.items():
+        if report.get(key) != expected:
+            raise Refusal(f"Concepts-only report {key} disagrees with the receipt or lint output: {path}")
+    if type(result.get("exit_code")) is not int or result["exit_code"] != code:
+        raise Refusal("Concepts-only receipt exit disagrees with the shard check and path-reference lint")
+
+
+def light_only(record):
+    return record.get("kind") == CONCEPTS_ONLY and "concepts_comparison" not in record
+
+
+def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
+                 concepts_only=False, compare_full=False):
     subreaper = enable_child_subreaper()
-    root, inputs = prepare_remote(folder, ref, head, tree, base, main)
+    main = base if main is None else main
+    root, inputs = prepare_remote(folder, ref, head, tree, base, main, concepts_only=concepts_only)
     my_stat = read_proc_stat(os.getpid())
     proc_meta = {
         "folder": folder.name,
@@ -1246,48 +1312,55 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False):
     write_json(proc_file(root), proc_meta)
     previous_run_id = os.environ.get("PM_LAND_RUN_ID")
     os.environ["PM_LAND_RUN_ID"] = folder.name
+    started = now()
+    row_report, row_digest = None, None
+    mode_fields = {}
     try:
         shard, shard_seconds = capture(SHARD, root, folder / "shards.json", folder / "shards.stderr")
-        started = now()
-        report = folder / "landing-check.json"
-        row_report = folder / "rows.json"
-        args = [*CHECK, "--base", base, "--subcheck-timeout-seconds", str(TIMEOUT), "--json",
-                "--readiness-audit-root", str(root / READINESS),
-                "--keep-check-reports", str(folder / "subchecks")]
-        if rows:
-            args += ["--row-report", str(row_report)]
-        code, seconds = capture(args, root, report, folder / "landing-check.stderr")
-        ended = now()
+        if concepts_only:
+            mode_fields = {"kind": CONCEPTS_ONLY, "concepts_base": main}
+            concepts = run_concepts_check(folder, root, head, main, shard, shard_seconds)
+            if compare_full:
+                mode_fields["concepts_comparison"] = concepts
+        if concepts_only and not compare_full:
+            result = concepts
+        else:
+            report = folder / "landing-check.json"
+            args = [*CHECK, "--base", base, "--subcheck-timeout-seconds", str(TIMEOUT), "--json",
+                    "--readiness-audit-root", str(root / READINESS),
+                    "--keep-check-reports", str(folder / "subchecks")]
+            if rows:
+                args += ["--row-report", str(folder / "rows.json")]
+            code, seconds = capture(args, root, report, folder / "landing-check.stderr")
+            result = {"argv": args, "exit_code": code, "report": str(report), "report_sha256": file_hash(report),
+                      "check_seconds": seconds}
+            if rows and code in (0, 1):
+                row_report = folder / "rows.json"
+                if not row_report.is_file():
+                    raise Refusal(f"the landing check was asked for a row report and wrote none: {row_report}")
+                row_digest = file_hash(row_report)
+                if not read_row_report(row_report):
+                    raise Refusal(f"the landing check's row report is not the schema a batch reads: {row_report}")
     finally:
         if previous_run_id is None:
             os.environ.pop("PM_LAND_RUN_ID", None)
         else:
             os.environ["PM_LAND_RUN_ID"] = previous_run_id
-    report_digest = file_hash(report)
-    validate_check_report(report, head, base, code)
+    ended = now()
     require_clean_full(root, head, tree)
     require_same_inputs(inputs, guarded_input_manifest(root, head), "remote checkout after the check")
     require_clean_full(root, head, tree)
-    if file_hash(report) != report_digest:
-        raise Refusal(f"landing check report changed before its receipt was recorded: {report}")
-    if rows and code in (0, 1):
-        if not row_report.is_file():
-            raise Refusal(f"the landing check was asked for a row report and wrote none: {row_report}")
-        row_digest = file_hash(row_report)
-        if not read_row_report(row_report):
-            raise Refusal(f"the landing check's row report is not the schema a batch reads: {row_report}")
-    else:
-        row_report, row_digest = None, None
 
     path = folder / "record.json"
-    write_json(path, {"schema": 2, "host": host, "machine": socket.gethostname(), "topic": ref,
-                      "head": head, "tree": tree, "base": base, "worktree": str(root),
-                      "full": True, "clean": True, "job": job_name(folder), "argv": args,
-                      "exit_code": code, "report": str(report), "report_sha256": report_digest,
-                      "started_utc": started, "ended_utc": ended, "check_seconds": seconds,
-                      "cleanup_receipt": str(cleanup_receipt(folder)),
-                      "row_report": str(row_report) if row_report else None, "row_report_sha256": row_digest,
-                      "shard_exit_code": shard, "shard_seconds": shard_seconds, "ignored_inputs": inputs})
+    record = {"schema": 2, "host": host, "machine": socket.gethostname(), "topic": ref,
+              "head": head, "tree": tree, "base": base, "worktree": str(root),
+              "full": True, "clean": True, "job": job_name(folder), **result, **mode_fields,
+              "started_utc": started, "ended_utc": ended,
+              "cleanup_receipt": str(cleanup_receipt(folder)),
+              "row_report": str(row_report) if row_report else None, "row_report_sha256": row_digest,
+              "shard_exit_code": shard, "shard_seconds": shard_seconds, "ignored_inputs": inputs}
+    verify_record(folder, record, host, ref, head, tree, base)
+    write_json(path, record)
     witness = receipt_witness(folder)
     witness.parent.mkdir(mode=0o700, exist_ok=True)
     with witness.open("x", encoding="ascii") as stream:
@@ -1316,9 +1389,20 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no recorded shard check exit")
     if not isinstance(record.get("ignored_inputs"), dict):
         raise Refusal("receipt has no ignored input inventory")
-    report = folder / "landing-check.json"
-    if record.get("report") != str(report) or file_hash(report) != record.get("report_sha256"):
-        raise Refusal(f"landing check report path or SHA-256 changed: {report}")
+    kind = record.get("kind")
+    if kind not in (None, CONCEPTS_ONLY):
+        raise Refusal(f"unknown landing receipt kind: {kind!r}")
+    if kind == CONCEPTS_ONLY:
+        main = sha(record.get("concepts_base"), "Concepts-only base")
+        result = record if light_only(record) else record["concepts_comparison"]
+        if not isinstance(result, dict):
+            raise Refusal("Concepts-only comparison is not a JSON object")
+        validate_concepts_report(folder, result, head, main, record["shard_exit_code"])
+    if not light_only(record):
+        report = folder / "landing-check.json"
+        if record.get("report") != str(report) or file_hash(report) != record.get("report_sha256"):
+            raise Refusal(f"landing check report path or SHA-256 changed: {report}")
+        validate_check_report(report, head, base, record.get("exit_code"))
     recorded_rows = record.get("row_report")
     if recorded_rows is not None:
         rows = folder / "rows.json"
@@ -1328,7 +1412,6 @@ def verify_record(folder, record, host, ref, head, tree, base):
     end = datetime.fromisoformat(record["ended_utc"])
     if start.utcoffset() is None or end.utcoffset() is None or end < start:
         raise Refusal("receipt check times are missing their offset or out of order")
-    validate_check_report(report, head, base, record.get("exit_code"))
 
 
 def require_owned_worktree(root, folder):
@@ -1722,9 +1805,14 @@ def transport_failure(folder, host):
                             f"Evidence: {folder}. Check the job on reconnect or retry with --on {fallback}.")
 
 
-def start_remote_job(folder, host, ref, head, tree, base, main=None, rows=False):
+def start_remote_job(folder, host, ref, head, tree, base, main=None, rows=False, *,
+                     concepts_only=False, compare_full=False):
     name = job_name(folder)
     tail = [base if main is None else main] + (["rows"] if rows else [])
+    if concepts_only:
+        tail.append("--concepts-only")
+    if compare_full:
+        tail.append("--compare-full")
     launch = ssh(host, "long-job", "start", name, "--log", folder / "check.log", "--",
                  *helper(folder, host, "check", ref, head, tree, base, *tail),
                  capture_output=False, check=False)
@@ -1942,20 +2030,26 @@ class HostWait:
         self.busy(describe_holder(holder))
 
 
-def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MINUTES):
+def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MINUTES,
+                concepts_only=False, compare_full=False):
     ref = check_ref(branch)
     head = sha(revision(root, ref + "^{commit}"), "topic tip")
+    options = {}
+    if concepts_only:
+        # Reject an ineligible branch before waiting for a check slot, then recheck the pin after waiting.
+        require_concepts_diff(root, origin_refs(root, MAIN_REF)[MAIN_REF], head)
+        options = {"concepts_only": True, "compare_full": compare_full}
     # The wait comes before the pins, so waiting for a busy host cannot leave the pinned main behind.
     waiter = HostWait(host, host_wait_minutes)
     while True:
         waiter.until_free()
-        folder = pinned_check(root, branch, host, base, ref, head)
+        folder = pinned_check(root, branch, host, base, ref, head, **options)
         if folder is None:
             return 0
         waiter.lost_race(folder)
 
 
-def pinned_check(root, branch, host, base, ref, head):
+def pinned_check(root, branch, host, base, ref, head, **options):
     """Run one check. None when it ran; the run folder when its job found the host's lock held and did nothing."""
     tips = origin_refs(root, MAIN_REF, ref)
     main = tips[MAIN_REF]
@@ -1971,22 +2065,29 @@ def pinned_check(root, branch, host, base, ref, head):
         raise Refusal(f"local topic {ref} is {head}; origin is {tips[ref]}. Push the exact checked topic first.")
     if revision(root, ref + "^{commit}") != head:
         raise Refusal(f"local topic {ref} changed during pinning: {head}")
+    if options.get("concepts_only"):
+        require_concepts_diff(root, main, head)
     tree = revision(root, head + "^{tree}")
     git(root, "merge-base", "--is-ancestor", checked_base, head)
     folder = new_run(branch, head)
     path = folder / "record.json"
     # A batch member's report is compared with the next member's, so its check is asked for the row report
     # when the check at that commit prints one. Without those lines no batch runs, and batch-check says so.
-    rows = base is not None and check_can_batch(
+    full = not options.get("concepts_only") or options.get("compare_full")
+    rows = full and base is not None and check_can_batch(
         git(root, "show", f"{head}:scripts/pm-landing-check.py", check=False).stdout)
     write_json(folder / LANDER_FILE, {"lander": os.environ.get("PM_LAND_LANDER") or os.environ.get("PM_MAIL_AS"),
                                       "lander_machine": socket.gethostname()})
     try:
-        start_remote_job(folder, host, ref, head, tree, checked_base, main, rows)
+        start_remote_job(folder, host, ref, head, tree, checked_base, main, rows, **options)
         if (folder / HOST_BUSY_FILE).exists() and not path.exists():
             return folder
         record = read_json(path)
         verify_record(folder, record, host, ref, head, tree, checked_base)
+        if (record.get("kind") == CONCEPTS_ONLY) != bool(options.get("concepts_only")) or (
+                "concepts_comparison" in record) != bool(options.get("compare_full")):
+            raise Refusal("remote receipt kind does not match the requested check")
+        require_concepts_scope(root, record, main, head)
     except TransportFailure:
         raise
     except (Refusal, OSError, ValueError, KeyError, TypeError):
@@ -1995,8 +2096,12 @@ def pinned_check(root, branch, host, base, ref, head):
     cleanup_after_check(folder, host)
     code = record["exit_code"]
     say(f"Receipt: {path}")
-    say(f"Landing checker exit {code} ({EXIT_LABELS[code]}). Shard check exit {record['shard_exit_code']}."
+    label = "Concepts-only checker" if light_only(record) else "Landing checker"
+    say(f"{label} exit {code} ({EXIT_LABELS[code]}). Shard check exit {record['shard_exit_code']}."
         f" Report: {record['report']}")
+    if "concepts_comparison" in record:
+        comparison = record["concepts_comparison"]
+        say(f"Concepts-only comparison exit {comparison['exit_code']}. Report: {comparison['report']}")
     return None
 
 
@@ -2914,6 +3019,8 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
         return None, f"{who}: its receipt {path} is not JSON: {exc}"
     if not isinstance(record, dict):
         return None, f"{who}: its receipt {path} is not a JSON object"
+    if light_only(record):
+        return None, f"{who}: its Concepts-only receipt has no full report to compare"
     if record.get("head") != row["sha"]:
         return None, f"{who}: its receipt names commit {record.get('head')!r}, not the row's {row['sha']}"
     if record.get("base") != start:
@@ -2942,6 +3049,27 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
     if rows.get("base") != start:
         return None, f"{who}: its row report was written against {rows.get('base')!r}, not the batch-start {start}"
     return {"row": row, "report": report, "rows": rows}, None
+
+
+def require_concepts_batch(shared, start, head, predecessor, record, rows):
+    require_concepts_scope(shared, record, predecessor, head)
+    validate_concepts_report(Path(record["report"]).parent, record, head, predecessor, record["shard_exit_code"])
+    if record["exit_code"] != 0:
+        raise Refusal(f"the Concepts-only checker exited {record['exit_code']}; the batch member must pass both checks")
+    if rows:
+        prior = rows[-1]
+        prior_record = batch_receipt(Path(prior["receipt"]))
+        if not light_only(prior_record):
+            raise Refusal("the previous member has a full landing report; use --compare-full to compare full reports")
+        prior_base = rows[-2]["sha"] if len(rows) > 1 else start
+        if prior_record["head"] != predecessor or prior_record["base"] != start or prior_record["exit_code"] != 0:
+            raise Refusal("the previous Concepts-only receipt does not bind passing checks to the previous member")
+        require_concepts_scope(shared, prior_record, prior_base, predecessor)
+        validate_concepts_report(Path(prior["receipt"]).parent, prior_record, predecessor, prior_base,
+                                 prior_record["shard_exit_code"])
+        reverted = changed_paths(shared, predecessor, head) - changed_paths(shared, start, head)
+        if reverted:
+            raise Refusal("this landing puts back paths changed earlier in the batch: " + ", ".join(sorted(reverted)))
 
 
 def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: Optional[Path]) -> int:
@@ -2993,6 +3121,15 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
     if not is_ancestor(shared, predecessor, resolved_head):
         raise Refusal(f"the receipt's commit {resolved_head} is not a descendant of the batch's current main "
                       f"{predecessor}: the push would not be a fast-forward")
+    require_concepts_scope(shared, record, predecessor, resolved_head)
+    if light_only(record):
+        try:
+            require_concepts_batch(shared, start, resolved_head, predecessor, record, earlier_rows)
+        except Refusal as exc:
+            say(f"This landing cannot stay in the batch: {exc}")
+            return 1
+        say("Both Concepts-only checks passed. This landing may stay in the batch.")
+        return 0
     report_text = receipt_report(record, "receipt")
     report = batch_report(report_text)
     if report is not None:
@@ -3155,6 +3292,10 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
         raise Refusal(f"receipt changed during verification: {path}")
     if not batch:
         return
+    if record.get("kind") == CONCEPTS_ONLY:
+        result = record if light_only(record) else record["concepts_comparison"]
+        validate_concepts_report(path.parent, result, record["head"], record["concepts_base"],
+                                 record["shard_exit_code"])
     for key, digest, label in (("report", "report_sha256", "report"),
                                ("row_report", "row_report_sha256", "row report")):
         name = record.get(key)
@@ -3193,6 +3334,9 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
         raise Refusal(f"this verification pins origin/main at {predecessor}, but holder.txt lists no `batch-landing` "
                       f"row and its batch-start is {start}: the record of what landed inside the batch is gone. Repair "
                       "the holder with every landing, then rerun")
+    if light_only(record):
+        require_concepts_batch(shared, start, head, predecessor, record, rows)
+        return
     earlier: list[dict[str, Any]] = []
     earlier_unread: list[str] = []
     if rows:
@@ -3221,86 +3365,22 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
         say(lines[-1])
 
 
-def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
+def read_landing_receipt(path):
     path = path.absolute()
     folder = require_run_folder(path.parent)
     if path.name != "record.json" or path.is_symlink():
         raise Refusal("use the record.json receipt printed by pm-land.py check")
     raw = path.read_bytes()
     record = json.loads(raw)
+    if not isinstance(record, dict):
+        raise Refusal("receipt is not a JSON object")
     host = record["host"]
     if host not in HOSTS:
         raise Refusal(f"unknown checking host in receipt: {host}")
-    head = sha(record["head"] if commit is None else commit, "target commit")
-    checked_base = sha(record["base"] if base is None else base, "checked base")
-    ref = record["topic"]
-    if check_ref(ref.removeprefix("refs/heads/")) != ref:
-        raise Refusal(f"invalid topic ref in receipt: {ref}")
-    tree = revision(SHARED, head + "^{tree}")
-    verify_record(folder, record, host, ref, head, tree, checked_base)
-    # One publication tip, read once and pinned: every later read must still be this commit, and the hand push
-    # leases on exactly the value printed at the end (review SOL D1, ASTRA F1/F2).
-    pinned = full_main(SHARED)
-    closing = None
-    if batch_start is None:
-        if pinned != checked_base:
-            raise Refusal(f"shared origin/main differs from the receipt base {checked_base}; fetch and check again")
-        if batch_close:
-            closing = require_batch_close(SHARED, pinned, head)
-        else:
-            # Review OPUS A1: the single-landing route must not skip a batch's judgment. An open batch whose
-            # batch-start is behind origin/main has landed at least one member, so nothing ordinary lands until it
-            # closes; a batch with nothing landed yet is still at its batch-start and passes, as its first member
-            # is judged exactly as a single landing.
-            holder = holder_verdict(LOCK_DIR)
-            fields = holder["fields"] if holder["held"] else {}
-            if fields.get("batch-start-conflict"):
-                raise Refusal("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
-                              + "; rewrite it with the one open batch's")
-            start = fields.get("batch-start")
-            if not start and (fields.get("batch-landing") or fields.get("batch-first-push")
-                              or fields.get("batch-first-push-conflict")):
-                raise Refusal("holder.txt carries batch landing/push lines without a `batch-start:` line; "
-                              "rewrite it with the open batch's `batch-start:` before landing")
-            if start and not valid_full_sha(start):
-                raise Refusal(f"holder.txt names a batch-start that is not a full 40-character SHA: {start!r}; rewrite "
-                              "it with the one open batch's batch-start")
-            if start and pinned != start:
-                raise Refusal(f"holder.txt names an open batch at batch-start {start}, and origin/main {pinned} has "
-                              "moved past it: a landing inside the batch is verified with --batch-start <that SHA>, and "
-                              "the batch's closing follow-up with --batch-close. Nothing else lands until it closes")
-    else:
-        # Batch mode: the receipt's base is the batch-start, which is behind main once the first member pushed.
-        # The rule's own record must still open exactly that batch, and every commit main has landed since it
-        # must be one of its listed landings: a receipt never covers a commit the batch does not name.
-        checked_batch = sha(batch_start, "batch-start")
-        if checked_base != checked_batch:
-            raise Refusal(f"a batch member's receipt base is {checked_base}, but --batch-start is {checked_batch}. Inside "
-                          "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
-        held_rows = require_open_batch(SHARED, checked_batch, pinned)
-        if record["exit_code"] not in (0, 1):
-            raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
-                          "stay on exit 0 or 1, so this landing is judged by its report, not as a batch member")
-        if not record.get("row_report"):
-            raise Refusal("the receipt records no row report: inside a batch, check with --base <full batch-start> on "
-                          "a landing check that prints --row-report, so the next member has what it compares with")
-        if not is_ancestor(SHARED, pinned, head):
-            raise Refusal(f"origin/main {pinned} is not an ancestor of the checked commit {head}: rebase on the current "
-                          "origin/main and check again, so the push is a fast-forward")
-        # The strict rule, judged under the lock against the pinned predecessor: an earlier batch-check is never
-        # enough, because the handoff can change which member this receipt is (review ASTRA A2-4). It reads the
-        # rows validated just above, never `holder.txt` again (review R7-B1).
-        require_batch_judgment(SHARED, checked_batch, head, pinned, record, held_rows, len(held_rows) + 1)
-    if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
-        raise Refusal("shared checkout must be on main")
-    shared_head = revision(SHARED, "HEAD^{commit}")
-    behind = (lambda base: shared_head != head and not is_ancestor(SHARED, shared_head, base))
-    if batch_start is not None:
-        consistent = not behind(pinned) and is_ancestor(SHARED, checked_base, head)
-    else:
-        consistent = not behind(checked_base) and is_ancestor(SHARED, checked_base, head)
-    if not consistent:
-        raise Refusal(f"shared HEAD {shared_head} or candidate {head} is inconsistent with base {checked_base}")
+    return path, folder, raw, record
+
+
+def verify_witness(folder, host, raw):
     digest = hashlib.sha256(raw).hexdigest()
     verifier = Path(__file__).read_text(encoding="utf-8")
     for attempt in range(SSH_FAILURE_LIMIT):
@@ -3311,6 +3391,126 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     if result.returncode:
         raise Refusal(f"could not verify the receipt witness on {host} (exit {result.returncode}):"
                       f" {result.stderr.strip()}")
+
+
+def require_single_landing(pinned: str) -> Optional[str]:
+    # Review OPUS A1: the single-landing route must not skip a batch's judgment. An open batch whose
+    # batch-start is behind origin/main has landed at least one member, so nothing ordinary lands until it
+    # closes; a batch with nothing landed yet is still at its batch-start and passes, as its first member
+    # is judged exactly as a single landing.
+    holder = holder_verdict(LOCK_DIR)
+    fields = holder["fields"] if holder["held"] else {}
+    if fields.get("batch-start-conflict"):
+        raise Refusal("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
+                      + "; rewrite it with the one open batch's")
+    start = fields.get("batch-start")
+    if not start and (fields.get("batch-landing") or fields.get("batch-first-push")
+                      or fields.get("batch-first-push-conflict")):
+        raise Refusal("holder.txt carries batch landing/push lines without a `batch-start:` line; "
+                      "rewrite it with the open batch's `batch-start:` before landing")
+    if start and not valid_full_sha(start):
+        raise Refusal(f"holder.txt names a batch-start that is not a full 40-character SHA: {start!r}; rewrite "
+                      "it with the one open batch's batch-start")
+    if start and pinned != start:
+        raise Refusal(f"holder.txt names an open batch at batch-start {start}, and origin/main {pinned} has "
+                      "moved past it: a landing inside the batch is verified with --batch-start <that SHA>, and "
+                      "the batch's closing follow-up with --batch-close. Nothing else lands until it closes")
+    return start
+
+
+def require_verified_batch_member(shared, start, pinned, head, record):
+    rows = require_open_batch(shared, start, pinned)
+    if record["exit_code"] not in (0, 1):
+        raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
+                      "stay on exit 0 or 1, so this landing is judged by its report, not as a batch member")
+    if not light_only(record) and not record.get("row_report"):
+        raise Refusal("the receipt records no row report: inside a batch, check with --base <full batch-start> on "
+                      "a landing check that prints --row-report, so the next member has what it compares with")
+    if not is_ancestor(shared, pinned, head):
+        raise Refusal(f"origin/main {pinned} is not an ancestor of the checked commit {head}: rebase on the current "
+                      "origin/main and check again, so the push is a fast-forward")
+    # The strict rule, judged under the lock against the pinned predecessor: an earlier batch-check is never
+    # enough, because the handoff can change which member this receipt is (review ASTRA A2-4). It reads the
+    # rows validated just above, never `holder.txt` again (review R7-B1).
+    require_batch_judgment(shared, start, head, pinned, record, rows, len(rows) + 1)
+
+
+def verify_concepts_publication(root, lease, head, receipt):
+    # The lease is also the input scope. Keep it usable if one push target already published this commit.
+    path, folder, raw, record = read_landing_receipt(receipt)
+    if record.get("kind") != CONCEPTS_ONLY:
+        raise Refusal("publish --receipt expects a Concepts-only receipt")
+    require_concepts_scope(root, record, lease, head)
+    base = sha(record["base"], "checked base")
+    if not is_ancestor(root, base, lease):
+        raise Refusal("Concepts-only receipt base must be on the publication lease")
+    tree = revision(root, head + "^{tree}")
+    verify_record(folder, record, record["host"], record["topic"], head, tree, base)
+    if record["exit_code"] not in (0, 1):
+        raise Refusal(f"receipt checker exit {record['exit_code']} blocks publication")
+    if record["shard_exit_code"] != 0:
+        raise Refusal(f"receipt shard check exit {record['shard_exit_code']} blocks publication")
+    verify_witness(folder, record["host"], raw)
+    publication_preflight(root, base, head, record["ignored_inputs"])
+    require_record_bytes(path, raw, record, True)
+    ref = record["topic"]
+    tips = origin_refs(root, MAIN_REF, ref)
+    if tips[ref] != head:
+        raise Refusal(f"published topic {ref} changed from checked commit {head} to {tips[ref]}")
+    if tips[MAIN_REF] not in (lease, head):
+        raise Refusal(f"published origin/main {tips[MAIN_REF]} differs from publication lease {lease}")
+    if revision(root, MAIN_REF) != head:
+        raise Refusal("local main changed during receipt verification")
+    # Even if a push target already has head, judge the same predecessor and batch rows as the first push.
+    start = require_single_landing(lease) if base == lease else base
+    if start is not None:
+        require_verified_batch_member(root, start, lease, head, record)
+
+
+def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
+    path, folder, raw, record = read_landing_receipt(path)
+    host = record["host"]
+    head = sha(record["head"] if commit is None else commit, "target commit")
+    checked_base = sha(record["base"] if base is None else base, "checked base")
+    ref = record["topic"]
+    if check_ref(ref.removeprefix("refs/heads/")) != ref:
+        raise Refusal(f"invalid topic ref in receipt: {ref}")
+    tree = revision(SHARED, head + "^{tree}")
+    verify_record(folder, record, host, ref, head, tree, checked_base)
+    # One publication tip, read once and pinned: every later read must still be this commit, and the hand push
+    # leases on exactly the value printed at the end (review SOL D1, ASTRA F1/F2).
+    pinned = full_main(SHARED)
+    require_concepts_scope(SHARED, record, pinned, head)
+    if batch_close and record.get("kind") == CONCEPTS_ONLY:
+        raise Refusal("a batch closing follow-up requires a full landing receipt")
+    closing = None
+    if batch_start is None:
+        if pinned != checked_base:
+            raise Refusal(f"shared origin/main differs from the receipt base {checked_base}; fetch and check again")
+        if batch_close:
+            closing = require_batch_close(SHARED, pinned, head)
+        else:
+            require_single_landing(pinned)
+    else:
+        # Batch mode: the receipt's base is the batch-start, which is behind main once the first member pushed.
+        # The rule's own record must still open exactly that batch, and every commit main has landed since it
+        # must be one of its listed landings: a receipt never covers a commit the batch does not name.
+        checked_batch = sha(batch_start, "batch-start")
+        if checked_base != checked_batch:
+            raise Refusal(f"a batch member's receipt base is {checked_base}, but --batch-start is {checked_batch}. Inside "
+                          "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
+        require_verified_batch_member(SHARED, checked_batch, pinned, head, record)
+    if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
+        raise Refusal("shared checkout must be on main")
+    shared_head = revision(SHARED, "HEAD^{commit}")
+    behind = (lambda base: shared_head != head and not is_ancestor(SHARED, shared_head, base))
+    if batch_start is not None:
+        consistent = not behind(pinned) and is_ancestor(SHARED, checked_base, head)
+    else:
+        consistent = not behind(checked_base) and is_ancestor(SHARED, checked_base, head)
+    if not consistent:
+        raise Refusal(f"shared HEAD {shared_head} or candidate {head} is inconsistent with base {checked_base}")
+    verify_witness(folder, host, raw)
     tips = origin_refs(SHARED, MAIN_REF, ref)
     if tips[MAIN_REF] != pinned:
         raise Refusal(f"origin/main moved from {pinned} to {tips[MAIN_REF]} during verification")
@@ -3324,16 +3524,13 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     if tips[ref] != head:
         raise Refusal(f"published topic {ref} changed from checked commit {head} to {tips[ref]}")
     publication_preflight(SHARED, checked_base, head, record["ignored_inputs"])
-    require_record_bytes(path, raw, record, batch_start is not None)
+    require_record_bytes(path, raw, record, batch_start is not None or record.get("kind") == CONCEPTS_ONLY)
     if batch_start is not None:
         # The preflight scans the whole tree; neither origin/main nor the rule's record may move while it runs.
         moved = full_main(SHARED)
         if moved != pinned:
             raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
-        held_rows = require_open_batch(SHARED, checked_base, pinned)
-        if not is_ancestor(SHARED, pinned, head):
-            raise Refusal(f"origin/main {pinned} is no longer an ancestor of the checked commit {head}")
-        require_batch_judgment(SHARED, checked_batch, head, pinned, record, held_rows, len(held_rows) + 1)
+        require_verified_batch_member(SHARED, checked_base, pinned, head, record)
         say(f"Verified {head} against batch-start {checked_base} on {host}. Landing checker exit {record['exit_code']}.")
     else:
         moved = full_main(SHARED)
@@ -3347,6 +3544,8 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         else:
             say(f"Verified {head} against {checked_base} on {host}. Landing checker exit {record['exit_code']}.")
     say(f"PUBLISH_LEASE={pinned}")
+    if record.get("kind") == CONCEPTS_ONLY:
+        say(f"Pass --receipt {shlex.quote(str(path))} to publish this Concepts-only landing.")
     return 0
 
 
@@ -3383,18 +3582,24 @@ def worker_main(argv):
     check.add_argument("base")
     check.add_argument("main", nargs="?", default=None)
     check.add_argument("rows", nargs="?", default="")
+    check.add_argument("--concepts-only", action="store_true")
+    check.add_argument("--compare-full", action="store_true")
     cleanup = jobs.add_parser("cleanup")
     cleanup.add_argument("host", choices=HOSTS)
     args = parser.parse_args(argv)
     folder = require_run_folder(Path(__file__).absolute().parent)
     require_host(args.host)
     if args.mode == "check":
+        if args.compare_full and not args.concepts_only:
+            check.error("--compare-full requires --concepts-only")
         lock = hold_host_lock(folder, args.host, args.ref, args.head)
         if lock is None:
             print(f"{args.host} is held by another landing check; this job did nothing.", flush=True)
             return 0
         try:
-            remote_check(folder, args.host, args.ref, args.head, args.tree, args.base, args.main, args.rows == "rows")
+            options = {"concepts_only": True, "compare_full": args.compare_full} if args.concepts_only else {}
+            remote_check(folder, args.host, args.ref, args.head, args.tree, args.base, args.main, args.rows == "rows",
+                         **options)
         finally:
             lock.release()
     else:
@@ -3421,6 +3626,10 @@ def main(argv=None):
                                 f"up with exit 3 (default: {HOST_WAIT_MINUTES})")
         check.add_argument("--base", help="the commit this branch is measured against: the fetched origin/main by "
                                           "default; inside a batch, its full batch-start SHA")
+        check.add_argument("--concepts-only", action="store_true",
+                           help="check shards and path references on a Concepts-only change")
+        check.add_argument("--compare-full", action="store_true",
+                           help="also run the full landing check and use its exit for the landing")
         verify = commands.add_parser("verify", help="read-only verification under the hand lander's lock")
         mode = verify.add_mutually_exclusive_group(required=True)
         mode.add_argument("--receipt", type=Path)
@@ -3456,6 +3665,7 @@ def main(argv=None):
                              help="checkout the landed commit and the remotes are read from (default: this worktree)")
         publish.add_argument("--lease", required=True, help="the PUBLISH_LEASE verify printed: the main every "
                                                             "target must still be at")
+        publish.add_argument("--receipt", type=Path, help="the verified Concepts-only record.json from check")
         publish.add_argument("--commit", required=True,
                              help="the landed full SHA, which must match refs/heads/main in --repo")
         copy = commands.add_parser("copy-inputs",
@@ -3470,9 +3680,14 @@ def main(argv=None):
             root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").stdout.strip())
             if not (math.isfinite(args.host_wait_minutes) and args.host_wait_minutes >= 0):
                 check.error("--host-wait-minutes must be a finite number, 0 or more")
-            if args.base is None:
-                return check_topic(root, args.branch, args.on, host_wait_minutes=args.host_wait_minutes)
-            return check_topic(root, args.branch, args.on, args.base, host_wait_minutes=args.host_wait_minutes)
+            if args.compare_full and not args.concepts_only:
+                check.error("--compare-full requires --concepts-only")
+            options = {"host_wait_minutes": args.host_wait_minutes}
+            if args.base is not None:
+                options["base"] = args.base
+            if args.concepts_only:
+                options.update(concepts_only=True, compare_full=args.compare_full)
+            return check_topic(root, args.branch, args.on, **options)
         if args.command == "batch-status":
             return batch_status(args.shared, args.lock_dir)
         if args.command == "batch-check":
@@ -3480,7 +3695,7 @@ def main(argv=None):
             return batch_check(repo, args.lock_dir, args.receipt, args.check_source)
         if args.command == "publish":
             repo = args.repo or Path(git(Path.cwd(), "rev-parse", "--show-toplevel").stdout.strip())
-            return publish_main(repo, args.lease, args.commit)
+            return publish_main(repo, args.lease, args.commit, receipt=args.receipt)
         if args.rollback_check:
             if args.batch_start is not None or args.batch_close:
                 verify.error("--batch-start and --batch-close verify a receipt and do not go with --rollback-check")
