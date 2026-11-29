@@ -1591,7 +1591,11 @@
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
   function setInert(on) {
     if (on) {
-      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-open-scrim' && n.id !== 'o55-open-cover' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
+      /* which body children the window never holds is one list, 14-window-hold.js's FREE (its loop hold reads the same
+         test), so a part of the page that must draw over the window is added there and nowhere else; the window itself is
+         not free of the hold, it is the thing holding, so it is named here */
+      const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
+      const add = Array.from(document.body.children).filter((n) => n !== S.root && !free(n) && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
     } else {
