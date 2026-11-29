@@ -1149,7 +1149,6 @@
     if (!hold) { leave(); focusHeading(); skin('screen', layer, dir); O55.motion.real.setTimeout(armStageTokens, 1600); return; }
     O55.motion.release(() => {
       S.root.classList.remove('o55-hold');
-      if (dir === 'open') checkSolid(); /* the opening is the window's busiest motion: measured while it plays */
       /* The opening may be the skin's to play first (NieR's cold open: the window opens empty, a boot log runs where the
          title will be and its line becomes the title's rule). The screen waits for the skin's promise, or for a key or
          a press, which shows it at once (a key also lands on its primary); the stage shows when the promise says
@@ -1592,7 +1591,7 @@
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
   function setInert(on) {
     if (on) {
-      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
+      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-open-scrim' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
     } else {
@@ -1610,28 +1609,20 @@
     O55.motion.setLowResource(!!S.env.lowResource, 'scenario');
     if (O55.tour && O55.tour.reset) O55.tour.reset({ silent: true, force: true });
   }
-  /* Solid backdrop. A computer that cannot draw the dimmed app beneath at full rate (no GPU: the app's live backdrop
-     blurs, paper grounds and translucent layers composited in software, one pass per frame of motion in the window)
-     gets a solid backdrop instead, so the window's own motion stays at 60 fps; a fast computer keeps the dimmed live
-     app. Known at once when the browser renders in software (O55.motion.softwareRendered), otherwise measured over the
-     first opening (the app then goes once the scrim covers it); kept for the page, and the app comes back as the
-     window starts to close. */
-  let SOLID = null;
+  /* Solid backdrop (FO-253, Jared 2026-11-28: "I decided on hide the live app behind the onboarding weeks ago. I said
+     to hide it. Do that."; pm7-perf README decision 2). While the window is open the app beneath is not drawn at all,
+     on every computer and in every look: the scrim lies over the page's own ground (10-window.css, data-o55-solid).
+     Every redraw of Pip made Chrome re-sort the whole page's layers, three quarters of them the dimmed app's (about
+     130-160 ms a second: Basic 680 -> 546, Glass 877 -> 721). This was the slow computers' path (no GPU, or a first
+     opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app goes from the
+     window's first frame, under the click's full dim, and comes back unchanged as the window starts to close, under
+     the full scrim, before the window leaves: it is only not drawn (visibility), so its layout, scroll and state stay.
+     Checks only: O55.solid.set(false) shows the dimmed live app again (glass-frost-resize measures the frost over it);
+     set(null) is the default, hidden. */
+  const SOLID_DEFAULT = true;
+  let SOLID = SOLID_DEFAULT;
   const setSolid = (on) => { const h = document.documentElement; if (h.hasAttribute('data-o55-solid') !== !!on) h.toggleAttribute('data-o55-solid', !!on); };
-  function checkSolid() {
-    if (SOLID !== null || document.hidden || O55.motion.reduced()) return;
-    O55.motion.sampleFrames(900).then((r) => {
-      if (SOLID !== null || document.hidden) return;
-      /* fewer than a dozen frames in 0.9 s is itself the answer (a Glass skin without a GPU draws three a second) */
-      SOLID = r.n < 12 || r.median > 21;
-      if (SOLID && S.open && !S.root.classList.contains('o55-opening')) setSolid(true);
-    });
-  }
-  O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? null : !!v; setSolid(!!SOLID && S.open); } };
-  /* (asking the browser whether it renders in software builds a WebGL context, 180 ms on the VM: done once while the
-     page is idle after it loads, never inside the window's opening) */
-  const warm = () => { try { O55.motion.softwareRendered(); } catch (_) {} };
-  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 6000 }); else window.setTimeout(warm, 3000);
+  O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? SOLID_DEFAULT : !!v; setSolid(!!SOLID && S.open); } };
 
   /* A new install's window opens by itself about 140 ms after the page has loaded (95-boot.js), and Settings paints the
      Project's stored theme as the page loads (DOMContentLoaded): the look a new install starts in, Basic Dark (the head
@@ -1694,9 +1685,13 @@
         flash.id = 'o55-open-scrim'; flash.setAttribute('aria-hidden', 'true');
         document.body.appendChild(flash);
       }
-      /* A single rAF runs before the next paint, so the scrim would be added and removed with the build and never
-         drawn. The empty frame lets that paint happen; the build is the frame after. */
-      O55.motion.real.raf(() => { if (gen === openGen) O55.motion.real.raf(mount); });
+      /* Paint the click's scrim with the app hidden. The visibility change can then restyle the app in this
+         frame, before the next frame builds the window. Keep the scrim itself outside the held roots. */
+      O55.motion.real.raf(() => {
+        if (gen !== openGen || mounted) return;
+        if (SOLID) { setSolid(true); setInert(true); }
+        O55.motion.real.raf(mount);
+      });
       return true;
     }
     const wasShown = !!opts._wasShown;
@@ -1743,6 +1738,9 @@
     if (installHold) { installHold.disconnect(); installHold = null; }
     const r = S.root; r.hidden = false; r.setAttribute('data-open', 'true');
     document.documentElement.setAttribute('data-o55-open', 'true');
+    /* A same-turn caller can flush the pending mount before the scrim frame. Give it the same solid backdrop
+       before syncTheme/layoutClass read style and layout. */
+    if (SOLID && !wasShown) setSolid(true);
     if (window.PM_DEMO && window.PM_DEMO.clock && window.PM_DEMO.clock.pause) { try { window.PM_DEMO.clock.pause(); S.pausedClock = true; } catch (_) {} }
     if (S.env.lowResource) O55.motion.setLowResource(true, 'scenario');
     /* (the look chosen last wins, FO-216: one chosen since this run was closed is the run's now) */
@@ -1756,9 +1754,6 @@
        stays until this root is on screen, so the dim never drops out between the two. */
     if (!wasShown && !O55.motion.reduced()) r.classList.add('o55-hold');
     clearOpenScrim();
-    /* known in advance on a computer that renders in software: the backdrop is solid from the first frame */
-    if (SOLID === null && O55.motion.softwareRendered()) SOLID = true;
-    if (SOLID && !wasShown) setSolid(true);
     O55.motion.settled(r.querySelector('.o55-win'), { subtree: false, fallback: 2800 }).then(() => { if (S.open) { r.classList.remove('o55-opening', 'o55-scrim-lit'); if (SOLID) setSolid(true); } });
     const pane = r.querySelector('.o55-pane'); pane.innerHTML = '';
     /* a transient left in the reused window from an earlier run (a toast) would play again now: none carries over */
@@ -1876,7 +1871,11 @@
      grows out of the same rectangle in the same frame (see O55.tour.start({from})) */
   function close(reason, o) {
     skipLook(); /* a look's reveal ends with the window (R33) */
-    if (pendingMount) { pendingMount = null; openGen++; clearOpenScrim(); }
+    if (pendingMount) {
+      pendingMount = null; openGen++; clearOpenScrim(); setSolid(false);
+      /* A previous window may still be closing and owns the hold until its own finish. */
+      if (!document.documentElement.hasAttribute('data-o55-open')) setInert(false);
+    }
     if (!S.open) return;
     const handoff = !!(o && o.handoff);
     const def = SCREENS.defs[S.sess.screen];
