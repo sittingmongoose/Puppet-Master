@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L24929-L25501
+Source lines: L24929-L25510
 
-Source SHA256: `90580a274fbe0ad4ba9995bcb7d60d6b3e2fa22cbb049585cec6d19dfc7101f8`
+Source SHA256: `12e6e76479324b5aae4bb02cf0c51fa119d3ecd62924f90a632ab6e1b023891e`
 
 ---
 
@@ -109,6 +109,15 @@ acceptance_criteria:
 - RuntimeSurfaceReadinessProbe records surface_id, surface_kind, configured_enabled, process_or_port_ref, injection_state, model_visible, ui_visible, roundtrip_state, last_probe_at_ms, failure_reason_code, and recovery_command_ref.
 - Readiness status values are ready, degraded, unavailable, disabled_by_policy, auth_required, restart_required, and namespace_mismatch; unavailable or degraded surfaces block model-visible tool use until recovery is acknowledged.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    No route, command, function or storage port is registered for the readiness probe. Its record, statuses and
+    restart-time trigger are declared here and CV-314 types the probe request and result, but the command
+    catalog, Commands_System, the storage registry and this owner name no surface that dispatches or serves
+    either. Binding one of those existing surfaces would invent it, so the binding stays open: a route, command
+    or runtime owner method that runs the probe, and the storage port that keeps RuntimeSurfaceReadinessProbe,
+    are still needed.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake

@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L25503-L25603
+Source lines: L25512-L25620
 
-Source SHA256: `90580a274fbe0ad4ba9995bcb7d60d6b3e2fa22cbb049585cec6d19dfc7101f8`
+Source SHA256: `12e6e76479324b5aae4bb02cf0c51fa119d3ecd62924f90a632ab6e1b023891e`
 
 ---
 
@@ -33,6 +33,14 @@ acceptance_criteria:
   - Runtime-surface readiness results use state = not_ready, model_visible, ui_visible, roundtrip_ready, degraded, or failed, with reason_code, checked_at, evidence_refs, and retry_after_ms when applicable.
   - Session-prompt inbox events include session_prompt.admitted, session_prompt.rejected, session_prompt.cancelled, and session_prompt.expired with prompt_id, target_thread_id, admission_state, idempotency_key, source_session_id, and redacted_prompt_ref.
   - None of these records stores raw credentials, raw prompts beyond redacted refs, or runtime certification evidence.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The probe request and result below are typed while no callable surface serves them: no route, command,
+    function or storage port is registered for RuntimeSurfaceReadinessProbeRequest or
+    RuntimeSurfaceReadinessResult, and the probe fields appear in no schema or script. CV-307 leaves the same
+    binding open. One route, command or runtime owner method and its storage port must be named once for both
+    units; neither is invented here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

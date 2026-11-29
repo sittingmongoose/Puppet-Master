@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T21:45:16Z",
+  "generated_at_utc": "2026-11-29T21:13:15Z",
   "index_path": "Plans/_shards/mcp_integration/00-index.md",
-  "index_sha256": "2621f7406424831a5acd8f2ed62233a7b995ed5b49a4c278e9575fb2c447b65d",
+  "index_sha256": "ace04bf309786e8da84e349f105be31754c7fc061006cd213954c16e212609de",
   "manifest_path": "Plans/_shards/mcp_integration/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/mcp_integration/001-preamble.md",
-      "sha256": "d78afc56cb9d62c5ec0279fd77611b1497a79d8b3c4c4b1d652b334c65349934",
+      "sha256": "42f12196e700f4b754ee88ba6a137c527493b3d6b26325b1a1e2235b1e2dbafb",
       "shard_id": "001",
       "source_line_end": 6,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "1. Canonical naming",
       "path": "Plans/_shards/mcp_integration/002-1.-canonical-naming.md",
-      "sha256": "702f607472d4524cf0571e321cc99da818f55da33f0ca674db5f855cb6dcef23",
+      "sha256": "e33c4e3a849a538f1dd066638f76b114c647ed30f09545b3621326a113cc32aa",
       "shard_id": "002",
       "source_line_end": 25,
       "source_line_start": 8,
@@ -26,7 +26,7 @@
     {
       "heading": "2. Requested versus effective availability",
       "path": "Plans/_shards/mcp_integration/003-2.-requested-versus-effective-availability.md",
-      "sha256": "ecfb53609b544e96981a7ae7bedde33e5ea7e88fd72ffeb8747a066c691863a7",
+      "sha256": "8cded8433f0db808a624d17d5e05c1d86069beade55efa27e249ce39f81c376b",
       "shard_id": "003",
       "source_line_end": 46,
       "source_line_start": 26,
@@ -35,7 +35,7 @@
     {
       "heading": "3. Credential binding and invalidation",
       "path": "Plans/_shards/mcp_integration/004-3.-credential-binding-and-invalidation.md",
-      "sha256": "26e77ba354497784e3a112037ac34d07fbbb29f8bd7baa17b0042d280567c06b",
+      "sha256": "afc5a59552b0a08de2ff8de6a11d5521dcdae1230dac6e8ad88353b475e29085",
       "shard_id": "004",
       "source_line_end": 66,
       "source_line_start": 47,
@@ -44,7 +44,7 @@
     {
       "heading": "4. Cross-surface responsibilities",
       "path": "Plans/_shards/mcp_integration/005-4.-cross-surface-responsibilities.md",
-      "sha256": "7f13b113a198104e663dad13350b7b075738f92fed40ccdda3b4d332350b5098",
+      "sha256": "afecfa7253ba914c02731b0d2ebad406bd16593b4131f19220276ce4c2dfec64",
       "shard_id": "005",
       "source_line_end": 79,
       "source_line_start": 67,
@@ -53,7 +53,7 @@
     {
       "heading": "5. Server config schema",
       "path": "Plans/_shards/mcp_integration/006-5.-server-config-schema.md",
-      "sha256": "eb643fccd1714af4685641d789f9260bf883f58b0216b07c542660943b6dd38f",
+      "sha256": "89933b8c2ff98be860f89a4d7eeb8da60971d4e5df6a47302506804585c5df18",
       "shard_id": "006",
       "source_line_end": 175,
       "source_line_start": 81,
@@ -62,7 +62,7 @@
     {
       "heading": "6. Supported flows",
       "path": "Plans/_shards/mcp_integration/007-6.-supported-flows.md",
-      "sha256": "76e9c6e9b00dea9f74b7d332f33b163b2aa3125c91d53332e1e78f17be6df6c6",
+      "sha256": "076d0bf240f5ec0f3daa1eaf4a1c7c7d79807056232d2a1d9fed6764dd50260c",
       "shard_id": "007",
       "source_line_end": 187,
       "source_line_start": 177,
@@ -71,7 +71,7 @@
     {
       "heading": "7. Effective tool availability and GUI surfacing",
       "path": "Plans/_shards/mcp_integration/008-7.-effective-tool-availability-and-gui-surfacing.md",
-      "sha256": "173a52b63c06d40c582b885582b45583ede586c88deef434e23be1d4c656f8d9",
+      "sha256": "40b0ff410a84948d16c967f8c2fb4f146232f5844478a03c5788c51eb5ecbf4e",
       "shard_id": "008",
       "source_line_end": 220,
       "source_line_start": 189,
@@ -80,7 +80,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/mcp_integration/009-owner-consumer-map.md",
-      "sha256": "245065993c786d8fe05e4eb94ff05f68a111a6493124594910af7c4db3267c84",
+      "sha256": "fcc1c4989d968d23ba8880323fabb076c055ebe046d48d69fe5f66d9be6d40d9",
       "shard_id": "009",
       "source_line_end": 226,
       "source_line_start": 222,
@@ -89,7 +89,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/mcp_integration/010-planunits.md",
-      "sha256": "95fb1602f38ec955e340248e699dbe702ba5fdb5f964d592d308f9eeac5a43ed",
+      "sha256": "fb560dc4280660d4661c061321c6bfe72fec266e3f8820d72abeb54515c5780e",
       "shard_id": "010",
       "source_line_end": 279,
       "source_line_start": 228,
@@ -98,7 +98,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/mcp_integration/011-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "ea7fb8d8ac7b6383dc57b91a30c52ac713a5eaf9f9cdfc5760e3ad6b773e54a7",
+      "sha256": "b9a2bcccde9b01d03a154ef9e2d440b3629cf9d2e7037ca37acbe4f177739152",
       "shard_id": "011",
       "source_line_end": 2024,
       "source_line_start": 281,
@@ -107,7 +107,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/mcp_integration/012-migration-coverage.md",
-      "sha256": "2650d9c885f100f70f536fcdaf02f3cad1d5376d40ab1f3b1dca75eca65104c3",
+      "sha256": "ea25a3f03db8b33b837976fcce03f992a864274a3fecfeea82ed4abca05adff7",
       "shard_id": "012",
       "source_line_end": 2036,
       "source_line_start": 2026,
@@ -116,7 +116,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/mcp_integration/013-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "23fef5d19bc68deb78f15a4af337ebaab8c993217b1bc8b6b7aab8d9152c5972",
+      "sha256": "b3c5c3dbfdb263d62be97de7eba45cde49e81d998c40aa37b20b16da2b139ddd",
       "shard_id": "013",
       "source_line_end": 2133,
       "source_line_start": 2038,
@@ -125,34 +125,34 @@
     {
       "heading": "FABLE Residual MCP Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/mcp_integration/014-fable-residual-mcp-contract-cleanup-addendum-2026-07-07.md",
-      "sha256": "b2c29d961683b417280a80e3d8d7c9c6858a385d755c6c0c2c9143359d2cbcec",
+      "sha256": "add442b765ba814bbe1f19648e5d1c5940aeb049b66e87e7d408c32c83c484bd",
       "shard_id": "014",
-      "source_line_end": 2648,
+      "source_line_end": 2656,
       "source_line_start": 2135,
       "split_rule": "heading-##"
     },
     {
       "heading": "Remaining Runtime Integration Addendum - 2026-08-13",
       "path": "Plans/_shards/mcp_integration/015-remaining-runtime-integration-addendum-2026-08-13.md",
-      "sha256": "d1fd1639a2bbbc9e60bf1c33bd28cdc5b34da4cee7e9f3c6682de1a18ac580e7",
+      "sha256": "0eca9e97b67de33c9cad575d9cfe9d7befc31551208024152576b35f88e4db6c",
       "shard_id": "015",
-      "source_line_end": 2837,
-      "source_line_start": 2650,
+      "source_line_end": 2845,
+      "source_line_start": 2658,
       "split_rule": "heading-##"
     },
     {
       "heading": "Notebook Tool Output Parity Addendum (2026-09-05)",
       "path": "Plans/_shards/mcp_integration/016-notebook-tool-output-parity-addendum-2026-09-05.md",
-      "sha256": "03ee894eca747b5d10f75026de835e3aac6a31a2bb0bfa8414a75cd7ff5833f3",
+      "sha256": "1e1390ad59c8e2029dfc71af465d487d40364b4f530fddf604bd477c68485851",
       "shard_id": "016",
-      "source_line_end": 2982,
-      "source_line_start": 2839,
+      "source_line_end": 2990,
+      "source_line_start": 2847,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 2982,
+    "line_count": 2990,
     "path": "Plans/MCP_Integration.md",
-    "sha256": "ad0d4e8c57b3074fcfa167abd124f005b7837bcee6dadc8af74b3d9a559363d5"
+    "sha256": "2bb875b2721403c33269941a460ae1811636cf3b21b24368687209ea626b76a5"
   }
 }

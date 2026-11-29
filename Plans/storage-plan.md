@@ -51832,8 +51832,11 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
 
 
   Ordering: authenticate the exact event-family registry admission FIRST under original Project permission/currentness
-  and owner single-writer fences. This family is currently absent: deny before journal, record/body write, append
-  or checkpoint advance. On future admission, resolve immutable original source and accepted command, secret-screen
+  and owner single-writer fences. This family is admitted: concern.created@1.0.0 is registered for project_only as
+  family event-family-concern-created revision 1.0.0 (PNC-019 admission merge 2, Plans/Decision_Log.md#DL-2268), as
+  the current selected assignment below repeats. A family the current registry does not admit is still refused before
+  journal, record/body write, append or checkpoint advance, and that refusal is what an absent or superseded row
+  earns; it is not this family''s current state. Resolve immutable original source and accepted command, secret-screen
   all strings and verify key absence plus the existing same-subject rule. Freeze the prepared original in concern_created_operation.v1:{project_id}:{operation_digest};
   all four commit/result/receipt refs are null. Full absence CAS creates concern_record.v1:{project_id}:{concern_id}
   at revision one and commits its complete candidate snapshot plus committed operation in ONE canonical-redb owner
@@ -51999,7 +52002,7 @@ depends_on:
 - CV-339
 unblocks: []
 acceptance_criteria:
-- concern.created is prepared without admission; no writer/checkpoint/effect while absent.
+- concern.created is registered for project_only (DL-2268); no native writer, checkpoint advance or effect exists before the producer adoption, custody and permission checks this unit requires.
 - 'No additional creator or sibling action authority; Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
   «retention pending» and native execution NOT_RUN.'
 validation_surfaces:
