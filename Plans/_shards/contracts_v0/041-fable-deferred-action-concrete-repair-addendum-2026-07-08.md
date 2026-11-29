@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L25605-L26016
+Source lines: L25605-L26017
 
-Source SHA256: `9040fe4c382ee2b719f80c60d56aab1ae98dc5fcecd7ba999733ed4e7565c9b9`
+Source SHA256: `edd01991d1edda294d4e72de56b543313dbfb8bb92a1d2df7889c12b4bc2c571`
 
 ---
 
@@ -313,21 +313,21 @@ Family payloads and state machines:
 
 | Family | Required payload fields | States | Transitions |
 | --- | --- | --- | --- |
-| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
+| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal state may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
 | `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
 | `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded`, `abandoned` | `requested -> validated -> applied\|rejected`; `applied -> rolled_back\|superseded` only with a decision and transition report; `requested` and `validated` move to `abandoned` when the owning work is cancelled. |
 | `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing\|stale\|degraded\|unavailable`; non-current states return to `current` only after canonical revalidation evidence, and may move directly to another non-current state, each being a fresh observation (drafted). |
 
-State machine closure for the four families (the initial states are drafted from each family's transitions, not stated by canon; terminal states and the triggers the owner text states):
+State machine closure for the four families (the initial states are drafted from each family's transitions, not stated by canon; terminal states are stated by the owner text, and every transition has a trigger, which the last column marks as stated or drafted):
 
-| Family | Initial state | Terminal states | Triggers stated | Triggers not stated (recorded gaps) |
+| Family | Initial state | Terminal states | Trigger of every transition | Basis |
 | --- | --- | --- | --- | --- |
-| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id` | `requested -> collecting`; `collecting -> confirmed\|denied\|downgraded\|escalated` |
-| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record | `draft -> eligible`; `eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected` |
-| `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded`, `abandoned` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref` | `requested -> validated`; `validated -> applied\|rejected` |
-| `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence | `current -> refreshing\|stale\|degraded\|unavailable` |
+| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs` or `dissenting_reviewer_refs` member. `collecting -> confirmed`: `supporting_reviewer_refs` reaches `required_reviewer_count` with no dissent and the recorded `verdict` is confirmation. `collecting -> denied`: a `dissenting_reviewer_refs` member is recorded and the `verdict` is denial. `collecting -> downgraded`: the recorded `verdict` confirms a scope weaker than the requested one. `collecting -> escalated`: the recorded reviews cannot settle the claim at the required `required_reviewer_count`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the two reviewer-ref lists, `required_reviewer_count` and `verdict`, which are the family's own payload fields; the `superseded` trigger is stated by the owner text |
+| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete and `gate_verdict_ref` records a pass. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `eligible`, `paused_hitl` and `rejected` triggers are drafted from `required_evidence_refs`, `gate_verdict_ref`, `hitl_required` and `promotion_receipt_ref`, the family's own payload fields; the `revoked`/`superseded` trigger is stated by the owner text |
+| `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded`, `abandoned` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref`. `requested -> validated`: `requested_change_ref` and `affected_node_refs` validate against `graph_generation_id`. `validated -> applied\|rejected`: `decision_ref` records the apply decision, and a `decision_ref` recording a refusal rejects the patch. | The `validated`, `applied` and `rejected` triggers are drafted from `requested_change_ref`, `affected_node_refs`, `graph_generation_id` and `state_transition_report_ref`, the family's own payload fields; the `rolled_back`/`superseded` trigger is stated by the owner text |
+| `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence. `current -> refreshing`: a refresh of the projection is requested. `current -> stale`: an observation records `generation_match` false. `current -> degraded`: an observation records `projection_health` `degraded`. `current -> unavailable`: an observation records `projection_health` `unavailable`. | The four `current` exits are drafted from `generation_match` and `projection_health`, the family's own payload fields; the return to `current` is stated by the owner text |
 
-A transition the table names without its trigger is a recorded gap (provenance: gap; gap_note: the owner text names the transition but not what causes it) that reaches Plans/Plan_To_Node_Compilation.md#PNC-038; no transition outside these tables is admitted. A record still in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) moves to the terminal state `abandoned` when the work it belongs to is cancelled or abandoned, so nothing asks a person about work that is gone (Jared, card TS-Q1, 2026-11-29: "B. Close them as abandoned"). `projection_trust` may move directly between non-current states (drafted).
+A transition's trigger is either stated by the owner text or drafted from that family's own payload fields as the last column marks; no transition outside these tables is admitted. A record still in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) moves to the terminal state `abandoned` when the work it belongs to is cancelled or abandoned, so nothing asks a person about work that is gone (Jared, card TS-Q1, 2026-11-29: "B. Close them as abandoned"). `projection_trust` may move directly between non-current states (drafted).
 
 Family payload field types. Basis is `canon` where the table above or another owner states the type, `drafted` where the type is chosen from the field's name and its neighbours (the shared envelope types ids and refs as strings and ref lists as arrays of strings), and a gap where nothing can be inferred.
 
@@ -338,7 +338,7 @@ Family payload field types. Basis is `canon` where the table above or another ow
 | `corroboration` | `required_reviewer_count` | positive integer | drafted |
 | `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]` | array of unique string refs | drafted |
 | `corroboration` | `verdict` | string | drafted: canon names no values; the closed list is still open |
-| `corroboration` | `confidence` | not stated | provenance: gap; gap_note: canon gives no scale, range or value list for confidence, so its type is left to this owner |
+| `corroboration` | `confidence` | non-null JSON number from 0 to 1 inclusive; a higher value means more confident | drafted, agreed with the planning-wizard ledger thread 2026-11-29: canon states no scale, so this owner fixes one number axis rather than a value list |
 | `corroboration` | `concern_refs[]?` | optional array of string refs | drafted |
 | `promotion` | `promotion_id` | string id | drafted |
 | `promotion` | `promotion_class` | enum `lane_to_package`, `package_to_seam_available`, `seam_complete` for build promotion records | canon: Plans/Contracts_V0.md promotion classes (CV-068) and Plans/Orchestrator_Page.md promotion classes; whether a promotion record outside build promotion carries another class is not stated |
@@ -373,9 +373,10 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Governance runtime records define schemas and state machines for corroboration, promotion, graph_patch, and projection_trust.
   Each record uses a shared governance_runtime_record envelope, family-specific payload fields, closed status values, and
-  explicit transitions. The states, transitions, initial and terminal states and stated triggers are the tables of
-  Plans/Contracts_V0.md#governance-runtime-records-and-projection-trust, where a transition without a stated trigger
-  is a recorded gap, and the family payload field types table in the same section types every payload field. Trust-state aliases
+  explicit transitions. The states, transitions, initial and terminal states and their triggers are the tables of
+  Plans/Contracts_V0.md#governance-runtime-records-and-projection-trust, where every transition names its trigger and
+  the basis column marks whether the owner text states that trigger or this owner drafted it from the family's own
+  payload fields. The family payload field types table in the same section types every payload field. Trust-state aliases
   resolve to projection_trust, and these records remain contract/storage specifications rather than runtime
   certification or WorkNode generation.
 gui_related: false

@@ -2565,8 +2565,9 @@ canonical_text: >-
   whose level is not_run or failed, shown beside the verified one, and newer_unverified_level is its nullable
   integrity_verification_level, null exactly when that ref is null. archive_pause_status (BRS-033) is the nullable
   status of Plans/project_system_contracts.schema.json $defs project_archive_backup_child_result_v1 (paused,
-  no_policy, not_reached or refused), null when no archive pause applies. Restore lineage (BRS-033) is a field with
-  provenance: gap; gap_note: BRS-033 names it but gives it no shape, so it is left untyped here.
+  no_policy, not_reached or refused), null when no archive pause applies. Restore lineage (BRS-033) is the nullable
+  object restore_lineage, of Plans/backup_restore_system_contracts.schema.json $defs
+  application_restore_lineage_admission_v1, null when no app-workflow restore lineage applies.
   BRS-033 adds archive-pause status and restore lineage without making Projects a second status calculator. Keep last complete and last verified visible beside a newer failed/unverified attempt. New Project default inclusion and app canonical record coverage do not change the brief capture barrier or grant a long writer lock.
 gui_related: true
 gui_classification_reason: "Shows the last verified backup and what a restore would lose."

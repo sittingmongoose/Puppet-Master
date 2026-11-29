@@ -4,7 +4,7 @@ Source: `Plans/Plugins_System.md`
 
 Source lines: L650-L4087
 
-Source SHA256: `b9097061cec19afed61e951f285cdc138176889c75b1bbe7f16b811284090aab`
+Source SHA256: `52197632b0b0c62ca4eac42bb2b3787e031faf3979cc6994396d875092736d3b`
 
 ---
 
@@ -1520,7 +1520,7 @@ plan_unit_id: PLUG-030
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugins may register custom tools through PluginContext.register_tool with ToolDefinition name, description, input_schema JSON Schema, and execute handler returning ToolResult. register_tool refuses, registering nothing, with tool_name_invalid when name fails tool-name validation (the rule itself is a recorded gap, provenance: gap, gap_note: section 6 cites Plans/Tools.md section 3, which states no name rule) and with schema_invalid (the Tools owner's code) when input_schema is not valid JSON Schema. A name that collides with a built-in tool is not a refusal: by default it registers under the namespaced alias of section 6.2 (TOOL-COLLISION), and when config.plugins.allow_tool_override is true section 6.2's override applies."
+canonical_text: "Plugins may register custom tools through PluginContext.register_tool with ToolDefinition name, description, input_schema JSON Schema, and execute handler returning ToolResult. A tool name is valid when it is 1 to 64 characters of lowercase ASCII letters, digits and underscores, begins with a letter, and contains no other character, which is the underscore-only form Plans/Tools.md's MCP tool-name rule uses for {server_slug}_{tool_name}; a dot is never part of a plugin tool's own name because section 6.2's namespaced alias <plugin_id>.<tool_name> is written by the registry, and a slash, whitespace, uppercase character or empty name is invalid. register_tool refuses, registering nothing, with tool_name_invalid when name fails that validation, and with schema_invalid (the Tools owner's code) when input_schema is not valid JSON Schema. A name that collides with a built-in tool is not a refusal: by default it registers under the namespaced alias of section 6.2 (TOOL-COLLISION), and when config.plugins.allow_tool_override is true section 6.2's override applies."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false

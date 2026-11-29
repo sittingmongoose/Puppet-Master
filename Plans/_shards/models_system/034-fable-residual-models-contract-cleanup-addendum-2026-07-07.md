@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9770-L10189
+Source lines: L9790-L10207
 
-Source SHA256: `63e504826643f5fdb5431ece18ad59eaae2e7b925b62c91cc7166c194fe1cdcb`
+Source SHA256: `d00c56e889feea3f09287296be8511dd909e469e46286f1d0e2870b363a89a3c`
 
 ---
 
@@ -97,7 +97,7 @@ ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
 
 | Record | Field types |
 | --- | --- |
-| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` has `provenance: gap` and `gap_note: the route-to-quota identity is named but its fields and representation are unspecified`. |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` is an object of `quota_scope_kind` (string code from the closed set `account_identity_kind` uses in §10.4.3: `account`, `team_or_organization`, `billing_entity`, `project` or `api_key`), `quota_scope_ref` (nonempty string reference to that identity) and `quota_bucket_ref?` (optional nonempty string reference to the bucket when the route splits buckets). Drafted from Plans/usage-feature.md, which states that quota identity may depend on the effective Google project context as well as the key itself and that plan-backed and API-billed buckets stay separate. |
 | Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
 | `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
 | `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
@@ -126,9 +126,7 @@ future work only and preserves the provider's account/profile rows and saved def
 | `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
-Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
-
-A first route health verification of a `configured` entry that reports degraded service has `provenance: gap` and `gap_note: the owner text names degraded only as evidence after healthy, so whether such an entry stays configured or moves to degraded is not stated`.
+Re-enable never reuses route health evidence collected before the disable: it lands the entry in `configured`, which the router's health gate does not pass, and only a fresh `Route health verification succeeds` observation moves it to `healthy`; the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it `configured` rather than degraded on old evidence.
 
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or

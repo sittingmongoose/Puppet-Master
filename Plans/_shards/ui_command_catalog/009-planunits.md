@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7181
+Source lines: L1301-L7193
 
-Source SHA256: `a0e029d35627a8b990ce82e79719bc65962690ef331d14a1530b4fe2010edba4`
+Source SHA256: `7631a8d5ab946440ad9c790d3ebe610b238099ba7b7019b9e5c6492f4ce0b3e9`
 
 ---
 
@@ -1733,10 +1733,13 @@ canonical_text: >-
   emitted only after the token delete succeeds, never with a failure result. Settings shows Connect when no GitHub token is
   stored and Disconnect only when one is; reached any other way while not connected, cmd.github.disconnect is refused
   with a not-connected error (the dispatcher's blocked_state_required with reason not connected), changing no token
-  and emitting no event (Jared, card TS-Q2, 2026-11-29). How a result carries credential_unavailable is a recorded gap (provenance: gap; gap_note:
-  cmd.github.disconnect binds no owner result schema, its production wiring row having no result_schema_ref, and the
-  CV-333 UICommandError code set is closed without it; the code is reserved for that owner result once one is bound
-  to this command). The CV-333 codes travel in UICommandResponse.error as usual.
+  and emitting no event (Jared, card TS-Q2, 2026-11-29). credential_unavailable is carried in the shared-runtime owner error
+  Plans/shared_runtime_command_contracts.schema.json#/$defs/command_error, whose code is an open lowercase identifier
+  rather than a closed list, with category external_dependency and retryability retry_after_state_change; it reaches
+  the caller through that schema's command_result_envelope, which UICommandResponse binds by owner_result_schema_ref
+  and owner_result_ref. The production wiring row catalog.github_disconnect still omits its result_schema_ref, which
+  is that row's own typed-args/result obligation and not a second place the code can go. The CV-333 codes travel in
+  UICommandResponse.error as usual, and the closed CV-333 code set gains no value.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -3226,9 +3229,13 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
 
   Owner-refusal rule for chat commands (this unit states it for every chat unit that cites it). Result carrier -
   ChatOwnerCommandResultV2 has no field for the kind or the detail, and its digest binds the original result on
-  replay, so carrying them is a recorded gap (provenance: gap; gap_note: a successor edition of
-  ChatOwnerCommandResultV2 must add both, keep a reader for the V2 shape and digest, and constrain each detail to its
-  kind and command, as its own schema task; this unit does not widen the closed V2 result). Each detail belongs to one
+  replay, so the successor edition carries them: ChatOwnerCommandResultV3 in
+  Plans/application_workflow_contracts.schema.json keeps every V2 field and adds refusal_kind (string, one of the
+  twelve shared owner error kinds of the Typed error vocabulary in Plans/Commands_System.md) and refusal_detail
+  (string,
+  present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
+  below. A reader for the V2 shape and digest stays, replayed V2 results keep their original bytes and digest, and
+  authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
   kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
   already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
   precondition_failed, cmd.chat.web.cancel; web_operation_not_terminal, precondition_failed,
@@ -3244,8 +3251,13 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with
   blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable. An
   owner never returns command_not_registered through this result, and a cancelled outcome carries no response error.
-  Which of outcome rejected or blocked a refusal returns is not stated (provenance: gap; gap_note: no owner text says
-  when a refusal is rejected and when it is blocked).
+  Every refusal this rule declares returns outcome rejected, and outcome blocked never carries one: a refusal refuses
+  the request as sent and leaves nothing durably pending, which is what rejected states, while blocked belongs to an
+  admitted operation the owner parks on a declared condition, and no chat command in this catalog declares one. A
+  create the worktree owner refuses returns rejected for every kind, its precondition_failed details included, as
+  the create-worktree unit of Plans/assistant-chat-design.md states, and an indeterminate effect is no refusal at all:
+  the
+  owner outcome is unknown and the dispatcher result is recovery_required.
 
 
   Current projects-refresh contract: No project is genuine application scope, with a named fixed Computer after
