@@ -408,8 +408,8 @@ window.addEventListener('keydown', e => {
   if (step) { o55fsStepAt = performance.now(); o55fsStepDir = e.key === ' ' && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key]; return; }
   /* INTEG4 fix 1 (A152 M2) and fix 2 (R153): a key the take-over's rule gives to anything but the document (a focused or
      pressed roster row or background, a widget, a node outside the document, Ctrl on macOS) gets no note, so a pending
-     wheel's movement of the document is never landed as the key's */
-  if (o55fsEdgeOwner(e, sc, e.key === 'End') === 'other') return;
+     wheel's movement of the document is never landed as the key's; nor is 'unknown' (R155: a press the page removed) */
+  if (o55fsEdgeOwner(e, sc, e.key === 'End') !== 'doc') return;
   const k = o55fsEdge = { at: performance.now(), end: e.key === 'End', top: sc.scrollTop };
   const watch = () => { if (o55fsEdge !== k) return; const s = root.querySelector('#settings-document'); if (s) o55fsEdgeScroll(s); if (o55fsEdge === k) requestAnimationFrame(watch); };
   requestAnimationFrame(watch);

@@ -1760,6 +1760,98 @@ export async function headerEndRoute(t, surface) {
 	}
 	for (const row of headerEndVerdict(runs)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
 }
+/* INTEG4 fix 4 (R155 M1): the card or the close button is removed by the click that entered the chapter, so the pressed
+   node is disconnected (o55fsPressed null after renderApp) and focus falls to the body: the shared owner rule reads the
+   key's owner as 'unknown'. The take-over declined it (!== 'doc'), but FO-248P's note armed on 'other' alone, so a pending
+   120 px wheel over #settings-document was landed as End's: the document went to the bottom, 19,179 px (19,214 in the
+   sandbox) in Code & Tools and 5,235 px in AI & Providers, 38 of 45 trials on the RTX 3090, the Quadro P1000 and the Mac,
+   and 5 of 5 for the Details close, where main moves only the wheel's 120 px. The 1-token control (the note reading the
+   same 'doc'-only rule) kept the wheel's distance in 45 of 45 + 5 of 5. */
+export const R155_CARD = { card: [['code', 0], ['code', 0], ['code', 4], ['ai', 0], ['ai', 0], ['ai', 4]], details: [['code', 0], ['code', 0], ['code', 4]], notch: 120 };
+export function chapterCardEndVerdict(list, mode = 'card') {
+	const runs = Array.isArray(list) ? list : [];
+	const ran = (r) => !!r && r.pressedGone === true && r.focusBody === true && r.cold > 0 && r.room > 600 &&
+		r.wheel && r.wheel.trusted && r.wheel.inDoc && r.key && r.key.trusted && r.key.focus === 'BODY' &&
+		r.key.at >= r.wheel.at && r.key.at - r.wheel.at < 1000;
+	const kept = (r) => ran(r) && r.afterTop - r.beforeTop >= R155_CARD.notch - 2 && r.afterTop - r.beforeTop <= R155_CARD.notch + 5;
+	const line = (r) => r ? `${r.domain}@${r.delay} ms: document ${r.beforeTop} -> ${r.afterTop} px (room ${r.room}), pressed node gone ${!!r.pressedGone}, focus ${r.key ? r.key.focus : '?'}` : 'no reading';
+	return [
+		{ name: mode === 'details' ? 'every trial closed a setting\'s About/Details side sheet (the close button removed by its own click), then a trusted wheel over the document outside the side sheet, then End, with unmounted pages and room ahead' : 'every trial was a trusted click on a Settings Home chapter card (the card removed by its own click), then a trusted wheel over the document outside any roster, then End, with unmounted pages and room ahead', ok: runs.length > 0 && runs.every(ran), detail: runs.filter((r) => !ran(r)).map(line).join('; ') || `${runs.length} trials` },
+		{ name: 'the document moved only the wheel\'s distance (main\'s behaviour; R155 M1)', ok: runs.length > 0 && runs.every(kept), detail: runs.map(line).join('; ') || 'no trial' }
+	];
+}
+export async function chapterCardEndRoute(t, surface, mode = 'card') {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface), runs = [];
+	const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
+	for (const [domain, delay] of mode === 'details' ? R155_CARD.details : R155_CARD.card) {
+		await a152Chapter(t, f, 'general', 700);
+		if (mode === 'details') await a152Chapter(t, f, domain, 700);
+		let clicked;
+		if (mode === 'details') {
+			/* a setting's About button of the first view opens the side sheet, whose Close button removes itself on its click */
+			const about = await f.evaluate(() => {
+				const d = document.querySelector('#pm-settings-root #settings-document'), b = d.getBoundingClientRect();
+				const btn = [...d.querySelectorAll('button.o55-about')].find((e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.top > b.top + 8 && r.bottom < b.bottom - 8; });
+				if (!btn) return null;
+				const r = btn.getBoundingClientRect();
+				return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			});
+			if (!about) { t.log(`${surface} details End ${domain}: no About button in the first view`); runs.push(null); continue; }
+			await t.page.mouse.click((off ? off.x : 0) + about.x, (off ? off.y : 0) + about.y); await t.page.waitForTimeout(500);
+			clicked = await f.evaluate(() => {
+				const btn = [...document.querySelectorAll('#pm-settings-root button[data-action="close-details"]')].find((e) => e.getClientRects().length);
+				if (!btn) return null;
+				window.__pscCardGone = btn;
+				const r = btn.getBoundingClientRect();
+				return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			});
+			if (!clicked) { t.log(`${surface} details End ${domain}: no close-details button`); runs.push(null); continue; }
+		} else {
+			/* back to Settings Home, then the chapter card itself (its click replaces the home page, so the card goes) */
+			await f.locator('#pm-settings-root .side-link[data-action="home"]').first().click();
+			await f.waitForFunction(() => !!document.querySelector('#pm-settings-root .domain-card[data-domain="code"]'), null, { timeout: 5000 }).catch(() => {});
+			await t.page.waitForTimeout(500);
+			clicked = await f.evaluate((dom) => {
+				const el = document.querySelector(`#pm-settings-root .domain-card[data-domain="${dom}"]`);
+				if (!el) return null;
+				el.scrollIntoView({ block: 'center', behavior: 'instant' });
+				window.__pscCardGone = el;
+				const r = el.getBoundingClientRect();
+				return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			}, domain);
+			if (!clicked) { t.log(`${surface} card End ${domain}: no chapter card`); runs.push(null); continue; }
+		}
+		await t.page.mouse.click((off ? off.x : 0) + clicked.x, (off ? off.y : 0) + clicked.y);
+		await f.waitForFunction((dom) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === dom, domain, { timeout: 5000 }).catch(() => {});
+		await t.page.waitForTimeout(600);
+		const pre = await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), b = d.getBoundingClientRect();
+			const R = window.__pscCard = { wheel: null, key: null };
+			const watch = (e) => { if (!e.isTrusted || (e.type === 'keydown' && e.key !== 'End')) return; const x = { at: e.timeStamp, trusted: e.isTrusted, inDoc: d.contains(e.target), focus: document.activeElement.tagName }; if (e.type === 'wheel') R.wheel = R.wheel || x; else R.key = R.key || x; };
+			const opt = { capture: true, passive: true };
+			window.addEventListener('wheel', watch, opt); window.addEventListener('keydown', watch, opt);
+			R.close = () => { window.removeEventListener('wheel', watch, opt); window.removeEventListener('keydown', watch, opt); const { close, ...o } = R; return { ...o, afterTop: Math.round(d.scrollTop) }; };
+			return {
+				pressedGone: !window.__pscCardGone?.isConnected,
+				focusBody: document.activeElement === document.body,
+				beforeTop: Math.round(d.scrollTop),
+				room: Math.round(d.scrollHeight - d.clientHeight - d.scrollTop),
+				cold: d.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,
+				pt: { x: b.left + b.width * 0.65, y: b.top + b.height * 0.55 },
+			};
+		});
+		await t.page.mouse.move((off ? off.x : 0) + pre.pt.x, (off ? off.y : 0) + pre.pt.y);
+		await t.page.mouse.wheel(0, R155_CARD.notch);
+		if (delay) await t.page.waitForTimeout(delay);
+		await t.page.keyboard.press('End');
+		await t.page.waitForTimeout(1300);
+		const r = { domain, delay, mode, ...pre, ...(await f.evaluate(() => window.__pscCard.close())) };
+		t.log(`${surface} ${mode} card End: ${JSON.stringify(r)}`);
+		runs.push(r);
+	}
+	for (const row of chapterCardEndVerdict(runs, mode)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
 /* A152 M4: alternating General and Code & Tools from the rail must let each replaced chapter document go. Each visit's
    page body is held by a WeakRef; after two collections, a body still alive but disconnected is a retained old root.
    Main retains none; A152: integration kept 47 roots (95,058 elements, +86 MiB) after 48 visits. */
@@ -1812,6 +1904,10 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 End after a press on the roster background during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface, 'background');
 	/* INTEG4 fix 3 (R154 M1): Settings text press, then an app-header press outside Settings, then End */
 	tests[`R93 #4 End after a press in the app header outside Settings leaves the document still (${surface})`] = (t) => headerEndRoute(t, surface);
+	/* INTEG4 fix 4 (R155 M1): a Settings Home chapter card, then a Details side sheet's Close button: each removes the
+	   pressed node on its own click, which leaves the key's owner 'unknown' with focus on the body */
+	tests[`R93 #4 End after a Settings Home chapter card during a document wheel leaves the document at the wheel's distance (${surface})`] = (t) => chapterCardEndRoute(t, surface);
+	tests[`R93 #4 End after closing a setting's Details sheet during a document wheel leaves the document at the wheel's distance (${surface})`] = (t) => chapterCardEndRoute(t, surface, 'details');
 	tests[`R93 #4 a wheel up as End reaches the bottom holds (${surface})`] = (t) => reverseAfterEndRoute(t, surface);
 	tests[`R93 #4 chapter switches release the replaced chapter documents (${surface})`] = (t) => chapterLifetimeRoute(t, surface);
 	/* FO-245 round 5 (option C) reverted the End/Home key listener, so End smooth-scrolled through unmounted pages again,

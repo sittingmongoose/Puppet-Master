@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -809,7 +809,7 @@ const modeSpread = (img, rect) => {
 	assert.match(note, /if \(t && t\.nodeType === 1 && \(t\.isContentEditable \|\| t\.closest\(O55FS_EDGE_TEXT\)\)\) return;/, 'never from a text field');
 	// INTEG4 fix 1 (A152 M2): a key whose focus is in a scroller of the document that takes it (a focused provider row of
 	// the roster) gets no note, so a pending wheel's move of the document is never landed as that key's
-	assert.match(note, /O55FS_STEP_KEYS\[e\.key\]; return; \}\n\s*if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) === 'other'\) return;\n\s*const k = o55fsEdge = /, 'the owner rule (focused or pressed inner scroller, widget, outside node, macOS Ctrl) is tested after the step keys, before the note is made');
+	assert.match(note, /O55FS_STEP_KEYS\[e\.key\]; return; \}\n\s*if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) !== 'doc'\) return;\n\s*const k = o55fsEdge = /, 'the owner rule (focused or pressed inner scroller, widget, outside node, macOS Ctrl) is tested after the step keys, before the note is made');
 	// INTEG4 fix 1 (A152 M4): every render lets go of disconnected sections in the never-laid-out set, as in the skipped set
 	assert.match(code, /for \(const s of o55fsSkipped\) if \(!s\.isConnected\) o55fsSkipped\.delete\(s\);\s*for \(const s of o55fsUnseen\) if \(!s\.isConnected\) o55fsUnseen\.delete\(s\);\s*if \(o55fsPressed && !o55fsPressed\.isConnected\) o55fsPressed = null;\n  return r;\n\};/, 'renderApp prunes o55fsUnseen of a replaced chapter\'s sections (A152 M4: 47 retired chapter roots held) and lets go of a disconnected pressed node (R153 L3)');
 	assert.equal((code.match(/new (?:Set|Map)\(/g) || []).length, 5, 'five strong collections: main\'s End/Home key set, and four that can hold sections (pending, skipped, unseen, fresh), each pruned or reset; a new one is reviewed here');
@@ -887,7 +887,7 @@ const modeSpread = (img, rect) => {
 	const order = ['!e.isTrusted || e.isComposing || e.defaultPrevented) return;', "e.metaKey ? e.key === 'ArrowDown' : e.key === 'End'", "e.metaKey ? e.key === 'ArrowUp' : e.key === 'Home'", '!(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()', "if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;", 'sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0', 'e.preventDefault()'];
 	last = -1;
 	for (const g of order) { const i = take.indexOf(g); assert.ok(i > last, `in order, before the cancel: ${g}`); last = i; }
-	assert.match(code, /\n  if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) === 'other'\) return;\n  const k = o55fsEdge = /, 'FO-248P\'s note reads the same rule and declines what it gives to anything but the document (R153 M1, L1)');
+	assert.match(code, /\n  if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) !== 'doc'\) return;\n  const k = o55fsEdge = /, 'FO-248P\'s note reads the same rule and declines what it gives to anything but the document (R153 M1, L1; fix 4 R155: and the \'unknown\' of a press the page removed)');
 	assert.equal((code.match(/o55fsEdgeOwner\(/g) || []).length, 3, 'o55fsEdgeOwner: defined, read by the take-over and by the note');
 	assert.match(mac, /e\.preventDefault\(\);\s*o55fsEdge = \{ at: performance\.now\(\), end, top: sc\.scrollTop \+ \(end \? -1 : 1\) \};\s*o55fsEdgeScroll\(sc\);\n\}\);/, 'then the note\'s own take-over, landing and three-frame hold (no second landing path)');
 	for (const own of ['[role="tablist"]', '[role="tab"]', '[role="listbox"]', '[role="option"]', '[role="menu"]', '[role="slider"]', '[role="spinbutton"]', '[role="grid"]', '[role="tree"]', '[aria-expanded="true"]', '.wpk-row'])
@@ -1338,6 +1338,11 @@ const modeSpread = (img, rect) => {
 			S.press(new Element({ parentElement: roster }));
 			assert.equal(key(), null, 'R153 M1: after a press on the roster background (focus on the body) the note is not armed, so a pending wheel is never landed as End');
 			assert.equal(key({ target: new Element({ parentElement: roster }) }), null, 'A152 M2: nor with a roster row focused');
+			/* INTEG4 fix 4 (R155 M1): the chapter card and the Details close button are removed by their own click, so the
+			   pressed node is disconnected and the owner reads 'unknown'; the note must not arm on it either */
+			const gone = new Element({ parentElement: sc, isConnected: false });
+			S.press(gone);
+			assert.equal(key(), null, 'R155 M1: a press the page removed on its click (a Settings Home chapter card, a Details close) is not the document\'s: the note stays unarmed, as the take-over already did');
 			S.press(new Element({ parentElement: sc }));
 			assert.ok(key(), 'after a press on the document\'s text the note is armed (the browser scrolls the document)');
 			assert.ok(key({ ctrlKey: true }), 'Ctrl+End off macOS arms it too'); }
@@ -1346,5 +1351,69 @@ const modeSpread = (img, rect) => {
 			assert.equal(key({ ctrlKey: true }), null, 'R153 L1: on macOS Ctrl+End does not arm the note');
 			assert.ok(key(), 'plain End does'); }
 	}
-	console.log('PASS R153: one owner rule for the take-over and the note: a pressed roster background, a focused roster row, widgets, text fields, outside presses and macOS Ctrl are not the document\'s');
+	console.log('PASS R153: one owner rule for the take-over and the note: a pressed roster background, a focused roster row, widgets, text fields, outside presses, a press the page removed and macOS Ctrl are not the document\'s');
+}
+
+/* INTEG4 fix 3 (R154 M1) and fix 4 (R155 M1): the two verdicts and the three rows R155 found unjoined. R155 L1: this
+   selftest never imported or tested headerEndVerdict and never pinned the R154 app-header row as a live test on both
+   surfaces. Fix 4 adds the Settings Home chapter-card row and the Details-close row; both are judged by the document's
+   movement against the wheel's 120 px, so a revert of 46-first-screen.js:412 is caught by behaviour (the wheel's move
+   landed as End's: 19,179 px normal, 19,214 sandbox, 5,235 in AI & Providers), not only by the source pin. */
+{
+	const hd = (o = {}) => ({
+		presses: [{ trusted: true, inDoc: true, shell: false, tag: 'P' }, { trusted: true, inDoc: false, shell: true, tag: 'DIV' }],
+		before: { body: true, top: 0, cold: 7, room: 900 }, key: { trusted: true, prevented: false, focus: 'BODY' }, after: { top: 0, room: 900 }, ...o,
+	});
+	const hdOk = (r) => headerEndVerdict([r]).map((x) => x.ok);
+	assert.deepEqual(hdOk(hd()), [true, true], 'R154: a text press, then an app-header press, End left uncancelled and the document still, passes');
+	assert.equal(hdOk(hd({ key: { trusted: true, prevented: true, focus: 'BODY' } }))[1], false, 'R154 M1: End cancelled (the pressed paragraph kept as its scroller) fails');
+	assert.equal(hdOk(hd({ after: { top: 19179, room: 0 } }))[1], false, 'and the document 19,179 px down fails');
+	assert.equal(hdOk(hd({ before: { body: false, top: 0, cold: 7, room: 900 } }))[0], false, 'a trial not from body focus is not judgeable');
+	assert.equal(hdOk(hd({ presses: [hd().presses[0]] }))[0], false, 'both presses are needed (text, then the app header)');
+	assert.equal(hdOk(hd({ presses: [{ trusted: false, inDoc: true, shell: false, tag: 'P' }, hd().presses[1]] }))[0], false, 'a synthetic press is not one');
+	assert.equal(headerEndVerdict([])[0].ok, false, 'no trial is not judgeable');
+	assert.ok(R154_HEADER.trials >= 3, `R154: at least three trials (${R154_HEADER.trials})`);
+	// fix 4: a Settings Home chapter card (or a Details side sheet's Close) removes the pressed node on its own click
+	const card = (o = {}) => ({
+		domain: 'code', delay: 0, mode: 'card', pressedGone: true, focusBody: true, cold: 7, room: 19059, beforeTop: 0,
+		wheel: { at: 100, trusted: true, inDoc: true, focus: 'BODY' }, key: { at: 100, trusted: true, inDoc: false, focus: 'BODY' }, afterTop: R155_CARD.notch, ...o,
+	});
+	const cOk = (list, mode = 'card') => chapterCardEndVerdict(list, mode).map((x) => x.ok);
+	assert.deepEqual(cOk([card(), card({ domain: 'ai' }), card({ delay: 4 })]), [true, true], 'R155: every trial kept the wheel\'s 120 px, so the row passes');
+	assert.deepEqual(cOk([card({ mode: 'details', wheel: { at: 100, trusted: true, inDoc: true, focus: 'BODY' } })], 'details'), [true, true], 'the Details-close mode passes the same way');
+	assert.equal(cOk([card({ afterTop: 19179 })])[1], false, 'R155 M1: the document flung to the bottom (19,179 px) fails this row: the wheel\'s move was landed as End\'s');
+	assert.equal(cOk([card({ afterTop: 19214 })])[1], false, 'the sandbox\'s 19,214 px fails too');
+	assert.equal(cOk([card({ domain: 'ai', afterTop: 5235 })])[1], false, 'and AI & Providers\' 5,235 px');
+	assert.equal(cOk([card({ afterTop: 0 })])[1], false, 'a document that did not move at all fails (End took the wheel\'s place)');
+	assert.equal(cOk([card({ afterTop: R155_CARD.notch + 40 })])[1], false, 'a move past the wheel\'s distance by more than 5 px fails');
+	assert.equal(cOk([card({ pressedGone: false })])[0], false, 'the pressed node must be gone: otherwise the sequence never reached the unknown owner');
+	assert.equal(cOk([card({ focusBody: false })])[0], false, 'focus must have fallen to the body');
+	assert.equal(cOk([card({ cold: 0 })])[0], false, 'unmounted pages ahead are needed (the note\'s own condition)');
+	assert.equal(cOk([card({ wheel: { at: 100, trusted: true, inDoc: false, focus: 'BODY' } })])[0], false, 'the wheel must be over the document');
+	assert.equal(cOk([card({ wheel: { at: 100, trusted: false, inDoc: true, focus: 'BODY' } })])[0], false, 'and trusted');
+	assert.equal(cOk([card({ key: null })])[0], false, 'End is needed');
+	assert.equal(cOk([card({ key: { at: 5000, trusted: true, inDoc: false, focus: 'BODY' } })])[0], false, 'End must follow the wheel within a second');
+	assert.ok(R155_CARD.card.length >= 6 && R155_CARD.details.length >= 3, `fix 4: at least six card trials and three Details-close trials (${R155_CARD.card.length}/${R155_CARD.details.length})`);
+	assert.ok(R155_CARD.card.some(([, d]) => d === 0) && R155_CARD.card.some(([, d]) => d > 0), 'both an immediate End and one a few ms after the wheel');
+	// live on both surfaces: the R154 app-header row (R155 L1) and fix 4's two rows
+	for (const surface of ['normal', 'sandbox']) {
+		const header = `R93 #4 End after a press in the app header outside Settings leaves the document still (${surface})`;
+		assert.equal(typeof tests[header], 'function', `R155 L1: the R154 app-header row is a live test on the ${surface} surface`);
+		assert.ok(live(String(tests[header]), /headerEndRoute\(t, surface\)/), 'the app-header row runs headerEndRoute');
+		const cards = `R93 #4 End after a Settings Home chapter card during a document wheel leaves the document at the wheel's distance (${surface})`;
+		const details = `R93 #4 End after closing a setting's Details sheet during a document wheel leaves the document at the wheel's distance (${surface})`;
+		assert.equal(typeof tests[cards], 'function', `fix 4: the chapter-card row is a live test on the ${surface} surface`);
+		assert.ok(live(String(tests[cards]), /chapterCardEndRoute\(t, surface\)/), 'the chapter-card row runs chapterCardEndRoute');
+		assert.equal(typeof tests[details], 'function', `fix 4: the Details-close row is a live test on the ${surface} surface`);
+		assert.ok(live(String(tests[details]), /chapterCardEndRoute\(t, surface, 'details'\)/), 'the Details-close row runs chapterCardEndRoute in its details mode');
+	}
+	// the route's real sequence, as written: the card (or the side sheet's Close) clicked, a trusted wheel, then End
+	const route = String(chapterCardEndRoute);
+	assert.ok(route.includes('.side-link[data-action="home"]') && route.includes('.domain-card[data-domain="') && route.includes('__pscCardGone = el'), 'the card mode returns to Settings Home, holds the card it is about to click and clicks it');
+	assert.ok(route.includes('.o55-about') && route.includes('button[data-action="close-details"]') && route.includes('__pscCardGone = btn'), 'the details mode opens a setting\'s About side sheet, holds its Close button and clicks it');
+	assert.ok(route.includes('__pscCardGone?.isConnected') && route.includes('document.activeElement === document.body'), 'and records that the clicked node is gone with focus on the body (the unknown owner)');
+	assert.ok(live(route, /await t\.page\.mouse\.wheel\(0, R155_CARD\.notch\);\n\t*if \(delay\) await t\.page\.waitForTimeout\(delay\);\n\t*await t\.page\.keyboard\.press\(/) && route.includes("keyboard.press('End')"), 'a trusted wheel of the notch, then End after its delay');
+	assert.ok(live(route, /for \(const row of chapterCardEndVerdict\(runs, mode\)\) await t\.check\(/), 'and it judges with its mode');
+	assert.ok(live(route, /window\.__pscCard\.close\(\)/) && route.includes('afterTop: Math.round(d.scrollTop)'), 'the reading is taken after the key, from the document itself');
+	console.log('PASS R154/R155 rows: the app-header verdict, and the Settings Home chapter card and Details-close rows that keep only the wheel\'s distance (a round trip to the top or the bottom fails as R155 M1 did), live on both surfaces');
 }
