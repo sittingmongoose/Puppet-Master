@@ -28177,8 +28177,36 @@ html[data-o55-solid] body > [data-o55-held] .pm56-host { visibility: hidden !imp
    The flash is one empty element, so the click frame can paint it; the real scrim replaces it on the next
    frame, already at full dim. A held open keeps that dim and hides only the window. */
 /* one cheap full-screen layer: the same dim as .o55-scrim, and no second copy of the NieR ground's
-   scanline hatch over the whole screen */
-#o55-open-scrim { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; background: color-mix(in srgb, var(--background) 74%, transparent); }
+   scanline hatch over the whole screen. Liquid Glass paints its own scrim (a veil over a frosted print of
+   the wallpaper, glass.css), and only that package can read its frost; the click's dim is therefore the
+   plain mix in every look, as round 2 had it. Measured (2026-11-29, GTX 1070 Ti, both surfaces, sandbox):
+   the cover + this dim is the settled open's pixels outside the window exactly in Basic, Friendly, Retro
+   and NieR, light and dark (0.00 % of them differ by more than 8 levels), and Glass Dark/Light change by
+   at most the difference between this mix and Glass's own scrim when the window takes the dim over. */
+/* The cover of the click's first frame (FO-253 round 3, 60-ui-core.js open): the app is covered there, and
+   hidden only in the next frame. Hiding it restyles the whole app (about 23,900 nodes), and with that in the
+   same frame as the first dim (round 2) the click's first answer came 150-233 ms after the press on a cold
+   open (2026-11-29, GTX 1070 Ti, Glass Dark; main 50 ms). The cover is one element, so the first frame
+   stays as cheap as main's; the window is built in the frame after the hide. It paints what the body paints,
+   the page's own ground (its colour, or in Glass the wallpaper; `inherit`, so no look is named here), which
+   is what the dim shows once the app is hidden: no colour jump between the frames.
+   z-index 2147483002 is set by what it must cover: the app's own top layers are #pmw-overlay (2147481800),
+   #pixelGrid (9999) and, in NieR Mode, the page effects at 2147482650, every one of them a body child that
+   is held (hidden) only in the next frame. So the cover is above all of them, and the dim above the cover;
+   both stay under the look veils (2147483600) and the boot veil. The demo bar (2147482600) is under the
+   cover then, so 60-ui-core.js lifts it over both for the cover's two frames and puts it back with the
+   cover: it is lit at rest and lit under the window, so it never blinks. */
+#o55-open-cover { position: fixed; inset: 0; z-index: 2147483002; pointer-events: none;
+  /* the body's own ground, longhand by longhand so the attachment can be the element's (see below) */
+  background-color: inherit; background-image: inherit; background-position: inherit; background-size: inherit;
+  background-repeat: inherit; background-origin: inherit; background-clip: inherit; }
+/* The cover's box is the viewport and the body's height is the viewport, so its ground paints the same pixels whether
+   it is attached to the view (the body's `fixed`, 60-glass's wallpaper) or to this box (`scroll`, the initial value):
+   same picture, same crop. Attached to the box it is this one layer's paint, once; attached to the view it is a
+   view-space paint on every frame (measured 2026-11-29, GTX 1070 Ti: the click's first frame cost about 100 ms in
+   Glass Dark, more than the rest of the open, and 17 ms in Basic Dark, where there is no picture). */
+#o55-open-cover { background-attachment: scroll; }
+#o55-open-scrim { position: fixed; inset: 0; z-index: 2147483003; pointer-events: none; background: color-mix(in srgb, var(--background) 74%, transparent); }
 #pm-o55-onboarding.o55-hold .o55-scrim { visibility: visible; }
 #pm-o55-onboarding.o55-scrim-lit .o55-scrim { opacity: 1 !important; animation: none !important; }
 .o55-win { position: relative; z-index: 1; width: min(1080px, calc(100vw - 48px)); height: min(720px, calc(100vh - 48px)); display: grid; grid-template-rows: auto minmax(0, 1fr);
@@ -186826,7 +186854,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
   function setInert(on) {
     if (on) {
-      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-open-scrim' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
+      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-open-scrim' && n.id !== 'o55-open-cover' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
     } else {
@@ -186849,8 +186877,9 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      on every computer and in every look: the scrim lies over the page's own ground (10-window.css, data-o55-solid).
      Every redraw of Pip made Chrome re-sort the whole page's layers, three quarters of them the dimmed app's (about
      130-160 ms a second: Basic 680 -> 546, Glass 877 -> 721). This was the slow computers' path (no GPU, or a first
-     opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app goes from the
-     window's first frame, under the click's full dim, and comes back unchanged as the window starts to close, under
+     opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app is not seen from the
+     click's first frame on, under the click's full dim (covered by the page's own ground in that frame, hidden from
+     the next: #o55-open-cover, round 3), and comes back unchanged as the window starts to close, under
      the full scrim, before the window leaves: it is only not drawn (visibility), so its layout, scroll and state stay.
      Checks only: O55.solid.set(false) shows the dimmed live app again (glass-frost-resize measures the frost over it);
      set(null) is the default, hidden. */
@@ -186877,8 +186906,16 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
     });
     installHold.observe(html, { attributes: true, attributeFilter: ['data-theme', 'style'] });
   }
-  let openGen = 0, pendingMount = null;
-  function clearOpenScrim() { const n = document.getElementById('o55-open-scrim'); if (n) n.remove(); }
+  let openGen = 0, pendingMount = null, coverBarZ = null;
+  /* the click's cover and its scrim go together (FO-253 round 3): at the mount, when the window's own scrim has
+     taken over, and when an open is given up before its window was built. The demo bar's own z-index goes back with
+     the cover that outbid it (see open below). */
+  function clearOpenScrim() {
+    const n = document.getElementById('o55-open-scrim'); if (n) n.remove();
+    const c = document.getElementById('o55-open-cover'); if (c) c.remove();
+    const bar = document.getElementById('o55-demo');
+    if (bar && coverBarZ != null) { bar.style.zIndex = coverBarZ; coverBarZ = null; }
+  }
   /* A caller that opens the window and drives it in the same turn (go, back, refresh: the demo bar, the film and
      scenario tools) gets the window built first; close before the build cancels the open. */
   function flushOpen() { const m = pendingMount; if (m) { pendingMount = null; m(); } }
@@ -186899,10 +186936,10 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
   }
   function open(opts) {
     opts = opts || {};
-    /* The scrim dims on the click, and the window is mounted on the next frame. Building it in the click's own
-       turn held the first paint for most of a second, so the app sat undimmed (minor 14). The click adds one
-       empty scrim and returns; the build, the inert app and the theme land on the next frame, under that dim.
-       A window already on screen (Start over) mounts where it is. */
+    /* The scrim dims on the click, and the window is mounted frames later. Building it in the click's own
+       turn held the first paint for most of a second, so the app sat undimmed (minor 14). The click adds the
+       empty scrim (and the cover, FO-253) and returns; the hidden app, the build and the theme land on later
+       frames, under that dim. A window already on screen (Start over) mounts where it is. */
     if (!opts._mount) {
       O55.motion.quiet(2200); /* building the window is expected to be heavy; it never counts as a slow computer */
       /* a new install started in the page (the demo's Reset) turns to Basic Dark in the click's own task, so the
@@ -186915,17 +186952,38 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       const mount = () => { if (mounted || gen !== openGen) return; mounted = true; pendingMount = null; open(Object.assign({}, opts, { _mount: true, _wasShown: wasShown, returnFocus: focus })); };
       if (wasShown) { mount(); return true; }
       pendingMount = mount;
+      /* The cover and the scrim go up in the click's own task, so its first frame paints them (FO-253 round 3): the
+         page's own ground over the app, dimmed, which is what the open shows once the app is hidden. Neither is held
+         (both are outside the held roots, 10-window.css). */
+      if (SOLID && !document.getElementById('o55-open-cover')) {
+        const cover = document.createElement('div');
+        cover.id = 'o55-open-cover'; cover.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cover);
+        /* The demo bar is the one thing over the dim that the open leaves lit: setInert keeps it out of the held app,
+           so the window is drawn over it too. The cover has to outbid the app's own top layers (the NieR page effects
+           at 2147482650), so it is over the bar as well; the bar is lifted over it for the cover's two frames, as it
+           sits at rest, and put back when the cover goes (clearOpenScrim). One inline property on one small element:
+           the frame stays cheap, and the bar does not blink out and back. */
+        const bar = document.getElementById('o55-demo');
+        if (bar && coverBarZ == null) { coverBarZ = bar.style.zIndex; bar.style.zIndex = '2147483004'; }
+      }
       if (!document.getElementById('o55-open-scrim')) {
         const flash = document.createElement('div');
         flash.id = 'o55-open-scrim'; flash.setAttribute('aria-hidden', 'true');
         document.body.appendChild(flash);
       }
-      /* Paint the click's scrim with the app hidden. The visibility change can then restyle the app in this
-         frame, before the next frame builds the window. Keep the scrim itself outside the held roots. */
+      /* The first frame paints the cover and the scrim, and restyles nothing of the app: it answers the click as fast
+         as a plain dim does (the frame callback here only waits for that frame to be the one on screen). The next
+         frame hides the app under the cover, the whole app's restyle in a frame of its own; the one after builds the
+         window, whose mount takes the cover away: the app is hidden by then, and the window's own scrim has taken the
+         dim over. */
       O55.motion.real.raf(() => {
         if (gen !== openGen || mounted) return;
-        if (SOLID) { setSolid(true); setInert(true); }
-        O55.motion.real.raf(mount);
+        O55.motion.real.raf(() => {
+          if (gen !== openGen || mounted) return;
+          if (SOLID) { setSolid(true); setInert(true); }
+          O55.motion.real.raf(mount);
+        });
       });
       return true;
     }
