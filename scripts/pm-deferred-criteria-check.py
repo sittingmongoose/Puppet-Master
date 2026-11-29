@@ -7,12 +7,14 @@ user_approved_incomplete_item each, and the approvals that name them. This check
 1. The registry validates against Plans/deferred_acceptance_criteria_registry.schema.json.
 2. Item ids and plan_unit_ids are unique, and each item_id is dac- followed by its plan_unit_id.
 3. Each approval's plan_unit_ids are sorted, and plan_unit_ids_sha256 is their SHA-256, one id and a newline each.
-4. An item that is not proposed names an approval that lists its unit.
+4. Every unit an approval names is an accepted unit, and an item that is not proposed names an approval that lists its
+   unit and carries exactly the hashes that approval recorded for it.
 5. Each item's unit exists in Plans/.plan_index/plan_units.jsonl with status accepted and the item's artifact as its
    owner_doc.
 6. A proposed or approved item records the hashes of its unit's current canonical_text and acceptance_criteria; an
    approved item whose unit changed must be marked lapsed or closed, and a lapsed item whose hashes match again must
-   be re-approved by a new approval rather than left lapsed.
+   be re-approved by a new approval rather than left lapsed; a closed item's unit must no longer have the recorded
+   acceptance_criteria.
 
 Exit 0 when the registry passes, 2 when it has findings, 1 for input or read errors.
 """
@@ -78,6 +80,12 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
             findings.append({"code": "approval_unit_ids_unsorted", "approval_id": approval_id})
         if unit_ids_hash(unit_ids) != approval["plan_unit_ids_sha256"]:
             findings.append({"code": "approval_unit_ids_hash_mismatch", "approval_id": approval_id})
+        if [entry["plan_unit_id"] for entry in approval["unit_hashes"]] != unit_ids:
+            findings.append({"code": "approval_unit_hashes_not_aligned", "approval_id": approval_id})
+        for unit_id in unit_ids:
+            named = units.get(unit_id)
+            if named is None or named.get("status") != "accepted":
+                findings.append({"code": "approval_names_non_unit", "approval_id": approval_id, "plan_unit_id": unit_id})
 
     seen_items: set[str] = set()
     seen_units: set[str] = set()
@@ -100,6 +108,13 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
                 findings.append({"code": "approval_missing", "item_id": item_id, "approval_id": item["approval_id"]})
             elif unit_id not in approval["plan_unit_ids"]:
                 findings.append({"code": "approval_does_not_name_unit", "item_id": item_id, "approval_id": item["approval_id"]})
+            else:
+                approved = next((e for e in approval["unit_hashes"] if e["plan_unit_id"] == unit_id), None)
+                if approved is None or (
+                    approved["canonical_text_sha256"] != item["canonical_text_sha256"]
+                    or approved["acceptance_criteria_sha256"] != item["acceptance_criteria_sha256"]
+                ):
+                    findings.append({"code": "item_hashes_not_approved", "item_id": item_id, "approval_id": item["approval_id"]})
 
         unit = units.get(unit_id)
         if unit is None:
@@ -110,6 +125,8 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
         if unit.get("owner_doc") != item["artifact"]:
             findings.append({"code": "artifact_not_owner_doc", "item_id": item_id, "owner_doc": unit.get("owner_doc")})
         if state == "closed":
+            if criteria_hash(unit.get("acceptance_criteria") or []) == item["acceptance_criteria_sha256"]:
+                findings.append({"code": "closed_item_criteria_unchanged", "item_id": item_id, "plan_unit_id": unit_id})
             continue
         current = (
             sha256_text(str(unit.get("canonical_text") or "")) == item["canonical_text_sha256"]

@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1530-L1563
+Source lines: L1532-L1565
 
-Source SHA256: `5d5b69b753cfe45ab099b38de8bf3f958083186430b44069b696a3f0c16043c0`
+Source SHA256: `fbe77ca876e18413320c9ae0d74873bb2e11c85f3241d76c77a419d07a480960`
 
 ---
 

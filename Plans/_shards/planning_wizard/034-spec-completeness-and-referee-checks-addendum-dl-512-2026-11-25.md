@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4959-L5246
+Source lines: L4959-L5247
 
-Source SHA256: `e330bf860ac545226452bc9c2fa30cc48df6c18be271f537d76fe2f21e682642`
+Source SHA256: `c9a45f86f27708ef44d24fabba62c13e9ee01499ab7b2cff7733f3960f8b7f4d`
 
 ---
 
@@ -257,7 +257,8 @@ canonical_text: >-
   approval names it, then approved; it becomes closed, its only terminal state, when real acceptance criteria are
   added to its unit (through the PNC-039 successor version or a plan edit), and lapsed when the unit's canonical_text
   or acceptance_criteria change in any other way, and a lapsed item returns to approved only through a new approval
-  that names it and records the unit's new hashes. A lapsed or proposed item defers nothing, so its unit is
+  that names it and records the unit's new hashes, each approval recording, for every unit it names, the hashes it
+  approved. A lapsed or proposed item defers nothing, so its unit is
   incomplete under PWIZ-012. A gap marker, a recorded open question, a risk-sort result or a decision card's option
   text carries no approval authority (PWIZ-110); only an approved item does. The completeness finding stays open,
   carried by the item, until the criteria are written and pass PWIZ-110, and PWIZ-111 when it applies. This

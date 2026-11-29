@@ -143,9 +143,13 @@ acceptance_criteria:
 - This behavior is addressable through ISI-003 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- A GUI project with interactive surfaces gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
+- Every generated plan node whose scope involves UI work has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json, or a ui_element_id resolving in ui/wiring_matrix.json) and inlines no wiring specification; a UI-scoped node without one fails the orchestrator's start-of-tier UI wiring check.
+- At the end of a UI-scoped tier the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
+- python3 scripts/pm-plans-verify.py validate-wiring-matrix
 risk_class: interview_runtime_drift
 reasoning_tier: standard
 context_scope: interview_subagent_integration_standardization

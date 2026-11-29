@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2169-L2551
+Source lines: L2169-L2556
 
-Source SHA256: `2a0a1ad4b040de4a9699f66eb575f004a6bb788ac6f9c5e0068f6cedab323751`
+Source SHA256: `72b2adfa323a4d710ad5a58d5bcc01f8bb04f47569fd35d68d71b09c922cbed3`
 
 ---
 
@@ -357,10 +357,15 @@ canonical_text: >-
   criteria stay in the unit and never count as its acceptance criteria. Once approved, the criteria and their tests
   change only through a successor plan, as PNC-038 requires for any fixture or expectation. Compile certification
   accepts a blocked request as deferred under its current item, while a request drafted from a requirement whose only
-  criteria are placeholders and whose item is missing, proposed or lapsed fails certification closed with a finding
-  naming the requirement, as PWIZ-012's zero-incomplete gate requires. An Activation Decision cannot accept a scope
-  that includes a blocked request or a request that depends on one; a scope without them may proceed. The blocker refs
-  join the plans_to_code_handoff schema change that PNC-038 requires before any compile uses these units.
+  criteria are placeholders and that has no current approved item fails certification closed with a finding naming
+  the requirement, as PWIZ-012's zero-incomplete gate requires. While blocked, such a request's acceptance_criteria
+  is empty and its source_acceptance_unit_ids hold only the requirement's placeholder acceptance units, as lineage
+  that binds no test. An Activation Decision cannot accept a scope
+  that includes a blocked request or a request that depends on one; a scope without them may proceed. The blocker refs, and
+  an empty acceptance_criteria allowed only while status is blocked with a current approved deferral item among them
+  (in Plans/plans_to_code_handoff.schema.json worknode_request and in the worknode_request_construction stage card of
+  Plans/prd_planning_runtime_contracts.json, every other status keeping its criteria required), join the schema change
+  that PNC-038 requires before any compile uses these units.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts gate WorkNode requests; no visual presentation.
 depends_on: [PWIZ-112, PWIZ-110, PWIZ-111, PNC-013, PNC-015, PNC-038]
@@ -368,7 +373,7 @@ unblocks: []
 acceptance_criteria:
   - "A WorkNodeRequest whose source units include a requirement with a current approved deferral item is drafted with status blocked naming the item, is not accepted by Executor intake and materializes no WorkNodeRecord until its criteria are written from the canonical_text, pass PWIZ-110 (and PWIZ-111 when a risk property applies), are added by a successor ApprovedPlanPack version that closes the item, and have their tests bound by PNC-038."
   - "The placeholder criteria never count as acceptance criteria, the criteria are written before any implementation attempt of the request, and an Activation Decision cannot accept a scope that includes a blocked request or a request that depends on one."
-  - "A request drafted from a placeholder-only requirement whose item is missing, proposed or lapsed fails compile certification closed with a finding naming the requirement."
+  - "A request drafted from a placeholder-only requirement without a current approved item fails compile certification closed with a finding naming the requirement; while blocked under an item, its acceptance_criteria is empty and its source_acceptance_unit_ids hold only the placeholder acceptance units, binding no test."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema

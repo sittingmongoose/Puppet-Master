@@ -5205,7 +5205,8 @@ canonical_text: >-
   approval names it, then approved; it becomes closed, its only terminal state, when real acceptance criteria are
   added to its unit (through the PNC-039 successor version or a plan edit), and lapsed when the unit's canonical_text
   or acceptance_criteria change in any other way, and a lapsed item returns to approved only through a new approval
-  that names it and records the unit's new hashes. A lapsed or proposed item defers nothing, so its unit is
+  that names it and records the unit's new hashes, each approval recording, for every unit it names, the hashes it
+  approved. A lapsed or proposed item defers nothing, so its unit is
   incomplete under PWIZ-012. A gap marker, a recorded open question, a risk-sort result or a decision card's option
   text carries no approval authority (PWIZ-110); only an approved item does. The completeness finding stays open,
   carried by the item, until the criteria are written and pass PWIZ-110, and PWIZ-111 when it applies. This

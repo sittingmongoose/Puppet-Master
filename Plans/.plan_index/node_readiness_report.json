@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-29T20:18:15Z",
+  "generated_at_utc": "2026-11-29T21:06:25Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -24827,8 +24827,8 @@
         "source_location": {
           "heading": "ISI-010 - Required Question Submit And Draft State",
           "heading_level": 3,
-          "heading_line": 483,
-          "line": 485,
+          "heading_line": 487,
+          "line": 489,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -24838,8 +24838,8 @@
         "source_location": {
           "heading": "ISI-011 - Runtime Identity Visibility",
           "heading_level": 3,
-          "heading_line": 537,
-          "line": 539,
+          "heading_line": 541,
+          "line": 543,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -30492,8 +30492,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1157,
-          "line": 1159,
+          "heading_line": 1158,
+          "line": 1160,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -31372,8 +31372,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1589,
-          "line": 1591,
+          "heading_line": 1591,
+          "line": 1593,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31394,8 +31394,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1650,
-          "line": 1652,
+          "heading_line": 1652,
+          "line": 1654,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -47917,13 +47917,13 @@
       {
         "actual": "196e062d4fb5dd38b28bbed93d6370e3c9205a29169533116b28d46d2c3cc8e2",
         "error": "pnc019_source_hash_stale",
-        "expected": "2a0a1ad4b040de4a9699f66eb575f004a6bb788ac6f9c5e0068f6cedab323751",
+        "expected": "72b2adfa323a4d710ad5a58d5bcc01f8bb04f47569fd35d68d71b09c922cbed3",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "actual": "fee6e23abff2aafb251f978165fdf014bcfe9a9beba3d805857ddf4212000ec0",
         "error": "pnc019_source_hash_stale",
-        "expected": "e330bf860ac545226452bc9c2fa30cc48df6c18be271f537d76fe2f21e682642",
+        "expected": "c9a45f86f27708ef44d24fabba62c13e9ee01499ab7b2cff7733f3960f8b7f4d",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {

@@ -12716,7 +12716,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1094,
+      "line_count": 1098,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "7c1378ce026f607c92646f99de768e34013eb55588f32b985d343461769fd7f5",
+      "sha256": "37502863caeca35c019a63d388de6bde1a57a7ea0ef39c03126a55bf87041005",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -12762,7 +12762,8 @@
       "validation_surfaces": [
         "Interview DRY route conformance fixtures",
         "python3 scripts/pm-plan-index.py validate",
-        "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
+        "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits",
+        "python3 scripts/pm-plans-verify.py validate-wiring-matrix"
       ]
     },
     {
@@ -17046,7 +17047,7 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 2551,
+      "line_count": 2556,
       "path": "Plans/Plan_To_Node_Compilation.md",
       "plan_unit_count": 29,
       "plan_unit_ids": [
@@ -17108,7 +17109,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "2a0a1ad4b040de4a9699f66eb575f004a6bb788ac6f9c5e0068f6cedab323751",
+      "sha256": "72b2adfa323a4d710ad5a58d5bcc01f8bb04f47569fd35d68d71b09c922cbed3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 29
@@ -17213,7 +17214,7 @@
         "scripts/pm-prd-planning-runtime-validate.py",
         "tests/test_pm_audit_closure.py"
       ],
-      "line_count": 1886,
+      "line_count": 1887,
       "path": "Plans/Planning_Ledger_System.md",
       "plan_unit_count": 27,
       "plan_unit_ids": [
@@ -17274,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "ed1d6d987b1fb097a44f627132583388e7dd0a6596289a9be690514ecc26d5a0",
+      "sha256": "6d42173707b1250814a918e54142b838fc17d832f53a421ca3efd2a7b9e32626",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17384,7 +17385,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 5246,
+      "line_count": 5247,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 39,
       "plan_unit_ids": [
@@ -17458,7 +17459,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "e330bf860ac545226452bc9c2fa30cc48df6c18be271f537d76fe2f21e682642",
+      "sha256": "c9a45f86f27708ef44d24fabba62c13e9ee01499ab7b2cff7733f3960f8b7f4d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 38,
@@ -17743,7 +17744,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2127,
+      "line_count": 2129,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17779,7 +17780,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "5d5b69b753cfe45ab099b38de8bf3f958083186430b44069b696a3f0c16043c0",
+      "sha256": "fbe77ca876e18413320c9ae0d74873bb2e11c85f3241d76c77a419d07a480960",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25307,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T20:18:13Z",
+  "generated_at_utc": "2026-11-29T21:06:23Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
