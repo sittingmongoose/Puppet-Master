@@ -740,7 +740,14 @@ def _atomic_write(path, raw):
 
 def format_ms(ms):
     ms = u64(ms, 'clock/ms')
-    stamp = _dt.datetime.fromtimestamp(ms // 1000, tz=_dt.timezone.utc)
+    try:
+        stamp = _dt.datetime.fromtimestamp(ms // 1000, tz=_dt.timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        shared_refuse(StorageRefusal('clock/format/range'))
+    if not 1 <= stamp.year <= 9999:
+        # A modeled clock can advance past the calendar CV-253's profile can name (TOOL-ISSUES T315):
+        # refuse with a code instead of letting strftime raise a bare ValueError.
+        shared_refuse(StorageRefusal('clock/format/range'))
     text = stamp.strftime('%Y-%m-%dT%H:%M:%S') + '.%03dZ' % (ms % 1000)
     return _num('clock', NR.storage_time, text, 'clock/format')
 
