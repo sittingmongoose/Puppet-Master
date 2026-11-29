@@ -942,8 +942,8 @@ validation_surfaces:
   - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; the BrainStorm 20 + Grill Me 25 = 45 maximum and the one run-wide question bank, so no per-agent inflation)
   - >-
     provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem
-    boundary, the additive option rows in the three sheets, or the PRD Builder and Planning Wizard start flows naming
-    BSD, Wonderer and Grill Me.
+    boundary, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me; the additive option
+    rows in the three sheets are tested by the same verifier's --browser pass (B1 to B1d).
 risk_class: duplicate_question_inflation_or_persona_skill_conflation
 reasoning_tier: standard
 context_scope: wonderer_and_grill_me_roles
@@ -3661,9 +3661,10 @@ acceptance_criteria:
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/collaboration-verify.mjs" (5.6 Pro concept behaviour check; one Next Round advances exactly one round and promotes nothing)
+  - node "Concepts/chat-assistant-concepts/5.6 Pro/tests/wonderer-grill-verify.mjs" --browser (5.6 Pro concept behaviour check, browser pass; automatic rounds, AR1 to AR6; Pause between rounds on the sheet and switched mid-run on the card and the panel, PB1 to PB6; the live dock between two automatic rounds, AR2)
   - >-
-    provenance: gap; gap_note: no verifier tests automatic rounds, pause_between_rounds being switched while the room
-    runs, or the room's dock tone between two automatic rounds.
+    provenance: gap; gap_note: no verifier tests ask_everyone_once, the definition revision bump when Pause between
+    rounds is switched, or that an automatic round start dispatches no command.
 risk_class: chat_room_waits_without_cause
 reasoning_tier: standard
 context_scope: chat_room
