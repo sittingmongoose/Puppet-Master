@@ -25027,6 +25027,15 @@ acceptance_criteria:
 - RuntimeSurfaceReadinessProbe records surface_id, surface_kind, configured_enabled, process_or_port_ref, injection_state, model_visible, ui_visible, roundtrip_state, last_probe_at_ms, failure_reason_code, and recovery_command_ref.
 - Readiness status values are ready, degraded, unavailable, disabled_by_policy, auth_required, restart_required, and namespace_mismatch; unavailable or degraded surfaces block model-visible tool use until recovery is acknowledged.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    No route, command, function or storage port is registered for the readiness probe. Its record, statuses and
+    restart-time trigger are declared here and CV-314 types the probe request and result, but the command
+    catalog, Commands_System, the storage registry and this owner name no surface that dispatches or serves
+    either. Binding one of those existing surfaces would invent it, so the binding stays open: a route, command
+    or runtime owner method that runs the probe, and the storage port that keeps RuntimeSurfaceReadinessProbe,
+    are still needed.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake
@@ -25525,6 +25534,14 @@ acceptance_criteria:
   - Runtime-surface readiness results use state = not_ready, model_visible, ui_visible, roundtrip_ready, degraded, or failed, with reason_code, checked_at, evidence_refs, and retry_after_ms when applicable.
   - Session-prompt inbox events include session_prompt.admitted, session_prompt.rejected, session_prompt.cancelled, and session_prompt.expired with prompt_id, target_thread_id, admission_state, idempotency_key, source_session_id, and redacted_prompt_ref.
   - None of these records stores raw credentials, raw prompts beyond redacted refs, or runtime certification evidence.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The probe request and result below are typed while no callable surface serves them: no route, command,
+    function or storage port is registered for RuntimeSurfaceReadinessProbeRequest or
+    RuntimeSurfaceReadinessResult, and the probe fields appear in no schema or script. CV-307 leaves the same
+    binding open. One route, command or runtime owner method and its storage port must be named once for both
+    units; neither is invented here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1440-L7652
+Source lines: L1440-L7661
 
-Source SHA256: `d00c56e889feea3f09287296be8511dd909e469e46286f1d0e2870b363a89a3c`
+Source SHA256: `5b43ff7ce377aebde19233cff156aa05b60829dc435404eef980d803a041f719`
 
 ---
 
@@ -263,6 +263,15 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The resolver's inputs and emitted record are declared while no route, command, function or storage port is
+    named for the resolver itself in this document, Prompt_Pipeline or the command catalog. Two neighbouring names
+    are not it: models.resolve_plans_to_code_role.v1 is the plans-to-code activation resolver (MS-139) and does
+    not cover this general request, and models.storage.capture_role_resolution.v1 is that route's capture
+    publisher. Consumers (runtime snapshots, inspectors, owner transitions) are named, but the resolver entry
+    point and the port that serves the shared record are still needed; neither is invented here.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
