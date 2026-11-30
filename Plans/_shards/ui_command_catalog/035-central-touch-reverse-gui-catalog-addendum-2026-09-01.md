@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L15184-L15501
+Source lines: L15184-L15502
 
-Source SHA256: `17e0bea1a0cab79d9ff1dae2415801a1f0eb8c6ee339af79a5444674f6ad6466`
+Source SHA256: `567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224`
 
 ---
 
@@ -243,6 +243,7 @@ These 232 rows are the reverse-GUI projection of CS-074. They register no synthe
 | `cmd.backup.recovery_key.acknowledge_saved` | Backup Recovery Key Acknowledge Saved | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_acknowledge_saved` | Settings Backup recovery-key manager and protected Bootstrap recovery; Plans/Settings_System.md; return: Redacted exact-RecoverySet acknowledgement and caller focus. |
 | `cmd.backup.recovery_key.rotate` | Backup Recovery Key Rotate | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_rotate` | Settings Backup recovery-key rotation and Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Redacted add/verify-before-remove rotation receipt and caller focus. |
 | `cmd.backup.recovery_key.reencrypt` | Backup Recovery Key Reencrypt | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_reencrypt` | Settings Backup recovery-key rotation, Backup workspace, Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Exact preview/confirmation/ObservableWork result and caller focus. |
+| `cmd.backup.history.complete` | Backup History Complete | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::backup_history_complete` | Backup missing-repository-history completion, Settings Backup, Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Exact completion work/receipt and caller focus. |
 | `cmd.remote_access.tailscale.connector.check` | Remote Access Tailscale Connector Check | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_connector_check` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
 | `cmd.remote_access.tailscale.connector.restart` | Remote Access Tailscale Connector Restart | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_connector_restart` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
 | `cmd.remote_access.tailscale.identity.reset` | Remote Access Tailscale Identity Reset | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_identity_reset` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
