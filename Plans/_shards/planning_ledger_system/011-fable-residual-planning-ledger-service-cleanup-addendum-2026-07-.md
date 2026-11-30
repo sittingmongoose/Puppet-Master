@@ -4,7 +4,7 @@ Source: `Plans/Planning_Ledger_System.md`
 
 Source lines: L1034-L1298
 
-Source SHA256: `aa5990c16bdac20798cc9d573a1e2c740762df681ba88c25073b7bebff7f874f`
+Source SHA256: `5f150161b363c39aa6bb3e03c238df77cb26e705ef498495d04013ac0afd2c53`
 
 ---
 
@@ -116,7 +116,7 @@ Native Ledger Service event types (PLS-019). A turn appends the event or events 
 | `compile_recorded` | A ledger-to-Plans compile phase or a topic compile writes its targets (PLS-011, PLS-014; the `topic_plan_draft` record). | `turn_id`: non-empty string; `compiled_atom_ids`: array of at least one unique non-empty string; `target_refs`: array of at least one unique non-empty string, the Plans documents, PlanUnits or topic plan drafts written; `summary`: non-empty string. |
 | `audit_recorded` | An audit, repair or closure cycle is recorded (PLS-012, PLS-014; the `topic_audit_cycle` record). | `turn_id`: non-empty string; `audit_id`: non-empty string; `finding_refs`: array of unique non-empty strings; `closure_refs`: array of unique non-empty strings; `summary`: non-empty string. |
 | `recovery_recorded` | `recover_turn` repairs records, projections or handoff state; the repair's record upserts cite it in `source_event_ids` (PLS-015). | `recovered_turn_id`: non-empty string, the turn being recovered; `repaired_conflict_ids`: array of at least one unique non-empty string, the `conflict_id` values of the RecoveryConflict items the repair resolves; `summary`: non-empty string. |
-| `bootstrap_event_imported` | `import_package` brings in an event of a bootstrap ledger, which keeps its `event_id` (PLS-002). | `bootstrap_ledger_id`: string in the `pldg-` id form of `Plans/ledgers/v2/schemas/ledger_core.schema.json` `ledger_id`; `bootstrap_event_type`: non-empty string, the event row's original `event_type`, or, for a row of the bootstrap ledger's event log that has none, its `record_type`; bootstrap `records/*.jsonl` rows are imported as records, not as events; `bootstrap_record`: JSON object, the original event-log record unchanged; `summary`: non-empty string, the record's `summary`, or `bootstrap_event_type` when it has none. |
+| `bootstrap_event_imported` | `import_package` brings in an event of a bootstrap ledger, which keeps its `event_id` (PLS-002). | `bootstrap_ledger_id`: string in the `pldg-` id form of `Plans/ledgers/v2/schemas/ledger_core.schema.json` `ledger_id`; `bootstrap_event_type`: non-empty string, the event row's original `event_type`, or, for a row of the bootstrap ledger's event log that has none, its `record_type`; the bootstrap ledger's record rows are imported as records, not as events; `bootstrap_record`: JSON object, the original event-log record unchanged; `summary`: non-empty string, the record's `summary`, or `bootstrap_event_type` when it has none. |
 
 OpenItemUpdate, the item of `commit_turn` `open_item_updates[]`. Every field is required; the item names an open-item record that the same turn upserts.
 
