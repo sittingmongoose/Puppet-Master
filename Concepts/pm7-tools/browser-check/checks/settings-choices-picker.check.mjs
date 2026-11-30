@@ -114,8 +114,9 @@ const BLOCK = (id) => {
 		/* the current value as the panel's own "now" card writes it, and the setting's choices as the settings
 		   inventory names them (a row may present another list: Theme's row picks a family, its Details a look) */
 		now: ((insp && insp.querySelector('.o55-insp-now-value')) || {}).textContent || '',
-		/* a per-scope setting (each Goal template has its own): the now card lists each scope's value, the picker
-		   sets the shared value, which may be unset, and there is no single default to go back to */
+		/* a per-scope setting (each Goal template has its own): the now card lists each scope's own value, and after
+		   FO-146's owner fix the picker opened from a scope edits that scope's row, so its face names the scoped value,
+		   not one shared value, and there is no single default to go back to */
 		per: !!(insp && insp.querySelector('.o55-insp-now.is-per')),
 		inv: (() => { try { const st = window.PM51 && PM51.setting(id); return st && Array.isArray(st.options) ? st.options.map((o) => String(PM51.valueLabel(id, o && typeof o === 'object' ? o.value : o))) : []; } catch (e) { return []; } })()
 	};
@@ -291,7 +292,7 @@ async function judgeClosed(t, f, where, id) {
 	if (!b.combos) return b;
 	await t.check(`${where}: the picker says it opens a listbox and is closed`, b.popup === 'listbox' && b.expanded === 'false', `aria-haspopup ${b.popup}, aria-expanded ${b.expanded}`);
 	const curName = (b.per ? b.face : b.now).trim().split(' · ')[0];
-	await t.check(`${where}: its name and face say the current value ("${curName}", from ${b.per ? 'the shared value of a per-scope setting' : "the panel's now card"})`, !!curName && b.name.includes(curName) && b.text.includes(curName), `name "${b.name}", text "${b.text}"`);
+	await t.check(`${where}: its name and face say the current value ("${curName}", from ${b.per ? "the picker's own face on the scoped row" : "the panel's now card"})`, !!curName && b.name.includes(curName) && b.text.includes(curName), `name "${b.name}", text "${b.text}"`);
 	await t.check(`${where}: the picker sits inside the panel`, !!b.box && !!b.panel && b.box.left >= b.panel.left - 0.5 && b.box.right <= b.panel.right + 0.5 && b.box.h >= 32, JSON.stringify({ box: b.box, panel: b.panel }));
 	return b;
 }
