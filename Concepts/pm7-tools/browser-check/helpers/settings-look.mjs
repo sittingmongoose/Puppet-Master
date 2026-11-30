@@ -77,7 +77,12 @@ async function openPicker(t, f, setting, what) {
 	const listsOpen = () => f.evaluate(() => [...document.querySelectorAll('.pm51-dd-list')].some((l) => l.getClientRects().length > 0));
 	for (let attempt = 1; attempt <= 3; attempt++) {
 		if (await listsOpen()) {
-			await f.keyboard.press('Escape').catch(() => {});
+			/* Escape goes through the trigger's own locator: `f` is a Frame, and a Frame has no `keyboard`, so the guard
+			   threw `Cannot read properties of undefined (reading 'press')` on the very open list it exists to close
+			   (PM7KIT-833-ESCAPE-OPEN-MENU). The list closes on a document-level keydown, so a press focused on its
+			   trigger reaches it on both surfaces; the page's keyboard is the fallback if the trigger is gone. */
+			const escaped = await trigger.press('Escape', { timeout: 2000 }).then(() => true).catch(() => false);
+			if (!escaped) await t.page.keyboard.press('Escape').catch(() => {});
 			await list.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
 			if (await listsOpen()) await trigger.click({ timeout: 4000 }).catch(() => {});
 			await list.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
