@@ -138,7 +138,28 @@ async function ink(t, f, tag) {
   const loc = f.locator(selector);
   if (!await loc.count()) return; // inspect has already failed the missing host on the baseline.
   // Compare actual ink with that same paused frame with only its svg hidden: tile/background cannot pass for ink.
-  await loc.scrollIntoViewIfNeeded();
+  // FO-193 (row 1064): Playwright's scrollIntoViewIfNeeded waits for the target to hold still before it scrolls, so a badge
+  // that keeps animating spent its whole bound and scrolled nothing — the case lib/checks.mjs's bounded reveal (925) was
+  // written for, which only the shared click can reach. The same work, bounded at 3 s, done in the page: scroll behaviour
+  // forced to auto so the move is a jump, then a nearest-edge scroll of every ancestor that clips the symbol. It never
+  // waits for an animation, and a symbol that did not come wholly into view is logged; its ink read then has to say so.
+  const reveal = async () => {
+    const began = Date.now();
+    const got = await f.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return { gone: true };
+      const style = document.createElement('style');
+      style.textContent = '* { scroll-behavior: auto !important; }';
+      document.head.append(style);
+      try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } finally { style.remove(); }
+      const b = el.getBoundingClientRect();
+      const inView = b.width > 0 && b.height > 0 && b.left >= 0 && b.top >= 0 && b.right <= innerWidth && b.bottom <= innerHeight;
+      return { inView, box: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)], view: [innerWidth, innerHeight] };
+    }, selector).catch(() => ({ gone: true }));
+    if (got.gone) return;
+    if (!got.inView) t.log(`${tag}: the badge symbol did not come wholly into view within ${Date.now() - began} ms (${got.box.join(',')} in ${got.view.join('x')}); its ink read may be clipped`);
+  };
+  await reveal();
   await settled(f);
   await f.evaluate(sel => {
     window.__fo120.paused=document.querySelector(sel).closest('.orbit-stage').getAnimations({subtree:true}).filter(a=>a.playState==='running');
