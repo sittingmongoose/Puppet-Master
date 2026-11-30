@@ -90,7 +90,10 @@
 // (12) the ground under the dim, its own test in all ten looks (--set groundLooks=, --set ground=0 leaves it out): the
 //     window opened, the screen around it against the same screen with every held part, all inside it and every
 //     ::before/::after there visibility: hidden (4e74aef638's hide): at most 0.1 % of pixels differ by more than 3
-//     levels. Red on 125d1fabde in Retro Light/Dark and Friendly Dark; green on the fix in all ten.
+//     levels, no 15x15 block of them by more than 12 levels on average (FINAL60's bar), and no pixel by more than 40
+//     levels beyond the page's own motion. VIBE-KITREAD K1 (FO252-254-KIT-READ): the share alone was about 500 px of the
+//     judged area at any contrast, and the largest difference was only logged, so a 22x22 part and a single 255-level
+//     dot passed. Red on 125d1fabde in Retro Light/Dark and Friendly Dark; green on the fix in all ten.
 import { setLookBySetting } from '../helpers/settings-look.mjs';
 import { decodePng } from '../helpers/activity-cover-pixels.mjs';
 import { INSTALL_PAINTED } from '../helpers/painted-boxes.mjs';
@@ -708,17 +711,58 @@ const REF_ON = () => {
 const REF_OFF = () => { document.getElementById('fo253-ref-style')?.remove(); for (const n of document.querySelectorAll('[data-fo253-ref]')) n.removeAttribute('data-fo253-ref'); return true; };
 const frames2 = (f) => f.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 /* around the window (its box grown by 120 px, the shadow's reach, and the demo bar left out): the share of pixels whose
-   largest channel differs by more than `level`, and the largest difference */
-function groundDiff(a, b, skip, level) {
-	if (a.width !== b.width || a.height !== b.height) return { share: 1, max: 255, n: 0 };
-	let n = 0, off = 0, max = 0;
-	for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+   largest channel differs by more than `level`, the largest difference, and — VIBE-KITREAD K1 (FO252-254-KIT-READ) — the
+   15x15 block whose mean difference is largest and the pixels that differ by more than 40 levels. A share of about
+   500k px cannot see a held part of 22x22 px at any contrast (0.1 % is 500 px), and `max` was only logged; a block's
+   mean (FINAL60's bar: a change of more than 12 grey levels counts, FINAL60-CLOSEFIX-REPORT.md:12) and the strongest
+   pixels see both. */
+export function groundDiff(a, b, skip, level, opts = {}) {
+	const block = opts.block || 15, strong = opts.strong || 40;
+	if (a.width !== b.width || a.height !== b.height) return { share: 1, max: 255, n: 0, block: { mean: 255, at: null, n: 0 }, strong: Infinity };
+	const w = a.width, h = a.height, diff = new Float64Array(w * h), inArea = new Uint8Array(w * h);
+	let n = 0, off = 0, max = 0, strongest = 0;
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
 		if (skip.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) continue;
-		const i = (y * a.width + x) * 4;
+		const i = (y * w + x) * 4;
 		const d = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]));
-		n++; if (d > level) off++; if (d > max) max = d;
+		diff[y * w + x] = d; inArea[y * w + x] = 1; n++; if (d > level) off++; if (d > max) max = d; if (d > strong) strongest++;
 	}
-	return { share: n ? off / n : 0, max, n };
+	return { share: n ? off / n : 0, max, n, block: biggestBlock(diff, inArea, w, h, block), strong: strongest };
+}
+/* the block of the judged area whose mean difference is largest, from a summed-area table over the differences and over
+   which pixels are judged: a block of which less than three quarters is judged (one at the window's edge) is not read */
+function biggestBlock(diff, inArea, w, h, block) {
+	const sw = w + 1, sum = new Float64Array(sw * (h + 1)), cnt = new Float64Array(sw * (h + 1));
+	for (let y = 0; y < h; y++) {
+		let rs = 0, rc = 0;
+		for (let x = 0; x < w; x++) {
+			rs += diff[y * w + x]; rc += inArea[y * w + x];
+			sum[(y + 1) * sw + x + 1] = sum[y * sw + x + 1] + rs;
+			cnt[(y + 1) * sw + x + 1] = cnt[y * sw + x + 1] + rc;
+		}
+	}
+	const at = (t, x, y) => t[y * sw + x];
+	const need = block * block * 3 / 4;
+	let best = { mean: 0, at: null, n: 0 };
+	for (let y = 0; y + block <= h; y++) for (let x = 0; x + block <= w; x++) {
+		const c = at(cnt, x + block, y + block) - at(cnt, x, y + block) - at(cnt, x + block, y) + at(cnt, x, y);
+		if (c < need) continue;
+		const s = at(sum, x + block, y + block) - at(sum, x, y + block) - at(sum, x + block, y) + at(sum, x, y);
+		const mean = s / c;
+		if (mean > best.mean) best = { mean: Math.round(mean * 100) / 100, at: [x, y], n: c };
+	}
+	return best;
+}
+/* row (12)'s verdict: the share it always judged, no block over FINAL60's 12 levels, and no pixel over 40 levels beyond
+   what the page's own motion shows (the reference against a second reference) */
+export function groundVerdict(d, noise, opts = {}) {
+	const share = opts.share ?? 0.001, bar = opts.bar ?? 12, level = opts.level ?? 3, slack = opts.strong ?? 0;
+	const motion = noise && Number.isFinite(noise.strong) ? noise.strong : 0;
+	if (!(d.n > 0)) return { ok: false, why: 'the row judged no pixel (the window covers the screen, or every pixel was skipped)' };
+	if (!(d.share <= share)) return { ok: false, why: `${pct(d.share)} of ${d.n} px differ by more than ${level} levels (bound ${pct(share)})` };
+	if (!(d.block.mean <= bar)) return { ok: false, why: `a 15x15 block at ${JSON.stringify(d.block.at)} differs by ${d.block.mean} levels on average (bar ${bar})` };
+	if (!(d.strong <= motion + slack)) return { ok: false, why: `${d.strong} px differ by more than 40 levels (the page's own motion shows ${motion}; allowed ${motion + slack})` };
+	return { ok: true, why: `${pct(d.share)} of ${d.n} px differ by more than ${level} levels, the largest 15x15 block by ${d.block.mean}, ${d.strong} px by more than 40 (motion ${motion})` };
 }
 async function ground(t, surface, look, f) {
 	const tag = `${look} (${surface})`;
@@ -744,9 +788,10 @@ async function ground(t, surface, look, f) {
 	const ref2 = await screenOf(t);
 	await f.evaluate(REF_OFF);
 	const d = groundDiff(actual, ref, skip, 3), noise = groundDiff(ref, ref2, skip, 3);
-	t.log(`${tag}: ground under the dim: ${pct(d.share)} of ${d.n} pixels around the window differ from every held part hidden by visibility by more than 3 levels (largest ${d.max}); the reference against itself ${pct(noise.share)} (largest ${noise.max}); ${parts} parts held`);
-	if (d.share > 0.001) await t.shot(`fo253-ground-${look}-${surface}`, `${tag}: the open window; what lies under the dim differs from the reference`);
-	await t.check(`${tag}: (12) open: around the window the dim lies over the page's own ground, as with every held part hidden by visibility (4e74aef638's hide): at most 0.1 % of the pixels differ by more than 3 levels`, d.share <= 0.001, `${pct(d.share)} differ by more than 3 levels (largest ${d.max}); reference against itself ${pct(noise.share)}`);
+	const verdict = groundVerdict(d, noise, { level: 3 });
+	t.log(`${tag}: ground under the dim: ${pct(d.share)} of ${d.n} pixels around the window differ from every held part hidden by visibility by more than 3 levels (largest ${d.max}; the largest 15x15 block ${d.block.mean} levels on average at ${JSON.stringify(d.block.at)}; ${d.strong} px differ by more than 40 levels); the reference against itself ${pct(noise.share)} (largest ${noise.max}, block ${noise.block.mean}, ${noise.strong} px over 40); ${parts} parts held`);
+	if (!verdict.ok) await t.shot(`fo253-ground-${look}-${surface}`, `${tag}: the open window; what lies under the dim differs from the reference`);
+	await t.check(`${tag}: (12) open: around the window the dim lies over the page's own ground, as with every held part hidden by visibility (4e74aef638's hide): at most 0.1 % of the pixels differ by more than 3 levels, no 15x15 block of them by more than 12 levels on average, and no pixel by more than 40 levels beyond what the page's own motion shows`, verdict.ok, `${verdict.why} (largest ${d.max}; reference against itself ${pct(noise.share)}, block ${noise.block.mean}, ${noise.strong} px over 40)`);
 	await f.evaluate(() => O55.ui.close());
 	await f.waitForFunction(() => !document.documentElement.hasAttribute('data-o55-open'), null, { timeout: 10000 }).catch(() => {});
 	await sleep(600);
