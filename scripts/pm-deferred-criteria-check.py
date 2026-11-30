@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         "status": "pass" if not findings else "findings",
         "approvals": len(registry.get("approvals", [])) if isinstance(registry, dict) else 0,
         "items_by_state": states,
-        "deferring_items": states.get("approved", 0),
+        "deferring_items": states.get("approved", 0) + states.get("criteria_added", 0),
         "findings": findings,
     }
     print(json.dumps(summary, indent=2, sort_keys=True))

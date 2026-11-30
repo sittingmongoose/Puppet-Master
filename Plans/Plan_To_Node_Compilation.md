@@ -2515,8 +2515,11 @@ canonical_text: >-
   consuming nodes; the user's approval of the item authorizes the receipt without asking the user again only when the
   transaction verifies that the diff from the approved version adds acceptance criteria, and their derived acceptance
   units, to units with current approved items and changes nothing else, and any other change in that version needs the
-  ordinary approval. Fourth, PNC-038 has bound their tests: each new rule's required tests are listed in the request's test_binding
-  (generated_test_ids or reused_test_ids). The item closes only then,
+  ordinary approval. Fourth, the successor version's bounded recompile (PNC-015) fixes each new rule's test target at
+  its WorkGraph construction, as PNC-038 requires, and PNC-038 has bound their tests: each new rule's required tests are
+  listed in the request's test_binding (generated_test_ids or reused_test_ids). A request whose four conditions are all
+  met before its compile is certified leaves blocked before certification; only one still missing a condition is
+  certified as deferral-blocked. The item closes only then,
   recording the successor version, the check results and the binding receipt, and not when the criteria are added: a
   request redrafted from the successor version, including after a restart, stays blocked under the item, now
   criteria_added (PWIZ-112), until that binding succeeds. When all four hold, the request moves from blocked to
@@ -2531,14 +2534,15 @@ canonical_text: >-
   request's acceptance_criteria is empty only when every source unit is deferred. From the successor version on, the
   blocked request carries the requirement's new criteria so that PNC-038 can bind their tests. An Activation Decision cannot accept a scope
   that includes a blocked request or a request that depends on one; a scope without them may proceed. This unit needs a companion change, part of the one
-  PNC-038 requires before any compile uses these units, and no compile uses them until it lands: in
+  PNC-038 requires before any compile uses these units, made together with it, and no compile uses them until it lands: in
   Plans/plans_to_code_handoff.schema.json, a worknode_request blocker_refs field, a blocker_type for a deferral, and an
   empty acceptance_criteria allowed only while status is blocked with a current deferral item among blocker_refs; in
   Plans/prd_planning_runtime_contracts.json, the planunit_normalization, nodeseed_candidate_drafting and
   worknode_request_construction stage cards passing a row or candidate backed by a current approved item through to
   blocked drafting while still rejecting every other placeholder-only row, a worknode_request_construction step that
-  writes the deferred criteria and requests the successor version, issuing that version's approval_cas_receipt and
-  re-pinning preflight currentness to it, an Activation Decision refusal of a scope that holds a blocked request, and a
+  writes the deferred criteria and requests the successor version, whose bounded recompile fixes the new rules' test
+  targets at WorkGraph construction, issuing that version's approval_cas_receipt and
+  re-pinning preflight currentness to it, an Activation Decision refusal of a scope that holds a blocked request or a request that depends on one, and a
   compile-run rule that certifies a compile whose only open requests are deferral-blocked.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts gate WorkNode requests; no visual presentation.

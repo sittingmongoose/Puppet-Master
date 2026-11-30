@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4959-L5260
+Source lines: L4959-L5261
 
-Source SHA256: `a94094dc624f250aeca3eb0fef8186f9f36eba774e327dcde70bfc2ddf7a5d2a`
+Source SHA256: `2dfa5c4cb5f64b73b723fffb95819dad7cf773b7afe58738c48af96626f3e213`
 
 ---
 
@@ -49,8 +49,8 @@ canonical_text: >-
   check only and carries no approval authority: PWIZ-012's zero-incomplete gate still governs approval of any required
   detail left unresolved. A requirement without acceptance criteria whose criteria the user deferred to WorkNode
   creation keeps that finding, carried by its PWIZ-112 user_approved_incomplete_item, and a WorkNodeRequest drafted
-  from it stays blocked under Plans/Plan_To_Node_Compilation.md#PNC-039 until its criteria are written and pass this
-  check. The
+  from it stays blocked under Plans/Plan_To_Node_Compilation.md#PNC-039 until the item closes (PWIZ-112), after its
+  criteria are written, pass this check and have their tests bound. The
   PWIZ-006 Auditor agent, which may run on the same model as the topic, checks the rest, including names that drift
   and prose that contradicts itself. Its findings carry finding_level and repair_required like any review finding and
   go through PWIZ-028's one bounded repair round and affected-rows re-review. A non-blocking finding that remains
@@ -260,7 +260,8 @@ canonical_text: >-
   ones its approval lists. An item's state is proposed until an approval names it, then approved. When the PNC-039
   successor version adds the unit's criteria, the item moves to criteria_added, recording that version and the unit's
   new acceptance_criteria hash, and it still defers the unit. An item defers its unit while its state is approved or criteria_added: the unit
-  then counts as an approved incomplete item under PWIZ-012 and its WorkNodeRequest stays blocked under PNC-039. It
+  stays covered by that one user_approved_incomplete_item under PWIZ-012 and its WorkNodeRequest stays blocked under
+  PNC-039. It
   becomes closed, its only terminal state, from
   criteria_added when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
   their tests are bound under PNC-039, or, from approved, for criteria written in the plan before compilation, when that plan edit's
