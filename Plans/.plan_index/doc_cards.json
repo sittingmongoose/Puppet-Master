@@ -12716,7 +12716,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1106,
+      "line_count": 1107,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "c6360c39cf104261d055bcaee2892e5ed4e7969efb6bb4ce93c0ddd03e92bbd4",
+      "sha256": "db1668dc7a6da0499be5f1eb9de3737f93d0915896c6f6335a93a6bab68e9dac",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -17275,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "5d81262dbb15585863af44287635a91688efc7c2af8d8b6f410823f40cffbd11",
+      "sha256": "7cdce1bdfef61dbc6f64883359f8a18d9034c75665d1638c07a0fbf39c350090",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17744,7 +17744,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2143,
+      "line_count": 2144,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17780,7 +17780,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "7dbd27b91ad7fc1d84ae9c22d6f6936c6dc06fae60cec722b669bbdd5f8c64cc",
+      "sha256": "c1e3352756fc2823d98a9e83449e50042e3efcf4007791c17255b111d3f66365",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25308,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T18:15:17Z",
+  "generated_at_utc": "2026-11-30T18:37:10Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

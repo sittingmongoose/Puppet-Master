@@ -118,7 +118,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
 canonical_text: >-
-  For GUI projects, Interview outputs include ui/wiring_matrix.json and ui/ui_command_catalog.json
+  For GUI projects whose interactive surfaces dispatch UICommand IDs, Interview outputs include
+  ui/wiring_matrix.json and ui/ui_command_catalog.json
   and feed the Contract Layer outputs under the UI wiring SSOTs. GUI wiring is part of the
   Phase 3 (Product/UX) subagent responsibilities.
   Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and

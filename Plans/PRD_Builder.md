@@ -1484,13 +1484,14 @@ canonical_text: >-
   sets resolved_by_source_authority, resolved_by_user_correction or resolved_by_confidence, and when no step does, the
   state is blocked_requires_user_decision. An accepted cmd.prd_builder.conflict.resolve sets resolved_by_user from any
   state with its selected_claim_refs; an empty selection or a selection whose claims carry different values is
-  refused with invalid_args and writes nothing, and a selected ref that is not a claim of the record is the command's
-  missing_claims state. A resolved_by_user resolution stands while every claim it selected is still in
+  refused with invalid_args and writes nothing, and a selected ref that is not an unwithdrawn claim of the record is the command's
+  missing_claims disabled state (code blocked_state_required). A resolved_by_user resolution stands while every claim it selected is still in
   competing_values[]: a claim that joins later is recorded as an overridden claim and changes nothing, and only a
   reopen or the withdrawal of a selected claim reruns the tie-break. Claims are never removed from competing_values[];
   when fewer than two claims remain unwithdrawn, the record keeps its current state if it is resolved_by_user and the
   remaining claim is selected, and otherwise the tie-break runs over the one remaining claim, which its first step
-  selects, and when none remains the state is blocked_requires_user_decision until a new claim joins. No state is terminal: a reopen, or a
+  selects, and when none remains the state is blocked_requires_user_decision until a new claim joins, such as the user's answer
+  through cmd.prd_builder.answer.upsert; the resolve command's claims_present guard means at least one unwithdrawn claim. No state is terminal: a reopen, or a
   change to competing_values[] outside a standing user resolution, replaces the current resolution, which stays in its
   receipt.
   blocked_requires_user_decision is a blocking conflict for approval, and an Approved PRD Pack freezes the records it
