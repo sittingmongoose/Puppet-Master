@@ -943,7 +943,7 @@ validation_surfaces:
   - >-
     provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem
     boundary, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me; the additive option
-    rows in the three sheets are tested by the same verifier's --browser pass (B1 to B1d).
+    rows in the three sheets are tested by wonderer-grill-verify.mjs --browser (B1 to B1d).
 risk_class: duplicate_question_inflation_or_persona_skill_conflation
 reasoning_tier: standard
 context_scope: wonderer_and_grill_me_roles

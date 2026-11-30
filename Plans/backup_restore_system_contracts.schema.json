@@ -7980,15 +7980,18 @@
               "command_id": {
                 "const": "cmd.backup.history.complete"
               }
-            }
+            },
+            "required": [
+              "command_id"
+            ]
           },
           "then": {
             "required": [
-              "repository_id",
-              "repository_revision",
+              "target_project_ids",
               "source_host_id",
               "source_environment_id",
-              "initiating_client_id"
+              "initiating_client_id",
+              "filesafe_decision_ref"
             ]
           }
         }

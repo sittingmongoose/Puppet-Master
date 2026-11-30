@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L70425-L72457
+Source lines: L70425-L72461
 
-Source SHA256: `4e7f193117d28761e58c8c556179afe54bf8bce5c2d7621716439eb973dac918`
+Source SHA256: `372f3d2f0bac68d396b8630675692bfa34291d9c042392aded006979cfce66f7`
 
 ---
 
@@ -959,7 +959,8 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.route_te
   and Plans/event_payloads/w3e/remote_access_route_test_completed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as
+  the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority
   remains RemoteAccessRouteService.test_terminal_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_route_test_completed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -1063,7 +1064,8 @@ canonical_text: 'Newly authored Storage bindings only for restore.state_changed@
   and Plans/event_payloads/w3e/restore_state_changed.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains BackupCoordinator.restore_phase_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody paragraph
+  of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains BackupCoordinator.restore_phase_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_restore_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -1262,7 +1264,8 @@ canonical_text: 'Newly authored Storage bindings only for server.client_pairing_
   and Plans/event_payloads/w3e/server_client_pairing_state_changed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as
+  the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority
   remains ClientTrustRegistry.pairing_phase_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_client_pairing_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -1862,7 +1865,8 @@ canonical_text: 'Newly authored Storage bindings only for server.endpoint_change
   and Plans/event_payloads/w3e/server_endpoint_changed.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ServerCatalogService.endpoint_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody paragraph
+  of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains ServerCatalogService.endpoint_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_endpoint_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}

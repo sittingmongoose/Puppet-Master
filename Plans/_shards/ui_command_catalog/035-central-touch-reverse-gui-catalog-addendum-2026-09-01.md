@@ -4,13 +4,13 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L15184-L15502
 
-Source SHA256: `567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224`
+Source SHA256: `c9c13e9bcc379b086eaa3ea819f422f0eaefffaf76bdb3917bb0f50745fe20e2`
 
 ---
 
 ## Central Touch Reverse-GUI Catalog Addendum - 2026-09-01
 
-These 232 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
+These 233 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
 
 | Command | Label | Owner binding | Sole future handler | Intended GUI consumers / return |
 |---|---|---|---|---|
@@ -258,7 +258,7 @@ plan_unit_id: UCC-152
 unit_type: gui_command_catalog
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: 'The 232 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
+canonical_text: 'The 233 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
   sole future handler routes, deterministic returns, and no synthetic-control requirement. DL-259 D7 B, Jared 2026-10-31:
   the existing Tailscale connector commands serve either their Server owner or the initiating native Client’s local connector.
   Request, result, error, availability, permission, IPC and receipt preserve connector_owner, owner_client_id and the
@@ -286,7 +286,7 @@ gui_classification_reason: This PlanUnit is the exact GUI reverse-coverage catal
 depends_on: [UCC-151, CS-074, FGI-013, RAS-015]
 unblocks: []
 acceptance_criteria:
-- All 232 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
+- All 233 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
 - Existing same-intent controls are rebound; nearby non-equivalent controls are not relabeled and no synthetic control
   is invented merely for coverage.
 - Disabled, keyboard, focus, accessibility, result/error, and exact-return behavior is evidenced before production certification.

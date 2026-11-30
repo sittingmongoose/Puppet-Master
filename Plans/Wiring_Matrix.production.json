@@ -11543,11 +11543,11 @@
         "Read state.commands.backup_history_complete.availability and state.commands.backup_history_complete.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
         "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
         "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
-        "One reviewed Project setup binding serves onboarding/New Project/conversion-to-new; no generic create or clone wrapper. Preserve all nine historical registration kinds, add owner-verified mounted_existing, and native clone plus acquisition provenance for online_import/fork_contribute. Rename changes display name only; refresh remains nullable-Project registry read; remove remains list-only and delete_data remains strong Storage purge. Inspection is read-only evidence, not a linked origin. Source-location repoint and physical move remain distinct. Starters/My starters are file sets; Saved setups are detached own values/things/account choices. Preserve FO-22 and live DL-273 service admission, Git/JJ capabilities, exact remote-create/fork recovery and all receipt joins. Backups use first-policy absent-key CAS, Standard plus Advanced, archive pause and last-good protection. Resolve the selected WorkflowScopeV2: application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their actual Server scope without fabricating a thread; view-only and metadata reads require only their declared owner targets. Project operations use actual immutable Project identity. Never use focus, an empty ID, a sentinel Project, HOME or CWD as authority.",
+        "Admission binds the selected Project, source Host and environment, initiating Client and the current FileSafe decision to the missing-repository-history scope of Plans/Backup_Restore_System.md#BRS-022; the source repository identity, expected source revision, missing-dependency inventory and remote binding are named there with their request fields recorded as a gap.",
         "Permissions PS-144–148 alone composes actual human|mode|build_grant evidence with retained FileSafe, trust, secrets, capabilities, root and parent/receiver ceilings. An app chat or copied receipt conveys no Project mutation/build-grant authority.",
         "Validate the exact operation-declared source/target refs and revisions/hashes. Mutation/execution rechecks the sole writer/lease, permission and Stop/pause/revocation generations at entry and immediately before effect. Read/navigation/local paths validate their declared read target/source/view generation; they do not demand a write lease merely to inspect. Owner-admitted stale/as-of read-only presentation never claims fresh authority or enables effects. Same idempotency key/digest returns the original result; conflict or dedupe unavailable performs no effect.",
         "Preserve initiating Client, captured source scope/object, invocation/correlation token, route, focus, context revision and continuation generation/expiry; return the exact owner result, refusal or paused recovery there. Never retarget to a newly focused tab. A late capture, attachment or draft insertion preserves both the originating thread AND composer destination, or refuses before draft mutation.",
-        "Projects refresh exact effect: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
+        "Completion is an effectful operation separate from browse, verification, restore and activation; the resulting native closure must be recaptured and verified before any new complete-coverage claim, and existing incomplete snapshots and receipts retain their historical truth.",
         "Closed unavailable reasons are owner-projected; no_project_context applies only to actual missing Project targets, not valid app operations. All new handlers remain handler_unavailable."
       ],
       "accessibility_contract": {
@@ -11558,7 +11558,7 @@
       },
       "disabled_reason_projection": "state.commands.backup_history_complete.disabled_reason",
       "effect_contract": {
-        "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
+        "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
           "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
@@ -11600,24 +11600,24 @@
           "test_id": "wiring.catalog.backup_history_complete.accessibility"
         },
         {
-          "test_id": "fb.catalog.backup_history_complete.scope_target",
+          "test_id": "wiring.catalog.backup_history_complete.scope_target",
           "evidence_kind": "dispatcher_fixture",
-          "requirement": "Positive real app/Project target and original exact Project replay; negative wrong scope/Computer/root/owner target; no native proof from fixtures."
+          "requirement": "Positive admission of the selected Project, source Host and environment, initiating Client and current FileSafe decision; negative wrong source Host or environment, missing FileSafe decision, and a broadened missing-dependency scope refuse before effect; no native proof from fixtures."
         },
         {
-          "test_id": "fb.catalog.backup_history_complete.currentness",
+          "test_id": "wiring.catalog.backup_history_complete.currentness",
           "evidence_kind": "state_projection",
-          "requirement": "Changed preview/source/target/permission/Stop/pause or stale caller return refuses before effect, and repeated original key/digest cannot repeat effects."
+          "requirement": "A changed source, target, remote binding or missing-dependency scope since preflight, or a stale caller return, refuses as stale_currentness before any download effect, and a repeated original key/digest cannot repeat effects."
         },
         {
-          "test_id": "fb.catalog.backup_history_complete.owner_return",
+          "test_id": "wiring.catalog.backup_history_complete.owner_return",
           "evidence_kind": "receipt_or_event_assertion",
-          "requirement": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Preserve initiating Client, captured source scope/object, invocation/correlation token, route, focus, context revision and continuation generation/expiry; return the exact owner result, refusal or paused recovery there. Never retarget to a newly focused tab. A late capture, attachment or draft insertion preserves both the originating thread AND composer destination, or refuses before draft mutation."
+          "requirement": "Owner typed result/receipt/projection only; return the exact completion work/receipt, refusal or indeterminate-transport outcome to the initiating route, focus and continuation, and never claim complete coverage from it."
         }
       ],
       "ui_command_id": "cmd.backup.history.complete",
       "ui_element_id": "catalog.backup_history_complete",
-      "ui_location": "Backup missing repository history completion; Settings > Backup; Doctor; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
+      "ui_location": "Backup missing-repository-history completion; Settings Backup; Doctor; return: exact completion work/receipt and caller focus"
     },
     "catalog.backup_browse": {
       "acceptance_checks": [

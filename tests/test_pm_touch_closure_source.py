@@ -96,7 +96,8 @@ class OwnerActionSourceTests(unittest.TestCase):
                 mock.patch.object(validator, "load_json", side_effect=load):
             expected, failures = validator.expected_inventory()
         self.assertEqual(failures, [])
-        self.assertEqual(len(expected), 897)
+        # TS-Q6: the minted cmd.backup.history.complete route adds one more expected entry.
+        self.assertEqual(len(expected), 898)
         self.assertNotIn("ui.guided_tour.keep_layout", expected)
         self.assertNotIn("ui.guided_tour.restore_layout", expected)
 
@@ -429,8 +430,9 @@ class BoundedGapRepairInventoryTests(unittest.TestCase):
         self.assertEqual(sum(c.startswith("cmd.bsd.") for c in admitted), 9)
         self.assertEqual(sum(c.startswith("cmd.chat.context_lens.") for c in admitted), 7)
         self.assertNotIn("cmd.bsd.set", admitted)
-        self.assertEqual(len(rows), 1044)
-        self.assertEqual(len(profiles), 656)
+        # TS-Q6: cmd.backup.history.complete adds TOUCH-BRS-042 and its TCP-BACKUP profile.
+        self.assertEqual(len(rows), 1045)
+        self.assertEqual(len(profiles), 657)
         refresh = {r['command_id']: r for r in json.loads((ROOT / 'Plans/projects_refresh_command_bindings.json').read_text())['commands']}
         for command, (profile_id, owner, unit) in admitted.items():
             with self.subTest(command=command):
@@ -597,7 +599,8 @@ class ForgeReviewAliasConsumerTests(unittest.TestCase):
         self.assertEqual(self.row(self.registry)[:5],
                          ["TOUCH-GHPR-001", "TCP-GITHUB-PR", "command_alias", self.ALIAS, "partial"])
         self.assertEqual(sum(row[3] == self.ALIAS for row in self.registry["rows"]), 1)
-        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1044, 656))
+        # TS-Q6: cmd.backup.history.complete raises both pinned counts by one.
+        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1045, 657))
         binding = self.registry["alias_bindings"][self.ALIAS]
         for field in ("exact_target", "availability_source", "handler_dispatch_token"):
             self.assertEqual(binding[field], self.TARGET)
@@ -904,9 +907,10 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
                 self.assertEqual(rows[action][1:5], ["TCP-CMDSC", "ui_action", action, "partial"])
                 self.assertTrue(rows[action][5].strip())
         self.assertEqual(sum(row[1] == "TCP-CMDSC" for row in registry["rows"]), 16)
+        # TS-Q6: cmd.backup.history.complete moves rows and profiles; exclusions and aliases are unchanged.
         self.assertEqual((len(registry["rows"]), len(registry["profiles"]),
                           len(registry["excluded_tokens"]), len(registry["alias_bindings"])),
-                         (1044, 656, 59, 65))
+                         (1045, 657, 59, 65))
 
     def test_unknown_commands_ids_are_rejected(self) -> None:
         for unknown in self.UNKNOWN:
@@ -933,7 +937,10 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         kinds = {row[3]: row[2] for row in registry["rows"]}
         # 1300, +32 DL-333 resolution 9b History/Vision bridge/Teacher rows, -1 DL-335
         # catalog.chat_worktree_bind_existing (retired; UCC-058 forbids exposing it).
-        self.assertEqual(len(matrix["entries"]), 1331)
+        # The live count also carries Q5c/DL-471 (+2), C-FIX79/DL-2602 (+3) and, from TS-Q6,
+        # catalog.backup_history_complete (+1), matching scripts/pm7-qa2-alignment-check.py and
+        # Plans/pm7_build_contracts.fixtures.json.
+        self.assertEqual(len(matrix["entries"]), 1339)
         for action in self.ALL:
             with self.subTest(action=action):
                 self.assertEqual(kinds[action], "ui_action")
