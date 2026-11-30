@@ -15,9 +15,9 @@
 //     hides it (O55.solid.get() true), and never in the control's;
 // (2) close frame 0: from the close (called at the start of an animation frame, as a press is answered) to the next
 //     animation frame; (3) close frame 1: the frame after it; (4) close() -> html[data-o55-open] removed (the window
-//     and its scrim have left and the app is awake). Each is within the control's range plus two 60 Hz frames (33 ms,
-//     what separates a stall a person sees from main's close; pm-fo-lead 2026-11-30): the median of the page's own
-//     closes and all but at most one of them at or under the control's largest plus 33 ms. The fix still lays out and
+//     and its scrim have left and the app is awake). Judged as a distribution (pm-fo-lead 2026-11-30): the median of the
+//     page's own closes at most the control's median plus two 60 Hz frames (33 ms, what separates a stall a person sees
+//     from main's close), and every one of them at most the control's largest plus three (50 ms). The fix still lays out and
 //     paints the app it did not draw while hidden in the close's first frame (about 10-20 ms on the RTX 3090, 25-60 ms
 //     on the GTX 1070 Ti and the P1000: a known FO-253 cost on weak GPUs, logged by the lead); the row excuses no more.
 // (0) no held part fades: in the 8 frames after the open hides the app and after the close gives it back, none runs an
@@ -45,6 +45,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
    failed it on the 3090 with no stall to see. Fixed in milliseconds, not in the display's frames, so a 120 Hz display
    is not held to half of it. */
 const SLACK = 2000 / 60;
+/* and no single close past the control's largest by more than three 60 Hz frames (pm-fo-lead: timing is judged as a
+   distribution, its median, with a cap on any one close) */
+const CAP = 3000 / 60;
 const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 /* one open and close in the page; solid: the page's own setting (null) or the control (false); reason: close()'s
@@ -158,12 +161,12 @@ export default async function (t) {
 				o.every((r) => r.hidden === pageHides) && c.every((r) => !r.hidden), `O55.solid.get() ${pageHides}; own ${o.map((r) => r.hidden).join(',')}; control ${c.map((r) => r.hidden).join(',')}`);
 			const judge = async (row, pick) => {
 				const ov = o.map(pick), cv = c.map(pick);
-				const bound = Math.max(...cv) + SLACK;
-				const over = ov.filter((v) => v > bound);
-				const pass = median(ov) <= bound && over.length <= 1;
-				t.log(`${lk}: ${row}: own ${JSON.stringify(ov)} (median ${median(ov)}), control ${JSON.stringify(cv)} (${Math.min(...cv)}-${Math.max(...cv)}), bound ${bound.toFixed(1)} ms`);
-				await t.check(`${lk}: ${row} within the dimmed-app close's range plus two 60 Hz frames (33 ms)`, pass,
-					`own ${Math.min(...ov)}-${Math.max(...ov)} ms (median ${median(ov)}), control ${Math.min(...cv)}-${Math.max(...cv)} ms, bound ${bound.toFixed(1)} ms; ${over.length} of ${ov.length} over`);
+				const medBound = median(cv) + SLACK, capBound = Math.max(...cv) + CAP;
+				const over = ov.filter((v) => v > capBound);
+				const pass = median(ov) <= medBound && over.length === 0;
+				t.log(`${lk}: ${row}: own ${JSON.stringify(ov)} (median ${median(ov)}), control ${JSON.stringify(cv)} (median ${median(cv)}, ${Math.min(...cv)}-${Math.max(...cv)}); median bound ${medBound.toFixed(1)}, cap ${capBound.toFixed(1)} ms`);
+				await t.check(`${lk}: ${row}: median within the control's median plus two 60 Hz frames (33 ms), every close within the control's largest plus three (50 ms)`, pass,
+					`own median ${median(ov)} ms (bound ${medBound.toFixed(1)}), largest ${Math.max(...ov)} ms (cap ${capBound.toFixed(1)}; ${over.length} of ${ov.length} over); control ${Math.min(...cv)}-${Math.max(...cv)} ms, median ${median(cv)}`);
 			};
 			await judge('(2) close frame 0', (r) => r.gaps[0]);
 			await judge('(3) close frame 1', (r) => r.gaps[1]);
