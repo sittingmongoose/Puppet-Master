@@ -37,6 +37,7 @@ export default (ctx) => {
 		else if (fs.existsSync(new URL(url))) ctx.log(`page ${url}`);
 		else throw new Error(`no built page at ${page}; build it (python3 Concepts/onboarding/opus-5.5/tools/build.py --out <path>) and pass --set page=<path>`);
 	} else ctx.log(`page ${url}`);
+	const blobOrigin = new URL(url).origin;
 	let cb = 0;
 	// One viewport for the run's config and for every check that does not ask for a size itself.
 	const defaultViewport = { width: 1920, height: 1080 };
@@ -123,7 +124,7 @@ export default (ctx) => {
 		pageUrl: url,
 		viewport: defaultViewport,
 		consoleErrors: { fail: true, allow: [] },
-		failedRequests: { fail: false },
+		failedRequests: { fail: true },
 		// Silent by default (Jared, 2026-11-10: test runs on his PC played the onboarding sounds). Every frame of every
 		// context, sandboxed ones included, routes live Web Audio output (not offline renders) through a gain of 0 just before the speakers and
 		// mutes media elements (a JS play() at the call, a native autoplay start at its play event). The audio engine itself still runs: contexts, unlock, logs, taps and analysers
@@ -148,6 +149,23 @@ export default (ctx) => {
 				sizeWrapped = true;
 				const setSize = t.page.setViewportSize.bind(t.page);
 				t.page.setViewportSize = async (size) => { viewportChosen = true; return setSize(size); };
+			}
+		},
+		afterEach: async (t) => {
+			if (![
+				'retro-stage-fit › pip clear of the stage words every look normal',
+				'retro-stage-fit › awake motion over props normal',
+			].includes(t.test.name)) return;
+			// Glass creates temporary ring/spec image URLs. The fresh opens in this
+			// matrix can abandon a load when the page resizes or navigates away.
+			const blobImageUrl = new RegExp(
+				'^blob:' + blobOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+				'/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+			);
+			const blobRequests = t.run.events.failedRequests.slice(t.requestStart).filter(({ url }) => blobImageUrl.test(url));
+			if (blobRequests.length && blobRequests.every((r) =>
+				r.resourceType === 'image' && r.navigationRequest === false && r.error === 'net::ERR_ABORTED')) {
+				await t.noFailedRequests('requests (Glass image abort allowance)', { allow: [blobImageUrl], internal: true });
 			}
 		},
 		helpers: {
