@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5414-L27037
+Source lines: L5414-L27038
 
-Source SHA256: `185bb41903aa8da00ca1e2e113108a24ce0916c1228e76895717d9f7799548c2`
+Source SHA256: `b9112443f99148fe3392e44a45df3a4f0b1501573f922d548831b7bf8050f1f1`
 
 ---
 
@@ -7006,9 +7006,10 @@ canonical_text: >-
   Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands
   cmd.concern.acknowledge and cmd.concern.dismiss, each writing a concern history event; dismiss requires
   a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog
-  rows, wiring and the concern.acknowledged and concern.dismissed event families are admitted after S11
-  together with the held Plans/event_family_registry.json and Plans/Orchestrator_Page.md (OP-004, OP-005);
-  until then no catalog row or wiring entry names them.
+  rows, wiring and the concern.acknowledged and concern.dismissed event families are not registered or
+  admitted: Plans/event_family_registry.json and Plans/Orchestrator_Page.md (OP-004, OP-005) are held, and
+  admitting the two families needs its own registration decision; until then no catalog row or wiring entry
+  names them.
 gui_related: true
 gui_classification_reason: This unit defines visible concern, escalation, notification, and help surfaces.
 split_recommended: true
