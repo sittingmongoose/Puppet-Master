@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L17497-L17576
 
-Source SHA256: `234d6bd29e98f7e5845d6737f3a37369e07d4d02258ce0de89eea28351208c45`
+Source SHA256: `c0f04ff7e10303dd6d86e1d7763b5481ea17a5966a174716a310e011b762c342`
 
 ---
 
@@ -20,7 +20,7 @@ unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  Storage owns the durable projection joins that let GUI surfaces recover UsageRecord identity and route/open state without recomputing accounting. Usage projection records and runtime-artifact projector families carry usage_record_id, usage_event_ref, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, projection_freshness, projection_health, checkpoint cursor, and rebuild provenance, each typed in the SP-234 field table directly after. Compatibility aliases such as usage_id, input_tokens, output_tokens, cache_read_tokens, cache_creation_input_tokens, cost_usd, usage_source_kind, UnifiedUsageRecord, estimated_cost_microdollars, and final_cost_microdollars are migration/display inputs only and normalize to UF-085 fields before persistence, aggregation, or GUI projection. `usage_event_ref` remains a usage/storage join and normalizes through route_target.object_kind = usage_event for route/open; it does not become a separate route selector.
+  Storage owns the durable projection joins that let GUI surfaces recover UsageRecord identity and route/open state without recomputing accounting. Usage projection records and runtime-artifact projector families carry usage_record_id, usage_event_ref, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, projection_freshness, projection_health, checkpoint cursor, and rebuild provenance, each typed in the SP-234 field table directly after (the checkpoint cursor is the usage.event reader's; the registered runtime-artifact projector checkpoint carries no cursor member today, as that table says). Compatibility aliases such as usage_id, input_tokens, output_tokens, cache_read_tokens, cache_creation_input_tokens, cost_usd, usage_source_kind, UnifiedUsageRecord, estimated_cost_microdollars, and final_cost_microdollars are migration/display inputs only and normalize to UF-085 fields before persistence, aggregation, or GUI projection. `usage_event_ref` remains a usage/storage join and normalizes through route_target.object_kind = usage_event for route/open; it does not become a separate route selector.
 gui_related: false
 gui_classification_reason: Storage projection fields support GUI consumers but are backend persistence contracts.
 depends_on: [SP-230, SP-231, UF-087, CV-316, RAP-044]

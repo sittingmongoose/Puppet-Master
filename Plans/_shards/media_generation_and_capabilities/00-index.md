@@ -1,30 +1,30 @@
 # Shard Index: Plans/Media_Generation_and_Capabilities.md
 
-Generated: 2026-11-30T07:29:07Z
+Generated: 2026-11-30T20:51:45Z
 
-Source SHA256: `8f60d318b0a01d7ad58f2251f6932966df0d41e8327fd2fd1ec0a101aa6ceba2`
+Source SHA256: `d097dc922ab59781c1789becd4ad3ec38c2c91c810e1c48ee20ed2b23cd39597`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L18 `3d09c24f726fcd01e0f8a809e3f8ad6352c2354ead0d63665a4e113cb25b0c82`
-- [002 - 0. Scope and SSOT status](002-0.-scope-and-ssot-status.md) L20-L51 `3fa5a2c941d6deb0f42ca31f209fee909019a0517852d83b6172e7cad2eabbaa`
-- [003 - 1. Capability system](003-1.-capability-system.md) L52-L91 `fe1ae043ce18bcc805f9423a6f6b899357301f19b5a4b708fe475260bd616044`
-- [004 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](004-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L93-L386 `a17cae5af3a6d2996e8bd56eade6b2638aa8ac6d5d4508fe27833b189b90c6db`
-- [005 - 2. Media generation contract](005-2.-media-generation-contract.md) L387-L665 `7bf5e02f6ef9ce802ca49883e8c0f631616958cb7f9ff3712d8454324da43a55`
-- [006 - 3. Natural-language slot extraction grammar](006-3.-natural-language-slot-extraction-grammar.md) L666-L873 `62071975c65a52280207abfcee842c3a6ab50b498b4a9b6ea817fc874b748797`
-- [007 - 4. UI/UX behavior: capability picker dropdown](007-4.-ui-ux-behavior-capability-picker-dropdown.md) L874-L941 `1495bc7f21fcd5a58b49de23bbd946859abcc2a56fcaf7fa5ca6c2ffb7533120`
-- [008 - 5. UI copy strings](008-5.-ui-copy-strings.md) L942-L999 `956394250ab41e2f632738e77f9b3bd140c95393e95d84e4f4013a1cceb1a7b7`
-- [009 - 6. Acceptance criteria](009-6.-acceptance-criteria.md) L1000-L1102 `6264f97f62aaf50e05a61025b7a5a94a20ffcf83cfb5ead778b161bddbb828b7`
-- [010 - Appendix A. Slot extraction rules (regex-ish, deterministic)](010-appendix-a.-slot-extraction-rules-regex-ish-deterministic.md) L1103-L1160 `b9020f7034e8394c32b08f4dbc7fdf4871c0dedd7725b09def3278da4d41d412`
-- [011 - References](011-references.md) L1162-L1176 `2571d2ab067cdfcefd9a96e4d6c7a35ae6945291a1b8149320f3af3bec231889`
-- [012 - Owner / Consumer Map](012-owner-consumer-map.md) L1178-L1182 `7f04794893909bcf69301a772b22378d44edf5362e7a2a6b943c6fcb0be28904`
-- [013 - PlanUnits](013-planunits.md) L1184-L6300 `62e63c047321054b3aab7723c0f57dac32263cf431b1e6d983d4055c70198901`
-- [014 - Migration Coverage](014-migration-coverage.md) L6301-L6311 `d327439ed39b417acde6c548da38db340db149f5c71edc1763a461bab92776e2`
-- [015 - Ledger Compile Addendum - pldg-20260614-002](015-ledger-compile-addendum-pldg-20260614-002.md) L6313-L6354 `15abfe21dc7759d763c4d2a4f040e1fdcc26828d42e9cd68c64858aafad6c3bf`
-- [016 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](016-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L6357-L6406 `6d1b25fd40a94b0787be1d823e41928c14fa252d2b2d847ed4b8ebe6730b7d57`
-- [017 - Ledger Compile Addendum - pldg-20260626-001-feature-name](017-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L6409-L6531 `f9d8111eadc6346109abfa34c812942006a59e81fd7257a91b51294a4c371d44`
-- [018 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](018-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L6533-L6705 `bb90fcc672bfa0a3f1164ae046992a5ed5b01a238eb85a12096fccef48e69f31`
-- [019 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](019-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L6707-L6905 `9ff76cce063970d306dcd18270f6361720c56da53c434eabb08cfe0bdebc258c`
-- [020 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](020-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L6906-L6913 `cf0c1468c051f0fea6007720ab33f729fc624b2ae1d6914f4ad656d99c6a1dc6`
+- [001 - Preamble](001-preamble.md) L1-L18 `ddcbae05f0d97461e36dad14dbc85ad6c0a645608e4b405763287e866f9597e9`
+- [002 - 0. Scope and SSOT status](002-0.-scope-and-ssot-status.md) L20-L51 `0e7e3b79ab13532ce50800a920982bd8d9ba4f4ca0ca1bdfd0d72a4500627950`
+- [003 - 1. Capability system](003-1.-capability-system.md) L52-L91 `38a058ca5567c2fb86a49d5680340f517cf6a237a9a0d89a031b547b50a0211b`
+- [004 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](004-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L93-L386 `913226aaab4cc9c01ebf2ab38fdc29be4d6e9e12f71b3f5ea6be493f2581c347`
+- [005 - 2. Media generation contract](005-2.-media-generation-contract.md) L387-L665 `a654ef902fbceb58f2e0cf523b05b2d6111530eeb2760a431ff8f4a52ebec83d`
+- [006 - 3. Natural-language slot extraction grammar](006-3.-natural-language-slot-extraction-grammar.md) L666-L873 `8b80b046af07e3ade22a7943561c1e188ef00f034442d0f4906e980201b3665f`
+- [007 - 4. UI/UX behavior: capability picker dropdown](007-4.-ui-ux-behavior-capability-picker-dropdown.md) L874-L941 `fd0f15aee81851deb74e325712acf016aa98a1ccce48fd7fcc073fd641fb5206`
+- [008 - 5. UI copy strings](008-5.-ui-copy-strings.md) L942-L999 `0f7b3f53310e65aecee0f59b1767048d172757fdcd39b290a9b26741647d7927`
+- [009 - 6. Acceptance criteria](009-6.-acceptance-criteria.md) L1000-L1102 `49ba916893763da3aff2dee41ff3175d7294ec1d07dd75bd955a7332defb5721`
+- [010 - Appendix A. Slot extraction rules (regex-ish, deterministic)](010-appendix-a.-slot-extraction-rules-regex-ish-deterministic.md) L1103-L1160 `c159014affe4948f65f8d4c9e5b6ace9bc47643410f8294e8167c44fa36f3464`
+- [011 - References](011-references.md) L1162-L1176 `d0bdec0e097a1852bbed243c5acc1d5d8a14be74a21e92b357ad93dc8acee63b`
+- [012 - Owner / Consumer Map](012-owner-consumer-map.md) L1178-L1182 `6ee84f24637ed4cc9fbd1d140978690b2767bdb7e8b0d5387e2d7b20a0634722`
+- [013 - PlanUnits](013-planunits.md) L1184-L6302 `02cd6a2dc8fae525c56e143e7b9cf0c850a4516479d24ab61308613e4b37f922`
+- [014 - Migration Coverage](014-migration-coverage.md) L6303-L6313 `19b38c893bc5f2cd0a1999ef5efe5cd54249ff388b76f83c78ca31bec3604047`
+- [015 - Ledger Compile Addendum - pldg-20260614-002](015-ledger-compile-addendum-pldg-20260614-002.md) L6315-L6356 `7b0178f19ad13aad16efc81fdfd84d2e9d6e6ac3ccdccd096ebaee6adbdcf6c0`
+- [016 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](016-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L6359-L6408 `ff61002deca7fd47688d2c9ceb627c7dde9a88a7c785543eff62bead01a74056`
+- [017 - Ledger Compile Addendum - pldg-20260626-001-feature-name](017-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L6411-L6533 `1309c8874eaa719e84932f081acdf204656688b48e55da6308712b2c4a48a6e4`
+- [018 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](018-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L6535-L6707 `8a1bc817d4020565189cfe33b08d22c40fc38418cc9ca7a4cc000308de4fe3de`
+- [019 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](019-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L6709-L6907 `4ac03930e73dc72835970b418a1ba38b97f982706d6f7427cb474079ff73e140`
+- [020 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](020-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L6908-L6915 `0429b7a34cf915a124fef8348795a05ec59356a458f235fcab6d5064c655f310`

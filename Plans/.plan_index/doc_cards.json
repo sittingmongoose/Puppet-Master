@@ -13261,7 +13261,7 @@
         "Plans/usage-feature.md",
         "future provider/model capability matrix"
       ],
-      "line_count": 6913,
+      "line_count": 6915,
       "path": "Plans/Media_Generation_and_Capabilities.md",
       "plan_unit_count": 101,
       "plan_unit_ids": [
@@ -13394,7 +13394,7 @@
         "p1_security_release_supply_chain_hardening",
         "retired_gemini_cli_nanobanana_resurrection"
       ],
-      "sha256": "8f60d318b0a01d7ad58f2251f6932966df0d41e8327fd2fd1ec0a101aa6ceba2",
+      "sha256": "d097dc922ab59781c1789becd4ad3ec38c2c91c810e1c48ee20ed2b23cd39597",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 101
@@ -22678,7 +22678,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "234d6bd29e98f7e5845d6737f3a37369e07d4d02258ce0de89eea28351208c45",
+      "sha256": "c0f04ff7e10303dd6d86e1d7763b5481ea17a5966a174716a310e011b762c342",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25312,7 +25312,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T18:52:24Z",
+  "generated_at_utc": "2026-11-30T20:52:45Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
