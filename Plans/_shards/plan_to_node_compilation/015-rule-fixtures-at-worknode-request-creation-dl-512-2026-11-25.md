@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2169-L2567
+Source lines: L2169-L2572
 
-Source SHA256: `0fa1ae337c09f2ffc5d58cdfb5284cb17726980fb672da1da0e7c28970c57277`
+Source SHA256: `c045c9076ca24e7f9814dd04f084890d21a4662e069402e4ba03737d17419853`
 
 ---
 
@@ -350,18 +350,20 @@ canonical_text: >-
   obligation the text states without an input (a latency gate, a visual check), the ATS-003 oracle that verifies it,
   none adds behaviour the text does not state, and a detail the text does not settle is a PWIZ-110 finding with its PWIZ-012 class, never
   invented and never a technical question to the user. Second, the criteria pass PWIZ-110's completeness check, and
-  PWIZ-111's referee check when the requirement, judged on its text and its new criteria, has any of PWIZ-111's four
+  PWIZ-111's referee check, both as the successor plan reruns them (PNC-038), when the requirement, judged on its text and its new criteria, has any of PWIZ-111's four
   risk properties. Third, the criteria enter the approved plan through a successor ApprovedPlanPack version (PNC-015)
   that adds them to the requirement's acceptance_criteria. That version gets its own approval_cas_receipt bound to its
   pack hash and PlanUnit and acceptance-unit index hashes, and its PlanDiffImpactReport (EP-102) classifies the
   consuming nodes; the user's approval of the item authorizes the receipt without asking the user again only when the
   transaction verifies that the diff from the approved version adds acceptance criteria, and their derived acceptance
   units, to units with current approved items and changes nothing else, and any other change in that version needs the
-  ordinary approval. Fourth, PNC-038 has bound their tests in the request's test_binding. The item closes only then,
+  ordinary approval. Fourth, PNC-038 has bound their tests: each new rule's required tests are listed in the request's test_binding
+  (generated_test_ids or reused_test_ids). The item closes only then,
   recording the successor version, the check results and the binding receipt, and not when the criteria are added: a
   request redrafted from the successor version, including after a restart, stays blocked under the item, now
-  criteria_added (PWIZ-112), until that binding succeeds. The placeholder
-  criteria stay in the unit and never count as its acceptance criteria. Once approved, the criteria and their tests
+  criteria_added (PWIZ-112), until that binding succeeds. When all four hold, the request moves from blocked to
+  intake_pending; while any is missing it stays blocked. The placeholder criteria stay in the unit, never count as its
+  acceptance criteria and are not rules PNC-038 binds tests for. Once approved, the criteria and their tests
   change only through a successor plan, as PNC-038 requires for any fixture or expectation. Compile certification
   accepts a blocked request as deferred under its current item, while a request drafted from a requirement whose only
   criteria are placeholders and that has no current approved item fails certification closed with a finding naming
@@ -370,13 +372,16 @@ canonical_text: >-
   as lineage that binds no test, while every other source unit keeps its own criteria and acceptance units; the
   request's acceptance_criteria is empty only when every source unit is deferred. From the successor version on, the
   blocked request carries the requirement's new criteria so that PNC-038 can bind their tests. An Activation Decision cannot accept a scope
-  that includes a blocked request or a request that depends on one; a scope without them may proceed. The blocker refs, and
-  an empty acceptance_criteria allowed only while status is blocked with a current approved deferral item among them
-  (in Plans/plans_to_code_handoff.schema.json worknode_request and in the planunit_normalization,
-  nodeseed_candidate_drafting and worknode_request_construction stage cards of Plans/prd_planning_runtime_contracts.json,
-  which pass a row or candidate backed by a current approved item through to blocked drafting and keep rejecting every
-  other placeholder-only row, every other status keeping its criteria required), join the schema change
-  that PNC-038 requires before any compile uses these units.
+  that includes a blocked request or a request that depends on one; a scope without them may proceed. This unit needs a companion change, part of the one
+  PNC-038 requires before any compile uses these units, and no compile uses them until it lands: in
+  Plans/plans_to_code_handoff.schema.json, a worknode_request blocker_refs field, a blocker_type for a deferral, and an
+  empty acceptance_criteria allowed only while status is blocked with a current deferral item among blocker_refs; in
+  Plans/prd_planning_runtime_contracts.json, the planunit_normalization, nodeseed_candidate_drafting and
+  worknode_request_construction stage cards passing a row or candidate backed by a current approved item through to
+  blocked drafting while still rejecting every other placeholder-only row, a worknode_request_construction step that
+  writes the deferred criteria and requests the successor version, issuing that version's approval_cas_receipt and
+  re-pinning preflight currentness to it, an Activation Decision refusal of a scope that holds a blocked request, and a
+  compile-run rule that certifies a compile whose only open requests are deferral-blocked.
 gui_related: false
 gui_classification_reason: Defines how compile artifacts gate WorkNode requests; no visual presentation.
 depends_on: [PWIZ-112, PWIZ-110, PWIZ-111, PNC-013, PNC-015, PNC-038]

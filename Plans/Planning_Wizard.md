@@ -5197,7 +5197,7 @@ canonical_text: >-
   acceptance_criteria and of its canonical_text); the reason, criteria deferred to WorkNode creation; the risk, which
   is that criteria written at WorkNode creation are checked by PWIZ-110 and PWIZ-111 but are written after approval
   rather than before it, together with the unit's risk-sort result; the approver and the approval the item comes
-  from; the downstream disposition, which is that a WorkNodeRequest drafted from the unit stays blocked under
+  from (the item names its approval, which records the approver and the decision); the downstream disposition, which is that a WorkNodeRequest drafted from the unit stays blocked under
   Plans/Plan_To_Node_Compilation.md#PNC-039; the reopen condition, WorkNodeRequest creation; and the evidence (the
   approved list's SHA-256, the unit's risk-sort record and its completeness finding). An approval binds one immutable
   list: the base commit it was taken at and, for every unit it names, the unit id and both hashes as of that base, with
@@ -5207,9 +5207,11 @@ canonical_text: >-
   an approved list stays incomplete under PWIZ-012, and an item is approved only when its current hashes equal the
   ones its approval lists. An item's state is proposed until an approval names it, then approved. When the PNC-039
   successor version adds the unit's criteria, the item moves to criteria_added, recording that version and the unit's
-  new acceptance_criteria hash, and it still defers the unit. It becomes closed, its only terminal state, from
+  new acceptance_criteria hash, and it still defers the unit. An item defers its unit while its state is approved or criteria_added: the unit
+  then counts as an approved incomplete item under PWIZ-012 and its WorkNodeRequest stays blocked under PNC-039. It
+  becomes closed, its only terminal state, from
   criteria_added when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
-  their tests are bound under PNC-039, or, for criteria written in the plan before compilation, when that plan edit's
+  their tests are bound under PNC-039, or, from approved, for criteria written in the plan before compilation, when that plan edit's
   criteria pass those checks; the closure records the version that added the criteria, the check results and, under
   PNC-039, the test-binding receipt. It becomes lapsed, from approved or criteria_added, when the unit's
   canonical_text or acceptance_criteria change in any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse
