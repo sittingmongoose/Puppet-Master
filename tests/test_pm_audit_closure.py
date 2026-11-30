@@ -1797,6 +1797,33 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         # T282: nor every split field.
         self.assert_split_echo_needs_receipt(pm_audit_closure.REAUDIT_SPLIT_RECEIPT_FIELDS)
 
+    def test_unanimous_split_output_must_echo_the_round_its_receipt_names(self) -> None:
+        """T299 (T273 review Neon xhigh F2): a unanimous record's complete receipt binds the packet
+        row it names, and the output it stands for can still echo another round. Removing the check
+        that compares them left every test passing, so this case reads that comparison alone."""
+        m = pm_audit_closure
+        path = self.audit_dir / "echoed-split-packet.jsonl"
+
+        def configure(record: dict, packet: dict) -> None:
+            self.write_split_rounds(record, path, [dict(split_id="shown", anchors_at_R=copy.deepcopy(
+                packet["dependency_anchors"]))], {"sol": "shown", "astra": "shown"})
+            # Both outputs now echo another round; both receipts and the packet row still name "shown".
+            for who in ("sol", "astra"):
+                review = record["reviews"][who]
+                output = self.root / review["evidence_path"]
+                judged = json.loads(output.read_bytes())
+                judged.update(split_id="elsewhere", split_row_digest="f" * 64)
+                write_jsonl(output, [judged])
+                review["evidence_sha256"] = m.sha256_file(output)
+
+        self.prepare_record(configure=configure)
+        code, report = self.append(dry_run=True)
+        self.assertNotEqual(code, 0, report)
+        self.assertEqual(report["would_append"], 0, report)
+        for who in ("sol", "astra"):
+            self.assertTrue(any(f"record.reviews.{who} split receipt and output must bind the same split id "
+                                "and row digest" in error for error in report["errors"]), report)
+
     def test_replay_does_not_accept_an_appended_split_row_whose_packet_changed(self) -> None:
         # T283 (T275 reviews: Sol max A2, Astra max 2): a packet edited after the append.
         _, _, path = self.prepare_currentness_split()
