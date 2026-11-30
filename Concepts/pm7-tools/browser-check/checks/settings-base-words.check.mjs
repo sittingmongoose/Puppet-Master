@@ -15,6 +15,15 @@
 
 import { namingVerdict } from '../helpers/settings-row-naming.mjs';
 
+// Playwright writes the name as a JSON string in the YAML node key.
+function snapshotName(snapshot) {
+	const line = snapshot.split('\n', 1)[0].slice(2);
+	const quotedKey = line.match(/^'((?:[^']|'')*)'(?=:|$)/);
+	const key = quotedKey ? quotedKey[1].replaceAll("''", "'") : line;
+	const name = key.match(/^[\w-]+ ("(?:[^"\\]|\\.)*")/);
+	return name ? JSON.parse(name[1]) : '';
+}
+
 async function settings(t, surface, [w, h] = [1920, 1080]) {
 	await t.viewport(w, h);
 	const f = await t.app.open({ sandbox: surface === 'sandbox' });
@@ -38,59 +47,60 @@ for (const surface of ['normal', 'sandbox']) {
 		await f.locator('[data-continuous-workspace-body="providers"] .manager-tab', { hasText: /^\s*Models\s*$/ }).first().click();
 		await t.settle();
 		await t.page.waitForTimeout(600);
-		// every value control the row renderer draws on the page: its accessible name is the row's visible label, or the
-		// purpose of a control inside a labelled editor (its group named after the row, or its own labelled field)
-		const names = await f.evaluate(() => {
-			const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-			const text = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
-			// the label a container states for its own contents: its aria-label, or the field label or legend it draws
-			const stated = (e) => clean(e.getAttribute('aria-label') || (e.querySelector(':scope > .pm51-field-label, :scope > legend') || {}).textContent || '');
-			// the row's own named editor: a group/list/fieldset in its value slot labelled with the row's label
-			const groupOf = (box, own) => {
-				for (const g of box.querySelectorAll('[role="list"],[role="group"],[role="region"],fieldset')) {
-					if (!g.getClientRects().length) continue;
-					const lab = stated(g);
-					if (lab && lab === own) return lab;
+		const models = f.locator('[data-continuous-workspace-body="providers"]');
+		const more = models.locator('.pm51-advanced > summary', { hasText: /^More options/ });
+		if (!(await more.evaluate((summary) => summary.parentElement.open))) await more.press('Enter');
+		if (!await t.check('Models: More options is open', await more.evaluate((summary) => summary.parentElement.open))) return;
+		await t.settle();
+
+		const controls = models.locator('.setting-row:visible > .setting-control').locator(
+			'button, select, input:not([type=hidden]), textarea, a[href], [contenteditable=true], ' +
+			'[role=button], [role=checkbox], [role=combobox], [role=link], [role=listbox], [role=radio], ' +
+			'[role=slider], [role=spinbutton], [role=switch], [role=textbox]');
+		const candidates = await controls.evaluateAll((elements) => {
+			const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+			const stated = (el) => clean(el.getAttribute('aria-label') ||
+				el.querySelector(':scope > .pm51-field-label, :scope > legend')?.textContent);
+			const rowIndexes = new Map();
+			return elements.flatMap((el, index) => {
+				if (!el.getClientRects().length || el.closest('[aria-hidden=true], [inert]')) return [];
+				const row = el.closest('.setting-row'), box = el.closest('.setting-control');
+				if (box.parentElement !== row) return [];
+				if (!rowIndexes.has(row)) rowIndexes.set(row, rowIndexes.size);
+				const label = row.querySelector(':scope > .setting-copy .setting-label');
+				const own = clean([...(label?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(''));
+				const id = row.dataset.settingId || row.id.replace(/^setting-/, '');
+				const group = [...box.querySelectorAll('[role=list], [role=group], [role=region], fieldset')]
+					.some((g) => g.getClientRects().length && stated(g) === own) ? own : '';
+				const field = el.parentElement.closest('.pm51-field, fieldset, [role=group]');
+				const nested = field && box.contains(field) ? stated(field) : '';
+				let actionName = '';
+				if (el.dataset.action === 'pm51-nick-add' && group === 'Model nicknames') actionName = 'Add';
+				if (id === 'ai.models.requested-effective-inspector' && el.dataset.action === 'run-setting-action') {
+					actionName = 'See what actually ran';
 				}
-				return '';
-			};
-			// a labelled field the control sits inside, within its row ("Service and model")
-			const nestedOf = (el, row) => {
-				for (let e = el && el.parentElement; e && e !== row && row.contains(e); e = e.parentElement) {
-					const lab = stated(e);
-					if (lab) return lab;
-				}
-				return '';
-			};
-			const body = document.querySelector('[data-continuous-workspace-body="providers"]');
-			const out = [];
-			for (const row of body.querySelectorAll('.setting-row[data-setting-id], .setting-row[id^="setting-"]')) {
-				if (!row.getClientRects().length) continue;
-				const lab = row.querySelector(':scope > .setting-copy .setting-label');
-				const box = row.querySelector(':scope > .setting-control');
-				const ctls = box ? [...row.querySelectorAll(':scope > .setting-control [aria-label][data-setting], :scope > .setting-control [aria-label] [data-setting]')] : [];
-				if (!ctls.length || !lab) continue;
-				const ctl = ctls[0];
-				const naming = ctl.closest('[aria-label]');
-				const own = text(lab);
-				const named = naming ? naming.getAttribute('aria-label') || '' : '';
-				out.push({
-					id: row.dataset.settingId || row.id,
-					own,
-					named,
-					group: groupOf(box, clean(own)),
-					nested: nestedOf(naming || ctl, row),
-					names: ctls.map((c) => { const n = c.closest('[aria-label]'); return clean(n ? n.getAttribute('aria-label') || '' : ''); }),
-				});
-			}
-			return out;
+				return [{ index, rowIndex: rowIndexes.get(row), id, own, group, nested, actionName, modelPicker: el.matches('.o55-msel-trigger') }];
+			});
 		});
-		// a list's button says its count after the name ("Name: 3 items. Edit"); a composite editor names each control
-		// inside it for what that control does; anything else must be the row's label (helpers/settings-row-naming.mjs)
+		const names = [];
+		for (const { index, modelPicker, ...row } of candidates) {
+			const snapshot = await controls.nth(index).ariaSnapshot();
+			if (!snapshot) continue;
+			const accessibleName = snapshotName(snapshot);
+			// The model picker adds the selected value to its name. Judge the label portion.
+			const named = modelPicker ? accessibleName.split(': ', 1)[0] : accessibleName;
+			names.push({ ...row, named, accessibleName });
+		}
 		const labels = names.map((x) => x.own).filter(Boolean);
-		const judged = names.map((x) => ({ ...x, verdict: namingVerdict(x, labels.filter((l) => l !== x.own)) }));
+		const namesByRow = Map.groupBy(names, (x) => x.rowIndex);
+		const judged = names.map((x) => ({
+			...x,
+			verdict: namingVerdict({ ...x, names: namesByRow.get(x.rowIndex).map((control) => control.named) },
+				labels.filter((l) => l !== x.own)),
+		}));
 		const off = judged.filter((x) => !x.verdict.ok);
-		await t.check(`Models: ${names.length} drawn controls are named by their row's label`, names.length >= 5 && off.length === 0, off.slice(0, 6).map((x) => `${x.id}: "${x.named}" vs "${x.own}" (${x.verdict.why})`).join('; ') || `${names.length} controls: ${judged.filter((x) => x.verdict.why.startsWith('purpose')).map((x) => `${x.id} “${x.named}”`).join('; ') || 'all named by their row'}`);
+		await t.check(`Models: ${names.length} exposed controls have a row or purpose name`, names.length >= 5 && off.length === 0,
+			off.map((x) => `${x.id}: "${x.accessibleName}" vs "${x.own}" (${x.verdict.why})`).join('; ') || `${names.length} controls`);
 		// a real hover over the first switch on Models
 		const sw = f.locator('[data-continuous-workspace-body="providers"] .setting-row .toggle[role="switch"][data-action="toggle-setting"]').first();
 		await sw.scrollIntoViewIfNeeded();
