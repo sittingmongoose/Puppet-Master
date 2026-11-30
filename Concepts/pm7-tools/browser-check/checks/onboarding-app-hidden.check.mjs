@@ -8,6 +8,9 @@
 // (1) open: html carries data-o55-solid, every part of the app beneath (body > [data-o55-held]) is not drawn (computes
 //     visibility hidden, or opacity 0: the hide is opacity 0 with content-visibility: hidden since FO-253 close, 2026-11-30), and no element inside it draws anyway (under
 //     visibility a descendant set back to visible would show through; under opacity 0 only a top-layer element can);
+//     every part of the app the page had drawn before the open is held, and the parts this check names itself
+//     (#pmRoot, #pmOverlayRoot, #pm56Fx, .app-shell, .pm56-host) are not drawn (VIBE-KITREAD K3, FO252-254-KIT-READ:
+//     every reference here is built from the page's own list, so an omitted part was in neither picture);
 //     the look painted is the look set; logged: whether the browser renders in software and O55.solid.get();
 // (2) pixels under the dim: a strip of the screen left of the window (where the Activity bar and the Files panel are)
 //     carries no edges (under 0.2 % of its pixels differ from a neighbour by more than 24 levels), while the same strip
@@ -55,9 +58,14 @@
 //     the plain ground under a dim is not (0.3 % at most, the sharpest is Glass Dark's wallpaper; 0.0 % once the
 //     window's frost is up), so a frame is "the cover or the dim" when under --set flat (1.5 %) of the pixels outside
 //     the window differ from a neighbour by more than 24 levels. A dimmed app is not a dim: in Glass round 2's first
-//     dim scored *below* the page before against the settled open, which is how the cover frames slipped past;
+//     dim scored *below* the page before against the settled open, which is how the cover frames slipped past. And a
+//     share of 1.5 % of that area is 7.5-8.4k px, so VIBE-KITREAD K2 (FO252-254-KIT-READ) added the block: the frame
+//     must also hold no 15x15 block of 40 or more structured pixels (a drawn part of 0.04 % of the area passed the
+//     share alone). The clause is no longer the row's own selection predicate: the share selects the frame, the block
+//     judges it;
 // (6) from that frame to the settled window, no frame shows the app outside the window: every one of them stays under
-//     the same edge line. The window's box is grown 120 px (the shadow's reach) and left out, and so is the demo bar
+//     the same edge line, and (K2) holds no 15x15 block of a drawn part. The window's box is grown 120 px (the
+//     shadow's reach) and left out, and so is the demo bar
 //     it keeps lit (row (9)). The settled frame is the reference for (8) and counts only when the page then computes
 //     the app hidden (as rows (1): solid, every held part hidden, nothing inside that draws, and the chat's hosts
 //     #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden); else the cell fails on that and judges no frame;
@@ -66,7 +74,9 @@
 //     other is made while frames are measured);
 // (8) the mount adds no app pixel (the first mounted frame is as free of structure as the cover) and, where the page
 //     gives the click's dim the window's own scrim rule, every judged frame is the settled open's pixels outside the
-//     window: under 0.5 % of them differ by more than 8 levels. Where a look's window scrim is painted by another
+//     window: under 0.5 % of them differ by more than 8 levels, and (K2) no 15x15 block of them by more than FINAL60's
+//     12 levels on average — 0.5 % of the area is 2.5-2.8k px, so a 15x15 part at 13 levels, 0.017 % of it, passed the
+//     share alone. Where a look's window scrim is painted by another
 //     package (Liquid Glass's veil over a frosted print of the wallpaper, glass.css) no element outside that package
 //     can paint it, so the click's dim is the plain mix there and the mount's change of the ground's colour is logged,
 //     not judged, with both computed backgrounds named. It is round 2's dim, and the same change round 2 had;
@@ -90,7 +100,10 @@
 // (12) the ground under the dim, its own test in all ten looks (--set groundLooks=, --set ground=0 leaves it out): the
 //     window opened, the screen around it against the same screen with every held part, all inside it and every
 //     ::before/::after there visibility: hidden (4e74aef638's hide): at most 0.1 % of pixels differ by more than 3
-//     levels. Red on 125d1fabde in Retro Light/Dark and Friendly Dark; green on the fix in all ten.
+//     levels, no 15x15 block of them by more than 12 levels on average (FINAL60's bar), and no pixel by more than 40
+//     levels beyond the page's own motion. VIBE-KITREAD K1 (FO252-254-KIT-READ): the share alone was about 500 px of the
+//     judged area at any contrast, and the largest difference was only logged, so a 22x22 part and a single 255-level
+//     dot passed. Red on 125d1fabde in Retro Light/Dark and Friendly Dark; green on the fix in all ten.
 import { setLookBySetting } from '../helpers/settings-look.mjs';
 import { decodePng } from '../helpers/activity-cover-pixels.mjs';
 import { INSTALL_PAINTED } from '../helpers/painted-boxes.mjs';
@@ -125,6 +138,22 @@ const COLD_DEFAULT_LOOKS = ['basic-dark', 'glass-dark', 'retro-dark'];
 /* the ground under the dim, every look (FO-253 close round 2) */
 const GROUND_LOOKS = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
 
+/* the app's own parts, named here rather than read from the page (VIBE-KITREAD K3, FO252-254-KIT-READ): every reference
+   this check builds came from data-o55-held, so a page that marked one body child fewer held — a regression in setInert's
+   list in 60-ui-core.js — drew that part while every held part was properly hidden, and row (1), its leak scan, row (2)'s
+   page-switch reference and row (12)'s visibility reference all agreed with it. These are the parts the cold cell already
+   names (#pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host) and .app-shell, which holds the lens layer #lg-lenses. */
+export const APP_PARTS = ['#pmRoot', '#pmOverlayRoot', '#pm56Fx', '.app-shell', '.pm56-host'];
+/* row (1)'s verdict: the parts the page holds are hidden and draw nothing, every part of the app the page had drawn
+   before the open is held, and none of the parts this check names itself is drawn */
+export function heldCoverage({ held, hiddenHeld, leaks, omitted, knownDrawn }) {
+	if (!(held > 0)) return { ok: false, why: 'the page holds no part of the app (no data-o55-held)' };
+	if (hiddenHeld !== held) return { ok: false, why: `${hiddenHeld} of ${held} held parts hidden` };
+	if (leaks) return { ok: false, why: `${leaks} visible descendants inside the hidden app that draw` };
+	if (omitted && omitted.length) return { ok: false, why: `the page did not hold every part it drew before the open: ${omitted.join(', ')}` };
+	if (knownDrawn && knownDrawn.length) return { ok: false, why: `named app parts are drawn under the dim: ${knownDrawn.join(', ')}` };
+	return { ok: true, why: `${held} of ${held} held parts hidden, nothing drawn inside them, every part drawn before the open held, none of ${APP_PARTS.join(' ')} drawn` };
+}
 /* the app's state a close must give back unchanged */
 const STATE = () => {
 	const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
@@ -138,7 +167,7 @@ const STATE = () => {
 	};
 };
 /* while open: what the window has done to the app beneath */
-const OPEN_STATE = () => {
+const OPEN_STATE = (known) => {   /* known: the app parts this check names itself, KNOWN_PARTS */
 	const held = [...document.querySelectorAll('body > [data-o55-held]')];
 	window.__fo253held = held.filter((n) => (window.__fo253shown || []).includes(n));
 	/* an element that would draw something: text of its own, a picture, a ground, a border or a shadow */
@@ -181,6 +210,15 @@ const OPEN_STATE = () => {
 	}
 	/* the boxes of held parts still drawn, by name (a part with display: contents names its children) */
 	const drawnAt = held.flatMap((n) => P.boxes(n).filter((b) => !P.hiddenBox(b)).map(P.name)).slice(0, 8);
+	/* VIBE-KITREAD K3 (FO252-254-KIT-READ): every reference this check builds came from the page's own data-o55-held, so a
+	   page that marked one body child fewer held drew the app while every held part was properly hidden, and no row could
+	   see it. Two anchors outside that list: every body child the page had drawn before the open (window.__fo253shown, read
+	   on the page before the press) must be held now, and the app's parts this check names itself must not be drawn. */
+	const label = (n) => n.id ? '#' + n.id : n.tagName.toLowerCase() + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/)[0] : '');
+	const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
+	const root = document.getElementById('pm-o55-onboarding'), heldSet = new Set(held);
+	const omitted = (window.__fo253shown || []).filter((n) => n.isConnected && n !== root && !free(n) && !heldSet.has(n)).map(label).slice(0, 6);
+	const knownDrawn = (known || []).flatMap((s) => [...document.querySelectorAll(s)]).filter((n) => P.drawn(n)).map(label).slice(0, 6);
 	const win = document.querySelector('#pm-o55-onboarding .o55-win');
 	const wr = win ? win.getBoundingClientRect() : null;
 	let soft = null; try { soft = !!O55.motion.softwareRendered(); } catch (_) {}
@@ -188,7 +226,7 @@ const OPEN_STATE = () => {
 	return {
 		solidAttr: document.documentElement.hasAttribute('data-o55-solid'),
 		held: held.length,
-		hiddenHeld: held.filter(gone).length, drawnAt,
+		hiddenHeld: held.filter(gone).length, drawnAt, omitted, knownDrawn,
 		leaks, leakAt, quiet, quietAt,
 		theme: document.documentElement.getAttribute('data-theme') || '',
 		win: wr ? { left: Math.round(wr.left), top: Math.round(wr.top), right: Math.round(wr.right), bottom: Math.round(wr.bottom) } : null,
@@ -279,10 +317,11 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	const gapsOpen = await f.evaluate(() => { const g = window.__fo253gaps; g.on = false; return { max: Math.round(g.max), over50: Math.round(g.over50) }; });
 	t.log(`${tag}: open: longest frame gap from the press to settled ${gapsOpen.max} ms; frame gaps over 50 ms add up to ${gapsOpen.over50} ms (logged, not judged)`);
 	await f.evaluate(INSTALL_PAINTED);
-	const open = await f.evaluate(OPEN_STATE);
+	const open = await f.evaluate(OPEN_STATE, APP_PARTS);
 	t.log(`${tag}: open: ${JSON.stringify(open)}`);
 	await t.check(`${tag}: (1) open: html carries data-o55-solid`, open.solidAttr, `solid attribute ${open.solidAttr}; O55.solid.get() ${open.solid}; software rendered ${open.soft}`);
-	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (each of its boxes; display: contents parts by their children)`, open.held > 0 && open.hiddenHeld === open.held, `${open.hiddenHeld} of ${open.held} held parts hidden${open.drawnAt.length ? '; still drawn: ' + open.drawnAt.join(', ') : ''}`);
+	const coverage = heldCoverage(open);
+	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (each of its boxes; display: contents parts by their children), and every part it had drawn before the open is held`, coverage.ok, `${coverage.why}${open.drawnAt.length ? '; still drawn (by the page\'s own list): ' + open.drawnAt.join(', ') : ''}`);
 	await t.check(`${tag}: (1) open: nothing inside the hidden app draws anyway`, open.hiddenHeld === open.held && open.leaks === 0, open.hiddenHeld !== open.held ? 'the app is not hidden' : `${open.leaks} visible descendants that draw: ${open.leakAt.join(', ')}`);
 	if (open.quiet) t.log(`${tag}: open: ${open.quiet} visible descendants inside the hidden app that draw nothing of their own: ${open.quietAt.join(', ')}`);
 	await t.check(`${tag}: (1) open: the look painted is the look set`, open.theme === look, open.theme);
@@ -495,7 +534,7 @@ const DIM_FACT = () => {
 };
 /* the share of pixels that differ from their right or lower neighbour by more than 24 levels in any channel: the
    app's content is edges, the plain ground under a dim is not (row (2)'s strip measure, over the whole screen) */
-function edgeShare(img, rects) {
+export function edgeShare(img, rects) {
   let n = 0, e = 0;
   for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) {
     const i = (y * img.width + x) * 4, r = i + 4, b = i + img.width * 4;
@@ -504,6 +543,75 @@ function edgeShare(img, rects) {
     n++; if (d > 24) e++;
   }
   return n ? e / n : 1;
+}
+/* the 15x15 block of the judged area whose sum of `values` is largest, from a summed-area table over the values and over
+   which pixels are judged: a block of which less than three quarters is judged (one at the window's edge) is not read */
+function blockMax(values, inside, w, h, block) {
+	const sw = w + 1, sum = new Float64Array(sw * (h + 1)), cnt = new Float64Array(sw * (h + 1));
+	for (let y = 0; y < h; y++) {
+		let rs = 0, rc = 0;
+		for (let x = 0; x < w; x++) {
+			rs += values[y * w + x]; rc += inside[y * w + x];
+			sum[(y + 1) * sw + x + 1] = sum[y * sw + x + 1] + rs;
+			cnt[(y + 1) * sw + x + 1] = cnt[y * sw + x + 1] + rc;
+		}
+	}
+	const at = (t, x, y) => t[y * sw + x];
+	const need = block * block * 3 / 4;
+	let best = { value: -1, at: null, n: 0 };   /* minus one, so a block of nothing (an identical pair) still wins one */
+	for (let y = 0; y + block <= h; y++) for (let x = 0; x + block <= w; x++) {
+		const c = at(cnt, x + block, y + block) - at(cnt, x, y + block) - at(cnt, x + block, y) + at(cnt, x, y);
+		if (c < need) continue;
+		const s = at(sum, x + block, y + block) - at(sum, x, y + block) - at(sum, x + block, y) + at(sum, x, y);
+		if (s > best.value) best = { value: s, at: [x, y], n: c };
+	}
+	return best;
+}
+/* the 15x15 block of the judged area with the most structured pixels in it (VIBE-KITREAD K2, FO252-254-KIT-READ): rows
+   (5) and (6) judged shares of the outside of the window, 1.5 % of about 500k px is 7.5-8.4k px, so a frame carrying a
+   15x15 block of app (0.04 %) passed them. A pixel is structure when it differs from its right or lower neighbour by
+   more than 24 levels, row (2)'s and (5)'s own measure; a block of `min` of them is a drawn part. */
+export function edgeBlocks(img, rects, opts = {}) {
+	const block = opts.block || 15, level = opts.level ?? 24, w = img.width, h = img.height;
+	const structured = new Uint8Array(w * h), inside = new Uint8Array(w * h);
+	for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) {
+		const i = (y * w + x) * 4, r = i + 4, b = i + w * 4;
+		const d = Math.max(Math.abs(img.data[i] - img.data[r]), Math.abs(img.data[i + 1] - img.data[r + 1]), Math.abs(img.data[i + 2] - img.data[r + 2]),
+			Math.abs(img.data[i] - img.data[b]), Math.abs(img.data[i + 1] - img.data[b + 1]), Math.abs(img.data[i + 2] - img.data[b + 2]));
+		inside[y * w + x] = 1;
+		if (d > level) structured[y * w + x] = 1;
+	}
+	const best = blockMax(structured, inside, w, h, block);
+	return { max: Math.round(best.value), at: best.at, n: best.n };
+}
+/* the 15x15 block of the judged area whose mean difference from a reference picture is largest (row (8)'s measure, and
+   FINAL60's bar: a change of more than 12 grey levels counts, FINAL60-CLOSEFIX-REPORT.md:12) */
+export function blockDiff(img, ref, rects, block = 15) {
+	if (img.width !== ref.width || img.height !== ref.height) return { mean: 255, at: null, n: 0 };
+	const w = img.width, h = img.height, diff = new Float64Array(w * h), inside = new Uint8Array(w * h);
+	for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+		const i = (y * w + x) * 4;
+		diff[y * w + x] = Math.max(Math.abs(img.data[i] - ref.data[i]), Math.abs(img.data[i + 1] - ref.data[i + 1]), Math.abs(img.data[i + 2] - ref.data[i + 2]));
+		inside[y * w + x] = 1;
+	}
+	const best = blockMax(diff, inside, w, h, block);
+	return { mean: best.n ? Math.round((best.value / best.n) * 100) / 100 : 255, at: best.at, n: best.n };
+}
+/* row (5)'s verdict, and row (6)'s per frame: the share as it always judged, and no 15x15 block holding `min` structured
+   pixels (a drawn part of a fraction of the area, which the share cannot see) */
+export function coverVerdict(frame, flat, opts = {}) {
+	const min = opts.min ?? 40;
+	if (!(frame.edges < flat)) return { ok: false, why: `${pct(frame.edges)} edge pixels outside the window (line ${pct(flat)})` };
+	if (!((frame.block ?? 0) < min)) return { ok: false, why: `a 15x15 block holds ${frame.block} structured pixels (limit ${min}): a drawn part on the dim` };
+	return { ok: true, why: `${pct(frame.edges)} edge pixels outside the window, the fullest 15x15 block ${frame.block ?? 0} of ${min}` };
+}
+/* row (8)'s verdict: the share as it always judged, and no 15x15 block over FINAL60's 12 levels against the settled
+   open (a painted part at any contrast, which 0.5 % of the area cannot see) */
+export function driftVerdict(frame, opts = {}) {
+	const share = opts.share ?? 0.005, bar = opts.bar ?? 12;
+	if (!(frame.share < share)) return { ok: false, why: `${pct(frame.share)} of the outside pixels differ from the settled open by more than 8 levels (line ${pct(share)})` };
+	if (!((frame.blockMean ?? 255) <= bar)) return { ok: false, why: `a 15x15 block differs from the settled open by ${frame.blockMean} levels on average (bar ${bar})` };
+	return { ok: true, why: `${pct(frame.share)} differ from the settled open by more than 8 levels, the largest 15x15 block by ${frame.blockMean} levels` };
 }
 /* rectangles [x0, x1, y0, y1] with a box [left, top, right, bottom] taken out of them */
 function minusBox(rects, box) {
@@ -548,6 +656,8 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
   await t.check(`${tag}: the look set is painted before the open`, theme === look, theme, { hard: true });
   if (theme !== look) return;
   await f.evaluate(INSTALL_PAINTED);
+  /* the parts of the app drawn before the press: rows (1) and the settled-open reference judge that the page held every one */
+  await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && window.__paintedBoxes.drawn(n)); });
   await f.evaluate(COLD_PROBE);
   let clock;
   await t.unmarked(async () => {   /* the pointer ring is drawn into the page: none of it in the frames this cell reads */
@@ -578,9 +688,10 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
 
   /* the reference is the settled open; it counts only when the page then computes the app hidden */
   await f.evaluate(INSTALL_PAINTED);
-  const open = await f.evaluate(OPEN_STATE);
-  const clean = open.solidAttr && open.held > 0 && open.hiddenHeld === open.held && open.leaks === 0;
-  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${open.hiddenHeld} of ${open.held} held parts hidden${open.drawnAt.length ? ' (still drawn: ' + open.drawnAt.join(', ') + ')' : ''}, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
+  const open = await f.evaluate(OPEN_STATE, APP_PARTS);
+  const coverage = heldCoverage(open);
+  const clean = open.solidAttr && coverage.ok;
+  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${coverage.why}${open.drawnAt.length ? ' (still drawn: ' + open.drawnAt.join(', ') + ')' : ''}, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
 
   const refImg = decodePng(frames[frames.length - 1].png);
   const w = refImg.width, h = refImg.height;
@@ -608,7 +719,7 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
     const img = decodePng(fr.png);
     const vs = over(img, rects, (i) => largestDiff(img, refImg, i));
     const ch = over(img, rects, (i) => largestDiff(img, preImg, i));   /* the click's first answer, as main's dim is one */
-    rows.push({ wall: fr.wall, elapsed: fr.wall - up, edges: edgeShare(img, rects), share: vs.share, mean: vs.mean, change: ch.share, rgb: vs.rgb, lit: lit(img, brand) });
+    rows.push({ wall: fr.wall, elapsed: fr.wall - up, edges: edgeShare(img, rects), block: edgeBlocks(img, rects).max, share: vs.share, blockMean: blockDiff(img, refImg, rects).mean, mean: vs.mean, change: ch.share, rgb: vs.rgb, lit: lit(img, brand) });
   }
   /* the first frame that paints the cover or the dim: the frame in which the app's structure is gone from the screen
      outside the window. A dimmed app is still structure (4.6 % edge pixels measured on this page), the cover or the
@@ -643,21 +754,21 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
   const clicked = probe.mark && probe.mark.click ? probe.mark.click.ts : null;
   const covered = probe.mark && probe.mark.cover ? probe.mark.cover.ts : null;
   t.log(`${tag}: the click's own time (page clock, generated input): the click at +${ms(clicked == null ? null : clicked - probe.up.ts)} ms, the cover in the page at +${ms(covered == null ? null : covered - probe.up.ts)} ms (${ms(covered == null || clicked == null ? null : covered - clicked)} ms after the click), the first frame callback after the release at +${ms(probe.frames.length ? probe.frames[0].ts - probe.up.ts : null)} ms; the click's first answer on screen ${ms(changedMs)} ms after the release (the plain dim: ${ms(firstMs)} ms)`);
-  const struct = judged.filter((x) => !(x.edges < flat));
-  const drift = judged.filter((x) => !(x.share < 0.005));
+  const struct = judged.filter((x) => !coverVerdict(x, flat).ok);
+  const drift = judged.filter((x) => !driftVerdict(x).ok);
   const barFrames = rows.map((x) => stateAt(x.wall)).filter(Boolean);
   const barWrong = barFrames.filter((s) => s.barZ != null && (s.cover ? s.barZ !== '2147483004' : s.barZ !== ''));
   t.log(`${tag}: first dim ${firstMs == null ? 'never seen' : ms(firstMs) + ' ms after the release'} (the frame before it, ${prev ? ms(prev.elapsed) + ' ms' : 'none'}, is the page's app); the window mounted ${ms(mountWall == null ? null : mountWall - up)} ms after the release; ${judged.length} frames judged from the first dim, longest gap between two ${ms(Math.max(0, ...gaps))} ms; the wordmark at 65 % ${reveal < 0 ? 'not found' : ms(rows[reveal].elapsed) + ' ms after the release, ' + ms(rows[reveal].wall - rows[Math.max(first, 0)].wall) + ' ms after the first dim'}; outside the window: first dim ${colour(rows[first] && rows[first].rgb)}, settled ${colour(rows[rows.length - 1].rgb)}`);
   if (t.args.coldFrames) t.log(`${tag}: a line a frame [ms after the release, edge share, share over 8 levels from the settled open, wordmark pixels lit]: ${JSON.stringify(rows.map((x) => [Math.round(x.elapsed), Number((x.edges * 100).toFixed(3)), Number((x.share * 100).toFixed(2)), x.lit]))}`);
   await t.check(`${tag}: the app is what fills the screen before the release (the frame before the press is the app, with edges)`, preEdges >= 0.02, `${pct(preEdges)} edge pixels outside the window before the press`, { hard: true });
-  await t.check(`${tag}: (5) the first frame that paints the cover or the dim comes within ${limit} ms of the release and shows no app structure`, firstMs != null && firstMs <= limit && rows[first].edges < flat, firstMs == null ? 'no frame after the release is free of the app\'s structure: the app is on screen through the whole capture' : `${ms(firstMs)} ms, ${pct(rows[first].edges)} edge pixels there (the frame before it, at ${ms(prev && prev.elapsed)} ms, is the page's app)`);
-  await t.check(`${tag}: (6) from that frame to the settled window, no frame shows the app outside the window (under ${pct(flat)} edge pixels in every one)`, judged.length > 0 && struct.length === 0, !judged.length ? 'no frame shows the cover or the dim' : `${struct.length} of ${judged.length} frames have structure: ${struct.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.edges)}`).join('; ')}${struct.length > 3 ? '; ...' : ''}`);
+  await t.check(`${tag}: (5) the first frame that paints the cover or the dim comes within ${limit} ms of the release and shows no app structure (under ${pct(flat)} edge pixels, and no 15x15 block of a drawn part)`, firstMs != null && firstMs <= limit && coverVerdict(rows[first], flat).ok, firstMs == null ? 'no frame after the release is free of the app\'s structure: the app is on screen through the whole capture' : `${ms(firstMs)} ms, ${coverVerdict(rows[first], flat).why} (the frame before it, at ${ms(prev && prev.elapsed)} ms, is the page's app)`);
+  await t.check(`${tag}: (6) from that frame to the settled window, no frame shows the app outside the window (under ${pct(flat)} edge pixels in every one, and no 15x15 block of a drawn part)`, judged.length > 0 && struct.length === 0, !judged.length ? 'no frame shows the cover or the dim' : `${struct.length} of ${judged.length} frames have structure: ${struct.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.edges)}, block ${x.block}`).join('; ')}${struct.length > 3 ? '; ...' : ''}`);
   await t.check(`${tag}: (7) the first three mounted frames hide the app and the chat hosts (data-o55-solid; #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden)`, probe.mounted.length === 3 && probe.mounted.every((x) => x.solid && x.ids >= 1 && x.idsHidden === x.ids && x.hosts > 0 && x.hostsHidden === x.hosts && x.held > 0 && x.heldHidden === x.held), probe.mounted.map((x) => `${x.solid ? 'solid' : 'no solid'}, named hosts ${x.idsHidden}/${x.ids}, .pm56-host ${x.hostsHidden}/${x.hosts}, held ${x.heldHidden}/${x.held}`).join(' | ') || 'no mounted frame was read');
-  await t.check(`${tag}: (8) the mount adds no app pixel: the first mounted frame is as free of structure as the cover`, mountIdx > 0 && rows[mountIdx].edges < flat, mountIdx > 0 ? `${pct(rows[mountIdx].edges)} edge pixels in the frame that shows the window (the cover had ${pct(rows[Math.max(first, 0)].edges)})` : 'the mount was not captured');
+  await t.check(`${tag}: (8) the mount adds no app pixel: the first mounted frame is as free of structure as the cover`, mountIdx > 0 && coverVerdict(rows[mountIdx], flat).ok, mountIdx > 0 ? `${coverVerdict(rows[mountIdx], flat).why} in the frame that shows the window (the cover had ${pct(rows[Math.max(first, 0)].edges)}, block ${rows[Math.max(first, 0)].block})` : 'the mount was not captured');
   if (dim.same) {
-    await t.check(`${tag}: (8) the cover and the hidden app agree with the settled open, frame for frame (under 0.5 % of the outside pixels over 8 levels)`, judged.length > 0 && drift.length === 0, `${drift.length} of ${judged.length} frames differ: ${drift.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.share)} (mean ${ms(x.mean)} levels)`).join('; ')}${drift.length > 3 ? '; ...' : ''}`);
+    await t.check(`${tag}: (8) the cover and the hidden app agree with the settled open, frame for frame (under 0.5 % of the outside pixels over 8 levels, and no 15x15 block over FINAL60's 12 levels)`, judged.length > 0 && drift.length === 0, `${drift.length} of ${judged.length} frames differ: ${drift.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.share)} (mean ${ms(x.mean)} levels, block ${x.blockMean})`).join('; ')}${drift.length > 3 ? '; ...' : ''}`);
   } else {
-    t.log(`${tag}: (8) not judged on colour here: the window's own scrim is not the click's dim (the window's paints ${dim.win}; the click's paints ${dim.click}), so the ground's colour changes when the window takes the dim over. The last frame before the mount against the first after it: ${jump ? `${pct(jump.share)} of the outside pixels differ by more than 8 levels (mean ${ms(jump.mean)})` : 'the mount was not captured with a frame on each side of it'}`);
+    t.log(`${tag}: (8) not judged on colour here: the window's own scrim is not the click's dim (the window's paints ${dim.win}; the click's paints ${dim.click}), so the ground's colour changes when the window takes the dim over. The last frame before the mount against the first after it: ${jump ? `${pct(jump.share)} of the outside pixels differ by more than 8 levels (mean ${ms(jump.mean)})` : 'the mount was not captured with a frame on each side of it'}; the largest 15x15 block's difference from the settled open over the judged frames: ${judged.length ? Math.max(...judged.map((x) => x.blockMean)) : 'none'} levels (logged, not judged: the ground's colour is another paint here)`);
   }
   await t.check(`${tag}: (9) the demo bar keeps its place: lifted over the cover while it is up, its own z-index once the cover is gone`, barFrames.length > 0 && barWrong.length === 0, barFrames.length ? `${barWrong.length} of ${barFrames.length} frames have it wrong: ${barWrong.slice(0, 3).map((s) => `cover ${s.cover}, z "${s.barZ}"`).join('; ')}` : 'the page has no demo bar');
 }
@@ -708,17 +819,58 @@ const REF_ON = () => {
 const REF_OFF = () => { document.getElementById('fo253-ref-style')?.remove(); for (const n of document.querySelectorAll('[data-fo253-ref]')) n.removeAttribute('data-fo253-ref'); return true; };
 const frames2 = (f) => f.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
 /* around the window (its box grown by 120 px, the shadow's reach, and the demo bar left out): the share of pixels whose
-   largest channel differs by more than `level`, and the largest difference */
-function groundDiff(a, b, skip, level) {
-	if (a.width !== b.width || a.height !== b.height) return { share: 1, max: 255, n: 0 };
-	let n = 0, off = 0, max = 0;
-	for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+   largest channel differs by more than `level`, the largest difference, and — VIBE-KITREAD K1 (FO252-254-KIT-READ) — the
+   15x15 block whose mean difference is largest and the pixels that differ by more than 40 levels. A share of about
+   500k px cannot see a held part of 22x22 px at any contrast (0.1 % is 500 px), and `max` was only logged; a block's
+   mean (FINAL60's bar: a change of more than 12 grey levels counts, FINAL60-CLOSEFIX-REPORT.md:12) and the strongest
+   pixels see both. */
+export function groundDiff(a, b, skip, level, opts = {}) {
+	const block = opts.block || 15, strong = opts.strong || 40;
+	if (a.width !== b.width || a.height !== b.height) return { share: 1, max: 255, n: 0, block: { mean: 255, at: null, n: 0 }, strong: Infinity };
+	const w = a.width, h = a.height, diff = new Float64Array(w * h), inArea = new Uint8Array(w * h);
+	let n = 0, off = 0, max = 0, strongest = 0;
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
 		if (skip.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) continue;
-		const i = (y * a.width + x) * 4;
+		const i = (y * w + x) * 4;
 		const d = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]));
-		n++; if (d > level) off++; if (d > max) max = d;
+		diff[y * w + x] = d; inArea[y * w + x] = 1; n++; if (d > level) off++; if (d > max) max = d; if (d > strong) strongest++;
 	}
-	return { share: n ? off / n : 0, max, n };
+	return { share: n ? off / n : 0, max, n, block: biggestBlock(diff, inArea, w, h, block), strong: strongest };
+}
+/* the block of the judged area whose mean difference is largest, from a summed-area table over the differences and over
+   which pixels are judged: a block of which less than three quarters is judged (one at the window's edge) is not read */
+function biggestBlock(diff, inArea, w, h, block) {
+	const sw = w + 1, sum = new Float64Array(sw * (h + 1)), cnt = new Float64Array(sw * (h + 1));
+	for (let y = 0; y < h; y++) {
+		let rs = 0, rc = 0;
+		for (let x = 0; x < w; x++) {
+			rs += diff[y * w + x]; rc += inArea[y * w + x];
+			sum[(y + 1) * sw + x + 1] = sum[y * sw + x + 1] + rs;
+			cnt[(y + 1) * sw + x + 1] = cnt[y * sw + x + 1] + rc;
+		}
+	}
+	const at = (t, x, y) => t[y * sw + x];
+	const need = block * block * 3 / 4;
+	let best = { mean: 0, at: null, n: 0 };
+	for (let y = 0; y + block <= h; y++) for (let x = 0; x + block <= w; x++) {
+		const c = at(cnt, x + block, y + block) - at(cnt, x, y + block) - at(cnt, x + block, y) + at(cnt, x, y);
+		if (c < need) continue;
+		const s = at(sum, x + block, y + block) - at(sum, x, y + block) - at(sum, x + block, y) + at(sum, x, y);
+		const mean = s / c;
+		if (mean > best.mean) best = { mean: Math.round(mean * 100) / 100, at: [x, y], n: c };
+	}
+	return best;
+}
+/* row (12)'s verdict: the share it always judged, no block over FINAL60's 12 levels, and no pixel over 40 levels beyond
+   what the page's own motion shows (the reference against a second reference) */
+export function groundVerdict(d, noise, opts = {}) {
+	const share = opts.share ?? 0.001, bar = opts.bar ?? 12, level = opts.level ?? 3, slack = opts.strong ?? 0;
+	const motion = noise && Number.isFinite(noise.strong) ? noise.strong : 0;
+	if (!(d.n > 0)) return { ok: false, why: 'the row judged no pixel (the window covers the screen, or every pixel was skipped)' };
+	if (!(d.share <= share)) return { ok: false, why: `${pct(d.share)} of ${d.n} px differ by more than ${level} levels (bound ${pct(share)})` };
+	if (!(d.block.mean <= bar)) return { ok: false, why: `a 15x15 block at ${JSON.stringify(d.block.at)} differs by ${d.block.mean} levels on average (bar ${bar})` };
+	if (!(d.strong <= motion + slack)) return { ok: false, why: `${d.strong} px differ by more than 40 levels (the page's own motion shows ${motion}; allowed ${motion + slack})` };
+	return { ok: true, why: `${pct(d.share)} of ${d.n} px differ by more than ${level} levels, the largest 15x15 block by ${d.block.mean}, ${d.strong} px by more than 40 (motion ${motion})` };
 }
 async function ground(t, surface, look, f) {
 	const tag = `${look} (${surface})`;
@@ -744,9 +896,10 @@ async function ground(t, surface, look, f) {
 	const ref2 = await screenOf(t);
 	await f.evaluate(REF_OFF);
 	const d = groundDiff(actual, ref, skip, 3), noise = groundDiff(ref, ref2, skip, 3);
-	t.log(`${tag}: ground under the dim: ${pct(d.share)} of ${d.n} pixels around the window differ from every held part hidden by visibility by more than 3 levels (largest ${d.max}); the reference against itself ${pct(noise.share)} (largest ${noise.max}); ${parts} parts held`);
-	if (d.share > 0.001) await t.shot(`fo253-ground-${look}-${surface}`, `${tag}: the open window; what lies under the dim differs from the reference`);
-	await t.check(`${tag}: (12) open: around the window the dim lies over the page's own ground, as with every held part hidden by visibility (4e74aef638's hide): at most 0.1 % of the pixels differ by more than 3 levels`, d.share <= 0.001, `${pct(d.share)} differ by more than 3 levels (largest ${d.max}); reference against itself ${pct(noise.share)}`);
+	const verdict = groundVerdict(d, noise, { level: 3 });
+	t.log(`${tag}: ground under the dim: ${pct(d.share)} of ${d.n} pixels around the window differ from every held part hidden by visibility by more than 3 levels (largest ${d.max}; the largest 15x15 block ${d.block.mean} levels on average at ${JSON.stringify(d.block.at)}; ${d.strong} px differ by more than 40 levels); the reference against itself ${pct(noise.share)} (largest ${noise.max}, block ${noise.block.mean}, ${noise.strong} px over 40); ${parts} parts held`);
+	if (!verdict.ok) await t.shot(`fo253-ground-${look}-${surface}`, `${tag}: the open window; what lies under the dim differs from the reference`);
+	await t.check(`${tag}: (12) open: around the window the dim lies over the page's own ground, as with every held part hidden by visibility (4e74aef638's hide): at most 0.1 % of the pixels differ by more than 3 levels, no 15x15 block of them by more than 12 levels on average, and no pixel by more than 40 levels beyond what the page's own motion shows`, verdict.ok, `${verdict.why} (largest ${d.max}; reference against itself ${pct(noise.share)}, block ${noise.block.mean}, ${noise.strong} px over 40)`);
 	await f.evaluate(() => O55.ui.close());
 	await f.waitForFunction(() => !document.documentElement.hasAttribute('data-o55-open'), null, { timeout: 10000 }).catch(() => {});
 	await sleep(600);

@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
 import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnBox, pgdnAttempt, pgdnVerdict, pgdnRoute, pgdnView, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
+import { settleBox } from '../helpers/box-settle.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
 const live = (src, re) => re.test(uncomment(src));
@@ -1479,3 +1480,80 @@ const modeSpread = (img, rect) => {
 	assert.ok(live(route, /window\.__pscCard\.close\(\)/) && route.includes('afterTop: Math.round(d.scrollTop)'), 'the reading is taken after the key, from the document itself');
 	console.log('PASS R154/R155 rows: the app-header verdict, and the Settings Home chapter card and Details-close rows that keep only the wheel\'s distance (a round trip to the top or the bottom fails as R155 M1 did), live on both surfaces');
 }
+
+/* ---- VIBE-KITREAD K5 (FO252-254-KIT-READ): the resting box the endpoint row compares the opening's last frame to ----
+   The row read it two frames after the animation's 'finished', so a height change that landed on frame 3 or later was in
+   neither side of |endBox - rest| <= 1 and the panel's snap went unmeasured. The box is read one per frame until it has
+   held still (helpers/box-settle.mjs), and that box is judged. Constructed openings below, in page pixels. */
+{
+	const endBox = 758.3;   /* the animation's last keyframe: the box the opening's final frame paints */
+	/* the row as it judged: two frames after 'finished' */
+	const asJudged = (heights) => heights[1];
+
+	/* 1. a body that is where the opening left it: both read the same box */
+	const still = [758.3, 758.3, 758.3, 758.3];
+	assert.equal(asJudged(still), endBox, 'the row as it judged reads the box the opening painted');
+	assert.equal(settleBox({ heights: still }).height, endBox, 'and so does the settle');
+	assert.equal(Math.abs(endBox - settleBox({ heights: still }).height) <= 1, true, 'the row passes it');
+
+	/* 2. Glass adopts a section (or a border goes, or a section grows) three frames after 'finished': the body is 9.7 px
+	   taller. The row as it judged reads 758.3 and passes; the settle reads 768 and the row fails. */
+	const late = [758.3, 758.3, 758.3, 768, 768, 768, 768, 768];
+	assert.equal(asJudged(late), endBox, 'K5: the row as it judged PASSES a body that grew 9.7 px on frame 3 (it read 758.3)');
+	const settled = settleBox({ heights: late });
+	assert.equal(settled.stable, true, 'the box settles');
+	assert.equal(settled.height, 768, 'the body rests at 768, not 758.3');
+	assert.equal(settled.at, 3, 'the settle is the first frame of the four that held (the change landed on frame 3)');
+	assert.equal(settled.moved, 9.7, 'and the body moved 9.7 px after the opening ended');
+	assert.equal(Math.abs(endBox - settled.height) <= 1, false, 'K5: the row must FAIL it: the opening paints 758.3 and the body rests at 768');
+
+	/* 3. a body that never holds still inside the window: the last box read is judged, and the row says it never settled */
+	const growing = Array.from({ length: 30 }, (_, i) => 700 + i);
+	const never = settleBox({ heights: growing });
+	assert.equal(never.stable, false, 'the box never held for four frames');
+	assert.equal(never.done, true, 'and the window ends at the cap');
+	assert.equal(never.height, 729, 'the last box read is the one judged');
+	assert.equal(never.moved, 29, 'the body moved 29 px while it was watched');
+
+	/* 4. the watch keeps going until the settle or the cap, so a change cannot land after the read */
+	assert.equal(settleBox({ heights: [758.3, 758.3] }).done, false, 'two frames is not enough to call it settled');
+	assert.equal(settleBox({ heights: [758.3, 758.3], cap: 2 }).done, true, 'at the cap it is');
+	assert.equal(settleBox({ heights: [] }).done, false, 'no frame read is not a settle');
+
+	/* 5. sub-pixel layout jitter is one box */
+	const jitter = settleBox({ heights: [758.3, 758.2, 758.4, 758.1, 758.3] });
+	assert.equal(jitter.stable, true, 'four frames within half a pixel are one box');
+	assert.equal(jitter.height, 758.3, 'the first of them');
+
+	/* 6. the row requires a settle to have been read, so a resting box read once is not a pass */
+	const once = settleBox({ heights: [758.3], cap: 30 });
+	assert.equal(once.read, 1, 'one frame read');
+	assert.equal(once.stable, false, 'is not a settle: the row judges the value and says the box never held');
+
+	/* 7. VIBE-KIT3 B-1 (VIBE-DRAFTREAD B-1): four equal frames, then a growth on frame 5. The old rule answered `done` at
+	   the fourth equal frame and the check stopped reading, so |endBox - rest| was 0 on a body that then grew and the panel
+	   snapped unseen. The read now runs its whole window and the settle carries the frame and the distance. */
+	const heldThenGrew = [...Array(5).fill(endBox), ...Array(25).fill(endBox + 10)];
+	const grew = settleBox({ heights: heldThenGrew });
+	assert.equal(grew.stable, true, 'B-1: the box settles at the first four equal frames');
+	assert.equal(grew.at, 0, 'B-1: at frame 0');
+	assert.equal(grew.height, endBox, 'B-1: and rest is that box, which is what the endpoint row compares: |endBox - rest| is 0');
+	assert.equal(Math.abs(endBox - grew.height) <= 1, true, 'B-1: the endpoint row alone PASSES this body');
+	assert.equal(grew.read, 30, 'B-1: the read ran its whole window instead of stopping at the settle');
+	assert.equal(grew.held, false, 'B-1: the settle says the body moved after it had settled');
+	assert.deepEqual([grew.after.frame, grew.after.px], [5, 10], 'B-1: and names the frame (5) and the distance (10 px) the row prints');
+	assert.equal(grew.after.worst, 10, 'B-1: with the largest move in the window');
+	assert.equal(settleBox({ heights: Array(30).fill(endBox) }).held, true, 'B-1: a body that really holds clears it');
+	assert.equal(settleBox({ heights: [...Array(29).fill(endBox), endBox + 0.5] }).held, true, 'B-1: half a pixel in the last frame is inside the 1 px bar');
+	assert.equal(settleBox({ heights: [...Array(29).fill(endBox), endBox + 1.5] }).held, false, 'B-1: 1.5 px is past it');
+	assert.deepEqual([settleBox({ heights: [...Array(29).fill(endBox), endBox + 1.5] }).after.frame, settleBox({ heights: [...Array(29).fill(endBox), endBox + 1.5] }).after.px], [29, 1.5], 'B-1: and the last frame of the window is read, not skipped');
+	assert.equal(settleBox({ heights: [758.3, 758.3] }).held, true, 'B-1: no frame past the settle is not a move');
+	/* the row's own words, so a later edit cannot drop the named failure or its bar */
+	const more = readFileSync(new URL('../checks/perf-settings-chapter.check.mjs', import.meta.url), 'utf8');
+	assert.ok(more.includes('the body holds the box it settled at for the rest of its read window'), 'B-1: the row fails by a named check about the box holding after it settled');
+	assert.ok(more.includes('after it had settled'), 'B-1: and its evidence names the frame the box moved in after it had settled');
+	assert.ok(/if \(!s\.done\) \{ requestAnimationFrame\(read\); return; \}/.test(more), 'B-1: the read keeps asking the rule frame by frame until the rule says the window is done');
+	console.log('PASS the endpoint row judges the box the body settles at, not the one two frames after the opening ended: a body that grows on frame 3 (Glass adoption, a border going) fails it (VIBE-KITREAD K5)');
+	console.log('PASS the settle read runs its whole window: a body that holds four frames and then grows on frame 5 fails by name (box moved 10 px at frame 5 after it had settled) where the endpoint row alone passes it (VIBE-KIT3 B-1)');
+}
+

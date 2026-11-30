@@ -20,10 +20,17 @@
 //     from main's close), and every one of them at most the control's largest plus three (50 ms). The fix still lays out and
 //     paints the app it did not draw while hidden in the close's first frame (about 10-20 ms on the RTX 3090, 25-60 ms
 //     on the GTX 1070 Ti and the P1000: a known FO-253 cost on weak GPUs, logged by the lead); the row excuses no more.
-// (0) no held part fades: in the 8 frames after the open hides the app and after the close gives it back, none runs an
+// (0) no held part fades: from the open call to eight frames after the window first settles, and eight frames after the
+//     close gives it back, none runs an
 //     opacity transition (the hide is opacity 0 with content-visibility: hidden since FO-253 close; NieR's Pod has an
 //     opacity transition of its own and, over the window, faded out after the mount and back in late; the page holds
-//     transitions off while the hide is switched, data-o55-unhide).
+//     transitions off while the hide is switched, data-o55-unhide). The window is read, not eight frames from the call:
+//     the mount lands 250-450 ms after the call on a loaded host, so a fade that starts there was outside the old window
+//     (VIBE-KITREAD K4, FO252-254-KIT-READ; the rule is helpers/fade-watch.mjs, one function for the page and the test).
+//     VIBE-KIT3 B-2 (VIBE-DRAFTREAD B-2): the row judged `fades.length === 0`, so a cycle that read nothing — the rule not
+//     installed in the page, a page-side throw that killed the rAF chain — passed and said "none". The install is its own
+//     check now and the row judges with helpers/fade-watch.mjs's fadeRowVerdict: a cycle that read no frame, or that never
+//     knew the frame the window settled at, fails the row by name instead of passing it.
 // (5) while open (a 3 s trace of the settled window each way), the page's own hide keeps the app out of the page's layer
 //     list: Chrome's whole-page layerization (PaintArtifactCompositor full updates, ms a second) at most two thirds of
 //     the control's, where the page hides the app (own over control: opacity 0 alone 0.96-1.04, visibility 0.14-0.61,
@@ -37,6 +44,7 @@
 // judged) on the 3090 and the Mac. On the 1070 Ti and the P1000 the fix is still red (the unpainted app's layout and
 // paint, above); main hides the app there too where its slow-computer rule says so.
 import { muteSound, parkPointer, refreshRate } from '../helpers/quiet-page.mjs';
+import { fadeWindow, fadeRowVerdict } from '../helpers/fade-watch.mjs';
 import { traceWindow } from '../helpers/frame-trace.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -53,18 +61,32 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = s.leng
 
 /* one open and close in the page; solid: the page's own setting (null) or the control (false); reason: close()'s
    (undefined: the close button's; 'done': Done, which NieR folds) */
-const CYCLE = ({ solid, reason }) => new Promise((resolve, reject) => {
+export const CYCLE = ({ solid, reason }) => new Promise((resolve, reject) => {   /* exported for tools/onboarding-close-cost.selftest.mjs */
 	const O = window.O55, html = document.documentElement;
 	const raf = ((O.motion && O.motion.real && O.motion.real.raf) || window.requestAnimationFrame).bind(window);
 	O.solid.set(solid);
-	/* (0) a held part that runs an opacity transition in the frames after the hide is switched (it fades instead of
-	   going or coming back at once) */
-	const fades = new Set();
-	const fading = (k) => { let left = k; const look = () => { for (const n of document.querySelectorAll('body > [data-o55-held], [data-o55-box]')) if (n.getAnimations().some((a) => a.transitionProperty === 'opacity' && a.playState === 'running')) fades.add(n.id || String(n.className || '') || n.tagName); if (--left > 0) raf(look); }; raf(look); };
-	O.ui.open();
-	fading(8);
-	const t0 = performance.now();
 	const ready = () => { const r = document.getElementById('pm-o55-onboarding'); return !!r && html.hasAttribute('data-o55-open') && !r.classList.contains('o55-opening') && !!r.querySelector('.o55-pane > .o55-layer[data-screen]'); };
+	/* (0) a held part that runs an opacity transition in the frames after the hide is switched (it fades instead of
+	   going or coming back at once). VIBE-KITREAD K4 (FO252-254-KIT-READ): the mount lands 250-450 ms after the open call
+	   on a loaded host, 15-27 frames, so eight frames from the call missed a fade that starts at the mount (NieR's Pod
+	   "faded out after the mount and back in late"). The watch reads every frame from the call until eight after the
+	   window first settles, and eight after the close; window.__fo253fade is helpers/fade-watch.mjs's own rule, installed
+	   by the cell before the cycles. */
+	const fades = new Set();
+	const scan = () => { for (const n of document.querySelectorAll('body > [data-o55-held], [data-o55-box]')) if (n.getAnimations().some((a) => a.transitionProperty === 'opacity' && a.playState === 'running')) fades.add(n.id || String(n.className || '') || n.tagName); };
+	let frame = 0, settle = null, closeAt = null, watched = 0;
+	const watch = () => {
+		if (settle == null && ready()) settle = frame;
+		/* VIBE-KIT3 B-2: a missing rule is reported, not thrown — an unguarded call killed this chain on its first frame,
+		   `fades` stayed empty and the row passed on a cycle that read nothing */
+		if (typeof window.__fo253fade !== 'function') return;
+		if (window.__fo253fade({ frames: [frame], settle, close: closeAt, n: 8 }).length) { scan(); watched++; }
+		if (closeAt != null && frame >= closeAt + 7) return;
+		frame++; raf(watch);
+	};
+	const t0 = performance.now();
+	O.ui.open();
+	raf(watch);
 	const wait = () => {
 		if (performance.now() - t0 > 20000) { reject(new Error('the window never settled')); return; }
 		if (!ready()) { setTimeout(wait, 50); return; }
@@ -82,9 +104,11 @@ const CYCLE = ({ solid, reason }) => new Promise((resolve, reject) => {
 				mo.disconnect();
 				O.solid.set(null);
 				const gaps = st.map((x, k) => Math.round((x - (k ? st[k - 1] : at)) * 10) / 10);
-				resolve({ hidden, gaps, gone: gone == null ? null : Math.round(gone - at), fades: [...fades] });
+				/* VIBE-KIT3 B-2: what the watch was able to read, and whether the page still had the rule at the end, so the
+				   row can fail by name on a cycle that read nothing instead of reporting "none" about frames it never saw */
+				resolve({ hidden, gaps, gone: gone == null ? null : Math.round(gone - at), fades: [...fades], watched, settle, byRule: typeof window.__fo253fade === 'function' });
 			};
-			raf(() => { at = performance.now(); if (reason) O.ui.close(reason); else O.ui.close(); fading(8); raf(tick); });
+			raf(() => { at = performance.now(); closeAt = frame; if (reason) O.ui.close(reason); else O.ui.close(); raf(tick); });
 		})), 1500);
 	};
 	wait();
@@ -103,6 +127,15 @@ export default async function (t) {
 	const f = await t.app.open();
 	const ok = await f.waitForFunction(() => !!(window.O55 && O55.ui && O55.ui.open && O55.solid && window.PM_PAGES), null, { timeout: 60000 }).then(() => true, () => false);
 	await t.check('page ready', ok, ok ? 'ok' : 'O55 never came up', { hard: true });
+	/* the fade watch's own rule (helpers/fade-watch.mjs) in the page, before any cycle: the window has never settled when a
+	   cycle starts, so the rule reads every frame until it has */
+	/* its source, assigned in the page: an arrow function's source is an expression. VIBE-KIT3 B-2 (VIBE-DRAFTREAD B-2):
+	   the install's failure used to be one log line, and row (0) then passed on cycles that read nothing, so the install is
+	   a check of its own now, by name, and the row below judges with the rule's presence as a precondition. */
+	await f.evaluate('window.__fo253fade = ' + fadeWindow.toString()).catch((e) => t.log(`could not install the fade watch: ${e.message}`));
+	const ruleInPage = await f.evaluate(() => typeof window.__fo253fade === 'function').catch(() => false);
+	await t.check('the fade watch\'s rule (helpers/fade-watch.mjs) is installed in the page before the first cycle', ruleInPage,
+		ruleInPage ? 'installed' : 'the page has no window.__fo253fade: row (0) would read no frame and cannot pass');
 	await sleep(4000);
 	const cdp = await t.page.context().newCDPSession(t.page);
 	const hz = await refreshRate(f);
@@ -150,15 +183,18 @@ export default async function (t) {
 					await sleep(700);
 					const r = await f.evaluate(CYCLE, { solid: arm === 'own' ? null : false, reason: reason === 'close' ? undefined : reason }).catch((e) => ({ error: String(e && e.message || e) }));
 					(arm === 'own' ? own : ctl).push(r);
-					t.log(`${lk} ${arm} #${(arm === 'own' ? own : ctl).length}: ${r.error ? 'ERROR ' + r.error : `app hidden ${r.hidden}; frame gaps ${JSON.stringify(r.gaps.slice(0, 6))} ms; close() -> data-o55-open removed ${r.gone} ms`}`);
+					t.log(`${lk} ${arm} #${(arm === 'own' ? own : ctl).length}: ${r.error ? 'ERROR ' + r.error : `app hidden ${r.hidden}; frame gaps ${JSON.stringify(r.gaps.slice(0, 6))} ms; close() -> data-o55-open removed ${r.gone} ms; the fade watch read ${r.watched} frames (the window settled at frame ${r.settle}), the rule ${r.byRule ? 'installed' : 'MISSING'}`}`);
 				}
 			}
 			const good = (a) => a.filter((r) => !r.error && r.gaps.length >= 2 && r.gone != null);
 			const o = good(own), c = good(ctl);
 			await t.check(`${lk}: every close measured (${n} each way)`, o.length === n && c.length === n, `own ${o.length}/${n}, control ${c.length}/${n}`);
 			if (!o.length || !c.length) continue;
-			const fadeAll = [...new Set(o.flatMap((r) => r.fades || []))];
-			await t.check(`${lk}: (0) no part the window holds fades (runs an opacity transition) in the frames after the open hides it or the close gives it back`, fadeAll.length === 0, fadeAll.join(', ') || 'none');
+			/* VIBE-KIT3 B-2/B-3: the row is judged by helpers/fade-watch.mjs's fadeRowVerdict, which also fails when a cycle
+			   read no frame or never knew the settle (the rule missing, an install that threw) instead of passing on "no
+			   fades" about frames it never saw. */
+			const fade = fadeRowVerdict({ reads: o, rule: ruleInPage });
+			await t.check(`${lk}: (0) no part the window holds fades (runs an opacity transition) in the frames from the open call to eight after the window settles and eight after the close gives it back`, fade.pass, fade.message);
 			await t.check(`${lk}: (1) the page's own closes start with the app hidden where the page hides it, the control's never`,
 				o.every((r) => r.hidden === pageHides) && c.every((r) => !r.hidden), `O55.solid.get() ${pageHides}; own ${o.map((r) => r.hidden).join(',')}; control ${c.map((r) => r.hidden).join(',')}`);
 			const judge = async (row, pick) => {
