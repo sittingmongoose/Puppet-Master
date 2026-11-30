@@ -5437,7 +5437,14 @@ def _registry_introductions(root: Path, registry_ref: str, base: str) -> dict[tu
     first of them is a permanent record of the append that wrote the row and where it sat."""
     key = (str(root), registry_ref, base)
     if key not in _REGISTRY_INTRODUCTIONS:
-        out = _git_bytes(root, "log", base, "--full-history", "--no-merges", "--no-renames", "--topo-order", "--reverse",
+        # A merge commit counts too: rows written only in a merge (an evil merge, or a hand
+        # resolution that adds the rows) would otherwise never have an adding commit and would read
+        # as uncommitted for good, which committing cannot fix (T325). `--diff-merges=first-parent`
+        # gives every merge the diff against its first parent, which is where its added rows sit;
+        # the rows an ordinary merge brings in from its second parent are also its ancestors' adds,
+        # so those keep the older commit that wrote them.
+        out = _git_bytes(root, "log", base, "--full-history", "--diff-merges=first-parent", "--no-renames",
+                         "--topo-order", "--reverse",
                          "--text", "--no-color", "--no-ext-diff", "--no-textconv", "-p", "-U0", "--format=%x01%H",
                          "--", registry_ref)
         if out is None:
