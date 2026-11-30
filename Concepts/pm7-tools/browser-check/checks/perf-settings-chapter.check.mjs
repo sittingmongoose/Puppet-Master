@@ -664,6 +664,15 @@ const ARM_MORE = () => {
 		n.style.height = prev;
 		return b;
 	};
+	/* How far down an element is drawn by the reveal: the section it belongs to carries translateY(10px) while it
+	   waits (`will-reveal`) and animates it away over 260 ms (`is-revealed`), so the current matrix is the offset,
+	   whether a class or the running animation put it there. */
+	const revealShift = (n) => {
+		const blk = n.closest('.section-block'), t = blk && getComputedStyle(blk).transform;
+		if (!t || t === 'none') return 0;
+		const v = t.slice(t.indexOf('(') + 1, t.lastIndexOf(')')).split(',').map(Number);
+		return (v.length === 16 ? v[13] : v[5]) || 0;
+	};
 	const collect = (body) => {
 		R.natural = body.scrollHeight;
 		R.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
@@ -671,11 +680,13 @@ const ARM_MORE = () => {
 		R.bodyHeight = b.height;
 		const rows = [...body.querySelectorAll('.setting-row')].filter(n => n.getBoundingClientRect().height > 0);
 		R.rows = rows.length;
-		/* The endpoint is the opening's final clip box; checking only the post-animation box hides a snap. */
-		R.clipped = rows.filter(n => { const r = n.getBoundingClientRect(); return r.top < b.top - 1 || r.bottom > b.top + end + 1; }).map(n => ({id:n.id, top:n.getBoundingClientRect().top-b.top, bottom:n.getBoundingClientRect().bottom-b.top}));
+		/* The endpoint is the opening's final clip box, so a row past it is clipped even if the box later grows; but a
+		   section the reveal has not finished showing is drawn that much lower, and the opening's end (245-255 ms) can
+		   come before the reveal's 260 ms, so the shift is taken off before a row is called clipped. */
+		R.clipped = rows.map(n => { const r = n.getBoundingClientRect(), ty = revealShift(n); return {id:n.id, top:r.top-ty-b.top, bottom:r.bottom-ty-b.top}; }).filter(r => r.top < -1 || r.bottom > end + 1);
 		/* What the opening's last frame paints: its final keyframe applied to the body, which keeps that height once the
 		   animation has finished (a running animation overrides the element's own height). */
-		if (R.animations) R.endBox = boxAt(body, R.endpoint);
+		if (R.animations && Number.isFinite(R.endpoint)) R.endBox = boxAt(body, R.endpoint);
 		/* The box the body rests at, read two frames after the opening ended, when the animation no longer applies. */
 		requestAnimationFrame(() => requestAnimationFrame(() => { R.rest = boxOf(body); R.done = true; }));
 	};
@@ -2060,7 +2071,7 @@ for (const surface of ['normal', 'sandbox']) {
 		}));
 		await t.check(`${surface}: motion sources match app=${appReduced}, system=${systemReduced}`,
 			sources.app === appReduced && sources.system === systemReduced && (!appReduced || sources.attribute), JSON.stringify(sources));
-		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light').split(',')) {
+		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light,glass-dark,glass-light').split(',')) {
 			await setLookBySetting(t, f, look);
 			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
 			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced);
