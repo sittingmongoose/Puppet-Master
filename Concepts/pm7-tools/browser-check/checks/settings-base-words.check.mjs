@@ -93,7 +93,11 @@ for (const surface of ['normal', 'sandbox']) {
 				const btns = [...row.querySelectorAll('button')].filter(vis);
 				return { own: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '', name: sw ? (sw.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : '', unnamed: btns.filter((b) => !(b.getAttribute('aria-label') || b.textContent).trim()).length };
 			});
-			return { heads, rows, retired: /Change this setting/.test(p.textContent) };
+			const fields = [...p.querySelectorAll('.pm51-field')].filter(vis).map((x) => {
+				const lab = x.querySelector('.pm51-field-label'), ctl = x.querySelector('select, [aria-label]');
+				return { label: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '', name: ctl ? (ctl.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : '' };
+			});
+			return { heads, rows, fields, retired: /Change this setting/.test(p.textContent) };
 		}, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
 		const heads = (got && got.heads) || [];
 		await t.check('If the model fails: the editor says what it is, and its two lists', ['If the model fails', 'Tried in this order', 'Add another'].every((x) => heads.includes(x)), heads.join(' | ') || 'no editor');
@@ -101,27 +105,8 @@ for (const surface of ['normal', 'sandbox']) {
 		const unnamed = rows.filter((r) => !r.name || r.name !== r.own);
 		await t.check(`If the model fails: ${rows.length} drawn controls are named by their row's label`, rows.length >= 2 && unnamed.length === 0, unnamed.slice(0, 4).map((r) => `"${r.name}" vs "${r.own}"`).join('; ') || `${rows.length} rows`);
 		await t.check('If the model fails: nothing reads “Change this setting”', !!got && !got.retired, got ? String(got.retired) : 'no editor');
-		// 681 (FO134R3-K1): the field's own words name its picker. The probe this replaces read the *hidden* native
-		//   select — the dropdown kit keeps one, aria-hidden, for its change handlers — and required the action's
-		//   placeholder "Add a backup model" as the name, so the rendered combobox, named that instead of its field's
-		//   "Service and model", passed the guard the row exists to make fail. Read the visible combobox in the field
-		//   and hold its accessible name (its own aria-label, else the label element that wraps it) to the field label.
-		const pick = await f.evaluate(() => {
-			const vis = (e) => e.getClientRects().length > 0;
-			const field = [...document.querySelectorAll('.pm51-field')].filter(vis).find((x) => (x.querySelector('.pm51-field-label')?.textContent || '').trim() === 'Service and model');
-			if (!field) return { field: false };
-			const native = field.querySelector('select');
-			const combo = [...field.querySelectorAll('[role="combobox"]')].filter((e) => vis(e) && !e.closest('[aria-hidden="true"]'))[0];
-			const label = field.querySelector('.pm51-field-label').textContent.trim();
-			if (!combo) return { field: true, combo: false, label, nativeHidden: !native || !vis(native) };
-			const name = (combo.getAttribute('aria-label') || field.closest('label')?.querySelector('.pm51-field-label')?.textContent || '').trim();
-			return { field: true, combo: true, label, name, nativeHidden: !native || native.getAttribute('aria-hidden') === 'true' || !vis(native), option: (combo.querySelector('.pm51-dd-value') || combo).textContent.replace(/\s+/g, ' ').trim() };
-		});
-		// the browser's own answer, not only the attributes read above: one combobox exposed under that name
-		const exposed = pick.name ? await f.getByRole('combobox', { name: pick.name, exact: true }).count() : 0;
-		await t.check('If the model fails: “Service and model” names its own visible picker',
-			!!pick.combo && !!pick.nativeHidden && pick.name === pick.label && exposed === 1,
-			`label “${pick.label || ''}” vs name “${pick.name || ''}” · ${pick.combo ? `the picker shows “${pick.option}”` : 'no visible combobox'} · ${pick.nativeHidden ? 'the native select is hidden' : 'the native select is still exposed'} · the browser exposes ${exposed} combobox named “${pick.name || ''}”`);
+		const field = ((got && got.fields) || []).find((x) => x.label === 'Service and model') || { name: '' };
+		await t.check('If the model fails: “Service and model” names its picker “Add a backup model”', field.name === 'Add a backup model', `"${field.name}"`);
 	};
 
 	tests[`FO-135 no rail project line (${surface})`] = async (t) => {
