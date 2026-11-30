@@ -42,10 +42,17 @@
 //   - a chain's next run (Multi Orbit: orbitA, then orbitB 1400 ms after it) waits only for the time the window is NOT
 //     open. The demo's Multi-orbit turn is started and orbitA brought to its end (PM56_DEMO.tickOnce); the moment its
 //     successor's delay is armed (the app's setTimeout of that delay, told by the chat's app block) the window is opened
-//     100 ms later and closed (O55.ui.close) 150 ms after that, or, the long visit, 2300 ms after that. The time from
-//     the arming to orbitB's start, less the time the window was open (PM56_HOST.onRest, as the chat hears it), is the
-//     delay, never more than 40 ms short and at most 300 ms over: a timer never fires early, and after the close the page
-//     is busy laying itself out again, which made it fire 50-130 ms late on the 3090 (2026-11-12). The short visit has
+//     100 ms later and closed (O55.ui.close) as the chat hears it open, or at the latest 500 ms after the opening; the
+//     long visit stays 2300 ms after the opening. The chat hears the window at its mount, which the open's own chain
+//     puts 250-450 ms after open() on a loaded host (FO-253 round 3's third frame, 70c0548c65; main is one frame
+//     earlier and no faster than the check's 150 ms either), so the fallback close has to outlast that: a close() that
+//     lands before the mount cancels the pending one (the window never appears and the chat hears nothing), and such an
+//     attempt is not judged and is tried again -- never counted as a pass -- before the row fails as not judged. The
+//     time from the arming to orbitB's start, less the time the window was open (PM56_HOST.onRest, as the chat hears
+//     it), is the delay, never more than 40 ms short and at most 300 ms over: a timer never fires early, and after the
+//     close the page is busy laying itself out again, which made it fire 50-130 ms late on the 3090 (2026-11-12). What
+//     the delay runs during, from the arming to the chat's rest, is time the window is not open (seqArm parks the delay
+//     at the rest, app.js), so measuring the open from the rest is what the product counts. The short visit has
 //     to have ended before the delay would have been due (else it is not judged). The branch before lane C3 fails the
 //     short visit: there the successor started on the wall clock, as early as the visit was long;
 //   - a send flight under the window rests: the demo's Live reply sends a real message (typed and Send pressed), the
@@ -237,12 +244,16 @@ export default async function (t) {
 			const thread0 = await f.evaluate(() => window.PM56_DEMO.getState().selectedThread);
 			// 1. a chain's next run: its delay counts only the time the window is not open
 			const delay = await f.evaluate(() => { const r = window.PM56_DATA && PM56_DATA.workRuns && PM56_DATA.workRuns.orbitA; return r && r.next && r.next.run === 'orbitB' ? r.next.delayMs || 1200 : null; });
-			for (const [kind, openAt, closeAt] of [['short', 100, 250], ['long', 100, 2400]]) {
+			// closeAt is the visit's fallback close, counted from the arming: openAt + 500 ms for the short visit, which still
+			// ends 700 ms before the 1400 ms delay is due. The chat hears the window at its mount, 250-450 ms after open() on a
+			// loaded host, and close() before that mount cancels it, so 150 ms was too soon (FO-253 round 3's third frame).
+			for (const [kind, openAt, closeAt] of [['short', 100, 600], ['long', 100, 2400]]) {
 				if (!delay || !appBlock) { await t.check(`${look} visit: the Multi Orbit chain and the chat's app block are in the page`, false, `orbitA -> orbitB delay ${delay}, app block ${appBlock ? appBlock.from : 'missing'}: could not judge`); break; }
 				// PM7PERF-CHATRUN-VISIT-SHORT-LATE: on a loaded host the window itself takes 130-420 ms to open after open() and
 				// 500-950 ms to close after close() (Alexis, 2026-11-15), so a short visit can still overrun the delay. It closes
-				// as the chat hears the window open (or at its timer, whichever comes first), and a visit that cannot be judged
-				// is run again, up to --set visitTries (3) times, before the row fails as not judged.
+				// as the chat hears the window open (or at its fallback, openAt + 500), and a visit that cannot be judged
+				// is run again, up to --set visitTries (3) times, before the row fails as not judged. A close that lands before
+				// the mount is one of those: it cancels the pending mount, so the window never appears and the visit reads null.
 				const visitTries = Number(t.args.visitTries || 3), unjudged = [];
 				for (let attempt = 0; attempt < visitTries; attempt++) {
 					const r = await f.evaluate(async ({ delay, openAt, closeAt, app, closeOnRest }) => {
@@ -307,14 +318,17 @@ export default async function (t) {
 					if (on != null) open += Math.max(0, r.start - Math.max(on, r.arm));
 					const total = r.start - r.arm, outside = total - open;
 					const visit = opened == null || closed == null ? null : [Math.round(opened - r.arm), Math.round(closed - r.arm)];
-					t.log(`${look} visit ${kind}: delay ${delay} ms armed, window open ${JSON.stringify(visit)} ms after it (open() called at +${r.opened}, close() at +${r.closed}; the ticks returned ${r.armLag} ms after the arming), orbitB at +${Math.round(total)} ms: ${Math.round(outside)} ms outside the window`);
+					// FO-253: a close that lands before the mount cancels the pending mount, so the window never appears and the
+					// chat hears nothing: the visit reads null. That attempt is not judged -- never a pass -- and is tried again.
+					const cancelled = opened == null;
+					t.log(`${look} visit ${kind}: delay ${delay} ms armed, window open ${JSON.stringify(visit)} ms after it (open() called at +${r.opened}, close() at +${r.closed}; the ticks returned ${r.armLag} ms after the arming), orbitB at +${Math.round(total)} ms: ${Math.round(outside)} ms outside the window${cancelled ? '; the chat never heard it open' : ''}`);
 					const judged = visitJudged(kind, visit, delay);
 					if (!judged) {
-						unjudged.push(JSON.stringify(visit));
+						unjudged.push(cancelled ? `never shown${r.closed == null ? ' (the chat heard neither the opening nor the close)' : ` (close() at +${r.closed} landed before the mount and cancelled it)`}` : `${JSON.stringify(visit)} ms`);
 						if (attempt + 1 < visitTries) continue;
-						await t.check(`${look} visit ${kind}: the window opened and closed inside the delay as planned`, false, `in ${visitTries} tries the window was ${unjudged.join(', ')} ms after the arming, delay ${delay}: could not judge`); break;
+						await t.check(`${look} visit ${kind}: the window opened and closed inside the delay as planned`, false, `in ${visitTries} tries the window was ${unjudged.join(', ')} after the arming, delay ${delay}: could not judge`); break;
 					}
-					if (unjudged.length) t.log(`${look} visit ${kind}: NOTE ${unjudged.length} attempt(s) not judged, the window ${unjudged.join(', ')} ms after the arming`);
+					if (unjudged.length) t.log(`${look} visit ${kind}: NOTE ${unjudged.length} attempt(s) not judged, the window ${unjudged.join(', ')} after the arming`);
 					await t.check(`${look} visit ${kind}: the chain's next run starts after its delay counted outside the window (${kind === 'short' ? 'the window closed before it was due' : 'the window stayed past it'})`, outside >= delay - 40 && outside <= delay + 300, `${Math.round(outside)} ms outside the window of ${Math.round(total)} ms from the arming to orbitB's start (window ${visit[0]}-${visit[1]} ms); expected ${delay - 40} to ${delay + 300}`);
 					// Logged, not judged: the setup window paints its run's own look while it is open (Basic Dark for a new run),
 					// so on a correct page the visit is not in the look under test (Alexis, 2026-11-15, the integration page:
