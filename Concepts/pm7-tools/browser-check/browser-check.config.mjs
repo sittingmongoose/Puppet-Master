@@ -140,7 +140,9 @@ export default (ctx) => {
 			viewportChosen = false;
 			firstOpen = true;
 			t.run.media = null;
-			await t.page.emulateMedia({ reducedMotion: null, colorScheme: null }).catch(() => {});
+			// Every media the boundary clears, forced colours included (SOL-KITLEAK2-K2): a test that asked for High
+			// Contrast left it on for the next one, which then read a page painted for it.
+			await t.page.emulateMedia({ reducedMotion: null, colorScheme: null, forcedColors: null }).catch(() => {});
 			const orig = t.viewport.bind(t);
 			t.viewport = async (w, h) => { viewportChosen = true; return orig(w, h); };
 			const newContext = t.newContext.bind(t);
