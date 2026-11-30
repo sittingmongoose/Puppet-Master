@@ -761,7 +761,10 @@ html[data-lg="on"][data-theme="glass-light"][data-lg-tier="cpu"]:not(#lgz) { --l
 
 /* Settings under Liquid Glass: sections are cards on the sheet; the active domain is a lens-like fill */
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.pm-shell, .workspace-shell, .workspace-stage, .document-layout, .document-main) { background: transparent !important; }
-html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root section.settings-section { padding: 18px 20px !important; margin-bottom: 14px !important; }
+/* A section's border goes here, with the selector glass.js adopts it by (SURFACES), not only at [data-lg-kind]: a section
+   filled in a click (More options' first-screen groups) was laid out with its 1 px border, measured by the opening, and
+   adopted a frame later, so the body shrank 2 px a section under the running opening and snapped at its end (R92). */
+html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root section.settings-section { padding: 18px 20px !important; margin-bottom: 14px !important; border: 0 !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.domain-link.active, .side-card) { background: var(--lg-fill-press) !important; box-shadow: inset 0 1px 0 var(--lg-edge-top) !important; border: 0 !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root aside.domain-rail { margin: 0 6px 0 2px; }
 
