@@ -232,6 +232,11 @@ export default async function (t) {
 		if (!p) return false;
 		await t.page.mouse.click(p.x, p.y); await f.waitForTimeout(900); await t.page.mouse.move(2, 2); return true;
 	};
+	// TOOLS-REC-GLASS-BACKING-VIEWPORT: on a recording t.viewport holds the page in a frame of that size instead of resizing
+	//   the window, so the document this check opened (f) is the one that left and every later read, and every DOM click on
+	//   it, throws. Re-point f at the app's own live frame after each t.viewport, and press the rail tabs with the check's
+	//   own real click, so a frame that did go answers "no box" instead of an exception.
+	const relive = () => { const live = t.appFrame && t.appFrame(); if (live) f = live; return f; };
 	const escape = async () => { await t.page.keyboard.press('Escape'); await f.waitForTimeout(600); };
 	// what a click opens, found rather than named: every floating box (fixed or absolute, at least 120 x 40) on screen
 	// after it that was not before; each is measured (a surface nobody named is caught too)
@@ -287,8 +292,8 @@ export default async function (t) {
 		if (look !== looks[0]) f = await t.app.open({ query: tierQuery });
 		// the rail's panels: as the overlay of a narrow window, then docked
 		for (const [w, h, mode] of [[1390, 900, 'overlay'], [1920, 1080, 'docked']]) {
-			await t.viewport(w, h);
-			await f.evaluate(() => document.getElementById('tab-dashboard').click());
+			await t.viewport(w, h); relive();
+			await click('#tab-dashboard');
 			await t.app.look(look);
 			await f.waitForTimeout(1200);
 			const targets = await f.evaluate(() => [...document.querySelectorAll('#activityBar .icon[data-target]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getAttribute('data-target')));
@@ -301,7 +306,7 @@ export default async function (t) {
 				judge(look, `rail ${target.replace('panel-', '')} (${mode})`, await measure('#sidePanelSlot', { rerenderAgents }));
 			}
 		}
-		await t.viewport(1390, 900);
+		await t.viewport(1390, 900); relive();
 		// the title bar's menus and panels
 		for (const [name, btn] of [['theme menu', '#themeSelect'], ['project menu', '#projectMenuBtn'], ['notifications', '#notifySlot button, #notifySlot [role="button"]']]) {
 			await opened(look, name, () => click(btn));
@@ -326,10 +331,10 @@ export default async function (t) {
 		await escape();
 		await opened(look, 'Settings dialog', () => click('[data-action="pm51-source-add-service"]'));
 		await escape();
-		await f.evaluate(() => document.getElementById('tab-dashboard').click());
+		await click('#tab-dashboard');
 		await f.waitForTimeout(1200);
 	}
-	await t.viewport(1920, 1080);
+	await t.viewport(1920, 1080); relive();
 	if (local) t.log(`Glass backing: lowest sampled local free memory ${minFreeGiB.toFixed(2)} GiB`);
 	rows.forEach((r) => t.log(r));
 	await t.check(`no Glass window or floating surface lets the page read through it (${rows.length} surfaces, ${looks.join(', ')}${tierQuery ? ', ' + tierQuery : ''})`, bad.length === 0, bad.slice(0, 12).join('; ') + (bad.length > 12 ? ` (+${bad.length - 12} more)` : ''));
