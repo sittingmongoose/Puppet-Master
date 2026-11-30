@@ -11746,10 +11746,12 @@ canonical_text: >-
   running, offer Kill"). The two commands are therefore accepted or refused by phase, not by a state list this unit
   adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
   while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
-  kill_session is still accepted and a repeat terminate_session is refused; once the session has exited or has been
+  kill_session is still accepted and a repeat terminate_session that is a fresh request, after idempotency resolution,
+  is refused, whereas a re-delivery of the same request under the same idempotency key and digest returns the original
+  result instead of a refusal; once the session has exited or has been
   killed, both are refused because session_live is unmet, which is the blocked_state_required case above. During a
   termination in progress, an accepted kill_session escalates the termination already under way, so a terminate the
-  program ignores still ends on the user's own click. Which declared code refuses a repeat terminate_session while a termination is in progress has
+  program ignores still ends on the user's own click. Which declared code refuses that fresh repeat terminate_session while a termination is in progress has
   provenance: gap; gap_note: session_live is still met in that phase, so blocked_state_required does not describe it, and
   the closed CV-333 set this unit narrows from names no already-terminating code. The terminal session states stay their
   owners' business rather than this unit's: Plans/Section15_MVP_Promoted_Features_Spec.md and

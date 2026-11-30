@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1340-L1433
+Source lines: L1340-L1434
 
-Source SHA256: `26ee6cb768d26f6d21b2e72107323e03a264a5675ddc78fcb57bcb207fc6e6c7`
+Source SHA256: `f3fb35f1ac62258eb36729d68e23bc9e01e791ac6bd6c103593e709c0806eae7`
 
 ---
 
@@ -69,7 +69,7 @@ selection_reason {
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
-  selection_source_key: string,        // the winning source's key: the value this record reports as resolver_matrix_entry
+  selection_source_key: string,        // the winning source's own key: on the router branch, the routing policy the pinned router_input_ref names
   work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
     server_id: string,
     execution_host_id: string,
@@ -92,8 +92,9 @@ types the work location for workflow command contexts as `scope.server_id`, `exe
 `execution_environment_id` and `scope.project_id`. Under CV-365, Project scope records the actual Project ID
 and app scope records Project as null. The audit context attachment is carried on `selection_reason` itself,
 so every selection route binds it identically: `precedence_tier` (integer 1–6, the winning source's level),
-`selection_source_key` (string, the winning source's key, the value the same record reports as
-`resolver_matrix_entry`) and `work_context` (an object with `server_id`, `execution_host_id` and
+`selection_source_key` (string, the winning source's own key: the winning tier's key on a direct selection, and on
+the MS-135 branch the routing policy that the pinned `router_input_ref` names, while `resolver_matrix_entry` keeps
+the route label and is not the source key) and `work_context` (an object with `server_id`, `execution_host_id` and
 `execution_environment_id` strings and `project_id` string or null, the same four members
 `WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
 same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a

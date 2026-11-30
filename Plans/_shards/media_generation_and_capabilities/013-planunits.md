@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1184-L6295
+Source lines: L1184-L6300
 
-Source SHA256: `aeeba1d40efc1202cd73f2a4474b54abe9719bc4912cd67f2dc1a8dd80c04723`
+Source SHA256: `8f60d318b0a01d7ad58f2251f6932966df0d41e8327fd2fd1ec0a101aa6ceba2`
 
 ---
 
@@ -133,13 +133,18 @@ canonical_text: >-
   uses ToolRecoveryEnvelope's failure_class as
   Plans/Tools.md §3.5.0A and Executor_Protocol.md §7.1 type it, one owner-set closed class, together with retryable
   and the ToolTurnSettlement settlement_state, over the closed storage_io_class of Plans/storage-plan.md#SP-238: a
-  read that meets the redb transient-busy state is failure_class storage_io with storage_io_class transient_busy,
-  retryable true for exactly one retry after 250 ms, settling retryable; an interrupted read is failure_class
-  storage_io with storage_io_class interrupted, retryable true for at most three immediate adapter attempts, settling
-  retryable; every other storage_io_class read failure is non-retryable, which is where §7.1 states that owner retry
-  budget beyond those two classes, and which settlement_state each of them settles has provenance: gap; gap_note:
-  neither Plans/storage-plan.md#SP-238 nor Executor_Protocol.md §7.1 states the ToolTurnSettlement settlement_state a
-  non-retryable storage read failure settles in. A missing snapshot because no build has run, or a build that fails on
+  read that meets the redb transient-busy state consumes Storage's own budget inside the read, exactly one retry of
+  the same read after 250 ms, and an interrupted read consumes Storage's own budget inside the read, at most three
+  immediate adapter attempts, so those retries create no new tool attempt and no new Executor attempt (Tools §3.5.0A
+  gives a retry its own attempt_id only for a separately admitted tool retry). Only the read's final result is what
+  the tool maps: a read that recovers inside that budget returns the snapshot and no failure reaches the envelope,
+  while an exhausted budget is observed as failure_class storage_io carrying the final storage_io_class with no
+  retry authority left, so the tool maps retryable false, and which settlement_state that exhausted outcome
+  settles has provenance: gap; gap_note: no owner selects it, because Plans/storage-plan.md#SP-238 and
+  Executor_Protocol.md §7.1 give the retry budget to Storage inside the same syscall and keep the Executor on the
+  same attempt, and Tools §3.5.0A creates a new attempt only for a separately admitted tool retry. Every other
+  storage_io_class read failure is likewise non-retryable at the tool level and carries the same settlement_state
+  gap. A missing snapshot because no build has run, or a build that fails on
   invalid registry content, is not retryable as a read and is not a failure_class at all: §7.1 keeps validation
   blockers as blocked reason codes and fails an unclassified value closed as blocked_reason_code validation_blocked
   until its owner extends the enum, so this case carries retryable false and the ToolTurnSettlement settles fatal,

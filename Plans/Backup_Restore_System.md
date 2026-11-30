@@ -385,7 +385,10 @@ canonical_text: >-
   verification level/time, Recovery Kit status, Back Up Now, Restore, and Add Destination. Amended 2026-10-31 (DL-270): section 4.2 owns the exact overview list, which also shows the last verified backup and what a restore from it would lose (BRS-031); this unit's list is a summary and adds no fields. History/Browse, Destinations,
   Schedule/Retention/Holds, Recovery and Keys, and Advanced/Diagnostics own detailed work. Missing executable
   contracts disable the affected action without reverting accepted scope.
-  Projects/New Project and Onboarding render BRS-031 owner status and route through the existing 42 commands; destination selection uses BRS-032, archive effects BRS-033. Every verify/test-restore action retains explicit depth/plan, snapshot and independent owner admission. No listed button or packet receipt becomes native handler evidence.
+  Projects/New Project and Onboarding render BRS-031 owner status and route through 41 of those 42 commands: the
+  Projects subset Plans/projects_refresh_command_bindings.json binds, which is the owner-wide 42 less this unit's
+  history-completion route cmd.backup.history.complete, whose own named consumers are the Backup
+  missing-repository-history completion surface, Settings Backup and Doctor rather than a Project surface; destination selection uses BRS-032, archive effects BRS-033. Every verify/test-restore action retains explicit depth/plan, snapshot and independent owner admission. No listed button or packet receipt becomes native handler evidence.
 gui_related: true
 gui_classification_reason: This unit defines all visible backup/restore actions, compact cards, advanced manager fields, progress, receipts, and disabled states.
 depends_on: [BRS-004, BRS-005, BRS-006, BRS-007]

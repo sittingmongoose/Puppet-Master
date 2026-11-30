@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-29T22:44:36Z",
+  "generated_at_utc": "2026-11-30T07:29:07Z",
   "index_path": "Plans/_shards/media_generation_and_capabilities/00-index.md",
-  "index_sha256": "74e7160d9e7dc90bb665300619492ca657aa9354e4ddadf461e65d89952d9356",
+  "index_sha256": "a0d38e004b811e04faceeff15318a171bbe2e221200f79ce719c38b8e18e3626",
   "manifest_path": "Plans/_shards/media_generation_and_capabilities/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/media_generation_and_capabilities/001-preamble.md",
-      "sha256": "408768c6784430491b63050d498235a6cdfd6a87e545a591cb310a564b70f283",
+      "sha256": "3d09c24f726fcd01e0f8a809e3f8ad6352c2354ead0d63665a4e113cb25b0c82",
       "shard_id": "001",
       "source_line_end": 18,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/media_generation_and_capabilities/002-0.-scope-and-ssot-status.md",
-      "sha256": "f322df482dac6c4aae33be0367413ad71be940d62d0afa671dee0938ace2eb4a",
+      "sha256": "3fa5a2c941d6deb0f42ca31f209fee909019a0517852d83b6172e7cad2eabbaa",
       "shard_id": "002",
       "source_line_end": 51,
       "source_line_start": 20,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Capability system",
       "path": "Plans/_shards/media_generation_and_capabilities/003-1.-capability-system.md",
-      "sha256": "3f8ede8dd7f73cd033e7545a0a1aaded79f78ecf4937f1b3721de6a84717eee5",
+      "sha256": "fe1ae043ce18bcc805f9423a6f6b899357301f19b5a4b708fe475260bd616044",
       "shard_id": "003",
       "source_line_end": 91,
       "source_line_start": 52,
@@ -35,7 +35,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/media_generation_and_capabilities/004-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "0238d1514920951aef3678628eef5110de51cf781e64f6d132fc04591426270e",
+      "sha256": "a17cae5af3a6d2996e8bd56eade6b2638aa8ac6d5d4508fe27833b189b90c6db",
       "shard_id": "004",
       "source_line_end": 386,
       "source_line_start": 93,
@@ -44,7 +44,7 @@
     {
       "heading": "2. Media generation contract",
       "path": "Plans/_shards/media_generation_and_capabilities/005-2.-media-generation-contract.md",
-      "sha256": "72bc13a1f481abd5fcb95166d017dacd2670e625edf556113a7fe3b89712aeeb",
+      "sha256": "7bf5e02f6ef9ce802ca49883e8c0f631616958cb7f9ff3712d8454324da43a55",
       "shard_id": "005",
       "source_line_end": 665,
       "source_line_start": 387,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Natural-language slot extraction grammar",
       "path": "Plans/_shards/media_generation_and_capabilities/006-3.-natural-language-slot-extraction-grammar.md",
-      "sha256": "64cdf4c40dd93f7604dc6c563bb535d9d0f4e1b89a0117997506699b59eaaff1",
+      "sha256": "62071975c65a52280207abfcee842c3a6ab50b498b4a9b6ea817fc874b748797",
       "shard_id": "006",
       "source_line_end": 873,
       "source_line_start": 666,
@@ -62,7 +62,7 @@
     {
       "heading": "4. UI/UX behavior: capability picker dropdown",
       "path": "Plans/_shards/media_generation_and_capabilities/007-4.-ui-ux-behavior-capability-picker-dropdown.md",
-      "sha256": "e3b583ac5b8d92037c0cc3247fa33cad4fa583bc8594c08ae4a95170e96029fa",
+      "sha256": "1495bc7f21fcd5a58b49de23bbd946859abcc2a56fcaf7fa5ca6c2ffb7533120",
       "shard_id": "007",
       "source_line_end": 941,
       "source_line_start": 874,
@@ -71,7 +71,7 @@
     {
       "heading": "5. UI copy strings",
       "path": "Plans/_shards/media_generation_and_capabilities/008-5.-ui-copy-strings.md",
-      "sha256": "6c053414b7c09b55b962536128ca11cfc491642dfb1b32f9ac5dd50b228d8473",
+      "sha256": "956394250ab41e2f632738e77f9b3bd140c95393e95d84e4f4013a1cceb1a7b7",
       "shard_id": "008",
       "source_line_end": 999,
       "source_line_start": 942,
@@ -80,7 +80,7 @@
     {
       "heading": "6. Acceptance criteria",
       "path": "Plans/_shards/media_generation_and_capabilities/009-6.-acceptance-criteria.md",
-      "sha256": "bc25bac047d79d21a1344ff69a9aa5d3e195e8d44a59f73faa5eaefd705dac6d",
+      "sha256": "6264f97f62aaf50e05a61025b7a5a94a20ffcf83cfb5ead778b161bddbb828b7",
       "shard_id": "009",
       "source_line_end": 1102,
       "source_line_start": 1000,
@@ -89,7 +89,7 @@
     {
       "heading": "Appendix A. Slot extraction rules (regex-ish, deterministic)",
       "path": "Plans/_shards/media_generation_and_capabilities/010-appendix-a.-slot-extraction-rules-regex-ish-deterministic.md",
-      "sha256": "360cc6d3534c81cdf886179880fb3b63b04a15683efd3bd8c7824981081d49a9",
+      "sha256": "b9020f7034e8394c32b08f4dbc7fdf4871c0dedd7725b09def3278da4d41d412",
       "shard_id": "010",
       "source_line_end": 1160,
       "source_line_start": 1103,
@@ -98,7 +98,7 @@
     {
       "heading": "References",
       "path": "Plans/_shards/media_generation_and_capabilities/011-references.md",
-      "sha256": "03083699e052c310bc167f24a8b00b98e1789ee02943810ed5b0c606b1f98436",
+      "sha256": "2571d2ab067cdfcefd9a96e4d6c7a35ae6945291a1b8149320f3af3bec231889",
       "shard_id": "011",
       "source_line_end": 1176,
       "source_line_start": 1162,
@@ -107,7 +107,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/media_generation_and_capabilities/012-owner-consumer-map.md",
-      "sha256": "d3153384e3f1dd4799bb83fd5392d1f6661b02e265e9dc38bfd74382502c5cc3",
+      "sha256": "7f04794893909bcf69301a772b22378d44edf5362e7a2a6b943c6fcb0be28904",
       "shard_id": "012",
       "source_line_end": 1182,
       "source_line_start": 1178,
@@ -116,79 +116,79 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/media_generation_and_capabilities/013-planunits.md",
-      "sha256": "e4194d81dd1be4b74be8c526a7078b328352ffd617ad4ce40cc4524af23e0a88",
+      "sha256": "62e63c047321054b3aab7723c0f57dac32263cf431b1e6d983d4055c70198901",
       "shard_id": "013",
-      "source_line_end": 6295,
+      "source_line_end": 6300,
       "source_line_start": 1184,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/media_generation_and_capabilities/014-migration-coverage.md",
-      "sha256": "4bee1f47f9f97fdaf730f63f049b3ecbcf73475447361cfe50b7349e4d397133",
+      "sha256": "d327439ed39b417acde6c548da38db340db149f5c71edc1763a461bab92776e2",
       "shard_id": "014",
-      "source_line_end": 6306,
-      "source_line_start": 6296,
+      "source_line_end": 6311,
+      "source_line_start": 6301,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/media_generation_and_capabilities/015-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "19d9d7816a85bc32aa8aeaebdab0d5143ae26469d7e0937190d3b52a543b5f08",
+      "sha256": "15abfe21dc7759d763c4d2a4f040e1fdcc26828d42e9cd68c64858aafad6c3bf",
       "shard_id": "015",
-      "source_line_end": 6349,
-      "source_line_start": 6308,
+      "source_line_end": 6354,
+      "source_line_start": 6313,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/media_generation_and_capabilities/016-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "06a3e76454f53bc43b18f17eaa28821e3b06c24415b1ea2ff77f22f6af27e9f0",
+      "sha256": "6d1b25fd40a94b0787be1d823e41928c14fa252d2b2d847ed4b8ebe6730b7d57",
       "shard_id": "016",
-      "source_line_end": 6401,
-      "source_line_start": 6352,
+      "source_line_end": 6406,
+      "source_line_start": 6357,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/media_generation_and_capabilities/017-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "e1c3d03074913707bbcb2d8da42bfaea404e5628bf6466bb30c06e7a13095c71",
+      "sha256": "f9d8111eadc6346109abfa34c812942006a59e81fd7257a91b51294a4c371d44",
       "shard_id": "017",
-      "source_line_end": 6526,
-      "source_line_start": 6404,
+      "source_line_end": 6531,
+      "source_line_start": 6409,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/media_generation_and_capabilities/018-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "3c3fe56f719da820be9bb67ac399552c04b341b0b0869d3f88b0d3111ea08e73",
+      "sha256": "bb90fcc672bfa0a3f1164ae046992a5ed5b01a238eb85a12096fccef48e69f31",
       "shard_id": "018",
-      "source_line_end": 6700,
-      "source_line_start": 6528,
+      "source_line_end": 6705,
+      "source_line_start": 6533,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/media_generation_and_capabilities/019-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "b584bc444ec598b54c3061d92749a57162b53e9c6860c867e84bbe1410539c16",
+      "sha256": "9ff76cce063970d306dcd18270f6361720c56da53c434eabb08cfe0bdebc258c",
       "shard_id": "019",
-      "source_line_end": 6900,
-      "source_line_start": 6702,
+      "source_line_end": 6905,
+      "source_line_start": 6707,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/media_generation_and_capabilities/020-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "a9f7049109923d148a366f16a82830236f7535ce3ec34dd4c9cc9a2fc0392f9e",
+      "sha256": "cf0c1468c051f0fea6007720ab33f729fc624b2ae1d6914f4ad656d99c6a1dc6",
       "shard_id": "020",
-      "source_line_end": 6908,
-      "source_line_start": 6901,
+      "source_line_end": 6913,
+      "source_line_start": 6906,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 6908,
+    "line_count": 6913,
     "path": "Plans/Media_Generation_and_Capabilities.md",
-    "sha256": "aeeba1d40efc1202cd73f2a4474b54abe9719bc4912cd67f2dc1a8dd80c04723"
+    "sha256": "8f60d318b0a01d7ad58f2251f6932966df0d41e8327fd2fd1ec0a101aa6ceba2"
   }
 }

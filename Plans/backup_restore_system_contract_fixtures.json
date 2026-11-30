@@ -3678,8 +3678,8 @@
         "idempotency_key": "idem-history-complete",
         "expected_currentness_ref": "currentness:source-closure:alpha-01",
         "expected_currentness_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
-        "source_surface": "project_card",
-        "return_route_ref": "route:project-alpha:backup-history",
+        "source_surface": "settings",
+        "return_route_ref": "route:settings:data-backup-retention:history",
         "target_project_ids": [
           "project:alpha"
         ],
@@ -5538,6 +5538,27 @@
         "filesafe_decision_ref"
       ],
       "expected_invariant": "history_completion_requires_current_filesafe_decision"
+    },
+    {
+      "name": "history_completion_requires_one_project",
+      "definition": "backup_restore_command_request",
+      "base_valid": "command_history_complete_binds_project_source_and_filesafe",
+      "patch": {
+        "target_project_ids": []
+      },
+      "expected_invariant": "history_completion_binds_exactly_one_selected_project"
+    },
+    {
+      "name": "history_completion_rejects_two_projects",
+      "definition": "backup_restore_command_request",
+      "base_valid": "command_history_complete_binds_project_source_and_filesafe",
+      "patch": {
+        "target_project_ids": [
+          "project:alpha",
+          "project:beta"
+        ]
+      },
+      "expected_invariant": "history_completion_binds_exactly_one_selected_project"
     },
     {
       "name": "key_export_requires_human_step_up",
