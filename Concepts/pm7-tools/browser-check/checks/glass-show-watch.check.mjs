@@ -41,8 +41,11 @@
 //      handler: it syncs through lazySync's 140 ms debounce plus the page's own transition, measured 216-478 ms on
 //      the branch and 156-380 ms on main. This change does not touch that path; the budget is main's worst x1.5
 //      rounded up, a regression guard, not the spec's 40 ms (which neither page meets).
-//   9  onboarding window: opened with data-o55-solid (the visibility:hidden sheet rule at 10-window.css:27 is
-//      asserted to apply), the behind-window lens out within 700 ms of the open call (branch 181-451 ms, main
+//   9  onboarding window: opened with data-o55-solid (the solid backdrop is asserted to hide the strip: visibility
+//      hidden, or opacity 0 on it or an ancestor, the hide since FO-253 close, 2026-11-30, which glass.js does not see,
+//      so it takes the lens out later, about 1.5 s; the lens layer #lg-lenses is inside .app-shell, a part the hide
+//      covers, so it is not drawn either way), the behind-window lens out of sight (out, or not drawn) within 700 ms
+//      of the open call (branch 181-451 ms, main
 //      159-434 ms: the window-open path, which this change does not touch; main's worst x1.5 rounded up); on close,
 //      back within 200 ms of the removal of data-o55-open (the root observer's own trigger; branch 8-24 ms, main
 //      7-27 ms, the spec's budget kept). The window's exit animation runs before that removal; the wall time from
@@ -293,9 +296,17 @@ export const PROBE = () => {
 		},
 		out() { return !!this.lens && (!this.lens.isConnected || this.lens.style.opacity === '0'); },
 		back() { return !!this.lens && this.lens.isConnected && this.lens.style.opacity !== '0' && getComputedStyle(this.lens).visibility !== 'hidden'; },
+		/* out of sight: out, or inside a part of the page that is not drawn (visibility hidden, or opacity 0 on it or an
+		   ancestor: the onboarding window's solid backdrop hides the app by opacity 0 since FO-253 close, 2026-11-30) */
+		unseen() {
+			if (this.out()) return true;
+			if (getComputedStyle(this.lens).visibility === 'hidden') return true;
+			for (let a = this.lens; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true;
+			return false;
+		},
 		/* ms from the last mark() (fromGone: from the recorded removal of data-o55-open instead) */
 		wait(state, timeout, fromGone) {
-			const want = state === 'out' ? () => this.out() : () => this.back();
+			const want = state === 'out' ? () => this.out() : state === 'unseen' ? () => this.unseen() : () => this.back();
 			return new Promise((resolve) => {
 				const start = performance.now();
 				let lastMissMs = 0;
@@ -533,13 +544,13 @@ async function cell(t, surface, W, H) {
 			const shown = cap && await f.evaluate(() => window.__gsw.back());
 			await t.check(`row 9: the page-tabs lens is shown before the measured open ${tag}`, shown, cap ? 'lens out already' : 'no lens over the active tab: could not judge', { hard: reps === 1 });
 			if (shown) {
-				await f.evaluate(() => { window.__gsw.arm('out', 1500); window.__gsw.mark(); O55.solid.set(true); O55.ui.open(); });
+				await f.evaluate(() => { window.__gsw.arm('unseen', 1500); window.__gsw.mark(); O55.solid.set(true); O55.ui.open(); });
 				const out = await f.evaluate(() => window.__gsw.sample);
-				t.log(`row 9 ${tag}: lens out in ${Math.round(out.ms)} ms from the open call (budget 700 ms)`);
-				await checkAppearance(t, `row 9: the open puts the behind-window lens out within 700 ms ${tag}`, out, 700);
+				t.log(`row 9 ${tag}: lens out of sight in ${Math.round(out.ms)} ms from the open call (budget 700 ms; out ${await f.evaluate(() => window.__gsw.out())} now)`);
+				await checkAppearance(t, `row 9: the open puts the behind-window lens out of sight within 700 ms ${tag}`, out, 700);
 				await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-solid') && !document.getElementById('pm-o55-onboarding').classList.contains('o55-opening'), null, { timeout: 10000 });
-				const solid = await f.evaluate(() => getComputedStyle(document.querySelector('nav.page-tabs')).visibility === 'hidden');
-				await t.check(`row 9: the solid sheet rule hides the strip (case C exercised) ${tag}`, solid, solid ? '' : 'nav.page-tabs is not visibility:hidden under the open solid window: the row judged nothing');
+				const solid = await f.evaluate(() => { const n = document.querySelector('nav.page-tabs'); if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; });
+				await t.check(`row 9: the solid backdrop hides the strip ${tag}`, solid, solid ? '' : 'nav.page-tabs is drawn under the open solid window (not visibility:hidden, no ancestor at opacity 0): the row judged nothing');
 				await f.evaluate(() => {
 					window.__gsw.tGone = 0; window.__gsw.tClose = performance.now();
 					const mo = new MutationObserver(() => { if (!document.documentElement.hasAttribute('data-o55-open')) { window.__gsw.tGone = performance.now(); mo.disconnect(); } });

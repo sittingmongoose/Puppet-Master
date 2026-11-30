@@ -19,8 +19,9 @@
 //   (3) pixels: in the frame around the focused button, at least 20 pixels differ from the unfocused reference by more
 //       than 20 levels in a channel (main's four corner brackets measured 144 there; the round 3 head measured 0);
 //   (4) the app stays hidden: the app's own top-level parts (APP_IDS and APP_CLASSES: #pm-home-workspace, .app-shell,
-//       #pmw-overlay, #pm56-layers, the wallpaper prints, the hover proxies and the rest) are held and compute visibility
-//       hidden while the window is open, and so do the chat's hosts #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host.
+//       #pmw-overlay, #pm56-layers, the wallpaper prints, the hover proxies and the rest) are held while the window is
+//       open, and the chat's hosts #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host are not drawn (visibility hidden,
+//       or opacity 0 on them or an ancestor: the hide is opacity 0 on each held part since FO-253 close, 2026-11-30).
 //       This is the row that keeps the fix from loosening the hold: an exclusion that also let the app through would pass
 //       (1) to (3) and fail here.
 // Logged, not judged: every direct body child with its id, whether it is held and what it computes, and where it sits in
@@ -132,7 +133,10 @@ async function cell(t, surface, look) {
   const heldApp = app.filter((k) => k.held || k.vis === 'hidden');
   const hosts = await f.evaluate(() => {
     const all = [...new Set(['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => document.getElementById(id)).filter(Boolean).concat([...document.querySelectorAll('.pm56-host')]))];
-    return { n: all.length, hidden: all.filter((n) => getComputedStyle(n).visibility === 'hidden').length };
+    /* not drawn: visibility hidden, or opacity 0 on it or an ancestor (the hide is opacity 0 on each held part since FO-253
+       close, 2026-11-30, 10-window.css) */
+    const gone = (n) => { if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; };
+    return { n: all.length, hidden: all.filter(gone).length };
   });
 
   /* the unfocused reference: nothing holds focus, so no bracket is drawn anywhere. The window focuses the screen's title

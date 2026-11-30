@@ -5,8 +5,9 @@
 // not composite the app at full rate got this (data-o55-solid, 60-ui-core.js); a fast one kept the dimmed live app.
 // By the app's own controls: Settings' Theme and "Light or dark" rows set the look (helpers/settings-look.mjs), Settings
 // Home's Run Onboarding Again opens the window, its close button closes it. Per look and surface:
-// (1) open: html carries data-o55-solid, every part of the app beneath (body > [data-o55-held]) computes visibility
-//     hidden, and no element inside it draws anyway (a descendant set back to visibility: visible would show through);
+// (1) open: html carries data-o55-solid, every part of the app beneath (body > [data-o55-held]) is not drawn (computes
+//     visibility hidden, or opacity 0 since FO-253 close, 2026-11-30), and no element inside it draws anyway (under
+//     visibility a descendant set back to visible would show through; under opacity 0 only a top-layer element can);
 //     the look painted is the look set; logged: whether the browser renders in software and O55.solid.get();
 // (2) pixels under the dim: a strip of the screen left of the window (where the Activity bar and the Files panel are)
 //     carries no edges (under 0.2 % of its pixels differ from a neighbour by more than 24 levels), while the same strip
@@ -16,6 +17,14 @@
 //     within a few percent of before;
 // (4) no flash: in every frame from the close press until 600 ms after the window is gone, the app is never hidden
 //     while the scrim is less than fully dim (a hidden app under a fading scrim would flash the bare background).
+// (10) while open, 30 presses of Tab and 30 of Shift+Tab (real keys) never put focus in a held part, and none of the
+//     held parts' focusable controls takes focus when asked by script (the window keeps Tab inside itself, so the keys
+//     alone pass with a focusable app too); (11) real pointer moves over five points outside the window and a press at
+//     one reach no held part (no pointer or mouse event targets one), leave none of it :hover, and no held part is in
+//     the hit-test stack under those points (document.elementsFromPoint: what a hole in the cover would reach). pm7-build, FO-253 close (2026-11-30): visibility: hidden took the
+//     app out of the Tab order and of hit-testing, opacity 0 does neither; the held parts are inert (setInert in
+//     60-ui-core.js marks each held part inert with the same list the hide reads). (10) and (11) are red on the fix with
+//     that inert step removed (its controls take focus; it is in the hit-test stack), green on the fix.
 // (2) also: the whole screen around the window matches the same dim with the app hidden by the page's own switch
 //     (O55.solid.set(true), then put back): in Glass the dim hides the app pixel-for-pixel even on main, so Glass is red
 //     on main by rows (1) only. Logged, not judged: the longest frame gap from the press until settled, and at the close.
@@ -51,7 +60,8 @@
 //     the app hidden (as rows (1): solid, every held part hidden, nothing inside that draws, and the chat's hosts
 //     #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden); else the cell fails on that and judges no frame;
 // (7) in the first three frames whose window is mounted, html carries data-o55-solid and those hosts and held parts
-//     compute visibility hidden (one style read in each of those frames; no other is made while frames are measured);
+//     are not drawn (visibility hidden, or opacity 0 on them or an ancestor; one style read in each of those frames; no
+//     other is made while frames are measured);
 // (8) the mount adds no app pixel (the first mounted frame is as free of structure as the cover) and, where the page
 //     gives the click's dim the window's own scrim rule, every judged frame is the settled open's pixels outside the
 //     window: under 0.5 % of them differ by more than 8 levels. Where a look's window scrim is painted by another
@@ -127,12 +137,19 @@ const OPEN_STATE = () => {
 		if (cs.boxShadow !== 'none' || cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) return true;
 		return ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(cs['border' + k + 'Width']) > 0 && cs['border' + k + 'Style'] !== 'none');
 	};
+	/* a held part is not drawn when it computes visibility hidden (FO-253 to round 4), or opacity 0 (FO-253 close,
+	   2026-11-30: opacity is not inherited, so giving the app back restyles the held parts alone). Under visibility a
+	   descendant set back to visible draws; under an ancestor's opacity 0 nothing does but an element in the top layer
+	   (a modal dialog, an open popover), which is painted outside its ancestors: those are what the scan looks for there. */
+	const gone = (n) => { const cs = getComputedStyle(n); return cs.visibility === 'hidden' || Number(cs.opacity) === 0; };
 	let leaks = 0, quiet = 0; const leakAt = [], quietAt = [];
 	for (const root of held) {
-		if (getComputedStyle(root).visibility !== 'hidden') continue;
+		if (!gone(root)) continue;
+		const byOpacity = getComputedStyle(root).visibility !== 'hidden';
 		for (const el of root.querySelectorAll('*')) {
+			if (byOpacity && !el.matches(':modal, :popover-open')) continue;
 			const cs = getComputedStyle(el);
-			if (cs.visibility !== 'visible') continue;
+			if (cs.visibility !== 'visible' || (byOpacity && Number(cs.opacity) === 0)) continue;
 			const r = el.getBoundingClientRect();
 			if (r.width < 1 || r.height < 1) continue;
 			const name = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
@@ -153,7 +170,7 @@ const OPEN_STATE = () => {
 	return {
 		solidAttr: document.documentElement.hasAttribute('data-o55-solid'),
 		held: held.length,
-		hiddenHeld: held.filter((n) => getComputedStyle(n).visibility === 'hidden').length,
+		hiddenHeld: held.filter(gone).length,
 		leaks, leakAt, quiet, quietAt,
 		theme: document.documentElement.getAttribute('data-theme') || '',
 		win: wr ? { left: Math.round(wr.left), top: Math.round(wr.top), right: Math.round(wr.right), bottom: Math.round(wr.bottom) } : null,
@@ -165,7 +182,7 @@ const CLOSED_STATE = () => ({
 	open: document.documentElement.hasAttribute('data-o55-open'),
 	held: document.querySelectorAll('[data-o55-held]').length,
 	/* the parts the window held, as it held them */
-	hidden: (window.__fo253held || []).filter((n) => getComputedStyle(n).visibility === 'hidden').map((n) => n.id || String(n.className || '') || n.tagName),
+	hidden: (window.__fo253held || []).filter((n) => { const cs = getComputedStyle(n); return cs.visibility === 'hidden' || Number(cs.opacity) === 0; }).map((n) => n.id || String(n.className || '') || n.tagName),
 	heldCount: (window.__fo253held || []).length,
 	inert: [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.hasAttribute('inert')).map((n) => n.id || n.tagName),
 });
@@ -233,7 +250,7 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	await replay.scrollIntoViewIfNeeded();
 	const before2 = await f.evaluate(STATE);   /* the press may scroll the row into view: the state the close gives back is the one at the press */
 	/* the parts of the app drawn before the open (some, a probe or a closed menu, are hidden at rest) */
-	await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && getComputedStyle(n).visibility === 'visible'); });
+	await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && getComputedStyle(n).visibility === 'visible' && Number(getComputedStyle(n).opacity) > 0); });
 	/* logged, not judged: the longest gap between animation frames from the press until the window has settled */
 	await f.evaluate(() => { const g = window.__fo253gaps = { last: performance.now(), max: 0, over50: 0, on: true }; const tick = (ts) => { const d = ts - g.last; if (d > g.max) g.max = d; if (d > 50) g.over50 += d; g.last = ts; if (g.on) requestAnimationFrame(tick); }; requestAnimationFrame((ts) => { g.last = ts; requestAnimationFrame(tick); }); });
 	await replay.click({ timeout: 10000 });
@@ -245,7 +262,7 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	const open = await f.evaluate(OPEN_STATE);
 	t.log(`${tag}: open: ${JSON.stringify(open)}`);
 	await t.check(`${tag}: (1) open: html carries data-o55-solid`, open.solidAttr, `solid attribute ${open.solidAttr}; O55.solid.get() ${open.solid}; software rendered ${open.soft}`);
-	await t.check(`${tag}: (1) open: every part of the app beneath computes visibility hidden`, open.held > 0 && open.hiddenHeld === open.held, `${open.hiddenHeld} of ${open.held} held parts hidden`);
+	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (visibility hidden or opacity 0)`, open.held > 0 && open.hiddenHeld === open.held, `${open.hiddenHeld} of ${open.held} held parts hidden`);
 	await t.check(`${tag}: (1) open: nothing inside the hidden app draws anyway`, open.hiddenHeld === open.held && open.leaks === 0, open.hiddenHeld !== open.held ? 'the app is not hidden' : `${open.leaks} visible descendants that draw: ${open.leakAt.join(', ')}`);
 	if (open.quiet) t.log(`${tag}: open: ${open.quiet} visible descendants inside the hidden app that draw nothing of their own: ${open.quietAt.join(', ')}`);
 	await t.check(`${tag}: (1) open: the look painted is the look set`, open.theme === look, open.theme);
@@ -272,6 +289,52 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	await t.check(`${tag}: (2) open: around the window the screen is the plain page background under the same dim (under 0.5 % of pixels differ by more than 8 levels)`, md.share < 0.005, `${pct(md.share)} differ (mean ${md.mean.toFixed(2)} levels)`);
 	await t.shot(`fo253-open-${look}${reduced ? '-reduced' : ''}-${surface}`, `${tag}: the onboarding window open; the dim lies over the plain page background`);
 
+	/* (10) + (11) the hidden app takes no input (pm7-build, FO-253 close, 2026-11-30): visibility: hidden also took it out
+	   of the Tab order and of hit-testing, opacity 0 does neither; the held parts are inert (setInert, the same list the
+	   hide reads), which must do both. Real keys and a real pointer. */
+	await f.evaluate(() => {
+		const top = (n) => { let a = n; for (;;) { if (!a) return null; const p = a.parentElement || (a.getRootNode && a.getRootNode() !== document ? a.getRootNode().host : null); if (!p) return null; if (p === document.body) return a; a = p; } };
+		window.__fo253top = top;
+		const L = window.__fo253ptr = [];
+		for (const ty of ['pointerover', 'pointermove', 'pointerdown', 'pointerup', 'mouseover', 'click']) window.addEventListener(ty, (e) => { const tp = top(e.composedPath()[0]); L.push([ty, tp ? (tp.id || tp.tagName) : null, !!(tp && tp.hasAttribute('data-o55-held'))]); }, true);
+	});
+	const focusAt = () => f.evaluate(() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement; const tp = window.__fo253top(a); return { held: !!(tp && tp.hasAttribute('data-o55-held')), at: a ? a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') : null, top: tp ? (tp.id || tp.tagName) : null }; });
+	const keys = [];
+	for (const k of ['Tab', 'Shift+Tab']) for (let i = 0; i < 30; i++) { await t.page.keyboard.press(k); keys.push(Object.assign({ k }, await focusAt())); }
+	const inHeld = keys.filter((x) => x.held);
+	t.log(`${tag}: (10) 30 Tab and 30 Shift+Tab: focus in ${JSON.stringify([...new Set(keys.map((x) => x.top))])}`);
+	/* the window keeps Tab inside itself, so the keys alone pass with a focusable app too: each focusable control of the
+	   hidden app is also asked to take focus by script (an inert one never does; one only at opacity 0 does), and focus
+	   is put back where it was */
+	const asked = await f.evaluate(() => {
+		const back = document.activeElement;
+		const sel = 'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]';
+		const all = [...document.querySelectorAll('body > [data-o55-held]')].flatMap((p) => [...p.querySelectorAll(sel)]).filter((el) => !el.disabled && el.getAttribute('tabindex') !== '-1');
+		const took = [];
+		for (const el of all.slice(0, 300)) { try { el.focus({ preventScroll: true }); } catch (_) { /* none */ } if (document.activeElement === el) took.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '')); }
+		try { back && back.focus && back.focus({ preventScroll: true }); } catch (_) { /* none */ }
+		return { n: Math.min(all.length, 300), took };
+	});
+	t.log(`${tag}: (10) ${asked.n} focusable controls in the hidden app asked to take focus by script; ${asked.took.length} did`);
+	await t.check(`${tag}: (10) open: the hidden app takes no focus (30 Tab and 30 Shift+Tab presses never land in it, and none of its focusable controls takes focus when asked)`, keys.length === 60 && inHeld.length === 0 && asked.n > 0 && asked.took.length === 0,
+		`${inHeld.length} presses landed in it${inHeld.length ? ' ' + JSON.stringify(inHeld.slice(0, 3)) : ''}; ${asked.took.length} of ${asked.n} controls took focus${asked.took.length ? ': ' + asked.took.slice(0, 5).join(', ') : ''}`);
+	const ow = open.win || { left: 400, top: 150, right: 1040, bottom: 750 };
+	const ox = fbox ? fbox.left - ow.left : 0, oy = fbox ? fbox.top - ow.top : 0;
+	const vp = t.page.viewportSize() || { width: 1440, height: 900 };
+	const pts = [[Math.round(ow.left / 2), Math.round((ow.top + ow.bottom) / 2)], [40, 60], [Math.round((ow.left + ow.right) / 2), Math.round(ow.bottom + (vp.height - oy - ow.bottom) / 2)], [Math.round(ow.right + (vp.width - ox - ow.right) / 2), Math.round((ow.top + ow.bottom) / 2)], [Math.round(ow.left / 2), 40]];
+	for (const [x, y] of pts) { await t.page.mouse.move(x + ox, y + oy, { steps: 4 }); await sleep(120); }
+	await t.page.mouse.click(pts[0][0] + ox, pts[0][1] + oy);
+	await sleep(400);
+	const ptr = await f.evaluate((P) => ({ log: window.__fo253ptr || [], hover: [...document.querySelectorAll('body > [data-o55-held]:hover, body > [data-o55-held] :hover')].length,
+		/* and under each point, the whole hit-test stack: what a hole in the cover, or a pointer around it, would reach */
+		stack: P.map(([x, y]) => document.elementsFromPoint(x, y).map((el) => window.__fo253top(el)).filter((tp) => tp && tp.hasAttribute('data-o55-held')).map((tp) => tp.id || tp.tagName)) }), pts);
+	const stacked = [...new Set(ptr.stack.flat())];
+	const reached = ptr.log.filter((x) => x[2]);
+	t.log(`${tag}: (11) pointer over ${JSON.stringify(pts)}: ${ptr.log.length} events, targets ${JSON.stringify([...new Set(ptr.log.map((x) => x[1]))])}`);
+	await t.check(`${tag}: (11) open: no pointer or mouse event outside the window reaches the hidden app, none of it is hovered, and none of it is in the hit-test stack under those points`, ptr.log.length > 0 && reached.length === 0 && ptr.hover === 0 && stacked.length === 0, `${reached.length} of ${ptr.log.length} events reached it ${JSON.stringify(reached.slice(0, 4))}; ${ptr.hover} held elements :hover; held parts in the hit-test stack: ${JSON.stringify(stacked)}`);
+	await t.page.mouse.move(Math.round((ow.left + ow.right) / 2) + ox, Math.round((ow.top + ow.bottom) / 2) + oy);
+	await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-open'), null, { timeout: 5000 }).catch(() => {});
+
 	/* (3) + (4) close by its own button, every frame logged */
 	await f.evaluate(() => {
 		const log = window.__fo253 = [];
@@ -281,7 +344,7 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 			const root = document.getElementById('pm-o55-onboarding');
 			const shown = !!root && !root.hidden && root.getClientRects().length > 0;
 			const op = scrim && shown ? Number(getComputedStyle(scrim).opacity) : 0;
-			const hidden = (window.__fo253held || []).some((n) => getComputedStyle(n).visibility === 'hidden');
+			const hidden = (window.__fo253held || []).some((n) => { const cs = getComputedStyle(n); return cs.visibility === 'hidden' || Number(cs.opacity) === 0; });
 			const open = document.documentElement.hasAttribute('data-o55-open');
 			log.push({ t: Math.round(performance.now() - t0), op: Math.round(op * 1000) / 1000, hidden, open, shown });
 			if (!open && !gone) gone = performance.now();
@@ -326,9 +389,10 @@ const COLD_PROBE = () => {
   const read = () => {
     const ids = ['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => document.getElementById(id)).filter(Boolean);
     const all = [...new Set(ids.concat([...document.querySelectorAll('.pm56-host')]))];
-    const vis = all.map((n) => getComputedStyle(n).visibility);
+    /* not drawn: visibility hidden, or opacity 0 on it or an ancestor (the hide is opacity since FO-253 close) */
+    const gone = (n) => { if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; };
     const held = [...document.querySelectorAll('body > [data-o55-held]')];
-    return { ids: ids.length, hosts: all.length, hostsHidden: vis.filter((v) => v === 'hidden').length, idsHidden: ids.filter((n) => getComputedStyle(n).visibility === 'hidden').length, held: held.length, heldHidden: held.filter((n) => getComputedStyle(n).visibility === 'hidden').length };
+    return { ids: ids.length, hosts: all.length, hostsHidden: all.filter(gone).length, idsHidden: ids.filter(gone).length, held: held.length, heldHidden: held.filter(gone).length };
   };
   const snap = (ts) => {
     const h = document.documentElement, open = h.hasAttribute('data-o55-open');
