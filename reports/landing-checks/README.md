@@ -790,12 +790,24 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    shared checkout. A failure on the topic's paths stops publication. If all failures name other
    paths, confirm the shard exists in HEAD and its HEAD manifest references it. Report those
    paths to Jared.
-7. Fetch and run `verify` again under the lock. Push only after it passes immediately beforehand.
-8. Push the exact checked commit to primary main with a lease on the `PUBLISH_LEASE` the
+7. Fetch and run `verify` again under the lock. Publish only after it passes immediately beforehand.
+8. Publish the exact checked commit with `python3 -B scripts/pm-land.py publish --lease
+   "$PUBLISH_LEASE" --commit "$PM_LAND_COMMIT"` (for a Concepts-only landing, add `--receipt
+   "$PM_LAND_RECEIPT"`). `publish` reads the push URLs of every remote in the shared checkout
+   (`git remote get-url --push --all`), pushes the commit to **each** of them with that lease,
+   and reads `main` back at each one, printing one `Published <sha> to remote <names> (<url>):
+   main verified` line per target; it refuses a target it cannot verify or one whose `main` is
+   not the commit. A hand `git push` reaches only the first push URL and leaves the NAS behind,
+   and it verifies nothing (Jared, 2026-11-26). The lease is the `PUBLISH_LEASE` the
    verification just printed (in a batch too: it is the `origin/main` the batch's previous
-   landings left), never on a reread of `origin/main`. After a
-   completed fast-forward fails publication, use freshly fetched primary main. If a push
-   returned an uncertain result, check primary first and reconcile against what it accepted.
+   landings left), never a reread of `origin/main`. The lease must be the shared checkout's
+   current `main`, because `publish` pushes the checkout's own head.
+   After a completed fast-forward, a publication that fails is retried with the lease `verify`
+   prints after a fresh fetch, not with a stronger push: a target that already took the commit
+   reports up to date on the rerun, and `publish` prints a one-time catch-up command only for a
+   target it proved is behind the lease. When
+   `publish` reports a target that failed while others verified, it prints that some targets are
+   already published and says to fix the failing one and rerun with the same arguments.
    For an unpublished candidate, run `rollback_unpublished` below under the lock. It confirms
    the index still matches HEAD, refuses any tracked deletion, tracked modification or hidden
    index flag anywhere in the shared checkout, and checks the reverse transition for ignored
@@ -812,7 +824,8 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    open. The commit must include the refreshed `reports/landing-checks/baseline.json` and may
    change only `Plans/.plan_migration/**` and that baseline; anything else is its own landing
    outside the batch.
-10. Confirm primary main contains the exact topic tip, then check the original worktree and
+10. Confirm every push target `publish` read back contains the exact topic tip, then check the
+    original worktree and
     branch before removal. Inspect porcelain, `git ls-files -v` and
     `git ls-files --others --ignored --exclude-standard`. Hand off a switched, changed or
     uncertain worktree, including hidden tracked edits or authored ignored files. Remove the
@@ -826,10 +839,10 @@ Anyone who writes a checker input in the shared checkout, including readiness re
     Confirm `holder.txt` still names you, then release the lock with `rm -r` of the `held`
     directory.
 
-### Locked fast-forward, push and rollback commands
+### Locked fast-forward, publish and rollback commands
 
 Set `PM_LAND_SCRIPT` to the absolute trusted script path and `PM_LAND_VERIFY_LOG` to a scratch
-path: `verify_checked` writes the `verify` output there on both routes, and `push_checked` reads
+path: `verify_checked` writes the `verify` output there on both routes, and `publish_checked` reads
 the `PUBLISH_LEASE` back from it. Hold the landing lock (step 1) and run these functions from the
 shared checkout. Renew `holder.txt` atomically (a temp file renamed over it) before each long
 wait, and confirm it still names you before each publication; if it does not, stop and hand off.
@@ -861,16 +874,17 @@ fast_forward_checked() {
     git merge --ff-only --no-overwrite-ignore "$PM_LAND_COMMIT"
 }
 
-push_checked() {
-    primary=$(git remote get-url --push origin) || return
+publish_checked() {
     test "$(git rev-parse HEAD)" = "$PM_LAND_COMMIT" || return
     verify_checked || return
     lease=$PM_LAND_PUBLISH_LEASE
     test -n "$lease" || return
-    test "$(git rev-parse --verify 'origin/main^{commit}')" = "$lease" || return
-    git merge-base --is-ancestor "$lease" "$PM_LAND_COMMIT" || return
-    git push --force-with-lease="refs/heads/main:$lease" \
-        "$primary" "$PM_LAND_COMMIT:refs/heads/main"
+    if test -n "${PM_LAND_CONCEPTS_ONLY:-}"; then
+        python3 -B "$PM_LAND_SCRIPT" publish --lease "$lease" \
+            --commit "$PM_LAND_COMMIT" --receipt "$PM_LAND_RECEIPT"
+    else
+        python3 -B "$PM_LAND_SCRIPT" publish --lease "$lease" --commit "$PM_LAND_COMMIT"
+    fi
 }
 
 rollback_unpublished() {
@@ -888,12 +902,15 @@ passes `--batch-start`. For the batch's closing follow-up, set `PM_LAND_BATCH_CL
 `PM_LAND_BATCH_START` and `PM_LAND_BASE` unset): `verify_checked` then passes `--batch-close`, which requires the
 batch to still be open, `origin/main` to be its last `batch-landing` row, and this commit to change only the
 snapshot and the baseline. In every route, `verify` reads `origin/main` once and prints `PUBLISH_LEASE=<that tip>`;
-`push_checked` leases on exactly that value, never on a reread of `origin/main`, and refuses when the ref or the
-candidate moved after verification.
+`publish_checked` hands exactly that value to `pm-land.py publish`, which leases every push target on it, never on a
+reread of `origin/main`, and refuses when the ref or the candidate moved after verification. For a Concepts-only
+landing, set `PM_LAND_CONCEPTS_ONLY=1`: `publish_checked` then passes `--receipt`, which re-runs the light check's
+own re-checks (`verify_concepts_publication`) immediately before the push.
 
 Run `fast_forward_checked` after judging the remote result. After the shared shard
-check, run `push_checked`. If it fails, follow step 8 immediately. If the checkout
-has a push mirror, publish it separately after the primary has accepted the commit.
+check, run `publish_checked`. If it fails, follow step 8 immediately. It publishes every push
+target the shared checkout's remotes name, so a push mirror is one more push URL, not a separate
+push after the primary accepts the commit.
 
 ## Refreshing it after a Plans landing
 
