@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T17:52:48Z",
+  "generated_at_utc": "2026-11-30T18:21:33Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -27478,8 +27478,8 @@
         "source_location": {
           "heading": "MS-136 - Model Capability Usage Signal Display Contract",
           "heading_level": 3,
-          "heading_line": 10193,
-          "line": 10195,
+          "heading_line": 10195,
+          "line": 10197,
           "path": "Plans/Models_System.md"
         }
       },
@@ -30492,8 +30492,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1118,
-          "line": 1120,
+          "heading_line": 1121,
+          "line": 1123,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -47953,7 +47953,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05",
+        "expected": "a0e029d35627a8b990ce82e79719bc65962690ef331d14a1530b4fe2010edba4",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48131,7 +48131,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "ea34406d05b8b417c3aa5b2b5b27c33f0914c53278fff5d53b8f27aef70996ed"
+        "recomputed_sha256": "a57d4ba1f67653a3462c047c873b1fdae64dddd2be3884730d0384c16c944d8f"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

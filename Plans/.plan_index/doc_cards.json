@@ -13668,7 +13668,7 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10632,
+      "line_count": 10634,
       "path": "Plans/Models_System.md",
       "plan_unit_count": 140,
       "plan_unit_ids": [
@@ -13951,7 +13951,7 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "38acad4e8bea8b034f3b52b7226313d520db43e6faa4a4a9aaffb54ce7525616",
+      "sha256": "63e504826643f5fdb5431ece18ad59eaae2e7b925b62c91cc7166c194fe1cdcb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 140
@@ -17212,7 +17212,7 @@
         "scripts/pm-prd-planning-runtime-validate.py",
         "tests/test_pm_audit_closure.py"
       ],
-      "line_count": 1847,
+      "line_count": 1850,
       "path": "Plans/Planning_Ledger_System.md",
       "plan_unit_count": 27,
       "plan_unit_ids": [
@@ -17273,7 +17273,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "03cdd2ee1889386f08109cb8e20b5e98796e717f646ef5b9eb8dad0e30e82261",
+      "sha256": "23302c7329f03542b749a8180a0ce3cc7a5584c6b33f43480f8e0987c57f5843",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -22667,7 +22667,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "b746d3ecd2a12b1dba51cdc023167a6a3800c2ec6c3cef0291697ea24b6ab25a",
+      "sha256": "53fd9786b9034a8067315abcd30757eca16c22bd26d082db3095d545bfa2713a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -24082,7 +24082,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "a63a6ae4acb042b34bedfb30943d6ad2eb449e2edcac1397fadf7661f5b41f05",
+      "sha256": "a0e029d35627a8b990ce82e79719bc65962690ef331d14a1530b4fe2010edba4",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25301,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T17:50:22Z",
+  "generated_at_utc": "2026-11-30T18:19:05Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

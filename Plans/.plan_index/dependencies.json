@@ -165363,7 +165363,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-11-30T17:50:21Z",
+  "generated_at_utc": "2026-11-30T18:19:05Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -263822,8 +263822,8 @@
       "source_location": {
         "heading": "MS-136 - Model Capability Usage Signal Display Contract",
         "heading_level": 3,
-        "heading_line": 10193,
-        "line": 10195,
+        "heading_line": 10195,
+        "line": 10197,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263839,8 +263839,8 @@
       "source_location": {
         "heading": "MS-137 - Requested Effective Route And Capability Evidence Layers",
         "heading_level": 3,
-        "heading_line": 10264,
-        "line": 10266,
+        "heading_line": 10266,
+        "line": 10268,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263856,8 +263856,8 @@
       "source_location": {
         "heading": "Continuity Capability Snapshot Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 10313,
-        "line": 10317,
+        "heading_line": 10315,
+        "line": 10319,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263873,8 +263873,8 @@
       "source_location": {
         "heading": "MS-139 - Original complete Models activation resolution custody",
         "heading_level": 3,
-        "heading_line": 10350,
-        "line": 10376,
+        "heading_line": 10352,
+        "line": 10378,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -263890,8 +263890,8 @@
       "source_location": {
         "heading": "MS-199 - Event Authority model.catalog_refreshed 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 10434,
-        "line": 10436,
+        "heading_line": 10436,
+        "line": 10438,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -280652,8 +280652,8 @@
       "source_location": {
         "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
         "heading_level": 3,
-        "heading_line": 1118,
-        "line": 1120,
+        "heading_line": 1121,
+        "line": 1123,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280669,8 +280669,8 @@
       "source_location": {
         "heading": "PLS-018 - external_issue_closure",
         "heading_level": 3,
-        "heading_line": 1185,
-        "line": 1187,
+        "heading_line": 1188,
+        "line": 1190,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280703,8 +280703,8 @@
       "source_location": {
         "heading": "PLS-020 - Assistant Deep Plan Run-Scoped Ledger Profile",
         "heading_level": 3,
-        "heading_line": 1271,
-        "line": 1273,
+        "heading_line": 1274,
+        "line": 1276,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280720,8 +280720,8 @@
       "source_location": {
         "heading": "PLS-021 - Deep Plan Conversion, Promotion, And Shared Question Registry",
         "heading_level": 3,
-        "heading_line": 1335,
-        "line": 1337,
+        "heading_line": 1338,
+        "line": 1340,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280737,8 +280737,8 @@
       "source_location": {
         "heading": "Working Notebook Boundary Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1422,
-        "line": 1426,
+        "heading_line": 1425,
+        "line": 1429,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280754,8 +280754,8 @@
       "source_location": {
         "heading": "PLS-023 - External Research Landing Boundary",
         "heading_level": 3,
-        "heading_line": 1462,
-        "line": 1464,
+        "heading_line": 1465,
+        "line": 1467,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280771,8 +280771,8 @@
       "source_location": {
         "heading": "PLS-024 - Application Deep Plan Ledger Custody And Lineage",
         "heading_level": 3,
-        "heading_line": 1501,
-        "line": 1503,
+        "heading_line": 1504,
+        "line": 1506,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280788,8 +280788,8 @@
       "source_location": {
         "heading": "PLS-025 - Closure Re-Audit Records And Anchor-Scoped Evidence Hashes",
         "heading_level": 3,
-        "heading_line": 1567,
-        "line": 1569,
+        "heading_line": 1570,
+        "line": 1572,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280805,8 +280805,8 @@
       "source_location": {
         "heading": "PLS-026 - Legacy Audit Format Rule And Supplemental Closure Passes",
         "heading_level": 3,
-        "heading_line": 1643,
-        "line": 1645,
+        "heading_line": 1646,
+        "line": 1648,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280822,8 +280822,8 @@
       "source_location": {
         "heading": "PLS-027 - Append-Only Audit Correction Records",
         "heading_level": 3,
-        "heading_line": 1777,
-        "line": 1779,
+        "heading_line": 1780,
+        "line": 1782,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
