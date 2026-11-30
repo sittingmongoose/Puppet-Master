@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9770-L10187
+Source lines: L9770-L10189
 
-Source SHA256: `38acad4e8bea8b034f3b52b7226313d520db43e6faa4a4a9aaffb54ce7525616`
+Source SHA256: `63e504826643f5fdb5431ece18ad59eaae2e7b925b62c91cc7166c194fe1cdcb`
 
 ---
 
@@ -127,6 +127,8 @@ future work only and preserves the provider's account/profile rows and saved def
 | `disabled` | `removed` | The disabled provider entry is removed. |
 
 Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
+
+A first route health verification of a `configured` entry that reports degraded service has `provenance: gap` and `gap_note: the owner text names degraded only as evidence after healthy, so whether such an entry stays configured or moves to degraded is not stated`.
 
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or

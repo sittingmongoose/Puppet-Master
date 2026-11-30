@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L1034-L1294
+Source lines: L1034-L1298
 
-Source SHA256: `7cdce1bdfef61dbc6f64883359f8a18d9034c75665d1638c07a0fbf39c350090`
+Source SHA256: `ace80ab414f345ef3748478ba3d9a26d63b35a3c193c04f7eec6bf4824079ca4`
 
 ---
 
@@ -43,7 +43,9 @@ canonical_text: >-
   that does not match its event_type's payload schema, and commit_turn refuses with invalid_request an
   open_item_updates[] item that is not an OpenItemUpdate object of the item table. Then append_event and
   commit_turn resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
-  same key and digest returns the original event or result, and a different digest is idempotency_conflict. Only a
+  same key and digest returns the original event or result, and a different digest is idempotency_conflict; the digest
+  is the SHA-256 of the request's canonical JSON (keys sorted, no insignificant whitespace, UTF-8) without its
+  idempotency_key. Only a
   new write runs the version check, returning stale_revision when expected_projection_version (append_event, when set)
   or expected_current_version (commit_turn) differs from the current version, a new commit_turn refuses with
   invalid_request an open_item_updates[] item whose record_id is not upserted in the same turn at its record_revision,
@@ -51,7 +53,9 @@ canonical_text: >-
   invalid_request a ledger_opened on a ledger that already has an event and any other event_type as the first event of
   a newly created native ledger (an imported bootstrap ledger starts with its bootstrap_event_imported events). A commit that fails after partial writes
   leaves the thread
-  ledger_sync_blocked as PLS-015 requires. import_package returns import_path_traversal, import_absolute_path,
+  ledger_sync_blocked as PLS-015 requires; while the thread is ledger_sync_blocked, append_event and commit_turn refuse
+  every write except recover_turn's own repair with ledger_sync_blocked, the code cmd.prd_builder.answer.upsert already
+  gives as its disabled reason when the ledger is not writable. import_package returns import_path_traversal, import_absolute_path,
   import_symlink_escape, import_package_too_large, import_expanded_too_large, or import_ledger_collision (an id or
   name collision with no recorded replace or keep-both policy).
 gui_related: false
