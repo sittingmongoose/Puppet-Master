@@ -16,3 +16,25 @@ export const fadeWindow = ({ frames, settle = null, close = null, n = 8 }) => {
 	}
 	return out;
 };
+
+// Row (0)'s verdict, from the cycles' own reports. VIBE-KIT3 B-2 (VIBE-DRAFTREAD B-2): the row was `fades.length === 0`,
+// so a cycle whose watch never ran — the rule not installed in the page (the install's only trace was a log line), or a
+// page-side throw that killed the rAF chain — reported no fades and the row PASSED, saying "none" about frames it never
+// read. A cycle that cannot say what it watched is not a pass: this names the missing rule (or the frames not read) and
+// fails, and only cycles that read frames, from a page that had the rule, and that knew the frame the window settled at
+// can clear the row. One rule, two callers: the check judges with it, tools/onboarding-close-cost.selftest.mjs pins it on
+// constructed cycles (and runs the real CYCLE in a fake page, VIBE-KIT3 B-3).
+export const fadeRowVerdict = ({ reads = [], rule = true } = {}) => {
+	const list = Array.isArray(reads) ? reads : [];
+	const fades = [...new Set(list.flatMap((r) => (r && r.fades) || []))];
+	const blind = list.filter((r) => !r || r.byRule === false || !(r.watched > 0) || r.settle == null);
+	const pass = rule === true && list.length > 0 && blind.length === 0 && fades.length === 0;
+	let message;
+	if (rule !== true) message = 'the fade watch\'s rule was not installed in the page (helpers/fade-watch.mjs), so no close read a frame and the row cannot say nothing faded';
+	else if (!list.length) message = 'no close was measured on the page\'s own arm, so the row has no frames to judge';
+	else if (blind.length) {
+		const r = blind[0] || {};
+		message = `${blind.length} of ${list.length} closes read no frame of the watch (${r.byRule === false ? 'the rule was gone from the page' : `read ${r.watched} frames${r.settle == null ? ', the window never reported settled' : ''}`}): the row cannot say nothing faded`;
+	} else message = fades.join(', ') || 'none';
+	return { pass, fades, blind: blind.length, message };
+};

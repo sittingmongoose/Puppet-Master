@@ -1467,6 +1467,31 @@ const modeSpread = (img, rect) => {
 	const once = settleBox({ heights: [758.3], cap: 30 });
 	assert.equal(once.read, 1, 'one frame read');
 	assert.equal(once.stable, false, 'is not a settle: the row judges the value and says the box never held');
+
+	/* 7. VIBE-KIT3 B-1 (VIBE-DRAFTREAD B-1): four equal frames, then a growth on frame 5. The old rule answered `done` at
+	   the fourth equal frame and the check stopped reading, so |endBox - rest| was 0 on a body that then grew and the panel
+	   snapped unseen. The read now runs its whole window and the settle carries the frame and the distance. */
+	const heldThenGrew = [...Array(5).fill(endBox), ...Array(25).fill(endBox + 10)];
+	const grew = settleBox({ heights: heldThenGrew });
+	assert.equal(grew.stable, true, 'B-1: the box settles at the first four equal frames');
+	assert.equal(grew.at, 0, 'B-1: at frame 0');
+	assert.equal(grew.height, endBox, 'B-1: and rest is that box, which is what the endpoint row compares: |endBox - rest| is 0');
+	assert.equal(Math.abs(endBox - grew.height) <= 1, true, 'B-1: the endpoint row alone PASSES this body');
+	assert.equal(grew.read, 30, 'B-1: the read ran its whole window instead of stopping at the settle');
+	assert.equal(grew.held, false, 'B-1: the settle says the body moved after it had settled');
+	assert.deepEqual([grew.after.frame, grew.after.px], [5, 10], 'B-1: and names the frame (5) and the distance (10 px) the row prints');
+	assert.equal(grew.after.worst, 10, 'B-1: with the largest move in the window');
+	assert.equal(settleBox({ heights: Array(30).fill(endBox) }).held, true, 'B-1: a body that really holds clears it');
+	assert.equal(settleBox({ heights: [...Array(29).fill(endBox), endBox + 0.5] }).held, true, 'B-1: half a pixel in the last frame is inside the 1 px bar');
+	assert.equal(settleBox({ heights: [...Array(29).fill(endBox), endBox + 1.5] }).held, false, 'B-1: 1.5 px is past it');
+	assert.deepEqual([settleBox({ heights: [...Array(29).fill(endBox), endBox + 1.5] }).after.frame, settleBox({ heights: [...Array(29).fill(endBox), endBox + 1.5] }).after.px], [29, 1.5], 'B-1: and the last frame of the window is read, not skipped');
+	assert.equal(settleBox({ heights: [758.3, 758.3] }).held, true, 'B-1: no frame past the settle is not a move');
+	/* the row's own words, so a later edit cannot drop the named failure or its bar */
+	const more = readFileSync(new URL('../checks/perf-settings-chapter.check.mjs', import.meta.url), 'utf8');
+	assert.ok(more.includes('the body holds the box it settled at for the rest of its read window'), 'B-1: the row fails by a named check about the box holding after it settled');
+	assert.ok(more.includes('after it had settled'), 'B-1: and its evidence names the frame the box moved in after it had settled');
+	assert.ok(/if \(!s\.done\) \{ requestAnimationFrame\(read\); return; \}/.test(more), 'B-1: the read keeps asking the rule frame by frame until the rule says the window is done');
 	console.log('PASS the endpoint row judges the box the body settles at, not the one two frames after the opening ended: a body that grows on frame 3 (Glass adoption, a border going) fails it (VIBE-KITREAD K5)');
+	console.log('PASS the settle read runs its whole window: a body that holds four frames and then grows on frame 5 fails by name (box moved 10 px at frame 5 after it had settled) where the endpoint row alone passes it (VIBE-KIT3 B-1)');
 }
 

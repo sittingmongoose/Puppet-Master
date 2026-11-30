@@ -108,7 +108,7 @@ const drain = (n) => { for (let i = 0; i < n; i++) { const q = frames.splice(0);
 
 /* one opening, by hand: the click's own frame, the animation's first frame, then finished. transform: the section block's
    computed transform, which is the reveal's own 10 px translateY while it waits (will-reveal) or runs (is-revealed). */
-async function opening({ transform }) {
+async function opening({ transform, end = 768, growAt = null, grow = 0 }) {
 	page();
 	block.blockCss = { transform };
 	const ctx = context();
@@ -117,20 +117,24 @@ async function opening({ transform }) {
 	click({ target: summary });
 	assert.equal(ctx.window.__pscMore.attempts.length, 1, 'the click started one attempt');
 	assert.equal(ctx.window.__pscMore.attempts[0].pendingClick, 0, 'no section was pending at the click');
+	/* the disclosure's default action runs inside the click's own task, as the browser runs it, so the click's frame finds
+	   A.animations set and does not collect: one resting-box read, from the animation's 'finished' (with the animation
+	   after the drain instead, the frame collected a native opening and the fake read the box twice per frame) */
+	details.open = true;
+	body.animate(['0px', end + 'px'], 250);
 	drain(1);
 	assert.ok(ctx.window.__pscMore.attempts[0].sections, 'the click\'s own frame read the sections');
-	details.open = true;
-	body.animate(['0px', '768px'], 250);
 	const A = ctx.window.__pscMore.attempts[0];
 	assert.equal(A.animations, 1, 'the opening\'s animation was seen');
-	assert.equal(A.endpoint, 768, 'its last keyframe is the endpoint');
+	assert.equal(A.endpoint, end, 'its last keyframe is the endpoint');
 	drain(1);
 	body.__anim.release.res();
 	await new Promise((r) => setTimeout(r, 0));
 	assert.ok(Array.isArray(A.heights), 'the resting box is read frame by frame');
-	assert.equal(A.endBox && A.endBox.height, 768, 'K7: endBox is the box the keyframe paints (boxAt puts the height on the rect for one read)');
+	assert.equal(A.endBox && A.endBox.height, end, 'K7: endBox is the box the keyframe paints (boxAt puts the height on the rect for one read)');
 	assert.equal(body.style.height, undefined, 'and the height is taken off again in the same task, so no frame paints it');
-	drain(8);
+	/* the whole window, frame by frame: a growth at `growAt` lands between two of the read's own frames */
+	for (let i = 0; i < 30; i++) { if (growAt != null && i === growAt) body.restH += grow; drain(1); }
 	assert.equal(A.done, true, 'the settle ended');
 	return { A, ctx, body, row };
 }
@@ -154,7 +158,22 @@ assert.equal(two.A.clipped[0].id, 'setting-x', 'and it names the row');
 /* 3. the endpoint read as scrollHeight would not be the keyframe's box: 778.3 is past the 768 the animation paints */
 assert.ok(one.A.natural > one.A.endBox.height, 'a scrollHeight read would put the opening 10.3 px short of the body it paints');
 
+/* 4. VIBE-KIT3 B-1 (VIBE-DRAFTREAD B-1): a body that holds four frames and then grows 10 px. The old rule answered `done`
+   at the fourth equal frame and the check stopped reading there, so this is the state the row could not see; the read now
+   runs its whole window and keeps the frame the box moved in. */
+const late = await opening({ transform: 'none', end: 758.3, growAt: 5, grow: 10 });
+assert.equal(late.A.heights.length, 30, 'B-1: the read runs its whole thirty-frame window, not the four frames that settled');
+assert.equal(late.A.settle.read, 30, 'and reports every frame it read');
+assert.deepEqual([late.A.settle.at, late.A.settle.height], [0, 758.3], 'B-1: the settle is still the first four equal frames, at the box it settled at');
+assert.equal(late.A.settle.held, false, 'B-1: the body moved after it had settled, and the settle says so');
+assert.deepEqual([late.A.settle.after.frame, late.A.settle.after.px], [5, 10], 'B-1: it names the frame (5) and the distance (10 px)');
+assert.equal(late.A.settle.after.worst, 10, 'and the largest move seen in the window');
+assert.equal(late.A.rest.height, 758.3, 'rest is the box it settled at, not the grown one: the endpoint row alone compares 758.3 with 758.3');
+assert.equal(Math.abs((late.A.endBox && late.A.endBox.height) - late.A.rest.height) <= 1, true, 'B-1: the endpoint row PASSES this page, which is why the clause above it was needed');
+assert.equal(late.A.settle.held, false, 'B-1: the row fails by name on the box moving after it settled');
+
 one.ctx.window.__pscMore.stop();
 two.ctx.window.__pscMore.stop();
+late.ctx.window.__pscMore.stop();
 assert.equal(typeof one.ctx.window.__pscMore.stop, 'function', 'stop() is callable');
-console.log('PASS ARM_MORE: the opening ends on a rect at the keyframe\'s height (not scrollHeight), the reveal\'s translateY is taken off a row\'s drawn position (clipped at rest, not mid-reveal), and rest is the box the body settles at (VIBE-KITREAD K7)');
+console.log('PASS ARM_MORE: the opening ends on a rect at the keyframe\'s height (not scrollHeight), the reveal\'s translateY is taken off a row\'s drawn position (clipped at rest, not mid-reveal), rest is the box the body settles at (VIBE-KITREAD K7), and the read runs its whole window so a body that grows on frame 5 after it settled is named (VIBE-KIT3 B-1)');
