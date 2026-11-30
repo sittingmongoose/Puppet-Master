@@ -5424,6 +5424,7 @@ def _registry_batch_markers(
 # Caches of the registry batch derivation (T308). Each key names everything its value was derived
 # from, so a resolver made per row (refresh-hashes) reuses them, and a changed file or commit misses.
 _REGISTRY_INTRODUCTIONS: dict[tuple[str, str, str], dict[tuple[str, str], list[tuple[str, int]]]] = {}
+_REGISTRY_INTRODUCED_ROWS: dict[tuple[str, str, str], dict[tuple[str, str], dict[str, Any]]] = {}
 _GIT_ANCESTRY: dict[tuple[str, str, str], bool] = {}
 _COMMITTED_RECORDS: dict[tuple[str, str, str], dict[str, Any] | str] = {}
 _RECORD_SPLIT_REFS: dict[tuple[str, str, str, str], frozenset[str] | str] = {}
@@ -5462,6 +5463,7 @@ def _registry_introductions(root: Path, registry_ref: str, base: str) -> dict[tu
         if out is None:
             raise AnchorError(f"cannot read the git history of {registry_ref} at {base[:12]}")
         found: dict[tuple[str, str], list[tuple[str, int]]] = {}
+        bodies: dict[tuple[str, str], dict[str, Any]] = {}
         for part in out.split(b"\x01")[1:]:
             head, _, diff = part.partition(b"\n")
             commit = head.decode().strip()
@@ -5492,8 +5494,16 @@ def _registry_introductions(root: Path, registry_ref: str, base: str) -> dict[tu
                     entries = found.setdefault(identity, [])
                     if (commit, position) not in entries:
                         entries.append((commit, position))
+                    bodies.setdefault(identity, row)  # the row as its append wrote it (T328)
         _REGISTRY_INTRODUCTIONS[key] = found
+        _REGISTRY_INTRODUCED_ROWS[key] = bodies
     return _REGISTRY_INTRODUCTIONS[key]
+
+
+def _introduced_registry_rows(root: Path, registry_ref: str, base: str) -> dict[tuple[str, str], dict[str, Any]]:
+    """The rows `_registry_introductions` catalogued, by identity, as the appends wrote them (T328)."""
+    _registry_introductions(root, registry_ref, base)
+    return _REGISTRY_INTRODUCED_ROWS[(str(root), registry_ref, base)]
 
 
 def _is_git_ancestor(root: Path, older: str, newer: str) -> bool:
@@ -5698,6 +5708,32 @@ def _derive_registry_batches(
             where = f"the append of commit {commit[:12]}" if commit else "its uncommitted append"
             for line_no, _ in members:
                 out[line_no] = f"registry_batch_anchor cannot be rebuilt from {where} from {record_ref}: {exc}"
+    if failure is None:
+        # A batch is rebuilt from the members that survive, so a deleted member would leave a smaller
+        # batch that validates by hand-edited markers and could erase the reopening it carried (T328).
+        # Every row history added from this records file must still be somewhere in the registry.
+        holders: dict[str, list[int]] = {}
+        for line_no, raw in enumerate(lines, 1):
+            try:
+                parsed = strict_json_loads(raw) if raw.strip() else None
+            except (json.JSONDecodeError, AnchorError):
+                continue
+            if isinstance(parsed, dict) and isinstance(parsed.get("closure_id"), str):
+                holders.setdefault(parsed["closure_id"], []).append(line_no)
+        introduced = _introduced_registry_rows(root, registry_ref, head)
+        for identity, entries in introductions.items():
+            body = introduced.get(identity)
+            reaudit = body.get("reaudit") if isinstance(body, dict) else None
+            if not isinstance(reaudit, dict) or reaudit.get("record") != record_ref or identity[0] in holders:
+                continue
+            commit = entries[0][0]
+            where = sorted(line_no for line_no, owner in appends.items() if owner == commit) or sorted(appends)
+            for line_no in where:
+                if isinstance(out.get(line_no), str):
+                    continue  # the row's own rebuild error is the more precise report
+                out[line_no] = (f"registry_batch_anchor cannot be rebuilt: the append of commit {commit[:12]} "
+                                f"added {identity[0]} to the registry from {record_ref}, and the registry no "
+                                "longer holds it")
     return {"pins": True, "lines": out, "ids": {line_no: row.get("closure_id") for line_no, row in bound},
             "appends": appends, "stamp": stamp}
 

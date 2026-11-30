@@ -949,6 +949,25 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
             self.assertTrue(any(f":{line}: owner_evidence_hashes for {self.anchor} is stale" in e
                                 for e in report["errors"]), report)
 
+    def test_registry_pin_batch_member_cannot_be_deleted(self) -> None:
+        """T328 (T308 Neon high r3 F2): a deleted committed batch member leaves a smaller batch that
+        the surviving member's dropped marker no longer contradicts. The append that wrote the rows
+        is read from history, so the missing member is reported and the reopening it carried stays."""
+        m = pm_audit_closure
+        self.prepare_registry_pin_batch()
+        rows = self.append_pin_batch()
+        self.assertEqual(m.validate_registry(self.registry)["errors"], [])
+        members = [line for line, row in enumerate(rows, 1) if m.REGISTRY_BATCH_ANCHOR in row.get("hashes", {})]
+        self.assertEqual(len(members), 2, members)
+        survivor = rows[members[0] - 1]
+        survivor["hashes"].pop(m.REGISTRY_BATCH_ANCHOR)
+        write_jsonl(self.registry, [copy.deepcopy(row) for index, row in enumerate(rows, 1) if index != members[1]])
+        self.commit("delete a batch member and drop the survivor's marker")
+        validation = m.validate_registry(self.registry)
+        self.assertTrue(any(e.startswith(f"{self.registry_ref}:{members[0]}: registry_batch_anchor cannot be rebuilt:")
+                            and "added" in e and "and the registry no longer holds it" in e
+                            for e in validation["errors"]), validation)
+
     def test_registry_pin_batch_refuses_a_live_pin_outside_its_targets(self) -> None:
         m = pm_audit_closure
         self.prepare_registry_pin_batch()
