@@ -50,6 +50,14 @@ inventory trigger one re-scan. Verification exits 0 when the receipt matches and
 original checker exit. A mismatch is named and returns nonzero. The checker exit still governs
 the landing judgment.
 
+`verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
+read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
+`--rollback-check`). A lock directory without `held/`, or a holder that is missing, empty or
+unreadable, is exit 3 naming the `mkdir` that takes the lock, never a `PUBLISH_LEASE` that
+invites a push with no holder. `publish` asks the same question before it pushes `main`. The
+fast-forward and the worktree removal are still the lander's own steps; the tool enforces the hold
+where it can, and the rest of step 1 below is the procedure's rule.
+
 The November 21, 2026 trials checked the unchanged commits listed below.
 
 | Host | Checked commit | Landing check | Shard check |

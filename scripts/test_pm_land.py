@@ -108,6 +108,11 @@ class LandingFixture(unittest.TestCase):
         )
         patches.start()
         self.addCleanup(patches.stop)
+        # `verify` and `publish` refuse a free landing lock (G1-1), so the fixture holds it as a lander does: a
+        # holder.txt naming an agent, the branch and the UTC time. A test that wants the refusal points LOCK_DIR
+        # at a folder with no `held/`; one that wants another holder rewrites this file.
+        self.held = self.evidence / "scratch/landing-lock/held"
+        self.write_holder()
         # The ignored-input guard applies json_syntax's own capture rule against this evidence root.
         verifier = patch.object(land.raw_capture_verifier(), "RAW_EVIDENCE_DIRECTORY", self.evidence)
         verifier.start()
@@ -165,6 +170,14 @@ class LandingFixture(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
         return path
+
+    def write_holder(self, text=None):
+        """The landing lock's record: the fixture's own, or the text a test hands it."""
+        self.held.mkdir(parents=True, exist_ok=True)
+        (self.held / "holder.txt").write_text(
+            f"agent: fixture\nbranch: {self.branch}\ntime: {land.iso()}\n" if text is None else text,
+            encoding="utf-8")
+        return self.held
 
     def make_record(self, code, **changes):
         report = self.folder / "landing-check.json"
@@ -3552,6 +3565,7 @@ class BatchVerifyTests(unittest.TestCase):
     git = LandingFixture.git
     put = LandingFixture.put
     make_record = LandingFixture.make_record
+    write_holder = LandingFixture.write_holder
 
     def setUp(self):
         LandingFixture.setUp(self)
@@ -4126,6 +4140,7 @@ class CheckBatchBaseTests(unittest.TestCase):
     git = LandingFixture.git
     put = LandingFixture.put
     make_record = LandingFixture.make_record
+    write_holder = LandingFixture.write_holder
 
     def test_check_measures_a_member_against_its_batch_start_on_main(self):
         self.put(self.shared, "tracked.txt", "member one\n")
@@ -4173,6 +4188,7 @@ class ConceptsLandingTests(unittest.TestCase):
     put = LandingFixture.put
     cleanup = LandingFixture.cleanup
     make_record = LandingFixture.make_record
+    write_holder = LandingFixture.write_holder
     local_verify = LandingFixture.local_verify
     verify = LandingFixture.verify
 
@@ -4380,6 +4396,67 @@ class ConceptsLandingTests(unittest.TestCase):
             land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
 
 
+class LandingLockTests(unittest.TestCase):
+    """`verify` and `publish` run only while the landing lock is held.
+
+    G1-1: the batch routes refused a free lock and the single-landing route did not, so `verify` printed
+    `PUBLISH_LEASE` and exited 0 with nobody holding it, and `publish` never looked at the lock at all. The
+    fixture holds it by default, as a lander does; these tests take it away.
+    """
+
+    setUp = LandingFixture.setUp
+    git = LandingFixture.git
+    put = LandingFixture.put
+    make_record = LandingFixture.make_record
+    write_holder = LandingFixture.write_holder
+    local_verify = LandingFixture.local_verify
+    verify = LandingFixture.verify
+    rollback_check = LandingFixture.rollback_check
+
+    def free_lock(self):
+        """A lock directory with no `held/`: nobody holds the landing lock."""
+        path = self.root / "free-lock"
+        path.mkdir(exist_ok=True)
+        return path
+
+    def test_verify_refuses_a_free_landing_lock(self):
+        self.make_record(1)
+        with patch.object(land, "LOCK_DIR", self.free_lock()), \
+                patch.object(land, "ssh", side_effect=self.local_verify) as ssh:
+            with self.assertRaisesRegex(land.Refusal, "verify runs only while the landing lock is held"):
+                land.verify_receipt(self.path)
+        # The refusal comes before the witness: a free lock costs no ssh and no report reading.
+        ssh.assert_not_called()
+        errors = io.StringIO()
+        with patch.object(land, "LOCK_DIR", self.free_lock()), redirect_stderr(errors):
+            self.assertEqual(land.main(["verify", "--receipt", str(self.path)]), 3)
+        self.assertIn("verify runs only while the landing lock is held", errors.getvalue())
+
+    def test_verify_refuses_a_holder_it_cannot_read(self):
+        self.make_record(1)
+        (self.held / "holder.txt").unlink()
+        with self.assertRaisesRegex(land.Refusal, "holder.txt cannot be read"):
+            land.verify_receipt(self.path)
+        for text in ("", "agent fixture\n"):
+            with self.subTest(text=text):
+                (self.held / "holder.txt").write_text(text, encoding="utf-8")
+                with self.assertRaisesRegex(land.Refusal, "being written or is broken"):
+                    land.verify_receipt(self.path)
+
+    def test_verify_runs_while_the_lock_is_held(self):
+        self.make_record(1)
+        output = io.StringIO()
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(output):
+            self.assertEqual(land.verify_receipt(self.path), 0)
+        self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
+
+    def test_rollback_check_refuses_a_free_landing_lock(self):
+        with patch.object(land, "LOCK_DIR", self.free_lock()):
+            code, errors = self.rollback_check("a" * 40, "b" * 40)
+        self.assertEqual(code, 3)
+        self.assertIn("verify --rollback-check runs only while the landing lock is held", errors)
+
+
 class PublishAllTargetsTests(unittest.TestCase):
     """publish pushes the landed SHA to every configured push target under one lease and verifies each."""
 
@@ -4390,6 +4467,8 @@ class PublishAllTargetsTests(unittest.TestCase):
     def setUp(self):
         LandingFixture.setUp(self)
         self.git(self.shared, "merge", "--ff-only", self.head)
+
+    write_holder = LandingFixture.write_holder
 
     def bare(self, name, main):
         path = self.root / name
@@ -4416,6 +4495,23 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.assertEqual(self.tip(nas), self.head)
         self.assertIn(str(self.origin), output.getvalue())
         self.assertIn(str(nas), output.getvalue())
+
+    def test_publish_refuses_a_free_landing_lock_before_it_pushes(self):
+        """G1-1: publish pushed main to every target with nobody holding the landing lock."""
+        nas = self.two_push_urls()
+        with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
+            with self.assertRaisesRegex(land.Refusal, "publish runs only while the landing lock is held"):
+                land.publish_main(self.shared, self.base, self.head)
+        self.assertEqual(self.tip(self.origin), self.base)
+        self.assertEqual(self.tip(nas), self.base)
+
+    def test_publish_pushes_every_target_while_the_lock_is_held(self):
+        nas = self.two_push_urls()
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        self.assertEqual((self.tip(self.origin), self.tip(nas)), (self.head, self.head))
+        self.assertEqual(output.getvalue().count("main verified"), 2)
 
     def test_publish_uses_commit_id_when_branch_has_the_same_name(self):
         nas = self.two_push_urls()

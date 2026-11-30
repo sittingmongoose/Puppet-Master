@@ -860,6 +860,9 @@ def publication_preflight(root, base, candidate, expected_inputs):
 
 def verify_rollback(candidate, target):
     """Protect local files before a hand lander resets to the fetched primary tip."""
+    # The rollback is part of the landing the lock covers (README step 8: "under the lock"), and a free lock is
+    # the same refusal here as in the receipt route: G1-1 read the single-landing route as the hole.
+    require_held_lock(LOCK_DIR, "verify --rollback-check")
     candidate = sha(candidate, "unpublished candidate")
     target = sha(target, "fetched rollback target")
     root = SHARED
@@ -972,6 +975,9 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     The hand-push workflow only verified origin's fetch URL. Read main at every push target
     before reporting publication complete.
     """
+    # G1-1: `publish` never looked at the lock. It pushes main, so it runs under the same hold as the
+    # fast-forward and the verify immediately before it.
+    require_held_lock(LOCK_DIR, "publish")
     for label, value in (("publication lease", lease), ("landed commit", commit)):
         sha(value, label)
         result = git(root, "--no-replace-objects", "cat-file", "-t", value, check=False)
@@ -2588,6 +2594,25 @@ def holder_verdict(lock_dir: Path) -> dict[str, Any]:
             "kind": "tool" if fields.get("tool") else "hand", "reason": reason}
 
 
+def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
+    """The landing lock must be held, with a `holder.txt` that reads, before `verify` or `publish` runs.
+
+    The batch routes already refuse a free lock: `batch-check`, `--batch-close` and `--batch-start` read the
+    holder before they judge anything. The single-landing route did not, so `verify` printed `PUBLISH_LEASE` and
+    exited 0 with nobody holding the lock, and `publish` never looked at it at all (2026-11-30, G1-1): the one
+    guard the rule names was a convention the lander kept alone on the route a single landing takes. A lock
+    directory that is missing, or a `held/` whose holder cannot be read, is the same refusal as a free one.
+    """
+    holder = holder_verdict(lock_dir)
+    if not holder["held"]:
+        raise Refusal(f"{route} runs only while the landing lock is held: {lock_dir / 'held' / 'holder.txt'} "
+                      "cannot be read, so this would run with no holder. Take the lock first (mkdir "
+                      f"{lock_dir / 'held'}, then write your agent name, branch and UTC time to holder.txt), as "
+                      "`batch-check` and `--batch-close` already require, and release it with `rm -r` after the "
+                      "push")
+    return holder
+
+
 def batch_rows(fields: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
     """`batch-landing: <branch> <sha> <receipt>` rows, and the rows that are not that: refused, never dropped.
 
@@ -3468,6 +3493,12 @@ def verify_concepts_publication(root, lease, head, receipt):
 
 
 def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
+    # G1-1: the single-landing route is the one the docs say runs under the lock, and it is the route nothing
+    # refused. A member (`--batch-start`) and a close (`--batch-close`) read the holder in their own judgment,
+    # which refuses a free lock with the sentence that names what is missing; the ordinary route has none, so it
+    # asks for the lock here, before the witness runs, and says who to be rather than what moved.
+    if batch_start is None and not batch_close:
+        require_held_lock(LOCK_DIR, "verify")
     path, folder, raw, record = read_landing_receipt(path)
     host = record["host"]
     head = sha(record["head"] if commit is None else commit, "target commit")
