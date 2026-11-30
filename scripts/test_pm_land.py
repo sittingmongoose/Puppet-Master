@@ -101,11 +101,16 @@ class LandingFixture(unittest.TestCase):
         self.ref = "refs/heads/" + self.branch
         self.ignore_file = "Plans/.audits/ignored.txt"
         self.raw_capture = f"{land.RAW_LINK}/capture.jsonl"
-        patches = patch.multiple(
-            land, EVIDENCE=self.evidence, RUNS=self.runs, SHARED=self.shared, CLONE=self.clone,
+        settings = dict(
+            EVIDENCE=self.evidence, RUNS=self.runs, SHARED=self.shared, CLONE=self.clone,
             LOCK_DIR=self.evidence / "scratch/landing-lock",
             MACHINES={host: socket.gethostname() for host in land.HOSTS},
         )
+        if hasattr(land, "LEASE_DIR"):
+            # The record `verify` issues a lease under (review SOL62HIGH r2, B5). A revision without it is one the
+            # B5 cases below are run against, to show they fail there.
+            settings["LEASE_DIR"] = self.evidence / "scratch/landing-lease"
+        patches = patch.multiple(land, **settings)
         patches.start()
         self.addCleanup(patches.stop)
         # `verify` and `publish` refuse a free landing lock (G1-1), so the fixture holds it as a lander does: a
@@ -198,6 +203,28 @@ class LandingFixture(unittest.TestCase):
         witness.parent.mkdir(exist_ok=True)
         witness.write_text(land.file_hash(self.path) + "\n", encoding="ascii")
         return record
+
+    def issue_lease(self, lease=None, commit=None):
+        """What `verify` does when it prints a lease: record the hold it is issued under.
+
+        `publish` refuses a lease with no record, or a lock that is no longer that hold (review SOL62HIGH r2,
+        B5). A test that publishes without verifying first issues the lease here; a test that changes the holder
+        does it after this call, as a takeover during an in-flight landing does.
+        """
+        lease = self.base if lease is None else lease
+        commit = self.head if commit is None else commit
+        try:
+            holder = land.require_held_lock(land.LOCK_DIR, "verify")
+        except land.Refusal:
+            pass  # a test that took the lock away wants `publish`'s own refusal
+        else:
+            land.record_publish_lease(land.LOCK_DIR, lease, commit, land.hold_identity(land.LOCK_DIR, holder))
+        return lease, commit
+
+    def publish(self, lease=None, commit=None, **kwargs):
+        """`publish` as the README's helper runs it, on the lease that verify issued under this hold."""
+        lease, commit = self.issue_lease(lease, commit)
+        return land.publish_main(self.shared, lease, commit, **kwargs)
 
     def local_verify(self, host, *args, **kwargs):
         self.assertEqual(host, "nas1")
@@ -4184,6 +4211,8 @@ class CheckBatchBaseTests(unittest.TestCase):
 
 class ConceptsLandingTests(unittest.TestCase):
     setUp = LandingFixture.setUp
+    publish = LandingFixture.publish
+    issue_lease = LandingFixture.issue_lease
     git = LandingFixture.git
     put = LandingFixture.put
     cleanup = LandingFixture.cleanup
@@ -4272,7 +4301,7 @@ class ConceptsLandingTests(unittest.TestCase):
         self.assertIn(f"--receipt {self.path}", output.getvalue())
         self.git(self.shared, "merge", "--ff-only", self.branch)
         with patch.object(land, "ssh", side_effect=self.local_verify):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head, receipt=self.path), 0)
+            self.assertEqual(self.publish(self.base, self.head, receipt=self.path), 0)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
 
     def test_light_failure_is_a_blocker_and_publish_stops(self):
@@ -4281,7 +4310,7 @@ class ConceptsLandingTests(unittest.TestCase):
         self.assertEqual(record["exit_code"], 2)
         self.git(self.shared, "merge", "--ff-only", self.branch)
         with self.assertRaisesRegex(land.Refusal, "checker exit 2 blocks publication"):
-            land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+            self.publish(self.base, self.head, receipt=self.path)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
     def test_light_publication_refuses_a_holder_that_expired_during_the_receipt_checks(self):
@@ -4299,7 +4328,7 @@ class ConceptsLandingTests(unittest.TestCase):
         with patch.object(land, "ssh", side_effect=self.local_verify), \
                 patch.object(land, "verify_witness", side_effect=witness_then_age):
             with self.assertRaisesRegex(land.Refusal, "hold ended before main is pushed to"):
-                land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+                self.publish(self.base, self.head, receipt=self.path)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
     def test_failed_shard_check_also_blocks_light_mode(self):
@@ -4332,7 +4361,7 @@ class ConceptsLandingTests(unittest.TestCase):
         witness.assert_not_called()
         self.git(self.shared, "merge", "--ff-only", self.branch)
         with self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt"):
-            land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+            self.publish(self.base, self.head, receipt=self.path)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
     def test_pinned_check_transports_comparison_options(self):
@@ -4367,7 +4396,7 @@ class ConceptsLandingTests(unittest.TestCase):
             with self.assertRaisesRegex(land.Refusal, reason):
                 land.verify_receipt(self.path, self.head, batch_start=self.base)
             with self.assertRaisesRegex(land.Refusal, reason):
-                land.publish_main(self.shared, predecessor, self.head, receipt=self.path)
+                self.publish(predecessor, self.head, receipt=self.path)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), predecessor)
 
     def test_publish_rechecks_batch_age_after_verify(self):
@@ -4382,7 +4411,7 @@ class ConceptsLandingTests(unittest.TestCase):
             first_push = land.iso(land.now_utc() - timedelta(hours=3))
             held.write_text(held.read_text() + f"batch-first-push: {first_push}\n", encoding="utf-8")
             with self.assertRaisesRegex(land.Refusal, "past the two hours"):
-                land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+                self.publish(self.base, self.head, receipt=self.path)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
     def test_light_members_compare_passing_results_in_a_batch(self):
@@ -4579,6 +4608,8 @@ class PublishAllTargetsTests(unittest.TestCase):
     git = LandingFixture.git
     put = LandingFixture.put
     make_record = LandingFixture.make_record
+    publish = LandingFixture.publish
+    issue_lease = LandingFixture.issue_lease
 
     def setUp(self):
         LandingFixture.setUp(self)
@@ -4606,7 +4637,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.git(self.shared, "remote", "add", "pm-land-push-probe", str(nas))
         output = io.StringIO()
         with redirect_stdout(output):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+            self.assertEqual(self.publish(self.base, self.head), 0)
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
         self.assertIn(str(self.origin), output.getvalue())
@@ -4617,7 +4648,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         nas = self.two_push_urls()
         with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
             with self.assertRaisesRegex(land.Refusal, "publish runs only while the landing lock is held"):
-                land.publish_main(self.shared, self.base, self.head)
+                self.publish(self.base, self.head)
         self.assertEqual(self.tip(self.origin), self.base)
         self.assertEqual(self.tip(nas), self.base)
 
@@ -4625,7 +4656,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         nas = self.two_push_urls()
         output = io.StringIO()
         with redirect_stdout(output):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+            self.assertEqual(self.publish(self.base, self.head), 0)
         self.assertEqual((self.tip(self.origin), self.tip(nas)), (self.head, self.head))
         self.assertEqual(output.getvalue().count("main verified"), 2)
 
@@ -4633,7 +4664,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         nas = self.two_push_urls()
         self.git(self.shared, "update-ref", f"refs/heads/{self.head}", self.base)
 
-        self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        self.assertEqual(self.publish(self.base, self.head), 0)
 
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
@@ -4644,7 +4675,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.git(self.shared, "config", "--add", "remote.origin.pushurl", "")
         nas = self.two_push_urls()
 
-        self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        self.assertEqual(self.publish(self.base, self.head), 0)
 
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
@@ -4666,7 +4697,7 @@ class PublishAllTargetsTests(unittest.TestCase):
                 try:
                     with patch.object(land, "git", wraps=land.git) as git:
                         with self.assertRaisesRegex(land.Refusal, "would rewrite push target"):
-                            land.publish_main(self.shared, self.base, self.head)
+                            self.publish(self.base, self.head)
                         self.assertFalse(any(call.args[1] == "push" for call in git.call_args_list))
                     for bare in (nas, other, redirected):
                         self.assertEqual(self.tip(bare), self.base)
@@ -4680,7 +4711,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         current_main = land.revision(self.shared, land.MAIN_REF)
 
         with self.assertRaises(land.Refusal) as refusal:
-            land.publish_main(self.shared, self.base, self.head)
+            self.publish(self.base, self.head)
 
         self.assertIn(f"landed commit {self.head} differs from {land.MAIN_REF} at {current_main}",
                       str(refusal.exception))
@@ -4698,7 +4729,7 @@ class PublishAllTargetsTests(unittest.TestCase):
                                      ("landed commit", self.base, commit_tag)):
             with self.subTest(argument=label), patch.object(land, "git", wraps=land.git) as git:
                 with self.assertRaisesRegex(land.Refusal, f"{label} is not a commit"):
-                    land.publish_main(self.shared, lease, commit)
+                    self.publish(lease, commit)
                 self.assertFalse(any(call.args[1] == "push" for call in git.call_args_list))
                 self.assertEqual(self.tip(self.origin), self.base)
                 self.assertEqual(self.tip(nas), self.base)
@@ -4714,7 +4745,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.git(self.shared, "commit", "--allow-empty", "-m", "next landing")
         landed = land.revision(self.shared, land.MAIN_REF)
 
-        self.assertEqual(land.publish_main(self.shared, self.head, landed), 0)
+        self.assertEqual(self.publish(self.head, landed), 0)
 
         self.assertEqual(land.full_main(self.shared), landed)
         self.assertEqual(land.revision(self.shared, "refs/remotes/truenas-backup/main"), landed)
@@ -4728,7 +4759,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         output = io.StringIO()
 
         with redirect_stdout(output):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+            self.assertEqual(self.publish(self.base, self.head), 0)
 
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
@@ -4743,7 +4774,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         nas = self.bare("nas.git", diverged)
         self.git(self.shared, "remote", "add", "truenas-backup", str(nas))
         with self.assertRaisesRegex(land.Refusal, "truenas-backup"):
-            land.publish_main(self.shared, self.base, self.head)
+            self.publish(self.base, self.head)
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), diverged)
 
@@ -4755,7 +4786,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         output, errors = io.StringIO(), io.StringIO()
 
         with redirect_stdout(output), redirect_stderr(errors):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+            self.assertEqual(self.publish(self.base, self.head), 0)
 
         self.assertIn(f"Published {self.head} to remote origin ({self.origin}): main verified",
                       output.getvalue())
@@ -4772,6 +4803,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         hook.chmod(0o755)
         self.git(rejected, "config", "core.hooksPath", str(hook.parent))
         errors = io.StringIO()
+        self.issue_lease()
 
         with redirect_stderr(errors):
             self.assertEqual(land.main(["publish", "--repo", str(self.shared),
@@ -4795,7 +4827,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         landed = land.revision(self.shared, land.MAIN_REF)
 
         with self.assertRaises(land.Refusal) as refusal:
-            land.publish_main(self.shared, self.head, landed)
+            self.publish(self.head, landed)
 
         self.assertEqual(self.tip(self.origin), landed)
         self.assertEqual(self.tip(nas), self.base)
@@ -4809,7 +4841,7 @@ class PublishAllTargetsTests(unittest.TestCase):
 
         land.command(args)
         self.assertEqual(self.tip(nas), self.head)
-        self.assertEqual(land.publish_main(self.shared, self.head, landed), 0)
+        self.assertEqual(self.publish(self.head, landed), 0)
         self.assertEqual(self.tip(nas), landed)
 
     def test_publish_and_catch_up_do_not_follow_annotated_tags(self):
@@ -4821,7 +4853,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         landed = land.revision(self.shared, land.MAIN_REF)
 
         with self.assertRaises(land.Refusal) as refusal:
-            land.publish_main(self.shared, self.head, landed)
+            self.publish(self.head, landed)
 
         repair = next(line for line in str(refusal.exception).splitlines() if line.startswith("git -C "))
         land.command(shlex.split(repair))
@@ -4843,7 +4875,7 @@ class PublishAllTargetsTests(unittest.TestCase):
             return real(root, *args, **kwargs)
 
         with patch.object(land, "git", side_effect=recording):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+            self.assertEqual(self.publish(self.base, self.head), 0)
         self.assertEqual(len(pushes), 2)
         for args in pushes:
             self.assertIn(f"--force-with-lease={land.MAIN_REF}:{self.base}", args)
@@ -4864,7 +4896,7 @@ class PublishAllTargetsTests(unittest.TestCase):
             return real(root, *args, **kwargs)
 
         with redirect_stdout(output), patch.object(land, "git", side_effect=recording):
-            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+            self.assertEqual(self.publish(self.base, self.head), 0)
 
         self.assertEqual(len(previews), 2)
         self.assertEqual(previews[0].splitlines(), [
@@ -4884,7 +4916,7 @@ class PublishAllTargetsTests(unittest.TestCase):
 
         with patch.object(land, "pushed_main", side_effect=unmoved):
             with self.assertRaisesRegex(land.Refusal, re.escape(str(nas))):
-                land.publish_main(self.shared, self.base, self.head)
+                self.publish(self.base, self.head)
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
 
@@ -4902,6 +4934,7 @@ class PublishAllTargetsTests(unittest.TestCase):
             return result
 
         errors = io.StringIO()
+        self.issue_lease()
         with patch.object(land, "git", side_effect=git_then_age), redirect_stderr(errors):
             self.assertEqual(land.main(["publish", "--repo", str(self.shared), "--lease", self.base,
                                         "--commit", self.head]), 3)
@@ -4922,6 +4955,7 @@ class PublishAllTargetsTests(unittest.TestCase):
         hook.chmod(0o755)
         self.git(rejected, "config", "core.hooksPath", str(hook.parent))
         errors = io.StringIO()
+        self.issue_lease()
 
         with redirect_stderr(errors):
             self.assertEqual(land.main(["publish", "--repo", str(self.shared), "--lease", self.base,
@@ -4937,27 +4971,136 @@ class PublishAllTargetsTests(unittest.TestCase):
             land.verify_receipt(self.path)
         # The printed retry, with the original lease and commit under the same hold, finishes the publication.
         hook.unlink()
-        self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        self.assertEqual(self.publish(self.base, self.head), 0)
         for bare in (self.origin, nas, rejected):
             self.assertEqual(self.tip(bare), self.head)
 
 
-class LandingReadmeTests(unittest.TestCase):
-    """The procedure must match the tool: review SOL62HIGH r1, B3."""
+class LandingHoldIdentityTests(unittest.TestCase):
+    """A lease belongs to the hold that issued it, not to any live hold: review SOL62HIGH r2, B5.
 
-    def test_retry_after_a_partial_publication_keeps_the_original_lease(self):
-        readme = (Path(__file__).resolve().parents[1] / "reports/landing-checks/README.md").read_text(
-            encoding="utf-8")
-        step8 = readme.split("8. Publish the exact checked commit", 1)[1].split(
-            "9. Complete the Plans follow-up", 1)[0]
-        # The paragraph wraps, so compare its sentences with their line breaks folded away.
-        prose = " ".join(step8.split())
-        self.assertIn("retried with the same arguments under the same hold", prose)
-        self.assertIn("Never retry it with a fresh fetch and `verify`", prose)
-        self.assertNotIn("retried with the lease `verify` prints after a fresh fetch", prose)
-        helper = readme.split("publish_checked() {", 1)[1].split("\n}\n", 1)[0]
-        self.assertIn('if test -z "${PM_LAND_PUBLISH_LEASE:-}"; then', helper)
-        self.assertEqual(helper.count("verify_checked || return"), 1)
+    `verify` and `publish` asked only whether a hold existed, so a lander who took the lock during the
+    fast-forward, the witness or the publication preflight published under their own hold, and a lock removed
+    between `verify`'s last read and its admission read printed `PUBLISH_LEASE` anyway.
+    """
+
+    setUp = LandingFixture.setUp
+    git = LandingFixture.git
+    put = LandingFixture.put
+    make_record = LandingFixture.make_record
+    write_holder = LandingFixture.write_holder
+    local_verify = LandingFixture.local_verify
+    verify = LandingFixture.verify
+    publish = LandingFixture.publish
+    issue_lease = LandingFixture.issue_lease
+    rollback_check = LandingFixture.rollback_check
+    bare = PublishAllTargetsTests.bare
+    tip = PublishAllTargetsTests.tip
+    two_push_urls = PublishAllTargetsTests.two_push_urls
+
+    def takeover(self, agent="next-lander", branch="fix/next"):
+        """The next lander clears the hold and takes it, as step 1 lets them after 90 minutes."""
+        shutil.move(str(self.held), str(self.root / f"released-hold-{agent}"))
+        self.write_holder(f"agent: {agent}\nbranch: {branch}\ntime: {land.iso()}\n")
+        return self.held
+
+    def test_publish_refuses_a_hold_that_replaced_the_one_that_issued_the_lease(self):
+        """The review's B5: the lease was verified under `fixture`; publish finds a fresh `next-lander` hold."""
+        nas = self.two_push_urls()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.verify_receipt(self.path), 0)
+        self.takeover()
+
+        with self.assertRaisesRegex(land.Refusal, "runs only under the hold its lease came from") as refusal:
+            land.publish_main(self.shared, self.base, self.head)
+
+        self.assertIn("next-lander", str(refusal.exception))
+        self.assertIn("agent fixture", str(refusal.exception))
+        self.assertEqual(self.tip(self.origin), self.base)
+        self.assertEqual(self.tip(nas), self.base)
+
+    def test_publish_refuses_a_lease_that_no_verify_recorded(self):
+        """With no record there is nothing to compare the hold with, so it is not a hold to publish under."""
+        nas = self.two_push_urls()
+        with self.assertRaisesRegex(land.Refusal, "no `verify` recorded publication"):
+            land.publish_main(self.shared, self.base, self.head)
+        self.assertEqual(self.tip(self.origin), self.base)
+        self.assertEqual(self.tip(nas), self.base)
+
+    def test_publish_runs_after_the_rule_s_own_renewal_of_holder_txt(self):
+        """A renewal is a temp file in `held/` renamed over holder.txt: same hold, so the lease still runs."""
+        nas = self.two_push_urls()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.verify_receipt(self.path), 0)
+        temporary = self.held / "holder.tmp"
+        temporary.write_text(f"agent: fixture\nbranch: {self.branch}\ntime: {land.iso()}\n", encoding="utf-8")
+        os.replace(temporary, self.held / "holder.txt")
+
+        self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+
+        self.assertEqual(self.tip(self.origin), self.head)
+        self.assertEqual(self.tip(nas), self.head)
+
+    def test_verify_refuses_a_hold_removed_after_the_admission_read(self):
+        """B5's ordering gap at the lease print: the admission read used to see a free lock and pass."""
+        self.make_record(1)
+        real = land.require_hold_at
+        removed = []
+
+        def read_then_release(lock_dir, route, boundary):
+            holder = real(lock_dir, route, boundary)
+            if not removed:
+                removed.append(boundary)
+                shutil.move(str(self.held), str(self.root / "released-hold"))
+            return holder
+
+        output = io.StringIO()
+        with patch.object(land, "require_hold_at", side_effect=read_then_release), \
+                patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(output):
+            with self.assertRaisesRegex(land.Refusal, "hold ended before the lease is issued"):
+                land.verify_receipt(self.path)
+        self.assertNotIn("PUBLISH_LEASE", output.getvalue())
+
+    def test_verify_refuses_a_hold_that_was_replaced_while_the_witness_ran(self):
+        """The review's ordinary-verification case: a live, fresh hold that is not the one verify started on."""
+        self.make_record(1)
+        output = io.StringIO()
+
+        def witness_then_takeover(host, *args, **kwargs):
+            result = self.local_verify(host, *args, **kwargs)
+            self.takeover()
+            return result
+
+        with patch.object(land, "ssh", side_effect=witness_then_takeover), redirect_stdout(output):
+            with self.assertRaisesRegex(land.Refusal, "runs only under the hold its lease came from"):
+                land.verify_receipt(self.path)
+        self.assertNotIn("PUBLISH_LEASE", output.getvalue())
+
+    def test_rollback_check_refuses_a_hold_replaced_during_the_path_check(self):
+        """The rollback scans read the whole tree; a takeover under them is not the hold that started them."""
+        self.put(self.shared, "tracked.txt", "rollback target\n")
+        self.git(self.shared, "commit", "-am", "rollback target")
+        target = land.revision(self.shared, "HEAD")
+        self.put(self.shared, "tracked.txt", "rollback candidate\n")
+        self.git(self.shared, "commit", "-am", "rollback candidate")
+        candidate = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "update-ref", land.ORIGIN_MAIN, target)
+        self.assertEqual(self.rollback_check(candidate, target), (0, ""))
+        real = land.tracklist
+
+        def tracklist_then_takeover(root, rev):
+            names = real(root, rev)
+            self.takeover()
+            return names
+
+        with patch.object(land, "tracklist", side_effect=tracklist_then_takeover):
+            code, errors = self.rollback_check(candidate, target)
+        self.assertEqual(code, 3)
+        self.assertIn("runs only under the hold its lease came from", errors)
+        self.assertEqual(land.revision(self.shared, "HEAD"), candidate)
+
 
 
 if __name__ == "__main__":

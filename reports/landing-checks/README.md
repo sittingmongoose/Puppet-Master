@@ -860,7 +860,14 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    current `main`, because `publish` pushes the checkout's own head.
    After a completed fast-forward, a publication that fails is retried with the same arguments
    under the same hold: the original `PUBLISH_LEASE`, `$PM_LAND_COMMIT` and, for a Concepts-only
-   landing, the same `--receipt`. Never retry it with a fresh fetch and `verify`: once one target
+   landing, the same `--receipt`. The hold is part of the check: `verify` records who held the
+   lock when it printed the lease — the holder's own `agent:`, `branch:` and `commit:` lines and
+   the `held/` directory the hold was created as — in
+   `/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lease/<lease>-<commit>.json`, beside the
+   lock and never inside it, and `publish` refuses a `held/` that names anyone else, was released
+   and retaken, or is a new directory, even when it is fresh. That record is not a second lock:
+   nothing is admitted by it, and a `publish` whose lease has no record refuses and says to run
+   `verify` immediately before it. Never retry it with a fresh fetch and `verify`: once one target
    has accepted the commit, fetched `origin/main` is that commit, and a fresh `verify` of this
    receipt refuses because it differs from the receipt's base. Never retry it with a stronger
    push: a target that already took the commit reports up to date on the rerun, and `publish`
