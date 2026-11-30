@@ -1254,7 +1254,8 @@
           "type": "array",
           "items": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 256
           }
         },
         "capability_requirements": {
@@ -1283,7 +1284,12 @@
             "const": "blocked"
           },
           "blocker_refs": {
-            "minItems": 1
+            "minItems": 1,
+            "contains": {
+              "type": "string",
+              "pattern": "(^|#)dac-[A-Za-z0-9][A-Za-z0-9-]*$",
+              "maxLength": 256
+            }
           }
         }
       }
