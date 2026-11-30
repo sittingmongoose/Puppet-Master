@@ -584,25 +584,31 @@ function o55fsInnerTakes(target, sc, dy) {
    the compositor already scrolling it), so a page that leaves the first small tick alone can never cancel the rest of
    the flick and the compositor draws positions the main thread has not shown or filled. Cancelling that first tick is
    what keeps the rest of the sequence cancelable, so where a blank is possible the first small tick is taken too and
-   the sequence is then the page's until it ends. It ends with a tick the other way, or O55FS_SEQ_MS without one (read
-   when the next tick arrives, so nothing runs at rest); the gate is read once, at a sequence's first tick. */
-const O55FS_SEQ_MS = 200;     /* a sequence's ticks arrive 8-100 ms apart; none for this long ends it */
+   the sequence is then the page's until it ends. The gate is decided once per gesture, a refusal included (R150 P1):
+   a warm chapter's wheel reads no box after its first tick. It ends with a tick the other way, on another document or
+   after another arrival (R150 P3), or O55FS_SEQ_MS without one; every end is read when the next tick arrives, so
+   nothing runs at rest. */
+const O55FS_SEQ_MS = 600;     /* R150 P2: longer than the stall the first tick's own mounting and layout can cause (the
+                                 ticks themselves arrive 8-100 ms apart), shorter than a hand's own pause between gestures */
 const O55FS_ARRIVE_MS = 900;  /* an arrival's first frame paints what it filled; a flick this soon can cross the rest */
-let o55fsSeq = null;          /* { at, dir }: the sequence this page scrolls, and its last tick's way */
-/* does this tick belong to the sequence the page owns? It is kept alive (and read for its direction) here */
-function o55fsSeqLive(dy) {
+let o55fsSeq = null;          /* { at, dir, sc, arrived, own }: the gesture, its document and arrival, and whether the page took it */
+/* the sequence this tick belongs to, kept alive across a stall and read for its direction here (null: this tick starts
+   one). A tick the other way, another document or another arrival ends it, and so does O55FS_SEQ_MS without one. */
+function o55fsSeqLive(dy, sc) {
   const s = o55fsSeq;
-  if (!s) return false;
+  if (!s) return null;
   const now = performance.now();
-  if (now - s.at > O55FS_SEQ_MS || (dy > 0) !== (s.dir > 0)) { o55fsSeq = null; return false; }
+  if (now - s.at > O55FS_SEQ_MS || (dy > 0) !== (s.dir > 0) || s.sc !== sc || s.arrived !== o55fs.arrived) { o55fsSeq = null; return null; }
   s.at = now; s.dir = dy;
-  return true;
+  return s;
 }
 /* is a blank possible under a flick from here? While the chapter still holds a shell whose rows are not built, a page
-   not mounted yet, a section content-visibility skips within one view of the view (either way), or just after an
-   arrival. A wheel over a chapter with nothing cold passes every test and stays the browser's own. */
+   not mounted yet, a page mounted in the last two frames whose sections content-visibility has not judged (R150 P4:
+   o55fsShowNear shows exactly that content, so this gate has to take it too), a section content-visibility skips
+   within one view of the view (either way), or just after an arrival. A wheel over a chapter with nothing cold passes
+   every test and stays the browser's own. */
 function o55fsBlankAhead(sc) {
-  if (o55fs.pending.size || o55fsCold(sc) || performance.now() - o55fs.arrived <= O55FS_ARRIVE_MS) return true;
+  if (o55fs.pending.size || o55fsFresh.size || o55fsCold(sc) || performance.now() - o55fs.arrived <= O55FS_ARRIVE_MS) return true;
   if (!o55fsSkipped.size) return false;
   const view = sc.getBoundingClientRect(), ahead = sc.clientHeight;
   for (const s of o55fsSkipped) {
@@ -613,19 +619,27 @@ function o55fsBlankAhead(sc) {
   }
   return false;
 }
+/* R150 K-F2: the flick route's precondition, reading the gate's own inputs (its three cheap ones and the skipped
+   sections' count) so a host where none of them holds is reported as could-not-judge instead of failing a page that
+   was right to leave the flick alone. A plain read-only accessor: no listener, no timer, nothing at rest. */
+window.PM_O55FS_FLICK = () => {
+  const sc = root.querySelector('#settings-document');
+  return { pending: o55fs.pending.size, fresh: o55fsFresh.size, cold: o55fsCold(sc), skipped: o55fsSkipped.size, since: performance.now() - o55fs.arrived };
+};
 window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
   if (!sc || !(e.target instanceof Node) || !sc.contains(e.target)) return;
-  /* the jump, a tick of a flick this page already scrolls, or a first small tick where a blank is possible (R149 H1) */
-  const jump = Math.abs(e.deltaY) >= sc.clientHeight * O55FS_JUMP, held = o55fsSeqLive(e.deltaY);
-  if (!jump && !held && !o55fsBlankAhead(sc)) return;
+  /* the jump, the gesture this page already decided, or a first small tick where a blank is possible (R149 H1) */
+  const jump = Math.abs(e.deltaY) >= sc.clientHeight * O55FS_JUMP, seq = o55fsSeqLive(e.deltaY, sc);
+  const own = jump || (seq ? seq.own : o55fsBlankAhead(sc));
+  /* a small tick records its answer, so this gesture reads no box again — whatever refuses this one (R150 P1) */
+  if (!jump && !seq) o55fsSeq = { at: performance.now(), dir: e.deltaY, sc, arrived: o55fs.arrived, own };
+  if (!own) return;
   const top = sc.scrollTop, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
   if (Math.abs(to - top) < 1 || o55fsInnerTakes(e.target, sc, e.deltaY)) return;
   e.preventDefault();
   sc.scrollTo({ top: to, behavior: 'instant' });
-  /* a flick's first tick; its later ones are taken by o55fsSeqLive until the sequence ends */
-  if (!jump) o55fsSeq = { at: performance.now(), dir: e.deltaY };
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class
    in place beneath its inert app; modal dialogs can cover Settings without changing either (R97 P1). */

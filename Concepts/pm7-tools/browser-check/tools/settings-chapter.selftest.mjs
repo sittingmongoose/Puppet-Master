@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, FLICK, FLICK_FAIL, FLICK_SHAPES, flickTicks, flickCrossing, armWheelFlick, wheelFlickVerdict, flickActedVerdict, flickFilmVerdict, wheelFlickRoute, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, FLICK, FLICK_FAIL, FLICK_SHAPES, flickTicks, flickCrossing, armWheelFlick, wheelFlickVerdict, flickActedVerdict, flickFilmVerdict, flickDelta, flickCouldNotJudge, flickBlankPossible, flickGate, wheelFlickRoute, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1031,7 +1031,7 @@ const modeSpread = (img, rect) => {
 	for (; j < code.length; j++) { if (code[j] === '{') depth++; else if (code[j] === '}' && --depth === 0) break; }
 	const body = code.slice(at, code.indexOf('\n', j) + 1);
 	assert.match(body, /\}, \{ passive: false \}\);\n$/, 'not passive and not capturing: it runs after the document\'s horizontal-strip wheel');
-	for (const g of ['!e.cancelable', 'e.defaultPrevented', 'e.ctrlKey', 'e.shiftKey', 'e.deltaMode !== 0', 'Math.abs(e.deltaX) > Math.abs(e.deltaY)', '!sc.contains(e.target)', 'Math.abs(e.deltaY) >= sc.clientHeight * O55FS_JUMP', 'o55fsSeqLive(e.deltaY)', '!jump && !held && !o55fsBlankAhead(sc)', 'Math.abs(to - top) < 1', 'o55fsInnerTakes(e.target, sc, e.deltaY)'])
+	for (const g of ['!e.cancelable', 'e.defaultPrevented', 'e.ctrlKey', 'e.shiftKey', 'e.deltaMode !== 0', 'Math.abs(e.deltaX) > Math.abs(e.deltaY)', '!sc.contains(e.target)', 'Math.abs(e.deltaY) >= sc.clientHeight * O55FS_JUMP', 'o55fsSeqLive(e.deltaY, sc)', 'seq ? seq.own : o55fsBlankAhead(sc)', 'if (!own)', 'Math.abs(to - top) < 1', 'o55fsInnerTakes(e.target, sc, e.deltaY)'])
 		assert.ok(body.includes(g), `the jump's guard: ${g}`);
 	assert.ok(body.indexOf('o55fsInnerTakes(') < body.indexOf('e.preventDefault()'), 'every guard runs before the cancel');
 	assert.match(body, /e\.preventDefault\(\);\n  sc\.scrollTo\(\{ top: to, behavior: 'instant' \}\);/, 'cancel, then one instant main-thread scroll (the document\'s smooth scroll-behavior would hand it back to the compositor)');
@@ -1063,8 +1063,8 @@ const modeSpread = (img, rect) => {
 		let listener = null;
 		const win = { addEventListener: (type, fn) => { if (type === 'wheel') listener = fn; } };
 		/* FO-250 r2's flick gate reads these; a chapter with nothing cold leaves every tick to the browser, as on main */
-		const o55fs = { pending: new Map(), arrived: -1e9 }, o55fsSkipped = new Set(), o55fsCold = () => false, performance = { now: () => 1e6 };
-		new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'o55fs', 'o55fsSkipped', 'o55fsCold', 'performance', src)(root, win, (n) => n.style, Node, Element, o55fs, o55fsSkipped, o55fsCold, performance);
+		const o55fs = { pending: new Map(), arrived: -1e9 }, o55fsSkipped = new Set(), o55fsFresh = new Set(), o55fsCold = () => false, performance = { now: () => 1e6 };
+		new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'o55fs', 'o55fsSkipped', 'o55fsFresh', 'o55fsCold', 'performance', src)(root, win, (n) => n.style, Node, Element, o55fs, o55fsSkipped, o55fsFresh, o55fsCold, performance);
 		assert.equal(typeof listener, 'function', 'the listener was registered');
 		const wheel = (target, deltaY, o = {}) => { const e = { target, deltaY, deltaX: 0, deltaMode: 0, cancelable: true, defaultPrevented: false, ctrlKey: false, shiftKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); return e; };
 		return { sc, wheel };
@@ -1426,8 +1426,8 @@ const modeSpread = (img, rect) => {
    the Mac's own (FO250H1-REPORT.md:15) and the CDP scroll gesture's, measured on the VM (10 ticks, first cancelable,
    the other 9 not); the all-cancelable one is Playwright's mouse.wheel, which is why the wheel driver cannot go red. */
 {
-	const ticksOf = (deltas, flags, { view = 800, shape = 'wheel', gap = 20, over = true, label = 'vm flick 1 (wheel)', top = 700 } = {}) => ({
-		label, shape, start: 0, top, view, ticks: deltas.map((dy, i) => ({ dy, dx: 0, mode: 0, cancelable: flags[i], over, now: 1000 + i * gap, ts: 1000 + i * gap }))
+	const ticksOf = (deltas, flags, { view = 800, shape = 'wheel', gap = 20, over = true, label = 'vm flick 1 (wheel)', top = 700, mode = 0 } = {}) => ({
+		label, shape, start: 0, top, view, ticks: deltas.map((dy, i) => ({ dy, dx: 0, mode, cancelable: flags[i], over, now: 1000 + i * gap, ts: 1000 + i * gap }))
 	});
 	const wheel = (flags, opts = {}) => ticksOf(flags.map(() => opts.dy || 150), flags, { ...opts, shape: 'wheel', label: opts.label || 'vm flick 1 (wheel)' });
 	const gesture = (deltas, flags, opts = {}) => ticksOf(deltas, flags, { shape: 'gesture', view: 912, gap: 15, label: 'vm flick 1 (gesture)', ...opts });
@@ -1477,7 +1477,18 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual(ok(wheel([true, true, true, true], { view: 0 })), [false, false], 'no document view, no judgement');
 	assert.deepEqual(ok(gesture([43, 83], [true, false], { gap: 240 })), [false, false], 'two gesture ticks 240 ms apart are still inside 400 ms');
 	assert.match(rows(gesture([43, 36, 83], [true, false, false], { gap: 240 }))[0].detail, /480 ms of ticks \(over 400\)/, 'three at 240 ms are not: over the gesture\'s 400 ms');
-	assert.deepEqual(ok(gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50, 60, 70, 80], [true, false, false, false, false, false, false, false, false, false, false, false, false])), [false, false], 'more than twelve ticks is not a sequence the route judges');
+	/* R150 K-F1: the gesture's tick count is Chrome's, so the judge takes any count from two up — no cap, no pin */
+	assert.deepEqual(ok(gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50, 60, 70, 80], [true, false, false, false, false, false, false, false, false, false, false, false, false])), [true, false], 'thirteen ticks are a gesture the route judges, and its uncancelable crossing tick still fails');
+	assert.deepEqual(ok(gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50, 60, 70, 80, 90, 95, 100, 105, 110, 115, 120], Array.from({ length: 20 }, () => true))), [true, true], 'twenty all-cancelable ticks pass: there is no tick cap (K-F1)');
+	assert.equal(FLICK_SHAPES.gesture.max, undefined, 'and the gesture judge carries no maximum');
+	assert.match(rows(gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50], [true, true, true, true, true, true, true, true, true, true]))[0].name, /the flick delivered 2\+ ticks/, 'the row says 2+ ticks, not 2-12');
+	/* R150 K-P2: a driver whose crossing tick is the FIRST tick cannot be told from the product's own single-tick jump */
+	const firstCross = gesture([500, 90], [true, true], { view: 900 });
+	assert.deepEqual(ok(firstCross), [true, true], 'a first-tick crossing is not judged: the jump cancels that tick on main too');
+	assert.match(rows(firstCross)[1].name, /could not judge whether the page acted on the flick/, 'and the crossing row says so by name');
+	assert.match(rows(firstCross)[1].name, /the crossing tick is the first tick/, 'naming the shape it cannot tell apart');
+	assert.equal(rows(gesture([500, 90], [false, true], { view: 900 }))[1].name, FLICK_FAIL, 'but a first tick the browser already took is still the named failure');
+	assert.deepEqual(ok(wheel([true, true, true, true, true], { dy: 500 })), [false, false], 'the wheel driver is sized by the kit, so a tick of half a view is its shape failure, not could-not-judge');
 	assert.deepEqual(ok(gesture([900], [false])), [false, false], 'one tick is not a sequence');
 	assert.deepEqual(ok([]), [false], 'no flick reading at all fails');
 	// a cancelable crossing tick on a sequence the route could not judge is not a pass
@@ -1535,7 +1546,7 @@ const modeSpread = (img, rect) => {
 	assert.ok(recorder.includes('R.ticks.forEach((row, i) => { row.prevented = events[i].defaultPrevented; })') && !recorder.includes('queueMicrotask'), 'the page\'s final defaultPrevented is read when the recorder stops, not at the capture (a microtask there runs before the page\'s own listener)');
 	assert.equal(FLICK.driver, 'gesture', 'the default driver is the CDP scroll gesture: mouse.wheel and Input.dispatchMouseEvent always send cancelable wheels');
 	assert.ok(route.includes('opts.driver || t.args.flickDriver || FLICK.driver') && route.includes('flickSend(t, cdp, box, ticks, driver, seen.view)'), 'and --set flickDriver= overrides the driver per run');
-	assert.ok(FLICK_SHAPES.gesture.min >= 2 && FLICK_SHAPES.gesture.max >= 6, 'the gesture judge takes a sequence of 2-12 ticks: its count and sizes are Chrome\'s');
+	assert.ok(FLICK_SHAPES.gesture.min >= 2 && FLICK_SHAPES.gesture.max === undefined, 'the gesture judge takes a sequence of two ticks or more: its count and sizes are Chrome\'s, and there is no cap (R150 K-F1)');
 	assert.ok(route.includes('flickTicks(seen.view)') && route.includes('seen.range < seen.view * 2'), 'over a long chapter, its ticks taken from the document\'s own view');
 	assert.ok(live(route, /for \(const row of wheelFlickVerdict\(readings\)\) await t\.check\(/), 'and judged by wheelFlickVerdict');
 	assert.ok(verdict.includes('FLICK_FAIL') && verdict.includes('c.cancelable === false'), 'a crossing tick that is not cancelable fails by name, whatever the shape');
@@ -1561,13 +1572,13 @@ const modeSpread = (img, rect) => {
 	const code = prod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 	assert.equal([...code.matchAll(/addEventListener\(\s*['"`]wheel['"`]/g)].length, 4, 'the flick adds no wheel listener: it shares FO-250\'s one');
 	assert.equal((code.match(/preventDefault/g) || []).length, 2, 'and no second cancel: one for wheels, one for End / Home');
-	assert.match(code, /\nconst O55FS_SEQ_MS = 200;/, 'a sequence ends after 200 ms without a tick');
+	assert.match(code, /\nconst O55FS_SEQ_MS = 600;/, 'R150 P2: a sequence survives 600 ms without a tick, longer than the stall a first tick\'s own mounting and layout cause');
 	assert.match(code, /\nconst O55FS_ARRIVE_MS = 900;/, 'and a flick within 900 ms of an arrival is taken');
 	assert.match(code, /\n      o55fs\.arrived = performance\.now\(\);\n/, 'every arrival stamps o55fs.arrived, which the gate reads');
-	assert.match(code, /\n  if \(o55fs\.pending\.size \|\| o55fsCold\(sc\) \|\| performance\.now\(\) - o55fs\.arrived <= O55FS_ARRIVE_MS\) return true;\n/, 'a shell, an unmounted page or an arrival opens the gate before any box is read');
+	assert.match(code, /\n  if \(o55fs\.pending\.size \|\| o55fsFresh\.size \|\| o55fsCold\(sc\) \|\| performance\.now\(\) - o55fs\.arrived <= O55FS_ARRIVE_MS\) return true;\n/, 'a shell, fresh content (R150 P4), an unmounted page or an arrival opens the gate before any box is read');
 	assert.match(code, /\n  if \(!o55fsSkipped\.size\) return false;\n/, 'and nothing skipped ends it without a layout read');
 	assert.match(code, /\n    if \(b\.height && b\.bottom > view\.top - ahead && b\.top < view\.bottom \+ ahead\) return true;/, 'a skipped section within one view either way is a blank under the flick');
-	assert.match(code, /\n  if \(now - s\.at > O55FS_SEQ_MS \|\| \(dy > 0\) !== \(s\.dir > 0\)\) \{ o55fsSeq = null; return false; \}\n/, 'the sequence ends on a gap or a reversal, read when the next tick arrives (nothing runs at rest)');
+	assert.match(code, /\n  if \(now - s\.at > O55FS_SEQ_MS \|\| \(dy > 0\) !== \(s\.dir > 0\) \|\| s\.sc !== sc \|\| s\.arrived !== o55fs\.arrived\) \{ o55fsSeq = null; return null; \}\n/, 'the sequence ends on a stall, a reversal, another document or another arrival (R150 P3), read when the next tick arrives (nothing runs at rest)');
 	// the listener as written, on stand-ins: the gate is read once, at a sequence's first tick
 	const cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
 	const src = [cut('const O55FS_JUMP', ';'), cut('function o55fsInnerTakes(', '\n}\n'), cut('const O55FS_SEQ_MS', ';'), cut('const O55FS_ARRIVE_MS', ';'), cut('let o55fsSeq', ';'), cut('function o55fsSeqLive(', '\n}\n'), cut('function o55fsBlankAhead(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });')].join('\n');
@@ -1576,23 +1587,29 @@ const modeSpread = (img, rect) => {
 		closest(sel) { return this.hide ? this : null; }
 		getBoundingClientRect() { return this.box || { top: 0, bottom: this.clientHeight, height: this.clientHeight }; }
 	}
-	const make = ({ pending = 0, cold = false, skipped = [], arrived = -1e9 } = {}) => {
+	const make = ({ pending = 0, cold = false, skipped = [], fresh = 0, arrived = -1e9 } = {}) => {
 		const clock = { t: 1e6 };
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 1000, jumps: [] });
+		const boxes = { sc: 0, skipped: 0 };   /* R150 P1: every box read the gate does, counted */
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
 		sc.scrollTo = (o) => { sc.jumps.push(o); sc.scrollTop = o.top; };
-		sc.getBoundingClientRect = () => ({ top: 0, bottom: sc.clientHeight, height: sc.clientHeight });
-		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null };
+		const rect = () => ({ top: 0, bottom: sc.clientHeight, height: sc.clientHeight });
+		sc.getBoundingClientRect = () => { boxes.sc++; return rect(); };
+		let current = sc;   /* R150 P3: the document the listener finds; a page or chapter switch replaces it */
+		const root = { querySelector: (sel) => sel === '#settings-document' ? current : null };
 		let listener = null;
 		const win = { addEventListener: (type, fn) => { if (type === 'wheel') listener = fn; } };
 		const o55fs = { pending: new Map(Array.from({ length: pending }, (_, i) => [`s${i}`, {}])), arrived };
-		skipped.forEach((s) => { s.parentElement = sc; });   /* in the chapter, as a skipped section is */
-		const o55fsSkipped = new Set(skipped), o55fsCold = () => cold, performance = { now: () => clock.t };
-		new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'o55fs', 'o55fsSkipped', 'o55fsCold', 'performance', src)(root, win, (n) => n.style, Node, Element, o55fs, o55fsSkipped, o55fsCold, performance);
+		let colds = 0;
+		skipped.forEach((s) => { s.parentElement = sc; const box = s.getBoundingClientRect.bind(s); s.getBoundingClientRect = () => { boxes.skipped++; return box(); }; });
+		const o55fsFresh = new Set(Array.from({ length: fresh }, (_, i) => ({ i }))), o55fsSkipped = new Set(skipped), o55fsCold = () => { colds++; return cold; }, performance = { now: () => clock.t };
+		new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'o55fs', 'o55fsSkipped', 'o55fsFresh', 'o55fsCold', 'performance', src)(root, win, (n) => n.style, Node, Element, o55fs, o55fsSkipped, o55fsFresh, o55fsCold, performance);
 		assert.equal(typeof listener, 'function', 'the listener was registered');
 		/* `gap` is the time to the next tick (a sequence's ticks arrive 8-100 ms apart) */
 		const wheel = (target, deltaY, o = {}) => { clock.t += o.gap || 0; const e = { target, deltaY, deltaX: 0, deltaMode: 0, cancelable: true, defaultPrevented: false, ctrlKey: false, shiftKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); clock.t += o.after || 16; return e; };
-		return { sc, clock, wheel, o55fs };
+		/* a page or chapter switch: a new document, or a new arrival on the same one */
+		const swap = () => { current = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 1000, jumps: [] }); current.contains = sc.contains; current.scrollTo = (o) => { current.jumps.push(o); current.scrollTop = o.top; }; current.getBoundingClientRect = rect; return current; };
+		return { sc, clock, wheel, o55fs, o55fsFresh, boxes, colds: () => colds, swap };
 	};
 	{ /* a chapter with nothing cold: every tick is the browser's, as on main */
 		const { sc, wheel } = make(); const row = new Element({ parentElement: sc });
@@ -1605,8 +1622,8 @@ const modeSpread = (img, rect) => {
 		o55fs.pending.clear();   /* the chapter got warm between the ticks: the gate is not read again mid-sequence */
 		const two = wheel(row, 140, { gap: 16 }); assert.equal(two.defaultPrevented, true, 'the next tick is taken without re-reading the gate');
 		assert.deepEqual(sc.jumps.at(-1), { top: 1260, behavior: 'instant' }, 'each tick of the gesture scrolls on the main thread');
-		assert.equal(wheel(row, 160, { gap: 205 }).defaultPrevented, false, 'a tick 205 ms later is a new sequence: the browser\'s, with the chapter warm');
-		assert.equal(sc.jumps.length, 2, 'so the page scrolled no further'); }
+		assert.equal(wheel(row, 160, { gap: 205 }).defaultPrevented, true, 'a tick 221 ms later is still that gesture: a stall does not hand it back (R150 P2)');
+		assert.equal(sc.jumps.length, 3, 'so the page scrolled that one too'); }
 	{ /* a tick the other way ends the sequence, and a big tick stays the jump's own (no sequence) */
 		const { sc, wheel, o55fs } = make({ pending: 1 }); const row = new Element({ parentElement: sc });
 		assert.equal(wheel(row, 120).defaultPrevented, true, 'the flick is taken');
@@ -1631,22 +1648,96 @@ const modeSpread = (img, rect) => {
 		assert.equal(arrived.wheel(new Element({ parentElement: arrived.sc }), 120).defaultPrevented, true, 'a flick 500 ms after an arrival is taken');
 		const old = make({ arrived: 1e6 - 950 });
 		assert.equal(old.wheel(new Element({ parentElement: old.sc }), 120).defaultPrevented, false, 'one 950 ms after it is not'); }
-	/* the route's second and third judges, on constructed rows (all ticks 150 px against a 800 px view: the crossing is the
-	   third, as in the fling row above) */
+	{ /* R150 P1: the gate is decided once per gesture, an OPEN one: a warm chapter's later ticks read no box */
+		const near = new Element({ parentElement: null, box: { top: 1500, bottom: 2400, height: 900 } });
+		const { sc, wheel, boxes, colds } = make({ skipped: [near] }); const row = new Element({ parentElement: sc });
+		assert.equal(wheel(row, 120).defaultPrevented, true, 'a skipped section within a view opens the gate on the first tick');
+		assert.deepEqual([colds(), boxes.sc, boxes.skipped], [1, 1, 1], 'and costs it one subtree test and two box reads');
+		for (let i = 0; i < 9; i++) wheel(row, 120, { gap: 16 });
+		assert.deepEqual([colds(), boxes.sc, boxes.skipped], [1, 1, 1], 'nine more ticks of that gesture read no box and query nothing');
+		assert.equal(sc.jumps.length, 10, 'and every one of them is the page\'s'); }
+	{ /* R150 P1, the sharp one: a REFUSED gate is remembered too, so a warm chapter pays it once and not once a tick */
+		const far = new Element({ parentElement: null, box: { top: 6000, bottom: 6900, height: 900 } });
+		const { sc, wheel, boxes, colds } = make({ skipped: [far] }); const row = new Element({ parentElement: sc });
+		for (let i = 0; i < 10; i++) assert.equal(wheel(row, 120, { gap: 16 }).defaultPrevented, false, `tick ${i + 1} of a warm chapter is the browser's`);
+		assert.deepEqual([colds(), boxes.sc, boxes.skipped], [1, 1, 1], 'the refusal is cached for the gesture: one subtree query and two box reads, not ten of each');
+		assert.equal(sc.jumps.length, 0, 'nothing scrolled'); }
+	{ /* R150 P1: a gesture whose ticks the document's own end refuses reads the gate once too (measured in the browser:
+	     at the end of a cold chapter every tick paid the gate's subtree query before this) */
+		const near = new Element({ parentElement: null, box: { top: 1500, bottom: 2400, height: 900 } });
+		const { sc, wheel, boxes, colds } = make({ skipped: [near] }); const row = new Element({ parentElement: sc });
+		sc.scrollTop = 20000 - 900;
+		for (let i = 0; i < 10; i++) assert.equal(wheel(row, 120, { gap: 16 }).defaultPrevented, false, `tick ${i + 1} at the end is the browser's`);
+		assert.deepEqual([colds(), boxes.sc, boxes.skipped], [1, 1, 1], 'one gate read for the whole gesture, though every tick of it was refused by the end');
+		assert.equal(sc.jumps.length, 0, 'nothing scrolled'); }
+	{ /* R150 P2: a stall does not hand an owned gesture back to the compositor */
+		const { sc, wheel, o55fs } = make({ pending: 1 }); const row = new Element({ parentElement: sc });
+		assert.equal(wheel(row, 120).defaultPrevented, true, 'the flick is taken');
+		assert.equal(wheel(row, 140, { gap: 250 }).defaultPrevented, true, 'a tick 266 ms later is still the same gesture: a stall does not end it');
+		o55fs.pending.clear();   /* the chapter warmed during the stall, as a first tick's own mounting and layout make it */
+		assert.equal(wheel(row, 160, { gap: 500 }).defaultPrevented, true, 'nor one 516 ms later, without re-reading the gate');
+		assert.equal(wheel(row, 180, { gap: 600 }).defaultPrevented, false, 'but 616 ms without a tick is no longer the same gesture: the browser takes the rest');
+		assert.equal(sc.jumps.length, 3, 'three ticks of the page\'s own'); }
+	{ /* R150 P3: the sequence does not follow the wheel onto another document, nor across an arrival */
+		const { sc, wheel, o55fs, swap } = make({ pending: 1 }); const row = new Element({ parentElement: sc });
+		assert.equal(wheel(row, 120).defaultPrevented, true, 'the flick is taken on the document it began on');
+		o55fs.pending.clear();
+		const next = swap();
+		assert.equal(wheel(row, 140, { gap: 16 }).defaultPrevented, false, 'a page or chapter switch ends it: the new document is the browser\'s');
+		assert.equal(next.jumps.length, 0, 'and it is not scrolled on a tick it never armed for');
+		assert.equal(sc.jumps.length, 1, 'the old document took its own step'); }
+	{ /* and an arrival on the same document ends it too (a page switch that keeps the element) */
+		const { sc, wheel, o55fs } = make({ pending: 1 }); const row = new Element({ parentElement: sc });
+		assert.equal(wheel(row, 120).defaultPrevented, true, 'the flick is taken');
+		o55fs.pending.clear(); o55fs.arrived = 1e6 - 5000;   /* another arrival's stamp, outside its 900 ms window */
+		assert.equal(wheel(row, 140, { gap: 16 }).defaultPrevented, false, 'another arrival ends the sequence: the tick belongs to a new chapter state'); }
+	{ /* R150 P4: a page mounted in the last two frames is a possible blank, as the sibling paths treat it */
+		const { sc, wheel, o55fsFresh } = make({ fresh: 1 }); const row = new Element({ parentElement: sc });
+		assert.equal(wheel(row, 120).defaultPrevented, true, 'content mounted in the last two frames is taken: content-visibility has not judged its sections yet');
+		o55fsFresh.clear();
+		assert.equal(wheel(row, 140, { gap: 601 }).defaultPrevented, false, 'once it has been judged and nothing else is cold, the wheel is the browser\'s again'); }
+	/* the route's acted judges, on constructed rows (all ticks 150 px against a 800 px view: the crossing is the third, as
+	   in the fling row above). Rows in order: the R150 K-F2 precondition, the crossing tick, the rest of the sequence, and
+	   the R150 K-P1 travel. */
 	const acted = (flags, prevented, o = {}) => ({
-		label: o.label || 'vm flick 1 (wheel)', shape: 'wheel', start: 0, top: 700, view: o.view || 800,
-		ticks: flags.map((flag, i) => ({ dy: 150, dx: 0, mode: 0, cancelable: flag, over: true, now: 1000 + i * 20, ts: 1000 + i * 20, epoch: 2e6 + i * 20, prevented: prevented[i] }))
+		label: o.label || 'vm flick 1 (wheel)', shape: o.shape || 'wheel', start: o.start ?? 0, top: o.top ?? 700, view: o.view || 800,
+		risk: 'risk' in o ? o.risk : { pending: 0, fresh: 0, cold: true, skipped: 0, since: 5000 },
+		ticks: flags.map((flag, i) => ({ dy: (o.dy || [])[i] ?? 150, dx: 0, mode: (o.mode || [])[i] || 0, cancelable: flag, over: true, now: 1000 + i * 20, ts: 1000 + i * 20, epoch: 2e6 + i * 20, prevented: prevented[i] }))
 	});
 	const actedRows = (f) => flickActedVerdict([].concat(f));
-	assert.deepEqual(actedRows(acted([true, true, true, true, true], [true, true, true, true, true])).map((r) => r.ok), [true, true], 'a page that cancelled the crossing tick and every later one passes both');
-	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, true, true]))[0].name, /the page cancelled the tick that crosses half a view/);
-	assert.deepEqual(actedRows(acted([true, true, true, true, true], [true, true, false, true, true])).map((r) => r.ok), [false, false], 'a cancelable crossing tick the page left alone is not action, and it is one of the ticks after the first');
-	assert.deepEqual(actedRows(acted([true, false, false, false, false], [true, false, false, false, false])).map((r) => r.ok), [false, false], 'main: the Mac-like sequence is acted on in no tick');
-	assert.deepEqual(actedRows(acted([true, true, true, true, true], [true, true, true, false, true])).map((r) => r.ok), [true, false], 'and a later tick the page left to the compositor fails the sequence row');
-	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, false, true]))[1].detail, /150 px, not cancelled/, 'naming the tick the page left to the compositor');
-	assert.deepEqual(actedRows(acted([true], [true], { view: 300 })).map((r) => r.ok), [true, false], 'one tick cannot be a sequence: the crossing is taken but there is nothing after it');
-	assert.match(actedRows(acted([true], [true], { view: 300 }))[1].detail, /no tick after the first one/);
+	const okActed = (f) => actedRows(f).map((r) => r.ok);
+	assert.deepEqual(okActed(acted([true, true, true, true, true], [true, true, true, true, true])), [true, true, true, true], 'a page that cancelled the crossing tick and every later one, and moved the view, passes every row');
+	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, true, true]))[0].name, /a blank was possible under the flick, so the page should act on it/, 'the precondition row says the flick was judgeable');
+	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, true, true]))[1].name, /the page cancelled the tick that crosses half a view/);
+	assert.deepEqual(okActed(acted([true, true, true, true, true], [true, true, false, true, true])), [true, false, false, true], 'a cancelable crossing tick the page left alone is not action, and it is one of the ticks after the first');
+	assert.deepEqual(okActed(acted([true, false, false, false, false], [true, false, false, false, false])), [true, false, false, true], 'main: the Mac-like sequence is acted on in no tick (the browser still moves the view)');
+	assert.deepEqual(okActed(acted([true, true, true, true, true], [true, true, true, false, true])), [true, true, false, true], 'and a later tick the page left to the compositor fails the sequence row');
+	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, false, true]))[2].detail, /150 px, not cancelled/, 'naming the tick the page left to the compositor');
+	assert.deepEqual(okActed(acted([true], [true], { view: 300 })), [true, true, false, true], 'one tick cannot be a sequence: the crossing is taken but there is nothing after it');
+	assert.match(actedRows(acted([true], [true], { view: 300 }))[2].detail, /no tick after the first one/);
 	assert.deepEqual(actedRows([]).map((r) => r.ok), [false], 'no flick reading fails');
+	/* R150 K-P1: prevention without travel is a swallow. A page that cancels every tick and never scrolls is red by name.
+	   150 px x 5 = 750 px of gesture, so the row needs 375 px its way. */
+	assert.equal(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { top: 0 }))[3], false, 'a page that cancels every tick and leaves the view where it was fails the travel row (the false pass K-P1 closes)');
+	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, true, true], { top: 0 }))[3].name, /the view moved with the gesture/, 'by name, film or no film');
+	assert.equal(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { top: -400 }))[3], false, 'and so does a page that scrolls the wrong way');
+	assert.equal(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { top: 300 }))[3], false, 'or by less than half the gesture it was given');
+	assert.equal(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { top: 400 }))[3], true, 'half of it is enough: a page or a browser that smooths a flick moves about this much');
+	assert.equal(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { top: 1400 }))[3], true, 'and a native scroll that carries past the gesture\'s own sum still passes');
+	/* R150 K-F2: no blank possible on the host -> could not judge, never a red about the page */
+	const warm = acted([true, true, true, true, true], [false, false, false, false, false], { risk: { pending: 0, fresh: 0, cold: false, skipped: 0, since: 5000 } });
+	assert.deepEqual(okActed(warm), [true, true, true, true], 'a warm host where the page left the flick alone is not judged, not failed');
+	assert.match(actedRows(warm)[0].name, /could not judge the flick \(no blank was possible under it\)/, 'and the precondition row says so');
+	assert.match(actedRows(warm)[0].detail, /pending 0, fresh 0, cold false, skipped 0, 5000 ms after the arrival/, 'with the gate it read');
+	assert.deepEqual(okActed(acted([true, true, true, true, true], [false, false, false, false, false])), [true, false, false, true], 'on a cold host the same reading is red: there the page had to act');
+	assert.deepEqual(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { risk: null })), [true, true, true, true], 'a page that does not report its gate is judged on its ticks');
+	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, true, true], { risk: null }))[0].name, /the page did not report its gate/, 'and the precondition row says it could not read it');
+	/* R150 K-F3: line-mode deltas are pixels before they are judged */
+	assert.deepEqual(okActed(acted([true, true, true, true, true], [true, true, true, true, true], { mode: [1, 1, 1, 1, 1], dy: [3, 3, 3, 3, 3] })), [true, true, true, true], 'three lines a tick is 120 px: the crossing is found and travel is judged');
+	assert.equal(flickDelta(3, 1, 800), 120, 'a line is 40 px'); assert.equal(flickDelta(2, 0, 800), 2, 'a pixel is a pixel'); assert.equal(flickDelta(0.5, 2, 800), 400, 'a page is the view');
+	const lineMode = { label: 'vm flick 1 (gesture)', shape: 'gesture', start: 0, top: 480, view: 912, ticks: [3, 3, 3, 3].map((dy, i) => ({ dy, dx: 0, mode: 1, cancelable: true, over: true, now: 1000 + i * 15, ts: 1000 + i * 15 })) };
+	assert.deepEqual(wheelFlickVerdict([lineMode]).map((r) => r.ok), [true, true], 'and a line-mode gesture is judged on its pixels by the shape judge too');
+	assert.match(actedRows(acted([true, true, true, true, true], [true, true, true, true, true], { mode: [1, 1, 1, 1, 1], dy: [3, 3, 3, 3, 3] }))[1].name, /could not judge/, 'while the acted rows are could-not-judge: the product returns on deltaMode before the flick');
 	const film = (o = {}) => ({
 		label: 'vm flick 1 (gesture)', view: 912, start: 0, top: 912,
 		px: { frames: 9, after: 8, settled: [40, 55, 61, 48], judged: 4, judgedQuarters: 3, moved: 0.42, median: 8.3, spanGap: 16.6, resolved: true, bad: [], dest: { i: 5, dt: 41.5, bands: [44, 51, 60, 47], bad: false }, maxGap: 16.7, unwitnessed: 0, timeline: '0:44/51/60/47 8:1/2/3/4!', ...o }

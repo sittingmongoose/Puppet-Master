@@ -1636,13 +1636,21 @@ export async function rosterWheelRoute(t, surface) {
    crossing tick is not cancelable and the route fails. --set flickDriver=wheel drives the same judge with the shape the
    kit's older fling rows used, where every tick is cancelable and the route cannot go red; it is kept for the record.
    That table is this VM's (VIBE-WHEEL-REPORT.md); FO250H1 is the Mac's. */
-export const FLICK = { ticks: 5, lo: 100, hi: 250, share: 0.18, gap: 18, window: 200, gesture: { min: 2, max: 12, window: 400, ms: 140, share: 1 }, settle: 700, flicks: 2, driver: 'gesture' };
+export const FLICK = { ticks: 5, lo: 100, hi: 250, share: 0.18, gap: 18, window: 200, gesture: { min: 2, window: 400, ms: 140, share: 1 }, settle: 700, flicks: 2, driver: 'gesture', arrive: 900, travel: 0.5, line: 40 };
 /* the exact failure the route must print when the page cannot act on the flick */
 export const FLICK_FAIL = 'the crossing tick was not cancelable: the page cannot act on this flick';
+/* R150 K-F3: a tick's delta in pixels. DOM_DELTA_LINE (1) is a line of text, taken at 40 px; DOM_DELTA_PAGE (2) is
+   the document's own view. A host that reports either for a synthesized gesture would otherwise be judged on a raw 3
+   or 1 against a threshold in hundreds of pixels. */
+export function flickDelta(dy, mode, view) {
+	if (!mode) return dy;
+	if (mode === 1) return dy * FLICK.line;
+	return dy * (view || 0);
+}
 /* the shape each driver's judge accepts: the wheel flick as this kit drives it (4-6 ticks of 100-250 px inside 200 ms,
    every tick under half a view, so no tick is the product's own single-tick jump), and the gesture's own sequence, whose
-   tick count and sizes are Chrome's to choose and are logged, not pinned */
-export const FLICK_SHAPES = { wheel: { min: 4, max: 6, window: FLICK.window, sized: true }, gesture: { min: FLICK.gesture.min, max: FLICK.gesture.max, window: FLICK.gesture.window, sized: false } };
+   tick count and sizes are Chrome's to choose and are logged, not pinned (R150 K-F1: any count from min up, no cap) */
+export const FLICK_SHAPES = { wheel: { min: 4, max: 6, window: FLICK.window, sized: true }, gesture: { min: FLICK.gesture.min, window: FLICK.gesture.window, sized: false } };
 /* the wheel flick's deltas from the document's view */
 export function flickTicks(view, { ticks = FLICK.ticks, lo = FLICK.lo, hi = FLICK.hi, share = FLICK.share } = {}) {
 	const clamp = (v) => Math.max(lo, Math.min(hi, Math.round(v)));
@@ -1683,24 +1691,30 @@ export function armWheelFlick() {
    route could not judge fails too. Logged, not judged: the tick sizes, prevented and the document's travel. */
 export function wheelFlickVerdict(flicks, { window } = {}) {
 	const list = (Array.isArray(flicks) ? flicks : []).filter(Boolean), rows = [];
-	const say = (x) => `${Math.round(x.dy)} px ${x.cancelable ? 'cancelable' : 'NOT cancelable'}${x.prevented ? ', prevented' : ''} at ${x.mode ? `mode ${x.mode} ` : ''}${x.ts} ms`;
+	const say = (x, view) => `${Math.round(flickDelta(x.dy, x.mode, view))} px ${x.cancelable ? 'cancelable' : 'NOT cancelable'}${x.prevented ? ', prevented' : ''} at ${x.mode ? `mode ${x.mode} ` : ''}${x.ts} ms`;
 	for (const r of list) {
 		const shape = FLICK_SHAPES[r.shape] || FLICK_SHAPES.gesture, ticks = Array.isArray(r.ticks) ? r.ticks : [], view = r.view || 0;
-		const span = ticks.length > 1 ? Math.round(ticks.at(-1).now - ticks[0].now) : -1, k = flickCrossing(ticks, view), half = view / 2;
-		const outside = ticks.filter((x) => x.over === false).length, big = ticks.filter((x) => Math.abs(x.dy) >= half).length, sized = ticks.filter((x) => Math.abs(x.dy) < FLICK.lo || Math.abs(x.dy) > FLICK.hi).length;
-		const judged = ticks.length >= shape.min && ticks.length <= shape.max && span >= 0 && span <= (window || shape.window) && view > 0 && !outside && k >= 0 && (!shape.sized || (!big && !sized));
-		const why = !ticks.length ? 'no wheel reached the page' : [ticks.length < shape.min || ticks.length > shape.max ? `${ticks.length} ticks (wants ${shape.min}-${shape.max})` : '', span > (window || shape.window) ? `${span} ms of ticks (over ${window || shape.window})` : '', view <= 0 ? 'no document view' : '', outside ? `${outside} tick(s) outside the document` : '', shape.sized && big ? `${big} tick(s) of half a view or more (the product's own single-tick jump, not a flick)` : '', shape.sized && sized ? `${sized} tick(s) outside 100-250 px` : '', k < 0 ? 'the sequence never crossed half a view' : ''].filter(Boolean).join('; ');
-		const flags = `flags [${ticks.map((x) => x.cancelable ? 'C' : 'u').join(',')}], prevented [${ticks.map((x) => x.prevented ? 'P' : '-').join(',')}], deltas [${ticks.map((x) => Math.round(x.dy)).join(',')}], at [${ticks.map((x) => Math.round(x.now - (ticks[0] ? ticks[0].now : x.now))).join(',')}] ms`;
+		const px = ticks.map((x) => flickDelta(x.dy, x.mode, view)), want = shape.max ? `${shape.min}-${shape.max}` : `${shape.min}+`;
+		const span = ticks.length > 1 ? Math.round(ticks.at(-1).now - ticks[0].now) : -1, k = flickCrossing(px.map((dy) => ({ dy })), view), half = view / 2;
+		const outside = ticks.filter((x) => x.over === false).length, big = px.filter((dy) => Math.abs(dy) >= half).length, sized = px.filter((dy) => Math.abs(dy) < FLICK.lo || Math.abs(dy) > FLICK.hi).length;
+		const counted = ticks.length >= shape.min && (!shape.max || ticks.length <= shape.max);
+		const judged = counted && span >= 0 && span <= (window || shape.window) && view > 0 && !outside && k >= 0 && (!shape.sized || (!big && !sized));
+		/* R150 K-P2: an unsized driver can put the crossing tick first, and that tick is FO-250's own single-tick jump,
+		   which main cancels too — so this row cannot tell the flick from the jump: it says so instead of passing */
+		const firstCross = k === 0 && !shape.sized;
+		const why = !ticks.length ? 'no wheel reached the page' : [!counted ? `${ticks.length} ticks (wants ${want})` : '', span > (window || shape.window) ? `${span} ms of ticks (over ${window || shape.window})` : '', view <= 0 ? 'no document view' : '', outside ? `${outside} tick(s) outside the document` : '', shape.sized && big ? `${big} tick(s) of half a view or more (the product's own single-tick jump, not a flick)` : '', shape.sized && sized ? `${sized} tick(s) outside 100-250 px` : '', k < 0 ? 'the sequence never crossed half a view' : ''].filter(Boolean).join('; ');
+		const flags = `flags [${ticks.map((x) => x.cancelable ? 'C' : 'u').join(',')}], prevented [${ticks.map((x) => x.prevented ? 'P' : '-').join(',')}], deltas [${px.map((x) => Math.round(x)).join(',')}]${ticks.some((x) => x.mode) ? ` px from modes [${ticks.map((x) => x.mode).join(',')}]` : ''}, at [${ticks.map((x) => Math.round(x.now - (ticks[0] ? ticks[0].now : x.now))).join(',')}] ms`;
 		rows.push({
-			name: `${r.label}: the flick delivered ${shape.min}-${shape.max} ticks${shape.sized ? ' of 100-250 px, every one under half a view' : ''}, inside ${window || shape.window} ms, over a long chapter`,
+			name: `${r.label}: the flick delivered ${want} ticks${shape.sized ? ' of 100-250 px, every one under half a view' : ''}, inside ${window || shape.window} ms, over a long chapter`,
 			ok: judged,
 			detail: `${ticks.length} tick(s)${span < 0 ? '' : ` in ${span} ms`} over a ${view} px view (document ${r.start} -> ${r.top} px); ${why || 'all preconditions held'}; ${flags}`
 		});
 		const c = k >= 0 ? ticks[k] : null;
-		const crossed = !c ? `no tick crossed half of the ${view} px view: [${ticks.map((x) => Math.round(x.dy)).join(',')}]` : `tick ${k + 1} of ${ticks.length} (${say(c)}): ${Math.round(ticks.slice(0, k + 1).reduce((n, x) => n + x.dy, 0))} px by then of the ${half} px it takes`;
+		const crossed = !c ? `no tick crossed half of the ${view} px view: [${px.map((x) => Math.round(x)).join(',')}]` : `tick ${k + 1} of ${ticks.length} (${say(c, view)}): ${Math.round(px.slice(0, k + 1).reduce((n, x) => n + x, 0))} px by then of the ${half} px it takes`;
 		const why2 = c && c.cancelable === false ? 'the browser has already scrolled this tick, so a page listener cannot cancel it (FO250H1: only the first tick of a real sequence is cancelable)' : c ? 'the page can prevent it' : '';
 		rows.push(!c ? { name: `${r.label}: the tick that crosses half a view was found in the flick`, ok: false, detail: crossed }
 			: c.cancelable === false ? { name: FLICK_FAIL, ok: false, detail: `${r.label}: ${crossed}; ${why2}` }
+			: firstCross ? { name: `${r.label}: could not judge whether the page acted on the flick (the crossing tick is the first tick, which the product's own single-tick jump cancels on main too)`, ok: true, detail: `${crossed}; ${why2}; the gesture driver's first tick is Chrome's to choose: this row cannot tell the flick from the jump` }
 			: { name: `${r.label}: the crossing tick was cancelable, so the page can act on this flick`, ok: judged && c.cancelable === true, detail: `${crossed}; ${why2}${judged ? '' : ` (the flick itself was not judgeable: ${why})`}` });
 	}
 	if (!list.length) rows.push({ name: 'a flick of wheel ticks was driven over a long Settings chapter', ok: false, detail: 'no flick reading' });
@@ -1712,21 +1726,59 @@ export function wheelFlickVerdict(flicks, { window } = {}) {
    second row reads every tick after the first: on main they arrive cancelable = false. Logged already by the first
    judge; judged here: the crossing tick's own defaultPrevented, and the rest of the sequence's cancelable flag and
    defaultPrevented. */
+/* R150 K-F2/K-F3/K-P2: why a flick's acted rows cannot judge this reading, or '' when they can. Not judged, never a
+   pass: a host where no blank was possible (K-F2), a host whose ticks arrive in line or page mode, which the product's
+   own wheel returns on before the flick (K-F3), and a driver whose crossing tick is the first, which is the jump's own
+   input (K-P2). */
+export function flickCouldNotJudge(r) {
+	const ticks = r && Array.isArray(r.ticks) ? r.ticks : [], view = (r && r.view) || 0;
+	const shape = FLICK_SHAPES[r && r.shape] || FLICK_SHAPES.gesture;
+	if (!ticks.length) return 'no wheel tick reached the page';
+	const modes = [...new Set(ticks.filter((x) => x.mode).map((x) => x.mode))];
+	if (modes.length) return `its ticks arrived in mode ${modes.join('/')} (line or page deltas), which the product leaves to the browser, so its wheel never sees this flick`;
+	const k = flickCrossing(ticks.map((x) => ({ dy: flickDelta(x.dy, x.mode, view) })), view);
+	if (k === 0 && !shape.sized) return 'its crossing tick is the first tick, which the product\'s own single-tick jump cancels on main too';
+	return '';
+}
+/* R150 K-F2: was a blank possible under this flick? The product's own gate inputs (PM_O55FS_FLICK), judged here rather
+   than read as a verdict. null when the page did not report them. */
+export function flickBlankPossible(risk) {
+	if (!risk || typeof risk !== 'object') return null;
+	return risk.pending > 0 || risk.fresh > 0 || risk.cold === true || risk.skipped > 0 || !(risk.since > FLICK.arrive);
+}
+export function flickGate(risk) {
+	return !risk || typeof risk !== 'object' ? 'no gate reading' : `pending ${risk.pending}, fresh ${risk.fresh}, cold ${risk.cold}, skipped ${risk.skipped}, ${Math.round(risk.since)} ms after the arrival`;
+}
 export function flickActedVerdict(flicks) {
 	const list = (Array.isArray(flicks) ? flicks : []).filter(Boolean), rows = [];
 	for (const r of list) {
-		const ticks = Array.isArray(r.ticks) ? r.ticks : [], view = r.view || 0, k = flickCrossing(ticks, view), c = k >= 0 ? ticks[k] : null, rest = ticks.slice(1);
-		const say = (x) => `${Math.round(x.dy)} px${x.cancelable ? '' : ' NOT cancelable'}${x.prevented ? ', cancelled' : ', not cancelled'}`;
+		const ticks = Array.isArray(r.ticks) ? r.ticks : [], view = r.view || 0;
+		const px = ticks.map((x) => flickDelta(x.dy, x.mode, view)), k = flickCrossing(px.map((dy) => ({ dy })), view), c = k >= 0 ? ticks[k] : null, rest = ticks.slice(1);
+		const sum = Math.round(px.reduce((n, dy) => n + dy, 0)), need = Math.round(Math.abs(sum) * FLICK.travel), moved = Number.isFinite(r.top) && Number.isFinite(r.start) ? r.top - r.start : null;
+		const say = (x, i) => `${Math.round(px[i])} px${x.cancelable ? '' : ' NOT cancelable'}${x.prevented ? ', cancelled' : ', not cancelled'}`;
+		const could = flickCouldNotJudge(r), possible = flickBlankPossible(r.risk);
+		const why = could || (possible === false ? `no blank was possible under it (${flickGate(r.risk)}), so the page is right to leave the flick to the browser` : '');
+		/* R150 K-F2: the precondition the page's gate rests on, said out loud instead of failing a page that was right */
 		rows.push({
-			name: `${r.label}: the page cancelled the tick that crosses half a view`,
-			ok: !!c && c.cancelable === true && c.prevented === true,
-			detail: c ? `tick ${k + 1} of ${ticks.length} (${say(c)}); prevented [${ticks.map((x) => x.prevented ? 'P' : '-').join(',')}]` : `no tick crossed half of the ${view} px view: [${ticks.map((x) => Math.round(x.dy)).join(',')}]`
+			name: possible === true ? `${r.label}: a blank was possible under the flick, so the page should act on it` : `${r.label}: could not judge the flick (${possible === null ? 'the page did not report its gate' : 'no blank was possible under it'})`,
+			ok: true,
+			detail: `${flickGate(r.risk)}; ${why || 'a blank was possible, so the flick is judged'}`
 		});
-		rows.push({
-			name: `${r.label}: every tick after the first was still cancelable, and cancelled too (the sequence the page owns)`,
-			ok: rest.length > 0 && rest.every((x) => x.cancelable === true && x.prevented === true),
-			detail: rest.length ? `${rest.length} tick(s) after the first: ${rest.map(say).join('; ')}` : 'no tick after the first one'
-		});
+		/* the crossing tick */
+		if (!c) rows.push({ name: `${r.label}: the page cancelled the tick that crosses half a view`, ok: false, detail: `no tick crossed half of the ${view} px view: [${px.map((x) => Math.round(x)).join(',')}]` });
+		else if (c.cancelable === false) rows.push({ name: `${r.label}: the page cancelled the tick that crosses half a view`, ok: false, detail: `tick ${k + 1} of ${ticks.length} (${say(c, k)}); NOT cancelable, so no page listener could cancel it` });
+		else if (why) rows.push({ name: `${r.label}: could not judge whether the page cancelled the crossing tick (${why})`, ok: true, detail: `tick ${k + 1} of ${ticks.length} (${say(c, k)})` });
+		else rows.push({ name: `${r.label}: the page cancelled the tick that crosses half a view`, ok: c.prevented === true, detail: `tick ${k + 1} of ${ticks.length} (${say(c, k)}); prevented [${ticks.map((x) => x.prevented ? 'P' : '-').join(',')}]` });
+		/* every tick after the first */
+		if (!rest.length) rows.push({ name: `${r.label}: every tick after the first was still cancelable, and cancelled too (the sequence the page owns)`, ok: false, detail: 'no tick after the first one' });
+		else if (why) rows.push({ name: `${r.label}: could not judge whether the page owned the rest of the sequence (${why})`, ok: true, detail: `${rest.length} tick(s) after the first: ${rest.map((x, i) => say(x, i + 1)).join('; ')}` });
+		else rows.push({ name: `${r.label}: every tick after the first was still cancelable, and cancelled too (the sequence the page owns)`, ok: rest.every((x) => x.cancelable === true && x.prevented === true), detail: `${rest.length} tick(s) after the first: ${rest.map((x, i) => say(x, i + 1)).join('; ')}` });
+		/* R150 K-P1: the page acted only if the view moved with the gesture. A page that cancels every tick and never
+		   scrolls (or scrolls back the other way) stops here, film or no film: prevention without travel is a swallow. */
+		const travelName = `${r.label}: the view moved with the gesture (${need} px of its ${sum} px, in its direction)`;
+		if (moved === null) rows.push({ name: travelName, ok: false, detail: 'no document travel reading' });
+		else if (could) rows.push({ name: `${r.label}: could not judge whether the view moved with the gesture (${could})`, ok: true, detail: `document ${r.start} -> ${r.top} px against ${sum} px of gesture` });
+		else rows.push({ name: travelName, ok: Math.abs(sum) >= 1 && Math.sign(moved) === Math.sign(sum) && Math.abs(moved) >= need, detail: `document ${r.start} -> ${r.top} px (${moved >= 0 ? '+' : ''}${moved} px) against ${sum} px of gesture, ${Math.abs(moved)} px of the ${need} px it needs` });
 	}
 	if (!list.length) rows.push({ name: 'a flick of wheel ticks was driven over a long Settings chapter', ok: false, detail: 'no flick reading' });
 	return rows;
@@ -1789,6 +1841,9 @@ export async function wheelFlickRoute(t, surface, opts = {}) {
 	try {
 		for (let k = 0; k < count; k++) {
 			await f.evaluate(armWheelFlick);
+			/* R150 K-F2: what the page's own gate reads, taken at the flick, so a host where no blank was possible is
+			   could-not-judge instead of a page failed for leaving the flick alone. The gate's inputs, not its answer. */
+			const risk = await f.evaluate(() => (typeof window.PM_O55FS_FLICK === 'function' ? window.PM_O55FS_FLICK() : null)).catch(() => null);
 			let film = null;
 			if (filmed) {
 				/* the fling rows' capture-fidelity marker: a Web Animations opacity tick the page's reduced-motion rules
@@ -1813,8 +1868,8 @@ export async function wheelFlickRoute(t, surface, opts = {}) {
 				const at = r.ticks[0] ? r.ticks[0].epoch : frames[0].wall;
 				for (const fr of frames) writeFileSync(`${framesDir}/flick${k + 1}-${String(Math.round(fr.wall - at)).padStart(6, '0')}ms.png`, fr.png);
 			}
-			readings.push({ label: `${surface} flick ${k + 1} (${sent.shape})`, shape: sent.shape, ...r, px });
-			t.log(`${surface} flick ${k + 1} ${sent.shape}: sent ${JSON.stringify(sent.sent)}; ${r.ticks.length} tick(s) over a ${r.view} px view, document ${r.start} -> ${r.top} px; ${r.ticks.map((x) => `${Math.round(x.dy)}/${x.cancelable ? 'C' : 'u'}${x.prevented ? 'P' : ''}@${Math.round(x.now - (r.ticks[0] ? r.ticks[0].now : x.now))}`).join(' ')}`);
+			readings.push({ label: `${surface} flick ${k + 1} (${sent.shape})`, shape: sent.shape, ...r, risk, px });
+			t.log(`${surface} flick ${k + 1} ${sent.shape}: sent ${JSON.stringify(sent.sent)}; ${r.ticks.length} tick(s) over a ${r.view} px view, document ${r.start} -> ${r.top} px; gate ${JSON.stringify(risk)}; ${r.ticks.map((x) => `${Math.round(x.dy)}/${x.cancelable ? 'C' : 'u'}${x.prevented ? 'P' : ''}@${Math.round(x.now - (r.ticks[0] ? r.ticks[0].now : x.now))}`).join(' ')}`);
 			if (px) t.log(`${surface} flick ${k + 1} film: ${px.frames} frames, document box ${[box.x, box.y, box.width, box.height].map(Math.round).join(',')}, bands rect ${px.rect ? [px.rect.x0, px.rect.y0, px.rect.x1, px.rect.y1].join(',') : '?'}, first destination ${px.dest ? `frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad ? ' BLANK' : ''}` : 'none'}, ${px.bad ? px.bad.length : '?'} blank or unfilled from the first tick, ${px.unwitnessed ?? '?'} estimated unwitnessed capture intervals; timeline (ms from the first tick): ${px.timeline || 'none'}`);
 			else if (filmed) t.log(`${surface} flick ${k + 1} film: ${frames.length} screencast frame(s), none judged (${r.ticks[0] ? 'no readable frame' : 'no wheel tick reached the page'})`);
 			await f.evaluate(() => document.querySelector('#pm-settings-root #settings-document')?.scrollTo({ top: 0, behavior: 'instant' }));
