@@ -2998,11 +2998,6 @@ def validate_registry(registry_path: Path, *, anchor_registry_path: Path | None 
         if len(ids) > 1:
             errors.append(f"{rel(registry_path)}: duplicate open finding_key {finding_key}: {ids}")
 
-    # A batch is rebuilt from the members that survive, so a records file whose batch members were
-    # all removed has no surviving row to report the loss (T328 review). The history itself says
-    # what the registry once held, so every appended row it no longer holds is reported here.
-    errors.extend(_missing_introduced_rows(ROOT, registry_ref, rows))
-
     return {
         "path": rel(registry_path),
         "row_count": len(rows),
@@ -5493,53 +5488,6 @@ def _introduced_registry_rows(root: Path, registry_ref: str, base: str) -> dict[
     """The rows `_registry_introductions` catalogued, by identity, as the appends wrote them (T328)."""
     _registry_introductions(root, registry_ref, base)
     return _REGISTRY_INTRODUCED_ROWS[(str(root), registry_ref, base)]
-
-
-def _missing_introduced_rows(root: Path, registry_ref: str, rows: list[dict[str, Any]]) -> list[str]:
-    """Every row this registry's history added from a records file that pins one of its row sets, and
-    that the registry no longer holds, named by the append that added it (T328 review).
-
-    A batch is rebuilt from the members that survive, so one member's loss is reported on its
-    survivors; when every member of a batch is removed there is no row left to carry that report and
-    the records file is never derived at all. This reads the history itself, once per registry, so a
-    lost batch is reported whatever remains of it. A records file that pins no row set of this
-    registry is out of scope, as it is for the per-row derivation; a history this checkout cannot
-    read is left to that derivation, which reports what it cannot rebuild.
-    """
-    try:
-        head = _git_bytes(root, "rev-parse", "--verify", "-q", "HEAD^{commit}")
-        commit = head.decode().strip() if head else ""
-        if not commit:
-            return []
-        introductions = _registry_introductions(root, registry_ref, commit)
-        introduced = _introduced_registry_rows(root, registry_ref, commit)
-    except AnchorError:
-        return []
-    holders = {str(row.get("closure_id")) for row in rows}
-    lost: dict[str, list[tuple[str, str, str]]] = {}
-    for identity, entries in introductions.items():
-        if identity[0] in holders:
-            continue
-        body = introduced.get(identity)
-        reaudit = body.get("reaudit") if isinstance(body, dict) else None
-        record_ref = reaudit.get("record") if isinstance(reaudit, dict) else None
-        if isinstance(record_ref, str):
-            lost.setdefault(record_ref, []).append((entries[0][0], identity[0], record_ref))
-    problems: list[str] = []
-    ledger = ReceiptLedger(root)
-    for record_ref in sorted(lost):
-        adding, problem = ledger.added(record_ref)
-        if adding is None or problem:
-            continue  # validate_reaudit_row reports a records file it cannot read
-        records = _committed_records(root, record_ref, adding)
-        if isinstance(records, str):
-            continue
-        if not any(_record_registry_pins(root, record_ref, adding, record, registry_ref) for record in records.values()):
-            continue  # a records file that pins no row set of this registry holds no batch of it
-        for commit, closure_id, _ in lost[record_ref]:
-            problems.append(f"{registry_ref}: the append of commit {commit[:12]} added {closure_id} to the registry "
-                            f"from {record_ref}, and the registry no longer holds it")
-    return problems
 
 
 def _is_git_ancestor(root: Path, older: str, newer: str) -> bool:

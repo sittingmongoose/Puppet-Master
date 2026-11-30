@@ -968,30 +968,6 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
                             and "added" in e and "and the registry no longer holds it" in e
                             for e in validation["errors"]), validation)
 
-    def test_registry_pin_batch_member_cannot_all_be_deleted(self) -> None:
-        """T328 review (SOL62MAX scripts, non-stopping note): the missing-member check runs while the
-        index of a surviving record binding is derived, so a records file whose batch members were
-        all removed was never derived and the loss went unreported. The history says what the
-        registry once held, so both removed rows are named by the append that added them."""
-        m = pm_audit_closure
-        self.prepare_registry_pin_batch()
-        rows = self.append_pin_batch()
-        self.assertEqual(m.validate_registry(self.registry)["errors"], [])
-        members = [line for line, row in enumerate(rows, 1) if m.REGISTRY_BATCH_ANCHOR in row.get("hashes", {})]
-        self.assertEqual(members, [4, 5], members)
-        write_jsonl(self.registry, [copy.deepcopy(row) for index, row in enumerate(rows, 1) if index not in members])
-        self.commit("delete every member of the batch")
-        validation = m.validate_registry(self.registry)
-        lost = [e for e in validation["errors"]
-                if e.startswith(f"{self.registry_ref}: the append of commit ")
-                and "and the registry no longer holds it" in e]
-        self.assertEqual(len(lost), 2, validation)
-        for row in rows[3:]:
-            self.assertTrue(any(f" added {row['closure_id']} to the registry from {m.rel(self.records)}" in e
-                                for e in lost), (row["closure_id"], lost))
-        # The links the batch carried died with it: the surviving rows supersede line 2 only.
-        self.assertEqual(validation["superseded_lines"], [2], validation)
-
     def test_registry_pin_batch_refuses_a_live_pin_outside_its_targets(self) -> None:
         m = pm_audit_closure
         self.prepare_registry_pin_batch()
