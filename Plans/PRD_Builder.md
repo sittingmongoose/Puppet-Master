@@ -1456,7 +1456,7 @@ canonical_text: >-
   conflicts with and the tie-break criterion below names), withdrawn (boolean, true once the claim's record is
   superseded or invalidated; a withdrawn claim stays listed, is never selected and takes no part in the tie-break),
   overridden (boolean, true for a claim that joined while a resolved_by_user resolution stood; it stays listed and is
-  never selected while that resolution stands, and joins the tie-break when the tie-break next runs) and
+  never selected while that resolution stands, and becomes false, joining the tie-break, when the tie-break next runs) and
   value (JSON value: the value the
   claim gives the field at field_path, of the type the PRD declares for that field when it declares one); source_refs[]
   list of ref, every source of every competing claim; confidence_scores[] list of number or null with the same length
@@ -1471,7 +1471,7 @@ canonical_text: >-
   controller's actor ref for the other resolved states; resolved_at_ms? nullable integer (milliseconds since the Unix
   epoch), when the current resolution was set; audit_receipt_ref? nullable ref, the receipt of the resolution that set
   the current state: the resolve command's conflict_resolution_receipt for resolved_by_user, and for the other resolved
-  states the reduction_receipt or recovery receipt whose run set it. selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
+  states the reduction_receipt, or the conflict_resolution_receipt of the reopen, whose run set it. selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
   null, exactly when resolution_state is blocked_requires_user_decision; selected_value? is null in that state and
   otherwise holds the selected claims' common value, which may itself be JSON null.
   ConflictRecord resolution states and triggers. When the controller's reduction records the conflict (the
@@ -1484,8 +1484,8 @@ canonical_text: >-
   sets resolved_by_source_authority, resolved_by_user_correction or resolved_by_confidence, and when no step does, the
   state is blocked_requires_user_decision. An accepted cmd.prd_builder.conflict.resolve sets resolved_by_user from any
   state with its selected_claim_refs; an empty selection or a selection whose claims carry different values is
-  refused with invalid_args and writes nothing, and a selected ref that is not an unwithdrawn claim of the record is the command's
-  missing_claims disabled state (code blocked_state_required). A resolved_by_user resolution stands while every claim it selected is still in
+  refused with invalid_args and writes nothing, and a selected ref that is not an unwithdrawn claim of the record is refused with invalid_args, while a record with no
+  unwithdrawn claim is the command's missing_claims disabled state (code blocked_state_required). A resolved_by_user resolution stands while every claim it selected is still unwithdrawn in
   competing_values[]: a claim that joins later is recorded as an overridden claim and changes nothing, and only a
   reopen or the withdrawal of a selected claim reruns the tie-break. Claims are never removed from competing_values[];
   when fewer than two claims remain unwithdrawn, the record keeps its current state if it is resolved_by_user and the
@@ -1507,7 +1507,7 @@ acceptance_criteria:
   - Readiness score defaults are completeness 0.35, evidence 0.25, conflicts 0.20, dependencies 0.10, resources 0.10, with approve threshold >= 0.85 and conflicts axis requiring no blocking conflicts.
   - Resource defaults include estimated_tokens = unknown, estimated_cost_microusd = unknown, max_review_minutes = 30, provider_preference = unset, and required_human_review = true when estimates are unknown.
   - The canonical approval command is cmd.prd_builder.approve_for_planning_wizard; compatibility alias cmd.prd_builder.approve_for_planning must project to the canonical command and emit the same approval receipt.
-  - confidence_scores[] has the length and order of competing_values[], each entry null or a number from 0 to 1 inclusive; resolution_state takes only resolved_by_user, resolved_by_source_authority, resolved_by_user_correction, resolved_by_confidence and blocked_requires_user_decision, set only by the tie-break on detection, on a change to competing_values[] or on a reopen, and by an accepted cmd.prd_builder.conflict.resolve, a resolved_by_user resolution standing across a new claim while all its selected claims remain; selected_claim_refs[] is empty and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are null exactly when the state is blocked_requires_user_decision, and selected_value? is null in that state and otherwise the selected claims' common value (possibly JSON null); an empty resolve selection, or one whose claims carry different values, is refused with invalid_args and writes nothing.
+  - confidence_scores[] has the length and order of competing_values[], each entry null or a number from 0 to 1 inclusive; resolution_state takes only resolved_by_user, resolved_by_source_authority, resolved_by_user_correction, resolved_by_confidence and blocked_requires_user_decision, set only by the tie-break on detection, on a change to competing_values[] or on a reopen, and by an accepted cmd.prd_builder.conflict.resolve, a resolved_by_user resolution standing across a new claim while all its selected claims remain unwithdrawn; selected_claim_refs[] is empty and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are null exactly when the state is blocked_requires_user_decision, and selected_value? is null in that state and otherwise the selected claims' common value (possibly JSON null); an empty resolve selection, or one whose claims carry different values, is refused with invalid_args and writes nothing.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs

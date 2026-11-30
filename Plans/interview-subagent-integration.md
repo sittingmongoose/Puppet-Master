@@ -134,14 +134,14 @@ canonical_text: >-
   ProjectContract:* entry every node shard carries (Plans/Project_Output_Artifacts.md section 5.1), which still
   resolves through contracts/index.json, and they inline no wiring specification. Plan generation verifies that every
   command such a node's elements dispatch has its reference, and a node missing one fails generation. The comparison is against the commands of the elements the
-  node creates or changes, so an uncited command one of them dispatches fails the node even when another node cites
+  node creates or changes and the commands whose handlers it wires, so an uncited command one of them dispatches fails the node even when another node cites
   it, and a reference to a command none of them dispatches fails it as stale. A UI-scoped node is one whose scope
   creates, changes or wires an element or command row of ui/wiring_matrix.json, and a UI-scoped tier is a tier that
   contains one. When
   .puppet-master/project/ui/ exists, the orchestrator's start-of-tier UI wiring check then requires a UI-scoped node's
   contract_refs to include at least one wiring matrix entry or command catalog ID, and its end-of-tier check reruns
   the no unbound UI actions check
-  (Plans/orchestrator-subagent-integration.md OSI-103 and OSI-108, start and end verification).
+  (Plans/orchestrator-subagent-integration.md OSI-108 start verification and OSI-103 end verification).
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
 split_recommended: true

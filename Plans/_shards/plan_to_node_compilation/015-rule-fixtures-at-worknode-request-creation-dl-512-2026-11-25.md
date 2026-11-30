@@ -4,7 +4,7 @@ Source: `Plans/Plan_To_Node_Compilation.md`
 
 Source lines: L2169-L2576
 
-Source SHA256: `5efdd5dca0f83d2cbcbc0fd580f0a95acd5c99023c2b4b2d2132ce4f5b95143d`
+Source SHA256: `1b9caee20d6ff77ce26daca19a93731b8d8faca94157adda237a36b4aa7c3490`
 
 ---
 
@@ -393,7 +393,7 @@ unblocks: []
 acceptance_criteria:
   - "A WorkNodeRequest whose source units include a requirement with a current approved deferral item is drafted with status blocked naming the item, is not accepted by Executor intake and materializes no WorkNodeRecord until its criteria are written from the canonical_text, pass PWIZ-110 (and PWIZ-111 when a risk property applies), are added by a successor ApprovedPlanPack version with its own approval receipt (issued without a new user approval only when its diff adds criteria to deferred units and nothing else), and have their tests bound by PNC-038; the item closes only at that binding, and a request redrafted from the successor version, after a restart included, stays blocked until it."
   - "The placeholder criteria never count as acceptance criteria, the criteria are written before any implementation attempt of the request, and an Activation Decision cannot accept a scope that includes a blocked request or a request that depends on one."
-  - "A request drafted from a placeholder-only requirement without a current approved item fails compile certification closed with a finding naming the requirement; while blocked, a deferred requirement adds no acceptance_criteria and only its placeholder acceptance units to source_acceptance_unit_ids, binding no test, and every other source unit keeps its own."
+  - "A request drafted from a placeholder-only requirement without a current approved item fails compile certification closed with a finding naming the requirement; while blocked and before the successor version adds its criteria, a deferred requirement adds no acceptance_criteria and only its placeholder acceptance units to source_acceptance_unit_ids, binding no test, and every other source unit keeps its own."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema

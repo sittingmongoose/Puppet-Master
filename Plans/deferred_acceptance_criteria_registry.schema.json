@@ -410,12 +410,39 @@
           "if": {
             "properties": {
               "state": {
-                "enum": [
-                  "criteria_added",
-                  "closed"
-                ]
+                "const": "criteria_added"
               }
             }
+          },
+          "then": {
+            "properties": {
+              "criteria_added": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "closed"
+              },
+              "closure": {
+                "properties": {
+                  "test_binding_receipt_ref": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "test_binding_receipt_ref"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "closure"
+            ]
           },
           "then": {
             "properties": {

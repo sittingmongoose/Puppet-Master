@@ -173,6 +173,8 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
             sha256_text(str(unit.get("canonical_text") or "")) == item["canonical_text_sha256"]
             and criteria_hash(unit.get("acceptance_criteria") or []) == item["acceptance_criteria_sha256"]
         )
+        if state == "criteria_added" and item["criteria_added"]["acceptance_criteria_sha256"] == item["acceptance_criteria_sha256"]:
+            findings.append({"code": "criteria_added_without_new_criteria", "item_id": item_id, "plan_unit_id": unit_id})
         if state == "criteria_added":
             added_current = (
                 sha256_text(str(unit.get("canonical_text") or "")) == item["canonical_text_sha256"]

@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T18:54:45Z",
+  "generated_at_utc": "2026-11-30T19:18:48Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -47917,13 +47917,13 @@
       {
         "actual": "196e062d4fb5dd38b28bbed93d6370e3c9205a29169533116b28d46d2c3cc8e2",
         "error": "pnc019_source_hash_stale",
-        "expected": "5efdd5dca0f83d2cbcbc0fd580f0a95acd5c99023c2b4b2d2132ce4f5b95143d",
+        "expected": "1b9caee20d6ff77ce26daca19a93731b8d8faca94157adda237a36b4aa7c3490",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
         "actual": "fee6e23abff2aafb251f978165fdf014bcfe9a9beba3d805857ddf4212000ec0",
         "error": "pnc019_source_hash_stale",
-        "expected": "2dfa5c4cb5f64b73b723fffb95819dad7cf773b7afe58738c48af96626f3e213",
+        "expected": "8f45281f9af3177cdc79bdee3b3acb78f0f25da33568b72086744e6a1b484ec2",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
@@ -48143,7 +48143,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "a7d15cb2f31b86c12ba27b5aabcc5e3a12879277ffb192f4b512f440a969b43b"
+        "recomputed_sha256": "8500f3b7aba47c8e21bbf05f922788ccf81eaba65466ccb29bae60966dd82098"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

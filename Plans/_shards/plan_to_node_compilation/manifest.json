@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-30T18:00:45Z",
+  "generated_at_utc": "2026-11-30T19:15:02Z",
   "index_path": "Plans/_shards/plan_to_node_compilation/00-index.md",
-  "index_sha256": "d260e196dddfa9afe888c56f761bcc80fb921b4b1aa58044ebad9c56628e6ecd",
+  "index_sha256": "685859ad646ffaa17b4128f6ba749b81cc68c3f8cb7d454ed6bfd341e9586f37",
   "manifest_path": "Plans/_shards/plan_to_node_compilation/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/plan_to_node_compilation/001-preamble.md",
-      "sha256": "8673bb89415dff64a28b36131acca0433ee42e8bd60160700a130a18bb703639",
+      "sha256": "34cb3ee6a970762f90b661f688a8a081e10334d9dfacd04bc8c2408df7c9b75f",
       "shard_id": "001",
       "source_line_end": 3,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/plan_to_node_compilation/002-0.-scope.md",
-      "sha256": "889d19d6c82f2c6b691e59518280f3e441e83b3802df0aa3250c1062d981ccf6",
+      "sha256": "19213384f141135de2fe608c7e3819b9dbb5fcaca47dff137d9c71dd5b3628a6",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 5,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Boundary",
       "path": "Plans/_shards/plan_to_node_compilation/003-1.-boundary.md",
-      "sha256": "65d71df693c61ff3c8aeeae6602e869f2df53b46b47486f70f5963740626a8d0",
+      "sha256": "e4e20437b8b656f1ee24acb500325bb36a530acd549e3bdc13cd05c006c99589",
       "shard_id": "003",
       "source_line_end": 21,
       "source_line_start": 11,
@@ -35,7 +35,7 @@
     {
       "heading": "2. PlanUnits",
       "path": "Plans/_shards/plan_to_node_compilation/004-2.-planunits.md",
-      "sha256": "06aaaa523abc6e0a25615c8c400b201f1c3241da052f515bd9764729c3b478c6",
+      "sha256": "abc18e3c77e6e6cf4c7d9fa9e1187b99d7dd2b1f8e951848e8eb6b2b3ab801fe",
       "shard_id": "004",
       "source_line_end": 142,
       "source_line_start": 23,
@@ -44,7 +44,7 @@
     {
       "heading": "FABLE Residual Plan-To-Node Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/plan_to_node_compilation/005-fable-residual-plan-to-node-contract-cleanup-addendum-2026-07-07.md",
-      "sha256": "0c390355417d24b1299e77f33e61faeffb8d477f7e69d506c8845e0397e34737",
+      "sha256": "3fd6a1c872d731ab60d8b0563c6dd9ad2e29ed002b0ef1fd02566ca907f06829",
       "shard_id": "005",
       "source_line_end": 204,
       "source_line_start": 144,
@@ -53,7 +53,7 @@
     {
       "heading": "Implementation Readiness Gate Addendum - 2026-07-05",
       "path": "Plans/_shards/plan_to_node_compilation/006-implementation-readiness-gate-addendum-2026-07-05.md",
-      "sha256": "09291e3ae112bd4551d6dc4d718727f8138848e654c0329263e9c8320fdfa6d8",
+      "sha256": "c415ee8eacb8b385861ae1fa8c2349e10fe0952f9d7ea45b75b47b0cf116c8f4",
       "shard_id": "006",
       "source_line_end": 510,
       "source_line_start": 206,
@@ -62,7 +62,7 @@
     {
       "heading": "4. Runtime Compiler Algorithm And Enablement",
       "path": "Plans/_shards/plan_to_node_compilation/007-4.-runtime-compiler-algorithm-and-enablement.md",
-      "sha256": "914f2a48920f6f388a9f148512ccb1747752894c546ad4fdedd96e937ac96d6d",
+      "sha256": "fc60fa107501c5704ce0608c87bd7074454dc0530079a803fd79e9c3c1b91cdd",
       "shard_id": "007",
       "source_line_end": 611,
       "source_line_start": 512,
@@ -71,7 +71,7 @@
     {
       "heading": "5. Compilation Coverage",
       "path": "Plans/_shards/plan_to_node_compilation/008-5.-compilation-coverage.md",
-      "sha256": "dcdee2ce31231abd030057485c8938622bf64e1d289d8144749e49a3a182f527",
+      "sha256": "29141760bacb431f5353ec6914e634a9ae75e576d12d6c70fb3b0304f76e7921",
       "shard_id": "008",
       "source_line_end": 632,
       "source_line_start": 613,
@@ -80,7 +80,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/plan_to_node_compilation/009-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "b784e2759b4bf71d4a62e9cbfee85d6ec016502c4b7eba48b00678bd6377d56b",
+      "sha256": "ba0f414df5cfbf251aa126060861f415ffc732de3eb3b4097e1f42bd5a393332",
       "shard_id": "009",
       "source_line_end": 1053,
       "source_line_start": 634,
@@ -89,7 +89,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/plan_to_node_compilation/010-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "cb30f016a5a9d3dd5a6e22ba18d08c4384a5c815dcc30fd413468ddba0752857",
+      "sha256": "0fb1d55610a2f1daa2a08b2badded7799ac883b3817bbabd6c445d08d2776dc4",
       "shard_id": "010",
       "source_line_end": 1451,
       "source_line_start": 1056,
@@ -98,7 +98,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/plan_to_node_compilation/011-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "02c937021e7d7668df0394f117f1163677418923344cf5441ec84a6207bc11ff",
+      "sha256": "99d8b75cb76050721358c17f4a8609affc92c429be9dced7f55d7cbe4e24df58",
       "shard_id": "011",
       "source_line_end": 1496,
       "source_line_start": 1453,
@@ -107,7 +107,7 @@
     {
       "heading": "Compile receipt timing and original dispatch evidence - 2026-09-13",
       "path": "Plans/_shards/plan_to_node_compilation/012-compile-receipt-timing-and-original-dispatch-evidence-2026-09-13.md",
-      "sha256": "87d2ae0f92b2fb7758be5b8bffd463eed20cf8b435b2b7164a752c4af7507edb",
+      "sha256": "6f8a1c9d065e58c48a257056f42a353e4ae2757d5ad91a83ca418126f7180320",
       "shard_id": "012",
       "source_line_end": 1682,
       "source_line_start": 1499,
@@ -116,7 +116,7 @@
     {
       "heading": "PERF-001 Named Plan join consumer (2026-09-27)",
       "path": "Plans/_shards/plan_to_node_compilation/013-perf-001-named-plan-join-consumer-2026-09-27.md",
-      "sha256": "f2b67ef2e1e5153ed99ac3a7aaf4d6618243d1f615c55ea7d8b1d45772a45c69",
+      "sha256": "f9bdb96286b209c12a498b2b3679720a7163697f8d7ea52c498bbe98acdf379b",
       "shard_id": "013",
       "source_line_end": 1758,
       "source_line_start": 1684,
@@ -125,7 +125,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/plan_to_node_compilation/014-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "6426812c38daa395c04d2102ee3a01bab267f04011221253f2413f2143022c9c",
+      "sha256": "3b42bd58da3f1d8ac7333e78e511254dbe13c2cb9d9802408eac964a11526eb7",
       "shard_id": "014",
       "source_line_end": 2167,
       "source_line_start": 1760,
@@ -134,7 +134,7 @@
     {
       "heading": "Rule fixtures at WorkNode request creation (DL-512, 2026-11-25)",
       "path": "Plans/_shards/plan_to_node_compilation/015-rule-fixtures-at-worknode-request-creation-dl-512-2026-11-25.md",
-      "sha256": "826dbcb7a3a843ddf5c1ed7ef3d7644eccc1aad462e618f60951116ff3053d3c",
+      "sha256": "7322e8aee227c41dee4a8c5694f8530deb6e06a968d593a5fe1a1435d2ab2f1a",
       "shard_id": "015",
       "source_line_end": 2576,
       "source_line_start": 2169,
@@ -144,6 +144,6 @@
   "source": {
     "line_count": 2576,
     "path": "Plans/Plan_To_Node_Compilation.md",
-    "sha256": "5efdd5dca0f83d2cbcbc0fd580f0a95acd5c99023c2b4b2d2132ce4f5b95143d"
+    "sha256": "1b9caee20d6ff77ce26daca19a93731b8d8faca94157adda237a36b4aa7c3490"
   }
 }
