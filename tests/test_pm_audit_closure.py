@@ -968,6 +968,44 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
                             and "added" in e and "and the registry no longer holds it" in e
                             for e in validation["errors"]), validation)
 
+    def test_registry_batch_member_of_a_non_pinning_append_cannot_be_renamed(self) -> None:
+        """T329: a batch whose records pin no row set carries no marker, so no marker contradicts a
+        member rewritten by hand and the row's own rebuild has nothing to compare. The append that
+        wrote the rows is read from history and keyed by identity, so a renamed closure_id leaves an
+        identity no line holds: the surviving members report it instead of the rename validating
+        clean."""
+        m = pm_audit_closure
+        originals = [
+            m._self_test_registry_row(**{**self.target, "closure_id": name, "detail_keys": [name]})
+            for name in ("a", "b", "c")
+        ]
+        write_jsonl(self.registry, originals)
+        audit_dir, records = self.audit_dir, []
+        for line, row in enumerate(originals, 1):
+            self.audit_dir = audit_dir.parent / f"receipts-{line}"
+            self.audit_dir.mkdir()
+            self.target, self.records = row, self.audit_dir / "record.jsonl"
+            self.prepare_record(line=line, anchor=self.proof_anchor())
+            records.append(json.loads(self.records.read_bytes()))
+        self.audit_dir, self.records = audit_dir, audit_dir / "all.jsonl"
+        write_jsonl(self.records, records)
+        self.commit("one records file with three reviews that pin no row set")
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        self.commit("one append of all three, pinning nothing")
+        self.assertEqual(m.validate_registry(self.registry)["errors"], [])
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        rows[5]["closure_id"] += "-renamed"
+        write_jsonl(self.registry, rows)
+        self.commit("rename a committed member of a non-pinning append")
+        errors = m.validate_registry(self.registry)["errors"]
+        self.assertEqual(len(errors), 2, errors)
+        for line in (4, 5):
+            self.assertTrue(any(e.startswith(f"{self.registry_ref}:{line}: the append of commit ")
+                                and "added reaudit-fixture--c to the registry from" in e
+                                and "and the registry no longer holds it" in e
+                                for e in errors), errors)
+
     def test_registry_pin_batch_refuses_a_live_pin_outside_its_targets(self) -> None:
         m = pm_audit_closure
         self.prepare_registry_pin_batch()
