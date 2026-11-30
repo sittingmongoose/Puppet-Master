@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3752-L23169
 
-Source SHA256: `470d7efb290b2d8501eeb3122a7068ced5e139e6af4fd7ddf106e29a3ed13b49`
+Source SHA256: `f04562fd6861f5a14f98fa04977cd3bf71b4299b3334edf21c2fffb873136574`
 
 ---
 
@@ -15668,7 +15668,7 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Reverse lookup `worktree_binding_reverse:{worktree_id}` enforces one worktree per thread and one thread per worktree, with explicit error and deep link when already bound.
   The explicit error is a refusal of kind precondition_failed with detail worktree_already_bound, declared under
-  the owner-refusal rule UCC-056 states, whose carrier is that rule's ChatOwnerCommandResultV3 refusal_kind and
+  the owner-refusal rule UCC-056 states, whose required carrier is that rule's ChatOwnerCommandResultV3 refusal_kind and
   refusal_detail (2026-11-28 spec completeness repair): a binding that would give a worktree a second thread, or a
   thread a second worktree, is refused, writes no binding and emits no `chat.thread_worktree_bound`; through
   cmd.chat.worktree.create it is returned as ChatOwnerCommandResultV2 outcome rejected today, with the kind and the

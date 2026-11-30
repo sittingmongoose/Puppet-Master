@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T18:17:00Z",
+  "generated_at_utc": "2026-11-30T18:54:54Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -47917,7 +47917,7 @@
       {
         "actual": "196e062d4fb5dd38b28bbed93d6370e3c9205a29169533116b28d46d2c3cc8e2",
         "error": "pnc019_source_hash_stale",
-        "expected": "ccee6485cba55bc2bc56dcdeed5a368bf88037628083fa17f514533d3cb1a48c",
+        "expected": "a9ceeebbf751321d3c4496bac769c1f5c0a11f24d5012c6fb69957f855ecbb60",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -47953,7 +47953,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "1a0bc3836d8631afea2046cd37cc3fb8a79d5a1ce131d125e96aba0472fc9a38",
+        "expected": "1040a7a61f70ef6dc43956129d31866f87af032fa36040b1c135a9f11b3eaa93",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48155,7 +48155,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "3a78290e346ab6b3868cc068aeb4e06d42d441ef74b75a84781929080b0986ae"
+        "recomputed_sha256": "81a0ee9d44d94e9cedee8767e3e8608f2dcff29f89b0a0b0b970c19b1fc4c97c"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

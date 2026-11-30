@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L11314-L12693
 
-Source SHA256: `1a0bc3836d8631afea2046cd37cc3fb8a79d5a1ce131d125e96aba0472fc9a38`
+Source SHA256: `1040a7a61f70ef6dc43956129d31866f87af032fa36040b1c135a9f11b3eaa93`
 
 ---
 
@@ -703,7 +703,7 @@ canonical_text: >-
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
   All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
-  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, carried by ChatOwnerCommandResultV3
+  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
   as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
   unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
   cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
