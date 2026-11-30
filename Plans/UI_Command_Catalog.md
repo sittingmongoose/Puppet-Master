@@ -11746,7 +11746,7 @@ canonical_text: >-
   running, offer Kill"). The two commands are therefore accepted or refused by phase, not by a state list this unit
   adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
   while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
-  kill_session is still accepted and a repeat terminate_session that is a fresh request, after idempotency resolution,
+  kill_session is still accepted and a repeat terminate_session under a new idempotency key
   is refused, whereas a re-delivery of the same request under the same idempotency key and digest returns the original
   result instead of a refusal; once the session has exited or has been
   killed, both are refused because session_live is unmet, which is the blocked_state_required case above. During a
