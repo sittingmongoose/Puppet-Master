@@ -1521,6 +1521,33 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         self.assertEqual(validation["errors"], [], validation)
         self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
 
+    def test_registry_pin_batch_reads_an_added_row_with_leading_whitespace(self) -> None:
+        """T327 (T308 Neon xhigh r3 F1): an added row is read from its own text, not from a `+{`
+        prefix, so an append whose added lines carry leading whitespace still owns its rows. With
+        those rows read as uncommitted their line is never checked, so a committed batch row could
+        move within the registry without a word."""
+        m = pm_audit_closure
+        self.prepare_same_file_records()
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        lines = self.registry.read_bytes().splitlines(keepends=True)
+        for index in range(3, 6):
+            lines[index] = b" " + lines[index]
+        self.registry.write_bytes(b"".join(lines))
+        self.commit("one append of all three, its added lines indented")
+        validation = m.validate_registry(self.registry)
+        self.assertEqual(validation["errors"], [], validation)
+        self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
+        # The append is read, so a batch row that moved is reported, as the T335 rule requires.
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        rows[3], rows[4] = rows[4], rows[3]
+        write_jsonl(self.registry, rows)
+        self.commit("swap the two indented batch rows")
+        swapped = m.validate_registry(self.registry)
+        for line in (4, 5):
+            self.assertTrue(any(e.startswith(f"{self.registry_ref}:{line}: registry_batch_anchor cannot be rebuilt")
+                                and "does not sit at" in e for e in swapped["errors"]), swapped)
+
     def test_registry_pin_batch_rows_cannot_swap_their_lines(self) -> None:
         """T335 (Astra low 2): two committed batch rows exchanging physical registry lines is
         reported. A committed row sits at the line its append wrote it on, so the order of a batch

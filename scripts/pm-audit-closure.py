@@ -5468,10 +5468,14 @@ def _registry_introductions(root: Path, registry_ref: str, base: str) -> dict[tu
                 else:
                     continue
                 # The key "reaudit" is spelled out or escaped; any other added line is not a re-audit row.
-                if not line.startswith(b"+{") or (b'"reaudit"' not in line and b"\\u" not in line):
+                # An added row is read from its own text and not from a leading `+{`, so a row written
+                # with leading whitespace still has its adding commit and does not merge into a
+                # pseudo-batch with every other row the append wrote (T327).
+                body = line[1:].rstrip(b"\r").lstrip()
+                if not body.startswith(b"{") or (b'"reaudit"' not in body and b"\\u" not in body):
                     continue
                 try:
-                    row = strict_json_loads(line[1:].rstrip(b"\r").decode("utf-8"))
+                    row = strict_json_loads(body.decode("utf-8"))
                 except (ValueError, AnchorError, UnicodeDecodeError):
                     continue
                 identity = _reaudit_row_identity(row)
