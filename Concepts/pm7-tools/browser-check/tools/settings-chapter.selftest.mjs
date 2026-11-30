@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, pgdnView, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -269,6 +269,22 @@ const modeSpread = (img, rect) => {
 		assert.match(judgedNoGeo[2].detail, /hold x: 15 PageDown.*, \d+ frames, no scroller box or viewport: the frames were not judged/, 'and the row names the missing geometry, not a capture result');
 		assert.deepEqual(pgdnVerdict([hold([rows]), noGeo]).map((x) => x.ok), [true, true, false], 'a hold with geometry beside it does not cover for one without');
 		assert.deepEqual(pgdnVerdict(null).map((x) => x.ok), [false, false, false], 'no reading fails');
+		// PM7-PGDN-FILM-NO-BOX round 2: on a recorded run t.page has no Playwright viewport (the film's window has the
+		// size), so viewportSize() was null on every hold and a box read correctly still printed "no scroller box or
+		// viewport". The view the frames are read against comes from the page itself, as the fling route's does; a page
+		// that cannot be read leaves the hold's geometry missing instead of reading the frames against a guessed size.
+		const pageOf = (vp, inner = { width: 1920, height: 1080 }) => ({ viewportSize: () => vp, evaluate: async (fn) => invoke(fn, { innerWidth: inner.width, innerHeight: inner.height }) });
+		const viewOf = async (page) => { const v = await pgdnView(page); return v && { width: v.width, height: v.height }; };
+		assert.deepEqual(await viewOf(pageOf({ width: 1920, height: 1080 })), { width: 1920, height: 1080 }, 'unrecorded: the view is the page\'s Playwright viewport');
+		assert.deepEqual(await viewOf(pageOf(null)), { width: 1920, height: 1080 }, 'recorded: no Playwright viewport, so the view is the page\'s own inner size (the window the film covers)');
+		assert.deepEqual(await viewOf(pageOf(null, { width: 1390, height: 900 })), { width: 1390, height: 900 }, 'recorded: the window the film covers, not a guess at 1920x1080');
+		assert.equal(await viewOf({ viewportSize: () => null, evaluate: async () => { throw new Error('Execution context was destroyed'); } }), null, 'a page that cannot be read has no view');
+		assert.equal(pgdnFilm(film(rows), { box, view: await pgdnView(pageOf(null)), key: wheel }).resolved, true, 'a recorded film with its box is judged on the window it filmed');
+		assert.equal(pgdnFilm(film(rows), { box, view: await pgdnView(pageOf(null, { width: 0, height: 0 })), key: wheel }).geometry, false, 'a page reporting no size is still not geometry');
+		// the route hands that view to the judge: viewportSize() alone is null on every film, which is FINAL60's hold and
+		// VIBE-KITPROOF's recorded green run printing "no scroller box or viewport" with the box present
+		assert.ok(live(String(pgdnRoute), /const view = await pgdnView\(t\.page\);/), 'the held PageDown route: the view is read from the page, not from Playwright\'s viewport');
+		assert.ok(!live(String(pgdnRoute), /view: t\.page\.viewportSize\(\)/), 'the held PageDown route: a recording\'s page has no viewport, so viewportSize() is never the view');
 		// live: both surfaces run pgdnRoute; it holds trusted PageDowns after a text click, films with the marker and sinks every row
 		for (const surface of ['normal', 'sandbox']) {
 			const name = `R93 #4 a held PageDown down a fresh Code & Tools never shows a page placeholder (${surface})`;
@@ -279,7 +295,7 @@ const modeSpread = (img, rect) => {
 		for (const [re, msg] of [[/for \(const look of flingLooks\(t\.args\.flingLooks\)\) \{/, 'every fling look'], [/\.domain-link\[data-domain="general"\]'\)\.first\(\)\.click\(\);[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*psc-vsync-marker[^\n]*\n\t*await f\.locator\('#pm-settings-root \.domain-link\[data-domain="code"\]'\)\.first\(\)\.click\(\);/, 'each attempt enters Code & Tools fresh from General with the marker running'],
 			[/if\(at\)\{await t\.page\.mouse\.click\(\(off\?off\.x:0\)\+at\.x,\(off\?off\.y:0\)\+at\.y\);/, 'a trusted click on plain text'], [/R\.key=e=>\{if\(e\.key!=='PageDown'\|\|!e\.isTrusted\)return;/, 'only trusted PageDowns are counted'],
 			[/film = await filmFling\(client\);/, 'the screencast'], [/const p=Math\.round\(100\*c\/v\.height\);if\(p>=10\)R\.cold\.push\(/, 'the DOM reading of unmounted pages in view at each animation frame'], [/for \(let q = 0; q < PGDN\.keys; q\+\+\) \{ await t\.page\.keyboard\.press\('PageDown'\); await t\.page\.waitForTimeout\(PGDN\.gap\); \}/, 'the hold'],
-			[/const px = pgdnFilm\(frames, \{ box, view: t\.page\.viewportSize\(\), key: r && r\.at \}\);/, 'the frames read on the key\'s clock'], [/if \(!a\.retry\) break;/, 'the retry'],
+			[/const px = pgdnFilm\(frames, \{ box, view, key: r && r\.at \}\);/, 'the frames read on the key\'s clock, against the view the page itself gives'], [/if \(!a\.retry\) break;/, 'the retry'],
 			[/const pixels = surface === 'normal';/, 'the pixel row on the normal surface'], [/for \(const row of pgdnVerdict\(holds, \{ pixels \}\)\) await t\.check\(`\$\{surface\}: \$\{row\.name\}`,row\.ok,row\.detail\);/, 'the live sink records each row']])
 			assert.ok(live(psrc, re), `the held PageDown route: ${msg}`);
 		assert.ok(PGDN.keys >= 10 && PGDN.gap <= 80 && PGDN.holds >= 2 && PGDN.minCold >= 3, 'a held key (10+ presses at most 80 ms apart), 2+ holds per look, 3+ unmounted pages ahead');

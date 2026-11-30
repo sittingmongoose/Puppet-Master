@@ -1372,6 +1372,16 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
    the handle it resolved was the outgoing node. A film without a box or viewport keeps its frame count, reports
    geometry: false, is not retried, and its row names the missing geometry instead of passing as a capture. */
 export const PGDN = { keys: 15, gap: 50, quarters: 4, empty: 2, holds: 2, minCold: 3, minViews: 5, minFrames: 60 };
+/* PM7-PGDN-FILM-NO-BOX (round 2): on a recording t.page has no Playwright viewport — the film's window has the size, and
+   the screencast films that window — so the view the frames are read against is the page's own inner size, as the fling
+   route reads it. A page that cannot be read has no view, so the hold keeps geometry: false rather than reading the frames
+   against a guessed size. */
+export async function pgdnView(page) {
+	const vp = page.viewportSize();
+	if (vp && vp.width > 0 && vp.height > 0) return vp;
+	const inner = await page.evaluate(() => ({ width: innerWidth, height: innerHeight })).catch(() => null);
+	return inner && inner.width > 0 && inner.height > 0 ? inner : null;
+}
 export function pgdnFilm(frames, { box, view, key }) {
 	const geometry = !!box && !!view && box.width > 0 && box.height > 0;
 	if (!frames || !frames.length || !geometry || !(key > 0)) return { frames: frames ? frames.length : 0, geometry };
@@ -1446,7 +1456,12 @@ export async function pgdnRoute(t, surface) {
 						return {keys:R.keys,at:R.at,focus:R.focus,coldAtKey:R.coldAtKey,mounted:R.coldAtKey-sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,views:+((sc.scrollTop-R.top0)/sc.clientHeight).toFixed(1),top:Math.round(sc.scrollTop),settled,coldFrames:R.cold.length,coldAt:R.cold.slice(0,6),box:b.width>0&&b.height>0?b:R.box};},settled);
 				} finally { await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{}); if (film && !frames.length) await film.stop().catch(()=>{}); await client.detach().catch(()=>{}); }
 				const box = r && r.box && r.box.width > 0 && r.box.height > 0 ? { x: r.box.x + (off ? off.x : 0), y: r.box.y + (off ? off.y : 0), width: r.box.width, height: r.box.height } : null;
-				const px = pgdnFilm(frames, { box, view: t.page.viewportSize(), key: r && r.at });
+				/* PM7-PGDN-FILM-NO-BOX (round 2): a recording's page has no Playwright viewport, so viewportSize() was null
+				   on every hold and a box read correctly still printed "no scroller box or viewport"; the view is the page's
+				   own, the window the screencast films, and the box above is in that window's coordinates once the frame's
+				   offset is added, so a recorded hold judges like an unrecorded one */
+				const view = await pgdnView(t.page);
+				const px = pgdnFilm(frames, { box, view, key: r && r.at });
 				const a = { px, r, ...pgdnAttempt(r, px) };
 				hold.attempts.push(a); hold.r = r;
 				t.log(`${look} ${surface} PageDown hold ${n} attempt ${k}: ${JSON.stringify(r)}; ${a.dom} animation frame(s) with an unmounted page in view; ${px.geometry === false ? `${px.frames} frames and no scroller box or viewport: the hold is not judged` : `${px.frames} frames, largest gap ${px.maxGap} ms / median ${px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ': ' + px.bad.slice(0, 6).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') : ''}`}${a.retry ? ' -> retry' : ''}`);
