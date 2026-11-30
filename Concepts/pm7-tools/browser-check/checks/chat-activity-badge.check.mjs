@@ -200,10 +200,29 @@ async function ink(t, f, tag) {
   await t.check(tag + ': outer symbol paints ink', on.width===off.width && on.height===off.height && changed>=3, JSON.stringify({changed,width:on.width,height:on.height}));
 }
 
+// SOL-B9B1-K2: state()'s card.scrollIntoView is a programmatic scroll, and the transcript keeps its follow on through
+// it, so the view snaps back and the tile the rows measure sits off screen (fresh head and control: chosen node
+// y=-424.7 at scrollTop 810, and the on-screen wait times out). A real wheel is what a reader does: following turns
+// off and the transcript stays where the wheel put it. Called after each look, because a look switch re-renders.
+async function holdReader(t, f) {
+  const box = await f.locator('.transcript').boundingBox().catch(() => null);
+  const before = await f.evaluate(() => { const s = document.querySelector('.transcript'); return s ? Math.round(s.scrollTop) : null; });
+  if (!box || before === null) {
+    await t.check('chat: the transcript can be scrolled like a reader', false, `scroller ${box ? 'found' : 'missing'}, scrollTop ${before}`);
+    return;
+  }
+  await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 6; i++) { await t.page.mouse.wheel(0, -160); await t.page.waitForTimeout(120); }
+  await t.page.waitForTimeout(300);
+  const after = await f.evaluate(() => { const s = document.querySelector('.transcript'); return s ? Math.round(s.scrollTop) : null; });
+  await t.check('chat: a real wheel moves the transcript, so the reader holds the view', after !== null && after < before, `scrollTop ${before} -> ${after}`);
+}
+
 async function structure(t, page, surface) {
   const f=await open(t,page,surface);
   for(const name of list(t.args.looks,LOOKS)) {
     await look(t,f,name);
+    if (page === 'chat') await holdReader(t, f);
     for(const motion of ['full','media','attribute','body']) {
       await t.emulate({reducedMotion:motion==='media'?'reduce':'no-preference',forcedColors:'none'});
       await f.evaluate(m=>{document.documentElement.dataset.motion=m==='attribute'?'reduced':'full';document.body.classList.toggle('pm56-reduced',m==='body');},motion);
@@ -282,6 +301,7 @@ async function motion(t,page,surface) {
   };
   for(const name of list(t.args.looks,LOOKS)) {
     await look(t,f,name);
+    if (page === 'chat') await holdReader(t, f);
     const count=await f.evaluate(()=>window.__fo120.savedSteps.length);
     for(const i of list(t.args.kinds,Array.from({length:count},(_,i)=>i)).map(Number))await interval(`${page} ${surface} ${name} working ${i}`,'working',i);
     // Real scripted-only subjects (MCP, skills) also used to put their glyph beside Pip.
