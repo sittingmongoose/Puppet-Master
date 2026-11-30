@@ -19,7 +19,16 @@ async function settings(t, surface, [w, h] = [1600, 1000]) {
 	await t.viewport(w, h);
 	const f = await t.app.open({ sandbox: surface === 'sandbox' });
 	await t.app.resetLayout();
-	await f.locator('#tab-settings').click();
+	// 801 (F12A-SANDBOX-SETTINGSCLICK): one unbounded locator click was the whole setup, the shape that times out on the
+	//   frozen builds. Press it bound at 5 s, try once more, and require the panel to be drawn before any row is read: a
+	//   press that missed then fails by its own name instead of taking the whole check down with a locator timeout.
+	const tab = f.locator('#tab-settings').first();
+	let opened = false;
+	for (let attempt = 1; attempt <= 2 && !opened; attempt++) {
+		const pressed = await tab.click({ timeout: 5000 }).then(() => true).catch(() => false);
+		opened = pressed && await f.waitForFunction(() => { const p = document.querySelector('#panel-settings'); return !!p && p.getClientRects().length > 0; }, null, { timeout: 5000 }).then(() => true).catch(() => false);
+	}
+	await t.check(`${surface}: Settings opens from its tab`, opened, opened ? '' : 'the Settings tab took neither of two bounded presses, or the panel never showed');
 	await t.settle();
 	return f;
 }
