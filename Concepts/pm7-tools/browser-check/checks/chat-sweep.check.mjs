@@ -12,20 +12,24 @@ export const tests = {
   const url=t.args.page?(/^https?:/.test(t.args.page)?t.args.page:pathToFileURL(t.args.page).href):new URL('../../../PMConcept7.html',import.meta.url).href;
   const [f]=await t.openSideBySide([{url:url+'?o55=off',width:1024,height:480}],{height:480,settleMs:0});
   if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
-  // 824 (FO156-158-K1): the look is the run's, read from the page's own boot before the first reload and held for
-  //   every reload. Taken from the first reload instead, a run that lost its saved look on the way in (the bootstrap
-  //   saves one look, a reload paints another) passed on the wrong look: the first reload supplied the expectation
-  //   after it had already had the chance to lose it. NieR paints over Basic's slug in data-theme (data-o55-nier is
-  //   a separate attribute), so O55.theme()'s chosen family x mode is the look and the slug alone is not.
+  // 824 (FO156-158-K1): SW01's timing scene is the calibrated one, ten fresh Basic Dark reloads at 1024x480
+  //   (README-HISTORY, "Activity first-paint regression"), whatever look the run inherited. The run's own look is read
+  //   from the page's boot and kept only to hold the bootstrap and to put it back afterwards; the look the measured
+  //   reloads are held to is Basic Dark, saved through the app's own Theme setting before the first measured reload.
+  //   Taken from the inherited look instead, a run with Friendly Dark saved measured Friendly Dark and never the
+  //   calibrated scene. A measured reload must show Basic Dark by O55.theme()'s family x mode AND by the root's raw
+  //   data-theme slug: O55.theme() reads a missing slug as Basic Dark, so the pair alone let a slugless reload pass
+  //   (PM7KIT-824-MISSING-PAINT-MARKER). NieR paints over Basic's slug (data-o55-nier is a separate attribute), so the
+  //   reload also requires NieR off.
   const look=()=>f.evaluate(()=>{
    let saved={family:'',mode:''};
    try{saved={family:localStorage.getItem('pm.themeFamily')||'',mode:localStorage.getItem('pm.themeMode')||''};}catch(e){}
    const th=window.O55&&O55.theme?O55.theme():null, slug=document.documentElement.getAttribute('data-theme')||'';
    const nier=th?!!th.nier:!!(window.PM_NIER&&PM_NIER.on&&PM_NIER.on());
-   const [fam,mode]=slug.split('-');
-   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||fam||'',mode:(th&&th.mode)||mode||'',nier,saved,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
+   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
   });
   const lookOf=x=>x.chosen+'-'+x.mode;
+  const basicDark=x=>x.slug==='basic-dark'&&x.chosen==='basic'&&x.mode==='dark'&&!x.nier;
   // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
   //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
   //   no idle/settling delay is introduced into a measured reload.
@@ -43,13 +47,36 @@ export const tests = {
   await t.check('the run boots in the look it saved ('+savedLook+')',
    !!bootB.chosen&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
    JSON.stringify({bootA,bootB,savedLook}));
+  // the run's saved Project rows, put back after SW01 so the rest of this file still opens in the run's own look
+  const inherited=await f.evaluate(()=>{
+   const s=PM12_KIMI.getState().settings||{};
+   return {theme:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};
+  });
+  // the calibrated scene, saved the way a person saves it (Settings' own Theme and Light-or-dark rows): a refused
+  //   write paints without saving, and its return value says so. Setup only: the paint is waited for before the first
+  //   measured reload, and nothing is waited for inside one.
+  const calibratedRows=await f.evaluate(()=>{
+   const accepted=[PM12_KIMI.setSettingFromHost('general.visual.theme','Basic Dark'),PM12_KIMI.setSettingFromHost('general.visual.theme-mode','Dark')];
+   const s=PM12_KIMI.getState().settings||{};
+   return {accepted,theme:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};
+  });
+  await t.check('SW01 saves Basic Dark through the app\'s Theme setting before the first reload',
+   calibratedRows.accepted.every(x=>x===true)&&calibratedRows.theme==='Basic Dark'&&calibratedRows.mode==='Dark',
+   JSON.stringify({inherited,calibratedRows}));
+  await f.waitForFunction(()=>document.documentElement.getAttribute('data-theme')==='basic-dark'&&!(window.PM_LOOK_COVERED&&PM_LOOK_COVERED()),null,{timeout:20000}).catch(()=>{});
+  await t.page.waitForTimeout(500);
+  const calibrated=await look();
+  t.log('calibrated look '+JSON.stringify(calibrated));
+  await t.check('SW01 measures the calibrated Basic Dark scene',
+   basicDark(calibrated)&&calibrated.w===1024&&calibrated.h===480&&!calibrated.cover,JSON.stringify(calibrated));
   for(let i=0;i<Number(t.args.reps||10);i++) {
    await t.page.mouse.move(0,0);
    await f.goto(url+'?o55=off&first-paint-reload='+i,{timeout:30000});
    await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready);
    await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
    const frame=await look();
-   await t.check('fresh '+savedLook+' Home after reload '+i,frame.w===1024&&frame.h===480&&lookOf(frame)===savedLook&&!frame.cover,JSON.stringify({savedLook,frame}));
+   t.log('measured reload '+i+' '+lookOf(frame)+' slug '+frame.slug+' '+JSON.stringify({w:frame.w,h:frame.h,cover:frame.cover}));
+   await t.check('fresh Basic Dark Home after reload '+i,frame.w===1024&&frame.h===480&&basicDark(frame)&&!frame.cover,JSON.stringify({frame}));
    const b=f.locator('#pmRoot [data-action="open-activity"]').first();
    await f.evaluate(installActivityInputProbe);
    await f.evaluate(()=>{
@@ -83,6 +110,15 @@ export const tests = {
     !paint.error&&paint.input.trusted&&paint.elapsed>=0&&paint.elapsed<=500);
    await t.equal('cover click avoids full transcript render '+i,await f.evaluate(()=>window.__activityClickRenders),0);
    await t.painted(f.locator('#pmRoot .activity-panel.cover'));
+  }
+  // put the run's own saved look back, so nothing measured after SW01 reads the calibration as the run's look
+  if(inherited.theme&&inherited.theme!==calibratedRows.theme){
+   const back=await f.evaluate(rows=>{
+    const accepted=[PM12_KIMI.setSettingFromHost('general.visual.theme',rows.theme),PM12_KIMI.setSettingFromHost('general.visual.theme-mode',rows.mode)];
+    const s=PM12_KIMI.getState().settings||{};
+    return {accepted,theme:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};
+   },inherited);
+   t.log('restored the run look '+inherited.theme+'/'+inherited.mode+' '+JSON.stringify(back));
   }
  },
  'SW01 press builds no Activity preview, keyboard focus does': async t => {
