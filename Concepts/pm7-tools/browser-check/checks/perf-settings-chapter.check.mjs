@@ -649,10 +649,15 @@ async function restoredFocusRow(t, f, surface, dir) {
    must be the box the body rests at once the opening has ended, within 1 px (PM7PERF-R92-ENDPOINT-BOX). A box's
    scrollable overflow, which this row compared before, counts the translateY(10px) the reveal puts on a section it
    has not shown yet, so it moved by 10 px with the reveal's timing and the row flipped between pass and fail.
+   Glass adds PM7PERF-R92-GLASS-ADOPTION: a section keeps its 1 px border until glass.js adopts it, the opening
+   measured the body while it still had them, and the panel snapped 2 px a section at its end. So the row reads the
+   sections in the opening's first frame, requires every one of them borderless there whether or not it is adopted,
+   and in Glass requires the opening to have been taken while at least one was still unadopted: a page that let every
+   section adopt first (d567723d68, Glass-only order) opened 4 px too tall and passed as though it were fixed.
    Main is the eager control; a page with the first-screen wrapper must prove pending groups at the click. */
 const ARM_MORE = () => {
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
-	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), clicked: false, done: false, animations: 0 };
+	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), attempts: [] };
 	/* A box at a given height: put the height on the element for one read and take it off again in the same task, so
 	   no frame is painted with it. The rect, not scrollHeight: a section the reveal has not shown yet is translated
 	   10 px down, which is inside a box's scrollable overflow but outside its painted box. */
@@ -673,69 +678,125 @@ const ARM_MORE = () => {
 		const v = t.slice(t.indexOf('(') + 1, t.lastIndexOf(')')).split(',').map(Number);
 		return (v.length === 16 ? v[13] : v[5]) || 0;
 	};
-	const collect = (body) => {
-		R.natural = body.scrollHeight;
-		R.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
-		const b = body.getBoundingClientRect(), end = R.endpoint ?? R.natural;
-		R.bodyHeight = b.height;
+	/* What the opening's body holds of Glass: glass.js adopts a section a frame or more after the frame the
+	   disclosure opens in and leaves data-lg-kind on it, and a section carries no border from its adoption on (on a
+	   page with the Glass fix, from the first frame at all). Read in the opening's first frame. */
+	const readSections = (body) => {
+		const cards = [...body.querySelectorAll('section.settings-section')].map(s => {
+			const cs = getComputedStyle(s);
+			return {
+				id: s.getAttribute('data-section-id') || s.id || '(no id)',
+				adopted: s.hasAttribute('data-lg-kind'),
+				borders: ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs.getPropertyValue('border-' + k.toLowerCase() + '-width')) || 0)
+			};
+		});
+		return { cards, widest: cards.reduce((w, c) => Math.max(w, ...c.borders), 0), unadopted: cards.filter(c => !c.adopted).length };
+	};
+	const collect = (body, A) => {
+		A.natural = body.scrollHeight;
+		A.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
+		const b = body.getBoundingClientRect(), end = A.endpoint ?? A.natural;
+		A.bodyHeight = b.height;
 		const rows = [...body.querySelectorAll('.setting-row')].filter(n => n.getBoundingClientRect().height > 0);
-		R.rows = rows.length;
+		A.rows = rows.length;
 		/* The endpoint is the opening's final clip box, so a row past it is clipped even if the box later grows; but a
 		   section the reveal has not finished showing is drawn that much lower, and the opening's end (245-255 ms) can
 		   come before the reveal's 260 ms, so the shift is taken off before a row is called clipped. */
-		R.clipped = rows.map(n => { const r = n.getBoundingClientRect(), ty = revealShift(n); return {id:n.id, top:r.top-ty-b.top, bottom:r.bottom-ty-b.top}; }).filter(r => r.top < -1 || r.bottom > end + 1);
+		A.clipped = rows.map(n => { const r = n.getBoundingClientRect(), ty = revealShift(n); return {id:n.id, top:r.top-ty-b.top, bottom:r.bottom-ty-b.top}; }).filter(r => r.top < -1 || r.bottom > end + 1);
 		/* What the opening's last frame paints: its final keyframe applied to the body, which keeps that height once the
 		   animation has finished (a running animation overrides the element's own height). */
-		if (R.animations && Number.isFinite(R.endpoint)) R.endBox = boxAt(body, R.endpoint);
+		if (A.animations && Number.isFinite(A.endpoint)) A.endBox = boxAt(body, A.endpoint);
 		/* The box the body rests at, read two frames after the opening ended, when the animation no longer applies. */
-		requestAnimationFrame(() => requestAnimationFrame(() => { R.rest = boxOf(body); R.done = true; }));
+		requestAnimationFrame(() => requestAnimationFrame(() => { A.rest = boxOf(body); A.done = true; }));
 	};
 	const click = e => {
 		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary');
 		if (!sum || !root.contains(sum) || sum.parentElement.open) return;
-		const d = sum.parentElement;
-		R.clicked = true; R.pendingClick = d.querySelectorAll('[data-o55-fill="pending"]').length;
-		R.closedClick = !d.open;
-		R.reduced = document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-		/* Native Reduced Motion has no animation; toggle is delivered after its default action/fill. */
-		if (R.reduced) d.addEventListener('toggle', () => queueMicrotask(() => collect(d.querySelector(':scope > .pm51-advanced-body'))), { once: true });
+		const d = sum.parentElement, body = d.querySelector(':scope > .pm51-advanced-body');
+		/* every opening is its own attempt, so a retry inherits nothing from the opening before it */
+		const A = { n: R.attempts.length + 1, deferred: R.deferred, closedClick: !d.open };
+		A.pendingClick = d.querySelectorAll('[data-o55-fill="pending"]').length;
+		A.reduced = document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+		R.attempts.push(A); R.pending = A;
+		/* Native Reduced Motion has no animation; toggle is delivered after its default action/fill, so the sections
+		   are read in the first frame that shows them and the row is collected after it. */
+		if (A.reduced) d.addEventListener('toggle', () => queueMicrotask(() => {
+			requestAnimationFrame(() => { A.sections = readSections(body); });
+			collect(body, A);
+		}), { once: true });
 	};
 	window.addEventListener('click', click, true);
 	const beforeDefault = e => {
-		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary');
-		if (R.clicked && sum && root.contains(sum)) R.pendingBeforeDefault = sum.parentElement.querySelectorAll('[data-o55-fill="pending"]').length;
+		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary'), A = R.pending;
+		if (A && sum && root.contains(sum) && A.pendingBeforeDefault === undefined) A.pendingBeforeDefault = sum.parentElement.querySelectorAll('[data-o55-fill="pending"]').length;
 	};
 	document.addEventListener('click', beforeDefault);
 	Element.prototype.animate = function () {
-		const a = animate.apply(this, arguments);
-		if (R.clicked && this.matches('.pm51-advanced-body')) {
-			R.animations++; R.endpoint = parseFloat(a.effect.getKeyframes().at(-1).height);
-			a.finished.then(() => queueMicrotask(() => collect(this)), () => { R.cancelled = true; R.done = true; });
+		const a = animate.apply(this, arguments), A = R.pending;
+		if (A && !A.animations && this.matches('.pm51-advanced-body')) {
+			const body = this;
+			A.animations = 1; A.endpoint = parseFloat(a.effect.getKeyframes().at(-1).height);
+			/* the opening's first animation frame: the frame the body's sections are first painted in */
+			requestAnimationFrame(() => { A.sections = readSections(body); });
+			a.finished.then(() => queueMicrotask(() => collect(body, A)), () => { A.cancelled = true; A.done = true; });
 		}
 		return a;
 	};
 	R.stop = () => { window.removeEventListener('click', click, true); document.removeEventListener('click', beforeDefault); Element.prototype.animate = animate; };
 };
-async function moreOptionsRow(t, f, label, expectedReduced) {
-	await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
-	await t.page.waitForTimeout(700);
-	await f.locator('#pm-settings-root [data-global-search]').fill('general.interaction.spellcheck-words');
-	const result = f.locator('[data-search-result="setting"][data-search-payload*="general.interaction.spellcheck-words"]').first();
-	await result.waitFor({ state: 'visible', timeout: 5000 });
+async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 	await f.evaluate(ARM_MORE);
-	try {
+	/* One landing: Code & Tools, the Spelling row through the search, then the summary's native click that opens More
+	   options. From the second try on the chapter is rebuilt by a trip through General first, so the sections the
+	   opening gets carry no adoption from an opening before it. */
+	const opening = async (n) => {
+		if (n > 1) {
+			await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click();
+			await t.page.waitForTimeout(1500);
+		}
+		await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+		await t.page.waitForTimeout(700);
+		await f.locator('#pm-settings-root [data-global-search]').fill('general.interaction.spellcheck-words');
+		const result = f.locator('[data-search-result="setting"][data-search-payload*="general.interaction.spellcheck-words"]').first();
+		await result.waitFor({ state: 'visible', timeout: 5000 });
 		await result.click();
 		/* Deliver the summary's native click promptly, without a mouse focus scroll changing which sections reveal.
 		   This invokes the existing disclosure/default action; it does not call a fill or animation implementation. */
-		await f.locator('#workspace-stage details.pm51-advanced > summary').first().evaluate(n => n.click());
-		await f.waitForFunction(() => window.__pscMore.done, null, { timeout: 5000 }).catch(() => {});
-		const r = await f.evaluate(() => { const { stop, ...r } = window.__pscMore; return r; });
+		await f.locator('#workspace-stage details.pm51-advanced > summary').first().evaluate(node => node.click());
+		await f.waitForFunction(n => { const a = window.__pscMore.attempts; return a.length >= n && !!a[n - 1].done; }, n, { timeout: 20000 }).catch(() => {});
+		return f.evaluate(n => window.__pscMore.attempts[n - 1] || null, n);
+	};
+	try {
+		/* An opening is only worth judging if it was measured at all (the product's own opening animation ran and the
+		   body's sections were read in its first frame) and, in Glass, if Glass had not adopted them all before it was
+		   measured. A try that gives neither is not a pass: the opening is taken again from a rebuilt chapter, up to 3
+		   times, and never measuring one before adoption is a fail, never a pass. */
+		const tried = [];
+		let r = null;
+		const measured = (x) => !!(x && x.done && !x.cancelled && x.sections && (x.reduced || x.animations === 1));
+		for (let n = 1; n <= 3; n++) {
+			r = (await opening(n)) || {};
+			tried.push(`#${n} ${r.sections ? `${r.sections.unadopted} of ${r.sections.cards.length} unadopted, widest border ${r.sections.widest}px` : 'no sections read'}${r.animations ? '' : ', no opening animation'}`);
+			if (measured(r) && (!glass || expectedReduced || r.sections.unadopted > 0)) break;
+			t.log(`${label}: opening ${n} was not usable (${r.sections ? `every section already adopted by Glass (${r.sections.unadopted} unadopted)` : `no sections were read${r.animations ? '' : ' and the product opened without an animation'}`}); taking the opening again from a rebuilt chapter`);
+		}
+		const couldMeasure = !glass || expectedReduced || !!(measured(r) && r.sections.unadopted > 0);
+		const sections = (r.sections && r.sections.cards) || [];
 		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
-		t.log(`${label}: deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
-		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, r.clicked && r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify(r));
-		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify(r));
-		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify(r));
+		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
+		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, !!r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify({ opening: r.n, tried, pendingClick: r.pendingClick, closedClick: r.closedClick }));
+		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify({ opening: r.n, pendingBeforeDefault: r.pendingBeforeDefault }));
+		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify({ opening: r.n, done: r.done, cancelled: r.cancelled, pendingEnd: r.pendingEnd, rows: r.rows }));
 		await t.check(`${label}: disclosure uses the requested motion state`, r.reduced === expectedReduced, `requested ${expectedReduced}, observed ${r.reduced}`);
+		if (glass) {
+			/* A section's 1 px border is what the opening measured before the Glass fix: it must be gone in the first
+			   frame the opening is painted in, adopted or not, and the reading must have been taken before adoption. */
+			const bordered = sections.filter(c => c.borders.some(w => w > 0));
+			await t.check(`${label}: no Glass section in the More options body has a border in the opening's first frame`, couldMeasure && sections.length > 0 && bordered.length === 0,
+				!sections.length ? 'no section.settings-section was found in the More options body' : !couldMeasure ? `could not measure before adoption: every opening (${tried.join('; ')}) met all sections adopted` : bordered.map(c => `${c.id} ${c.borders.join('/')}px${c.adopted ? ' (adopted)' : ''}`).join('; '));
+			await t.check(`${label}: the opening was measured before Glass adopted a section`, couldMeasure,
+				couldMeasure ? `${sections.filter(c => !c.adopted).length} of ${sections.length} sections were still unadopted in the opening's first frame (${tried.join('; ')})` : `could not measure before adoption after ${tried.length} openings: ${tried.join('; ')}`);
+		}
 		/* Judged on the box the last frame paints against the box the body rests at, both read as rects: an un-revealed
 		   section's translateY(10px) is in scrollHeight but not in either box, so the row no longer follows the reveal's
 		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
@@ -743,7 +804,6 @@ async function moreOptionsRow(t, f, label, expectedReduced) {
 		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0, JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish'));
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
-
 // PM7PERF-SETCHAPTER-SELECTALL-MAC-KEY-REMOTE: Playwright resolves ControlOrMeta on the DRIVER's platform, so a
 // Linux driver sent Control+A to Mac Chrome and the five native selection rows failed (astra-max-15: Command+A
 // selected Terminal colors and the editing words in all four native editor controls on both pages). Choose the
@@ -2074,7 +2134,7 @@ for (const surface of ['normal', 'sandbox']) {
 		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light,glass-dark,glass-light').split(',')) {
 			await setLookBySetting(t, f, look);
 			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
-			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced);
+			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced, look.startsWith('glass'));
 		}
 	};
 }
