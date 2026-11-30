@@ -489,6 +489,19 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         self.prepare_owner_split(scope=[2])
         self.assert_owner_split_result("pinned scope does not cover closure line 1")
 
+    def test_initial_receipt_cannot_name_another_packet(self) -> None:
+        """T288 (T273 review Sol high r1 finding 1): an initial receipt's declared packet_sha256 is
+        checked against the packet the record says that reviewer was shown."""
+        self.prepare_owner_split(sol_initial={"packet_sha256": "0" * 64})
+        self.assert_owner_split_result("names a different packet than its record")
+
+    def test_initial_receipt_cannot_declare_other_anchor_hashes(self) -> None:
+        """T288: an initial receipt's dependency_hashes_at_recheck is checked against the record's
+        snapshot, as the final path already checks its own declaration."""
+        self.prepare_owner_split(sol_initial={"dependency_hashes_at_recheck": {
+            "Plans/Fixture.md#unit=FIX-404": "0" * 64}})
+        self.assert_owner_split_result("declares anchor hashes that differ from the record's snapshot")
+
     def test_owner_split_receipt_must_reference_initial_evidence(self) -> None:
         self.prepare_owner_split(missing_split_field="initial_evidence_sha256")
         self.assert_owner_split_result("needs initial_evidence_path")
