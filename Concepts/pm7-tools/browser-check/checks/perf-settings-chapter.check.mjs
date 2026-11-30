@@ -645,11 +645,25 @@ async function restoredFocusRow(t, f, surface, dir) {
 }
 
 /* R92 P1: search lands at Spelling with the later More options groups still pending. Observe the real opening
-   animation without delaying any callback: its last height must match the filled body's natural scrollHeight.
+   animation without delaying any callback and judge the box it paints: the box its final keyframe gives the body
+   must be the box the body rests at once the opening has ended, within 1 px (PM7PERF-R92-ENDPOINT-BOX). A box's
+   scrollable overflow, which this row compared before, counts the translateY(10px) the reveal puts on a section it
+   has not shown yet, so it moved by 10 px with the reveal's timing and the row flipped between pass and fail.
    Main is the eager control; a page with the first-screen wrapper must prove pending groups at the click. */
 const ARM_MORE = () => {
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
 	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), clicked: false, done: false, animations: 0 };
+	/* A box at a given height: put the height on the element for one read and take it off again in the same task, so
+	   no frame is painted with it. The rect, not scrollHeight: a section the reveal has not shown yet is translated
+	   10 px down, which is inside a box's scrollable overflow but outside its painted box. */
+	const boxOf = (n) => { const b = n.getBoundingClientRect(); return { width: b.width, height: b.height }; };
+	const boxAt = (n, height) => {
+		const prev = n.style.height;
+		n.style.height = height + 'px';
+		const b = boxOf(n);
+		n.style.height = prev;
+		return b;
+	};
 	const collect = (body) => {
 		R.natural = body.scrollHeight;
 		R.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
@@ -659,7 +673,11 @@ const ARM_MORE = () => {
 		R.rows = rows.length;
 		/* The endpoint is the opening's final clip box; checking only the post-animation box hides a snap. */
 		R.clipped = rows.filter(n => { const r = n.getBoundingClientRect(); return r.top < b.top - 1 || r.bottom > b.top + end + 1; }).map(n => ({id:n.id, top:n.getBoundingClientRect().top-b.top, bottom:n.getBoundingClientRect().bottom-b.top}));
-		R.done = true;
+		/* What the opening's last frame paints: its final keyframe applied to the body, which keeps that height once the
+		   animation has finished (a running animation overrides the element's own height). */
+		if (R.animations) R.endBox = boxAt(body, R.endpoint);
+		/* The box the body rests at, read two frames after the opening ended, when the animation no longer applies. */
+		requestAnimationFrame(() => requestAnimationFrame(() => { R.rest = boxOf(body); R.done = true; }));
 	};
 	const click = e => {
 		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary');
@@ -701,12 +719,16 @@ async function moreOptionsRow(t, f, label, expectedReduced) {
 		await f.locator('#workspace-stage details.pm51-advanced > summary').first().evaluate(n => n.click());
 		await f.waitForFunction(() => window.__pscMore.done, null, { timeout: 5000 }).catch(() => {});
 		const r = await f.evaluate(() => { const { stop, ...r } = window.__pscMore; return r; });
-		t.log(`${label}: deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, clipped ${JSON.stringify(r.clipped)}`);
+		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
+		t.log(`${label}: deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
 		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, r.clicked && r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify(r));
 		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify(r));
 		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify(r));
 		await t.check(`${label}: disclosure uses the requested motion state`, r.reduced === expectedReduced, `requested ${expectedReduced}, observed ${r.reduced}`);
-		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && Math.abs(r.endpoint - r.natural) <= 1, `endpoint ${r.endpoint}; natural ${r.natural}; animations ${r.animations}`);
+		/* Judged on the box the last frame paints against the box the body rests at, both read as rects: an un-revealed
+		   section's translateY(10px) is in scrollHeight but not in either box, so the row no longer follows the reveal's
+		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
+		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
 		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0, JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish'));
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
