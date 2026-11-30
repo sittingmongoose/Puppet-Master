@@ -4,7 +4,7 @@ Source: `Plans/Planning_Ledger_System.md`
 
 Source lines: L1034-L1298
 
-Source SHA256: `d5ac2c4124a696bc79670e62af212cfdaddcb658d4f2e6cea8bbea244ea0d286`
+Source SHA256: `702cc87249d9bdb5fe0c70bc1d25b7bd14c13508d7fae9042b5c14e2931e276e`
 
 ---
 
@@ -109,7 +109,7 @@ Native Ledger Service event types (PLS-019). A turn appends the event or events 
 
 | `event_type` | Appended when | Payload fields and types |
 | --- | --- | --- |
-| `ledger_opened` | A native ledger is created; it is the first event of a newly created ledger and is never appended to a ledger that already has an event, so a ledger imported from a bootstrap ledger has none (PLS-002, PLS-009, PLS-015, and PLS-020 for a Deep Plan session). | `ledger_profile`: enum `prd_builder`, `planning_run`, `compile_source` or `assistant_deep_plan` (topics are `topic_id`-scoped records inside their Planning Run ledger, PLS-014); `owner_ref`: non-empty string, the PRD Builder workspace, PlanningRun, compile source or DeepPlanLedgerSession the ledger backs; `summary`: non-empty string. |
+| `ledger_opened` | A native ledger is created; it is the first event of a newly created ledger and is never appended to a ledger that already has an event, so a ledger imported from a bootstrap ledger has none, and that ledger's profile is the `ledger_profile` of its operating capsule (PLS-009), `bootstrap_planning` in `Plans/ledgers/v2/capsules/bootstrap_planning.operating_capsule.json` (PLS-002, PLS-009, PLS-015, and PLS-020 for a Deep Plan session). | `ledger_profile`: enum `prd_builder`, `planning_run`, `compile_source` or `assistant_deep_plan` (topics are `topic_id`-scoped records inside their Planning Run ledger, PLS-014); `owner_ref`: non-empty string, the PRD Builder workspace, PlanningRun, compile source or DeepPlanLedgerSession the ledger backs; `summary`: non-empty string. |
 | `exchange_recorded` | A substantive PRD Builder, Planning Wizard or Deep Plan conversation exchange (PLS-006, PLS-014). | `turn_id`: non-empty string, the turn its `commit_turn` commits; `message_refs`: array of at least one unique non-empty string, the exchange's user and assistant messages; `summary`: non-empty string. |
 | `command_recorded` | A user command, other than `cmd.prd_builder.source.import` (which records `source_intake_recorded`), whose committed effects write the ledger, such as `cmd.prd_builder.answer.upsert` (receipt effect `append_event`), the PRD Builder annotation, conflict, reopen and revision commands, and Planning Wizard topic operations and amendments. | `turn_id`: non-empty string; `command_id`: non-empty string, the canonical catalog id (a compatibility alias is recorded as the canonical id it projects to); `dispatch_id`: non-empty string, the `dispatch_id` of the command's response (`Plans/ui_command_response.schema.json`); `summary`: non-empty string. |
 | `source_intake_recorded` | PRD Builder source intake, projection, extraction or controller reduction results are recorded (PLS-014; the `source_manifest`, `source_projection`, `extraction_result` and `reduction_receipt` records of `Plans/prd_planning_runtime_contracts.json`). | `turn_id`: non-empty string; `source_ids`: array of at least one unique non-empty string; `receipt_refs`: array of at least one unique non-empty string, the intake, projection, extraction and reduction receipts recorded; `summary`: non-empty string. |
@@ -124,8 +124,8 @@ OpenItemUpdate, the item of `commit_turn` `open_item_updates[]`. Every field is 
 | --- | --- | --- |
 | `item_kind` | enum `question`, `blocker` or `conflict` | Question and blocker records (PLS-006, PLS-009) and PRD conflict records (PRDB-007, PRDB-011). |
 | `record_id` | non-empty string | The open item's record. |
-| `record_revision` | non-negative integer | That record's revision after this turn's upsert. |
-| `change` | enum `opened`, `updated`, `deferred`, `resolved` or `reopened` | What the turn did to the open item: `deferred` only for a question the turn defers; for a conflict, `opened` when it is first recorded and while its `resolution_state` stays `blocked_requires_user_decision`, `resolved` when it becomes a `resolved_by_*` state, `reopened` when a reopen reruns its tie-break, and `updated` when its claims change under a standing resolution. |
+| `record_revision` | non-negative integer | That record's revision after this turn's upsert; a record imported from a bootstrap ledger starts at revision 0, its `ledger_core` record carrying no revision field (`Plans/ledgers/v2/schemas/ledger_core.schema.json`). |
+| `change` | enum `opened`, `updated`, `resolved` or `reopened` | What the turn did to the open item: for a conflict, `opened` when it is first recorded, `resolved` when it becomes a `resolved_by_*` state, `reopened` when a reopen reruns its tie-break, and `updated` for any other change, including a competing claim that joins while the record stays `blocked_requires_user_decision` or under a standing resolution; for a question or blocker, `opened` when it is first recorded, `resolved` when it is answered or cleared, and `updated` for any other change. |
 
 RecoveryConflict, the item of `recover_turn` `conflict_records[]`: one disagreement among the append log, records, projections and handoff state, which must all agree before `ledger_sync_blocked` clears (PLS-015). Every field is required, and each `conflict_kind` fixes its `repair_action` and which comparison fields are null.
 

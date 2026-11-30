@@ -12716,7 +12716,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1107,
+      "line_count": 1108,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "4ea0225b26eeb68b7a58d27ce15a3fe180445ff7b2658d8f152da1e32be95416",
+      "sha256": "155ee89508191883d09c5eaa04f3d337ea786ce37f4b97f75c3960ff55c64993",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -17275,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "d5ac2c4124a696bc79670e62af212cfdaddcb658d4f2e6cea8bbea244ea0d286",
+      "sha256": "702cc87249d9bdb5fe0c70bc1d25b7bd14c13508d7fae9042b5c14e2931e276e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17780,7 +17780,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "5bce5558012c3db63725cea1164efe9210e447abb76e4383a227ec85fb57b0f8",
+      "sha256": "5904c30fac4f3b9cf974248d46ee7a15ce5e4e5c7e715b90b6cb3697cc73e704",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25308,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T19:16:22Z",
+  "generated_at_utc": "2026-11-30T20:21:54Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

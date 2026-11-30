@@ -4,7 +4,7 @@ Source: `Plans/PRD_Builder.md`
 
 Source lines: L1547-L1580
 
-Source SHA256: `5bce5558012c3db63725cea1164efe9210e447abb76e4383a227ec85fb57b0f8`
+Source SHA256: `5904c30fac4f3b9cf974248d46ee7a15ce5e4e5c7e715b90b6cb3697cc73e704`
 
 ---
 
