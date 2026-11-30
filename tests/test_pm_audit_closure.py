@@ -3197,5 +3197,25 @@ class PmAuditClosureParseCacheTests(unittest.TestCase):
         self.assertIsNone(pm_audit_closure._VALIDATION_CACHE)
 
 
+class PmAuditClosureCanonicalDigestTests(unittest.TestCase):
+    """T292: every canonical digest reports an escaped surrogate instead of raising UnicodeEncodeError."""
+
+    def test_packet_row_and_record_digests_report_an_escaped_surrogate(self) -> None:
+        for name in ("packet_row_digest", "reaudit_record_sha256"):
+            digest = getattr(pm_audit_closure, name)
+            with self.subTest(digest=name):
+                with self.assertRaises(pm_audit_closure.AnchorError) as raised:
+                    digest({"note": "\ud800"})
+                self.assertIn("cannot be digested as UTF-8 JSON", str(raised.exception))
+                self.assertIn("surrogates not allowed", str(raised.exception))
+
+    def test_digests_are_unchanged_for_plain_json(self) -> None:
+        value = {"claim": "The row states the repair.", "line": 1}
+        self.assertEqual(pm_audit_closure.packet_row_digest(dict(value, packet_row_digest="0" * 64)),
+                         pm_audit_closure.sha256_text(pm_audit_closure.canonical_json(value)))
+        self.assertEqual(pm_audit_closure.reaudit_record_sha256(value),
+                         pm_audit_closure.sha256_text(pm_audit_closure.canonical_json(value)))
+
+
 if __name__ == "__main__":
     unittest.main()
