@@ -98,7 +98,10 @@ async function frameOffset(t) {
 
 async function run(t, mode) {
 	const looks = t.args.looks ? String(t.args.looks).split(',') : LOOKS;
-	await t.newContext({ viewport: { width: 1390, height: 900 }, deviceScaleFactor: 1 });
+	// TOOLS-REC-STAGE-SYMBOL-NEWCONTEXT: this asked for a new context, which a recording refuses (README: a recording takes no
+	//   new window), so the check could not be filmed at all. It asks for the size instead, and the capture's own pixel scale is
+	//   read back from the first plate rather than assumed to be 1 (a recording keeps the window's own device scale).
+	await t.viewport(1390, 900);
 	await t.emulate({ reducedMotion: 'reduce' });
 	for (const look of looks) {
 		await t.step(`${look} ${mode}`, async () => {
@@ -114,13 +117,14 @@ async function run(t, mode) {
 				const clip = { x: Math.round(off.x + built.x), y: Math.round(off.y + built.y), width: 480, height: 480 };
 				const shot = async (m) => { await f.evaluate(PAINT5, m); await t.page.waitForTimeout(50); return decodePng(await t.page.screenshot({ clip, animations: 'disabled', caret: 'hide' })); };
 				const A = await shot(''), B = await shot('g'), C = c.frame.point ? null : await shot('f');
+				const k = SCALE * (A.width / clip.width);   // prop units to plate pixels, whatever the capture's device scale
 				await f.evaluate(PAINT5, '');
 				if (t.args.crops && ['restore', 'forge'].includes(c.prop) && c.frame.point) await t.crop(`${c.prop}-visible-face-${look}-${mode}`,
 					{ x: off.x + built.x + 156, y: off.y + built.y + 160, width: 168, height: 168 }, `${c.prop} emblem centred in its visible field, native 2 px per prop unit`);
 				const g = inkBox(A, B);
-				const fc = c.frame.point ? { cx: (120 + c.frame.point[0]) * SCALE, cy: (120 + c.frame.point[1]) * SCALE } : inkBox(A, C);
+				const fc = c.frame.point ? { cx: (120 + c.frame.point[0]) * k, cy: (120 + c.frame.point[1]) * k } : inkBox(A, C);
 				if (!g || !fc) { fails.push(`${c.id}: ${!g ? 'no symbol ink' : 'no frame ink'}`); continue; }
-				const dx = +((g.cx - fc.cx) / SCALE).toFixed(2), dy = +((g.cy - fc.cy) / SCALE).toFixed(2);
+				const dx = +((g.cx - fc.cx) / k).toFixed(2), dy = +((g.cy - fc.cy) / k).toFixed(2);
 				log.push(`${c.id} ${dx},${dy}`);
 				if (Math.abs(dx) > TOL || Math.abs(dy) > TOL) fails.push(`${c.id}: symbol ink centre off by dx ${dx}, dy ${dy} units`);
 			}

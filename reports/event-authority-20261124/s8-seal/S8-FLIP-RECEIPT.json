@@ -1,0 +1,64 @@
+{
+  "schema_id": "pm.event_authority.s8_seal_flip_receipt.v1",
+  "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+  "denominator_path": "Plans/.audits/event-authority-2026-08-12/closed-world-census/denominator/FRESH_CENSUS_DENOMINATOR.json",
+  "denominator_sha256_before": "13b371aa2be58bfc86329052de2d2ad8688701569759c744803e0b1ce7ef73e9",
+  "denominator_sha256_after": "1d1c4e74286294cd91127983716bd43c98aa6dca8c47971337b7476d05679029",
+  "freeze_digest_sha256": "b93ef8493d91b69beefbcfc9498e72fc01af9cabbbcd9259e684f3c15e540d56",
+  "admitted_persisted_event_families_count": 255,
+  "frozen_validator_sha256": "b147459618e1c7f13ab1ba73ac03d270d40c8703690bd00239e3ac3d10ed3456",
+  "recount_source_map": {
+    "path": "/mnt/Cursor/archive/PuppetMaster-Evidence/event-authority-20261104/drafts/CA-SEAL2/resume/source-locations.json",
+    "sha256": "154b4a3f4f89faa79d96b08b3600a9d947ea741004d58c3107aa005bca25360a"
+  },
+  "frozen_receipt_before_sha256": "7676c114670181714fd8f620ea5375512ad6745af0855ceb8e7605c495c977a1",
+  "frozen_receipt_after_sha256": "6d468516a9cf2116b096e1aa5a835ead00e8a372e1f5c9c760708fc68097cd1f",
+  "before": {
+    "pass": false,
+    "complete_denominator_known": false,
+    "contract_depth_complete": false,
+    "bulk_registration_allowed": false,
+    "failure_errors": [
+      "fresh_census_denominator_not_closed"
+    ],
+    "seal_prerequisites_met": true,
+    "fresh_denominator_closed": false,
+    "recount_complete": true,
+    "recount_verified_sources": 597,
+    "provisional": 0,
+    "evidence_gap_blocking": 0,
+    "fresh_denominator_size": 255
+  },
+  "after": {
+    "pass": true,
+    "complete_denominator_known": true,
+    "contract_depth_complete": true,
+    "bulk_registration_allowed": false,
+    "failure_errors": [],
+    "seal_prerequisites_met": true,
+    "fresh_denominator_closed": true,
+    "recount_complete": true,
+    "recount_verified_sources": 597,
+    "provisional": 0,
+    "evidence_gap_blocking": 0,
+    "fresh_denominator_size": 255
+  },
+  "resolved_closure_blockers": [
+    {
+      "blocker": "registered_contract_depth_incomplete: August consumer/checkpoint authority remains OWNER_REQUIRED",
+      "resolution": "DL-449 (Plans/Decision_Log.md, E-CARDS-2 8.a) removed the August consumer/checkpoint write authority; the frozen check at this head reports no registered_contract_depth_incomplete failure (both August rows 12/12 PASS with Plans citations).",
+      "verified_at_head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+    },
+    {
+      "blocker": "individual_dispositions_provisional: 2 August rows",
+      "resolution": "The individual-disposition ledger refresh of 2026-11-04 set both August rows provisional=false; the frozen check at this head counts provisional = 0.",
+      "verified_at_head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+    },
+    {
+      "blocker": "individual_dispositions_evidence_gap_blocking: context.compaction.completed escalation requires Step 6 contract and retained CPU gaps remain",
+      "resolution": "DL-040 (Plans/Decision_Log.md) supplies the owner-backed EventRecord and RP-AUTHORITY-INDEFINITE@1.0.0 retention for context.compaction.completed; the frozen check at this head counts evidence_gap_blocking = 0 and no open CPU row.",
+      "verified_at_head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+    }
+  ],
+  "boundary": "Closes the fresh census denominator only. Registers nothing; bulk_registration_allowed stays false; owner decisions AUG-CP-*/COMPACT-001 unchanged."
+}
