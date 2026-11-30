@@ -78,10 +78,16 @@ the last read: the witness and the publication preflight take minutes, so `verif
 three questions again — `held/` exists, `holder.txt` reads, and its latest time is inside the 90
 minutes — immediately before it prints `PUBLISH_LEASE`, together with the ordinary route's
 single-landing admission; `--rollback-check` reads them again immediately before it reports the
-paths safe; and `publish` reads them again immediately before **each** push target. A hold that is
-released, taken over by another lander or run past the 90 minutes during a check is exit 3 there
-("the landing lock's hold ended before …"), never a lease or a push, and a target that a failing
-`publish` already pushed is still read back and reported. The
+paths safe; and `publish` reads them again immediately before **each** push target. Those later
+reads ask for the same hold, not merely a live one: the holder's own `agent:`, `branch:` and
+`commit:` lines and the `held/` directory the hold was created as are what they compare against the
+hold the lease came from. A hold that is released, re-created or taken over by another lander
+during a check is exit 3 there — "the landing lock's hold ended before …" when `held/` or its
+record is gone, "runs only under the hold its lease came from …" when the lock names someone else —
+and so is a hold whose latest time runs past the 90 minutes while the check runs. A batch member
+and a batch close re-read the holder in their own batch binding instead, which refuses a
+`batch-start:` or `batch-landing:` line that is not that batch's. Never a lease or a push, and a
+target that a failing `publish` already pushed is still read back and reported. The
 fast-forward and the worktree removal are still the lander's own steps; the tool enforces the hold
 where it can, and the rest of step 1 below is the procedure's rule.
 
@@ -856,8 +862,10 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    not the commit. A hand `git push` reaches only the first push URL and leaves the NAS behind,
    and it verifies nothing (Jared, 2026-11-26). The lease is the `PUBLISH_LEASE` the
    verification just printed (in a batch too: it is the `origin/main` the batch's previous
-   landings left), never a reread of `origin/main`. The lease must be the shared checkout's
-   current `main`, because `publish` pushes the checkout's own head.
+   landings left), never a reread of `origin/main`. The **commit** must be the shared checkout's
+   current `main` — `publish` refuses a `--commit` that is not `refs/heads/main` — and the lease
+   is the `origin/main` the verification pinned, which must be an ancestor of that commit so the
+   push is a fast-forward; the checkout's `main` is the landed commit by then, never the lease.
    After a completed fast-forward, a publication that fails is retried with the same arguments
    under the same hold: the original `PUBLISH_LEASE`, `$PM_LAND_COMMIT` and, for a Concepts-only
    landing, the same `--receipt`. The hold is part of the check: `verify` records who held the
