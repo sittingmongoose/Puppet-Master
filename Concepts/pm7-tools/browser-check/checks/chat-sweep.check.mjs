@@ -112,13 +112,19 @@ export const tests = {
    await t.painted(f.locator('#pmRoot .activity-panel.cover'));
   }
   // put the run's own saved look back, so nothing measured after SW01 reads the calibration as the run's look
-  if(inherited.theme&&inherited.theme!==calibratedRows.theme){
+  //   both rows count: on a dark system 'Match my computer' and fixed Dark show the same Theme row
+  if((inherited.theme&&inherited.theme!==calibratedRows.theme)||(inherited.mode&&inherited.mode!==calibratedRows.mode)){
    const back=await f.evaluate(rows=>{
-    const accepted=[PM12_KIMI.setSettingFromHost('general.visual.theme',rows.theme),PM12_KIMI.setSettingFromHost('general.visual.theme-mode',rows.mode)];
+    const accepted=[];
+    if(rows.theme)accepted.push(PM12_KIMI.setSettingFromHost('general.visual.theme',rows.theme));
+    if(rows.mode)accepted.push(PM12_KIMI.setSettingFromHost('general.visual.theme-mode',rows.mode));
     const s=PM12_KIMI.getState().settings||{};
     return {accepted,theme:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};
    },inherited);
    t.log('restored the run look '+inherited.theme+'/'+inherited.mode+' '+JSON.stringify(back));
+   await t.check('SW01 puts the run\'s own saved Theme and Light-or-dark rows back',
+    back.accepted.every(x=>x===true)&&(!inherited.theme||back.theme===inherited.theme)&&(!inherited.mode||back.mode===inherited.mode),
+    JSON.stringify({inherited,back}));
   }
  },
  'SW01 press builds no Activity preview, keyboard focus does': async t => {
