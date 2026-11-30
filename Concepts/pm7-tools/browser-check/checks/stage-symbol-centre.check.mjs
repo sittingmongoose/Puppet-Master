@@ -12,7 +12,6 @@
 // phone's eyes are the guards that already centred. Ten looks, both surfaces (--set sandbox picks one);
 // --set looks=a,b narrows it. About 20 s per look.
 //   browser-check run Concepts/pm7-tools/browser-check/checks/stage-symbol-centre.check.mjs --set page=<build>
-import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-light`, `${f}-dark`]);
 const TOL = 0.5, SCALE = 2;
@@ -115,7 +114,11 @@ async function run(t, mode) {
 				if (!built.ng || (!built.nf && !c.frame.point)) { fails.push(`${c.id}: frame or symbol not found (f=${built.nf} g=${built.ng})`); continue; }
 				if (c.prop === 'forge' && built.glyphTags.join(',') !== 'path,path,circle,circle,circle') { fails.push(`${c.id}: expected the branch path, merge curve and three commits, got ${built.glyphTags}`); continue; }
 				const clip = { x: Math.round(off.x + built.x), y: Math.round(off.y + built.y), width: 480, height: 480 };
-				const shot = async (m) => { await f.evaluate(PAINT5, m); await t.page.waitForTimeout(50); return decodePng(await t.page.screenshot({ clip, animations: 'disabled', caret: 'hide' })); };
+				/* PM7KIT-STAGE-SYMBOL-FILM-FLASH: a recording takes a kit's own clipped page.screenshot as asked and paints the
+				   clip's region at the window's origin for a frame, so the film showed the plate over a dark window 68 times and
+				   was no eye-witness. t.pixels is the kit's capture: on a recording it takes the window whole and crops the same
+				   device pixels here (and hides the pointer ring), and these plates are read for ink, not motion. */
+				const shot = async (m) => { await f.evaluate(PAINT5, m); await t.page.waitForTimeout(50); return t.pixels(clip); };
 				const A = await shot(''), B = await shot('g'), C = c.frame.point ? null : await shot('f');
 				const k = SCALE * (A.width / clip.width);   // prop units to plate pixels, whatever the capture's device scale
 				await f.evaluate(PAINT5, '');
