@@ -5431,10 +5431,14 @@ def _reaudit_row_identity(row: Any) -> tuple[str, str] | None:
 
 
 def _registry_introductions(root: Path, registry_ref: str, base: str) -> dict[tuple[str, str], list[tuple[str, int]]]:
-    """Re-audit row identity -> (commit, registry line), oldest first, for the ordinary commits in the
-    history of `base` whose change to the registry adds a row with that identity, at the line the
-    commit wrote it on (T308, T335). Rows are never edited and history is never rewritten, so the
-    first of them is a permanent record of the append that wrote the row and where it sat."""
+    """Re-audit row identity -> (commit, registry line), oldest first, for every commit in the history
+    of `base` whose change to the registry adds a row with that identity — merges read against their
+    first parent — at the line the commit wrote it on (T308, T325, T335). `_row_append_commit` picks
+    the append among them: an add that descends from another add of the identity is a later edit of
+    the row, not its append, and among adds that do not descend from one another the earliest author
+    date wins, then the commit id, then the registry line (T324). That tie-break cannot tell an
+    append from an edit carried with an older author date, and the catalog is keyed by identity, so
+    a row whose closure_id was renamed after its append is not in it (T329)."""
     key = (str(root), registry_ref, base)
     if key not in _REGISTRY_INTRODUCTIONS:
         # A merge commit counts too: rows written only in a merge (an evil merge, or a hand
