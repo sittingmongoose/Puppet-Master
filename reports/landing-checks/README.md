@@ -65,6 +65,18 @@ inventory trigger one re-scan. Verification exits 0 when the receipt matches and
 original checker exit. A mismatch is named and returns nonzero. The checker exit still governs
 the landing judgment.
 
+`verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
+read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
+`--rollback-check`), and `publish` asks the same question before it pushes `main`. A lock directory
+without `held/`, or a holder that is missing, empty or unreadable, is exit 3 naming the `mkdir`
+that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder. On the ordinary
+route and in `publish` the 90-minute fence is enforced too: a `holder.txt` whose latest time is
+over 90 minutes old is refused as "the 90-minute rule: nothing written for N min", because step 1
+lets the next lander clear and retake such a hold. (`--batch-start` applies the same clock as one
+of the batch's four limits, and `--batch-close` reads the holder for its own binding.) The
+fast-forward and the worktree removal are still the lander's own steps; the tool enforces the hold
+where it can, and the rest of step 1 below is the procedure's rule.
+
 ### Concepts-only landings
 
 A change that touches only `Concepts/` can be checked without the three repository checks:
@@ -93,18 +105,6 @@ finding nothing the light check missed; one of the five is recorded at 2026-11-3
 a landing uses `--compare-full` and its full check's exit, and the light check alone decides
 nothing: it never runs `run-gates`, `audit-governance` or the plan-migration check, which is exactly
 what the comparison measures.
-
-`verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
-read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
-`--rollback-check`), and `publish` asks the same question before it pushes `main`. A lock directory
-without `held/`, or a holder that is missing, empty or unreadable, is exit 3 naming the `mkdir`
-that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder. On the ordinary
-route and in `publish` the 90-minute fence is enforced too: a `holder.txt` whose latest time is
-over 90 minutes old is refused as "the 90-minute rule: nothing written for N min", because step 1
-lets the next lander clear and retake such a hold. (`--batch-start` applies the same clock as one
-of the batch's four limits, and `--batch-close` reads the holder for its own binding.) The
-fast-forward and the worktree removal are still the lander's own steps; the tool enforces the hold
-where it can, and the rest of step 1 below is the procedure's rule.
 
 The November 21, 2026 trials checked the unchanged commits listed below.
 
