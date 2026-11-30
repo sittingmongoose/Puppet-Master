@@ -1033,6 +1033,23 @@ If `--record-baseline` refuses with exit 3 because a subcheck timed out, rerun i
 `--subcheck-timeout-seconds` before committing the
 follow-up and releasing the landing lock.
 
+### Recording a baseline between landings
+
+A baseline is also re-recorded with no landing of its own, when the recorder or the readiness
+edition it binds was adopted, and the old checker accepts the additive `readiness_audit_inputs`
+field until a landing uses the new one (see "Readiness audit input identity"). Such a refresh is
+never a way to make a pending landing pass, and never during an open batch: the refreshed
+baseline's commit is not an ancestor of the batch-start. Whoever records it takes the landing lock
+for the recording and the commit, works in a full worktree at the pushed `main` (never the shared
+checkout) with `copy-inputs` run and sparse checkout disabled, and records at that `main`, so the
+commit the baseline names is one every later base descends from. `--record-baseline` rewrites
+`checks` and `buckets` wholesale and has no adoption-only mode, so compare the new
+`readiness_audit_inputs` and the readiness and closure rows it prints with the previous baseline
+before committing: a difference beyond the adopted edition's own files and rows is a validation
+result to explain, not a refresh to bless. The commit message names the edition adopted, the
+holder, and what moved in `readiness_audit_inputs`, because that commit is the only bound the
+rewrite has.
+
 ## A batch of landings shares one follow-up
 
 The rule is "Land in batches" in `AGENTS.md` and `.claude/CLAUDE.md`: one continuous hold of the landing
