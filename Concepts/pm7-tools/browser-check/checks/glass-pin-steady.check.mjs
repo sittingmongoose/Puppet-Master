@@ -570,6 +570,7 @@ export default async function (t) {
 			let pinSnapshot = null;
 			let settledScrolls = null;
 			let pinnedWitness = null;
+	let t0Shot = 0, shotMs = 0;
 			let settledWitness = null;
 
 			for (let attempt = 1; attempt <= MAX_CAPTURE_ATTEMPTS; attempt++) {
@@ -683,7 +684,23 @@ export default async function (t) {
 						rec._pinWaiters.push(() => { if (!done) { done = true; clearTimeout(tm); afterPin(); } });
 					}), isGlass);
 
+					/* The pin lives 160 ms after the last scroll event, and a full-resolution plate of this page costs about
+					   300 ms on the 1070 Ti: the "pinned" shot came back lifted and identical to the settled one, so both
+					   non-vacuity witnesses read magenta and the 0 px rows compared two unpinned frames
+					   (PM7KIT-GLASS-PIN-RAIL-WITNESS). Hold the product's own settle off while the plate is taken: a scroll on a
+					   scroller outside the two measured panels re-arms it and moves nothing that is measured. */
+					const keep = await f.evaluate(() => {
+	/* a scroll event the product's own settle listens for, dispatched on the document so it moves nothing: it re-arms
+	   the 160 ms settle timer and holds the pin while the plate is captured. No scroller position changes, so the
+	   pinned and settled plates still show the same content. */
+	window.__bcPinKeep = setInterval(() => document.dispatchEvent(new Event('scroll')), 60);
+	return 'document scroll events every 60 ms';
+});
+t.log(`${tag}: the pinned plate is held while it is captured (${keep})`);
+					t0Shot = Date.now();
 					pinnedPngBuf = await t.page.screenshot({ clip });
+					const shotMs = Date.now() - t0Shot;
+					await f.evaluate(() => { clearInterval(window.__bcPinKeep); delete window.__bcPinKeep; });
 
 					const afterInfo = await f.evaluate(() => {
 						const rec = window.__fo242;
@@ -744,7 +761,7 @@ export default async function (t) {
 				settledWitness = readWitnessPixel(sImg, sx, sy);
 				const frameValid = isGlass ? (pinnedWitness.pinned && settledWitness.unpinned) : (pinnedWitness.unpinned && settledWitness.unpinned);
 				if (frameValid) break;
-				t.log(`${tag}: attempt ${attempt}/${MAX_CAPTURE_ATTEMPTS} witness mismatch (pinned=${JSON.stringify(pinnedWitness)}, settled=${JSON.stringify(settledWitness)}); retrying`);
+				t.log(`${tag}: attempt ${attempt}/${MAX_CAPTURE_ATTEMPTS} witness mismatch (pinned=${JSON.stringify(pinnedWitness)}, settled=${JSON.stringify(settledWitness)}, plate ${shotMs} ms, pin ${Math.round(pinSnapshot.pinnedAt)} -> lift ${Math.round(pinSnapshot.unpinnedAt)}); retrying`);
 			}
 
 			const pinnedImg = decodePng(pinnedPngBuf);
