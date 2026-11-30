@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L7343-L7821
+Source lines: L7406-L7884
 
-Source SHA256: `4bf935f489987dfcc901aef5c1c845920b734e87dc134b8daca041dff4a3849d`
+Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
 
 ---
 
@@ -369,7 +369,7 @@ source_lineage:
 - Plans/FinalGUISpec.md#19.6-natural-language-invocation-feedback
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Media_Generation_and_Capabilities.md#capability-usability-semantics
+- Plans/Media_Generation_and_Capabilities.md#MGAC-092
 source_atom_ids:
 - atom-0097
 - atom-0098

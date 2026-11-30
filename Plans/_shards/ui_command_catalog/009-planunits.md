@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7137
+Source lines: L1301-L7200
 
-Source SHA256: `4bf935f489987dfcc901aef5c1c845920b734e87dc134b8daca041dff4a3849d`
+Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
 
 ---
 
@@ -1724,7 +1724,25 @@ plan_unit_id: UCC-031
 unit_type: requirement
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: cmd.github.disconnect uses empty args, deletes the GitHub token from credential storage, emits auth.github.disconnected, and affects Settings > GitHub/Auth and Dashboard auth status.
+canonical_text: >-
+  cmd.github.disconnect uses empty args, deletes the GitHub token from credential storage, emits auth.github.disconnected, and affects Settings > GitHub/Auth and Dashboard auth status.
+  Failure results, each with a declared failure code (2026-11-28 spec completeness repair; the spellings reuse
+  AuthProfileErrorCode in Plans/multi_account_contracts.schema.json): credential_unavailable when the OS credential
+  store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
+  the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
+  emitted only after the token delete succeeds, never with a failure result. Settings shows Connect when no GitHub token is
+  stored and Disconnect only when one is; reached any other way while not connected, cmd.github.disconnect is refused
+  with a not-connected error (the dispatcher's blocked_state_required with reason not connected), changing no token
+  and emitting no event (Jared, card TS-Q2, 2026-11-29). credential_unavailable is a member of the shared-runtime owner error
+  Plans/shared_runtime_command_contracts.schema.json#/$defs/command_error, whose code is an open lowercase identifier
+  rather than a closed list, with category external_dependency and retryability retry_after_state_change. The result
+  carrier for cmd.github.disconnect has provenance: gap; gap_note: that schema's command_result_envelope types command_id
+  by the closed $defs canonical_command_id enum, which does not admit cmd.github.disconnect, so no envelope can carry this
+  command's result today; a governed successor edition of that envelope that admits the command, or a GitHub-owned
+  disconnect result schema, is a separate schema task, and neither is authored here. The production wiring row
+  catalog.github_disconnect still omits its result_schema_ref, which is that row's own typed-args/result obligation and
+  not a second place the code can go. The CV-333 codes travel in UICommandResponse.error as usual, and the closed CV-333
+  code set gains no value.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -3202,6 +3220,51 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
+  A refused cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected, and its
+  refusal is declared as a shared owner error kind (Plans/Commands_System.md, Typed error vocabulary, CS-078) with,
+  where the kind alone is not enough, a failure detail (2026-11-28 spec completeness repair) - target_not_found when
+  the thread is missing or already deleted; precondition_failed with detail confirmation_required when the
+  confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the
+  dispatcher as invalid_args), with detail active_run_in_thread while a run is active in the thread, and with no
+  detail when deletion_family_available is unmet; or permission_denied. A legal hold is not a
+  failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits for the
+  hold.
+
+  Owner-refusal rule for chat commands (this unit states it for every chat unit that cites it). Result carrier -
+  ChatOwnerCommandResultV2 has no field for the kind or the detail, and its digest binds the original result on
+  replay, so a successor edition must carry them: the required ChatOwnerCommandResultV3, not yet authored in
+  Plans/application_workflow_contracts.schema.json, keeps every V2 field and adds refusal_kind (string, one of the
+  twelve shared owner error kinds of the Typed error vocabulary in Plans/Commands_System.md) and refusal_detail
+  (string,
+  present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
+  below. Presence of refusal_kind follows the outcome this rule fixes rather than a schema: a result carrying one of
+  these refusals is outcome rejected and carries the kind, and an accepted, blocked, cancelled or unknown result
+  carries neither the kind nor the detail, because every refusal here returns rejected, outcome blocked never carries
+  one, a cancelled outcome carries no response error and an outcome unknown is no refusal at all (all stated below);
+  those are the five outcomes of ChatOwnerCommandResultV2. A reader for the V2 shape and digest stays, replayed V2 results keep
+  their original bytes and digest, and authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
+  kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
+  already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
+  precondition_failed, cmd.chat.web.cancel; web_operation_not_terminal, precondition_failed,
+  cmd.chat.web.request_again; worktree_already_bound, precondition_failed, cmd.chat.worktree.create and the binding of
+  ACD-327; branch_exists, precondition_failed, cmd.chat.worktree.create; worktree_create_failed, owner_unavailable,
+  cmd.chat.worktree.create. Layers - before dispatch the dispatcher refuses with its own CV-333 code and no owner
+  result (unknown_command only for a command it does not know, invalid_args for invalid or missing arguments,
+  blocked_state_required for a declared precondition unmet at admission). After dispatch the owner refuses with one of
+  the kinds above, including precondition_failed for a condition the dispatcher did not verify at admission (one first
+  evaluated during the operation included) or one that changed after admission. The response then carries the CV-333
+  code paired with the kind (drafted, following the Goal cancellation profile in Plans/storage-plan.md) -
+  invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and
+  stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with
+  blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable. An
+  owner never returns command_not_registered through this result, and a cancelled outcome carries no response error.
+  Every refusal this rule declares returns outcome rejected, and outcome blocked never carries one: a refusal refuses
+  the request as sent and leaves nothing durably pending, which is what rejected states, while blocked belongs to an
+  admitted operation the owner parks on a declared condition, and no chat command in this catalog declares one. A
+  create the worktree owner refuses returns rejected for every kind, its precondition_failed details included, as
+  the create-worktree unit of Plans/assistant-chat-design.md states, and an indeterminate effect is no refusal at all:
+  the
+  owner outcome is unknown and the dispatcher result is recovery_required.
 
 
   Current projects-refresh contract: No project is genuine application scope, with a named fixed Computer after

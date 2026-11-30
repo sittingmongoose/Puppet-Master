@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L26550-L26608
+Source lines: L26663-L26721
 
-Source SHA256: `b22d8d433a75345bdf03e7de9d41df84ff64c38d6e518e287bca8664a62b3788`
+Source SHA256: `ef115b012b2edfb2cb2a76319815af5fe206435453cc3078bdd464d7a3012f8c`
 
 ---
 
@@ -59,7 +59,7 @@ node_compile_hint: {mode: static_registry_contract_only, create_worknodes: false
 source_lineage:
   - Plans/Crosswalk.md#c-051---touch-closure-authority-and-consumer-routing
   - Plans/DRY_Rules.md#dr-041---touch-closure-exact-key-and-no-peer-dry-rule
-  - Plans/Commands_System.md#cs-074---remaining-packet-command-production-intent-and-sole-future-handler-closure
+  - Plans/Commands_System.md#cs-074---remaining-touch-primary-command-closure
 preserved_exact_tokens: [touch_closure.json, server_command_gap_adjudication.json, expected_event_types, production-intent, future-handler, static]
 negative_constraints:
   - "Do not treat either registry as a payload, runtime, command, handler, persistence, evidence, or Event Authority owner."

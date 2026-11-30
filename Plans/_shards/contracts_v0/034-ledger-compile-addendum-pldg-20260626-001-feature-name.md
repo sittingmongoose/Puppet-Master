@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L23781-L24295
+Source lines: L23783-L24297
 
-Source SHA256: `b22d8d433a75345bdf03e7de9d41df84ff64c38d6e518e287bca8664a62b3788`
+Source SHA256: `ef115b012b2edfb2cb2a76319815af5fe206435453cc3078bdd464d7a3012f8c`
 
 ---
 
@@ -386,7 +386,7 @@ source_lineage:
 - Plans/Runtime_Artifacts_Panel.md#runtime-artifact-identity-index-and-preview-rules
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 source_atom_ids:
 - atom-0097
 - atom-0098

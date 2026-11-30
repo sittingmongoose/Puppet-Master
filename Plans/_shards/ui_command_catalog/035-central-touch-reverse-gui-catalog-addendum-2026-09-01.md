@@ -2,15 +2,15 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L15078-L15395
+Source lines: L15186-L15504
 
-Source SHA256: `4bf935f489987dfcc901aef5c1c845920b734e87dc134b8daca041dff4a3849d`
+Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
 
 ---
 
 ## Central Touch Reverse-GUI Catalog Addendum - 2026-09-01
 
-These 232 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
+These 233 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
 
 | Command | Label | Owner binding | Sole future handler | Intended GUI consumers / return |
 |---|---|---|---|---|
@@ -243,6 +243,7 @@ These 232 rows are the reverse-GUI projection of CS-074. They register no synthe
 | `cmd.backup.recovery_key.acknowledge_saved` | Backup Recovery Key Acknowledge Saved | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_acknowledge_saved` | Settings Backup recovery-key manager and protected Bootstrap recovery; Plans/Settings_System.md; return: Redacted exact-RecoverySet acknowledgement and caller focus. |
 | `cmd.backup.recovery_key.rotate` | Backup Recovery Key Rotate | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_rotate` | Settings Backup recovery-key rotation and Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Redacted add/verify-before-remove rotation receipt and caller focus. |
 | `cmd.backup.recovery_key.reencrypt` | Backup Recovery Key Reencrypt | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_reencrypt` | Settings Backup recovery-key rotation, Backup workspace, Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Exact preview/confirmation/ObservableWork result and caller focus. |
+| `cmd.backup.history.complete` | Backup History Complete | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::backup_history_complete` | Backup missing-repository-history completion, Settings Backup, Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Exact completion work/receipt and caller focus. |
 | `cmd.remote_access.tailscale.connector.check` | Remote Access Tailscale Connector Check | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_connector_check` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
 | `cmd.remote_access.tailscale.connector.restart` | Remote Access Tailscale Connector Restart | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_connector_restart` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
 | `cmd.remote_access.tailscale.identity.reset` | Remote Access Tailscale Identity Reset | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_identity_reset` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
@@ -257,7 +258,7 @@ plan_unit_id: UCC-152
 unit_type: gui_command_catalog
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: 'The 232 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
+canonical_text: 'The 233 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
   sole future handler routes, deterministic returns, and no synthetic-control requirement. DL-259 D7 B, Jared 2026-10-31:
   the existing Tailscale connector commands serve either their Server owner or the initiating native Client’s local connector.
   Request, result, error, availability, permission, IPC and receipt preserve connector_owner, owner_client_id and the
@@ -285,7 +286,7 @@ gui_classification_reason: This PlanUnit is the exact GUI reverse-coverage catal
 depends_on: [UCC-151, CS-074, FGI-013, RAS-015]
 unblocks: []
 acceptance_criteria:
-- All 232 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
+- All 233 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
 - Existing same-intent controls are rebound; nearby non-equivalent controls are not relabeled and no synthetic control
   is invented merely for coverage.
 - Disabled, keyboard, focus, accessibility, result/error, and exact-return behavior is evidenced before production certification.

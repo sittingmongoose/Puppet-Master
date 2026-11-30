@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1401-L7591
+Source lines: L1442-L7667
 
-Source SHA256: `efbaa82786f5390d7c1a17476f378a7dc31751af22946ffb10510efb3fa266bc`
+Source SHA256: `922e051f067d033ca2dc80be47f7462ce49e585064f2001ab0e63251126ea040`
 
 ---
 
@@ -263,6 +263,15 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The resolver's inputs and emitted record are declared while no route, command, function or storage port is
+    named for the resolver itself in this document, Prompt_Pipeline or the command catalog. Two neighbouring names
+    are not it: models.resolve_plans_to_code_role.v1 is the plans-to-code activation resolver (MS-139) and does
+    not cover this general request, and models.storage.capture_role_resolution.v1 is that route's capture
+    publisher. Consumers (runtime snapshots, inspectors, owner transitions) are named, but the resolver entry
+    point and the port that serves the shared record are still needed; neither is invented here.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1319,7 +1328,9 @@ unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Cost attribution is keyed by model_id, provider_id, and billing_entity when quota semantics depend on billing
-  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases.
+  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases. The key
+  is (model_id, provider_id, billing_entity) with string model and provider IDs and the optional string billing entity
+  specified in Models §3.3.1.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -1483,10 +1494,19 @@ plan_unit_id: MS-028
 unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
+canonical_text: >-
+  Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
   counting_semantics before cost or budget enforcement reads UF-085 token buckets; raw provider counts may be retained
   for audit, while legacy input_tokens/output_tokens/cache_read_input_tokens/cache_creation_input_tokens/reasoning_tokens
-  are compatibility aliases only.
+  are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
+  a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
+  Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
+  usage_event payload (pm.event_payload.usage_event.v1) has no field for token_counting_adapter_id or
+  token_counting_basis, although Plans/Contracts_V0.md asks to preserve them when provider semantics differ. Their
+  event representation is a required governed successor payload edition, pm.event_payload.usage_event.v2 (not yet registered), which carries both
+  as strings beside the v1 fields and keeps every v1 field, value and digest unchanged for historical records. The
+  successor edition is its own event-authority schema task under DL-045; this unit does not hand-widen the closed v1
+  payload and authors no v2 schema.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -4666,10 +4686,12 @@ plan_unit_id: MS-083
 unit_type: data_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: GUI disclosure and runtime filtering resolve support state, context-window limits, max-token
-  limits, fallback-chain eligibility, provenance, and requested/effective model identity from one canonical
-  machine-readable capability snapshot produced by the shared capability resolver and provider/model metadata
-  inputs.
+canonical_text: GUI disclosure and runtime filtering read support state, context-window limits, max-token limits,
+  fallback-chain candidate evidence, and provenance from the canonical capability snapshot produced by the shared
+  capability resolver and provider/model metadata inputs. Models §10.4.3 defines its typed shape, including
+  the conditional account-routing fields, and §3.3.1 types its token limits. For decision disclosure, runtime and
+  GUI consumers read requested/effective identity and fallback/clamp outcomes from the shared MS-135 resolver
+  record for that decision. The immutable run activation snapshot pins the record by models_resolution_ref.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or
   backend execution semantics rather than direct GUI presentation.
@@ -4682,7 +4704,9 @@ acceptance_criteria:
   staleness state.
 - Every control and context-window disclosure shown to the user is derivable from the snapshot without ad hoc
   UI-only logic.
-- Requested/effective model identity and fallback/clamp state remain visible to runtime and GUI consumers.
+- Requested/effective model identity and fallback/clamp outcomes come from the selected resolver record, whose
+  capability_snapshot_ref identifies the capability snapshot read by the decision.
+- The snapshot carries the typed account-routing capability metadata whenever MS-084 applies.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -6012,8 +6036,19 @@ status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Provider/model selection emits a selection_reason object carrying selected provider/model,
   precedence tier, optional fallback reason, alternatives considered, selection timestamp, and execution unit
-  identity. precedence_tier uses the versioned MS-005/099 1–6 order and names the source level/key; include
-  actual work Server/Host/Environment and null Project in app scope. Original historical audit records retain
+  identity. The Selection reason and audit trail section defines its field types and per-route alternatives[]
+  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
+  The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
+  actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
+  Selection reason and audit trail is carried on the selection_reason object itself as precedence_tier
+  (integer 1–6, the MS-005/099 level of the winning source, so no second level field is added),
+  selection_source_key (string, the winning source's own key, which is the winning tier's key on a direct selection
+  and the routing policy the pinned router input names on MS-135's router branch, because resolver_matrix_entry
+  keeps the route label)
+  and work_context (server_id, execution_host_id,
+  execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
+  so every selection route binds the actual work context the same way.
+  Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
 gui_related: false

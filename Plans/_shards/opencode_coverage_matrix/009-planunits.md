@@ -2,9 +2,9 @@
 
 Source: `Plans/OpenCode_Coverage_Matrix.md`
 
-Source lines: L264-L1197
+Source lines: L264-L1198
 
-Source SHA256: `62fa16cc201231731ed351a6f8f5993dd1df3f7996b636f0492b79ee8870a978`
+Source SHA256: `1d48b53fe4473a9e492b663600ef4f7c347e87745e41723935b192a7c81917b2`
 
 ---
 
@@ -286,7 +286,7 @@ plan_unit_id: OCM-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Coverage_Matrix.md
-canonical_text: Coverage rows 36-41 remain Covered for GUI/config wiring for Permissions, Commands, Skills, Plugins, Models, and Formatters, including FinalGUISpec.md, section 7.4A Agent Config Skills tab, Settings > Models, and dedicated tab cross-references to SSOT owner docs.
+canonical_text: Coverage rows 36-41 remain Covered for GUI/config wiring for Permissions, Commands, Skills, Plugins, Models, and Formatters, including Plans/FinalGUISpec.md#SKILLS-TAB (7.4.2 Agent Config Skills tab), Settings > Models, and dedicated tab cross-references to SSOT owner docs.
 gui_related: true
 gui_classification_reason: The unit covers GUI/user-visible audit surfaces, settings, tabs, or Doctor/currentness findings.
 split_recommended: false
@@ -322,7 +322,8 @@ preserved_exact_tokens:
 - Settings > Models
 - FinalGUISpec.md
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- §7.4A Agent Config Skills tab is the former section label for Plans/FinalGUISpec.md#SKILLS-TAB.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - These rows audit GUI wiring coverage without owning the GUI surfaces.

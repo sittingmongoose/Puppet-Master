@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1174-L6261
+Source lines: L1184-L6302
 
-Source SHA256: `804dce76322aa2a2aba6ff145e301027a9b8ff0ab05de8da2dd7db2972110368`
+Source SHA256: `d4fba5ec78d4c5931c807fff3537e04b4fbb78db57eae96814a825406998e4d5`
 
 ---
 
@@ -124,7 +124,35 @@ plan_unit_id: MGAC-004
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities, with enablement status, machine-readable disabled reasons, and setup hints.
+canonical_text: >-
+  capabilities.get returns all currently available Puppet Master capabilities, including media and provider/tool capabilities,
+  with enablement status, machine-readable disabled reasons, and setup hints. If the current runtime registry snapshot
+  cannot be read or built, it returns a structured tool error with is_error true, error_code backend_unavailable, and a message.
+  The same code is preserved in the normalized error referenced by ToolTurnSettlement.error_ref, with a
+  ToolRecoveryEnvelope with status unavailable. The recovery mapping for specific snapshot read or build failures
+  uses ToolRecoveryEnvelope's failure_class as
+  Plans/Tools.md §3.5.0A and Executor_Protocol.md §7.1 type it, one owner-set closed class, together with retryable
+  and the ToolTurnSettlement settlement_state, over the closed storage_io_class of Plans/storage-plan.md#SP-238: a
+  read that meets the redb transient-busy state consumes Storage's own budget inside the read, exactly one retry of
+  the same read after 250 ms, and an interrupted read consumes Storage's own budget inside the read, at most three
+  immediate adapter attempts, so those retries create no new Executor attempt (Executor_Protocol.md: storage retry
+  evidence always retains the same actual Executor attempt); whether each one also takes a new tool attempt_id has
+  provenance: gap; gap_note: Tools §3.5.0A gives every retry a new attempt_id and names no case for adapter retries
+  inside one Storage read. Only the read's final result is what
+  the tool maps: a read that recovers inside that budget returns the snapshot and no failure reaches the envelope,
+  while an exhausted budget is observed as failure_class storage_io carrying the final storage_io_class with no
+  retry authority left, so the tool maps retryable false, and which settlement_state that exhausted outcome
+  settles has provenance: gap; gap_note: no owner selects it, because Plans/storage-plan.md#SP-238 and
+  Executor_Protocol.md §7.1 give the retry budget to Storage inside the same syscall and keep the Executor on the
+  same attempt, and Tools §3.5.0A creates a new attempt only for a separately admitted tool retry. Every other
+  storage_io_class read failure is likewise non-retryable at the tool level and carries the same settlement_state
+  gap. A missing snapshot because no build has run, or a build that fails on
+  invalid registry content, is not retryable as a read and is not a failure_class at all: §7.1 keeps validation
+  blockers as blocked reason codes and fails an unclassified value closed as blocked_reason_code validation_blocked
+  until its owner extends the enum, so this case carries retryable false, its ToolTurnSettlement settlement_state has
+  provenance: gap; gap_note: no owner names the settlement_state for a validation blocker, and the value its failure_class field carries has provenance: gap; gap_note: §7.1's closed failure_class set has
+  no validation-blocker member and the envelope typed in Plans/Tools.md §3.5.0A has no blocked_reason_code field, so
+  the typed carrier for validation_blocked on one tool attempt is still needed. Tools §3.5.0A governs automatic retry.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false
@@ -133,6 +161,9 @@ unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - This behavior is addressable through MGAC-004 instead of broad MGAC-001 source-preserving coverage.
+- A readable current snapshot returns the capabilities array including disabled entries. An unreadable or unbuildable snapshot returns backend_unavailable via the same tool call and emits failure telemetry under MGAC-013.
+- The failed attempt's ToolTurnSettlement.error_ref resolves to the error carrying backend_unavailable and the
+  ToolRecoveryEnvelope carrying unavailable status.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:

@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L8282-L8675
 
-Source SHA256: `aceb396b96062eb065e4e43da942f91bb19e6a531f747c88d51873aa83658c39`
+Source SHA256: `be22969ddf3b090bd8464c0f95efd24339c98d72d9d44b6f8b7e981be0fac9e3`
 
 ---
 
@@ -326,7 +326,7 @@ source_lineage:
 - chat:work-through-teach-gaps
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Media_Generation_and_Capabilities.md#capability-usability-semantics
+- Plans/Media_Generation_and_Capabilities.md#MGAC-092
 source_atom_ids:
 - atom-0098
 - atom-0126

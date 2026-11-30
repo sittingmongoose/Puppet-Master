@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L26014-L26415
+Source lines: L26120-L26528
 
-Source SHA256: `b22d8d433a75345bdf03e7de9d41df84ff64c38d6e518e287bca8664a62b3788`
+Source SHA256: `ef115b012b2edfb2cb2a76319815af5fe206435453cc3078bdd464d7a3012f8c`
 
 ---
 
@@ -372,7 +372,14 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Three closed fallback-divergence requests carry exact command identity,
-  command-specific confirmation, and eight owner-revalidated CAS components;
+  command-specific confirmation, and eight owner-revalidated CAS components:
+  expected_storage_instance_id (UUID), expected_logical_root_fingerprint
+  (lowercase 64-hex), expected_root_generation (non-negative integer),
+  expected_fallback_branch_id (UUID), expected_fallback_base_ref (non-secret
+  ref), and expected_logical_head_sha256, expected_fallback_head_sha256
+  and expected_bootstrap_binding_sha256 (lowercase 64-hex SHA-256), with every
+  other request, result and receipt field as typed in
+  Plans/Contracts_V0.md#storage-fallback-divergence-command-envelopes;
   their closed results distinguish keep-logical binding selection, inactive
   fork candidate, and exact-byte encrypted dual-root custody; and one owner
   receipt supplies durable audit without an EventRecord family.

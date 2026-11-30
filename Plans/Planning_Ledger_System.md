@@ -1048,6 +1048,31 @@ canonical_text: >-
   redb indexes are projections, and markdown/export files are derived views. The service exposes append_event,
   commit_turn, recover_turn, snapshot_state, import_package, and export_package request/response shapes with CAS,
   idempotency, source_ref, actor_ref, and validation receipt fields.
+  Field types of the request and response fields the acceptance criteria name: ledger_id is a non-empty string (only
+  bootstrap ledgers use the pldg- id form of Plans/ledgers/v2/schemas/ledger_core.schema.json ledger_id); event_id,
+  turn_id,
+  last_committed_turn_id and recommended_replay_start_event_id are non-empty strings, the last two null when no turn
+  has committed or nothing needs replay; idempotency_key is a non-empty string; event_type is a non-empty string;
+  payload is a JSON object; source_ref is a nullable non-empty string; actor_ref is a non-empty string;
+  parent_event_ids[], accepted_atom_ids[], rejected_atom_ids[] and unapplied_event_ids[] are arrays of unique
+  non-empty strings; expected_projection_version, expected_current_version, committed_projection_version and
+  projection_version are non-negative integers, expected_projection_version nullable when omitted;
+  validation_receipt_ref is a non-empty string. Three shapes are gap markers: event_type values (provenance: gap;
+  gap_note: no closed list of ledger event types exists), the per-event_type payload schema (provenance: gap;
+  gap_note: no payload schema per event type exists), and the item shapes of open_item_updates[] and
+  conflict_records[] (provenance: gap; gap_note: no record shape is defined for either).
+  Failure results, each a refusal that writes nothing. After scope and authorization checks, append_event and
+  commit_turn first resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
+  same key and digest returns the original event or result, and a different digest is idempotency_conflict; what the
+  digest covers and how it is computed has provenance: gap; gap_note: no owner names the digest's fields or rule. Only a
+  new write runs the version check, returning stale_revision when expected_projection_version (append_event, when set)
+  or expected_current_version (commit_turn) differs from the current version. A commit that fails after partial writes
+  leaves the thread
+  ledger_sync_blocked as PLS-015 requires; whether append_event and commit_turn are refused on a ledger_sync_blocked
+  thread, and with which code, has provenance: gap; gap_note: PLS-015 lists only the downstream actions the state
+  disables. import_package returns import_path_traversal, import_absolute_path,
+  import_symlink_escape, import_package_too_large, import_expanded_too_large, or import_ledger_collision (an id or
+  name collision with no recorded replace or keep-both policy).
 gui_related: false
 gui_classification_reason: Ledger service storage and API boundaries are planning infrastructure contracts, not GUI presentation.
 depends_on: [PLS-002, PLS-015]

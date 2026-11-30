@@ -138,7 +138,7 @@ Enabled servers connect in bounded parallel background cohorts under shared reso
 
 Large MCP tool sets use deferred proxies. A deferred proxy carries only canonical tool ref, bounded description, server/generation refs, and schema/catalog hash until the request selects it. Selection then materializes the validated full schema through the `CapabilityCatalogMaterialization` contract in `Plans/Tools.md`. Catalog search, eager bootstrap tools, and deferred proxies converge on the same typed invocation/result parser and `ToolRecoveryEnvelope`; lazy selection MUST NOT use a lossy result path. The complete MCP catalog or all full schemas MUST NOT be injected eagerly.
 
-MCP tool projections are stable across restart and independent of connection completion order. The projection list is ordered by canonical underscore-only `tool_ref`, then `schema_version`, then `schema_sha256`, using ascending UTF-8 byte order. When two live claimants normalize to the same `tool_ref`, the deterministic owner is the claimant with the lowest canonical `server_id` in ascending UTF-8 byte order. Other claimants remain suppressed, inspectable catalog entries with `collision_suppressed` omission receipts; health, latency, discovery order, and reconnect timing never choose the winner. An identical `server_id` duplicate is invalid configuration and materializes neither claimant until repaired.
+MCP tool projections are stable across restart and independent of connection completion order. The projection list is ordered by canonical underscore-only `tool_ref`, then `schema_version`, then `schema_sha256`, using ascending UTF-8 byte order. The `schema_version` comparison key is the integer revision rendered as canonical base-10 ASCII with no leading zeroes or plus sign (zero is `0`), so `10` sorts before `2`. When two live claimants normalize to the same `tool_ref`, the deterministic owner is the claimant with the lowest canonical `server_id` in ascending UTF-8 byte order. Other claimants remain suppressed, inspectable catalog entries with `collision_suppressed` omission receipts; health, latency, discovery order, and reconnect timing never choose the winner. An identical `server_id` duplicate is invalid configuration and materializes neither claimant until repaired.
 
 ### MCP recovery, subscriptions, and compatibility
 
@@ -2153,13 +2153,21 @@ gui_classification_reason: MCP schema resolution and liveness defaults are backe
 depends_on: [MI-025, MI-032, MI-033, MI-034, MI-035, MI-036, MI-037, MI-038]
 unblocks: []
 acceptance_criteria:
-  - MCPToolSchemaRecord persists record_id, server_id, tool_name, schema_version, schema_sha256, source_kind, discovered_at_ms, expires_at_ms, compatibility_state, and provider_projection_ref?.
+  - MCPToolSchemaRecord persists record_id, server_id, tool_name, schema_version, schema_sha256, source_kind, discovered_at_ms, expires_at_ms, compatibility_state, and provider_projection_ref? using the field types below.
   - Amended 2026-10-31 (DL-270) - the record names no store for the schema body, which may reach the 64 KiB cap. The body lives in the content-addressed payload store (SP-337). The record, a redb value of at most 16 KiB (SP-340), carries a BLAKE3 payload reference and byte size beside schema_sha256. Cache eviction releases the reference; payload garbage collection keeps any body that a hold, a backup or a retained prior schema_version still reaches. The family's disk budget and reclaimable bytes are reported by storage health (SP-340).
   - Resolver returns tool_schema_ref, schema_source, compatibility_state, cache_state, refresh_attempted, blocked_reason_code?, and settlement_receipt_ref?.
   - Schema cache defaults to ttl_ms = 3600000, max_records_per_server = 1000, and eviction order expired, incompatible, least_recently_used.
   - initialize_timeout_ms defaults to 10000, tool_call_timeout_ms defaults to 120000, heartbeat_interval_ms defaults to 15000, and interrupt_grace_ms defaults to 3000.
   - Synthetic ToolSettlementReceipt is emitted for schema_unavailable, timeout, interrupted, heartbeat_lost, server_unhealthy, and provider_schema_budget_exceeded.
   - Record versioning increments schema_version on schema hash change and preserves prior schema refs for audit/replay until retention policy expires.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    No route, command, function or storage port is named for the schema resolver. Its pinned order, result
+    fields and MCPToolSchemaRecord are declared here, MI-025 and MI-032 to MI-038 name its inputs and policy, and
+    SP-337 and SP-340 bind the record's payload store and size only; no plan, catalog row or storage family names
+    the surface that resolves a tool schema or serves MCPToolSchemaRecord. The resolver entry point and its
+    record's storage port are still needed, and neither is invented here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs
@@ -2197,6 +2205,18 @@ owner_hints:
   - Plans/Tools.md
   - Plans/Prompt_Pipeline.md
 ```
+
+**MI-039 MCPToolSchemaRecord field types.** `?` marks an optional field.
+
+| Fields | Type |
+| --- | --- |
+| `record_id`, `server_id`, `tool_name` | Strings. `server_id` is the canonical MCP server identifier. |
+| `schema_version` | Integer revision incremented on a schema hash change. The projection orders it by the UTF-8 bytes of its canonical decimal representation, as defined above. |
+| `schema_sha256` | String of 64 lowercase hexadecimal digits. |
+| `source_kind`, `compatibility_state` | String codes identifying the schema's source and compatibility state. |
+| `discovered_at_ms`, `expires_at_ms` | Integer UTC epoch timestamps in milliseconds. |
+| `provider_projection_ref?` | String reference to the provider projection. |
+| Schema body payload reference and byte size | SP-337 BLAKE3 reference and integer byte count. |
 
 ### MI-033 - P0-MCP-LAZY-CATALOG-SHARED-RESULT-PATH
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11251-L12585
+Source lines: L11314-L12693
 
-Source SHA256: `4bf935f489987dfcc901aef5c1c845920b734e87dc134b8daca041dff4a3849d`
+Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
 
 ---
 
@@ -162,7 +162,10 @@ canonical_text: >-
   to the later Case L exact-restore contract), `cmd.orchestrator.copy_run_id`, `cmd.orchestrator.export_ledger`
   (OP-031), `cmd.orchestrator.set_seam_expansion`, and `cmd.orchestrator.set_evidence_filter`. Safe-point retry
   carries project/run/node/blocked/attempt, exact safe-point/repo/worktree, baseline_target safe_point,
-  optional permission snapshot, and the command-envelope idempotency identity; requires the named confirmation modal before dispatch;
+  optional permission snapshot, and the command-envelope idempotency identity (the canonical fields take their types
+  from the cmd.runtime.restore_safe_point_then_retry definition in Plans/Executor_Protocol.md#EP-236; the wrapper's
+  own optional permission_snapshot_id is {type: id, required: false, default: none}, as the UCC-230 vocabulary types
+  every *_id field and the EP-236 runtime definitions type the same field); requires the named confirmation modal before dispatch;
   preserves the four pre-modal disabled reasons safe_point_missing, state_changed, permission_denied, and
   operation_in_progress; and normalizes to cmd.runtime.restore_safe_point_then_retry. The compatibility alias
   cmd.orchestrator.restore_safe_point_then_retry has no second handler or authority. Ledger export serializes only the visible filtered
@@ -423,6 +426,35 @@ canonical_text: >-
   cmd.terminal.restart_session is owner-doc lineage for the same replace-with-new-runtime action and is not a
   second command.
   Amended 2026-10-09 (DL-181): cmd.terminal.reveal reveals the session's tab wherever it is, never the bottom panel; cmd.terminal.reattach_section retires with detached sections; cmd.terminal.restart_session is a retired spelling, not lineage for an alias (UCC-201, UCC-202).
+  Failure results (2026-11-28 spec completeness repair): a refusal before dispatch (invalid_args for invalid
+  arguments, permission_denied or handler_unavailable at admission, stale_projection when the dispatcher can tell
+  terminal_session_id no longer names a session, blocked_state_required when session_live is unmet at admission)
+  returns only the CV-333 UICommandResponse error and no TerminalActionResultV2, whose operation_id requires a
+  dispatched operation. After dispatch, reveal, terminate_session and kill_session refuse with TerminalActionResultV2
+  status refused and the response carries the code, narrowed from the closed set as the UCC-230 error_narrowing rule
+  does: stale_projection when terminal_session_id no longer names a session; blocked_state_required when
+  terminate_session or kill_session targets a session that is not live (session_live unmet; this unit names no state
+  list of its own, because Section15 and Plans/assistant-chat-design.md list different terminal session states);
+  permission_denied; or internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a
+  session that no longer exists because the reveal acts on a projected terminal tab whose session is gone, the
+  stale-disabled case of the UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination,
+  and the closed CV-333 set has no closer code. When a program ignores terminate_session, the session stays running and
+  kill_session stays available; terminate never escalates to kill by itself (Jared, card TS-Q3, 2026-11-29: "A. Keep
+  running, offer Kill"). The two commands are therefore accepted or refused by phase, not by a state list this unit
+  adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
+  while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
+  kill_session is still accepted and a repeat terminate_session under a new idempotency key
+  is refused, whereas a re-delivery of the same request under the same idempotency key and digest returns the original
+  result instead of a refusal; once the session has exited or has been
+  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. During a
+  termination in progress, an accepted kill_session escalates the termination already under way, so a terminate the
+  program ignores still ends on the user's own click. Which declared code refuses that fresh repeat terminate_session while a termination is in progress has
+  provenance: gap; gap_note: session_live is still met in that phase, so blocked_state_required does not describe it, and
+  the closed CV-333 set this unit narrows from names no already-terminating code. The terminal session states stay their
+  owners' business rather than this unit's: Plans/Section15_MVP_Promoted_Features_Spec.md and
+  Plans/assistant-chat-design.md list different terminal session states, that disagreement is left to those two owners,
+  and the phase rules above name no state of their own. cmd.terminal.reattach_section is retired
+  and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.
 depends_on: [UCC-067, UCC-068, DL-181]
@@ -670,6 +702,19 @@ canonical_text: >-
   Provider -> models registry per ACD-437), and
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
+  All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
+  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
+  as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
+  cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
+  precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or
+  precondition_failed with no detail for a terminal operation that was neither declined nor cancelled (such as one
+  that completed or failed); cmd.chat.switch_thread returns target_not_found for a missing or deleted thread;
+  cmd.chat.queue.remove returns target_not_found for an entry that is no longer in the queue and precondition_failed
+  with detail already_dispatched for one already sent; cmd.chat.platform and cmd.chat.plan_thoroughness return
+  invalid_request for a value the owner refuses as outside the platform registry or the three levels, and
+  precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of the six may also return
+  permission_denied.
 gui_related: true
 gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]

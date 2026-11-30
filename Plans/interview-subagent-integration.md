@@ -12,7 +12,7 @@ These requirements are canonical live specification text for this owner document
 ## Change Summary
 
 - 2026-02-26: Added capability introspection and media-generation gating requirements: Interview agent MUST call `capabilities.get` when offering media options and honor enabled/disabled gating; may propose media generation but only execute when enabled. SSOT: `Plans/Media_Generation_and_Capabilities.md`. ContractRef: ToolID:capabilities.get, ContractName:Plans/Media_Generation_and_Capabilities.md#CAPABILITY-SYSTEM
-- 2026-02-24: Added UI wiring artifacts (`ui/wiring_matrix.json`, `ui/ui_command_catalog.json`) to interview outputs for GUI projects; updated Phase 3 (Product/UX) subagent responsibilities, §5.2 wiring/completeness requirements, and Contract Layer outputs. SSOT: `Plans/UI_Wiring_Rules.md`, `Plans/Wiring_Matrix.schema.json`.
+- 2026-02-24: Added UI wiring artifacts (`ui/wiring_matrix.json`, `ui/ui_command_catalog.json`) to interview outputs for GUI projects and updated Phase 3 (Product/UX) subagent responsibilities and Contract Layer outputs. See `Plans/assistant-chat-design.md#ACD-199` for AI execution instructions and `Plans/Project_Output_Artifacts.md` for the emitted wiring artifacts. SSOT: `Plans/UI_Wiring_Rules.md`, `Plans/Wiring_Matrix.schema.json`.
 - 2026-02-24: Updated the user-project Contract Layer outputs so the Interviewer/Wizard emits a **sharded-only plan graph** under `.puppet-master/project/plan_graph/` (canonical; persisted canonically in seglog). `plan_graph/exports/plan_graph.monolithic.json` is an optional derived export only. (SSOT: `Plans/Project_Output_Artifacts.md`, `Plans/orchestrator-subagent-integration.md`.)
 - 2026-02-24: Added `requirements-quality-reviewer` cross-phase subagent persona (Quality Review category in Cross-Phase Subagents); added §5.5 Requirements Quality Reviewer Trigger Rule with deterministic two-trigger invocation order, 2-iteration autofill loop cap, and Autofill-First Rule; added quality gate bullet to §2) Contract Layer output generation specifying how `verdict` from the quality report gates the Contract Unification Pass. ContractRef: `Plans/chain-wizard-flexibility.md`, `SchemaID:pm.requirements_quality_report.schema.v1`.
 - 2026-02-23: Added a cross-plan alignment section making the Interview phase manager responsible for (1) intent-driven adaptive phase selection (phase plan) and (2) producing Contract Layer outputs via contract fragments + a deterministic Contract Unification Pass (SSOT: `Plans/chain-wizard-flexibility.md` §6 and `Plans/Project_Output_Artifacts.md`).
@@ -117,7 +117,16 @@ plan_unit_id: ISI-003
 unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
-canonical_text: For GUI projects, Interview outputs include UI wiring artifacts ui/wiring_matrix.json and ui/ui_command_catalog.json, update Phase 3 Product/UX subagent responsibilities, preserve section 5.2 wiring/completeness requirements, and feed Contract Layer outputs under the UI wiring SSOTs.
+canonical_text: >-
+  For GUI projects, Interview outputs include ui/wiring_matrix.json and ui/ui_command_catalog.json
+  and feed the Contract Layer outputs under the UI wiring SSOTs. GUI wiring is part of the
+  Phase 3 (Product/UX) subagent responsibilities.
+  Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and
+  completeness. Coverage is owned by the live wiring rules: Plans/UI_Wiring_Rules.md (every interactive element maps
+  to one catalog command, orphans fail, and each Wiring Matrix row carries acceptance_checks and evidence_required)
+  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). Wiring
+  contract_refs on generated UI plan nodes were required only by the retired chain wizard and are a recorded gap
+  (provenance: gap; gap_note: no live owner requires them).
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
 split_recommended: true
@@ -151,7 +160,8 @@ preserved_exact_tokens:
 - Plans/UI_Wiring_Rules.md
 - Plans/Wiring_Matrix.schema.json
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- Former §5.2 described documentation and plans for AI execution, including wiring and completeness. The live requirements are linked above.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/UI_Wiring_Rules.md and Plans/Wiring_Matrix.schema.json own wiring schema semantics; this document owns interview output obligations.

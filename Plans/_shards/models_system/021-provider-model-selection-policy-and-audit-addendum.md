@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1327-L1393
+Source lines: L1340-L1434
 
-Source SHA256: `efbaa82786f5390d7c1a17476f378a7dc31751af22946ffb10510efb3fa266bc`
+Source SHA256: `922e051f067d033ca2dc80be47f7462ce49e585064f2001ab0e63251126ea040`
 
 ---
 
@@ -65,12 +65,40 @@ selection_reason {
   selected_model: string,              // e.g., 'gpt-4', 'claude-3-opus'
   precedence_tier: number,             // 1–6, using the versioned MS-005/099 source order
   fallback_reason?: string,            // If a fallback was triggered (capability, cost, unavailability)
-  alternatives: Array,                 // Other models that were considered and why they were skipped; a ModelSelectionRouter result lists every candidate, the winner included (MS-135)
+  alternatives: Array,                // Element types depend on the resolver route (see below).
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
+  selection_source_key: string,        // the winning source's own key: on the router branch, the routing policy the pinned router_input_ref names
+  work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
+    server_id: string,
+    execution_host_id: string,
+    execution_environment_id: string,
+    project_id: string | null,         // the actual Project ID in Project scope, null in app scope (CV-365)
+  },
 }
 ```
+
+For non-router selection, each `alternatives[]` entry names a skipped model by `provider_id` (string) and
+`model_id` (string), with `eligible` (boolean) and `exclusion_reason` (string reason code), as in MS-135 Example 2.
+A ModelSelectionRouter result uses the MS-135 router alternative element contract and lists every candidate,
+including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
+is a UTC date-time string.
+
+MS-105 requires the winning selection source's key and the actual work Server, Host, Environment and
+Project. The winning source's level needs no field of its own: `precedence_tier` already carries it in the
+MS-005/099 1–6 order. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json`
+types the work location for workflow command contexts as `scope.server_id`, `execution_host_id`,
+`execution_environment_id` and `scope.project_id`. Under CV-365, Project scope records the actual Project ID
+and app scope records Project as null. The audit context attachment is carried on `selection_reason` itself,
+so every selection route binds it identically: `precedence_tier` (integer 1–6, the winning source's level),
+`selection_source_key` (string, the winning source's own key: the winning tier's key on a direct selection, and on
+the MS-135 branch the routing policy that the pinned `router_input_ref` names, while `resolver_matrix_entry` keeps
+the route label and is not the source key) and `work_context` (an object with `server_id`, `execution_host_id` and
+`execution_environment_id` strings and `project_id` string or null, the same four members
+`WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
+same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a
+router decision and a direct decision are read through one join rather than two.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 

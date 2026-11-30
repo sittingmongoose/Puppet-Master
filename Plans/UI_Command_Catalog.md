@@ -3014,7 +3014,25 @@ plan_unit_id: UCC-031
 unit_type: requirement
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: cmd.github.disconnect uses empty args, deletes the GitHub token from credential storage, emits auth.github.disconnected, and affects Settings > GitHub/Auth and Dashboard auth status.
+canonical_text: >-
+  cmd.github.disconnect uses empty args, deletes the GitHub token from credential storage, emits auth.github.disconnected, and affects Settings > GitHub/Auth and Dashboard auth status.
+  Failure results, each with a declared failure code (2026-11-28 spec completeness repair; the spellings reuse
+  AuthProfileErrorCode in Plans/multi_account_contracts.schema.json): credential_unavailable when the OS credential
+  store is unavailable, locked or refuses the delete, which leaves the token and the connected state unchanged; and
+  the CV-333 dispatcher codes permission_denied, handler_unavailable and internal_error. auth.github.disconnected is
+  emitted only after the token delete succeeds, never with a failure result. Settings shows Connect when no GitHub token is
+  stored and Disconnect only when one is; reached any other way while not connected, cmd.github.disconnect is refused
+  with a not-connected error (the dispatcher's blocked_state_required with reason not connected), changing no token
+  and emitting no event (Jared, card TS-Q2, 2026-11-29). credential_unavailable is a member of the shared-runtime owner error
+  Plans/shared_runtime_command_contracts.schema.json#/$defs/command_error, whose code is an open lowercase identifier
+  rather than a closed list, with category external_dependency and retryability retry_after_state_change. The result
+  carrier for cmd.github.disconnect has provenance: gap; gap_note: that schema's command_result_envelope types command_id
+  by the closed $defs canonical_command_id enum, which does not admit cmd.github.disconnect, so no envelope can carry this
+  command's result today; a governed successor edition of that envelope that admits the command, or a GitHub-owned
+  disconnect result schema, is a separate schema task, and neither is authored here. The production wiring row
+  catalog.github_disconnect still omits its result_schema_ref, which is that row's own typed-args/result obligation and
+  not a second place the code can go. The CV-333 codes travel in UICommandResponse.error as usual, and the closed CV-333
+  code set gains no value.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -4492,6 +4510,51 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
+  A refused cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected, and its
+  refusal is declared as a shared owner error kind (Plans/Commands_System.md, Typed error vocabulary, CS-078) with,
+  where the kind alone is not enough, a failure detail (2026-11-28 spec completeness repair) - target_not_found when
+  the thread is missing or already deleted; precondition_failed with detail confirmation_required when the
+  confirmation the command carries is no longer valid at commit (a missing confirmation_ref is refused by the
+  dispatcher as invalid_args), with detail active_run_in_thread while a run is active in the thread, and with no
+  detail when deletion_family_available is unmet; or permission_denied. A legal hold is not a
+  failure: the delete succeeds, ordinary projections are removed at once, and only the physical purge waits for the
+  hold.
+
+  Owner-refusal rule for chat commands (this unit states it for every chat unit that cites it). Result carrier -
+  ChatOwnerCommandResultV2 has no field for the kind or the detail, and its digest binds the original result on
+  replay, so a successor edition must carry them: the required ChatOwnerCommandResultV3, not yet authored in
+  Plans/application_workflow_contracts.schema.json, keeps every V2 field and adds refusal_kind (string, one of the
+  twelve shared owner error kinds of the Typed error vocabulary in Plans/Commands_System.md) and refusal_detail
+  (string,
+  present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
+  below. Presence of refusal_kind follows the outcome this rule fixes rather than a schema: a result carrying one of
+  these refusals is outcome rejected and carries the kind, and an accepted, blocked, cancelled or unknown result
+  carries neither the kind nor the detail, because every refusal here returns rejected, outcome blocked never carries
+  one, a cancelled outcome carries no response error and an outcome unknown is no refusal at all (all stated below);
+  those are the five outcomes of ChatOwnerCommandResultV2. A reader for the V2 shape and digest stays, replayed V2 results keep
+  their original bytes and digest, and authoring V3 is its own schema task that this unit does not perform. Each detail belongs to one
+  kind and command - confirmation_required and active_run_in_thread, precondition_failed, cmd.chat.delete;
+  already_dispatched, precondition_failed, cmd.chat.queue.remove and cmd.chat.queue.send_now; already_terminal,
+  precondition_failed, cmd.chat.web.cancel; web_operation_not_terminal, precondition_failed,
+  cmd.chat.web.request_again; worktree_already_bound, precondition_failed, cmd.chat.worktree.create and the binding of
+  ACD-327; branch_exists, precondition_failed, cmd.chat.worktree.create; worktree_create_failed, owner_unavailable,
+  cmd.chat.worktree.create. Layers - before dispatch the dispatcher refuses with its own CV-333 code and no owner
+  result (unknown_command only for a command it does not know, invalid_args for invalid or missing arguments,
+  blocked_state_required for a declared precondition unmet at admission). After dispatch the owner refuses with one of
+  the kinds above, including precondition_failed for a condition the dispatcher did not verify at admission (one first
+  evaluated during the operation included) or one that changed after admission. The response then carries the CV-333
+  code paired with the kind (drafted, following the Goal cancellation profile in Plans/storage-plan.md) -
+  invalid_request, target_not_found and idempotency_conflict pair with invalid_args; stale_revision and
+  stale_currentness with stale_projection; precondition_failed, quota_exhausted and manual_stop_latched with
+  blocked_state_required; permission_denied with permission_denied; owner_unavailable with handler_unavailable. An
+  owner never returns command_not_registered through this result, and a cancelled outcome carries no response error.
+  Every refusal this rule declares returns outcome rejected, and outcome blocked never carries one: a refusal refuses
+  the request as sent and leaves nothing durably pending, which is what rejected states, while blocked belongs to an
+  admitted operation the owner parks on a declared condition, and no chat command in this catalog declares one. A
+  create the worktree owner refuses returns rejected for every kind, its precondition_failed details included, as
+  the create-worktree unit of Plans/assistant-chat-design.md states, and an indeterminate effect is no refusal at all:
+  the
+  owner outcome is unknown and the dispatcher result is recovery_required.
 
 
   Current projects-refresh contract: No project is genuine application scope, with a named fixed Computer after
@@ -7701,7 +7764,7 @@ source_lineage:
 - Plans/FinalGUISpec.md#19.6-natural-language-invocation-feedback
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Media_Generation_and_Capabilities.md#capability-usability-semantics
+- Plans/Media_Generation_and_Capabilities.md#MGAC-092
 source_atom_ids:
 - atom-0097
 - atom-0098
@@ -10994,7 +11057,7 @@ unit_type: command_contract
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  Usage navigation commands normalize to typed object-first route identity. `cmd.nav.open_usage_subject`, `cmd.artifacts.show_in_usage`, and `cmd.artifacts.show_in_ledger` carry route_target plus usage_event_ref, usage_record_id, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, source_class, source_confidence, source_authority, settlement_status, projection_freshness, and projection_health where available. The two pre-existing artifact wrapper rows retain their artifact route/open `OpenSubject` bridge and remain event-primary in this bounded recovery; they are not part of the PMConcept7 row enrichment. Event-primary `cmd.nav.open_usage_subject` callers use `usage_event` plus object_id from `usage_event_ref`; a PMConcept7 Ledger attempt row uses `usage_attempt` plus object_id from `attempt_id`, repeats attempt_id at top level, retains usage_event_ref as correlation, and carries no OpenSubject. The retired `cmd.chat.open_thread_usage`, `cmd.chat.focus_thread_usage`, and `cmd.chat.close_thread_usage` tokens are compatibility aliases only; production wiring must not register them as canonical UICommand rows, and legacy callers normalize before dispatch.
+  Usage navigation commands normalize to typed object-first route identity. `cmd.nav.open_usage_subject`, `cmd.artifacts.show_in_usage`, and `cmd.artifacts.show_in_ledger` carry route_target plus usage_event_ref, usage_record_id, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, source_class, source_confidence, source_authority, settlement_status, projection_freshness, and projection_health where available. Field types for `cmd.nav.open_usage_subject` (2026-11-28 spec completeness repair; the UCC-230 common optional vocabulary and the typed definitions of the two artifact commands in Plans/Runtime_Artifacts_Panel.md#RAP-129): route_target is contract Primitive:RouteTarget and required; usage_event_ref, provider_attempt_ref, trace_ref and raw_payload_ref are ref; usage_record_id, attempt_id, node_id, tool_call_id, artifact_id, run_id and thread_id are id; "receipt refs" is the field receipt_refs, a list of ref; source_class is enum [provider_reported, provider_header, cli_reported, local_estimated, pricing_estimated, unknown]; source_confidence is enum [high, medium, low, unknown]; source_authority is a nullable string; settlement_status is enum [observed, streaming_partial, settled, adjusted, failed, unknown]; projection_freshness and projection_health are string, as Plans/runtime_artifact_cost_usage.schema.json and RAP-129 type them, carrying the values Plans/Glossary.md#G-012 closes (freshness current, refreshing or stale; health healthy, degraded or unavailable); every field except route_target is optional with default none, and the selector rules below decide which identity a branch requires. These types stay in this text rather than in a pm.command_payload_definitions.v1 block, because the command is outside UCC-049..UCC-105 and absent from UCC-230's closed outside_range_commands list (DL-471), so the checker admits no definition for it. The two pre-existing artifact wrapper rows retain their artifact route/open `OpenSubject` bridge and remain event-primary in this bounded recovery; they are not part of the PMConcept7 row enrichment. Event-primary `cmd.nav.open_usage_subject` callers use `usage_event` plus object_id from `usage_event_ref`; a PMConcept7 Ledger attempt row uses `usage_attempt` plus object_id from `attempt_id`, repeats attempt_id at top level, retains usage_event_ref as correlation, and carries no OpenSubject. The retired `cmd.chat.open_thread_usage`, `cmd.chat.focus_thread_usage`, and `cmd.chat.close_thread_usage` tokens are compatibility aliases only; production wiring must not register them as canonical UICommand rows, and legacy callers normalize before dispatch.
 gui_related: true
 gui_classification_reason: Usage route/open commands determine user-visible navigation from chat, artifacts, ledger, and command palette surfaces.
 depends_on: [UCC-060, UCC-086, ACD-434, F3-418, UF-087, RAP-043, CV-316]
@@ -11402,7 +11465,10 @@ canonical_text: >-
   to the later Case L exact-restore contract), `cmd.orchestrator.copy_run_id`, `cmd.orchestrator.export_ledger`
   (OP-031), `cmd.orchestrator.set_seam_expansion`, and `cmd.orchestrator.set_evidence_filter`. Safe-point retry
   carries project/run/node/blocked/attempt, exact safe-point/repo/worktree, baseline_target safe_point,
-  optional permission snapshot, and the command-envelope idempotency identity; requires the named confirmation modal before dispatch;
+  optional permission snapshot, and the command-envelope idempotency identity (the canonical fields take their types
+  from the cmd.runtime.restore_safe_point_then_retry definition in Plans/Executor_Protocol.md#EP-236; the wrapper's
+  own optional permission_snapshot_id is {type: id, required: false, default: none}, as the UCC-230 vocabulary types
+  every *_id field and the EP-236 runtime definitions type the same field); requires the named confirmation modal before dispatch;
   preserves the four pre-modal disabled reasons safe_point_missing, state_changed, permission_denied, and
   operation_in_progress; and normalizes to cmd.runtime.restore_safe_point_then_retry. The compatibility alias
   cmd.orchestrator.restore_safe_point_then_retry has no second handler or authority. Ledger export serializes only the visible filtered
@@ -11663,6 +11729,35 @@ canonical_text: >-
   cmd.terminal.restart_session is owner-doc lineage for the same replace-with-new-runtime action and is not a
   second command.
   Amended 2026-10-09 (DL-181): cmd.terminal.reveal reveals the session's tab wherever it is, never the bottom panel; cmd.terminal.reattach_section retires with detached sections; cmd.terminal.restart_session is a retired spelling, not lineage for an alias (UCC-201, UCC-202).
+  Failure results (2026-11-28 spec completeness repair): a refusal before dispatch (invalid_args for invalid
+  arguments, permission_denied or handler_unavailable at admission, stale_projection when the dispatcher can tell
+  terminal_session_id no longer names a session, blocked_state_required when session_live is unmet at admission)
+  returns only the CV-333 UICommandResponse error and no TerminalActionResultV2, whose operation_id requires a
+  dispatched operation. After dispatch, reveal, terminate_session and kill_session refuse with TerminalActionResultV2
+  status refused and the response carries the code, narrowed from the closed set as the UCC-230 error_narrowing rule
+  does: stale_projection when terminal_session_id no longer names a session; blocked_state_required when
+  terminate_session or kill_session targets a session that is not live (session_live unmet; this unit names no state
+  list of its own, because Section15 and Plans/assistant-chat-design.md list different terminal session states);
+  permission_denied; or internal_error. A refused reveal spawns no shell. stale_projection covers a reveal of a
+  session that no longer exists because the reveal acts on a projected terminal tab whose session is gone, the
+  stale-disabled case of the UCC-230 error_narrowing rule; invalid_route is only for an invalid target combination,
+  and the closed CV-333 set has no closer code. When a program ignores terminate_session, the session stays running and
+  kill_session stays available; terminate never escalates to kill by itself (Jared, card TS-Q3, 2026-11-29: "A. Keep
+  running, offer Kill"). The two commands are therefore accepted or refused by phase, not by a state list this unit
+  adopts: while the session is live and no termination has begun, both terminate_session and kill_session are accepted;
+  while a termination is in progress, meaning terminate_session has been dispatched and the program has not yet exited,
+  kill_session is still accepted and a repeat terminate_session under a new idempotency key
+  is refused, whereas a re-delivery of the same request under the same idempotency key and digest returns the original
+  result instead of a refusal; once the session has exited or has been
+  killed, both are refused because session_live is unmet, which is the blocked_state_required case above. During a
+  termination in progress, an accepted kill_session escalates the termination already under way, so a terminate the
+  program ignores still ends on the user's own click. Which declared code refuses that fresh repeat terminate_session while a termination is in progress has
+  provenance: gap; gap_note: session_live is still met in that phase, so blocked_state_required does not describe it, and
+  the closed CV-333 set this unit narrows from names no already-terminating code. The terminal session states stay their
+  owners' business rather than this unit's: Plans/Section15_MVP_Promoted_Features_Spec.md and
+  Plans/assistant-chat-design.md list different terminal session states, that disagreement is left to those two owners,
+  and the phase rules above name no state of their own. cmd.terminal.reattach_section is retired
+  and has no handler or failure result.
 gui_related: true
 gui_classification_reason: Registers user-visible terminal reveal, terminate, kill, and reattach commands.
 depends_on: [UCC-067, UCC-068, DL-181]
@@ -11910,6 +12005,19 @@ canonical_text: >-
   Provider -> models registry per ACD-437), and
   `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
   Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
+  All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
+  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
+  as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
+  cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
+  precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or
+  precondition_failed with no detail for a terminal operation that was neither declined nor cancelled (such as one
+  that completed or failed); cmd.chat.switch_thread returns target_not_found for a missing or deleted thread;
+  cmd.chat.queue.remove returns target_not_found for an entry that is no longer in the queue and precondition_failed
+  with detail already_dispatched for one already sent; cmd.chat.platform and cmd.chat.plan_thoroughness return
+  invalid_request for a value the owner refuses as outside the platform registry or the three levels, and
+  precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of the six may also return
+  permission_denied.
 gui_related: true
 gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]
@@ -14194,7 +14302,7 @@ node_compile_hint:
   create_nodeseeds: false
 source_lineage:
 - "Concepts/rail-concepts/QwenRailConcepts/c2-cozy-shelves.html (source-lineage-only)"
-- "Plans/CozyShelves_PM7_Control_Reconciliation.json (historical PM7 census; currentness deferred pending true re-census)"
+- "Removed pointer (2026-11-28 spec completeness repair): the historical 2026-07-28 PM7 integrated-panels census file (CozyShelves_PM7_Control_Reconciliation) was never committed to Plans/ or kept on the evidence share, so no artifact backs it; the census stays historical and a fresh census is still required."
 preserved_exact_tokens:
 - "cmd.chat.open"
 - "cmd.chat.open_thread"
@@ -14210,7 +14318,7 @@ owner_hints:
 
 ## PMConcept7 Deferred Token Hygiene Addendum - 2026-07-29
 
-This addendum adjudicates the 6 tokens recorded in the scope note of `Plans/CozyShelves_PM7_Control_Reconciliation.json` (the historical 2026-07-28 PM7 census). Each token is classified as newly registered, parser-false-positive, or generic family root, following the PMConcept6 census addendum mechanism (2026-07-16) and the Cozy Shelves command reconciliation table pattern (2026-07-27). These token dispositions do not make the historical PM7 census current against the rebaselined sources. No existing PlanUnit block, preserved exact token, canonical text, or retired bridge is edited. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, final manifests, or production build tasks.
+This addendum adjudicates the 6 tokens recorded in the scope note of the historical 2026-07-28 PM7 census (CozyShelves_PM7_Control_Reconciliation; the file was never committed to Plans/ or kept on the evidence share, so the pointer was removed in the 2026-11-28 spec completeness repair, as in UCC-143; `Plans/UI_Wiring_Rules.md` §0.1 dates the same census 2026-07-29). Each token is classified as newly registered, parser-false-positive, or generic family root, following the PMConcept6 census addendum mechanism (2026-07-16) and the Cozy Shelves command reconciliation table pattern (2026-07-27). These token dispositions do not make the historical PM7 census current against the rebaselined sources. No existing PlanUnit block, preserved exact token, canonical text, or retired bridge is edited. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, final manifests, or production build tasks.
 
 ### Deferred token reconciliation
 
@@ -14339,7 +14447,7 @@ acceptance_criteria:
 - cmd.panel.undock is dispatched from the Pop Out row on editor panels, Chat, and Dashboard, each routing into the in-canvas float layer.
 - Every applied/no_change/failed result follows CV-323 and the exact canonical event family.
 validation_surfaces:
-- python3 scripts/pm-validate-wiring-matrix.py
+- python3 scripts/pm-plans-verify.py validate-wiring-matrix
 - node Concepts/pm7-tools/verify/home_workspace_matrix.mjs
 - python3 scripts/pm-plan-index.py validate
 risk_class: home_command_overload_or_orphan
@@ -15077,7 +15185,7 @@ preserved_exact_tokens:
 
 ## Central Touch Reverse-GUI Catalog Addendum - 2026-09-01
 
-These 232 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
+These 233 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
 
 | Command | Label | Owner binding | Sole future handler | Intended GUI consumers / return |
 |---|---|---|---|---|
@@ -15310,6 +15418,7 @@ These 232 rows are the reverse-GUI projection of CS-074. They register no synthe
 | `cmd.backup.recovery_key.acknowledge_saved` | Backup Recovery Key Acknowledge Saved | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_acknowledge_saved` | Settings Backup recovery-key manager and protected Bootstrap recovery; Plans/Settings_System.md; return: Redacted exact-RecoverySet acknowledgement and caller focus. |
 | `cmd.backup.recovery_key.rotate` | Backup Recovery Key Rotate | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_rotate` | Settings Backup recovery-key rotation and Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Redacted add/verify-before-remove rotation receipt and caller focus. |
 | `cmd.backup.recovery_key.reencrypt` | Backup Recovery Key Reencrypt | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::recovery_key_reencrypt` | Settings Backup recovery-key rotation, Backup workspace, Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Exact preview/confirmation/ObservableWork result and caller focus. |
+| `cmd.backup.history.complete` | Backup History Complete | `Plans/Backup_Restore_System.md#BRS-011` | `handlers::backup_restore::backup_history_complete` | Backup missing-repository-history completion, Settings Backup, Doctor; Plans/Settings_System.md; Plans/newtools.md; return: Exact completion work/receipt and caller focus. |
 | `cmd.remote_access.tailscale.connector.check` | Remote Access Tailscale Connector Check | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_connector_check` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
 | `cmd.remote_access.tailscale.connector.restart` | Remote Access Tailscale Connector Restart | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_connector_restart` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
 | `cmd.remote_access.tailscale.identity.reset` | Remote Access Tailscale Identity Reset | `Plans/Remote_Access_System.md#RAS-015` | `handlers::remote_access::tailscale_identity_reset` | Settings Remote Access built-in connector, Onboarding, Doctor, Server cards, palette/API; Plans/Settings_System.md; Plans/Planning_Wizard.md; Plans/newtools.md; Plans/Server_System.md; return: Exact built-in connector identity/state and caller focus. |
@@ -15324,7 +15433,7 @@ plan_unit_id: UCC-152
 unit_type: gui_command_catalog
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: 'The 232 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
+canonical_text: 'The 233 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
   sole future handler routes, deterministic returns, and no synthetic-control requirement. DL-259 D7 B, Jared 2026-10-31:
   the existing Tailscale connector commands serve either their Server owner or the initiating native Client’s local connector.
   Request, result, error, availability, permission, IPC and receipt preserve connector_owner, owner_client_id and the
@@ -15352,7 +15461,7 @@ gui_classification_reason: This PlanUnit is the exact GUI reverse-coverage catal
 depends_on: [UCC-151, CS-074, FGI-013, RAS-015]
 unblocks: []
 acceptance_criteria:
-- All 232 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
+- All 233 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
 - Existing same-intent controls are rebound; nearby non-equivalent controls are not relabeled and no synthetic control
   is invented merely for coverage.
 - Disabled, keyboard, focus, accessibility, result/error, and exact-return behavior is evidenced before production certification.
@@ -16853,7 +16962,11 @@ status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: 'cmd.chat.queue.send_now steers one queued, not-yet-dispatched message into the running turn
   without stopping the answer and emits chat.message.submitted for that message with delivery_mode steer; it
-  never advances the rest of the queue. cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
+  never advances the rest of the queue. When the message is no longer queued, send_now returns ChatOwnerCommandResultV2
+  outcome rejected, declared under the UCC-056 owner-refusal rule as target_not_found (the entry was removed) or
+  precondition_failed with detail already_dispatched (it was already sent); it emits no chat.message.submitted and
+  leaves the queue unchanged, and may also return permission_denied (2026-11-28 spec completeness repair).
+  cmd.chat.send gains delivery_mode (queue or steer), resolved from general.interaction.queue-behavior
   (default Queue, DL-108) unless the composer''s switch overrides it; a queued send becomes an outbox entry
   that later dispatches through the same handler. The other chat controls of ACD-469 through ACD-475 reuse
   existing identities and add none: Stop is cmd.chat.stop; Edit on a queued entry is cmd.chat.queue.remove

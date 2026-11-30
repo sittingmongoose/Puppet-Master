@@ -2,9 +2,9 @@
 
 Source: `Plans/Shared_Integration_Runtime.md`
 
-Source lines: L1941-L2002
+Source lines: L1941-L2019
 
-Source SHA256: `9a52ef8e2a419be518431c82e2795ba07d3759f4950194e5cd485eed1f92eaae`
+Source SHA256: `b3304959d054675e4bf654a6cbe5dbe1f96da9052775f550b335244ae9e75c03`
 
 ---
 
@@ -68,5 +68,22 @@ negative_constraints:
   - Do not activate from request acceptance, stale cache, missing auth/profile proof, a destructive test, or static schema/catalog/wiring evidence.
   - Do not expose auth codes, tokens, credentials, protected browser content, raw provider errors, or unrelated provider/Backup data.
   - Do not claim native dispatch, handler execution, persistence, provider effects, protected-auth completion, capability verification, GUI execution, or runtime readiness.
-owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Multi-Account.md, Plans/Forge_Integrations.md, Plans/Repository_Automation.md, Plans/Backup_Restore_System.md]
+owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Multi-Account.md, Plans/Forge_Integrations.md, Plans/Backup_Restore_System.md]
+owner_boundary_notes:
+  - The former Repository_Automation.md hint named no existing owner document.
 ```
+
+The ConnectionDraft state machine (added 2026-11-29). The closed state set is `ConnectionDraftRecord.draft_state`, inactive, authentication_pending, verification_pending, activation_ready, activated and cancelled, and the rules above with the record's own field requirements in `Plans/shared_integration_runtime.schema.json` state these transitions, and no other apart from the open question below:
+
+| From | To | Trigger | What the schema requires in that state |
+| --- | --- | --- | --- |
+| no record (creation) | inactive, or authentication_pending | `cmd.integration.connection.add` persists the non-active draft, before protected authentication begins or with the opaque continuation it returns; `first_time_backup_connection_draft_persists_auth_continuation` in `Plans/shared_integration_runtime_fixtures.json` is the second case, at `connection_generation` 1 | the typed non-secret configuration and `capability_requirement_ref`; `profile_ref` and `credential_ref` carried as supplied or null, exactly as the addendum above allows them to be nullable; `capability_snapshot_ref`, `verification_evidence_ref` and `active_connection_ref` nullable, as `ConnectionDraftRecord` keeps them in both states (null in the first-time fixture, not required null); `auth_continuation_ref` non-null when the state is authentication_pending, which is the schema's only requirement on it before activated |
+| inactive | authentication_pending | protected authentication begins for that draft | a non-null `auth_continuation_ref`; no code, token, credential byte or raw provider error enters the record |
+| authentication_pending | verification_pending | authentication settles for that draft | nothing further: `verification_pending` adds no field requirement of its own, so `auth_continuation_ref` may stay set and `profile_ref`, `credential_ref`, `capability_snapshot_ref` and `verification_evidence_ref` stay nullable |
+| verification_pending | activation_ready | the bounded non-destructive verification evidence is recorded | non-null `profile_ref`, `capability_snapshot_ref` and `verification_evidence_ref`, which the schema requires from activation_ready onward; no write probe |
+| activation_ready | activated | `cmd.integration.connection.activate` commits under the expected generation with the current profile, capability requirement, verification, permission and lease proof | non-null `active_connection_ref`, `auth_continuation_ref` null, one registry generation advance |
+| inactive, authentication_pending, verification_pending, activation_ready | cancelled | cancellation, or restart reconciliation of an uncommitted draft | nothing beyond the schema's own field requirements; uncommitted draft attachments removed after safe cleanup, user-owned profiles and provider data preserved |
+
+Activated hands over to the persisted connection record.
+
+Open question for this owner, stated nowhere above: which surface carries the draft from authentication_pending through verification_pending to activation_ready (the protected-auth continuation's own settlement, `cmd.integration.connection.update`, or `cmd.integration.connection.test`), whether a failed verification returns it to authentication_pending, whether a cancelled draft reopens, and whether an inactive draft that already carries a supplied `profile_ref` and `credential_ref` may move straight to `verification_pending` on current owner proof without starting protected authentication again, which the Forge `already_connected` path of `Plans/Forge_Integrations.md#FGI-011` proposes by selecting and verifying the current account rather than a second sign-in. This repair states no transition for those pairs, and capability verification and the activation gates stay as written.

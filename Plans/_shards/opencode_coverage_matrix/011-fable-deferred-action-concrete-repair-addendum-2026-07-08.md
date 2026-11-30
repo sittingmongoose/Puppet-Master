@@ -2,9 +2,9 @@
 
 Source: `Plans/OpenCode_Coverage_Matrix.md`
 
-Source lines: L1211-L1215
+Source lines: L1212-L1216
 
-Source SHA256: `62fa16cc201231731ed351a6f8f5993dd1df3f7996b636f0492b79ee8870a978`
+Source SHA256: `1d48b53fe4473a9e492b663600ef4f7c347e87745e41723935b192a7c81917b2`
 
 ---
 

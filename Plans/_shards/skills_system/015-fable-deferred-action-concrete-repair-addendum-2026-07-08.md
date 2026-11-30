@@ -4,7 +4,7 @@ Source: `Plans/Skills_System.md`
 
 Source lines: L2601-L2605
 
-Source SHA256: `00b7117cc361f317a2ee0f87f70f6157a97b841c02bef53c090b206497929c7b`
+Source SHA256: `4658b724afd4d3d5da25ca79ecb314ff12a3da7fed87326ba4a1ea6b8c149195`
 
 ---
 

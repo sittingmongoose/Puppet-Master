@@ -338,7 +338,7 @@
     },
     {
       "raw_ref": "Plans/.pipeline/research_packet.json",
-      "classification": "generated_process_artifact",
+      "classification": "historical_source_lineage_ref",
       "surface_type": "process_artifact",
       "match_kind": "exact",
       "canonical_route": "Plans/00-plans-index.md",
@@ -347,11 +347,11 @@
         "Plans/00-plans-index.md"
       ],
       "allowed_contexts": [
-        "Packet process artifacts",
-        "Reconciliation reports"
+        "Legacy packet process artifacts",
+        "Historical reconciliation reports"
       ],
       "validator_policy": "allow",
-      "notes": "Research packet outputs are process artifacts to regenerate or revalidate, not canonical plan prose."
+      "notes": "The reconciliation packet was removed in d70419961c. The path is retained only as historical process lineage."
     },
     {
       "raw_ref": "Plans/.pipeline/ledger_fidelity_report.txt",

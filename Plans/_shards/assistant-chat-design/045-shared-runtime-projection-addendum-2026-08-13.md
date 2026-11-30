@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3752-L23148
+Source lines: L3752-L23169
 
-Source SHA256: `20c96bdb26c9ac5f88361328754920e6154f7f8cce5011645b7f670a9fa2e7c3`
+Source SHA256: `f04562fd6861f5a14f98fa04977cd3bf71b4299b3334edf21c2fffb873136574`
 
 ---
 
@@ -15665,7 +15665,15 @@ plan_unit_id: ACD-327
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Reverse lookup `worktree_binding_reverse:{worktree_id}` enforces one worktree per thread and one thread per worktree, with explicit error and deep link when already bound.
+canonical_text: >-
+  Reverse lookup `worktree_binding_reverse:{worktree_id}` enforces one worktree per thread and one thread per worktree, with explicit error and deep link when already bound.
+  The explicit error is a refusal of kind precondition_failed with detail worktree_already_bound, declared under
+  the owner-refusal rule UCC-056 states, whose required carrier is that rule's ChatOwnerCommandResultV3 refusal_kind and
+  refusal_detail (2026-11-28 spec completeness repair): a binding that would give a worktree a second thread, or a
+  thread a second worktree, is refused, writes no binding and emits no `chat.thread_worktree_bound`; through
+  cmd.chat.worktree.create it is returned as ChatOwnerCommandResultV2 outcome rejected today, with the kind and the
+  detail carried by the V3 successor that rule describes, and the deep link reads the owning thread_id from that
+  reverse lookup (drafted; the result's own thread_id is the acting thread).
 gui_related: false
 gui_classification_reason: Reverse lookup and one-to-one enforcement are storage/runtime behavior.
 depends_on: [ACD-326]
@@ -15897,6 +15905,19 @@ canonical_text: >-
   writes `worktree_record`, writes thread binding, emits
   `chat.thread_worktree_bound`, and uses the generated
   `.puppet-master/worktrees/thread-{short_id}` path with numeric suffixes.
+  A failed create returns ChatOwnerCommandResultV2 outcome rejected, declared as a shared owner error kind with,
+  where needed, a detail under the owner-refusal rule UCC-056 states (2026-11-28 spec completeness repair):
+  precondition_failed with detail branch_exists when the branch name still collides after the W.15 numeric-suffix
+  attempts (first evaluated during creation); target_not_found when base_ref names no existing branch or ref;
+  precondition_failed with detail worktree_already_bound when the one-to-one rule of ACD-327 refuses the binding;
+  owner_unavailable with detail worktree_create_failed when `WorktreeManager::create_worktree` reports any other git
+  error whose effect is known; invalid_request for a branch name that is not a valid git branch name; or
+  permission_denied. A create whose git effect is indeterminate, such as a timeout or a lost process (ACD-617), is not
+  a refusal: the owner outcome is unknown, the dispatcher result is recovery_required with error internal_error, the
+  chat.thread_worktree_create_failed event and its reconciliation evidence are kept, and git is not replayed.
+  chat.thread_worktree_create_failed (ACD-617) is emitted only where creation was attempted; a refusal before any
+  attempt emits none. A refused or failed create writes no thread binding and emits no
+  `chat.thread_worktree_bound`; the dialog keeps the inline error (ACD-333).
 gui_related: false
 gui_classification_reason: Worktree creation backend transaction is storage/runtime behavior.
 depends_on: [ACD-331]

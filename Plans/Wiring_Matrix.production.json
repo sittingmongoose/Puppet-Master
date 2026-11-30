@@ -11536,6 +11536,85 @@
       "ui_element_id": "catalog.backup_archive_retrieve",
       "ui_location": "Backup history and archive retrieval; Settings > Backup; Doctor; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
     },
+    "catalog.backup_history_complete": {
+      "acceptance_checks": [
+        "cmd.backup.history.complete names exactly one owner-adjudicated future target handlers::backup_restore::backup_history_complete in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",
+        "Validate Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request -> Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result and Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_error with exact availability and permission gates.",
+        "Read state.commands.backup_history_complete.availability and state.commands.backup_history_complete.disabled_reason before dispatch; keep handler_unavailable until source-hashed native proof exists.",
+        "Record only the owner typed result/receipt/projection and emit no unregistered EventRecord.",
+        "Prove every named reverse consumer, accessible disabled behavior, keyboard/pointer parity, and deterministic return.",
+        "Admission binds the selected Project, source Host and environment, initiating Client and the current FileSafe decision to the missing-repository-history scope of Plans/Backup_Restore_System.md#BRS-022; the source repository identity, expected source revision, missing-dependency inventory and remote binding are named there with their request fields recorded as a gap.",
+        "Permissions PS-144–148 alone composes actual human|mode|build_grant evidence with retained FileSafe, trust, secrets, capabilities, root and parent/receiver ceilings. An app chat or copied receipt conveys no Project mutation/build-grant authority.",
+        "Validate the exact operation-declared source/target refs and revisions/hashes. Mutation/execution rechecks the sole writer/lease, permission and Stop/pause/revocation generations at entry and immediately before effect. Read/navigation/local paths validate their declared read target/source/view generation; they do not demand a write lease merely to inspect. Owner-admitted stale/as-of read-only presentation never claims fresh authority or enables effects. Same idempotency key/digest returns the original result; conflict or dedupe unavailable performs no effect.",
+        "Preserve initiating Client, captured source scope/object, invocation/correlation token, route, focus, context revision and continuation generation/expiry; return the exact owner result, refusal or paused recovery there. Never retarget to a newly focused tab. A late capture, attachment or draft insertion preserves both the originating thread AND composer destination, or refuses before draft mutation.",
+        "Completion is an effectful operation separate from browse, verification, restore and activation; the resulting native closure must be recaptured and verified before any new complete-coverage claim, and existing incomplete snapshots and receipts retain their historical truth.",
+        "Closed unavailable reasons are owner-projected; no_project_context applies only to actual missing Project targets, not valid app operations. All new handlers remain handler_unavailable."
+      ],
+      "accessibility_contract": {
+        "disabled_announcement": "Announce state.commands.backup_history_complete.disabled_reason, including handler_unavailable, without secrets or raw output.",
+        "focus_management": "Retain invoking focus while pending and settle to the exact initiating route/focus/continuation.",
+        "keyboard_access": "Keyboard and pointer dispatch the identical typed cmd.backup.history.complete request only when available.",
+        "role_or_semantics": "Expose a stable role/name/description and current state for cmd.backup.history.complete in every named consumer."
+      },
+      "disabled_reason_projection": "state.commands.backup_history_complete.disabled_reason",
+      "effect_contract": {
+        "description": "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
+        "effect_kind": "receipt",
+        "receipt_or_event_refs": [
+          "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
+          "BackupReceipt"
+        ]
+      },
+      "event_test_requirements": [
+        "Assert cmd.backup.history.complete records only its typed result/receipt/projection and emits no unexpected persisted domain event."
+      ],
+      "evidence_required": "Future production evidence for cmd.backup.history.complete: source-hashed native dispatcher and sole handler, typed request/result/error/availability/permission fixtures, receipt or ObservableWork correlation, zero unregistered events, exact reverse GUI coverage, accessibility, restart/race/currentness negatives, and exact return. The owner binding and production-intent row prove none of those runtime facts.",
+      "expected_event_types": [],
+      "handler_location": "handlers::backup_restore::backup_history_complete",
+      "request_schema_ref": "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2",
+      "result_schema_ref": "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
+      "state_selector": "state.commands.backup_history_complete.availability",
+      "test_evidence": [
+        {
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Prove cmd.backup.history.complete reaches only handlers::backup_restore::backup_history_complete; the target string itself is not proof.",
+          "test_id": "wiring.catalog.backup_history_complete.dispatcher"
+        },
+        {
+          "evidence_kind": "state_projection",
+          "requirement": "Prove exact availability and disabled reason, including handler_unavailable before native evidence.",
+          "test_id": "wiring.catalog.backup_history_complete.state"
+        },
+        {
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "Prove typed receipt/projection correlation and zero unregistered EventRecord effects.",
+          "test_id": "wiring.catalog.backup_history_complete.effect"
+        },
+        {
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Prove role/name, keyboard-pointer parity, focus return, disabled reason, and outcome announcement.",
+          "test_id": "wiring.catalog.backup_history_complete.accessibility"
+        },
+        {
+          "test_id": "wiring.catalog.backup_history_complete.scope_target",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Positive admission of the selected Project, source Host and environment, initiating Client and current FileSafe decision; negative wrong source Host or environment, missing FileSafe decision, and a broadened missing-dependency scope refuse before effect; no native proof from fixtures."
+        },
+        {
+          "test_id": "wiring.catalog.backup_history_complete.currentness",
+          "evidence_kind": "state_projection",
+          "requirement": "A changed source, target, remote binding or missing-dependency scope since preflight, or a stale caller return, refuses as stale_currentness before any download effect, and a repeated original key/digest cannot repeat effects."
+        },
+        {
+          "test_id": "wiring.catalog.backup_history_complete.owner_return",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "Owner typed result/receipt/projection only; return the exact completion work/receipt, refusal or indeterminate-transport outcome to the initiating route, focus and continuation, and never claim complete coverage from it."
+        }
+      ],
+      "ui_command_id": "cmd.backup.history.complete",
+      "ui_element_id": "catalog.backup_history_complete",
+      "ui_location": "Backup missing-repository-history completion; Settings Backup; Doctor; return: exact completion work/receipt and caller focus"
+    },
     "catalog.backup_browse": {
       "acceptance_checks": [
         "cmd.backup.browse names exactly one owner-adjudicated future target handlers::backup_restore::backup_browse in Plans/Backup_Restore_System.md#BRS-011; the target string and this production-intent row are not native dispatcher or handler proof.",

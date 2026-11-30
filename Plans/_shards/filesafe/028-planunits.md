@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2951-L13452
+Source lines: L2952-L13455
 
-Source SHA256: `cbe99c4cf8900fcc2dbe2827d70696e73d04ae91515257644b4fff9311e010c0`
+Source SHA256: `174719e3fe043a9ad4ed2678913ac224cf4dbb671053257c4569b3e70be9faa2`
 
 ---
 
@@ -6703,7 +6703,9 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   The SQL injection enhancement adds check_sql_injection(prompt) to detect common SQL injection
-  patterns such as UNION SELECT and DROP TABLE in prompts.
+  patterns such as UNION SELECT and DROP TABLE in prompts. It returns Result<(), GuardError>: Ok(()) when no pattern
+  matches, and on a match GuardError::CommandDenied with denial_code sql_injection_pattern_match and command_preview
+  holding the first 100 characters of the prompt.
 gui_related: false
 gui_classification_reason: >-
   This unit captures backend SQL injection prompt checking enhancement.

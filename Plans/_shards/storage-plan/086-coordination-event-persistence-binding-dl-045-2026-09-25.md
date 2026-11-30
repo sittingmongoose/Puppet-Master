@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L32942-L33590
+Source lines: L32957-L33605
 
-Source SHA256: `0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888`
+Source SHA256: `48c17caa4ffc0ec997d592b1a97b78f47022f9eded212da3e722619c329aeeb5`
 
 ---
 
@@ -596,7 +596,7 @@ Until a family is admitted, its events are quarantined before append or projecti
 
 ### `coordination.debug_mirror_exported`
 
-This family is outside this contract. It belongs to DL-045's Storage batch. CV-353 prepares its payload definition only, and it is not admitted: the mirror exporter cannot append it until its own landing, and until then SP-232's criterion that mirror recovery is recorded with it stays unmet. Once admitted, its events advance the checkpoint as no-ops, because debug mirror events are never projection authority. Its retention anchor is settled in its own landing, since its payload has no `run_id`.
+This family is outside this contract. It belongs to DL-045's Storage batch. CV-353 prepares its payload definition only, and it is not admitted: the mirror exporter cannot append it until its own landing, and until then SP-232's criterion that mirror recovery is recorded with it stays unmet. Once admitted, its events advance the checkpoint as no-ops, because debug mirror events are never projection authority. Its retention anchor is settled in its own landing, since its payload has no `run_id`. Amended (DL-270, SP-339): the family is retired, nothing emits it and no landing will admit it; the admission wording above is kept as lineage.
 
 ### Proof boundary
 

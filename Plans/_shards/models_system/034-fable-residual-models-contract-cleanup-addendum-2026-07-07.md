@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9729-L10101
+Source lines: L9805-L10231
 
-Source SHA256: `efbaa82786f5390d7c1a17476f378a7dc31751af22946ffb10510efb3fa266bc`
+Source SHA256: `922e051f067d033ca2dc80be47f7462ce49e585064f2001ab0e63251126ea040`
 
 ---
 
@@ -29,11 +29,12 @@ gui_classification_reason: Mostly backend provider/model contracts, but the unit
 depends_on: [MS-017, MS-031, MS-083, MS-124, MS-127, MS-134, MA-067]
 unblocks: []
 acceptance_criteria:
-  - Gemini provider variants are named gemini_api_key and vertex_ai, with credential_kind, endpoint_base, project_id?, location?, quota_scope, and capability_snapshot_ref fields.
+  - Gemini Direct uses the API-key-backed gemini_api_key variant. The vertex_ai variant is retained for historical inspection only under RTIM-009. Their field types are in the MS-135 provider records table below.
   - ProviderCapabilityEpoch replacement rule is provider_id plus account_id plus credential_route_epoch_id plus capability_source plus epoch_started_at_ms; MS-124 and MS-127 references must merge into that identity instead of duplicating epochs.
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
-  - Provider lifecycle transitions are discovered -> configured -> healthy -> degraded -> disabled -> removed, with degraded -> healthy and disabled -> configured recovery routes and no removed recovery.
+  - Provider lifecycle states, transition triggers and the terminal removed state are defined in the MS-135 provider lifecycle table below.
+  - Explicit provider Disable is offered from discovered, configured, healthy and degraded and changes eligibility for future work only; Remove is offered only from disabled, so removal always takes two steps (Jared, card TS-Q4, 2026-11-28).
   - EffortSettlementReceipt records requested_effort, effective_effort, clamp_reason, model_id, account_id, token_budget, cost_ceiling_microusd?, and settlement_reason.
   - ModelSelectionRouter applies account_entitlement as an eligibility gate and scores eligible provider/model candidates by capability_match, route_health, cost, latency, context_window, and user_preference with deterministic tie-break by configured priority then provider_id/model_id.
   - EntitlementQuotaSettlement, ProviderPolicyRuleset, ProviderMetadataReplayPolicy, and ProviderErrorEnvelope carry concrete fields for quota_state, policy_decision, replay_window_ms, HTTP/status/body_class/request_id/retryability, and redaction policy.
@@ -88,6 +89,53 @@ owner_hints:
   - Plans/CLI_Bridged_Providers.md
 ```
 
+**MS-135 provider records.** `?` marks an optional field.
+
+RTIM-009 applies to the Gemini records below. `gemini_api_key` is the active Gemini Direct variant.
+`vertex_ai` represents retired Google/Vertex credentials and quota lineage for historical inspection only.
+
+ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
+
+| Record | Field types |
+| --- | --- |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` is an object of `quota_scope_kind` (string code from the closed set `account_identity_kind` uses in §10.4.3: `account`, `team_or_organization`, `billing_entity`, `project` or `api_key`), `quota_scope_ref` (nonempty string reference to that identity) and `quota_bucket_ref?` (optional nonempty string reference to the bucket when the route splits buckets). Drafted from Plans/usage-feature.md, which states that quota identity may depend on the effective Google project context as well as the key itself and that plan-backed and API-billed buckets stay separate. |
+| Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
+| `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
+| `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
+| `EntitlementQuotaSettlement` | `quota_state` is a string state code. MS-130 owns the settlement classifications. |
+| `ProviderPolicyRuleset` | `policy_decision` is a string decision code under MS-131. |
+| `ProviderMetadataReplayPolicy` | `replay_window_ms` is an integer duration in milliseconds. |
+| `ProviderErrorEnvelope` | HTTP status, when observed, is an integer. `body_class` and `request_id` are strings, retryability is boolean, and redaction policy is a string policy reference. |
+
+**MS-135 provider lifecycle.** `provider_lifecycle_state` is a string closed to `discovered`, `configured`,
+`healthy`, `degraded`, `disabled` and `removed`. Discovery of a provider entry starts it in `discovered`.
+Only `healthy` and `degraded` pass the router's provider health gate. `removed` is terminal for that entry.
+The provider-level `Enable/Disable Provider` action in Multi-Account §9.2 (MA-039) changes eligibility for
+future work only and preserves the provider's account/profile rows and saved defaults.
+
+| From | To | Trigger |
+| --- | --- | --- |
+| `discovered` | `configured` | The entry's provider configuration is saved. |
+| `discovered` | `disabled` | The provider is explicitly disabled. |
+| `configured` | `healthy` | Route health verification succeeds. |
+| `healthy` | `degraded` | Route health evidence reports degraded service. |
+| `degraded` | `healthy` | Route health verification confirms recovery. |
+| `configured` | `disabled` | The provider is explicitly disabled. |
+| `healthy` | `disabled` | The provider is explicitly disabled. |
+| `degraded` | `disabled` | The provider is explicitly disabled. |
+| `disabled` | `configured` | The provider is explicitly re-enabled and a provider configuration is saved. |
+| `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
+| `disabled` | `removed` | The disabled provider entry is removed. |
+
+Re-enable never reuses route health evidence collected before the disable: per the table it lands the entry in `configured`, or in `discovered` when no configuration was ever saved, and neither state passes the router's health gate; only a fresh `Route health verification succeeds` observation moves it to `healthy`, and the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it in the state re-enable gave it rather than degraded on old evidence.
+
+A first route health verification of a `configured` entry that reports degraded service has `provenance: gap` and `gap_note: the owner text names degraded only as evidence after healthy, so whether such an entry stays configured or moves to degraded is not stated`.
+
+Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
+included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
+`degraded` must be turned off first, so removal always takes two steps and a setup is hard to lose by accident
+(Jared, card TS-Q4, 2026-11-28: "B. Turn off first, then remove"). The `removed` state remains terminal.
+
 **MS-135 resolver record example (2026-11-25).** The resolver record is the shared record from "Resolver inputs and emit shape" above; that section stays the authority for its fields. The MS-135 spellings below carry exactly the same values under the names that fallback, clamp and picker consumers read. A record where an MS-135 spelling and its emit-shape field differ is invalid and is rejected with `resolver_record_invalid`.
 
 | MS-135 field | Same value as | Type |
@@ -127,6 +175,8 @@ Example 1, the run's own pick is honored:
     "selected_provider": "claude-code",
     "selected_model": "anthropic/claude-opus-4-6",
     "precedence_tier": 1,
+    "selection_source_key": "run_envelope_override",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "alternatives": [],
     "selection_time_utc": "2026-11-25T15:04:05Z",
     "execution_unit_id": "node_0042"
@@ -164,6 +214,8 @@ Example 2, the picked model is sunset, the first fallback runs, and effort is cl
     "selected_provider": "codex",
     "selected_model": "openai/gpt-5.5-codex",
     "precedence_tier": 5,
+    "selection_source_key": "project_defaults_list",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "fallback_reason": "model_not_dispatchable",
     "alternatives": [
       { "provider_id": "codex", "model_id": "openai/gpt-5.2-codex", "eligible": false, "exclusion_reason": "model_not_dispatchable" }
@@ -268,7 +320,7 @@ Open-string values in the examples (platform, model, account, auth mode, executi
 }
 ```
 
-**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`.
+**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`. `resolver_matrix_entry` is the route label and not the winning source: the winning source is the routing policy that the winning tier named, pinned by the router input's `routing_policy_ref`, so `selection_source_key` records that policy key and two different policies routed through the same tier carry two different source keys.
 
 Router input. Each routing decision reads one closed `ModelSelectionRouterInput` record, written before Step 1 and pinned in the resolver record by `selection_reason.router_input_ref`; it carries MS-128's inputs. All fields are required.
 
@@ -357,6 +409,8 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "anthropic/claude-sonnet-4-6",
   "precedence_tier": 2,
+  "selection_source_key": "/easiest",
+  "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
     { "provider_id": "claude-code", "model_id": "anthropic/claude-sonnet-4-6", "eligible": true, "estimated_cost_microusd": 120000,
@@ -380,4 +434,4 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
 }
 ```
 
-The same record has `resolver_matrix_entry = "model_selection_router"`, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `anthropic/claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `google/gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.
+The same record has `resolver_matrix_entry = "model_selection_router"` with `selection_source_key` `/easiest`, the routing policy the pinned router input names, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `anthropic/claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `google/gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.

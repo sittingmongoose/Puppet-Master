@@ -39850,6 +39850,67 @@
       "tool_ids": [
         "computer.keys"
       ]
+    },
+    {
+      "profile_id": "TCP-BACKUP",
+      "requirement_refs": [
+        "Plans/Backup_Restore_System.md#BRS-011",
+        "Plans/Backup_Restore_System.md#BRS-022"
+      ],
+      "owner_plan": "Plans/Backup_Restore_System.md",
+      "plan_unit": "BRS-011",
+      "dry_contract_ref": "Plans/DRY_Rules.md#DR-040",
+      "payload_schema_ref": "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2",
+      "result_schema_ref": "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
+      "error_schema_ref": "Plans/ui_command_response.schema.json#/$defs/UICommandError",
+      "availability_rule": "Exact current Source Control authorization, FileSafe decision and missing-repository-history scope for the selected Project, source Host and environment are required; a changed source, target, remote binding or missing-dependency scope requires current preflight and authorization rather than a silently broadened attempt.",
+      "permission_gate": "Permissions PS-144–148 alone composes actual human|mode|build_grant evidence with retained FileSafe, trust, secrets, capabilities, root and parent/receiver ceilings. An app chat or copied receipt conveys no Project mutation/build-grant authority.",
+      "disabled_reason_rule": "Closed per-action selected owner reasons: invalid_request, command_not_registered, handler_unavailable, owner_unavailable, source_unavailable, target_not_found, wrong_scope, stale_projection, stale_revision, stale_currentness, stale_preview, permission_denied, read_only, target_not_answering, retained_approval, active_work_not_stopped, manual_stop_latched, application_automation_paused, app_automation_pause_unavailable, recovery_required, idempotency_conflict, dedupe_unavailable, undo_ineligible. A local/view/read path uses only its applicable reasons. Missing intrinsic Project target is distinct from valid application scope.",
+      "handler_owner": "handlers::backup_restore::backup_history_complete",
+      "handler_status": "specified",
+      "wiring_status": "specified",
+      "production_or_simulation": "Production contract intention only; all executable/native/storage/event/rendered/accessibility/restart evidence remains unproved. Scope-aware definitions are specified; native adoption remains unproved.",
+      "gui_triggers": [
+        "Backup missing repository history completion; Settings > Backup; Doctor"
+      ],
+      "return_route": "Preserve initiating Client, captured source scope/object, invocation/correlation token, route, focus, context revision and continuation generation/expiry; return the exact owner result, refusal or paused recovery there. Never retarget to a newly focused tab. A late capture, attachment or draft insertion preserves both the originating thread AND composer destination, or refuses before draft mutation.",
+      "reverse_consumers": [
+        "Plans/Backup_Restore_System.md",
+        "Plans/FinalGUISpec.md",
+        "Plans/UI_Command_Catalog.md",
+        "Plans/Commands_System.md",
+        "Plans/Wiring_Matrix.md",
+        "Plans/Settings_System.md",
+        "Plans/newtools.md"
+      ],
+      "event_refs": [
+        "No new EventRecord admission; existing precise owner version/admission disposition retained."
+      ],
+      "receipt_refs": [
+        "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2"
+      ],
+      "observable_work": [
+        "Existing owner ObservableWork/History only; local previews create none."
+      ],
+      "persistence_refs": [
+        "Plans/Backup_Restore_System.md#BRS-022",
+        "BRS-022 custody: the completion attempt persists its exact attempt, retry/idempotency, partial-download and verification outcome refs through the owner receipts and writes no restore, recovery-point or chat-conversion record.",
+        "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted."
+      ],
+      "migration_refs": [
+        "No migration applies: BRS-022 keeps every existing incomplete snapshot and receipt at its historical truth, and a completion attempt adds no conversation conversion, linked birth or immutable rebind."
+      ],
+      "test_refs": [
+        "scripts/pm-touch-closure-verify.py",
+        "scripts/pm-plans-verify.py",
+        "tests/test_pm_touch_closure_source.py"
+      ],
+      "evidence_refs": [
+        "NOT_RUN: native dispatch, handler, storage/accepted source, event admission, visual/motion/accessibility and readiness. Static draft verification only."
+      ],
+      "command_ids": [
+        "cmd.backup.history.complete"
+      ]
     }
   ],
   "row_columns": [
@@ -48212,6 +48273,14 @@
       "computer.keys",
       "partial",
       "Static owner binding only; protected currentness/permission, actual native/source/readback/session and exact consumer evidence remain unproved."
+    ],
+    [
+      "TOUCH-BRS-042",
+      "TCP-BACKUP",
+      "command",
+      "cmd.backup.history.complete",
+      "partial",
+      "Partial design closure only; selected request/result/schema/source/permission/Stop/return joins and real native evidence are required. Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted."
     ]
   ],
   "excluded_tokens": [

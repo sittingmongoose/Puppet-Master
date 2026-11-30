@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L24927-L25499
+Source lines: L24929-L25510
 
-Source SHA256: `b22d8d433a75345bdf03e7de9d41df84ff64c38d6e518e287bca8664a62b3788`
+Source SHA256: `ef115b012b2edfb2cb2a76319815af5fe206435453cc3078bdd464d7a3012f8c`
 
 ---
 
@@ -109,6 +109,15 @@ acceptance_criteria:
 - RuntimeSurfaceReadinessProbe records surface_id, surface_kind, configured_enabled, process_or_port_ref, injection_state, model_visible, ui_visible, roundtrip_state, last_probe_at_ms, failure_reason_code, and recovery_command_ref.
 - Readiness status values are ready, degraded, unavailable, disabled_by_policy, auth_required, restart_required, and namespace_mismatch; unavailable or degraded surfaces block model-visible tool use until recovery is acknowledged.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    No route, command, function or storage port is registered for the readiness probe. Its record, statuses and
+    restart-time trigger are declared here and CV-314 types the probe request and result, but the command
+    catalog, Commands_System, the storage registry and this owner name no surface that dispatches or serves
+    either. Binding one of those existing surfaces would invent it, so the binding stays open: a route, command
+    or runtime owner method that runs the probe, and the storage port that keeps RuntimeSurfaceReadinessProbe,
+    are still needed.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake
@@ -456,7 +465,7 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  Contracts_V0 defines FileSafe fail-closed security EventRecord payloads for filesafe.guard_init_failed, filesafe.command_denied, filesafe.path_denied, filesafe.destructive_override_requested, filesafe.destructive_override_granted, filesafe.destructive_override_denied, and filesafe.policy_degraded. The payloads preserve guard type, denial/diagnostic codes, normalized command/path identity, permission and FileSafe scope refs, project/run/worktree scope, authenticated operator override request/grant/denial fields, expiry, receipt refs, event refs, and redaction posture. policy_degraded is limited to non-authoritative/advisory degradation or embedded fallback use where fail-closed enforcement remains intact. Application FileSafe uses F2-213’s authenticated scope-bound owner operation/override receipts with real Host/absolute root/thread/run evidence; CV-366 defines no filesafe.* application EventRecord successor. These unregistered app security events remain missing_event_registration/non-emitting until separate Event Authority admission and full owner adoption, and unavailable durable receipt custody fails closed. ChatToolApproval separately uses PS-145/CV-366’s approval.chat_tool_requested and approval.chat_tool_resolved payloads registered by DL-300, retaining requires_owner_adoption for app producers. Preserve exact historical Project security payloads and all fail-closed rules; chat-tool approvals do not reuse Orchestrator node/blocked_sequence payloads with null fields.
+  Contracts_V0 defines FileSafe fail-closed security EventRecord payloads for filesafe.guard_init_failed, filesafe.command_denied, filesafe.path_denied, filesafe.destructive_override_requested, filesafe.destructive_override_granted, filesafe.destructive_override_denied, and filesafe.policy_degraded. The payloads preserve guard type, denial/diagnostic codes, normalized command/path identity, permission and FileSafe scope refs, project/run/worktree scope, authenticated operator override request/grant/denial fields, expiry, receipt refs, event refs, and redaction posture. The minimum fields per event are the table in Plans/Contracts_V0.md#filesafe-fail-closed-security-event-payloads; each field's type is its prepared closed 2.0.0 payload schema, which retains those Project minima without nullable widening: Plans/event_payloads/filesafe_guard_init_failed_v2.schema.json (CV-554), Plans/event_payloads/filesafe_command_denied_v2.schema.json (CV-550), Plans/event_payloads/filesafe_path_denied_v2.schema.json (CV-555), Plans/event_payloads/filesafe_destructive_override_requested_v2.schema.json (CV-553), Plans/event_payloads/filesafe_destructive_override_granted_v2.schema.json (CV-552), Plans/event_payloads/filesafe_destructive_override_denied_v2.schema.json (CV-551) and Plans/event_payloads/filesafe_policy_degraded_v2.schema.json (CV-556). Naming them types the fields; their registrations are in Plans/event_family_registry.json. policy_degraded is limited to non-authoritative/advisory degradation or embedded fallback use where fail-closed enforcement remains intact. Application FileSafe uses F2-213’s authenticated scope-bound owner operation/override receipts with real Host/absolute root/thread/run evidence; CV-366 defines no filesafe.* application EventRecord successor. All seven families are registered at 2.0.0 for Application and Project scope (DL-2301 through DL-2307), each still requiring owner adoption: missing_event_registration applies only when the exact family, version and scope registration is absent (CV-550), app producers stay non-emitting until their owner adoption is complete, and unavailable durable receipt custody fails closed. ChatToolApproval separately uses PS-145/CV-366’s approval.chat_tool_requested and approval.chat_tool_resolved payloads registered by DL-300, retaining requires_owner_adoption for app producers. Preserve exact historical Project security payloads and all fail-closed rules; chat-tool approvals do not reuse Orchestrator node/blocked_sequence payloads with null fields.
 gui_related: false
 gui_classification_reason: This unit defines security event payload contracts, not visual presentation.
 depends_on: [CV-309, CV-081, F2-199]

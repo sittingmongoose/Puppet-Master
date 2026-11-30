@@ -2,9 +2,9 @@
 
 Source: `Plans/MiscPlan.md`
 
-Source lines: L1381-L6359
+Source lines: L1381-L6366
 
-Source SHA256: `5a1f16c378542a770e66a87875b19486d78da6ded77f1e798b0f4c0b9078ba87`
+Source SHA256: `419fadb04a7ecd8b7a500791324a901641eb5c703af7ee57f17f9a69e358d5ca`
 
 ---
 
@@ -639,7 +639,13 @@ plan_unit_id: M-012
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: run_git_clean_with_excludes is the only git-clean helper, reads cleanup_exclude_patterns from the cleanup module, emits one -e per exclude pattern, uses shared git binary resolution, and is called only by prepare_working_directory or manual Clean workspace.
+canonical_text: >-
+  run_git_clean_with_excludes is the only git-clean helper, reads cleanup_exclude_patterns from the cleanup module, emits one -e per exclude pattern, uses shared git binary resolution, and is called only by prepare_working_directory or manual Clean workspace.
+  Its Result<()> fails with one of two declared codes, and a failure removes nothing further: git_executable_unavailable
+  when shared git binary resolution returns no executable (the same None case on which GitManager fails its operation), and
+  git_clean_failed when the git clean process cannot start (carrying the launch error) or exits non-zero (carrying the
+  exit status and a redacted stderr excerpt). clean_untracked false returns Ok(()) without running git. How a caller treats either failure stays with that caller
+  (prepare_working_directory's best-effort rule).
 gui_related: false
 gui_classification_reason: The unit covers backend cleanup, retention, security, storage, or execution-contract behavior rather than direct GUI presentation.
 split_recommended: true
@@ -4365,7 +4371,7 @@ plan_unit_id: M-073
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Runner and cleanup paths must honor Plans/newfeatures.md §13 bounded subprocess output buffers, separate CLI process execution, and .puppet-master/agent-output/{run-id}/ preservation or clearing only by cleanup policy.
+canonical_text: Runner and cleanup paths must use bounded subprocess output buffers and separate CLI process execution. Preserve .puppet-master/agent-output/{run-id}/ unless explicit cleanup policy clears it.
 gui_related: false
 gui_classification_reason: The unit covers backend runner process isolation, subprocess output buffering, and agent-output cleanup policy rather than direct GUI presentation.
 split_recommended: false
@@ -4406,10 +4412,11 @@ preserved_exact_tokens:
 negative_constraints:
 - Subprocess stdout or stderr must not accumulate unbounded buffers.
 - Cleanup must not erase background run output except through explicit agent-output cleanup policy.
-compatibility_only_notes: []
+compatibility_only_notes:
+- The former Plans/newfeatures.md §13 citation has no target. This unit states the retained requirements.
 stale_retired_dispositions: []
 owner_boundary_notes:
-- Plans/newfeatures.md owns bounded-buffer, background-agent-output, and process-isolation canon; MiscPlan consumes those constraints for cleanup and runner paths.
+- MiscPlan states the bounded-buffer, process-isolation, and background-agent-output requirements for cleanup and runner paths.
 owner_hints:
 - Plans/MiscPlan.md
 preserved_contractrefs: []

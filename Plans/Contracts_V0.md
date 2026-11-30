@@ -8169,7 +8169,7 @@ Each family definition is a closed object (`additionalProperties: false`). The s
 7. **Closed domains.** `status`, `terminal_status`, `claim_kind`, `claim_confidence`, `crash_reason` and `abort_reason` take exactly the values OSI-438 lists. `status` never takes a terminal value.
 8. **EventRecord joins.** A coordination EventRecord has `scope_kind` `project` and the payload's `project_id` and `run_id`. Its `thread_id` and `node_id` equal the payload's, or are null when the payload omits them; `attempt_id` is null. Its `event_type` names the family and its `payload_schema_id` is the family's schema ID. Its `idempotency_key` equals the payload's. `payload_ref` is null, `redaction_profile` is `no_secrets` and `replay_policy` is `dedupe_by_idempotency_key`. `event_id` and `idempotency_key` follow SP-320's recipe. `occurred_at_utc` equals the payload's family timestamp: `started_at_utc`, `observed_at_utc`, `finished_at_utc`, `detected_at_utc` or `aborted_at_utc`. The payload's `observed_at_utc` is the time the producer observed the change. The envelope's `observed_at_utc` stays Storage's writer-observed time. `actor_ref` names the component that initiated the event through `AgentCoordinator`: the Orchestrator or scheduler path for registration, updates and unregistration, the scheduler or crash detector for a crash, and the resolving component for an abort.
 9. **Precedence.** These rows and the closed schema govern over the Orchestrator sketch structs: `RegisterAgent`, `AgentStatusUpdate`, `AgentOperationUpdate`, `AgentFileOwnershipUpdate`, `AgentTerminalUpdate`, `FileActivityClaim` and the projection JSON example. Those sketches are source lineage, and OSI-438 maps their fields.
-10. **The debug mirror row.** `debug_mirror_exported` is prepared from its row, with `schema_version`, so that Storage's record family covers every key shape. It stays not admitted, and gets no identity recipe or producer binding here.
+10. **The debug mirror row.** `debug_mirror_exported` is prepared from its row, with `schema_version`, so that Storage's record family covers every key shape. It stays not admitted, and gets no identity recipe or producer binding here. The family is retired (Plans/Decision_Log.md#DL-270, Plans/storage-plan.md#SP-339): no mirror file is exported and nothing emits it, so it has no producer, command, route, storage port or reader binding to name; `pm export` writes JSON or JSONL on request and emits no event.
 
 ##### CV-353 - Closed Coordination Payload Schema Binding
 
@@ -8182,7 +8182,9 @@ canonical_text: >-
   Newly authored owner contract under DL-045. The closed payload form of the seven coordination agent families is
   Plans/coordination_event_payloads.schema.json, with a shared lineage_envelope and non_secret_ref and one closed
   definition per family, each with its own schema ID pm.coordination_event.<family>.schema.v1;
-  debug_mirror_exported is prepared there and not admitted. Every coordination payload carries a required
+  debug_mirror_exported is prepared there and not admitted; it is retired (Plans/Decision_Log.md#DL-270,
+  Plans/storage-plan.md#SP-339), nothing emits it, and so it has no producer, command, route, storage-port or
+  reader binding. Every coordination payload carries a required
   schema_version, 1.0.0 here, as the run.started payload does. project_id, run_id, agent_id, platform,
   idempotency_key and agent_revision are required, and optional fields are omitted rather than null. Revision
   fields, text and number bounds, typed non-secret references, the OSI-438 closed domains and the EventRecord
@@ -24156,7 +24158,7 @@ source_lineage:
 - Plans/Runtime_Artifacts_Panel.md#runtime-artifact-identity-index-and-preview-rules
 - Plans/Permissions_System.md#2.4A-requested-vs-effective-permissioned-capability-state
 - Plans/Permissions_System.md#approval-ui
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 source_atom_ids:
 - atom-0097
 - atom-0098
@@ -25025,6 +25027,15 @@ acceptance_criteria:
 - RuntimeSurfaceReadinessProbe records surface_id, surface_kind, configured_enabled, process_or_port_ref, injection_state, model_visible, ui_visible, roundtrip_state, last_probe_at_ms, failure_reason_code, and recovery_command_ref.
 - Readiness status values are ready, degraded, unavailable, disabled_by_policy, auth_required, restart_required, and namespace_mismatch; unavailable or degraded surfaces block model-visible tool use until recovery is acknowledged.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    No route, command, function or storage port is registered for the readiness probe. Its record, statuses and
+    restart-time trigger are declared here and CV-314 types the probe request and result, but the command
+    catalog, Commands_System, the storage registry and this owner name no surface that dispatches or serves
+    either. Binding one of those existing surfaces would invent it, so the binding stays open: a route, command
+    or runtime owner method that runs the probe, and the storage port that keeps RuntimeSurfaceReadinessProbe,
+    are still needed.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake
@@ -25372,7 +25383,7 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  Contracts_V0 defines FileSafe fail-closed security EventRecord payloads for filesafe.guard_init_failed, filesafe.command_denied, filesafe.path_denied, filesafe.destructive_override_requested, filesafe.destructive_override_granted, filesafe.destructive_override_denied, and filesafe.policy_degraded. The payloads preserve guard type, denial/diagnostic codes, normalized command/path identity, permission and FileSafe scope refs, project/run/worktree scope, authenticated operator override request/grant/denial fields, expiry, receipt refs, event refs, and redaction posture. policy_degraded is limited to non-authoritative/advisory degradation or embedded fallback use where fail-closed enforcement remains intact. Application FileSafe uses F2-213’s authenticated scope-bound owner operation/override receipts with real Host/absolute root/thread/run evidence; CV-366 defines no filesafe.* application EventRecord successor. These unregistered app security events remain missing_event_registration/non-emitting until separate Event Authority admission and full owner adoption, and unavailable durable receipt custody fails closed. ChatToolApproval separately uses PS-145/CV-366’s approval.chat_tool_requested and approval.chat_tool_resolved payloads registered by DL-300, retaining requires_owner_adoption for app producers. Preserve exact historical Project security payloads and all fail-closed rules; chat-tool approvals do not reuse Orchestrator node/blocked_sequence payloads with null fields.
+  Contracts_V0 defines FileSafe fail-closed security EventRecord payloads for filesafe.guard_init_failed, filesafe.command_denied, filesafe.path_denied, filesafe.destructive_override_requested, filesafe.destructive_override_granted, filesafe.destructive_override_denied, and filesafe.policy_degraded. The payloads preserve guard type, denial/diagnostic codes, normalized command/path identity, permission and FileSafe scope refs, project/run/worktree scope, authenticated operator override request/grant/denial fields, expiry, receipt refs, event refs, and redaction posture. The minimum fields per event are the table in Plans/Contracts_V0.md#filesafe-fail-closed-security-event-payloads; each field's type is its prepared closed 2.0.0 payload schema, which retains those Project minima without nullable widening: Plans/event_payloads/filesafe_guard_init_failed_v2.schema.json (CV-554), Plans/event_payloads/filesafe_command_denied_v2.schema.json (CV-550), Plans/event_payloads/filesafe_path_denied_v2.schema.json (CV-555), Plans/event_payloads/filesafe_destructive_override_requested_v2.schema.json (CV-553), Plans/event_payloads/filesafe_destructive_override_granted_v2.schema.json (CV-552), Plans/event_payloads/filesafe_destructive_override_denied_v2.schema.json (CV-551) and Plans/event_payloads/filesafe_policy_degraded_v2.schema.json (CV-556). Naming them types the fields; their registrations are in Plans/event_family_registry.json. policy_degraded is limited to non-authoritative/advisory degradation or embedded fallback use where fail-closed enforcement remains intact. Application FileSafe uses F2-213’s authenticated scope-bound owner operation/override receipts with real Host/absolute root/thread/run evidence; CV-366 defines no filesafe.* application EventRecord successor. All seven families are registered at 2.0.0 for Application and Project scope (DL-2301 through DL-2307), each still requiring owner adoption: missing_event_registration applies only when the exact family, version and scope registration is absent (CV-550), app producers stay non-emitting until their owner adoption is complete, and unavailable durable receipt custody fails closed. ChatToolApproval separately uses PS-145/CV-366’s approval.chat_tool_requested and approval.chat_tool_resolved payloads registered by DL-300, retaining requires_owner_adoption for app producers. Preserve exact historical Project security payloads and all fail-closed rules; chat-tool approvals do not reuse Orchestrator node/blocked_sequence payloads with null fields.
 gui_related: false
 gui_classification_reason: This unit defines security event payload contracts, not visual presentation.
 depends_on: [CV-309, CV-081, F2-199]
@@ -25510,7 +25521,7 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  Contracts_V0 closes the residual FABLE feature-contract gaps for owner-section bodies, remote/tunnel WebSocket authentication, runtime-surface readiness probing, and session-prompt admission inbox events. Remote or tunneled WebSocket setup uses a proof-of-possession bearer session token bound to runtime_id, project_id, session_id, origin, csrf_nonce, and permission_snapshot_id; the server rejects missing, expired, mismatched, replayed, or origin-invalid handshakes before initialize and emits redacted auth receipts. Runtime readiness is a typed probe with request fields, result states, reasons, and roundtrip evidence refs. Session-prompt admission is a typed inbox event family with idempotency derived from session_id, prompt_id, target_thread_id, and normalized prompt hash. An admitted app WebSocket session binds the explicit scope, owning Server, runtime/session/Client/origin/CSRF and permission refs through a versioned successor. Conversion reissues target-authorized credentials/routes; source tokens never carry across as destination authority. Historical Project auth bindings stay exact.
+  Contracts_V0 closes the residual FABLE feature-contract gaps for owner-section bodies, remote/tunnel WebSocket authentication, runtime-surface readiness probing, and session-prompt admission inbox events. Remote or tunneled WebSocket setup uses a proof-of-possession bearer session token bound to runtime_id, project_id, session_id, origin, csrf_nonce, and permission_snapshot_id; the server rejects missing, expired, mismatched, replayed, or origin-invalid handshakes before initialize and emits redacted auth receipts. Runtime readiness is a typed probe with request fields, result states, reasons, and roundtrip evidence refs. The handshake request, probe request and probe result fields are typed in the CV-314 field tables directly after this unit; a degraded or failed readiness result's reason_code is one of unavailable, disabled_by_policy, auth_required, restart_required, namespace_mismatch or timed_out (drafted; the CV-314 field tables keep its relation to the CV-307 status words open). Session-prompt admission is a typed inbox event family with idempotency derived from session_id, prompt_id, target_thread_id, and normalized prompt hash. An admitted app WebSocket session binds the explicit scope, owning Server, runtime/session/Client/origin/CSRF and permission refs through a versioned successor. Conversion reissues target-authorized credentials/routes; source tokens never carry across as destination authority. Historical Project auth bindings stay exact.
 gui_related: true
 gui_classification_reason: WebSocket/session readiness errors and session-prompt admission are visible to runtime/chat surfaces, while the fields themselves are backend contracts.
 depends_on: [CV-306, CV-307, CV-308, CV-313]
@@ -25523,6 +25534,14 @@ acceptance_criteria:
   - Runtime-surface readiness results use state = not_ready, model_visible, ui_visible, roundtrip_ready, degraded, or failed, with reason_code, checked_at, evidence_refs, and retry_after_ms when applicable.
   - Session-prompt inbox events include session_prompt.admitted, session_prompt.rejected, session_prompt.cancelled, and session_prompt.expired with prompt_id, target_thread_id, admission_state, idempotency_key, source_session_id, and redacted_prompt_ref.
   - None of these records stores raw credentials, raw prompts beyond redacted refs, or runtime certification evidence.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The probe request and result below are typed while no callable surface serves them: no route, command,
+    function or storage port is registered for RuntimeSurfaceReadinessProbeRequest or
+    RuntimeSurfaceReadinessResult, and the probe fields appear in no schema or script. CV-307 leaves the same
+    binding open. One route, command or runtime owner method and its storage port must be named once for both
+    units; neither is invented here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs
@@ -25562,6 +25581,43 @@ owner_hints:
   - Plans/Permissions_System.md
   - Plans/assistant-chat-design.md
 ```
+
+CV-314 field types. Basis is `canon` where canon states the type, and `drafted` where the type is chosen from the field's name and its neighbours and stays open for the Contracts owner to narrow.
+
+`WebSocketHandshakeRequest` (every field required):
+
+| Field | Type | Basis |
+| --- | --- | --- |
+| `runtime_id`, `project_id`, `session_id`, `permission_snapshot_id` | string id, 1 to 256 characters | drafted: identity fields, typed like the CV-306 `WSAuthSession` and other runtime ids |
+| `origin` | string, the request's Origin value | drafted: the field is checked for `origin_mismatch` |
+| `csrf_nonce` | string | drafted: checked for `csrf_mismatch`; never stored raw (CV-306 keeps only `csrf_token_hash`) |
+| `token_binding` | string carrying the proof-of-possession binding, never the bearer token itself | drafted: the token is a proof-of-possession bearer session token |
+| `requested_capabilities` | array of unique nonempty strings | drafted: refused as `insufficient_scope`; canon lists no capability values |
+| `protocol_version` | string | drafted: refused as `protocol_version_unsupported`; canon states no version format |
+| `client_nonce` | string | drafted: used for `replay_detected` |
+
+`RuntimeSurfaceReadinessProbeRequest` (every field required):
+
+| Field | Type | Basis |
+| --- | --- | --- |
+| `probe_id`, `runtime_id`, `session_id`, `surface_id` | string id, 1 to 256 characters | drafted: identity fields; `surface_id` is the CV-307 surface |
+| `requested_checks` | nonempty array of unique nonempty strings | drafted: CV-307 says a surface proves started, injected, model-visible, UI-visible and roundtrip-ready, but canon does not close the list of check names |
+| `timeout_ms` | positive integer, milliseconds | drafted: from the `_ms` suffix |
+| `trace_level` | string | drafted: canon states no values for this probe (the `trace_level` list in Plans/CLI_Bridged_Providers.md belongs to another contract and is not adopted) |
+
+`RuntimeSurfaceReadinessResult`:
+
+| Field | Type | Required | Basis |
+| --- | --- | --- | --- |
+| `state` | enum `not_ready`, `model_visible`, `ui_visible`, `roundtrip_ready`, `degraded`, `failed` | yes | canon: CV-314 acceptance criteria |
+| `reason_code` | enum `unavailable`, `disabled_by_policy`, `auth_required`, `restart_required`, `namespace_mismatch`, `timed_out` | yes for `degraded` and `failed`, otherwise optional | drafted: the first five are the non-ready words of the CV-307 readiness status, reused exactly; `timed_out` is a probe that passes its `timeout_ms` |
+| `checked_at` | RFC 3339 UTC timestamp | yes | drafted: the time of the check |
+| `evidence_refs` | array of nonempty strings (refs) | yes | drafted: canon names roundtrip evidence refs without a type |
+| `retry_after_ms` | non-negative integer, milliseconds | when applicable | drafted: CV-314 acceptance criteria name it without a type |
+
+Session-prompt inbox event fields are typed by the prepared payload schemas `Plans/event_payloads/w3f/session_prompt_admitted.schema.json`, `session_prompt_rejected.schema.json`, `session_prompt_cancelled.schema.json` and `session_prompt_expired.schema.json`; naming them admits no family. The three type names above (`WebSocketHandshakeRequest`, `RuntimeSurfaceReadinessProbeRequest`, `RuntimeSurfaceReadinessResult`) are drafted labels for these tables.
+
+CV-307 gives the same probe a different status list (`ready`, `degraded`, `unavailable`, `disabled_by_policy`, `auth_required`, `restart_required`, `namespace_mismatch`). How that list relates to `state` above is an open question for this owner; the drafted `reason_code` values follow the reading in which CV-314's `state` is how far the probe got and CV-307's non-ready words are its reasons.
 
 ## FABLE Deferred Action Concrete Repair Addendum - 2026-07-08
 
@@ -25868,10 +25924,53 @@ Family payloads and state machines:
 
 | Family | Required payload fields | States | Transitions |
 | --- | --- | --- | --- |
-| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded` | `requested -> collecting -> confirmed|denied|downgraded|escalated`; any terminal state may move to `superseded` with lineage. |
-| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded` | `draft -> eligible -> approved|rejected|paused_hitl`; `paused_hitl -> approved|rejected`; approved records may move to `revoked` or `superseded` only by compensating record. |
-| `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded` | `requested -> validated -> applied|rejected`; `applied -> rolled_back|superseded` only with a decision and transition report. |
-| `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing|stale|degraded|unavailable`; non-current states return to `current` only after canonical revalidation evidence. |
+| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
+| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
+| `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded`, `abandoned` | `requested -> validated -> applied\|rejected`; `applied -> rolled_back\|superseded` only with a decision and transition report; `requested` and `validated` move to `abandoned` when the owning work is cancelled. |
+| `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing\|stale\|degraded\|unavailable`; non-current states return to `current` only after canonical revalidation evidence, and may move directly to another non-current state, each being a fresh observation (drafted). One observation can meet two guards, for example `generation_match` false and `projection_health` `unavailable`: its payload keeps both facts, and which single composite `status` it writes has provenance: gap; gap_note: no owner rule orders the two axes, because Plans/Glossary.md#G-012 keeps freshness, health and write availability evaluated separately and Plans/FinalGUISpec.md section 7.1 names the five rendered composite states without stating which one wins when two hold. |
+
+State machine closure for the four families (the initial states are drafted from each family's transitions, not stated by canon; terminal states are stated by the owner text, and every transition has a trigger, which the last column marks as stated or drafted):
+
+| Family | Initial state | Terminal states | Trigger of every transition | Basis |
+| --- | --- | --- | --- | --- |
+| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs` or `dissenting_reviewer_refs` member. `collecting -> confirmed`: `supporting_reviewer_refs` reaches `required_reviewer_count` with no dissent and the recorded `verdict` is confirmation. `collecting -> denied`: a `dissenting_reviewer_refs` member is recorded and the `verdict` is denial. `collecting -> downgraded`: the recorded `verdict` confirms a scope weaker than the requested one. `collecting -> escalated`: the recorded reviews cannot settle the claim at the required `required_reviewer_count`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the two reviewer-ref lists, `required_reviewer_count` and `verdict`, which are the family's own payload fields; the `superseded` trigger is stated by the owner text |
+| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `gate_verdict_ref` records a pass, `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `approved`, `paused_hitl` and `rejected` triggers are drafted from `gate_verdict_ref` and `hitl_required`, and the `draft -> eligible` trigger from `required_evidence_refs`, the family's own payload fields; the `revoked`/`superseded` trigger is stated by the owner text |
+| `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded`, `abandoned` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref`. `requested -> validated`: `requested_change_ref` and `affected_node_refs` validate against `graph_generation_id`. `validated -> applied\|rejected`: `decision_ref` records the apply decision, and a `decision_ref` recording a refusal rejects the patch. | The `validated`, `applied` and `rejected` triggers are drafted from `requested_change_ref`, `affected_node_refs`, `graph_generation_id` and `decision_ref`, the family's own payload fields; the `rolled_back`/`superseded` trigger is stated by the owner text |
+| `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence. `current -> refreshing`: a refresh of the projection is requested. `current -> stale`: an observation records `generation_match` false. `current -> degraded`: an observation records `projection_health` `degraded`. `current -> unavailable`: an observation records `projection_health` `unavailable`. An observation that meets more than one of these guards keeps both facts in its payload and writes one composite `status`, whose choice is the family table's gap. | The four `current` exits are drafted from `generation_match` and `projection_health`, the family's own payload fields; the return to `current` is stated by the owner text |
+
+A transition's trigger is either stated by the owner text or drafted from that family's own payload fields as the last column marks; no transition outside these tables is admitted. A record still in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) moves to the terminal state `abandoned` when the work it belongs to is cancelled or abandoned, so nothing asks a person about work that is gone (Jared, card TS-Q1, 2026-11-29: "B. Close them as abandoned"). `projection_trust` may move directly between non-current states (drafted). Each such direct move is one fresh observation under the same rule: it keeps every fact it observed, and the single composite `status` it writes has the same gap the family table states.
+
+Family payload field types. Basis is `canon` where the table above or another owner states the type, `drafted` where the type is chosen from the field's name and its neighbours (the shared envelope types ids and refs as strings and ref lists as arrays of strings), and a gap where nothing can be inferred.
+
+| Family | Field | Type | Basis |
+| --- | --- | --- | --- |
+| `corroboration` | `corroboration_id` | string id | drafted |
+| `corroboration` | `claim_ref`, `policy_ref` | string ref | drafted |
+| `corroboration` | `required_reviewer_count` | positive integer | drafted |
+| `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]` | array of unique string refs | drafted |
+| `corroboration` | `verdict` | string | drafted: canon names no values; the closed list is still open |
+| `corroboration` | `confidence` | non-null JSON number from 0 to 1 inclusive; a higher value means more confident | drafted, agreed with the planning-wizard ledger thread 2026-11-29: canon states no scale, so this owner fixes one number axis rather than a value list |
+| `corroboration` | `concern_refs[]?` | optional array of string refs | drafted |
+| `promotion` | `promotion_id` | string id | drafted |
+| `promotion` | `promotion_class` | enum `lane_to_package`, `package_to_seam_available`, `seam_complete` for build promotion records | canon: Plans/Contracts_V0.md promotion classes (CV-068) and Plans/Orchestrator_Page.md promotion classes; whether a promotion record outside build promotion carries another class is not stated |
+| `promotion` | `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref` | string ref | drafted |
+| `promotion` | `required_evidence_refs[]` | array of string refs | drafted |
+| `promotion` | `hitl_required` | boolean | drafted: whether a person must act, beside the `paused_hitl` state |
+| `promotion` | `promotion_receipt_ref?` | optional string ref | drafted |
+| `graph_patch` | `graph_patch_id`, `graph_generation_id` | nonempty string id | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
+| `graph_patch` | `patch_kind` | nonempty string | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings); no closed value list exists |
+| `graph_patch` | `requested_change_ref`, `decision_ref` | nonempty string ref | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
+| `graph_patch` | `affected_node_refs[]` | array of nonempty string refs | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
+| `graph_patch` | `state_transition_report_ref?` | optional nonempty string ref | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
+| `graph_patch` | `concern_refs[]?` | optional array of nonempty string refs | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
+| `projection_trust` | `projection_id` | string id | drafted |
+| `projection_trust` | `projection_freshness` | enum `current`, `refreshing`, `stale` | canon: Plans/Glossary.md#G-012 |
+| `projection_trust` | `projection_health` | enum `healthy`, `degraded`, `unavailable` | canon: Plans/Glossary.md#G-012 |
+| `projection_trust` | `generation_match`, `canonical_revalidation_required` | boolean | drafted |
+| `projection_trust` | `last_revalidated_at_utc?` | optional RFC 3339 UTC timestamp | drafted: like the envelope's `created_at_utc` |
+| `projection_trust` | `fallback_route_ref?` | optional string ref | drafted |
+
+The three `projection_trust` observation facts persist together: `projection_freshness`, `projection_health` and `generation_match` are independent axes, so one observation can record `stale` freshness with `unavailable` health, or a failed generation match with `unavailable` health, and the record keeps both facts even though its `status` carries one composite state.
 
 Trust-state aliases resolve to `projection_trust` and must not mint a separate state family. Graph-patch, promotion, and corroboration records may nominate or update concerns, but they do not replace concern lifecycle states.
 
@@ -25887,8 +25986,15 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Governance runtime records define schemas and state machines for corroboration, promotion, graph_patch, and projection_trust.
   Each record uses a shared governance_runtime_record envelope, family-specific payload fields, closed status values, and
-  explicit transitions. Trust-state aliases resolve to projection_trust, and these records remain contract/storage
-  specifications rather than runtime certification or WorkNode generation.
+  explicit transitions. The states, transitions, initial and terminal states and their triggers are the tables of
+  Plans/Contracts_V0.md#governance-runtime-records-and-projection-trust, where every transition names its trigger and
+  the basis column marks whether the owner text states that trigger or this owner drafted it from the family's own
+  payload fields. The family payload field types table in the same section types every payload field. One projection_trust
+  observation that meets two guards keeps both facts, and which single composite status it writes, directly or on a direct
+  move between non-current states, is a gap that section records until an owner orders the freshness and health axes.
+  Trust-state aliases
+  resolve to projection_trust, and these records remain contract/storage specifications rather than runtime
+  certification or WorkNode generation.
 gui_related: false
 gui_classification_reason: Defines backend governance/runtime records and state machines consumed by GUI/runtime views.
 depends_on: [CV-309, CV-314]
@@ -26375,7 +26481,14 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Three closed fallback-divergence requests carry exact command identity,
-  command-specific confirmation, and eight owner-revalidated CAS components;
+  command-specific confirmation, and eight owner-revalidated CAS components:
+  expected_storage_instance_id (UUID), expected_logical_root_fingerprint
+  (lowercase 64-hex), expected_root_generation (non-negative integer),
+  expected_fallback_branch_id (UUID), expected_fallback_base_ref (non-secret
+  ref), and expected_logical_head_sha256, expected_fallback_head_sha256
+  and expected_bootstrap_binding_sha256 (lowercase 64-hex SHA-256), with every
+  other request, result and receipt field as typed in
+  Plans/Contracts_V0.md#storage-fallback-divergence-command-envelopes;
   their closed results distinguish keep-logical binding selection, inactive
   fork candidate, and exact-byte encrypted dual-root custody; and one owner
   receipt supplies durable audit without an EventRecord family.
@@ -26598,7 +26711,7 @@ node_compile_hint: {mode: static_registry_contract_only, create_worknodes: false
 source_lineage:
   - Plans/Crosswalk.md#c-051---touch-closure-authority-and-consumer-routing
   - Plans/DRY_Rules.md#dr-041---touch-closure-exact-key-and-no-peer-dry-rule
-  - Plans/Commands_System.md#cs-074---remaining-packet-command-production-intent-and-sole-future-handler-closure
+  - Plans/Commands_System.md#cs-074---remaining-touch-primary-command-closure
 preserved_exact_tokens: [touch_closure.json, server_command_gap_adjudication.json, expected_event_types, production-intent, future-handler, static]
 negative_constraints:
   - "Do not treat either registry as a payload, runtime, command, handler, persistence, evidence, or Event Authority owner."
@@ -26827,7 +26940,15 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: A research_decision_review wrapper binds complete packet and stable item/revision identity to the
   existing questionnaire and host-verified user submission. Fixed decision responses map to separate persistent
-  dispositions; clarification submits only an interaction and leaves the item pending.
+  dispositions; clarification submits only an interaction and leaves the item pending. Each refusal returns the
+  shared UICommandResponse error (Plans/ui_command_response.schema.json#/$defs/UICommandError) with no disposition,
+  clarification dispatch or advance. The codes are permission_denied for a response not from the trusted host user (agent or tool
+  impersonation, or a client-asserted respondent); invalid_args, with offending_field set, for a question ID outside
+  the current round, anything but exactly one allowed choice, missing or unused conditional text, an Other or extra
+  answer, a wrapper that disagrees with its referenced QuestionAnswer values, or a reused response_id with a different
+  payload; stale_projection for a packet or item revision that is no longer current, or an item that is no longer the
+  current pending item, including the losing one of two concurrent terminal responses; and blocked_state_required
+  when the complete packet artifact or its chat delivery is not yet in place.
 gui_related: false
 gui_classification_reason: Typed identity, validation, submission authority and disposition semantics are nonvisual
   contracts.
@@ -35919,7 +36040,7 @@ canonical_text: 'Newly authored owner contract under DL-045 for usage.event@1.0.
   Before issuance it may finalize from a provable original outcome and append only the frozen original; a missing
   or uncertain owner result remains unavailable/fenced.
 
-  For usage.event alone, Storage section 5.2 parent_run_id is preserved when an actual source has parent-run lineage.
+  For usage.event alone, the parent_run_id of Storage SP-148 (Plans/storage-plan.md#SP-148, emit usage.event with thread_id and parent lineage) is preserved when an actual source has parent-run lineage.
   It equals the original captured parent run and complements parent_usage_record_id; neither is inferred from UI
   focus or inherited context. The nullable original before/runtime-context slots prove inapplicability when the
   event omits it. The child-run fixture has its own actual Run, Attempt, provider response and UsageRecord identities

@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L667-L704
+Source lines: L682-L720
 
-Source SHA256: `27d5680bbb7e65b143de99d8f12198cffadc4cb6cd207ccf58e749406862f5be`
+Source SHA256: `79385d5dd0cbc81e3787e41e03f6e72d19d2c2f074cae3acfe42836eeb31699f`
 
 ---
 
@@ -18,15 +18,16 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Runtime_Artifacts_Panel.md
 canonical_text: >-
-  Runtime_Artifacts_Panel missing Section 2 and Section 5 parent headings are structural defects. Recovery is heading and anchor repair only:
-  parent sections should point to existing artifact event, projector, schema, browser recording, differentiator, storage, and contract PlanUnits
-  without creating new runtime artifact behavior.
+  The structural defect recorded as "Runtime_Artifacts_Panel missing §2 and §5" is resolved by the Section 2 and Section 5 headings and their anchors.
+  Both are level-3 headings, so in the heading outline Section 2 sits under Section 1 and Section 5 under Section 4, and Section 5 is not the parent heading of 5A to 5C; the historical section slugs resolve through the anchors.
+  Section 2 routes to the artifact family boundary in RAP-003 and to the index and manifest orientation. Section 5 routes to RAP-006 and the 4B attribution rules for canonical IDs and artifact envelope routing, states the Contracts task_id rule, and routes to 5A to 5C for investigation grouping, export taxonomy and external provider-native artifacts.
+  Browser recordings are covered by RAP-021.
 gui_related: true
 gui_classification_reason: Runtime Artifacts Panel is a user-visible panel, and missing section anchors affect visual/navigation documentation.
-depends_on: [RAP-002, RAP-003]
+depends_on: [RAP-002, RAP-003, RAP-006]
 unblocks: []
 acceptance_criteria:
-  - Section 2 and Section 5 anchors are restored or explicitly aliased without changing runtime artifact semantics.
+  - Section 2 resolves to the two artifact families. Section 5 resolves to canonical IDs and the task_id rule. Historical heading slugs resolve to the restored sections.
   - Artifact envelope routing remains owned by Contracts and storage where applicable.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L28392-L28884
 
-Source SHA256: `b5d3ef9125684b59d3dc2b3e1a51b8bd937ec13f174c8b2b016b5b45ff656061`
+Source SHA256: `185bb41903aa8da00ca1e2e113108a24ce0916c1228e76895717d9f7799548c2`
 
 ---
 
@@ -342,7 +342,7 @@ source_lineage:
 - chat:work-through-teach-gaps
 - Plans/FinalGUISpec.md#F3-016-help-and-contextual-affordances
 - Plans/FinalGUISpec.md#19.5-runtime-display-requirements
-- Plans/Media_Generation_and_Capabilities.md#capability-usability-semantics
+- Plans/Media_Generation_and_Capabilities.md#MGAC-092
 - Concepts/PMConcept.html
 - chat:assistant-chat-threads-modeled-in-concept
 - Concepts/PMConcept.html#chat-panel

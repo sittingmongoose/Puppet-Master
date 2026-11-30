@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L1007-L1417
+Source lines: L1023-L1433
 
-Source SHA256: `27d5680bbb7e65b143de99d8f12198cffadc4cb6cd207ccf58e749406862f5be`
+Source SHA256: `79385d5dd0cbc81e3787e41e03f6e72d19d2c2f074cae3acfe42836eeb31699f`
 
 ---
 
@@ -349,7 +349,7 @@ source_lineage:
 - Plans/FinalGUISpec.md
 - chat:teach-visual-specificity-challenge
 - chat:work-through-teach-gaps
-- Plans/Runtime_Artifacts_Panel.md#artifact-audit-visibility
+- Plans/Runtime_Artifacts_Panel.md#RAP-011
 - chat:teach-bundle-accepted-pmconcept-reference
 - Plans/Personas.md#11.8-teacher
 source_atom_ids:

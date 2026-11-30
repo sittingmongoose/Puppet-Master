@@ -17506,7 +17506,7 @@ unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  Storage owns the durable projection joins that let GUI surfaces recover UsageRecord identity and route/open state without recomputing accounting. Usage projection records and runtime-artifact projector families carry usage_record_id, usage_event_ref, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, projection_freshness, projection_health, checkpoint cursor, and rebuild provenance. Compatibility aliases such as usage_id, input_tokens, output_tokens, cache_read_tokens, cache_creation_input_tokens, cost_usd, usage_source_kind, UnifiedUsageRecord, estimated_cost_microdollars, and final_cost_microdollars are migration/display inputs only and normalize to UF-085 fields before persistence, aggregation, or GUI projection. `usage_event_ref` remains a usage/storage join and normalizes through route_target.object_kind = usage_event for route/open; it does not become a separate route selector.
+  Storage owns the durable projection joins that let GUI surfaces recover UsageRecord identity and route/open state without recomputing accounting. Usage projection records and runtime-artifact projector families carry usage_record_id, usage_event_ref, provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, raw_payload_ref, artifact_id, run_id, thread_id, projection_freshness, projection_health, checkpoint cursor, and rebuild provenance, each typed in the SP-234 field table directly after (the checkpoint cursor is the usage.event reader's; the registered runtime-artifact projector checkpoint carries no cursor member today, as that table says). Compatibility aliases such as usage_id, input_tokens, output_tokens, cache_read_tokens, cache_creation_input_tokens, cost_usd, usage_source_kind, UnifiedUsageRecord, estimated_cost_microdollars, and final_cost_microdollars are migration/display inputs only and normalize to UF-085 fields before persistence, aggregation, or GUI projection. `usage_event_ref` remains a usage/storage join and normalizes through route_target.object_kind = usage_event for route/open; it does not become a separate route selector.
 gui_related: false
 gui_classification_reason: Storage projection fields support GUI consumers but are backend persistence contracts.
 depends_on: [SP-230, SP-231, UF-087, CV-316, RAP-044]
@@ -17559,6 +17559,21 @@ owner_hints:
   - Plans/usage-feature.md
   - Plans/Contracts_V0.md
 ```
+
+SP-234 usage projection field types. Each field is persisted when available, as the unit says; a type reuses the existing schema that already types the same field.
+
+| Field | Type | Provenance |
+| --- | --- | --- |
+| `usage_record_id`, `attempt_id`, `node_id`, `tool_call_id`, `run_id`, `thread_id` | string, 1 to 256 characters | canon: `Plans/dt_event_contracts.schema.json#/$defs/usage_event` |
+| `usage_event_ref` | string, 1 to 256 characters, equal to the `usage.event` EventRecord `event_id` (CV-614) | canon: `Plans/dt_event_contracts.schema.json#/$defs/usage_event` |
+| `provider_attempt_ref`, `raw_payload_ref` | string, 1 to 256 characters, or null; `raw_payload_ref` is null only when original evidence proves there is no provider payload (CV-614) | canon: `Plans/dt_event_contracts.schema.json#/$defs/usage_event` |
+| `trace_ref` | nonempty string | canon: `Plans/runtime_artifact_tool_llm_trace.schema.json` (`type_payload.trace_ref`) |
+| `artifact_id` | nonempty string | canon: `Plans/runtime_artifact_cost_usage.schema.json` |
+| receipt refs, as `receipt_refs` | array of nonempty strings | canon: `Plans/runtime_artifact_cost_usage.schema.json` |
+| `projection_freshness` | enum `current`, `refreshing`, `stale` | canon: `Plans/Glossary.md#G-012` |
+| `projection_health` | enum `healthy`, `degraded`, `unavailable` | canon: `Plans/Glossary.md#G-012` |
+| checkpoint cursor, as `checkpoint_cursor` | the `usage.event` reader cursor: the `usage_event_checkpoint` members `index_read_token` plus nullable unsigned 64-bit integer `examined_through_sequence_id`, which is null and never sequence zero for a proven empty prefix, as SP-594 states | canon: `Plans/dt_event_contracts.schema.json#/$defs/usage_event_checkpoint` is the registered `dt_usage_event_checkpoint` family (`Plans/storage_value_registry.json`, SP-594, key `projector.checkpoint.dt.usage_event:{storage_instance_id}:{scope_partition}`), so the usage projection record's cursor is that reader's checkpoint, and the committed `usage.event` empty-checkpoint fixture stores the durable read token with a null position. A runtime-artifact projector record keeps the registered `projector.checkpoint.runtime_artifacts:{project_id}` key, whose shape this document declares as `project_id`, `projection_freshness` and `projection_health` with no cursor member, so that record carries no cursor today; the registry's optional `checkpoint_cursor` name stays unused until the family's owner, Plans/Runtime_Artifacts_Panel.md, gives the deferred family a value schema |
+| rebuild provenance, as `rebuild_provenance` | object of `rebuilt_at_utc` (RFC 3339 UTC timestamp) and `rebuild_source_ref` (nonempty string), absent on a record a live projection wrote | drafted: the registered families state that these projections rebuild from canonical events and receipts and that missing history returns unavailable rather than empty success, and state no shape of their own, so the two members are chosen from that rule |
 
 ## Case L durable-state owner canon - 2026-07-17
 
@@ -33527,7 +33542,7 @@ Until a family is admitted, its events are quarantined before append or projecti
 
 ### `coordination.debug_mirror_exported`
 
-This family is outside this contract. It belongs to DL-045's Storage batch. CV-353 prepares its payload definition only, and it is not admitted: the mirror exporter cannot append it until its own landing, and until then SP-232's criterion that mirror recovery is recorded with it stays unmet. Once admitted, its events advance the checkpoint as no-ops, because debug mirror events are never projection authority. Its retention anchor is settled in its own landing, since its payload has no `run_id`.
+This family is outside this contract. It belongs to DL-045's Storage batch. CV-353 prepares its payload definition only, and it is not admitted: the mirror exporter cannot append it until its own landing, and until then SP-232's criterion that mirror recovery is recorded with it stays unmet. Once admitted, its events advance the checkpoint as no-ops, because debug mirror events are never projection authority. Its retention anchor is settled in its own landing, since its payload has no `run_id`. Amended (DL-270, SP-339): the family is retired, nothing emits it and no landing will admit it; the admission wording above is kept as lineage.
 
 ### Proof boundary
 
@@ -33985,7 +34000,7 @@ unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  The terminal's appearance resolves field by field from the look's defaults, which are never stored, through only the own levels each field offers and then the tab override (DL-183, F3-642, DR-068). SSYS-002/059 now admits sparse own levels offered by each field: Everywhere, Computer or Device, and optional Project under SP-348. Each field falls through from the tab override to its offered optional Project, offered Computer or Device, Everywhere and the look’s bundled defaults per SSYS-059; No project omits Project. All terminals writes Everywhere through the same Settings transaction and names any narrower masking value. The previous shared app/Project-value workaround and q-035 hold are retired. The per-tab override lives inside the terminal tab's serialized state in the v2 Home record (SP-330), within its 16 KB. Each stored value holds only the fields set there; an unset field falls through to the next value down. The Everywhere record is a distinct stored level; offered Computer or Device own values are independent sparse overrides. Every field applies live and nothing stored carries a restart flag. An imported scheme is stored as its parsed colour table, never the file. A custom background image is stored once in the SP-337 payload store (BLAKE3 id, reference count) and referenced by the layer, SP-222's pattern supplying only the manifest and scope fields (Amended 2026-10-31, DL-270); dim and blur are fields applied when drawing; an asset with no layer or retained preset reference is deleted. Images an app or project layer references are backed up with Settings; an image only a tab override references follows the Home record, is not backed up, and when missing the tab falls through to the next layer. This replaces SP-122's terminal_font.v1:global and terminal_color.v1:global. The editor's scheme choice is stored as SSYS-050's code.editing.color-scheme row beside the terminal's scheme row, at its selected offered level through Settings transactions. The code colour-scheme catalog is built in and never stored; each surface stores only its own choice. The Customize screen’s All terminals targets Everywhere; a narrower target must be explicitly selected and its exact origin shown. The two Customize screens share F3-650's scope/preview rules. SP-333 adds the editor's per-tab appearance and wallpaper binding without changing this terminal model or creating a fifth stored layer. The reusable terminal preset library is computer-local per user, under terminal_appearance_presets:v1 (logical family terminal_appearance_presets; Plans/terminal_appearance_presets.schema.json). It is beside the imported-scheme library, not in a Project or an appearance inheritance layer. The versioned envelope keeps at most 40 newest-first entries with stable id, normalized name, saved time and sparse canonical appearance fields. Store asset references and parsed scheme references only, never image bytes, terminal output or original import files. A preset reference keeps its custom image alive under SP-222 even when no current terminal uses it; deletion releases only unreferenced assets. ui.terminal.preset.save, rename, delete and undo are typed local library mutations with atomic write/readback, no UICommand receipt or domain event; a failure leaves the prior library and current appearance intact. Undo is available for the most recent deletion in the open Customize session and restores the same entry/position. Apply reads a snapshot and uses the existing This/All writers, with no ongoing link to the preset. Missing/corrupt library data is disclosed and quarantined rather than being used as a Settings default. The logical contract does not claim an installed physical family: storage_value_registry.json records its native custody as deferred. The concept key pm.home.terminal:v1:presets is source lineage only, not a native migration key. Backup/export follows the eventual admitted local-library custody, never implicit Project backup or sync. The local preset library's ownership is this unit and its explicit storage_value_registry family, not an inference from the imported-scheme sentence. Preset and open-session Undo references participate in image reachability, so a deleted preset remains recoverable while Undo is offered. The eventual coherent local-library backup includes the assets it references; this remains distinct from Project Settings backup. A missing imported-scheme id or image reference is retained and disclosed in the library, with Look's own used only for its illustrative preview; Apply refuses that unresolved reference without replacing any current fields. Storage-full or write/readback failure reports failure and preserves the prior library. The 40-character base-name rule is deliberately terminal-specific; it does not change widget-preset naming. Amended 2026-10-17 (DL-228): a custom background picture is PNG, JPEG or WebP under 4 MB (F3-642), kept once by its content hash; besides the pictures a layer or a retained preset references, the four most recently chosen stay so they can be picked again, and an older picture with no reference is deleted. Full Server Backup includes Everywhere/Computer canonical level records and referenced assets; Project Backup includes Project own values/assets. Device preferences use their own Client writer. Computer-local terminal preset custody stays deferred and does not become a synchronized Settings default.
+  The terminal's appearance resolves field by field from the look's defaults, which are never stored, through only the own levels each field offers and then the tab override (DL-183, F3-642, DR-068). SSYS-002/059 now admits sparse own levels offered by each field: Everywhere, Computer or Device, and optional Project under SP-348. Each field falls through from the tab override to its offered optional Project, offered Computer or Device, Everywhere and the look’s bundled defaults per SSYS-059; No project omits Project. All terminals writes Everywhere through the same Settings transaction and names any narrower masking value. The previous shared app/Project-value workaround and q-035 hold are retired. The per-tab override lives inside the terminal tab's serialized state in the v2 Home record (SP-330), within its 16 KB. Each stored value holds only the fields set there; an unset field falls through to the next value down. The Everywhere record is a distinct stored level; offered Computer or Device own values are independent sparse overrides. Every field applies live and nothing stored carries a restart flag. An imported scheme is stored as its parsed colour table, never the file. A custom background image is stored once in the SP-337 payload store (BLAKE3 id, reference count) and referenced by the layer, SP-222's pattern supplying only the manifest and scope fields (Amended 2026-10-31, DL-270); dim and blur are fields applied when drawing; an asset with no layer or retained preset reference is deleted. Images an app or project layer references are backed up with Settings; an image only a tab override references follows the Home record, is not backed up, and when missing the tab falls through to the next layer. This replaces SP-122's terminal_font.v1:global and terminal_color.v1:global. The editor's scheme choice is stored as SSYS-050's code.editing.color-scheme row beside the terminal's scheme row, at its selected offered level through Settings transactions. The code colour-scheme catalog is built in and never stored; each surface stores only its own choice. The Customize screen’s All terminals targets Everywhere; a narrower target must be explicitly selected and its exact origin shown. The two Customize screens share F3-650's scope/preview rules. SP-333 adds the editor's per-tab appearance and wallpaper binding without changing this terminal model or creating a fifth stored layer. The reusable terminal preset library is computer-local per user, under terminal_appearance_presets:v1 (logical family terminal_appearance_presets; Plans/terminal_appearance_presets.schema.json). It is beside the imported-scheme library, not in a Project or an appearance inheritance layer. The versioned envelope keeps at most 40 newest-first entries with stable id, normalized name, saved time and sparse canonical appearance fields. Store asset references and parsed scheme references only, never image bytes, terminal output or original import files. A preset reference keeps its custom image alive under SP-222 even when no current terminal uses it; deletion releases only unreferenced assets. ui.terminal.preset.save, rename, delete and undo are typed local library mutations with atomic write/readback, no UICommand receipt or domain event; a failure leaves the prior library and current appearance intact and reports one declared local failure code: storage_full (a new code drafted here) when the store has no room, write_failed when the atomic write fails, readback_failed when the readback does not match what was written. These codes and unresolved_reference (Apply, below) have no carrier yet: provenance: gap; gap_note: Plans/terminal_appearance_presets.schema.json declares only schema_version and presets, so no typed local result holds them, and adding one is a schema task for this owner. Undo is available for the most recent deletion in the open Customize session and restores the same entry/position. Apply reads a snapshot and uses the existing This/All writers, with no ongoing link to the preset. Missing/corrupt library data is disclosed and quarantined rather than being used as a Settings default. The logical contract does not claim an installed physical family: storage_value_registry.json records its native custody as deferred. The concept key pm.home.terminal:v1:presets is source lineage only, not a native migration key. Backup/export follows the eventual admitted local-library custody, never implicit Project backup or sync. The local preset library's ownership is this unit and its explicit storage_value_registry family, not an inference from the imported-scheme sentence. Preset and open-session Undo references participate in image reachability, so a deleted preset remains recoverable while Undo is offered. The eventual coherent local-library backup includes the assets it references; this remains distinct from Project Settings backup. A missing imported-scheme id or image reference is retained and disclosed in the library, with Look's own used only for its illustrative preview; Apply refuses that unresolved reference with the declared code unresolved_reference, without replacing any current fields. Storage-full or write/readback failure reports failure (storage_full, write_failed or readback_failed) and preserves the prior library. The 40-character base-name rule is deliberately terminal-specific; it does not change widget-preset naming. Amended 2026-10-17 (DL-228): a custom background picture is PNG, JPEG or WebP under 4 MB (F3-642), kept once by its content hash; besides the pictures a layer or a retained preset references, the four most recently chosen stay so they can be picked again, and an older picture with no reference is deleted. Full Server Backup includes Everywhere/Computer canonical level records and referenced assets; Project Backup includes Project own values/assets. Device preferences use their own Client writer. Computer-local terminal preset custody stays deferred and does not become a synchronized Settings default.
 gui_related: true
 gui_classification_reason: Decides where each terminal look choice is kept and what survives a move, a reopen and a restore.
 split_recommended: false
@@ -51767,7 +51782,7 @@ plan_unit_id: SP-666
 unit_type: contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under DL-045, prepared without admission.
+canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under DL-045, registered for project_only by Plans/Decision_Log.md#DL-2268.
   Semantic authority remains Orchestrator_Page OP-002/OP-004 and Executor_Protocol: runtime, package overseer, seam
   overseer, corroboration outcome and graph-patch logic may create canonical concerns. Workers nominate; they cannot
   directly mint concern records. The owner labels User, External Resource and Recovery do not grant direct creation.
@@ -51817,8 +51832,11 @@ canonical_text: 'Newly authored owner contract for concern.created 1.0.0 under D
 
 
   Ordering: authenticate the exact event-family registry admission FIRST under original Project permission/currentness
-  and owner single-writer fences. This family is currently absent: deny before journal, record/body write, append
-  or checkpoint advance. On future admission, resolve immutable original source and accepted command, secret-screen
+  and owner single-writer fences. This family is admitted: concern.created@1.0.0 is registered for project_only as
+  family event-family-concern-created revision 1.0.0 (PNC-019 admission merge 2, Plans/Decision_Log.md#DL-2268), as
+  the current selected assignment below repeats. A family the current registry does not admit is still refused before
+  journal, record/body write, append or checkpoint advance, and that refusal is what an absent or superseded row
+  earns; it is not this family''s current state. Resolve immutable original source and accepted command, secret-screen
   all strings and verify key absence plus the existing same-subject rule. Freeze the prepared original in concern_created_operation.v1:{project_id}:{operation_digest};
   all four commit/result/receipt refs are null. Full absence CAS creates concern_record.v1:{project_id}:{concern_id}
   at revision one and commits its complete candidate snapshot plus committed operation in ONE canonical-redb owner
@@ -51984,7 +52002,7 @@ depends_on:
 - CV-339
 unblocks: []
 acceptance_criteria:
-- concern.created is prepared without admission; no writer/checkpoint/effect while absent.
+- concern.created is registered for project_only (DL-2268); no native writer, checkpoint advance or effect exists before the producer adoption, custody and permission checks this unit requires.
 - 'No additional creator or sibling action authority; Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
   «retention pending» and native execution NOT_RUN.'
 validation_surfaces:
@@ -52011,7 +52029,7 @@ preserved_exact_tokens:
 - SP-286
 - PENDING_RETENTION_DECISION
 negative_constraints:
-- No creator expansion, worker direct creation, admission, sibling action grants, retention decision or native proof.
+- No creator expansion, worker direct creation, sibling action grants, retention decision, native proof or producer adoption; the project_only registration in DL-2268 is recorded here, and this unit grants none of them.
 ```
 
 
@@ -70408,6 +70426,8 @@ negative_constraints:
 
 Each unit below is a newly authored per-family contract. All current writer gates remain closed pending separate admission.
 
+Publication custody recovery is one rule shared by every unit below. A custody row in `recovery_required` keeps every write, publication, history and checkpoint fence this section states; it is a fenced state, not a terminal one. Its only exit is settling the same row to `settled` when a later retry finds and verifies the original CV-339 full-value append receipt for the same operation. It never settles from a projection, a rebuilt checkpoint or a freshly minted event, and no second publication identity is created. If that evidence never appears the row stays `recovery_required`, so nothing else clears it (Jared, card TS-Q5, 2026-11-30: A, Recover only with proof).
+
 ### SP-1400 - backup.destination_changed source and filtered history custody
 
 ```yaml
@@ -70428,7 +70448,9 @@ canonical_text: 'Newly authored Storage bindings only for backup.destination_cha
   and Plans/event_payloads/w3e/backup_destination_changed.schema.json#/$defs/custody. It retains original intent,
   complete before/after source refs, original owner result, semantic input, stable event identity/digest and nullable
   first append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains BackupCoordinator.destination_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  BackupCoordinator.destination_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_backup_destination_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -70531,7 +70553,9 @@ canonical_text: 'Newly authored Storage bindings only for backup.state_changed@1
   and Plans/event_payloads/w3e/backup_state_changed.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains BackupCoordinator.backup_phase_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  BackupCoordinator.backup_phase_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_backup_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -70632,7 +70656,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.private_
   and Plans/event_payloads/w3e/remote_access_private_endpoint_state_changed.schema.json#/$defs/custody. It retains
   original intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains RemoteAccessRouteService.private_endpoint_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_private_endpoint_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -70733,7 +70759,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.proxy_st
   and Plans/event_payloads/w3e/remote_access_proxy_state_changed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains RemoteAccessRouteService.proxy_state_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_proxy_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -70833,7 +70861,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.public_s
   and Plans/event_payloads/w3e/remote_access_public_security_violation_detected.schema.json#/$defs/custody. It retains
   original intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains PublicIngressGuard.record_violation@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_public_security_violation_detected_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -70934,7 +70964,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.remote_l
   and Plans/event_payloads/w3e/remote_access_remote_link_state_changed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains RemoteAccessRouteService.remote_link_state_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_remote_link_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71035,7 +71067,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.route_mi
   and Plans/event_payloads/w3e/remote_access_route_migration_state_changed.schema.json#/$defs/custody. It retains
   original intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains RemoteAccessRouteService.migration_phase_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_route_migration_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71135,7 +71169,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.route_pr
   and Plans/event_payloads/w3e/remote_access_route_preference_changed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains RemoteAccessRouteService.preference_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_route_preference_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71236,7 +71272,9 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.route_st
   and Plans/event_payloads/w3e/remote_access_route_state_changed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains RemoteAccessRouteService.route_state_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_route_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71335,7 +71373,8 @@ canonical_text: 'Newly authored Storage bindings only for remote_access.route_te
   and Plans/event_payloads/w3e/remote_access_route_test_completed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as
+  the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority
   remains RemoteAccessRouteService.test_terminal_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_remote_access_route_test_completed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71439,7 +71478,8 @@ canonical_text: 'Newly authored Storage bindings only for restore.state_changed@
   and Plans/event_payloads/w3e/restore_state_changed.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains BackupCoordinator.restore_phase_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody paragraph
+  of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains BackupCoordinator.restore_phase_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_restore_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71538,7 +71578,9 @@ canonical_text: 'Newly authored Storage bindings only for server.catalog_changed
   and Plans/event_payloads/w3e/server_catalog_changed.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ServerCatalogService.catalog_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  ServerCatalogService.catalog_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_catalog_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71636,7 +71678,8 @@ canonical_text: 'Newly authored Storage bindings only for server.client_pairing_
   and Plans/event_payloads/w3e/server_client_pairing_state_changed.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as
+  the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority
   remains ClientTrustRegistry.pairing_phase_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_client_pairing_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71734,7 +71777,9 @@ canonical_text: 'Newly authored Storage bindings only for server.client_revoked@
   and Plans/event_payloads/w3e/server_client_revoked.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ClientTrustRegistry.revoke_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  ClientTrustRegistry.revoke_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_client_revoked_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71831,7 +71876,9 @@ canonical_text: 'Newly authored Storage bindings only for server.client_trust_ch
   and Plans/event_payloads/w3e/server_client_trust_changed.schema.json#/$defs/custody. It retains original intent,
   complete before/after source refs, original owner result, semantic input, stable event identity/digest and nullable
   first append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ClientTrustRegistry.trust_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  ClientTrustRegistry.trust_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_client_trust_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -71930,7 +71977,9 @@ canonical_text: 'Newly authored Storage bindings only for server.connection_stat
   and Plans/event_payloads/w3e/server_connection_state_changed.schema.json#/$defs/custody. It retains original intent,
   complete before/after source refs, original owner result, semantic input, stable event identity/digest and nullable
   first append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ServerConnectionService.connection_state_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  ServerConnectionService.connection_state_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_connection_state_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -72030,7 +72079,9 @@ canonical_text: 'Newly authored Storage bindings only for server.discovery_expir
   and Plans/event_payloads/w3e/server_discovery_expired.schema.json#/$defs/custody. It retains original intent,
   complete before/after source refs, original owner result, semantic input, stable event identity/digest and nullable
   first append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ServerDiscoveryService.expiry_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  ServerDiscoveryService.expiry_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_discovery_expired_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -72129,7 +72180,9 @@ canonical_text: 'Newly authored Storage bindings only for server.discovery_obser
   and Plans/event_payloads/w3e/server_discovery_observed.schema.json#/$defs/custody. It retains original intent,
   complete before/after source refs, original owner result, semantic input, stable event identity/digest and nullable
   first append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ServerDiscoveryService.observation_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody
+  paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains
+  ServerDiscoveryService.observation_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_discovery_observed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -72226,7 +72279,8 @@ canonical_text: 'Newly authored Storage bindings only for server.endpoint_change
   and Plans/event_payloads/w3e/server_endpoint_changed.schema.json#/$defs/custody. It retains original intent, complete
   before/after source refs, original owner result, semantic input, stable event identity/digest and nullable first
   append-result ref. pending_append becomes settled only with actual CV-339 full-value original result; source/receipt
-  ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority remains ServerCatalogService.endpoint_commit@1.0.0;
+  ambiguity becomes recovery_required. A recovery_required custody row leaves that state only as the W3E custody paragraph
+  of Plans/storage-plan.md states. It is not reconstructed from the event. Domain authority remains ServerCatalogService.endpoint_commit@1.0.0;
   Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_endpoint_changed_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}
@@ -72324,7 +72378,9 @@ canonical_text: 'Newly authored Storage bindings only for server.identity_mismat
   and Plans/event_payloads/w3e/server_identity_mismatch_detected.schema.json#/$defs/custody. It retains original
   intent, complete before/after source refs, original owner result, semantic input, stable event identity/digest
   and nullable first append-result ref. pending_append becomes settled only with actual CV-339 full-value original
-  result; source/receipt ambiguity becomes recovery_required. It is not reconstructed from the event. Domain authority
+  result; source/receipt ambiguity becomes recovery_required. A recovery_required custody row leaves that state only
+  as the W3E custody paragraph of Plans/storage-plan.md states. It is not reconstructed from the event. Domain
+  authority
   remains ServerIdentityVerifier.mismatch_commit@1.0.0; Storage owns atomic persistence only.
 
   Derived history in redb projections uses w3e_server_identity_mismatch_detected_history.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}:{hex(owner_operation_id)}

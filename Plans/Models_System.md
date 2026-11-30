@@ -1153,6 +1153,24 @@ Canonical snapshot shape:
 ```
 
 Rules:
+- MS-083 binds this shape to the following field types. The token limits use the types in §3.3.1. The snapshot's
+  `provider_id`, `transport`, `model_id`, `capability_snapshot_id`, `provider_entry_id`, `runtime_surface_id`,
+  `source_kind`, `verification_state` and `staleness_state` are strings. `variant` is a string or null.
+  `source_refs[]` is an array of strings and `observed_at_utc` is a UTC date-time string.
+- `controls` is an object keyed by control name. Each control has `state` and `reason` strings and a `source`
+  string with the three values below. The snapshot's `fallback_chain` is an ordered array of objects with
+  integer `rank`, string `provider_entry_id`, `model_id`, `candidate_source` and `eligibility_state`, a string
+  array `capability_delta_refs`, boolean `selected` and a string `rejection_reason` when a candidate is rejected.
+- `boot_refresh_enabled` is boolean, `model_catalog_status` is a string, `last_model_refresh_at` is a date-time
+  string when observed, and `selectable_unit_ids[]` is an array of string IDs.
+- Runtime and GUI decision disclosure read the shared resolver record for the decision being shown. For an
+  activated run, the immutable `requested_effective_runtime` record named by `run.started`'s
+  `requested_effective_snapshot_ref` pins that decision via `models_resolution_ref`. The resolver record's
+  `capability_snapshot_ref` points to the capability snapshot it read. The resolver record carries the
+  requested/effective platform and model IDs (strings where set), the MS-135 string aliases
+  `requested_model_id`, `requested_provider_id?` and `resolved_model_id`, boolean `fallback_used`, and the
+  optional string codes `selection_reason.fallback_reason`, `substitution_reason` and `clamp_reason`.
+  The capability snapshot carries the support, limits, provenance and fallback-candidate evidence above.
 - The canonical effective support state for a run is the intersection of transport support, model metadata, and variant/runtime-path constraints.
 - Provider/model catalog snapshots carry `boot_refresh_enabled`, `model_catalog_status`, `last_model_refresh_at`, and `selectable_unit_ids[]` / `selectable_unit_ids` so boot-time refresh, stale catalog state, and the selectable units tied to a catalog entry remain inspectable.
 - Capability resolution records may include `resolved_capability_deltas[]`, `pool_scope`, and `provider_entry`; `pool_scope` can be `provider_entry` when capability differences must be pinned to the concrete runtime surface rather than a provider family.
@@ -1162,20 +1180,15 @@ Rules:
 - `source` MUST be one of `documented`, `empirical`, or `inferred` so future verification work can distinguish hard facts from provisional assumptions.
 
 Account-routing capability fields are part of the same canonical snapshot when a provider participates in multi-account-related selection, account switching, or pressure routing. Provider capability modeling for those paths is explicitly required and MUST expose:
-- `supports_multi_account`
-- `account_identity_kind`
-- `quota_signal_sources[]`
-- `quota_signal_confidence`
-- `supports_threshold_switch`
-- `supports_hard_exhaustion_detection`
-- `supports_rate_limit_detection`
-- `supports_reset_countdown`
-- `supports_manual_set_active`
-- `supports_cooldown`
-- `supports_retry_budget`
-- `supports_role_scoped_account_pools`
-- `switch_boundary`
-- `provider_limit_notes?`
+
+| Fields | Type and value domain |
+| --- | --- |
+| `supports_multi_account`, `supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_rate_limit_detection`, `supports_reset_countdown`, `supports_manual_set_active`, `supports_cooldown`, `supports_retry_budget`, `supports_role_scoped_account_pools` | Booleans. |
+| `quota_signal_sources[]` | Array of string kinds from the shared `signal_source_kinds[]` vocabulary, specialized to quota/account pressure, closed to `direct_provider_quota`, `structured_runtime_output`, `provider_heuristic`, `error_hint` and `local_rollup`. Canon states the five sources: Usage's UF-022 family-pooling rule and the active shared-provider posture in Plans/usage-feature.md name direct provider quota signals, structured runtime output, provider heuristics, error hints and local rollups; the serialized member names are drafted from them and this list is the complete set. |
+| `account_identity_kind` | String code, closed to `account`, `team_or_organization`, `billing_entity`, `project` and `api_key`: the identity a provider route keys its quota to. Drafted from the auth/setup contexts the Plans/usage-feature.md family-pooling table names per provider entry (subscription/account rows, team-admin reporting, billing/entity context, Google project attribution, direct API keys); canon names no code list. |
+| `quota_signal_confidence` | String code on the shared `signal_confidence` axis, closed to `authoritative`, `structured`, `heuristic` and `local_only`. Canon: the axis and its four values are locked by Plans/00-plans-index.md's signal_confidence rule; the quota specialization reuses them and adds no value. |
+| `switch_boundary` | String code: the point at which the route may hand off to another account, bound to MA-018's attempt/message boundary rule in Plans/Multi-Account.md, so switching happens only at attempt/message boundaries and never mid-attempt, and a soft-threshold crossing during a turn leaves the current attempt on its account. Pressure, manual actions and reason codes stay in their own fields (`supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_manual_set_active`, `supports_cooldown` and the persisted `reason_codes[]` family), never here. Its value set has provenance: gap; gap_note: MA-018 states the boundary rule and names no code list for this field, so the closed set remains open for the Multi-Account owner. |
+| `provider_limit_notes?` | Optional text string. |
 
 The generic signal axes remain `signal_source_kinds[]` and `signal_confidence` for signal sources/confidence. `quota_signal_sources[]` plus `quota_signal_confidence` are the quota/account-pressure specialization of those axes for account-pressure interpretation. The resolver treats these as provider capability metadata, not account state. `retry_budget?`, `cooldown_until?`, and `reset_at?` may appear on account-health records only when the capability snapshot says the provider path supports or can infer those facts. A provider path that lacks cooldown/retry-budget support or reset countdown support MUST disclose `unsupported`, `opaque`, `inferred`, or `stale` rather than pretending the provider account pool is safely switchable.
 
@@ -1381,12 +1394,40 @@ selection_reason {
   selected_model: string,              // e.g., 'gpt-4', 'claude-3-opus'
   precedence_tier: number,             // 1–6, using the versioned MS-005/099 source order
   fallback_reason?: string,            // If a fallback was triggered (capability, cost, unavailability)
-  alternatives: Array,                 // Other models that were considered and why they were skipped; a ModelSelectionRouter result lists every candidate, the winner included (MS-135)
+  alternatives: Array,                // Element types depend on the resolver route (see below).
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
+  selection_source_key: string,        // the winning source's own key: on the router branch, the routing policy the pinned router_input_ref names
+  work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
+    server_id: string,
+    execution_host_id: string,
+    execution_environment_id: string,
+    project_id: string | null,         // the actual Project ID in Project scope, null in app scope (CV-365)
+  },
 }
 ```
+
+For non-router selection, each `alternatives[]` entry names a skipped model by `provider_id` (string) and
+`model_id` (string), with `eligible` (boolean) and `exclusion_reason` (string reason code), as in MS-135 Example 2.
+A ModelSelectionRouter result uses the MS-135 router alternative element contract and lists every candidate,
+including the winner. Current `precedence_tier` values are integers in the range 1–6, and `selection_time_utc`
+is a UTC date-time string.
+
+MS-105 requires the winning selection source's key and the actual work Server, Host, Environment and
+Project. The winning source's level needs no field of its own: `precedence_tier` already carries it in the
+MS-005/099 1–6 order. `WorkflowCommandContextV1` in `Plans/shared_integration_runtime.schema.json`
+types the work location for workflow command contexts as `scope.server_id`, `execution_host_id`,
+`execution_environment_id` and `scope.project_id`. Under CV-365, Project scope records the actual Project ID
+and app scope records Project as null. The audit context attachment is carried on `selection_reason` itself,
+so every selection route binds it identically: `precedence_tier` (integer 1–6, the winning source's level),
+`selection_source_key` (string, the winning source's own key: the winning tier's key on a direct selection, and on
+the MS-135 branch the routing policy that the pinned `router_input_ref` names, while `resolver_matrix_entry` keeps
+the route label and is not the source key) and `work_context` (an object with `server_id`, `execution_host_id` and
+`execution_environment_id` strings and `project_id` string or null, the same four members
+`WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
+same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a
+router decision and a direct decision are read through one join rather than two.
 
 This metadata is logged so inspectors and auditors can trace why a particular model was chosen and what constraints were active.
 
@@ -1653,6 +1694,15 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+interface_binding:
+  provenance: gap
+  gap_note: >-
+    The resolver's inputs and emitted record are declared while no route, command, function or storage port is
+    named for the resolver itself in this document, Prompt_Pipeline or the command catalog. Two neighbouring names
+    are not it: models.resolve_plans_to_code_role.v1 is the plans-to-code activation resolver (MS-139) and does
+    not cover this general request, and models.storage.capture_role_resolution.v1 is that route's capture
+    publisher. Consumers (runtime snapshots, inspectors, owner transitions) are named, but the resolver entry
+    point and the port that serves the shared record are still needed; neither is invented here.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2709,7 +2759,9 @@ unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Cost attribution is keyed by model_id, provider_id, and billing_entity when quota semantics depend on billing
-  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases.
+  entity; billing_entity remains canonical even when persisted records expose billing_entity_id or aliases. The key
+  is (model_id, provider_id, billing_entity) with string model and provider IDs and the optional string billing entity
+  specified in Models §3.3.1.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -2873,10 +2925,19 @@ plan_unit_id: MS-028
 unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
+canonical_text: >-
+  Provider-sensitive token counting uses token_counting_adapter_id, token_counting_basis, and
   counting_semantics before cost or budget enforcement reads UF-085 token buckets; raw provider counts may be retained
   for audit, while legacy input_tokens/output_tokens/cache_read_input_tokens/cache_creation_input_tokens/reasoning_tokens
-  are compatibility aliases only.
+  are compatibility aliases only. token_counting_adapter_id is a string adapter identifier and token_counting_basis is
+  a string describing the source or basis of the count. counting_semantics uses the UF-085 usage_event shape in
+  Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
+  usage_event payload (pm.event_payload.usage_event.v1) has no field for token_counting_adapter_id or
+  token_counting_basis, although Plans/Contracts_V0.md asks to preserve them when provider semantics differ. Their
+  event representation is a required governed successor payload edition, pm.event_payload.usage_event.v2 (not yet registered), which carries both
+  as strings beside the v1 fields and keeps every v1 field, value and digest unchanged for historical records. The
+  successor edition is its own event-authority schema task under DL-045; this unit does not hand-widen the closed v1
+  payload and authors no v2 schema.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, storage, provider compatibility, schema, or backend contract
   behavior rather than direct GUI presentation.
@@ -6056,10 +6117,12 @@ plan_unit_id: MS-083
 unit_type: data_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: GUI disclosure and runtime filtering resolve support state, context-window limits, max-token
-  limits, fallback-chain eligibility, provenance, and requested/effective model identity from one canonical
-  machine-readable capability snapshot produced by the shared capability resolver and provider/model metadata
-  inputs.
+canonical_text: GUI disclosure and runtime filtering read support state, context-window limits, max-token limits,
+  fallback-chain candidate evidence, and provenance from the canonical capability snapshot produced by the shared
+  capability resolver and provider/model metadata inputs. Models §10.4.3 defines its typed shape, including
+  the conditional account-routing fields, and §3.3.1 types its token limits. For decision disclosure, runtime and
+  GUI consumers read requested/effective identity and fallback/clamp outcomes from the shared MS-135 resolver
+  record for that decision. The immutable run activation snapshot pins the record by models_resolution_ref.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or
   backend execution semantics rather than direct GUI presentation.
@@ -6072,7 +6135,9 @@ acceptance_criteria:
   staleness state.
 - Every control and context-window disclosure shown to the user is derivable from the snapshot without ad hoc
   UI-only logic.
-- Requested/effective model identity and fallback/clamp state remain visible to runtime and GUI consumers.
+- Requested/effective model identity and fallback/clamp outcomes come from the selected resolver record, whose
+  capability_snapshot_ref identifies the capability snapshot read by the decision.
+- The snapshot carries the typed account-routing capability metadata whenever MS-084 applies.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -7402,8 +7467,19 @@ status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: Provider/model selection emits a selection_reason object carrying selected provider/model,
   precedence tier, optional fallback reason, alternatives considered, selection timestamp, and execution unit
-  identity. precedence_tier uses the versioned MS-005/099 1–6 order and names the source level/key; include
-  actual work Server/Host/Environment and null Project in app scope. Original historical audit records retain
+  identity. The Selection reason and audit trail section defines its field types and per-route alternatives[]
+  elements, with the router branch bound to MS-135. precedence_tier uses the versioned MS-005/099 1–6 order.
+  The audit must identify the winning source level/key and actual work Server/Host/Environment. Record the
+  actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
+  Selection reason and audit trail is carried on the selection_reason object itself as precedence_tier
+  (integer 1–6, the MS-005/099 level of the winning source, so no second level field is added),
+  selection_source_key (string, the winning source's own key, which is the winning tier's key on a direct selection
+  and the routing policy the pinned router input names on MS-135's router branch, because resolver_matrix_entry
+  keeps the route label)
+  and work_context (server_id, execution_host_id,
+  execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
+  so every selection route binds the actual work context the same way.
+  Original historical audit records retain
   their original tier version/bytes; a number from an older recipe is never silently reinterpreted. Computer
   capacity limits retain requested/effective and clamp reasons.
 gui_related: false
@@ -9747,11 +9823,12 @@ gui_classification_reason: Mostly backend provider/model contracts, but the unit
 depends_on: [MS-017, MS-031, MS-083, MS-124, MS-127, MS-134, MA-067]
 unblocks: []
 acceptance_criteria:
-  - Gemini provider variants are named gemini_api_key and vertex_ai, with credential_kind, endpoint_base, project_id?, location?, quota_scope, and capability_snapshot_ref fields.
+  - Gemini Direct uses the API-key-backed gemini_api_key variant. The vertex_ai variant is retained for historical inspection only under RTIM-009. Their field types are in the MS-135 provider records table below.
   - ProviderCapabilityEpoch replacement rule is provider_id plus account_id plus credential_route_epoch_id plus capability_source plus epoch_started_at_ms; MS-124 and MS-127 references must merge into that identity instead of duplicating epochs.
   - fallback_chain[] items include model_id, provider_id, reason_code, priority, max_attempts, eligibility_filter_ref, and terminal_on_reason_codes[]; max_depth defaults to 3 and exhaustion emits fallback_exhausted.
   - Resolver examples include requested_model_id, requested_provider_id?, account_id?, capability_snapshot_ref, credential_route_epoch_id, resolved_model_id, fallback_used, clamp_reason?, and visibility_state.
-  - Provider lifecycle transitions are discovered -> configured -> healthy -> degraded -> disabled -> removed, with degraded -> healthy and disabled -> configured recovery routes and no removed recovery.
+  - Provider lifecycle states, transition triggers and the terminal removed state are defined in the MS-135 provider lifecycle table below.
+  - Explicit provider Disable is offered from discovered, configured, healthy and degraded and changes eligibility for future work only; Remove is offered only from disabled, so removal always takes two steps (Jared, card TS-Q4, 2026-11-28).
   - EffortSettlementReceipt records requested_effort, effective_effort, clamp_reason, model_id, account_id, token_budget, cost_ceiling_microusd?, and settlement_reason.
   - ModelSelectionRouter applies account_entitlement as an eligibility gate and scores eligible provider/model candidates by capability_match, route_health, cost, latency, context_window, and user_preference with deterministic tie-break by configured priority then provider_id/model_id.
   - EntitlementQuotaSettlement, ProviderPolicyRuleset, ProviderMetadataReplayPolicy, and ProviderErrorEnvelope carry concrete fields for quota_state, policy_decision, replay_window_ms, HTTP/status/body_class/request_id/retryability, and redaction policy.
@@ -9806,6 +9883,53 @@ owner_hints:
   - Plans/CLI_Bridged_Providers.md
 ```
 
+**MS-135 provider records.** `?` marks an optional field.
+
+RTIM-009 applies to the Gemini records below. `gemini_api_key` is the active Gemini Direct variant.
+`vertex_ai` represents retired Google/Vertex credentials and quota lineage for historical inspection only.
+
+ContractRef: ContractName:Plans/rewrite-tie-in-memo.md#RTIM-009
+
+| Record | Field types |
+| --- | --- |
+| Gemini variant fields | `credential_kind` (string route-specific credential kind), `endpoint_base` (URL string), `capability_snapshot_ref` (string reference to the §10.4.3 snapshot). `quota_scope` is an object of `quota_scope_kind` (string code from the closed set `account_identity_kind` uses in §10.4.3: `account`, `team_or_organization`, `billing_entity`, `project` or `api_key`), `quota_scope_ref` (nonempty string reference to that identity) and `quota_bucket_ref?` (optional nonempty string reference to the bucket when the route splits buckets). Drafted from Plans/usage-feature.md, which states that quota identity may depend on the effective Google project context as well as the key itself and that plan-backed and API-billed buckets stay separate. |
+| Historical `vertex_ai` fields | `project_id?` (string Google project ID) and `location?` (string Google location ID) preserve historical Google/Vertex metadata. |
+| `ProviderCapabilityEpoch` replacement identity | `provider_id`, `account_id`, `credential_route_epoch_id` and `capability_source` are strings, and `epoch_started_at_ms` is an integer UTC epoch timestamp in milliseconds. |
+| `fallback_chain[]` items | `model_id`, `provider_id`, `reason_code` and `eligibility_filter_ref` are strings, `priority` and `max_attempts` are integers, and `terminal_on_reason_codes[]` is an array of strings. `max_depth` is an integer. |
+| `EntitlementQuotaSettlement` | `quota_state` is a string state code. MS-130 owns the settlement classifications. |
+| `ProviderPolicyRuleset` | `policy_decision` is a string decision code under MS-131. |
+| `ProviderMetadataReplayPolicy` | `replay_window_ms` is an integer duration in milliseconds. |
+| `ProviderErrorEnvelope` | HTTP status, when observed, is an integer. `body_class` and `request_id` are strings, retryability is boolean, and redaction policy is a string policy reference. |
+
+**MS-135 provider lifecycle.** `provider_lifecycle_state` is a string closed to `discovered`, `configured`,
+`healthy`, `degraded`, `disabled` and `removed`. Discovery of a provider entry starts it in `discovered`.
+Only `healthy` and `degraded` pass the router's provider health gate. `removed` is terminal for that entry.
+The provider-level `Enable/Disable Provider` action in Multi-Account §9.2 (MA-039) changes eligibility for
+future work only and preserves the provider's account/profile rows and saved defaults.
+
+| From | To | Trigger |
+| --- | --- | --- |
+| `discovered` | `configured` | The entry's provider configuration is saved. |
+| `discovered` | `disabled` | The provider is explicitly disabled. |
+| `configured` | `healthy` | Route health verification succeeds. |
+| `healthy` | `degraded` | Route health evidence reports degraded service. |
+| `degraded` | `healthy` | Route health verification confirms recovery. |
+| `configured` | `disabled` | The provider is explicitly disabled. |
+| `healthy` | `disabled` | The provider is explicitly disabled. |
+| `degraded` | `disabled` | The provider is explicitly disabled. |
+| `disabled` | `configured` | The provider is explicitly re-enabled and a provider configuration is saved. |
+| `disabled` | `discovered` | The provider is explicitly re-enabled and no provider configuration was ever saved (drafted). |
+| `disabled` | `removed` | The disabled provider entry is removed. |
+
+Re-enable never reuses route health evidence collected before the disable: per the table it lands the entry in `configured`, or in `discovered` when no configuration was ever saved, and neither state passes the router's health gate; only a fresh `Route health verification succeeds` observation moves it to `healthy`, and the earlier evidence stays historical and cannot stand in for that observation. A re-enabled entry therefore serves no routing until it re-verifies, and a failed re-verification leaves it in the state re-enable gave it rather than degraded on old evidence.
+
+A first route health verification of a `configured` entry that reports degraded service has `provenance: gap` and `gap_note: the owner text names degraded only as evidence after healthy, so whether such an entry stays configured or moves to degraded is not stated`.
+
+Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
+included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
+`degraded` must be turned off first, so removal always takes two steps and a setup is hard to lose by accident
+(Jared, card TS-Q4, 2026-11-28: "B. Turn off first, then remove"). The `removed` state remains terminal.
+
 **MS-135 resolver record example (2026-11-25).** The resolver record is the shared record from "Resolver inputs and emit shape" above; that section stays the authority for its fields. The MS-135 spellings below carry exactly the same values under the names that fallback, clamp and picker consumers read. A record where an MS-135 spelling and its emit-shape field differ is invalid and is rejected with `resolver_record_invalid`.
 
 | MS-135 field | Same value as | Type |
@@ -9845,6 +9969,8 @@ Example 1, the run's own pick is honored:
     "selected_provider": "claude-code",
     "selected_model": "anthropic/claude-opus-4-6",
     "precedence_tier": 1,
+    "selection_source_key": "run_envelope_override",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "alternatives": [],
     "selection_time_utc": "2026-11-25T15:04:05Z",
     "execution_unit_id": "node_0042"
@@ -9882,6 +10008,8 @@ Example 2, the picked model is sunset, the first fallback runs, and effort is cl
     "selected_provider": "codex",
     "selected_model": "openai/gpt-5.5-codex",
     "precedence_tier": 5,
+    "selection_source_key": "project_defaults_list",
+    "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
     "fallback_reason": "model_not_dispatchable",
     "alternatives": [
       { "provider_id": "codex", "model_id": "openai/gpt-5.2-codex", "eligible": false, "exclusion_reason": "model_not_dispatchable" }
@@ -9986,7 +10114,7 @@ Open-string values in the examples (platform, model, account, auth mode, executi
 }
 ```
 
-**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`.
+**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`. `resolver_matrix_entry` is the route label and not the winning source: the winning source is the routing policy that the winning tier named, pinned by the router input's `routing_policy_ref`, so `selection_source_key` records that policy key and two different policies routed through the same tier carry two different source keys.
 
 Router input. Each routing decision reads one closed `ModelSelectionRouterInput` record, written before Step 1 and pinned in the resolver record by `selection_reason.router_input_ref`; it carries MS-128's inputs. All fields are required.
 
@@ -10075,6 +10203,8 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "anthropic/claude-sonnet-4-6",
   "precedence_tier": 2,
+  "selection_source_key": "/easiest",
+  "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
     { "provider_id": "claude-code", "model_id": "anthropic/claude-sonnet-4-6", "eligible": true, "estimated_cost_microusd": 120000,
@@ -10098,7 +10228,7 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
 }
 ```
 
-The same record has `resolver_matrix_entry = "model_selection_router"`, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `anthropic/claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `google/gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.
+The same record has `resolver_matrix_entry = "model_selection_router"` with `selection_source_key` `/easiest`, the routing policy the pinned router input names, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `anthropic/claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `google/gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.
 
 ## Usage GUI Propagation Addendum - 2026-07-09
 

@@ -116,7 +116,7 @@ ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Pro
 | 35 | **GitHub API: Auth vs usage/tool** | - (not in extraction §7) | `Plans/GitHub_API_Auth_and_Flows.md` (auth contract), `Plans/GitHub_Integration.md` (Git panel + API usage) | FinalGUISpec.md, Architecture_Invariants.md #INV-002 | **Covered** | OAuth device-code default; no secrets in storage. Not part of OpenCode extraction scope. |
 | 36 | **GUI config wiring - Permissions** | - | `Plans/Permissions_System.md` §10, `Plans/FinalGUISpec.md` §7.4 Settings and inspectors | - | **Covered** | Dedicated permissions surface is owned by Permissions_System and surfaced through Settings. |
 | 37 | **GUI config wiring - Commands** | - | `Plans/Commands_System.md` §6, `Plans/FinalGUISpec.md` §7.4.11 | - | **Covered** | Rules & Commands tab. |
-| 38 | **GUI config wiring - Skills** | - | `Plans/Skills_System.md` #GUI-SKILLS, `Plans/FinalGUISpec.md` §7.4A Agent Config Skills tab | - | **Covered** | Agent Config > Skills is the canonical GUI surface; it mirrors Skills_System owner vocabulary. |
+| 38 | **GUI config wiring - Skills** | - | `Plans/Skills_System.md#6-gui-requirements` (6. GUI requirements), `Plans/FinalGUISpec.md#SKILLS-TAB` (7.4.2 Agent Config Skills tab) | - | **Covered** | Agent Config > Skills is the canonical GUI surface; it mirrors Skills_System owner vocabulary. |
 | 39 | **GUI config wiring - Plugins** | - | `Plans/Plugins_System.md` §9, `Plans/FinalGUISpec.md` §7.4.12 | - | **Covered** | Dedicated tab cross-referencing SSOT. |
 | 40 | **GUI config wiring - Models** | - | `Plans/Models_System.md` §7, `Plans/FinalGUISpec.md` §7.4.14 | - | **Covered** | Model picker + Settings > Models tab. |
 | 41 | **GUI config wiring - Formatters** | - | `Plans/Formatters_System.md` §5, `Plans/FinalGUISpec.md` §7.4.13 | - | **Covered** | Dedicated tab cross-referencing SSOT. |
@@ -170,7 +170,7 @@ ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Pro
 
 | Check | Status | Detail |
 |---|---|---|
-| GUI surface in FinalGUISpec.md | ✅ | §7.4A Agent Config Skills tab mirrors the `Plans/Skills_System.md` owner contract. |
+| GUI surface in FinalGUISpec.md | ✅ | 7.4.2 Agent Config Skills tab mirrors the `Plans/Skills_System.md` owner contract. |
 | Config keys/state storage | ✅ | Canonical storage and discovery roots are defined in `Plans/Skills_System.md` (project: `.puppet-master/skills/`, global: `~/.config/puppet-master/skills/`, plus legacy discovery roots for compatibility). |
 | No secrets in files | ✅ | Skills are Markdown files with no secret content. |
 | Doctor/preflight checks | ❌ | No Doctor check for skill validation. |
@@ -222,7 +222,7 @@ These are documentation-only edits required to close coverage gaps. They are NOT
 
 5. ✅ **`Plans/Tools.md`** now has anchor `#MCP-INTEGRATION` on the section describing how MCP-discovered tools enter the central registry.
 
-6. ✅ **`Plans/FinalGUISpec.md`** now has `#SKILLS-TAB` on §7.4A Agent Config Skills tab.
+6. ✅ **`Plans/FinalGUISpec.md`** has `#SKILLS-TAB` on 7.4.2 Agent Config Skills tab.
 
 ### 5.3 Cross-Reference Corrections
 
@@ -539,7 +539,7 @@ plan_unit_id: OCM-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Coverage_Matrix.md
-canonical_text: Coverage rows 36-41 remain Covered for GUI/config wiring for Permissions, Commands, Skills, Plugins, Models, and Formatters, including FinalGUISpec.md, section 7.4A Agent Config Skills tab, Settings > Models, and dedicated tab cross-references to SSOT owner docs.
+canonical_text: Coverage rows 36-41 remain Covered for GUI/config wiring for Permissions, Commands, Skills, Plugins, Models, and Formatters, including Plans/FinalGUISpec.md#SKILLS-TAB (7.4.2 Agent Config Skills tab), Settings > Models, and dedicated tab cross-references to SSOT owner docs.
 gui_related: true
 gui_classification_reason: The unit covers GUI/user-visible audit surfaces, settings, tabs, or Doctor/currentness findings.
 split_recommended: false
@@ -575,7 +575,8 @@ preserved_exact_tokens:
 - Settings > Models
 - FinalGUISpec.md
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- §7.4A Agent Config Skills tab is the former section label for Plans/FinalGUISpec.md#SKILLS-TAB.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - These rows audit GUI wiring coverage without owning the GUI surfaces.
