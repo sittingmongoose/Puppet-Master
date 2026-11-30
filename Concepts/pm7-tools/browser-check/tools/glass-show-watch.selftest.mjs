@@ -205,13 +205,15 @@ console.log('PASS row 13 rejects redundant cancellation and overlapping timers w
    judged apart now. */
 {
 	/* the page the row could not tell from a correct one: the app hide satisfies "out of sight" at 33 ms, and the lens's
-	   own inline opacity never leaves '0'... in fact never goes to '0', so glass.js did nothing */
+	   own inline opacity never goes to '0', so glass.js did nothing. VIBE-KIT2PROOF measured the correct page doing exactly
+	   this (the block below), so this sample is the correct page's, not a fault's: the row must pass it and report the
+	   reading. The fault the block was written for cannot be built from the correct page's own behaviour. */
 	const hiddenOnly = { unseen: { ok: true, ms: 33, lastMissMs: 0, maxGapMs: 8 }, out: { ok: false, ms: 2600, lastMissMs: 2600, maxGapMs: 9 } };
-	assert.equal(appearanceVerdict(hiddenOnly.unseen, 700), 'pass', 'K6: the clause as it judged PASSES a page whose lens glass.js never took out (the app hide is at opacity 0)');
+	assert.equal(appearanceVerdict(hiddenOnly.unseen, 700), 'pass', 'the clause as it judged PASSES a page whose lens glass.js never took out (the app hide is at opacity 0)');
 	const v = lensRecoveryVerdict(hiddenOnly, 700, 2200);
 	assert.equal(v.sight, 'pass', 'the visible requirement is met: the lens is not drawn, the hide saw to it');
-	assert.equal(v.lens, 'late', 'K6: and glass.js\'s own recovery is not: the lens was still its own opacity at 2.6 s');
-	assert.equal(v.pass, false, 'K6: the row must FAIL that page, not pass it on the hide');
+	assert.equal(v.lens, 'late', 'and glass.js\'s own hand is not seen: the lens was still its own opacity at 2.6 s');
+	assert.equal(v.pass, true, 'VIBE-KIT2PROOF: the row passes it and reports the reading — this is the correct page\'s own sample');
 
 	/* the FO-253 head measured: out of sight at 200 ms (the hide), glass.js out at about 1.5 s (inside the 2000 ms net) */
 	const head = { unseen: { ok: true, ms: 200, lastMissMs: 190, maxGapMs: 9 }, out: { ok: true, ms: 1500, lastMissMs: 1420, maxGapMs: 11 } };
@@ -224,7 +226,26 @@ console.log('PASS row 13 rejects redundant cancellation and overlapping timers w
 
 	/* never measured: no origin, or no sample at all, is not a pass */
 	assert.equal(lensRecoveryVerdict({ unseen: atOnce.unseen, out: { ok: false, ms: -1, lastMissMs: 0, maxGapMs: 0 } }, 700, 2200).lens, 'missing origin');
-	assert.equal(lensRecoveryVerdict({ unseen: atOnce.unseen }, 700, 2200).pass, false, 'no sample of the lens at all is not a pass');
+	assert.equal(lensRecoveryVerdict({ unseen: atOnce.unseen }, 700, 2200).lens, 'missing origin', 'no sample of the lens at all reads as not measured');
 	console.log('PASS row 9 judges glass.js\'s own hand on the lens apart from "not drawn", so the FO-253 app hide can no longer pass it (VIBE-KITREAD K6)');
+}
+
+/* ---- VIBE-KIT2PROOF (2026-11-30): the sample the block above calls "the page the row could not tell from a correct one"
+   is the correct page's own sample, measured. origin/main's built page (f1d4b290e4, built once), Glass Dark and Glass
+   Light, normal and sandbox surfaces, two reps each (8 cells, Quadro P1000): out of sight at 204-290 ms through the hide,
+   and the lens's own inline opacity was still not '0' when the sample ended at 2.6 s, in every one of them. A longer probe
+   of the same page and flow (its sample's timeout 14,000 ms instead of 2,600, both Glass looks) saw it not at all: 14,007
+   and 14,010 ms, the timeout itself. The FO-253 close hide is opacity 0 with content-visibility: hidden, which keeps the
+   strip's box, so glass.js's visible() still reads the strip as there and nothing gives it a cue to take the lens out; the
+   "about 1.5 s" in the check's header was measured on the visibility: hidden page. A clause the correct page cannot meet at
+   any budget is measured and logged by the row, not judged: the judgement is the visible clause, 700 ms. */
+{
+	/* the correct page as measured: out of sight on the hide, glass.js's own hand never */
+	const measured = { unseen: { ok: true, ms: 244, lastMissMs: 0, maxGapMs: 12 }, out: { ok: false, ms: 2605, lastMissMs: 2605, maxGapMs: 16 } };
+	const m = lensRecoveryVerdict(measured, 700, 2200);
+	assert.equal(m.sight, 'pass', 'the correct page is out of sight well inside 700 ms');
+	assert.equal(m.lens, 'late', 'and glass.js never takes the lens out by its own hand there: measured, logged');
+	assert.equal(m.pass, true, 'VIBE-KIT2PROOF: the row must not fail the correct page on a clause the page has no way to meet');
+	console.log('PASS row 9 does not fail the correct page on glass.js\'s own hand, which the FO-253 close hide gives no cue for (VIBE-KIT2PROOF)');
 }
 

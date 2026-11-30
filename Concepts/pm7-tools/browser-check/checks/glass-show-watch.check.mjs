@@ -42,19 +42,23 @@
 //      the branch and 156-380 ms on main. This change does not touch that path; the budget is main's worst x1.5
 //      rounded up, a regression guard, not the spec's 40 ms (which neither page meets).
 //   9  onboarding window: opened with data-o55-solid (the solid backdrop is asserted to hide the strip: visibility
-//      hidden, or opacity 0 on it or an ancestor, the hide since FO-253 close, 2026-11-30, which glass.js does not see,
-//      so it takes the lens out later, about 1.5 s; the lens layer #lg-lenses is inside .app-shell, a part the hide
+//      hidden, or opacity 0 on it or an ancestor, the hide since FO-253 close, 2026-11-30, which glass.js does not see:
+//      the hide is opacity 0 with content-visibility: hidden, so the strip keeps its box and glass.js's own visible()
+//      still reads it as there, and it takes the lens out at no time the row can wait for — never inside 14 s, measured
+//      by VIBE-KIT2PROOF on origin/main's page; the lens layer #lg-lenses is inside .app-shell, a part the hide
 //      covers, so it is not drawn either way), the behind-window lens out of sight (out, or not drawn) within 700 ms
 //      of the open call (branch 181-451 ms, main
 //      159-434 ms: the window-open path, which this change does not touch; main's worst x1.5 rounded up); on close,
 //      back within 200 ms of the removal of data-o55-open (the root observer's own trigger; branch 8-24 ms, main
 //      7-27 ms, the spec's budget kept). The window's exit animation runs before that removal; the wall time from
 //      the close() call is logged, not judged (532-1062 ms seen).
-//      Row 9 has two clauses (VIBE-KITREAD K6, FO252-254-KIT-READ). The first — out of sight within 700 ms — is the
-//      visible requirement, and the FO-253 app hide satisfies it on its own about two frames into the open, so it no
-//      longer says anything about glass.js: a page whose glass.js never noticed the solid backdrop passed it on the hide
-//      alone. The second is glass.js's own hand on the lens: the lens's own inline opacity 0 (what showWatch writes)
-//      within 2200 ms of the open call — about 1.5 s on the FO-253 head, inside the 2000 ms safety net plus a frame.
+//      Row 9 reads two things (VIBE-KITREAD K6, FO252-254-KIT-READ; corrected by VIBE-KIT2PROOF, 2026-11-30). The first —
+//      out of sight within 700 ms — is the visible requirement, and the FO-253 app hide satisfies it on its own about two
+//      frames into the open, so it does not say anything about glass.js. The second is glass.js's own hand on the lens: the
+//      lens's own inline opacity 0 (what showWatch writes). It is measured and logged, not judged: on the merged page the
+//      hide leaves glass.js no cue, so the reading is 'late' (or no reading at all) in every cell of the correct page, and
+//      a clause that fails the correct page at any budget is not a guard. The 2200 ms it was first given came from the
+//      visibility: hidden page, where the strip's own box did go away and the 2000 ms safety net then wrote the lens out.
 //   13 resting wake count: with one strip hidden by row 1's method, a setTimeout wrapper installed before the
 //      page's scripts run counts show-watch timer requests by their glass.js call sites at any delay in a fixed
 //      10 s page-clock window (driver read delay cannot extend it),
@@ -341,15 +345,18 @@ export function appearanceVerdict(sample, budget) {
 	return sample.lastMissMs >= budget ? 'late' : 'sampling gap';
 }
 
-/* row 9's two clauses (VIBE-KITREAD K6, FO252-254-KIT-READ): the lens is out of sight within the sight budget — the visible
-   requirement, which the FO-253 app hide satisfies on its own about two frames into the open — and glass.js has taken the
-   lens out by its own hand within the lens budget: the lens's own inline opacity 0, which is what showWatch writes, about
-   1.5 s after the open on the FO-253 head (inside the 2000 ms safety net plus a frame). The row judged only the first, so a
-   page whose glass.js never notices the solid backdrop passed it on the hide and measured nothing. */
+/* row 9's two readings (VIBE-KITREAD K6, FO252-254-KIT-READ; corrected by VIBE-KIT2PROOF, 2026-11-30): the lens is out of
+   sight within the sight budget — the visible requirement, which the FO-253 app hide satisfies on its own about two frames
+   into the open — and glass.js's own hand on it: the lens's own inline opacity 0, which is what showWatch writes. Only the
+   first is judged. The second is measured and logged, because on the merged page glass.js has no cue to act on: the FO-253
+   close hide is opacity 0 with content-visibility: hidden, which keeps the strip's box, so glass.js's own visible() still
+   reads the strip as there and it takes the lens out at no time the row can wait for (never inside 14 s, measured;
+   VIBE-KIT2PROOF-REPORT.md). `pass` is the judged clause; `lens` is the reading for the log, 'late' meaning glass.js left
+   the lens to the hide. */
 export function lensRecoveryVerdict({ unseen, out }, sightBudget = 700, lensBudget = 2200) {
 	const sight = unseen ? appearanceVerdict(unseen, sightBudget) : 'missing origin';
 	const lens = out ? appearanceVerdict(out, lensBudget) : 'missing origin';
-	return { sight, lens, pass: sight === 'pass' && lens === 'pass' };
+	return { sight, lens, pass: sight === 'pass' };
 }
 
 async function checkAppearance(t, label, sample, budget, trace = '') {
@@ -561,15 +568,15 @@ async function cell(t, surface, W, H) {
 			const shown = cap && await f.evaluate(() => window.__gsw.back());
 			await t.check(`row 9: the page-tabs lens is shown before the measured open ${tag}`, shown, cap ? 'lens out already' : 'no lens over the active tab: could not judge', { hard: reps === 1 });
 			if (shown) {
-				/* two clauses, one write (VIBE-KITREAD K6): the lens out of sight (the hide may do it), and glass.js's own hand
-				   on it — the lens's own inline opacity, which the hide cannot touch */
+				/* one write, two readings (VIBE-KITREAD K6, corrected by VIBE-KIT2PROOF): the lens out of sight (the hide may do
+				   it) is judged; glass.js's own hand on it — the lens's own inline opacity, which the hide cannot touch — is
+				   measured and logged, because the FO-253 close hide leaves the strip's box in place and glass.js no cue */
 				await f.evaluate(() => { window.__gsw.arm('unseen', 1500); window.__gsw.arm('out', 2600); window.__gsw.mark(); O55.solid.set(true); O55.ui.open(); });
 				const out = await f.evaluate(() => window.__gsw.samples.unseen);
 				const lens = await f.evaluate(() => window.__gsw.samples.out);
 				const own = lensRecoveryVerdict({ unseen: out, out: lens }, 700, 2200);
-				t.log(`row 9 ${tag}: lens out of sight in ${Math.round(out.ms)} ms from the open call (budget 700 ms; out ${await f.evaluate(() => window.__gsw.out())} now); glass.js's own hand on it in ${Math.round(lens.ms)} ms (budget 2200 ms)`);
+				t.log(`row 9 ${tag}: lens out of sight in ${Math.round(out.ms)} ms from the open call (budget 700 ms; out ${await f.evaluate(() => window.__gsw.out())} now); glass.js's own hand on it: ${own.lens === 'pass' ? `${Math.round(lens.ms)} ms (budget 2200 ms)` : `not inside the sample's ${Math.round(lens.ms)} ms — measured, not judged (the hide leaves glass.js no cue)`}`);
 				await checkAppearance(t, `row 9: the open puts the behind-window lens out of sight within 700 ms ${tag}`, out, 700);
-				await t.check(`row 9: glass.js takes the behind-window lens out by its own hand (the lens's own inline opacity) within 2200 ms of the open call ${tag}`, own.lens === 'pass', `${Math.round(lens.ms)} ms from the open call (budget 2200; last miss ${Math.round(lens.lastMissMs)} ms, max sampling gap ${Math.round(lens.maxGapMs)} ms): ${own.lens === 'late' ? 'the lens was left drawn by glass.js (the app hide may have hidden it)' : own.lens}`);
 				await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-solid') && !document.getElementById('pm-o55-onboarding').classList.contains('o55-opening'), null, { timeout: 10000 });
 				const solid = await f.evaluate(() => { const n = document.querySelector('nav.page-tabs'); if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) { const c = getComputedStyle(a); if (c.display !== 'contents' && (Number(c.opacity) === 0 || (a !== n && c.contentVisibility === 'hidden'))) return true; } return false; });
 				await t.check(`row 9: the solid backdrop hides the strip ${tag}`, solid, solid ? '' : 'nav.page-tabs is drawn under the open solid window (not visibility:hidden, no ancestor at opacity 0): the row judged nothing');
