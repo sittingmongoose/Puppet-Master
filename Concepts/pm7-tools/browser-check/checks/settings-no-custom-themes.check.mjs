@@ -144,7 +144,7 @@ for (const surface of ['normal', 'sandbox']) {
 				const input = f.locator(`[id="setting-${c.id}"] input[data-action="input-setting"]`).first();
 				await input.scrollIntoViewIfNeeded();
 				await input.click();
-				await t.page.keyboard.press('Control+A');
+				await t.page.keyboard.press('ControlOrMeta+A');
 				await t.page.keyboard.type(c.to, { delay: 40 });
 				await t.page.keyboard.press('Enter');
 				how = 'its box, typed';
