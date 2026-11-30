@@ -695,7 +695,13 @@ const ARM_MORE = () => {
 	const collect = (body, A) => {
 		A.natural = body.scrollHeight;
 		A.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
-		const b = body.getBoundingClientRect(), end = A.endpoint ?? A.natural;
+		/* The box the opening paints. An animated opening's last keyframe is the box it keeps (A.endpoint). A native one
+		   (Reduced Motion) has no keyframe: the box it paints is the body's own computed height, which is what the product
+		   sets for an opening (20-motion.js). scrollHeight is not that box -- it counts every row whether or not the box is
+		   tall enough to draw them, so a native opening that cut rows read as clipped [] (FKITREAD: body 120 px tall with
+		   545 px of rows passed "no row is clipped"). */
+		A.nativeEnd = A.reduced && !(A.animations && Number.isFinite(A.endpoint)) ? parseFloat(getComputedStyle(body).height) : null;
+		const b = body.getBoundingClientRect(), end = A.nativeEnd ?? A.endpoint ?? A.natural;
 		A.bodyHeight = b.height;
 		const rows = [...body.querySelectorAll('.setting-row')].filter(n => n.getBoundingClientRect().height > 0);
 		A.rows = rows.length;
@@ -782,7 +788,7 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		const couldMeasure = !glass || !!(measured(r) && r.sections && r.sections.unadopted > 0);
 		const sections = (r.sections && r.sections.cards) || [];
 		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
-		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
+		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}${r.nativeEnd != null ? ` (native: ${Math.round(r.nativeEnd * 100) / 100} px tall)` : ''}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
 		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, !!r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify({ opening: r.n, tried, pendingClick: r.pendingClick, closedClick: r.closedClick }));
 		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify({ opening: r.n, pendingBeforeDefault: r.pendingBeforeDefault }));
 		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify({ opening: r.n, done: r.done, cancelled: r.cancelled, pendingEnd: r.pendingEnd, rows: r.rows }));
@@ -800,7 +806,8 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		   section's translateY(10px) is in scrollHeight but not in either box, so the row no longer follows the reveal's
 		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
 		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
-		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0, JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish'));
+		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0,
+			JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish') + `; the box judged ${r.nativeEnd != null ? `the body's native height, ${Math.round(r.nativeEnd * 100) / 100} px` : `the opening's endpoint ${r.endpoint ?? 'none'}`} (natural ${r.natural} px)`);
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
 // PM7PERF-SETCHAPTER-SELECTALL-MAC-KEY-REMOTE: Playwright resolves ControlOrMeta on the DRIVER's platform, so a
