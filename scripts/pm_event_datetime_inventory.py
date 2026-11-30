@@ -1326,7 +1326,6 @@ def nontext_evidence_self_test():
               "properties": {"occurred_at_utc": {"type": "string", "format": "date-time"}}}
     screenshot = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR$id\xff\xfe\xfd\x80\x00"
     wide = b"\xff\xfe" + json.dumps(schema).encode("utf-16-le")
-    cases = []
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         (root / "Plans").mkdir()
@@ -1335,19 +1334,21 @@ def nontext_evidence_self_test():
         files = list(_files(root / "Plans"))
         try:
             loadable = sorted(_exclusion_schema_paths(root, files))
-            observed = ",".join(loadable)
+            scanned = ",".join(loadable)
         except (UnicodeDecodeError, ValueError) as refusal:
-            observed = "aborted:" + type(refusal).__name__
-        expected = "Plans/wide.schema.json"
-        cases.append({"case": "nontext_evidence_does_not_abort_reference_scan",
-                      "expected": expected, "observed": observed, "ok": observed == expected})
-    cases.append({"case": "nontext_evidence_has_no_text", "expected": None,
-                  "observed": text_of(screenshot), "ok": text_of(screenshot) is None})
-    cases.append({"case": "wide_encoding_schema_text_is_read", "expected": "wide.schema.json",
-                  "observed": (json.loads(text_of(wide))["$id"].rsplit("/", 1)[-1]
-                               if text_of(wide) is not None else None),
-                  "ok": text_of(wide) is not None and json.loads(text_of(wide)) == schema})
-    return cases
+            scanned = "aborted:" + type(refusal).__name__
+    wide_text = text_of(wide)
+    return [
+        {"case": "nontext_evidence_does_not_abort_reference_scan",
+         "expected": "Plans/wide.schema.json", "observed": scanned,
+         "ok": scanned == "Plans/wide.schema.json"},
+        {"case": "nontext_evidence_has_no_text", "expected": None,
+         "observed": text_of(screenshot), "ok": text_of(screenshot) is None},
+        {"case": "wide_encoding_schema_text_is_read", "expected": "wide.schema.json",
+         "observed": (json.loads(wide_text)["$id"].rsplit("/", 1)[-1]
+                      if wide_text is not None else None),
+         "ok": wide_text is not None and json.loads(wide_text) == schema},
+    ]
 
 
 def main():
