@@ -83,8 +83,17 @@
 // mount); green on the round 3 head. A third cell, generated input (O55.ui.open and O55.ui.close, no click): an open
 // given up in its own task, after one frame and after two (the hide done, the mount pending) leaves no cover, scrim,
 // solid, held or inert mark, the demo bar's z-index as it was, and the app as it was.
+// FO-253 close round 2 (neon-recheck-close F1/F2, 2026-11-30). Hidden means not drawn, box by box
+// (helpers/painted-boxes.mjs): a part with display: contents (#pm56-layers, #o55np-calm-host) has no box, its children
+// and its own ::before/::after draw for it, so its opacity hides nothing; the earlier read credited it and passed 45/45
+// in Retro Dark on 125d1fabde while #pm56Fx's pixel grid lay over the window. Retro Dark joins the default looks.
+// (12) the ground under the dim, its own test in all ten looks (--set groundLooks=, --set ground=0 leaves it out): the
+//     window opened, the screen around it against the same screen with every held part, all inside it and every
+//     ::before/::after there visibility: hidden (4e74aef638's hide): at most 0.1 % of pixels differ by more than 3
+//     levels. Red on 125d1fabde in Retro Light/Dark and Friendly Dark; green on the fix in all ten.
 import { setLookBySetting } from '../helpers/settings-look.mjs';
 import { decodePng } from '../helpers/activity-cover-pixels.mjs';
+import { INSTALL_PAINTED } from '../helpers/painted-boxes.mjs';
 
 /* The same reader as the kit's (helpers/activity-frame-clock.mjs: compositor PNG frames and their swap time, never a
    callback's delivery time), captured at half the screen. At 1920x1080 a PNG frame of the Glass wallpaper takes the
@@ -111,8 +120,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const DEFAULT_LOOKS = ['basic-dark', 'glass-dark'];
-const COLD_DEFAULT_LOOKS = ['basic-dark', 'glass-dark'];
+const DEFAULT_LOOKS = ['basic-dark', 'glass-dark', 'retro-dark'];
+const COLD_DEFAULT_LOOKS = ['basic-dark', 'glass-dark', 'retro-dark'];
+/* the ground under the dim, every look (FO-253 close round 2) */
+const GROUND_LOOKS = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
 
 /* the app's state a close must give back unchanged */
 const STATE = () => {
@@ -139,16 +150,19 @@ const OPEN_STATE = () => {
 		if (cs.boxShadow !== 'none' || cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) return true;
 		return ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(cs['border' + k + 'Width']) > 0 && cs['border' + k + 'Style'] !== 'none');
 	};
-	/* a held part is not drawn when it computes visibility hidden (FO-253 to round 4), or opacity 0 (FO-253 close,
-	   2026-11-30: opacity is not inherited, so giving the app back restyles the held parts alone). Under visibility a
-	   descendant set back to visible draws; under an ancestor's opacity 0 nothing does but an element in the top layer
-	   (a modal dialog, an open popover), which is painted outside its ancestors: those are what the scan looks for there. */
-	const gone = (n) => { const cs = getComputedStyle(n); return cs.visibility === 'hidden' || Number(cs.opacity) === 0; };
+	/* a held part is not drawn when none of its boxes is (helpers/painted-boxes.mjs): visibility hidden (FO-253 to round
+	   4), or opacity 0 with content-visibility: hidden (FO-253 close). A part with display: contents has no box: its
+	   children and its own ::before and ::after are its boxes (round 2, neon-recheck-close F2: #pm56-layers' opacity 0
+	   hid nothing, and #pm56Fx drew its Retro grid over everything). Under a box hidden by visibility a descendant set
+	   back to visible draws; under opacity 0 or content-visibility: hidden nothing does but an element in the top layer
+	   (a modal dialog, an open popover), which is painted outside its ancestors: those are what the scan looks for. */
+	const P = window.__paintedBoxes;
+	const gone = (n) => !P.drawn(n);
 	let leaks = 0, quiet = 0; const leakAt = [], quietAt = [];
-	for (const root of held) {
-		if (!gone(root)) continue;
-		const byOpacity = getComputedStyle(root).visibility !== 'hidden';
-		for (const el of root.querySelectorAll('*')) {
+	for (const root of held) for (const b of P.boxes(root)) {
+		if (b.pseudo || !P.hiddenBox(b)) continue;
+		const byOpacity = P.insidesSkipped(b);
+		for (const el of b.el.querySelectorAll('*')) {
 			if (byOpacity && !el.matches(':modal, :popover-open')) continue;
 			const cs = getComputedStyle(el);
 			if (cs.visibility !== 'visible' || (byOpacity && Number(cs.opacity) === 0)) continue;
@@ -165,6 +179,8 @@ const OPEN_STATE = () => {
 			else { quiet++; if (quietAt.length < 6) quietAt.push(name + ' (' + el.childElementCount + ' children)'); }
 		}
 	}
+	/* the boxes of held parts still drawn, by name (a part with display: contents names its children) */
+	const drawnAt = held.flatMap((n) => P.boxes(n).filter((b) => !P.hiddenBox(b)).map(P.name)).slice(0, 8);
 	const win = document.querySelector('#pm-o55-onboarding .o55-win');
 	const wr = win ? win.getBoundingClientRect() : null;
 	let soft = null; try { soft = !!O55.motion.softwareRendered(); } catch (_) {}
@@ -172,7 +188,7 @@ const OPEN_STATE = () => {
 	return {
 		solidAttr: document.documentElement.hasAttribute('data-o55-solid'),
 		held: held.length,
-		hiddenHeld: held.filter(gone).length,
+		hiddenHeld: held.filter(gone).length, drawnAt,
 		leaks, leakAt, quiet, quietAt,
 		theme: document.documentElement.getAttribute('data-theme') || '',
 		win: wr ? { left: Math.round(wr.left), top: Math.round(wr.top), right: Math.round(wr.right), bottom: Math.round(wr.bottom) } : null,
@@ -184,7 +200,7 @@ const CLOSED_STATE = () => ({
 	open: document.documentElement.hasAttribute('data-o55-open'),
 	held: document.querySelectorAll('[data-o55-held]').length,
 	/* the parts the window held, as it held them */
-	hidden: (window.__fo253held || []).filter((n) => { const cs = getComputedStyle(n); return cs.visibility === 'hidden' || Number(cs.opacity) === 0; }).map((n) => n.id || String(n.className || '') || n.tagName),
+	hidden: (window.__fo253held || []).filter((n) => !window.__paintedBoxes.drawn(n)).map((n) => n.id || String(n.className || '') || n.tagName),
 	heldCount: (window.__fo253held || []).length,
 	inert: [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.hasAttribute('inert')).map((n) => n.id || n.tagName),
 });
@@ -252,7 +268,8 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	await replay.scrollIntoViewIfNeeded();
 	const before2 = await f.evaluate(STATE);   /* the press may scroll the row into view: the state the close gives back is the one at the press */
 	/* the parts of the app drawn before the open (some, a probe or a closed menu, are hidden at rest) */
-	await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && getComputedStyle(n).visibility === 'visible' && Number(getComputedStyle(n).opacity) > 0); });
+	await f.evaluate(INSTALL_PAINTED);
+	await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && window.__paintedBoxes.drawn(n)); });
 	/* logged, not judged: the longest gap between animation frames from the press until the window has settled */
 	await f.evaluate(() => { const g = window.__fo253gaps = { last: performance.now(), max: 0, over50: 0, on: true }; const tick = (ts) => { const d = ts - g.last; if (d > g.max) g.max = d; if (d > 50) g.over50 += d; g.last = ts; if (g.on) requestAnimationFrame(tick); }; requestAnimationFrame((ts) => { g.last = ts; requestAnimationFrame(tick); }); });
 	await replay.click({ timeout: 10000 });
@@ -261,10 +278,11 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	await sleep(1800);   /* well past the opening's 0.9 s frame sample, so a computer the old rule judged slow has had its say */
 	const gapsOpen = await f.evaluate(() => { const g = window.__fo253gaps; g.on = false; return { max: Math.round(g.max), over50: Math.round(g.over50) }; });
 	t.log(`${tag}: open: longest frame gap from the press to settled ${gapsOpen.max} ms; frame gaps over 50 ms add up to ${gapsOpen.over50} ms (logged, not judged)`);
+	await f.evaluate(INSTALL_PAINTED);
 	const open = await f.evaluate(OPEN_STATE);
 	t.log(`${tag}: open: ${JSON.stringify(open)}`);
 	await t.check(`${tag}: (1) open: html carries data-o55-solid`, open.solidAttr, `solid attribute ${open.solidAttr}; O55.solid.get() ${open.solid}; software rendered ${open.soft}`);
-	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (visibility hidden or opacity 0)`, open.held > 0 && open.hiddenHeld === open.held, `${open.hiddenHeld} of ${open.held} held parts hidden`);
+	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (each of its boxes; display: contents parts by their children)`, open.held > 0 && open.hiddenHeld === open.held, `${open.hiddenHeld} of ${open.held} held parts hidden${open.drawnAt.length ? '; still drawn: ' + open.drawnAt.join(', ') : ''}`);
 	await t.check(`${tag}: (1) open: nothing inside the hidden app draws anyway`, open.hiddenHeld === open.held && open.leaks === 0, open.hiddenHeld !== open.held ? 'the app is not hidden' : `${open.leaks} visible descendants that draw: ${open.leakAt.join(', ')}`);
 	if (open.quiet) t.log(`${tag}: open: ${open.quiet} visible descendants inside the hidden app that draw nothing of their own: ${open.quietAt.join(', ')}`);
 	await t.check(`${tag}: (1) open: the look painted is the look set`, open.theme === look, open.theme);
@@ -346,7 +364,7 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 			const root = document.getElementById('pm-o55-onboarding');
 			const shown = !!root && !root.hidden && root.getClientRects().length > 0;
 			const op = scrim && shown ? Number(getComputedStyle(scrim).opacity) : 0;
-			const hidden = (window.__fo253held || []).some((n) => { const cs = getComputedStyle(n); return cs.visibility === 'hidden' || Number(cs.opacity) === 0; });
+			const hidden = (window.__fo253held || []).some((n) => !window.__paintedBoxes.drawn(n));
 			const open = document.documentElement.hasAttribute('data-o55-open');
 			log.push({ t: Math.round(performance.now() - t0), op: Math.round(op * 1000) / 1000, hidden, open, shown });
 			if (!open && !gone) gone = performance.now();
@@ -365,6 +383,7 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	t.log(`${tag}: close: longest frame gap ${gapClose} ms (logged, not judged)`);
 	t.log(`${tag}: close: ${frames.length} frames; the app hidden in ${frames.filter((x) => x.hidden).length}; first frames ${JSON.stringify(frames.slice(0, 4))}`);
 	await t.check(`${tag}: (4) no flash: the app is never hidden while the scrim is less than fully dim`, frames.length > 3 && flash.length === 0, frames.length <= 3 ? `only ${frames.length} frames logged` : JSON.stringify(flash.slice(0, 4)));
+	await f.evaluate(INSTALL_PAINTED);
 	const closed = await f.evaluate(CLOSED_STATE);
 	await t.check(`${tag}: (3) closed: the window is gone and no solid, held or inert mark is left`, !closed.open && !closed.solidAttr && closed.held === 0 && closed.inert.length === 0, JSON.stringify(closed));
 	await t.check(`${tag}: (3) closed: every part of the app the window held is visible again`, closed.heldCount > 0 && closed.hidden.length === 0, `${closed.heldCount} held parts; hidden now: ${JSON.stringify(closed.hidden)}`);
@@ -391,8 +410,8 @@ const COLD_PROBE = () => {
   const read = () => {
     const ids = ['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => document.getElementById(id)).filter(Boolean);
     const all = [...new Set(ids.concat([...document.querySelectorAll('.pm56-host')]))];
-    /* not drawn: visibility hidden, or opacity 0 on it or an ancestor (the hide is opacity 0 with content-visibility: hidden since FO-253 close) */
-    const gone = (n) => { if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; };
+    /* not drawn: none of its boxes is (helpers/painted-boxes.mjs: display: contents ancestors hide nothing) */
+    const gone = (n) => !window.__paintedBoxes.drawn(n);
     const held = [...document.querySelectorAll('body > [data-o55-held]')];
     return { ids: ids.length, hosts: all.length, hostsHidden: all.filter(gone).length, idsHidden: ids.filter(gone).length, held: held.length, heldHidden: held.filter(gone).length };
   };
@@ -528,6 +547,7 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
   const theme = await f.evaluate(() => document.documentElement.getAttribute('data-theme') || '');
   await t.check(`${tag}: the look set is painted before the open`, theme === look, theme, { hard: true });
   if (theme !== look) return;
+  await f.evaluate(INSTALL_PAINTED);
   await f.evaluate(COLD_PROBE);
   let clock;
   await t.unmarked(async () => {   /* the pointer ring is drawn into the page: none of it in the frames this cell reads */
@@ -557,9 +577,10 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
   if (!up || frames.length < 2) { await t.check(`${tag}: the press and the release reached the row, and frames were captured`, false, `release ${!!up}, press ${!!down}, frames ${frames.length}`, { hard: true }); return; }
 
   /* the reference is the settled open; it counts only when the page then computes the app hidden */
+  await f.evaluate(INSTALL_PAINTED);
   const open = await f.evaluate(OPEN_STATE);
   const clean = open.solidAttr && open.held > 0 && open.hiddenHeld === open.held && open.leaks === 0;
-  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${open.hiddenHeld} of ${open.held} held parts hidden, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
+  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${open.hiddenHeld} of ${open.held} held parts hidden${open.drawnAt.length ? ' (still drawn: ' + open.drawnAt.join(', ') + ')' : ''}, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
 
   const refImg = decodePng(frames[frames.length - 1].png);
   const w = refImg.width, h = refImg.height;
@@ -671,6 +692,66 @@ async function cancelled(t, surface) {
   }
 }
 
+/* ---- FO-253 close round 2: the ground under the dim, every look ---- */
+/* The reference is what 4e74aef638's visibility hide drew (and the open is meant to show): every body part the window
+   holds, everything inside it and every ::before and ::after there, visibility: hidden (transitions off), set by the
+   check for one picture and taken away. The parts the window never holds (PM_WINDOW_HOLD.free: the window, the demo
+   bar, the hover tags, the open's cover and scrim, NieR's reticle) stay as they are. */
+const REF_ON = () => {
+	const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
+	for (const n of document.body.children) if (n.id !== 'pm-o55-onboarding' && !free(n)) n.setAttribute('data-fo253-ref', '');
+	const st = document.createElement('style'); st.id = 'fo253-ref-style';
+	st.textContent = '[data-fo253-ref], [data-fo253-ref] *, [data-fo253-ref]::before, [data-fo253-ref]::after, [data-fo253-ref] *::before, [data-fo253-ref] *::after { visibility: hidden !important; transition: none !important; }';
+	document.head.appendChild(st);
+	return document.querySelectorAll('[data-fo253-ref]').length;
+};
+const REF_OFF = () => { document.getElementById('fo253-ref-style')?.remove(); for (const n of document.querySelectorAll('[data-fo253-ref]')) n.removeAttribute('data-fo253-ref'); return true; };
+const frames2 = (f) => f.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+/* around the window (its box grown by 120 px, the shadow's reach, and the demo bar left out): the share of pixels whose
+   largest channel differs by more than `level`, and the largest difference */
+function groundDiff(a, b, skip, level) {
+	if (a.width !== b.width || a.height !== b.height) return { share: 1, max: 255, n: 0 };
+	let n = 0, off = 0, max = 0;
+	for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+		if (skip.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) continue;
+		const i = (y * a.width + x) * 4;
+		const d = Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2]));
+		n++; if (d > level) off++; if (d > max) max = d;
+	}
+	return { share: n ? off / n : 0, max, n };
+}
+async function ground(t, surface, look, f) {
+	const tag = `${look} (${surface})`;
+	await t.app.look(look);
+	await f.evaluate(() => PM_PAGES.go('dashboard')).catch(() => {});
+	await sleep(1500);
+	await f.evaluate(() => O55.ui.open());
+	await f.waitForFunction(() => { const r = document.getElementById('pm-o55-onboarding'); return !!r && document.documentElement.hasAttribute('data-o55-open') && !r.classList.contains('o55-opening') && !!r.querySelector('.o55-pane > .o55-layer[data-screen]'); }, null, { timeout: 20000 });
+	await sleep(1800);
+	let ox = 0, oy = 0;
+	if (f !== t.page.mainFrame()) { const el = await f.frameElement().catch(() => null); const fb = el && (await el.boundingBox()); if (fb) { ox = fb.x; oy = fb.y; } }
+	const boxes = await f.evaluate(() => [document.querySelector('#pm-o55-onboarding .o55-win'), document.getElementById('o55-demo')].filter(Boolean).map((n) => { const r = n.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, win: n.id !== 'o55-demo' }; }));
+	const skip = boxes.map((r) => { const g = r.win ? 120 : 4; return { left: Math.floor(r.left + ox - g), top: Math.floor(r.top + oy - g), right: Math.ceil(r.right + ox + g), bottom: Math.ceil(r.bottom + oy + g) }; });
+	const actual = await screenOf(t);
+	const parts = await f.evaluate(REF_ON);
+	await frames2(f); await sleep(250);
+	const ref = await screenOf(t);
+	await f.evaluate(REF_OFF);
+	await frames2(f);
+	/* the page itself at rest moves outside the window (a clock, a loop the hold misses): a second picture of the same
+	   reference tells it from the hide */
+	await f.evaluate(REF_ON); await frames2(f); await sleep(250);
+	const ref2 = await screenOf(t);
+	await f.evaluate(REF_OFF);
+	const d = groundDiff(actual, ref, skip, 3), noise = groundDiff(ref, ref2, skip, 3);
+	t.log(`${tag}: ground under the dim: ${pct(d.share)} of ${d.n} pixels around the window differ from every held part hidden by visibility by more than 3 levels (largest ${d.max}); the reference against itself ${pct(noise.share)} (largest ${noise.max}); ${parts} parts held`);
+	if (d.share > 0.001) await t.shot(`fo253-ground-${look}-${surface}`, `${tag}: the open window; what lies under the dim differs from the reference`);
+	await t.check(`${tag}: (12) open: around the window the dim lies over the page's own ground, as with every held part hidden by visibility (4e74aef638's hide): at most 0.1 % of the pixels differ by more than 3 levels`, d.share <= 0.001, `${pct(d.share)} differ by more than 3 levels (largest ${d.max}); reference against itself ${pct(noise.share)}`);
+	await f.evaluate(() => O55.ui.close());
+	await f.waitForFunction(() => !document.documentElement.hasAttribute('data-o55-open'), null, { timeout: 10000 }).catch(() => {});
+	await sleep(600);
+}
+
 export const tests = {};
 for (const surface of ['normal', 'sandbox']) {
 	const T = (name, fn) => { tests[`${name} (${surface})`] = async (t) => { if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; } await fn(t); }; };
@@ -680,6 +761,16 @@ for (const surface of ['normal', 'sandbox']) {
 		if (String(t.args.extra ?? '1') !== '0') await cycle(t, surface, 'basic-dark', { reduced: true });
 	});
 	/* (--set cold=0 leaves the cold cells out; extra=0 is the first cell's Reduced Motion cycle alone) */
+	/* (--set ground=0 leaves it out; --set groundLooks= picks) */
+	T('FO-253 close round 2: the ground under the dim in every look', async (t) => {
+		if (String(t.args.ground ?? '1') === '0') return;
+		const looks = t.args.groundLooks ? String(t.args.groundLooks).split(',').map((s) => s.trim()).filter(Boolean) : GROUND_LOOKS;
+		await t.viewport(1440, 900);
+		const f = await t.app.open({ sandbox: surface === 'sandbox', settleMs: 800 });
+		await t.app.resetLayout();
+		await sleep(1500);
+		for (const look of looks) await ground(t, surface, look, f);
+	});
 	T('FO-253 cold open: the click\'s first frame is the plain dim', async (t) => {
 		if (String(t.args.cold ?? '1') === '0') return;
 		const looks = t.args.coldLooks ? String(t.args.coldLooks).split(',').map((s) => s.trim()).filter(Boolean) : COLD_DEFAULT_LOOKS;

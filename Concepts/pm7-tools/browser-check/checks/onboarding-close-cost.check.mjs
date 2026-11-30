@@ -60,7 +60,7 @@ const CYCLE = ({ solid, reason }) => new Promise((resolve, reject) => {
 	/* (0) a held part that runs an opacity transition in the frames after the hide is switched (it fades instead of
 	   going or coming back at once) */
 	const fades = new Set();
-	const fading = (k) => { let left = k; const look = () => { for (const n of document.querySelectorAll('body > [data-o55-held]')) if (n.getAnimations().some((a) => a.transitionProperty === 'opacity' && a.playState === 'running')) fades.add(n.id || String(n.className || '') || n.tagName); if (--left > 0) raf(look); }; raf(look); };
+	const fading = (k) => { let left = k; const look = () => { for (const n of document.querySelectorAll('body > [data-o55-held], [data-o55-box]')) if (n.getAnimations().some((a) => a.transitionProperty === 'opacity' && a.playState === 'running')) fades.add(n.id || String(n.className || '') || n.tagName); if (--left > 0) raf(look); }; raf(look); };
 	O.ui.open();
 	fading(8);
 	const t0 = performance.now();

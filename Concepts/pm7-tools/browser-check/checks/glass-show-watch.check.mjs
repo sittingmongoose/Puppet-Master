@@ -301,7 +301,8 @@ export const PROBE = () => {
 		unseen() {
 			if (this.out()) return true;
 			if (getComputedStyle(this.lens).visibility === 'hidden') return true;
-			for (let a = this.lens; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true;
+			/* (a display: contents ancestor has no box: its opacity hides nothing, FO-253 close round 2) */
+			for (let a = this.lens; a && a !== document.documentElement; a = a.parentElement) { const c = getComputedStyle(a); if (c.display !== 'contents' && (Number(c.opacity) === 0 || (a !== this.lens && c.contentVisibility === 'hidden'))) return true; }
 			return false;
 		},
 		/* ms from the last mark() (fromGone: from the recorded removal of data-o55-open instead) */
@@ -549,7 +550,7 @@ async function cell(t, surface, W, H) {
 				t.log(`row 9 ${tag}: lens out of sight in ${Math.round(out.ms)} ms from the open call (budget 700 ms; out ${await f.evaluate(() => window.__gsw.out())} now)`);
 				await checkAppearance(t, `row 9: the open puts the behind-window lens out of sight within 700 ms ${tag}`, out, 700);
 				await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-solid') && !document.getElementById('pm-o55-onboarding').classList.contains('o55-opening'), null, { timeout: 10000 });
-				const solid = await f.evaluate(() => { const n = document.querySelector('nav.page-tabs'); if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; });
+				const solid = await f.evaluate(() => { const n = document.querySelector('nav.page-tabs'); if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) { const c = getComputedStyle(a); if (c.display !== 'contents' && (Number(c.opacity) === 0 || (a !== n && c.contentVisibility === 'hidden'))) return true; } return false; });
 				await t.check(`row 9: the solid backdrop hides the strip ${tag}`, solid, solid ? '' : 'nav.page-tabs is drawn under the open solid window (not visibility:hidden, no ancestor at opacity 0): the row judged nothing');
 				await f.evaluate(() => {
 					window.__gsw.tGone = 0; window.__gsw.tClose = performance.now();

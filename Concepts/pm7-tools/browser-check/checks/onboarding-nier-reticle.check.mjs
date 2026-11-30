@@ -31,6 +31,7 @@
 // hidden, both looks on both surfaces); green on the round 4 head.
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { decodePng } from '../helpers/activity-cover-pixels.mjs';
+import { INSTALL_PAINTED } from '../helpers/painted-boxes.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOOKS_DEFAULT = ['nier-dark', 'nier-light'];
@@ -131,12 +132,13 @@ async function cell(t, surface, look) {
   t.log(`${tag}: body children while the window is open: ${JSON.stringify(kids)}`);
   const app = kids.filter((k) => APP_IDS.includes(k.id) || APP_CLASSES.includes(k.cls.split('.')[0]));
   const heldApp = app.filter((k) => k.held || k.vis === 'hidden');
+  await f.evaluate(INSTALL_PAINTED);
   const hosts = await f.evaluate(() => {
     const all = [...new Set(['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => document.getElementById(id)).filter(Boolean).concat([...document.querySelectorAll('.pm56-host')]))];
-    /* not drawn: visibility hidden, or opacity 0 on it or an ancestor (the hide is opacity 0 on each held part since FO-253
-       close, 2026-11-30, 10-window.css) */
-    const gone = (n) => { if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; };
-    return { n: all.length, hidden: all.filter(gone).length };
+    /* not drawn: none of its boxes is (helpers/painted-boxes.mjs). A display: contents ancestor hides nothing: #pm56Fx
+       sits in #pm56-layers, which has no box (FO-253 close round 2, neon-recheck-close F2) */
+    const gone = (n) => !window.__paintedBoxes.drawn(n);
+    return { n: all.length, hidden: all.filter(gone).length, drawn: all.filter((n) => !gone(n)).map((n) => n.id || n.className) };
   });
 
   /* the unfocused reference: nothing holds focus, so no bracket is drawn anywhere. The window focuses the screen's title
@@ -180,7 +182,7 @@ async function cell(t, surface, look) {
   await t.check(`${tag}: (2) the reticle shows: visibility visible, data-on, opacity 1`, shown.vis === 'visible' && shown.on && Number(shown.opacity) > 0.9, `visibility ${shown.vis}, data-on ${shown.on}, opacity ${shown.opacity}, standing aside ${shown.sideways}`);
   await t.check(`${tag}: (3) the reticle paints: at least 20 pixels around the focused button differ from the unfocused reference by more than 20 levels`, diff.px >= 20, `${diff.px} pixels over 20 levels in ${diff.w}x${diff.h} (largest ${diff.max})`);
   await t.check(`${tag}: (4) the app beneath stays hidden (${APP_IDS.concat(APP_CLASSES).join(', ')}, and the chat hosts)`, app.length >= 5 && heldApp.length === app.length && hosts.n > 0 && hosts.hidden === hosts.n,
-    `${heldApp.length} of ${app.length} app parts hidden: ${JSON.stringify(app.map((k) => `${k.id || k.cls || k.tag} held ${k.held} vis ${k.vis}`))}; chat hosts ${hosts.hidden}/${hosts.n}`);
+    `${heldApp.length} of ${app.length} app parts hidden: ${JSON.stringify(app.map((k) => `${k.id || k.cls || k.tag} held ${k.held} vis ${k.vis}`))}; chat hosts ${hosts.hidden}/${hosts.n}${hosts.drawn && hosts.drawn.length ? ' (drawn: ' + hosts.drawn.join(', ') + ')' : ''}`);
 }
 
 export const tests = {};
