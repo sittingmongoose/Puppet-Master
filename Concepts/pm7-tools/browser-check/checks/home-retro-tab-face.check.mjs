@@ -47,7 +47,11 @@ const GEOM = () => {
 	const tabs = {};
 	for (const t of s.querySelectorAll('.pmw-tablist .pmw-tab')) {
 		const n = name(t); if (n !== 'Home' && n !== 'Agents') continue;
-		tabs[n] = { tab: box(t), label: textBox(t.querySelector('.pmw-tlabel')), glyph: textBox(t.querySelector('.pmw-kglyph')) || box(t.querySelector('.pmw-kico svg')), active: t.hasAttribute('data-active') };
+		// FO-229 (row 1573): a tab the kit gives a glyph host keeps that host as its glyph. The plain icon is the fallback only
+		//   for a tab with no host at all: a host that is in the DOM but not drawn is a missing part, never a reason to measure
+		//   the fallback icon in its place (a page that hides the glyph then passed on the icon behind it).
+		const host = t.querySelector('.pmw-kglyph'), iconSvg = t.querySelector('.pmw-kico svg'), hostBox = host ? textBox(host) : null;
+		tabs[n] = { tab: box(t), label: textBox(t.querySelector('.pmw-tlabel')), glyph: host ? hostBox : box(iconSvg), glyphHidden: !!host && !hostBox, active: t.hasAttribute('data-active') };
 	}
 	return { tabs, lensed: s.hasAttribute('data-lg-lensed'), theme: document.documentElement.getAttribute('data-theme') };
 };
@@ -105,6 +109,7 @@ export const tests = {
 				if (t.args.film) t.log('FO229-FILM ' + JSON.stringify({ look, i: i + 1, name, off, before: before.tabs, after: after ? after.tabs : null }));
 				for (const [when, tabs] of [['before', before.tabs], ['after', after && after.tabs]]) {
 					for (const miss of missingTabParts(tabs)) unread.push(`${tag}: ${miss} missing (${when} press)`);
+					for (const n of ['Home', 'Agents']) if (tabs && tabs[n] && tabs[n].glyphHidden) unread.push(`${tag}: ${n} glyph host hidden (${when} press)`);
 				}
 				for (const n of ['Home', 'Agents']) for (const part of ['label', 'glyph']) if (moved(before.tabs[n]?.[part], after?.tabs?.[n]?.[part])) shifted.push(`${tag}: ${n} ${part} ${JSON.stringify(before.tabs[n]?.[part])} -> ${JSON.stringify(after?.tabs?.[n]?.[part])}`);
 				counts.push(got.length);
