@@ -11,7 +11,6 @@ export const tests = {
   await t.emulate({reducedMotion:'no-preference'});
   const url=t.args.page?(/^https?:/.test(t.args.page)?t.args.page:pathToFileURL(t.args.page).href):new URL('../../../PMConcept7.html',import.meta.url).href;
   const [f]=await t.openSideBySide([{url:url+'?o55=off',width:1024,height:480}],{height:480,settleMs:0});
-  if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
   // 824 (FO156-158-K1): SW01's timing scene is the calibrated one, ten fresh Basic Dark reloads at 1024x480
   //   (README-HISTORY, "Activity first-paint regression"), whatever look the run inherited. The run's own look is read
   //   from the page's boot and kept only to hold the bootstrap and to put it back afterwards; the look the measured
@@ -24,12 +23,26 @@ export const tests = {
   const look=()=>f.evaluate(()=>{
    let saved={family:'',mode:''};
    try{saved={family:localStorage.getItem('pm.themeFamily')||'',mode:localStorage.getItem('pm.themeMode')||''};}catch(e){}
+   /* The chrome keys above are a cache the page no longer keeps in step with a Project's own appearance rows: after
+      NieR Dark / Auto was saved they still read friendly / auto, so the run's expected look was another look and a
+      correct boot failed (PM7KIT-SW01-STALE-NIER-BOOT). The saved look is read from the active Project's rows; the
+      chrome keys stay as a fallback for a document with no Project store. */
+   let project={family:'',mode:''};
+   try{const s=(window.PM12_KIMI&&PM12_KIMI.getState&&PM12_KIMI.getState().settings)||{};project={family:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};}catch(e){}
    const th=window.O55&&O55.theme?O55.theme():null, slug=document.documentElement.getAttribute('data-theme')||'';
    const nier=th?!!th.nier:!!(window.PM_NIER&&PM_NIER.on&&PM_NIER.on());
-   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
+   const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
   });
   const lookOf=x=>x.chosen+'-'+x.mode;
   const basicDark=x=>x.slug==='basic-dark'&&x.chosen==='basic'&&x.mode==='dark'&&!x.nier;
+  /* a Project Theme row names a look, not a slug ('Basic Dark', 'NieR'): its family and its mode, where 'Auto' is the
+     mode the browser's own colour-scheme preference resolves to, read from the browser and not from the page */
+  const familyOf=x=>{const w=String(x||'').trim().toLowerCase().split(/\s+/)[0];return w==='nier'?'nier':w;};
+  const projectLook=x=>{const fam=familyOf(x.project.family);if(!fam)return '';
+   const m=/\blight\b/i.test(x.project.mode||'')?'light':/\bdark\b/i.test(x.project.mode||'')?'dark':(x.dark?'dark':'light');
+   return fam+'-'+m;};
+  if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
   // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
   //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
   //   no idle/settling delay is introduced into a measured reload.
@@ -40,10 +53,10 @@ export const tests = {
   await t.page.waitForTimeout(200);
   const bootB=await look();
   // the run's look is the one it has saved before the first reload (a surface without storage saves nothing and is
-  //   held to what it boots in); the saved mode may be 'auto', which is the mode the page resolved
-  const savedIdentity=bootB.saved.family?bootB.saved.family+'-'+(bootB.saved.mode==='auto'?bootB.mode:bootB.saved.mode):'';
+  //   held to what it boots in); the saved mode may be 'Auto', which is resolved against the browser's colour scheme
+  const savedIdentity=projectLook(bootB)||(bootB.saved.family?bootB.saved.family+'-'+(bootB.saved.mode==='auto'?bootB.mode:bootB.saved.mode):'');
   const savedLook=savedIdentity||lookOf(bootB);
-  t.log('run look '+savedLook+' '+JSON.stringify({bootA,bootB}));
+  t.log('run look '+savedLook+' from '+(projectLook(bootB)?'the Project rows':'the chrome keys or the boot')+' '+JSON.stringify({bootA,bootB}));
   await t.check('the run boots in the look it saved ('+savedLook+')',
    !!bootB.chosen&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
    JSON.stringify({bootA,bootB,savedLook}));
@@ -56,9 +69,12 @@ export const tests = {
   //   write paints without saving, and its return value says so. Setup only: the paint is waited for before the first
   //   measured reload, and nothing is waited for inside one.
   const calibratedRows=await f.evaluate(()=>{
-   const accepted=[PM12_KIMI.setSettingFromHost('general.visual.theme','Basic Dark'),PM12_KIMI.setSettingFromHost('general.visual.theme-mode','Dark')];
-   const s=PM12_KIMI.getState().settings||{};
-   return {accepted,theme:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};
+   const ids=['general.visual.theme','general.visual.theme-mode'];
+   const st0=PM12_KIMI.getState(),s0=st0.settings||{};
+   const before={theme:s0[ids[0]]||'',mode:s0[ids[1]]||'',changed:ids.map(i=>!!st0.changed[i])};
+   const accepted=[PM12_KIMI.setSettingFromHost(ids[0],'Basic Dark'),PM12_KIMI.setSettingFromHost(ids[1],'Dark')];
+   const st=PM12_KIMI.getState(),s=st.settings||{};
+   return {before,writes:ids,accepted,theme:s[ids[0]]||'',mode:s[ids[1]]||'',changed:ids.map(i=>!!st.changed[i])};
   });
   await t.check('SW01 saves Basic Dark through the app\'s Theme setting before the first reload',
    calibratedRows.accepted.every(x=>x===true)&&calibratedRows.theme==='Basic Dark'&&calibratedRows.mode==='Dark',
