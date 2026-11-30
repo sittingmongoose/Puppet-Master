@@ -81,7 +81,7 @@ class EventAuthorityEditionStaleness(F.LandingRun):
             DECISION_LOG: b"# Decision Log\nDL-001\n",
             CONTRACTS: b"# Contracts\nevent token0.v1 is emitted\n",
             OTHER: b"# Other\nevent token9.v1 is emitted\n",
-            REGISTRY: json.dumps({"families": [{"event_type": "token0.v1"}]}).encode(),
+            REGISTRY: json.dumps({"families": [{"event_type": "token0.v1"}]}, indent=1).encode(),
         }
         for rel, data in self.files.items():
             path = self.repo / rel
@@ -99,7 +99,9 @@ class EventAuthorityEditionStaleness(F.LandingRun):
 
     def prepare(self, hashed=(DECISION_LOG, CONTRACTS, OTHER, REGISTRY), pins=None):
         """Commit the base tree and the ledger, write the edition, and record the baseline at the base."""
-        pins = pins if pins is not None else [self.registry_pin(), self.window_pin(CONTRACTS)]
+        # A window pin on the registry is read only as a window, never as a row pin: the shape of 518 rows of
+        # the real S6 ledger, which a first draft of the scan misread as "pin without a JSON pointer".
+        pins = pins if pins is not None else [self.registry_pin(), self.window_pin(REGISTRY), self.window_pin(CONTRACTS)]
         rows = [{"exact_token": "token0.v1", "disposition": "REGISTERED", "source_rows": pins}]
         ledger = self.repo / LEDGER
         ledger.parent.mkdir(parents=True, exist_ok=True)

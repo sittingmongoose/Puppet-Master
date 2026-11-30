@@ -1045,8 +1045,9 @@ class EventAuthorityEdition:
 
     token ledger: the row's own sample may hold 20 of thousands of entries, so the whole ledger the
     edition's CLOSURE_EVIDENCE.json names is read again. Every pin the helper can read with `_pin_value`
-    (one on the registry, the recount outcomes or a landed ledger) is read exactly that way, and every
-    Plans occurrence window is compared by SHA-256 as `_window_pin_ok` does. Every error the token check
+    (a registry row pointer, or any pin on the recount outcomes or a landed ledger) is read exactly that
+    way, and every Plans occurrence window is compared by SHA-256 as `_window_pin_ok` does, the windows on
+    the registry among them. Every error the token check
     files under this kind comes from those two, so when each one is `stale pin: <path>` with a path the
     branch moved, nothing else can be in the row; anything else (a row pointer that no longer resolves, a
     pinned row that changed while its file did not, a missing or unreadable file), or a stale pin on a
@@ -1143,8 +1144,10 @@ class EventAuthorityEdition:
             if not relative.startswith(h.EA_EVIDENCE_LEDGER_PREFIXES):
                 return frozenset(), f"the token ledger {relative} is outside reports/ or the frozen audit"
             rows = h._strict_jsonl(h._read_rel(self.root, relative))
-            consulted = {h.EVENT_FAMILY_REGISTRY_REL_PATH, h.EA_RECOUNT_OUTCOMES_REL_PATH,
-                         *h._landed_ledger_paths(self.root)}
+            # Every pin _closure_token_ledger hands to _pin_value: the `registered` rule reads registry pins
+            # that carry a JSON pointer, the ledger rules every pin on a landed ledger, and the recount
+            # rule every pin on the recount outcomes. A window pin on the registry is not one of them.
+            consulted = {h.EA_RECOUNT_OUTCOMES_REL_PATH, *h._landed_ledger_paths(self.root)}
         except Exception as exc:  # noqa: BLE001
             return frozenset(), f"the token ledger cannot be read ({type(exc).__name__}: {exc})"
         cache: dict[str, Any] = {}
@@ -1156,7 +1159,7 @@ class EventAuthorityEdition:
                 if not isinstance(pin, dict):
                     continue
                 path = pin.get("path")
-                if path in consulted:
+                if path in consulted or (path == h.EVENT_FAMILY_REGISTRY_REL_PATH and "json_pointer" in pin):
                     # The registry, recount and ledger rules read these with _pin_value; its first
                     # refusal is what the token check files under this kind.
                     try:
