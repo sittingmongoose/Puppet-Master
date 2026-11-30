@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L224-L303
 
-Source SHA256: `165a6c01a8e01ed2c929d748a558fde6d43546cbfca9fa8de71385980cbe832f`
+Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
 
 ---
 
@@ -36,7 +36,7 @@ Allowed `ConcernRecord.status` values are `active`, `acknowledged`, `resolved`, 
 
 ### Concern action policy and authority model
 
-Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows, wiring and the `concern.acknowledged` and `concern.dismissed` event families are not registered or admitted: `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005) are held, and admitting the two families needs its own registration decision; until then no catalog row or wiring entry names them.
+Concern actions are authorized by `approval_scope_key`, `actor_ref`, `permission_snapshot_id`, and `allowed_action_ids[]`. User-visible actions such as acknowledge, resolve, dismiss, reopen, or link evidence must produce a typed command response and cannot mutate a concern record by editing projections directly. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
 
 ### Concern linkage to adjacent families
 

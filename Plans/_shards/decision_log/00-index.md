@@ -1,21 +1,21 @@
 # Shard Index: Plans/Decision_Log.md
 
-Generated: 2026-11-30T21:51:26Z
+Generated: 2026-11-30T22:03:05Z
 
-Source SHA256: `d14803afaaab124ccf20a54743d56f547861be246728320703b247512c3acb77`
+Source SHA256: `c99bca6fc537314df16877eeb15e31bf5c546e7fafc705c641fb116f292c5b54`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L4 `91c0f85d9adfc28ed40e15c8d513b4b6902fe4c76d6918984702123ca590523b`
-- [002 - Purpose](002-purpose.md) L6-L11 `61a81f94d07dab60cbafcc42ee9569733309112ece839c41f0256065ef49602b`
-- [003 - Entries](003-entries.md) L13-L6215 `58ba7600aacd4b9e61610f6e45a4d176cba8185ffd2c2430e004ac2bb5115eba`
-- [004 - Owner / Consumer Map](004-owner-consumer-map.md) L6217-L6221 `664ff6cef4aabc451fd4f4a3b089799b04f2abe4b7171c074e76c18c4baf77e0`
-- [005 - PlanUnits](005-planunits.md) L6223-L23675 `9c34e3191cd75b868385b0e180ce539fd78a3afe33e56f1c075454f85b44e60e`
-- [006 - Migration Coverage](006-migration-coverage.md) L23677-L23687 `dc884560eb29d67f59511838ef20e67d5a89ab839bddbc1064f77796d760277e`
-- [007 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](007-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L23689-L23696 `16dadb5b2832523ffb6c530e98aa7b933333ff9c6ef46756db74d964c842ed0b`
-- [008 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](008-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L23697-L27781 `068a2510f146323c1c28d48e99b965eebf5332421397dfa1c5df05526a190172`
-- [009 - QA round 2 — NieR is the fifth theme family (Jared, 2026-10-30, Q22)](009-qa-round-2-nier-is-the-fifth-theme-family-jared-2026-10-30-q22.md) L27786-L28579 `6b5b0e9a8e88268c342382d93b2e422aaf59a56a68145c2eb4b9ca15f8f265ce`
-- [010 - DL-260 — Product canon excludes prototype mechanics (Jared, 2026-10-31, Q3 B)](010-dl-260-product-canon-excludes-prototype-mechanics-jared-2026-10-.md) L28581-L28745 `52681ee36a9eb2b3c1afb7a87dea72331b93415b8a4cb6d04ca32e03dfcc980c`
-- [011 - DL-271 — Onboarding credential, recovery and pairing feedback](011-dl-271-onboarding-credential-recovery-and-pairing-feedback.md) L28747-L63890 `0c3bc0390c030ef755c270b6fc1d531422e436ac4661ba9331816008a150bc3d`
+- [001 - Preamble](001-preamble.md) L1-L4 `a1ed625f6799b331f7ff2ee3117075fe3c3bd211b2161b6f831f866cf8c6c71e`
+- [002 - Purpose](002-purpose.md) L6-L11 `adcf9972b163c99e44a1d799f698c665bf7203ebfc99ba6ed13ff4ca9341276c`
+- [003 - Entries](003-entries.md) L13-L6215 `f7283ced73302c5a82a833a51ed75911b91080ec88750c5229bdea7b5c8b5dbf`
+- [004 - Owner / Consumer Map](004-owner-consumer-map.md) L6217-L6221 `5bdecb7f7526f5f62e60ec23701c494d841dbfb53e67535fa93ca40d3614d493`
+- [005 - PlanUnits](005-planunits.md) L6223-L23675 `10cc35dfda8a82ddb6e4812e3eb06dd0cc85f3bce2c627823a4a4cf0ab43683b`
+- [006 - Migration Coverage](006-migration-coverage.md) L23677-L23687 `a6c2a83440d40c4e92e88afde721ab9a560f1e8d42a7ec209a5c044cd869bfa4`
+- [007 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](007-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L23689-L23696 `67ece2e7d23847121750b64bd0b7dd65533a476a3b2423c5d157d337a8e740c4`
+- [008 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](008-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L23697-L27781 `1fa0fe697996346fac067046dc04d58d90b351f566766b8056d9cd33edb7c842`
+- [009 - QA round 2 — NieR is the fifth theme family (Jared, 2026-10-30, Q22)](009-qa-round-2-nier-is-the-fifth-theme-family-jared-2026-10-30-q22.md) L27786-L28579 `c7aabf1fca08e2204b063edaa157368e2a6cf982b0433d7a3c20272d01f0eadd`
+- [010 - DL-260 — Product canon excludes prototype mechanics (Jared, 2026-10-31, Q3 B)](010-dl-260-product-canon-excludes-prototype-mechanics-jared-2026-10-.md) L28581-L28745 `05cbb9352cc687186ed769190e574d97a0ce3905ba78d473a836b02ed4b06595`
+- [011 - DL-271 — Onboarding credential, recovery and pairing feedback](011-dl-271-onboarding-credential-recovery-and-pairing-feedback.md) L28747-L63890 `9caad19197fc05c191b062c45792676008aff6761013b67cd60f6801cc4a44cc`
