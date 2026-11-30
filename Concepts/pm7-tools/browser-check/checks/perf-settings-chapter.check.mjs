@@ -656,7 +656,7 @@ async function restoredFocusRow(t, f, surface, dir) {
    and in Glass requires the opening to have been taken while at least one was still unadopted: a page that let every
    section adopt first (d567723d68, Glass-only order) opened 4 px too tall and passed as though it were fixed.
    Main is the eager control; a page with the first-screen wrapper must prove pending groups at the click. */
-const ARM_MORE = () => {
+export const ARM_MORE = () => {   /* exported for tools/more-options-arm.selftest.mjs */
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
 	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), attempts: [] };
 	/* A box at a given height: put the height on the element for one read and take it off again in the same task, so
