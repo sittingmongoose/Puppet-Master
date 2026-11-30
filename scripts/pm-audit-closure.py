@@ -1527,16 +1527,30 @@ def raw_registry_lines(registry_path: Path) -> dict[int, str]:
     return {n: line for n, line in enumerate(_lines(registry_path.read_text(encoding="utf-8")), 1)}
 
 
+def _canonical_digest(value: Any, what: str) -> str:
+    """SHA-256 of the value's canonical JSON, or an AnchorError when it is not UTF-8 JSON (T292).
+
+    canonical_json keeps non-ASCII text unescaped, so a lone surrogate escape
+    (`\\ud800`) read from a packet, a record or an output reaches the UTF-8
+    encoder, which refuses it. The refusal is an error about that input and is
+    reported at the call, as the split digest already does; it is never a crash.
+    """
+    try:
+        return sha256_text(canonical_json(value))
+    except UnicodeError as exc:
+        raise AnchorError(f"{what} cannot be digested as UTF-8 JSON: {exc}") from exc
+
+
 def packet_row_digest(row: dict[str, Any]) -> str:
     """Digest of one review packet row: SHA-256 of its canonical JSON without its own
     packet_row_digest field. It covers the claim, the superseded row's digest, the recheck
     commit and every anchor's hash and text the reviewer was shown; the reviewer's output
     echoes it, which binds the verdict to exactly that packet row."""
-    return sha256_text(canonical_json({k: v for k, v in row.items() if k != "packet_row_digest"}))
+    return _canonical_digest({k: v for k, v in row.items() if k != "packet_row_digest"}, "packet row")
 
 
 def reaudit_record_sha256(record: dict[str, Any]) -> str:
-    return sha256_text(canonical_json(record))
+    return _canonical_digest(record, "re-audit record")
 
 
 def load_reaudit_records(path: Path, errors: list[str], cache: dict[str, dict[str, Any]]) -> dict[str, Any] | None:
