@@ -358,6 +358,12 @@ EA_DERIVED_VALIDATION_OUTPUTS = (
     # leaves no fixed point: each harness run drifts the edition, and each new
     # edition stales the receipt's binding (PNC-019 scope finding 3).
     "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+    # Governance artifacts the index names, which EA_SOURCE_EXCLUSIONS already excludes
+    # ("Plans/Spec_Lock.json, ..." and "Plans/.evidence/**"). Spec_Lock.json pins the
+    # PNC-019 receipt above, so inventorying it rebuilds the same cycle one step
+    # further out; the reseal writes both (S11 cycle audit).
+    "Plans/Spec_Lock.json",
+    "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
 )
 EA_SOURCE_EXCLUSIONS = [
     {"pattern": "Plans/.audits/**", "reason": "audit evidence is validation-only and cannot originate product authority; this audit is also excluded from its own corpus"},
