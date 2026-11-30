@@ -54,6 +54,15 @@ landing. The readiness validator's total is that growth counter: its rise is sta
 truncated rise, when the rows it printed show stale readiness rows growing on the branch's own files
 and nothing else new.
 
+Event Authority edition staleness is the same thing for a CLOSED Event Authority edition, which the
+readiness validator recomputes from the live tree: `event_authority_closure_frozen_pin_stale` and
+`event_authority_closure_token_ledger_stale` rows whose every stale source is one the branch changed, the
+edition's CURRENT_EVENT_SOURCE_INVENTORY.json hashes, and whose live bytes no longer match that inventory.
+Only those two kinds, and only then (EventAuthorityEdition says how the token ledger's unprinted entries
+are read); any other Event Authority failure, or these kinds on a source the branch did not move, is
+judged as before. The report counts them apart and asks for an edition re-install (P), the way Spec Lock
+staleness asks for a reseal.
+
 A failure that is not staleness, in a baseline bucket whose count on the branch has not risen, is
 pre-existing, whether or not its content changed: it never stops a landing, and it is reported as
 "pre-existing" or "improved" with the baseline's count and the branch's. That is rule 2, and it
@@ -117,7 +126,8 @@ replayed exactly.
 
 Exit codes:
   0  nothing to report, and every subcheck finished
-  1  nothing it reports stops the landing: governance staleness on files the branch edited,
+  1  nothing it reports stops the landing: governance staleness on files the branch edited (Event
+     Authority edition staleness among it),
      pre-existing failures whose count has not risen against a current baseline, or failures that
      are new but name none of the branch's files (push, and report them); or a subcheck timed out or
      was killed, so the run was not fully verified (rerun it on its own before pushing)
@@ -1001,6 +1011,225 @@ def renamed_shard_ref(error: str, raw: Any, root: Path, context: RenameContext |
                 and (root / path).is_file()):
             return True
     return False
+
+
+# Event Authority edition staleness (DG5 checker D, rulings pm-ea-lead 1130223109 and pm7-build 1130222933).
+# A CLOSED Event Authority edition is recomputed from the live tree on every readiness run
+# (pm_pnc019_currentness.event_authority_closure_failures). Two of its kinds say only that a source the
+# edition hashes no longer has the bytes the edition pinned: the frozen check receipt's pin on
+# Plans/Decision_Log.md, and the S6 token ledger's row and window pins on Plans documents. A branch that
+# edits such a source drifts them exactly as it drifts the Spec Lock, and only an edition re-install (P)
+# clears them. They are Event Authority edition staleness only when every source that made them stale
+# is one the branch itself changed and the edition hashes; see EventAuthorityEdition.
+EA_EDITION_STALENESS_ERRORS = frozenset({
+    "event_authority_closure_frozen_pin_stale",
+    "event_authority_closure_token_ledger_stale",
+})
+EA_STALE_PIN_RE = re.compile(r"stale pin: (?P<path>[^\n]+)")
+EA_EDITION_STALENESS = "event_authority_edition"
+
+
+class EventAuthorityEdition:
+    """Decides whether an `event_authority_closure_frozen_pin_stale` or `..._token_ledger_stale` row is
+    Event Authority edition staleness, reading the edition the validators read and the branch's tree
+    with the helper that raised the row (scripts/pm_pnc019_currentness.py), never a copy of its rules.
+
+    A source is moved by the branch when all of these hold: the branch changed it (`git diff --name-only
+    <base>..HEAD`); the edition's CURRENT_EVENT_SOURCE_INVENTORY.json lists it, so the edition hashes it;
+    and its live SHA-256 differs from the one that inventory stored, so the edition itself has drifted on it.
+
+    frozen pin: the row's `pin` is one of the receipt's input pins (EA_FROZEN_RECEIPT_PIN_PATHS) and its
+    `path` the path that pin names; the edition's FROZEN_CHECK_RECEIPT.json holds a SHA-256 for it that
+    the live file no longer has; and that path is moved by the branch. A malformed pin, a missing file or
+    a pin that still matches keeps the row blocking.
+
+    token ledger: the row's own sample may hold 20 of thousands of entries, so the whole ledger the
+    edition's CLOSURE_EVIDENCE.json names is read again. Every pin the helper can read with `_pin_value`
+    (one on the registry, the recount outcomes or a landed ledger) is read exactly that way, and every
+    Plans occurrence window is compared by SHA-256 as `_window_pin_ok` does. Every error the token check
+    files under this kind comes from those two, so when each one is `stale pin: <path>` with a path the
+    branch moved, nothing else can be in the row; anything else (a row pointer that no longer resolves, a
+    pinned row that changed while its file did not, a missing or unreadable file), or a stale pin on a
+    source the branch did not move, keeps it blocking. The row's printed sample must also say only that.
+
+    Any failure to read the edition or the ledger answers no. `why` keeps, by row key, why a row of
+    these kinds was not excused, for the report.
+    """
+
+    def __init__(self, root: Path, edition: Path, touched: list[str]):
+        self.root, self.edition, self.touched = root, edition, frozenset(touched)
+        self.why: dict[str, str] = {}
+        self._helper: Any = None
+        self._inventory: dict[str, str] | str | None = None
+        self._ledger: tuple[frozenset[str], str | None] | None = None
+
+    def helper(self) -> Any:
+        if self._helper is None:
+            saved = sys.dont_write_bytecode
+            try:
+                sys.dont_write_bytecode = True
+                import pm_pnc019_currentness
+            finally:
+                sys.dont_write_bytecode = saved
+            self._helper = pm_pnc019_currentness
+        return self._helper
+
+    def edition_json(self, logical: str) -> Any:
+        h = self.helper()
+        return h._strict_json(h._edition_path(self.edition, logical).read_bytes())
+
+    def inventory(self) -> dict[str, str] | str:
+        """The edition's stored SHA-256 per source path, or why it cannot be read."""
+        if self._inventory is None:
+            try:
+                doc = self.edition_json(self.helper().EVENT_AUTHORITY_SOURCE_INVENTORY_REL_PATH)
+                sources = doc["sources"]
+                if not isinstance(sources, list):
+                    raise ValueError("sources is not a list")
+                stored: dict[str, str] = {}
+                for row in sources:
+                    if not isinstance(row, dict) or not isinstance(row.get("path"), str) \
+                            or not self.helper()._is_hex64(row.get("sha256")):
+                        raise ValueError("a source row without a path and a SHA-256")
+                    stored[row["path"]] = row["sha256"]
+                self._inventory = stored
+            except Exception as exc:  # noqa: BLE001 - an unreadable inventory only means nothing is excused.
+                self._inventory = f"the edition's source inventory cannot be read ({type(exc).__name__}: {exc})"
+        return self._inventory
+
+    def unmoved(self, path: str) -> str | None:
+        """None when the branch moved `path`, a source the edition hashes; otherwise why not."""
+        stored = self.inventory()
+        if isinstance(stored, str):
+            return stored
+        if path not in self.touched:
+            return f"{path} is not among the paths this branch changed"
+        if path not in stored:
+            return f"{path} is not a source the edition hashes"
+        live = self.helper()._sha_rel(self.root, path)
+        if live is None:
+            return f"{path} is missing or not a contained file"
+        if live == stored[path]:
+            return f"the edition's stored hash of {path} still matches it"
+        return None
+
+    def frozen_pin(self, raw: dict[str, Any]) -> str | None:
+        h = self.helper()
+        name, path = raw.get("pin"), raw.get("path")
+        if not isinstance(name, str) or h.EA_FROZEN_RECEIPT_PIN_PATHS.get(name) != path:
+            return f"pin {name!r} is not a frozen receipt input pin on {path!r}"
+        try:
+            receipt = self.edition_json(h.EVENT_AUTHORITY_FROZEN_CHECK_RECEIPT_REL_PATH)
+            stored = receipt["input_pins"][name]
+        except Exception as exc:  # noqa: BLE001
+            return f"the edition's frozen check receipt cannot be read ({type(exc).__name__}: {exc})"
+        if not h._is_hex64(stored):
+            return f"the receipt's pin {name} is not a SHA-256, so it is malformed, not stale"
+        if h._sha_rel(self.root, path) == stored:
+            return f"the receipt's pin {name} still matches {path}"
+        return self.unmoved(path)
+
+    def ledger(self) -> tuple[frozenset[str], str | None]:
+        """The paths of the token ledger's stale pins, and why they are not all moved by the branch."""
+        if self._ledger is None:
+            self._ledger = self._scan_ledger()
+        return self._ledger
+
+    def _scan_ledger(self) -> tuple[frozenset[str], str | None]:
+        h = self.helper()
+        try:
+            evidence = self.edition_json(h.EVENT_AUTHORITY_CLOSURE_EVIDENCE_REL_PATH)
+            relative = h._safe_relative(evidence["token_ledger"]["path"])
+            if not relative.startswith(h.EA_EVIDENCE_LEDGER_PREFIXES):
+                return frozenset(), f"the token ledger {relative} is outside reports/ or the frozen audit"
+            rows = h._strict_jsonl(h._read_rel(self.root, relative))
+            consulted = {h.EVENT_FAMILY_REGISTRY_REL_PATH, h.EA_RECOUNT_OUTCOMES_REL_PATH,
+                         *h._landed_ledger_paths(self.root)}
+        except Exception as exc:  # noqa: BLE001
+            return frozenset(), f"the token ledger cannot be read ({type(exc).__name__}: {exc})"
+        cache: dict[str, Any] = {}
+        digests: dict[str, str | None] = {}
+        stale: set[str] = set()
+        for row in rows:
+            pins = row.get("source_rows") if isinstance(row, dict) else None
+            for pin in pins if isinstance(pins, list) else ():
+                if not isinstance(pin, dict):
+                    continue
+                path = pin.get("path")
+                if path in consulted:
+                    # The registry, recount and ledger rules read these with _pin_value; its first
+                    # refusal is what the token check files under this kind.
+                    try:
+                        h._pin_value(self.root, pin, cache)
+                    except h.ClosureInputError as exc:
+                        match = EA_STALE_PIN_RE.fullmatch(str(exc))
+                        if not match:
+                            return frozenset(), f"a token ledger pin fails for another reason: {exc}"
+                        stale.add(match["path"])
+                    except Exception as exc:  # noqa: BLE001
+                        return frozenset(), f"a token ledger pin cannot be read ({type(exc).__name__}: {exc})"
+                elif "window_start_line" in pin and isinstance(path, str):
+                    # _window_pin_ok: only Plans occurrence windows are read, an unreadable one is a bad
+                    # source (another kind), and a readable one whose bytes moved is a stale pin.
+                    try:
+                        window = h._safe_relative(path)
+                    except h.ClosureInputError:
+                        continue
+                    if not window.startswith("Plans/") or window.startswith("Plans/.audits/"):
+                        continue
+                    if window not in digests:
+                        digests[window] = h._sha_rel(self.root, window)
+                    if digests[window] is not None and pin.get("sha256") != digests[window]:
+                        stale.add(window)
+        if not stale:
+            return frozenset(), "no pin in the token ledger is stale, so the row is not drift"
+        for path in sorted(stale):
+            reason = self.unmoved(path)
+            if reason:
+                return frozenset(stale), f"a stale pin is not moved by this branch: {reason}"
+        return frozenset(stale), None
+
+    def token_ledger(self, raw: dict[str, Any]) -> str | None:
+        sample, count = raw.get("sample"), raw.get("count")
+        if not isinstance(sample, list) or not sample or type(count) is not int or count < len(sample):
+            return "the row's count or sample is malformed"
+        stale, reason = self.ledger()
+        if reason:
+            return reason
+        for entry in sample:
+            detail = entry.get("detail") if isinstance(entry, dict) else None
+            match = EA_STALE_PIN_RE.fullmatch(detail) if isinstance(detail, str) else None
+            if not match or match["path"] not in stale:
+                return f"the row's sample holds {detail!r}, which is not a stale pin the ledger shows"
+        return None
+
+    def excuses(self, item: dict[str, Any]) -> bool:
+        raw = item.get("_raw")
+        if item["error"] not in EA_EDITION_STALENESS_ERRORS or not isinstance(raw, dict):
+            return False
+        try:
+            if item["error"] == "event_authority_closure_frozen_pin_stale":
+                reason = self.frozen_pin(raw)
+            else:
+                reason = self.token_ledger(raw)
+        except Exception as exc:  # noqa: BLE001 - a decision that cannot be made excuses nothing.
+            reason = f"{type(exc).__name__}: {exc}"
+        if reason:
+            self.why[item["key"]] = reason
+            return False
+        self.why.pop(item["key"], None)
+        return True
+
+
+def mark_event_authority_edition_staleness(items: list[dict[str, Any]], edition: "EventAuthorityEdition") -> int:
+    """Mark the rows `edition` excuses as staleness, tagged `staleness: event_authority_edition`."""
+    marked = 0
+    for item in items:
+        if not item["stale"] and edition.excuses(item):
+            item["stale"] = True
+            item["staleness"] = EA_EDITION_STALENESS
+            marked += 1
+    return marked
 
 
 def excused_by_kind(on_branch: list[dict[str, Any]]) -> dict[str, int]:
@@ -2779,6 +3008,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
 
     keyed_now = set(exported)
     items = replace_rows(items, exported)
+    # Event Authority edition staleness: decided on every row, the export-keyed ones too, before anything
+    # below reads `stale`, against the edition the validators read (the private snapshot when there is one).
+    ea_edition = EventAuthorityEdition(root, snapshot if snapshot is not None else audit_source, touched)
+    mark_event_authority_edition_staleness(items, ea_edition)
     baseline_checks = baseline.get("checks") or {}
     current_partial = {(check, name) for check in counts for name, counted in counts[check].items()
                        if keyed_rows(counted) < counted["reported"]}
@@ -2971,6 +3204,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "grown_subchecks": subcheck_growth,
                 "rename_excuse_lost": dict(sorted(rename_context.why.items())) if rename_context else {},
                 "excused_by_kind": excused_by_kind(on_branch),
+                "event_authority_edition_staleness": {
+                    "on_branch": sum(1 for item in on_branch if item.get("staleness") == EA_EDITION_STALENESS),
+                    "not_excused": dict(sorted(ea_edition.why.items())),
+                },
                 "resolved_buckets": resolved,
                 "subcheck_totals": totals,
                 "bucket_counts": seen_buckets,
@@ -3104,6 +3341,16 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             print(f"  of which excused as governance staleness, by kind ({sum(excused.values())} in total):")
             for kind, count in excused.items():
                 print(f"      {count:7d}  {kind}")
+        ea_on_branch = sum(1 for item in on_branch if item.get("staleness") == EA_EDITION_STALENESS)
+        if ea_on_branch:
+            print(f"  of which Event Authority edition staleness, a source the edition hashes that this branch "
+                  f"changed, cleared only by an edition re-install (P): {ea_on_branch}")
+        ea_kept = {key: why for key, why in ea_edition.why.items()
+                   if key in {item["key"] for item in on_branch}}
+        if ea_kept:
+            print(f"  of which not Event Authority edition staleness, so judged as before: {len(ea_kept)}")
+            for key, why in sorted(ea_kept.items())[:20]:
+                print(f"      {escape_newlines(key)}: {escape_newlines(why)}")
         pre_on_branch = sum(1 for item in on_branch
                             if item.get("standing") and item["standing"] != UNKNOWN_PRE_EXISTING)
         if pre_on_branch:
@@ -3144,8 +3391,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 print("Nothing to report. The three checks found only what the baseline already knew.")
         elif not blocking:
             advice = []
-            if any(item["stale"] for item in on_branch):
+            if any(item["stale"] and item.get("staleness") != EA_EDITION_STALENESS for item in on_branch):
                 advice.append("governance staleness for what this branch edited, so report a reseal request to Jared")
+            if any(item.get("staleness") == EA_EDITION_STALENESS for item in on_branch):
+                advice.append("Event Authority edition staleness for sources this branch changed, so report a "
+                              "request for an Event Authority edition re-install (P) to Jared, as a reseal request")
             if pre_existing and changed_on_branch:
                 advice.append(f"pre-existing failures whose count has not risen, {changed_on_branch} of them "
                               "with changed content on files this branch touched, so compare those with the "
