@@ -73,7 +73,15 @@ that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder.
 route and in `publish` the 90-minute fence is enforced too: a `holder.txt` whose latest time is
 over 90 minutes old is refused as "the 90-minute rule: nothing written for N min", because step 1
 lets the next lander clear and retake such a hold. (`--batch-start` applies the same clock as one
-of the batch's four limits, and `--batch-close` reads the holder for its own binding.) The
+of the batch's four limits, and `--batch-close` reads the holder for its own binding.) Entry is not
+the last read: the witness and the publication preflight take minutes, so `verify` reads the same
+three questions again — `held/` exists, `holder.txt` reads, and its latest time is inside the 90
+minutes — immediately before it prints `PUBLISH_LEASE`, together with the ordinary route's
+single-landing admission; `--rollback-check` reads them again immediately before it reports the
+paths safe; and `publish` reads them again immediately before **each** push target. A hold that is
+released, taken over by another lander or run past the 90 minutes during a check is exit 3 there
+("the landing lock's hold ended before …"), never a lease or a push, and a target that a failing
+`publish` already pushed is still read back and reported. The
 fast-forward and the worktree removal are still the lander's own steps; the tool enforces the hold
 where it can, and the rest of step 1 below is the procedure's rule.
 
@@ -850,12 +858,17 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    verification just printed (in a batch too: it is the `origin/main` the batch's previous
    landings left), never a reread of `origin/main`. The lease must be the shared checkout's
    current `main`, because `publish` pushes the checkout's own head.
-   After a completed fast-forward, a publication that fails is retried with the lease `verify`
-   prints after a fresh fetch, not with a stronger push: a target that already took the commit
-   reports up to date on the rerun, and `publish` prints a one-time catch-up command only for a
-   target it proved is behind the lease. When
+   After a completed fast-forward, a publication that fails is retried with the same arguments
+   under the same hold: the original `PUBLISH_LEASE`, `$PM_LAND_COMMIT` and, for a Concepts-only
+   landing, the same `--receipt`. Never retry it with a fresh fetch and `verify`: once one target
+   has accepted the commit, fetched `origin/main` is that commit, and a fresh `verify` of this
+   receipt refuses because it differs from the receipt's base. Never retry it with a stronger
+   push: a target that already took the commit reports up to date on the rerun, and `publish`
+   prints a one-time catch-up command only for a target it proved is behind the lease. When
    `publish` reports a target that failed while others verified, it prints that some targets are
-   already published and says to fix the failing one and rerun with the same arguments.
+   already published and the exact command to rerun with the lease it was given: fix the failing
+   target and run it. A fresh fetch and `verify` belong to a candidate the primary has not
+   accepted yet (step 5), never to a retry after it has.
    For an unpublished candidate, run `rollback_unpublished` below under the lock. It confirms
    the index still matches HEAD, refuses any tracked deletion, tracked modification or hidden
    index flag anywhere in the shared checkout, and checks the reverse transition for ignored
@@ -924,7 +937,9 @@ fast_forward_checked() {
 
 publish_checked() {
     test "$(git rev-parse HEAD)" = "$PM_LAND_COMMIT" || return
-    verify_checked || return
+    if test -z "${PM_LAND_PUBLISH_LEASE:-}"; then
+        verify_checked || return
+    fi
     lease=$PM_LAND_PUBLISH_LEASE
     test -n "$lease" || return
     if test -n "${PM_LAND_CONCEPTS_ONLY:-}"; then
@@ -951,7 +966,10 @@ passes `--batch-start`. For the batch's closing follow-up, set `PM_LAND_BATCH_CL
 batch to still be open, `origin/main` to be its last `batch-landing` row, and this commit to change only the
 snapshot and the baseline. In every route, `verify` reads `origin/main` once and prints `PUBLISH_LEASE=<that tip>`;
 `publish_checked` hands exactly that value to `pm-land.py publish`, which leases every push target on it, never on a
-reread of `origin/main`, and refuses when the ref or the candidate moved after verification. For a Concepts-only
+reread of `origin/main`, and refuses when the ref or the candidate moved after verification. `publish_checked`
+verifies only while it has no lease yet: a retry after a partial publication keeps `PM_LAND_PUBLISH_LEASE` from the
+first call and hands it — with the same commit and receipt — straight to `publish`, because a fresh `verify` refuses
+once a target has taken the commit. Unset it to verify a new candidate. For a Concepts-only
 landing, set `PM_LAND_CONCEPTS_ONLY=1`: `publish_checked` then passes `--receipt`, which re-runs the light check's
 own re-checks (`verify_concepts_publication`) immediately before the push.
 
