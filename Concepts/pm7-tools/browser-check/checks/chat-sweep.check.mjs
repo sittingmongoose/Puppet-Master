@@ -81,14 +81,17 @@ export const tests = {
   //   measured reload, and nothing is waited for inside one.
   /* 824: a row that already holds the calibrated value is not written again. Writing it marked an unchanged default
      Theme as edited in Settings ("Changed in this project" on a fresh Project) after a timing check
-     (PM7KIT-SW01-DEFAULT-MARKED-EDITED). */
+     (PM7KIT-SW01-DEFAULT-MARKED-EDITED).
+     The row that is written is written alone (syncRelated false, the way Settings' own chrome pickers write one):
+     the related-row sync rewrites the other row's word too, which marks an unchanged Theme as edited when the run
+     calibrates from Basic Dark / Auto, where only the mode row differs (PM7KIT-SW01-AUTO-MARKED-EDITED). */
   const calibratedRows=await f.evaluate(()=>{
    const ids=['general.visual.theme','general.visual.theme-mode'],want={'general.visual.theme':'Basic Dark','general.visual.theme-mode':'Dark'};
    const read=()=>{const st=PM12_KIMI.getState(),s=st.settings||{};return {theme:s[ids[0]]||'',mode:s[ids[1]]||'',changed:ids.map(i=>!!st.changed[i])};};
    const before=read(),writes=[],accepted=[];
    if(before.theme!==want[ids[0]])writes.push(ids[0]);
    if(before.mode!==want[ids[1]])writes.push(ids[1]);
-   for(const id of writes)accepted.push(PM12_KIMI.setSettingFromHost(id,want[id]));
+   for(const id of writes)accepted.push(PM12_KIMI.setSettingFromHost(id,want[id],true,false));
    return {before,writes,accepted,...read()};
   });
   await t.check('SW01 saves Basic Dark through the app\'s Theme setting before the first reload',
@@ -147,11 +150,13 @@ export const tests = {
   }
   // put the run's own saved look back, so nothing measured after SW01 reads the calibration as the run's look
   //   both rows count: on a dark system 'Match my computer' and fixed Dark show the same Theme row
+  //   each row is written alone (syncRelated false), as in the calibration above: both rows are written here when
+  //   they differ, so the pair comes back exactly and neither is marked edited by the other's sync row
   if((inherited.theme&&inherited.theme!==calibratedRows.theme)||(inherited.mode&&inherited.mode!==calibratedRows.mode)){
    const back=await f.evaluate(rows=>{
     const accepted=[];
-    if(rows.theme)accepted.push(PM12_KIMI.setSettingFromHost('general.visual.theme',rows.theme));
-    if(rows.mode)accepted.push(PM12_KIMI.setSettingFromHost('general.visual.theme-mode',rows.mode));
+    if(rows.theme)accepted.push(PM12_KIMI.setSettingFromHost('general.visual.theme',rows.theme,true,false));
+    if(rows.mode)accepted.push(PM12_KIMI.setSettingFromHost('general.visual.theme-mode',rows.mode,true,false));
     const s=PM12_KIMI.getState().settings||{};
     return {accepted,theme:s['general.visual.theme']||'',mode:s['general.visual.theme-mode']||''};
    },inherited);
