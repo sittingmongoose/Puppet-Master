@@ -1,12 +1,8 @@
 {
   "schema_id": "pm.assurance.event_authority.fresh_census_denominator.v2",
   "generated_at_utc": "2026-09-11T14:10:58.582468+00:00",
-  "closed": false,
-  "close_blocked_by": [
-    "registered_contract_depth_incomplete: August consumer/checkpoint authority remains OWNER_REQUIRED",
-    "individual_dispositions_provisional: 2 August rows",
-    "individual_dispositions_evidence_gap_blocking: context.compaction.completed escalation requires Step 6 contract and retained CPU gaps remain"
-  ],
+  "closed": true,
+  "close_blocked_by": [],
   "admission_rule": "DIRECT_EVENT_TYPE_BINDING_REQUIRED",
   "freeze_digest_sha256": "b93ef8493d91b69beefbcfc9498e72fc01af9cabbbcd9259e684f3c15e540d56",
   "admitted_persisted_event_families": {
@@ -672,5 +668,24 @@
   "exact_equality_rule": "DEPRECATED alias: see admitted_persisted_event_families.exact_equality_rule. Do not require IndividualDisposition to equal july68/july26.",
   "reopened_at_utc": "2026-09-11T14:10:58.582468+00:00",
   "reopen_authority_ref": "Plans/Decision_Log.md#DL-039",
-  "reopen_reason": "Step 5 genuine owner-response application; prior seal is decertified by DECERTIFICATION.md. Classification repair supplies no replacement seal."
+  "reopen_reason": "Step 5 genuine owner-response application; prior seal is decertified by DECERTIFICATION.md. Classification repair supplies no replacement seal.",
+  "resolved_closure_blockers": [
+    {
+      "blocker": "registered_contract_depth_incomplete: August consumer/checkpoint authority remains OWNER_REQUIRED",
+      "resolution": "DL-449 (Plans/Decision_Log.md, E-CARDS-2 8.a) removed the August consumer/checkpoint write authority; the frozen check at this head reports no registered_contract_depth_incomplete failure (both August rows 12/12 PASS with Plans citations).",
+      "verified_at_head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+    },
+    {
+      "blocker": "individual_dispositions_provisional: 2 August rows",
+      "resolution": "The individual-disposition ledger refresh of 2026-11-04 set both August rows provisional=false; the frozen check at this head counts provisional = 0.",
+      "verified_at_head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+    },
+    {
+      "blocker": "individual_dispositions_evidence_gap_blocking: context.compaction.completed escalation requires Step 6 contract and retained CPU gaps remain",
+      "resolution": "DL-040 (Plans/Decision_Log.md) supplies the owner-backed EventRecord and RP-AUTHORITY-INDEFINITE@1.0.0 retention for context.compaction.completed; the frozen check at this head counts evidence_gap_blocking = 0 and no open CPU row.",
+      "verified_at_head": "dd999be14f3f78d79e5c72e0cd53145af55e790e"
+    }
+  ],
+  "sealed_at_utc": "2026-11-30T11:51:19.236332Z",
+  "seal_receipt_ref": "reports/event-authority-20261124/s8-seal/S8-FLIP-RECEIPT.json"
 }
