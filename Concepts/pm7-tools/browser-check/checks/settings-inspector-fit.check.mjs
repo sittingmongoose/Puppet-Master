@@ -197,14 +197,21 @@ export const tests = {
     await f.locator('#pm-settings-root [data-action="navigate-domain"][data-domain="general"]').first().click();
     await t.settle();
 
+    // 810 (F12A-SANDBOX-INSPECTOR-CLOSE): the close was a press whose failure was swallowed, followed by a fixed 350 ms, so
+    //   the next row could be measured under a panel that never closed and nothing said so. Press it bounded, wait for the
+    //   inspector to actually go (3 s), and fail the cell with which of the two went wrong when it does not.
+    const closeInspector = async (where) => {
+      const pressed = await f.locator('#panel-settings .detail-inspector [data-action="close-details"]').click({ timeout: 3000 }).then(() => true).catch(() => false);
+      const gone = await f.waitForFunction(() => { const b = document.querySelector('#panel-settings .detail-inspector [data-action="close-details"]'); return !b || !b.getClientRects().length; }, null, { timeout: 3000 }).then(() => true).catch(() => false);
+      await t.check(`${where}: the Details inspector closed`, pressed && gone, pressed ? 'still shown 3 s after its close button was pressed' : 'its close button would not take a press in 3 s');
+    };
     for (const look of looks) {
       await setLookBySetting(t, f, look);
       for (const setting of ['general.visual.theme', 'general.interaction.question-cards', 'general.interaction.spellcheck-languages']) {
         if (!(await openInspector(t, f, setting))) continue;
         await guardLook(t, f, look, `${look} · ${setting}`);
         await measurePanel(t, f, `${look} · ${setting}`, saw);
-        await f.locator('#panel-settings .detail-inspector [data-action="close-details"]').click().catch(() => {});
-        await t.page.waitForTimeout(350);
+        await closeInspector(`${look} · ${setting}`);
       }
     }
     await t.check(`FO-122: both choice roles were measured (radio ${saw.radio}, checkbox ${saw.checkbox}, ${saw.panels} panels, ${saw.ticks} ticks)`, saw.radio > 0 && saw.checkbox > 0, 'the multiselect row must still open its inspector');
@@ -219,8 +226,7 @@ export const tests = {
       if (!(await openInspector(t, f, 'general.visual.theme'))) continue;
       await guardLook(t, f, looks[0], `width ${w} · general.visual.theme`);
       await measurePanel(t, f, `width ${w} · general.visual.theme`, null);
-      await f.locator('#panel-settings .detail-inspector [data-action="close-details"]').click().catch(() => {});
-      await t.page.waitForTimeout(350);
+      await closeInspector(`width ${w} · general.visual.theme`);
     }
   },
 
