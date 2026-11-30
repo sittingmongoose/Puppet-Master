@@ -1620,6 +1620,125 @@ export async function rosterWheelRoute(t, surface) {
 		await t.check(`${surface} ${chapter}: a view-long wheel over a roster at its end leaves the document still (main's behaviour)`, Math.abs(after.doc - before.doc) < 1, detail);
 	}
 }
+/* FO-250 H1 (VIBE-WHEEL, exported for tools/settings-chapter.selftest.mjs): a flick is a sequence of wheel ticks over a
+   long Settings chapter. Chrome hands a page only the FIRST tick of such a sequence as cancelable once that tick is not
+   prevented: FO250H1-REPORT.md:15 measured one cancelable event per sequence on the Mac with real OS input, and every
+   later tick arrived cancelable = false, because the compositor had already scrolled it. A per-gesture fix can act on a
+   flick only while the tick that crosses half a view is still cancelable, so this route logs every tick from a
+   capture-phase listener (deltaY, cancelable, defaultPrevented and the time) and fails by name when the crossing tick
+   is not cancelable. A flick it could not judge never passes.
+   Which path can drive it: Playwright's mouse.wheel and CDP's Input.dispatchMouseEvent send every wheel cancelable
+   (measured: five ticks, five cancelable flags; queued with 16 ms timestamps they only coalesced, 144/288/288, and
+   Input.dispatchMouseEvent's phase is accepted but changes nothing), so those paths can never see H1.
+   Input.synthesizeScrollGesture with a mouse source sends one trackpad-style sequence whose later updates are
+   uncancelable (10 ticks of 36-87 px, the first cancelable, the other 9 not), so it is the default driver: on main the
+   crossing tick is not cancelable and the route fails. --set flickDriver=wheel drives the same judge with the shape the
+   kit's older fling rows used, where every tick is cancelable and the route cannot go red; it is kept for the record.
+   That table is this VM's (VIBE-WHEEL-REPORT.md); FO250H1 is the Mac's. */
+export const FLICK = { ticks: 5, lo: 100, hi: 250, share: 0.18, gap: 18, window: 200, gesture: { min: 2, max: 12, window: 400, ms: 140, share: 1 }, settle: 700, flicks: 2, driver: 'gesture' };
+/* the exact failure the route must print when the page cannot act on the flick */
+export const FLICK_FAIL = 'the crossing tick was not cancelable: the page cannot act on this flick';
+/* the shape each driver's judge accepts: the wheel flick as this kit drives it (4-6 ticks of 100-250 px inside 200 ms,
+   every tick under half a view, so no tick is the product's own single-tick jump), and the gesture's own sequence, whose
+   tick count and sizes are Chrome's to choose and are logged, not pinned */
+export const FLICK_SHAPES = { wheel: { min: 4, max: 6, window: FLICK.window, sized: true }, gesture: { min: FLICK.gesture.min, max: FLICK.gesture.max, window: FLICK.gesture.window, sized: false } };
+/* the wheel flick's deltas from the document's view */
+export function flickTicks(view, { ticks = FLICK.ticks, lo = FLICK.lo, hi = FLICK.hi, share = FLICK.share } = {}) {
+	const clamp = (v) => Math.max(lo, Math.min(hi, Math.round(v)));
+	const shape = [0.8, 1, 1.2, 1, 0.9, 1.1, 0.85];
+	const base = clamp((view || 0) * share), out = [];
+	for (let i = 0; i < ticks; i++) out.push(clamp(base * shape[i % shape.length]));
+	return out;
+}
+/* the tick at which the gesture's own travel first reaches half a view (signed, so a flick that comes straight back
+   is not credited twice); -1 when the sequence never crosses */
+export function flickCrossing(ticks, view) {
+	const half = (view || 0) / 2;
+	let sum = 0;
+	for (let i = 0; i < ticks.length; i++) { sum += ticks[i].dy; if (Math.abs(sum) >= half) return i; }
+	return -1;
+}
+/* the flick recorder, run in the page (exported for the selftest's route pins). Passive, so the page's own wheel
+   listener still decides prevention; the final defaultPrevented of a tick is read after its dispatch. */
+export function armWheelFlick() {
+	window.__pscFlick?.stop?.();
+	const doc = document.querySelector('#pm-settings-root #settings-document');
+	const R = window.__pscFlick = { ticks: [], view: doc ? Math.round(doc.clientHeight) : 0, start: doc ? Math.round(doc.scrollTop) : -1 };
+	const onWheel = (e) => {
+		if (!e.isTrusted) return;
+		const row = { dy: Math.round(e.deltaY), dx: Math.round(e.deltaX), mode: e.deltaMode, cancelable: e.cancelable, over: !!doc && e.target instanceof Node && doc.contains(e.target), now: +performance.now().toFixed(1), ts: +e.timeStamp.toFixed(1), prevented: null };
+		R.ticks.push(row);
+		queueMicrotask(() => { row.prevented = e.defaultPrevented; });
+	};
+	window.addEventListener('wheel', onWheel, { capture: true, passive: true });
+	R.stop = () => { window.removeEventListener('wheel', onWheel, { capture: true, passive: true }); if (!R.view && doc) { R.view = Math.round(doc.clientHeight); R.start = Math.round(doc.scrollTop); } };
+}
+/* Rows per flick (exported for tools/settings-chapter.selftest.mjs). Judged: the route delivered a flick of its driver's
+   shape (FLICK_SHAPES), inside the document, and the tick that crosses half a view was cancelable. A crossing tick that
+   was not cancelable always fails, by FLICK_FAIL's name, whatever the shape: the browser has scrolled it. A flick the
+   route could not judge fails too. Logged, not judged: the tick sizes, prevented and the document's travel. */
+export function wheelFlickVerdict(flicks, { window } = {}) {
+	const list = (Array.isArray(flicks) ? flicks : []).filter(Boolean), rows = [];
+	const say = (x) => `${Math.round(x.dy)} px ${x.cancelable ? 'cancelable' : 'NOT cancelable'}${x.prevented ? ', prevented' : ''} at ${x.mode ? `mode ${x.mode} ` : ''}${x.ts} ms`;
+	for (const r of list) {
+		const shape = FLICK_SHAPES[r.shape] || FLICK_SHAPES.gesture, ticks = Array.isArray(r.ticks) ? r.ticks : [], view = r.view || 0;
+		const span = ticks.length > 1 ? Math.round(ticks.at(-1).now - ticks[0].now) : -1, k = flickCrossing(ticks, view), half = view / 2;
+		const outside = ticks.filter((x) => x.over === false).length, big = ticks.filter((x) => Math.abs(x.dy) >= half).length, sized = ticks.filter((x) => Math.abs(x.dy) < FLICK.lo || Math.abs(x.dy) > FLICK.hi).length;
+		const judged = ticks.length >= shape.min && ticks.length <= shape.max && span >= 0 && span <= (window || shape.window) && view > 0 && !outside && k >= 0 && (!shape.sized || (!big && !sized));
+		const why = !ticks.length ? 'no wheel reached the page' : [ticks.length < shape.min || ticks.length > shape.max ? `${ticks.length} ticks (wants ${shape.min}-${shape.max})` : '', span > (window || shape.window) ? `${span} ms of ticks (over ${window || shape.window})` : '', view <= 0 ? 'no document view' : '', outside ? `${outside} tick(s) outside the document` : '', shape.sized && big ? `${big} tick(s) of half a view or more (the product's own single-tick jump, not a flick)` : '', shape.sized && sized ? `${sized} tick(s) outside 100-250 px` : '', k < 0 ? 'the sequence never crossed half a view' : ''].filter(Boolean).join('; ');
+		const flags = `flags [${ticks.map((x) => x.cancelable ? 'C' : 'u').join(',')}], prevented [${ticks.map((x) => x.prevented ? 'P' : '-').join(',')}], deltas [${ticks.map((x) => Math.round(x.dy)).join(',')}], at [${ticks.map((x) => Math.round(x.now - (ticks[0] ? ticks[0].now : x.now))).join(',')}] ms`;
+		rows.push({
+			name: `${r.label}: the flick delivered ${shape.min}-${shape.max} ticks${shape.sized ? ' of 100-250 px, every one under half a view' : ''}, inside ${window || shape.window} ms, over a long chapter`,
+			ok: judged,
+			detail: `${ticks.length} tick(s)${span < 0 ? '' : ` in ${span} ms`} over a ${view} px view (document ${r.start} -> ${r.top} px); ${why || 'all preconditions held'}; ${flags}`
+		});
+		const c = k >= 0 ? ticks[k] : null;
+		const crossed = !c ? `no tick crossed half of the ${view} px view: [${ticks.map((x) => Math.round(x.dy)).join(',')}]` : `tick ${k + 1} of ${ticks.length} (${say(c)}): ${Math.round(ticks.slice(0, k + 1).reduce((n, x) => n + x.dy, 0))} px by then of the ${half} px it takes`;
+		const why2 = c && c.cancelable === false ? 'the browser has already scrolled this tick, so a page listener cannot cancel it (FO250H1: only the first tick of a real sequence is cancelable)' : c ? 'the page can prevent it' : '';
+		rows.push(!c ? { name: `${r.label}: the tick that crosses half a view was found in the flick`, ok: false, detail: crossed }
+			: c.cancelable === false ? { name: FLICK_FAIL, ok: false, detail: `${r.label}: ${crossed}; ${why2}` }
+			: { name: `${r.label}: the crossing tick was cancelable, so the page can act on this flick`, ok: judged && c.cancelable === true, detail: `${crossed}; ${why2}${judged ? '' : ` (the flick itself was not judgeable: ${why})`}` });
+	}
+	if (!list.length) rows.push({ name: 'a flick of wheel ticks was driven over a long Settings chapter', ok: false, detail: 'no flick reading' });
+	return rows;
+}
+/* send one flick: a CDP scroll gesture (a trackpad-style sequence, the only path whose later ticks are uncancelable) or
+   Playwright's own wheels, one at a time, which are always cancelable. Returns what was sent. */
+async function flickSend(t, cdp, box, ticks, driver, view) {
+	const x = Math.round(box.x + box.width * 0.6), y = Math.round(box.y + box.height * 0.5);
+	if (driver === 'wheel') {
+		for (const dy of ticks) { await t.page.mouse.wheel(0, dy); await t.page.waitForTimeout(FLICK.gap); }
+		return { shape: 'wheel', sent: ticks };
+	}
+	const total = Math.round((view || 0) * FLICK.gesture.share) || 720;
+	await cdp.send('Input.synthesizeScrollGesture', { x, y, xDistance: 0, yDistance: -total, speed: Math.round(total / (FLICK.gesture.ms / 1000)), gestureSourceType: 'mouse' });
+	return { shape: 'gesture', sent: [`one gesture, ${total} px in about ${FLICK.gesture.ms} ms`] };
+}
+/* One route over a fresh, long Code & Tools (exported for the selftest's live pins). --set flicks= (2),
+   --set flickDriver=gesture|wheel. */
+export async function wheelFlickRoute(t, surface, opts = {}) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const driver = opts.driver || t.args.flickDriver || FLICK.driver, count = Number(opts.flicks || t.args.flicks || FLICK.flicks);
+	const f = await guardPage(t, surface, 'general', 'code');
+	const box = await f.locator('#settings-document').boundingBox().catch(() => null);
+	const seen = await f.evaluate(() => { const d = document.querySelector('#pm-settings-root #settings-document'); return d ? { view: Math.round(d.clientHeight), top: Math.round(d.scrollTop), range: Math.round(d.scrollHeight - d.clientHeight) } : null; });
+	if (!box || !seen || seen.range < seen.view * 2) { await t.check(`${surface}: a long Settings chapter is in view to flick over`, false, box ? JSON.stringify(seen) : 'no document box'); return; }
+	const ticks = flickTicks(seen.view), cdp = driver === 'wheel' ? null : await t.page.context().newCDPSession(t.page), readings = [];
+	try {
+		for (let k = 0; k < count; k++) {
+			await f.evaluate(armWheelFlick);
+			await t.page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
+			const sent = await flickSend(t, cdp, box, ticks, driver, seen.view).catch((e) => { t.log(`${surface} flick ${k + 1} ${driver}: ${String(e.message).split('\n')[0]}`); return { shape: driver, sent: [], failed: e.message }; });
+			await t.page.waitForTimeout(FLICK.settle);
+			const r = await f.evaluate(() => { const R = window.__pscFlick, d = document.querySelector('#pm-settings-root #settings-document'); R.stop(); return { ticks: R.ticks, view: R.view, start: R.start, top: d ? Math.round(d.scrollTop) : -1 }; });
+			readings.push({ label: `${surface} flick ${k + 1} (${sent.shape})`, shape: sent.shape, ...r });
+			t.log(`${surface} flick ${k + 1} ${sent.shape}: sent ${JSON.stringify(sent.sent)}; ${r.ticks.length} tick(s) over a ${r.view} px view, document ${r.start} -> ${r.top} px; ${r.ticks.map((x) => `${Math.round(x.dy)}/${x.cancelable ? 'C' : 'u'}${x.prevented ? 'P' : ''}@${Math.round(x.now - (r.ticks[0] ? r.ticks[0].now : x.now))}`).join(' ')}`);
+			await f.evaluate(() => document.querySelector('#pm-settings-root #settings-document')?.scrollTo({ top: 0, behavior: 'instant' }));
+			await t.page.waitForTimeout(300);
+		}
+	} finally { await cdp?.detach().catch(() => {}); }
+	for (const row of wheelFlickVerdict(readings)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
 /* INTEG4 fix 1 (A152, exported for tools/settings-chapter.selftest.mjs): four rows from A152's real input sequences. */
 async function a152Settings(t, surface) {
 	await t.viewport(1920, 1080); await muteSound(t.page);
@@ -1989,6 +2108,8 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #4 a single long wheel to the bottom of a fresh Code & Tools paints its last page, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'wheel-bottom', {composite:true});
 	/* FO-250 round 2 (R149 M1): the long-wheel jump leaves a contained roster's wheel to the browser */
 	tests[`R93 #4 a long wheel over a roster at its end leaves the document still (${surface})`] = (t) => rosterWheelRoute(t, surface);
+	/* FO-250 H1 (VIBE-WHEEL): a flick of small ticks over a long chapter; the crossing tick must be cancelable */
+	tests[`FO-250 a flick of small wheel ticks over Code & Tools: the tick that crosses half a view is cancelable (${surface})`] = (t) => wheelFlickRoute(t, surface);
 	/* INTEG4 fix 1 (A152 M1-M4): the four real input sequences A152 found; red on 90286cf58f (page a61bcce0) */
 	tests[`R93 #4 a long wheel over a roster filtered to one row or none leaves the document still (${surface})`] = (t) => filteredRosterRoute(t, surface);
 	tests[`R93 #4 End on a focused roster row during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface);
