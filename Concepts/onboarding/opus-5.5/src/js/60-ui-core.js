@@ -1621,15 +1621,27 @@
      opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app is not seen from the
      click's first frame on, under the click's full dim (covered by the page's own ground in that frame, hidden from
      the next: #o55-open-cover, round 3), and comes back unchanged as the window starts to close, under
-     the full scrim, before the window leaves: it is only not drawn (opacity 0 on each held part, 10-window.css), so its
-     layout, scroll and state stay. Giving it back restyles the held parts alone, so the close's first frame costs what
-     main's does (FO-253 close, 2026-11-30: as visibility, which is inherited, it restyled the whole app in that frame,
-     and the exit waited 70-365 ms for it; kit check onboarding-close-cost).
+     the full scrim, before the window leaves: it is only not drawn (opacity 0 and content-visibility: hidden on each held
+     part, 10-window.css), so its layout, scroll and state stay. Giving it back restyles the held parts alone, so the
+     close's first frame costs about what main's does (FO-253 close, 2026-11-30: as visibility, which is inherited, it
+     restyled the whole app in that frame, and the exit waited 70-365 ms for it; kit check onboarding-close-cost).
      Checks only: O55.solid.set(false) shows the dimmed live app again (glass-frost-resize measures the frost over it);
      set(null) is the default, hidden. */
   const SOLID_DEFAULT = true;
   let SOLID = SOLID_DEFAULT;
-  const setSolid = (on) => { const h = document.documentElement; if (h.hasAttribute('data-o55-solid') !== !!on) h.toggleAttribute('data-o55-solid', !!on); };
+  /* The hide is opacity, so a held part with an opacity transition of its own would fade instead of going and coming
+     back at once: NieR's Pod (#o55np-pod, 180 ms in two steps) sits over the window (the NieR page effects are at
+     2147482650) and was still drawn there after the mount, and came back late at the close. In the frames the switch is
+     made in, the held parts take no transition (data-o55-unhide, 10-window.css), and the attribute goes two frames on. */
+  let unhide = 0;
+  const setSolid = (on) => {
+    const h = document.documentElement;
+    if (h.hasAttribute('data-o55-solid') === !!on) return;
+    h.setAttribute('data-o55-unhide', '');
+    h.toggleAttribute('data-o55-solid', !!on);
+    const n = ++unhide;
+    O55.motion.real.raf(() => O55.motion.real.raf(() => { if (n === unhide) h.removeAttribute('data-o55-unhide'); }));
+  };
   O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? SOLID_DEFAULT : !!v; setSolid(!!SOLID && S.open); } };
 
   /* A new install's window opens by itself about 140 ms after the page has loaded (95-boot.js), and Settings paints the
