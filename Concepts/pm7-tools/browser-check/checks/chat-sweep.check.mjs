@@ -64,8 +64,11 @@ export const tests = {
   const savedIdentity=projectLook(bootB)||(bootB.saved.family?bootB.saved.family+'-'+(bootB.saved.mode==='auto'?bootB.mode:bootB.saved.mode):'');
   const savedLook=savedIdentity||lookOf(bootB);
   t.log('run look '+savedLook+' from '+(projectLook(bootB)?'the Project rows':'the chrome keys or the boot')+' '+JSON.stringify({bootA,bootB}));
+  /* D-2 (DAYD-READ-NOTES-20261130): O55.theme() reads a missing root slug as Basic Dark, so this row's chosen x mode
+     pair can agree while the boot lost data-theme altogether. The measured rows carry the slug's requirement
+     (basicDark); this one now does too, so a boot that paints the right family and mode from the fallback fails here. */
   await t.check('the run boots in the look it saved ('+savedLook+')',
-   !!bootB.chosen&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
+   !!bootB.chosen&&!!bootB.slug&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
    JSON.stringify({bootA,bootB,savedLook}));
   /* 824: a look lost on the navigation between the first load and the baseline is caught here: both loads are named */
   await t.check('the bootstrap paints what the frame\'s first load did ('+lookOf(firstB||bootB)+')',
