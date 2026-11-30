@@ -10,6 +10,12 @@ export const tests = {
   await t.viewport(1024,504);
   await t.emulate({reducedMotion:'no-preference'});
   const url=t.args.page?(/^https?:/.test(t.args.page)?t.args.page:pathToFileURL(t.args.page).href):new URL('../../../PMConcept7.html',import.meta.url).href;
+  const visitUrl=visit=>{
+   const target=new URL(url);
+   target.searchParams.set('o55','off');
+   target.searchParams.set('first-paint-reload',visit);
+   return target.href;
+  };
   // 824 (FO156-158-K1): SW01's timing scene is the calibrated one, ten fresh Basic Dark reloads at 1024x480
   //   (README-HISTORY, "Activity first-paint regression"), whatever look the run inherited. The run's own look is read
   //   from the page's boot and kept only to hold the bootstrap and to put it back afterwards; the look the measured
@@ -32,7 +38,7 @@ export const tests = {
    const nier=th?!!th.nier:!!(window.PM_NIER&&PM_NIER.on&&PM_NIER.on());
    const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
    let storage='open';try{localStorage.getItem('x');}catch(e){storage='blocked';}
-   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,storage,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
+   return {timeOrigin:performance.timeOrigin,w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,storage,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
   });
   const lookOf=x=>x.chosen+'-'+x.mode;
   const basicDark=x=>x.slug==='basic-dark'&&x.chosen==='basic'&&x.mode==='dark'&&!x.nier;
@@ -51,10 +57,10 @@ export const tests = {
      now opens empty and takes the attribute before its first app load, so both loads run under the same flags with the
      same storage context, and the comparison below is judged on both surfaces. */
   const sandbox=Number(t.args.sandbox)===1;
-  const [f]=await t.openSideBySide([{url:sandbox?'about:blank':url+'?o55=off',width:1024,height:480}],{height:480,settleMs:0});
+  const [f]=await t.openSideBySide([{url:sandbox?'about:blank':visitUrl('initial'),width:1024,height:480}],{height:480,settleMs:0});
   if(sandbox){
    await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
-   await f.goto(url+'?o55=off',{timeout:30000});
+   await f.goto(visitUrl('initial'),{timeout:30000});
   }
   const firstA=await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready,null,{timeout:30000}).then(()=>look()).catch(()=>null);
   await t.page.waitForTimeout(200);
@@ -62,12 +68,17 @@ export const tests = {
   // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
   //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
   //   no idle/settling delay is introduced into a measured reload.
-  await f.goto(url+'?o55=off',{timeout:30000});
+  await f.goto(visitUrl('bootstrap'),{timeout:30000});
   await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready);
   await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
   const bootA=await look();
   await t.page.waitForTimeout(200);
   const bootB=await look();
+  const freshDocument=async (visit,previous,current)=>t.check(
+   'SW01 loads a new document for '+visit,
+   Number.isFinite(previous?.timeOrigin)&&Number.isFinite(current.timeOrigin)&&previous.timeOrigin!==current.timeOrigin,
+   JSON.stringify({previous:previous?.timeOrigin,current:current.timeOrigin}));
+  if(!await freshDocument('bootstrap',firstB,bootB))return;
   // the run's look is the one it has saved before the first reload (a surface without storage saves nothing and is
   //   held to what it boots in); the saved mode may be 'Auto', which is resolved against the browser's colour scheme
   const savedIdentity=projectLook(bootB)||(bootB.saved.family?bootB.saved.family+'-'+(bootB.saved.mode==='auto'?bootB.mode:bootB.saved.mode):'');
@@ -126,12 +137,15 @@ export const tests = {
   t.log('calibrated look '+JSON.stringify(calibrated));
   await t.check('SW01 measures the calibrated Basic Dark scene',
    basicDark(calibrated)&&calibrated.w===1024&&calibrated.h===480&&!calibrated.cover,JSON.stringify(calibrated));
+  let previous=calibrated;
   for(let i=0;i<Number(t.args.reps||10);i++) {
    await t.page.mouse.move(0,0);
-   await f.goto(url+'?o55=off&first-paint-reload='+i,{timeout:30000});
+   await f.goto(visitUrl(i),{timeout:30000});
    await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready);
    await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
    const frame=await look();
+   if(!await freshDocument('measured reload '+i,previous,frame))break;
+   previous=frame;
    t.log('measured reload '+i+' '+lookOf(frame)+' slug '+frame.slug+' '+JSON.stringify({w:frame.w,h:frame.h,cover:frame.cover}));
    await t.check('fresh Basic Dark Home after reload '+i,frame.w===1024&&frame.h===480&&basicDark(frame)&&!frame.cover,JSON.stringify({frame}));
    const b=f.locator('#pmRoot [data-action="open-activity"]').first();
