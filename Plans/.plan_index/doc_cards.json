@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "470d7efb290b2d8501eeb3122a7068ced5e139e6af4fd7ddf106e29a3ed13b49",
+      "sha256": "f04562fd6861f5a14f98fa04977cd3bf71b4299b3334edf21c2fffb873136574",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -17118,7 +17118,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "ccee6485cba55bc2bc56dcdeed5a368bf88037628083fa17f514533d3cb1a48c",
+      "sha256": "a9ceeebbf751321d3c4496bac769c1f5c0a11f24d5012c6fb69957f855ecbb60",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 28
@@ -17652,7 +17652,7 @@
         "residual_bridge_overreach",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "c4b0971b8e4a6d3b31afc67750120e3b064e4346ea6e56ed21496846898a1a58",
+      "sha256": "c9c77a2b5d3531059adf081aaeecfe204e15fcc1e9d62630d4c7ca31fd15350f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 79
@@ -24093,7 +24093,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "1a0bc3836d8631afea2046cd37cc3fb8a79d5a1ce131d125e96aba0472fc9a38",
+      "sha256": "1040a7a61f70ef6dc43956129d31866f87af032fa36040b1c135a9f11b3eaa93",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25312,7 +25312,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T18:14:35Z",
+  "generated_at_utc": "2026-11-30T18:52:24Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

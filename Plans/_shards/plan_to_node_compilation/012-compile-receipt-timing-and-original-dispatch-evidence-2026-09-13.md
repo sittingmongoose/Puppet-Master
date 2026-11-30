@@ -4,7 +4,7 @@ Source: `Plans/Plan_To_Node_Compilation.md`
 
 Source lines: L1499-L1698
 
-Source SHA256: `ccee6485cba55bc2bc56dcdeed5a368bf88037628083fa17f514533d3cb1a48c`
+Source SHA256: `a9ceeebbf751321d3c4496bac769c1f5c0a11f24d5012c6fb69957f855ecbb60`
 
 ---
 
@@ -88,7 +88,7 @@ Compile worklist status state machine (added 2026-11-29). The closed status set 
 | draft, ready | blocked | a pre-dispatch typed block or reduce-scope route: `blocked_route.route_kind` record_blocker, regenerate_worklist, pause_for_repair, request_parent_adjudication or critical_block | every wave and every receipt already issued, kept: PNC-024 permits preparation before dispatch and requires a worklist to retain each authentic assignment and completion receipt it actually issued, so both receipt lists may stay empty only before the first assignment; `blocked_route.target_stage` names the stage the route returns to and is null for the terminal route kinds request_parent_adjudication and critical_block |
 | ready | running | dispatch | where `parallelism_required` is true, the configured minimum distinct non-parent assignments, at least two, and their authentic matching assignment receipts; ready alone authorizes nothing |
 | running | blocked | a required parallel assignment shortage, or a failed, foreign, duplicate, stale or mismatched required receipt | every issued assignment receipt and every completion already received |
-| blocked | running | resume through `blocked_route.resume_ref` (`cmd.plan_compile.resume`) under the original controller and dispatch custody, for a `blocked_route.route_kind` other than request_parent_adjudication and critical_block, and only with the dispatch proof the parallelism paragraph above requires and `Plans/plans_to_code_handoff.schema.json` types, stated here by reference and not restated: entering `running` is the dispatch, so the `ready` row's proof applies unchanged and a pre-dispatch blocked worklist cannot reach `running` without it | the route's original reason and every retained receipt, with the before-dispatch and after-dispatch cases kept apart |
+| blocked | running | resume through `blocked_route.resume_ref` (`cmd.plan_compile.resume`) under the original controller and dispatch custody, for a `blocked_route.route_kind` other than request_parent_adjudication and critical_block (for regenerate_worklist, subject to the open question below), and only with the dispatch proof the parallelism paragraph above requires and `Plans/plans_to_code_handoff.schema.json` types, stated here by reference and not restated: entering `running` is the dispatch, so the `ready` row's proof applies unchanged and a pre-dispatch blocked worklist cannot reach `running` without it | the route's original reason and every retained receipt, with the before-dispatch and after-dispatch cases kept apart |
 | running | complete | every required successful completion, full required parallel coverage, current original source and attempt identity, and audit closure | the schema's complete branch: a nonempty wave list and nonempty completion receipts |
 | draft, ready, running, blocked | cancelled | cancellation, or restart reconciliation of an uncommitted worklist | every issued receipt and the actual dispatch history; a before-dispatch worklist may truthfully have no waves |
 
