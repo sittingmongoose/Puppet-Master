@@ -10774,9 +10774,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#0PI-009"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#0PI-009",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -11528,9 +11531,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#0PI-037"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#0PI-037",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -14544,9 +14550,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#DPP-023"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#DPP-023",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -14660,9 +14669,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#DPP-027"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#DPP-027",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -15762,9 +15774,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-020"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-020",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -16081,9 +16096,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-059"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-059",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -16139,9 +16157,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-070"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-070",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -16168,9 +16189,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-075"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#EP-075",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17618,9 +17642,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-022"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-022",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17647,9 +17674,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-025"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-025",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17676,9 +17706,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-026"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-026",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17734,9 +17767,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-033"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-033",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17821,9 +17857,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-038"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-038",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17850,9 +17889,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-039"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-039",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -17879,9 +17921,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-048"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-048",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18053,9 +18098,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-060"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-060",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18140,9 +18188,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-063"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-063",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18169,9 +18220,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-068"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-068",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18198,9 +18252,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-069"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-069",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18604,9 +18661,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-139"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-139",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18633,9 +18693,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-144"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-144",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18662,9 +18725,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-145"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-145",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -18807,9 +18873,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-157"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-157",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -19068,9 +19137,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-176"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F2-176",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -20982,9 +21054,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-103"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-103",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -21533,9 +21608,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-134"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-134",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -22548,9 +22626,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-192"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-192",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -23650,9 +23731,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-250"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-250",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -25042,9 +25126,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-325"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-325",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -27710,9 +27797,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#HITL-007"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#HITL-007",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -27768,9 +27858,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#HITL-021"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#HITL-021",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -30030,9 +30123,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#M-015"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#M-015",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -33075,9 +33171,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#MS-028"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#MS-028",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -40006,9 +40105,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#ODE-071"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#ODE-071",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -40296,9 +40398,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-016"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-016",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -42848,9 +42953,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-187"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-187",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -43428,9 +43536,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-254"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-254",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -43979,9 +44090,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-313"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-313",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -44182,9 +44296,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-344"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-344",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -44849,9 +44966,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-409"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-409",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -49373,9 +49493,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#RGV-014"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#RGV-014",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -49489,9 +49612,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#RM-018"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#RM-018",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -50156,9 +50282,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SMPFS-026"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SMPFS-026",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -50214,9 +50343,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SMPFS-029"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SMPFS-029",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -50939,9 +51071,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SMPFS-098"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SMPFS-098",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -52244,9 +52379,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SP-130"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SP-130",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -52766,9 +52904,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SP-211"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#SP-211",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -54825,9 +54966,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#UCC-073"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#UCC-073",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -54999,9 +55143,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#UCC-083"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#UCC-083",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -55086,9 +55233,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#UCC-089"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#UCC-089",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -56681,9 +56831,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#W-012"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#W-012",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -56710,9 +56863,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#W-014"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#W-014",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -56768,9 +56924,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#W-018"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#W-018",
-      "lapse": null,
+      "lapse": {
+        "reason": "found_risky",
+        "ref": "thinspec-fix risky-added-v3.jsonl sha256 b2091be3aa8cdee7e33362da529a74a86a1dee1538cee648c57492e35e87bac4 (any-reader rule; pm-mail 1130172649-9220)"
+      },
       "closure": null,
       "criteria_added": null
     },
