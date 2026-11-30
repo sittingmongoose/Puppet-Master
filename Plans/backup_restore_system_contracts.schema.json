@@ -7992,7 +7992,13 @@
               "source_environment_id",
               "initiating_client_id",
               "filesafe_decision_ref"
-            ]
+            ],
+            "properties": {
+              "target_project_ids": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
           }
         }
       ]

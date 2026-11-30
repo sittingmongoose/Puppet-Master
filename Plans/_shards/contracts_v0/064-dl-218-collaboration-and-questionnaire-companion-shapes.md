@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L32749-L32825
+Source lines: L32754-L32830
 
-Source SHA256: `4a23bc496aad230734969620fbf4047c51bc9f511a4661ac94d95e43b6f3ca13`
+Source SHA256: `5b5361b45916e6aa511cc8c869c63afe56dd3cca5315bbea3dc46056fdbb31a3`
 
 ---
 

@@ -39859,7 +39859,7 @@
       ],
       "owner_plan": "Plans/Backup_Restore_System.md",
       "plan_unit": "BRS-011",
-      "dry_contract_ref": "Plans/DRY_Rules.md#DR-086",
+      "dry_contract_ref": "Plans/DRY_Rules.md#DR-040",
       "payload_schema_ref": "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_request_v2",
       "result_schema_ref": "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result_v2",
       "error_schema_ref": "Plans/ui_command_response.schema.json#/$defs/UICommandError",
@@ -39894,11 +39894,11 @@
       ],
       "persistence_refs": [
         "Plans/Backup_Restore_System.md#BRS-022",
-        "Plans/storage-plan.md#SP-350",
+        "BRS-022 custody: the completion attempt persists its exact attempt, retry/idempotency, partial-download and verification outcome refs through the owner receipts and writes no restore, recovery-point or chat-conversion record.",
         "Owner typed result/receipt/projection only; dispatch acceptance is not completion and no unregistered EventRecord is admitted."
       ],
       "migration_refs": [
-        "Preserve historical Project resources/keys/hash/replay; explicit selected scope-aware sibling only. N25 uses linked birth by default; no private immutable rebind."
+        "No migration applies: BRS-022 keeps every existing incomplete snapshot and receipt at its historical truth, and a completion attempt adds no conversation conversion, linked birth or immutable rebind."
       ],
       "test_refs": [
         "scripts/pm-touch-closure-verify.py",

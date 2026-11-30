@@ -1187,7 +1187,7 @@ Account-routing capability fields are part of the same canonical snapshot when a
 | `quota_signal_sources[]` | Array of string kinds from the shared `signal_source_kinds[]` vocabulary, specialized to quota/account pressure, closed to `direct_provider_quota`, `structured_runtime_output`, `provider_heuristic`, `error_hint` and `local_rollup`. Canon states the five sources: Usage's UF-022 family-pooling rule and the active shared-provider posture in Plans/usage-feature.md name direct provider quota signals, structured runtime output, provider heuristics, error hints and local rollups; the serialized member names are drafted from them and this list is the complete set. |
 | `account_identity_kind` | String code, closed to `account`, `team_or_organization`, `billing_entity`, `project` and `api_key`: the identity a provider route keys its quota to. Drafted from the auth/setup contexts the Plans/usage-feature.md family-pooling table names per provider entry (subscription/account rows, team-admin reporting, billing/entity context, Google project attribution, direct API keys); canon names no code list. |
 | `quota_signal_confidence` | String code on the shared `signal_confidence` axis, closed to `authoritative`, `structured`, `heuristic` and `local_only`. Canon: the axis and its four values are locked by Plans/00-plans-index.md's signal_confidence rule; the quota specialization reuses them and adds no value. |
-| `switch_boundary` | String code, closed to `threshold`, `hard_exhaustion`, `manual` and `cooldown`: the event at which the route may hand off to another account. Drafted from the family's own `supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_manual_set_active` and `supports_cooldown` facts, one boundary per supported fact; canon names no code list. |
+| `switch_boundary` | String code: the point at which the route may hand off to another account, bound to MA-018's attempt/message boundary rule in Plans/Multi-Account.md, so switching happens only at attempt/message boundaries and never mid-attempt, and a soft-threshold crossing during a turn leaves the current attempt on its account. Pressure, manual actions and reason codes stay in their own fields (`supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_manual_set_active`, `supports_cooldown` and the persisted `reason_codes[]` family), never here. Its value set has provenance: gap; gap_note: MA-018 states the boundary rule and names no code list for this field, so the closed set remains open for the Multi-Account owner. |
 | `provider_limit_notes?` | Optional text string. |
 
 The generic signal axes remain `signal_source_kinds[]` and `signal_confidence` for signal sources/confidence. `quota_signal_sources[]` plus `quota_signal_confidence` are the quota/account-pressure specialization of those axes for account-pressure interpretation. The resolver treats these as provider capability metadata, not account state. `retry_budget?`, `cooldown_until?`, and `reset_at?` may appear on account-health records only when the capability snapshot says the provider path supports or can infer those facts. A provider path that lacks cooldown/retry-budget support or reset countdown support MUST disclose `unsupported`, `opaque`, `inferred`, or `stale` rather than pretending the provider account pool is safely switchable.
@@ -1398,7 +1398,7 @@ selection_reason {
   selection_time_utc: string,          // When the decision was made
   execution_unit_id: string,           // Tied to the unit making the selection
   router_input_ref?: string,           // MS-135: present exactly when resolver_matrix_entry is "model_selection_router"
-  selection_source_key: string,        // the winning source's key: the value this record reports as resolver_matrix_entry
+  selection_source_key: string,        // the winning source's own key: on the router branch, the routing policy the pinned router_input_ref names
   work_context: {                      // the actual work context, the four members WorkflowCommandContextV1 types
     server_id: string,
     execution_host_id: string,
@@ -1421,8 +1421,9 @@ types the work location for workflow command contexts as `scope.server_id`, `exe
 `execution_environment_id` and `scope.project_id`. Under CV-365, Project scope records the actual Project ID
 and app scope records Project as null. The audit context attachment is carried on `selection_reason` itself,
 so every selection route binds it identically: `precedence_tier` (integer 1–6, the winning source's level),
-`selection_source_key` (string, the winning source's key, the value the same record reports as
-`resolver_matrix_entry`) and `work_context` (an object with `server_id`, `execution_host_id` and
+`selection_source_key` (string, the winning source's own key: the winning tier's key on a direct selection, and on
+the MS-135 branch the routing policy that the pinned `router_input_ref` names, while `resolver_matrix_entry` keeps
+the route label and is not the source key) and `work_context` (an object with `server_id`, `execution_host_id` and
 `execution_environment_id` strings and `project_id` string or null, the same four members
 `WorkflowCommandContextV1` types). A ModelSelectionRouter decision carries `router_input_ref` and the
 same `work_context`, and the MS-135 resolver record carries that same `work_context` for the decision, so a
@@ -7472,7 +7473,10 @@ canonical_text: Provider/model selection emits a selection_reason object carryin
   actual Project ID in Project scope and null Project in app scope, as in CV-365. The audit context attachment in
   Selection reason and audit trail is carried on the selection_reason object itself as precedence_tier
   (integer 1–6, the MS-005/099 level of the winning source, so no second level field is added),
-  selection_source_key (string, the winning source's key) and work_context (server_id, execution_host_id,
+  selection_source_key (string, the winning source's own key, which is the winning tier's key on a direct selection
+  and the routing policy the pinned router input names on MS-135's router branch, because resolver_matrix_entry
+  keeps the route label)
+  and work_context (server_id, execution_host_id,
   execution_environment_id and project_id string or null, the same four members WorkflowCommandContextV1 types),
   so every selection route binds the actual work context the same way.
   Original historical audit records retain
@@ -10109,7 +10113,7 @@ Open-string values in the examples (platform, model, account, auth mode, executi
 }
 ```
 
-**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`.
+**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`. `resolver_matrix_entry` is the route label and not the winning source: the winning source is the routing policy that the winning tier named, pinned by the router input's `routing_policy_ref`, so `selection_source_key` records that policy key and two different policies routed through the same tier carry two different source keys.
 
 Router input. Each routing decision reads one closed `ModelSelectionRouterInput` record, written before Step 1 and pinned in the resolver record by `selection_reason.router_input_ref`; it carries MS-128's inputs. All fields are required.
 
@@ -10198,7 +10202,7 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "claude-sonnet-4-6",
   "precedence_tier": 2,
-  "selection_source_key": "model_selection_router",
+  "selection_source_key": "/easiest",
   "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
@@ -10223,7 +10227,7 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
 }
 ```
 
-The same record has `resolver_matrix_entry = "model_selection_router"`, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.
+The same record has `resolver_matrix_entry = "model_selection_router"` with `selection_source_key` `/easiest`, the routing policy the pinned router input names, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.
 
 ## Usage GUI Propagation Addendum - 2026-07-09
 
