@@ -10,7 +10,6 @@ export const tests = {
   await t.viewport(1024,504);
   await t.emulate({reducedMotion:'no-preference'});
   const url=t.args.page?(/^https?:/.test(t.args.page)?t.args.page:pathToFileURL(t.args.page).href):new URL('../../../PMConcept7.html',import.meta.url).href;
-  const [f]=await t.openSideBySide([{url:url+'?o55=off',width:1024,height:480}],{height:480,settleMs:0});
   // 824 (FO156-158-K1): SW01's timing scene is the calibrated one, ten fresh Basic Dark reloads at 1024x480
   //   (README-HISTORY, "Activity first-paint regression"), whatever look the run inherited. The run's own look is read
   //   from the page's boot and kept only to hold the bootstrap and to put it back afterwards; the look the measured
@@ -32,7 +31,8 @@ export const tests = {
    const th=window.O55&&O55.theme?O55.theme():null, slug=document.documentElement.getAttribute('data-theme')||'';
    const nier=th?!!th.nier:!!(window.PM_NIER&&PM_NIER.on&&PM_NIER.on());
    const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
+   let storage='open';try{localStorage.getItem('x');}catch(e){storage='blocked';}
+   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,storage,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
   });
   const lookOf=x=>x.chosen+'-'+x.mode;
   const basicDark=x=>x.slug==='basic-dark'&&x.chosen==='basic'&&x.mode==='dark'&&!x.nier;
@@ -44,12 +44,21 @@ export const tests = {
    return fam+'-'+m;};
   /* 824: the frame is already on the page before the baseline below navigates it again, so a look lost between the two
      loads was taken as the look the run saved (PM7KIT-824-LOST-BEFORE-BASELINE). The first load is read here and the
-     baseline must paint the same look. The sandbox attribute is applied to the frame after its first document, so on
-     that surface the first load is a normal document with storage and is not held to the opaque one. */
+     baseline must paint the same look.
+     SOL62MAX/ASTRA62MAX-pm7kitday: the sandbox attribute used to land on the frame after its first document, so on that
+     surface the first load was a normal document with storage and the baseline an opaque one, and the row comparing them
+     was exempted there: a saved Friendly Dark, NieR or Retro Light first load "matched" a Basic Dark bootstrap. The frame
+     now opens empty and takes the attribute before its first app load, so both loads run under the same flags with the
+     same storage context, and the comparison below is judged on both surfaces. */
+  const sandbox=Number(t.args.sandbox)===1;
+  const [f]=await t.openSideBySide([{url:sandbox?'about:blank':url+'?o55=off',width:1024,height:480}],{height:480,settleMs:0});
+  if(sandbox){
+   await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
+   await f.goto(url+'?o55=off',{timeout:30000});
+  }
   const firstA=await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready,null,{timeout:30000}).then(()=>look()).catch(()=>null);
   await t.page.waitForTimeout(200);
   const firstB=firstA?await look():null;
-  if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
   // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
   //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
   //   no idle/settling delay is introduced into a measured reload.
@@ -70,10 +79,18 @@ export const tests = {
   await t.check('the run boots in the look it saved ('+savedLook+')',
    !!bootB.chosen&&!!bootB.slug&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
    JSON.stringify({bootA,bootB,savedLook}));
-  /* 824: a look lost on the navigation between the first load and the baseline is caught here: both loads are named */
+  /* 824: a look lost on the navigation between the first load and the baseline is caught here: both loads are named.
+     SOL62MAX/ASTRA62MAX-pm7kitday: the row is judged on both surfaces now (the two loads share the surface's storage
+     context, see above), and it compares the whole appearance rather than the chosen x mode pair alone: NieR paints over
+     Basic's slug, so a first load in NieR Dark must not match a Basic Dark bootstrap. The row before it names the storage
+     context both loads ran in, so a surface that reintroduced the split fails here instead of skipping the comparison. */
+  const appearanceOf=x=>lookOf(x)+'/'+x.slug+(x.nier?'/nier':'');
+  await t.check('the first load and the bootstrap run in one storage context ('+(firstB?firstB.storage:'no first load')+')',
+   !!firstB&&firstB.storage===bootB.storage,
+   JSON.stringify({first:firstB&&{appearance:appearanceOf(firstB),storage:firstB.storage},bootstrap:{appearance:appearanceOf(bootB),storage:bootB.storage}}));
   await t.check('the bootstrap paints what the frame\'s first load did ('+lookOf(firstB||bootB)+')',
-   Number(t.args.sandbox)===1||(!!firstB&&lookOf(firstB)===lookOf(bootB)),
-   JSON.stringify({firstA,firstB,bootB,sandbox:Number(t.args.sandbox)===1?'the sandbox attribute lands after the first document, so its first load is not held':false}));
+   !!firstB&&appearanceOf(firstB)===appearanceOf(bootB),
+   JSON.stringify({first:firstB&&appearanceOf(firstB),bootstrap:appearanceOf(bootB),firstA}));
   // the run's saved Project rows, put back after SW01 so the rest of this file still opens in the run's own look
   const inherited=await f.evaluate(()=>{
    const s=PM12_KIMI.getState().settings||{};
