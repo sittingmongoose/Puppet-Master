@@ -35,6 +35,13 @@ test('a picker inside a labelled field passes even when neither the row nor the 
 	assert.match(v.why, /purpose-named inside its field “Service and model”/);
 });
 
+test('an action slot can have its own exact name', () => {
+	const add = { own: 'Model nicknames', group: 'Model nicknames', actionName: 'Add' };
+	assert.equal(namingVerdict({ ...add, named: 'Add' }, OTHER).ok, true);
+	assert.equal(namingVerdict({ ...add, named: 'Set a number' }, OTHER).why, 'generic name');
+	assert.equal(namingVerdict({ own: 'Randomness', named: 'Set a number' }, OTHER).why, 'generic name');
+});
+
 test('an empty name fails', () => {
 	for (const nested of ['', 'Service and model'])
 		for (const group of ['', 'Model nicknames']) {

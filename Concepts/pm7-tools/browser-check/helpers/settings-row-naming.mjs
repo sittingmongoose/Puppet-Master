@@ -47,7 +47,8 @@ export function isPurposeName(name, own, otherRowLabels = []) {
 
 // row: { id, own, named, group, nested, names }   gathered from the page by the check
 //   own     the row's own visible label (its .setting-label's own text)
-//   named   the control's accessible name as the page states it (its aria-label)
+//   named   the control's accessible name (a model picker can append its selected value)
+//   actionName  the expected name of a known action in this slot, else ''
 //   group   the label of a visible group/list/field in the row's value slot that is named after the row, else ''
 //   nested  the label of a labelled field this control sits inside within the row, else ''
 //   names   every name the row's value slot states (uniqueness)
@@ -57,6 +58,7 @@ export function namingVerdict(row, otherRowLabels = []) {
 	const own = trim(row && row.own);
 	const named = trim(row && row.named);
 	if (!own) return { ok: true, why: 'no own label' };            // nothing to compare: the row states no label
+	if (named && named === trim(row.actionName)) return { ok: true, why: 'names its action' };
 	if (named === own) return { ok: true, why: 'named by its row' };
 	if (named && isListForm(named, own)) return { ok: true, why: 'list count after its name' };
 	const group = trim(row && row.group);
