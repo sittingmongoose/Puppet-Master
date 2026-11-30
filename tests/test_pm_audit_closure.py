@@ -1318,6 +1318,32 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
             self.assertTrue(any(e.startswith(f"{self.registry_ref}:{line}: registry_batch_anchor cannot be rebuilt")
                                 and "was first committed at" in e for e in validation["errors"]), validation)
 
+    def test_registry_pin_batch_rows_added_twice_by_unrelated_commits_pick_the_earliest(self) -> None:
+        """T324 (T308 Opus high r3 finding 1): a rebased branch landed while its old tip was also
+        merged leaves two commits that do not descend from one another, each adding the same rows.
+        The append that wrote a row is then the earliest of them, not an undecidable history that
+        costs every row of a records file that pins a row set its supersession link."""
+        m = pm_audit_closure
+        self.prepare_same_file_records()
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        ordered = self.commit("one append of all three")
+        parent = self.git("rev-parse", f"{ordered}^")
+        # Keep the old tip on a branch, land the same append on the mainline as a cherry-pick, then
+        # merge the old tip back: both copies are ancestors of HEAD, and neither of the other.
+        self.git("checkout", "-q", "-b", "rebased-tip", ordered)
+        self.git("checkout", "-q", "-B", "mainline", parent)
+        # A cherry-pick keeps the author date, as a rebase does, and only its committer date moves,
+        # so the copy is a second commit object adding the same rows from the same parent.
+        with patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-11-02T12:00:00 +0000"}):
+            self.git("cherry-pick", ordered)
+        self.git("merge", "-q", "--no-ff", "--no-edit", "rebased-tip")
+        parents = self.git("rev-list", "--parents", "-n", "1", "HEAD").split()[1:]
+        self.assertEqual(len(parents), 2, parents)
+        validation = m.validate_registry(self.registry)
+        self.assertEqual(validation["errors"], [], validation)
+        self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
+
     def test_registry_pin_batch_rows_cannot_swap_their_lines(self) -> None:
         """T335 (Astra low 2): two committed batch rows exchanging physical registry lines is
         reported. A committed row sits at the line its append wrote it on, so the order of a batch
