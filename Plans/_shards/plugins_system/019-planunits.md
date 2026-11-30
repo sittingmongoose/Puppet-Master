@@ -4,7 +4,7 @@ Source: `Plans/Plugins_System.md`
 
 Source lines: L650-L4087
 
-Source SHA256: `52197632b0b0c62ca4eac42bb2b3787e031faf3979cc6994396d875092736d3b`
+Source SHA256: `a7700b75a70ce36e0fa02a181076ec3b41245961ebcdcf35c12420a687d770db`
 
 ---
 
@@ -1520,7 +1520,7 @@ plan_unit_id: PLUG-030
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugins may register custom tools through PluginContext.register_tool with ToolDefinition name, description, input_schema JSON Schema, and execute handler returning ToolResult. A tool name is valid when it is 1 to 64 characters of lowercase ASCII letters, digits and underscores, begins with a letter, and contains no other character, which is the underscore-only form Plans/Tools.md's MCP tool-name rule uses for {server_slug}_{tool_name}; a dot is never part of a plugin tool's own name because section 6.2's namespaced alias <plugin_id>.<tool_name> is written by the registry, and a slash, whitespace, uppercase character or empty name is invalid. register_tool refuses, registering nothing, with tool_name_invalid when name fails that validation, and with schema_invalid (the Tools owner's code) when input_schema is not valid JSON Schema. A name that collides with a built-in tool is not a refusal: by default it registers under the namespaced alias of section 6.2 (TOOL-COLLISION), and when config.plugins.allow_tool_override is true section 6.2's override applies."
+canonical_text: "Plugins may register custom tools through PluginContext.register_tool with ToolDefinition name, description, input_schema JSON Schema, and execute handler returning ToolResult. A tool name is valid at least for every name canon already shows, so register_tool must accept them: section 2.2's fresh native manifest lists my-custom-tool in the plugin's own tools field, and the positive plugin.tool.registered event in Plans/dg6b_event_contract_fixtures.json registers example.tool for plugin example-plugin, so a hyphen and a dot are both ordinary characters of a plugin tool's own name and a dot is not only the registry's collision alias of section 6.2. The remaining grammar has provenance: gap; gap_note: no owner states the rest of the character set, the length bounds or the first-character rule of a plugin tool name, Plans/Tools.md's {server_slug}_{tool_name} rule governs MCP tool names rather than this one, and the dg6b event schema types only a non-empty string, so register_tool refuses nothing on those undecided grounds until the Plugins owner defines them, and an empty name stays refused. register_tool refuses, registering nothing, with tool_name_invalid when name is empty, and with schema_invalid (the Tools owner's code) when input_schema is not valid JSON Schema. A name that collides with a built-in tool is not a refusal: by default it registers under the namespaced alias of section 6.2 (TOOL-COLLISION), and when config.plugins.allow_tool_override is true section 6.2's override applies."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false

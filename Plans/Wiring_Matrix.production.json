@@ -11562,11 +11562,7 @@
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
           "Plans/backup_restore_system_contracts.schema.json#/$defs/backup_restore_command_result",
-          "BackupReceipt",
-          "BackupVerificationReceipt",
-          "RestorePreviewReceipt",
-          "RestoreReceipt",
-          "RecoveryPointReceipt"
+          "BackupReceipt"
         ]
       },
       "event_test_requirements": [

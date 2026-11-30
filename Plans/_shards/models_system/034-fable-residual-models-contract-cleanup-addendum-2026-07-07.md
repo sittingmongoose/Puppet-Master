@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L9801-L10224
+Source lines: L9805-L10228
 
-Source SHA256: `26ee6cb768d26f6d21b2e72107323e03a264a5675ddc78fcb57bcb207fc6e6c7`
+Source SHA256: `f3fb35f1ac62258eb36729d68e23bc9e01e791ac6bd6c103593e709c0806eae7`
 
 ---
 
@@ -317,7 +317,7 @@ Open-string values in the examples (platform, model, account, auth mode, executi
 }
 ```
 
-**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`.
+**MS-135 ModelSelectionRouter scoring (2026-11-25).** The router never replaces a concrete model chosen by the precedence tiers in "Deterministic precedence by scope". It runs only when the winning tier names a routing policy instead of a model (an auto-selected default recorded in the resolver record, such as `/easiest`). A concrete pick that is not eligible goes to `fallback_chain[]` in `priority` order, not to the router. The router's result sets `resolver_matrix_entry = "model_selection_router"` and lists every candidate in `selection_reason.alternatives[]`. `resolver_matrix_entry` is the route label and not the winning source: the winning source is the routing policy that the winning tier named, pinned by the router input's `routing_policy_ref`, so `selection_source_key` records that policy key and two different policies routed through the same tier carry two different source keys.
 
 Router input. Each routing decision reads one closed `ModelSelectionRouterInput` record, written before Step 1 and pinned in the resolver record by `selection_reason.router_input_ref`; it carries MS-128's inputs. All fields are required.
 
@@ -406,7 +406,7 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
   "selected_provider": "claude-code",
   "selected_model": "claude-sonnet-4-6",
   "precedence_tier": 2,
-  "selection_source_key": "model_selection_router",
+  "selection_source_key": "/easiest",
   "work_context": { "server_id": "server-1", "execution_host_id": "host-1", "execution_environment_id": "env-1", "project_id": "project-1" },
   "router_input_ref": "rti_0311",
   "alternatives": [
@@ -431,4 +431,4 @@ Every candidate passes `capability_match`, `account_entitlement`, `route_health`
 }
 ```
 
-The same record has `resolver_matrix_entry = "model_selection_router"`, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.
+The same record has `resolver_matrix_entry = "model_selection_router"` with `selection_source_key` `/easiest`, the routing policy the pinned router input names, `requested_platform` and `effective_platform` `claude-code`, `requested_model`, `effective_model`, `requested_model_id` and `resolved_model_id` `claude-sonnet-4-6`, and `fallback_used = false`. Wherever this choice is shown, `gemini-3-pro`'s price reads as unknown, never `$0.00` or within budget.

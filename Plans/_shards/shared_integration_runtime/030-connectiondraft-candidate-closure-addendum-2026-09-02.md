@@ -4,7 +4,7 @@ Source: `Plans/Shared_Integration_Runtime.md`
 
 Source lines: L1941-L2019
 
-Source SHA256: `103670a2f2dd39f18a236915bed4dbe90922e1e2d9aea74eb06056f340c11528`
+Source SHA256: `beeb368d0020e5bfeeeb793d9234f2401ad9f50d5178ec99e3ea140c2e88b603`
 
 ---
 
@@ -86,4 +86,4 @@ The ConnectionDraft state machine (added 2026-11-29). The closed state set is `C
 
 Activated hands over to the persisted connection record.
 
-Open question for this owner, stated nowhere above: which surface carries the draft from authentication_pending through verification_pending to activation_ready (the protected-auth continuation's own settlement, `cmd.integration.connection.update`, or `cmd.integration.connection.test`), whether a failed verification returns it to authentication_pending, and whether a cancelled draft reopens. This repair states no transition for those pairs.
+Open question for this owner, stated nowhere above: which surface carries the draft from authentication_pending through verification_pending to activation_ready (the protected-auth continuation's own settlement, `cmd.integration.connection.update`, or `cmd.integration.connection.test`), whether a failed verification returns it to authentication_pending, whether a cancelled draft reopens, and whether an inactive draft that already carries a supplied `profile_ref` and `credential_ref` may move straight to `verification_pending` on current owner proof without starting protected authentication again, which the Forge `already_connected` path of `Plans/Forge_Integrations.md#FGI-011` proposes by selecting and verifying the current account rather than a second sign-in. This repair states no transition for those pairs, and capability verification and the activation gates stay as written.
