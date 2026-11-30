@@ -1308,8 +1308,10 @@ canonical_text: >-
   and the ToolTurnSettlement settlement_state, over the closed storage_io_class of Plans/storage-plan.md#SP-238: a
   read that meets the redb transient-busy state consumes Storage's own budget inside the read, exactly one retry of
   the same read after 250 ms, and an interrupted read consumes Storage's own budget inside the read, at most three
-  immediate adapter attempts, so those retries create no new tool attempt and no new Executor attempt (Tools §3.5.0A
-  gives a retry its own attempt_id only for a separately admitted tool retry). Only the read's final result is what
+  immediate adapter attempts, so those retries create no new Executor attempt (Executor_Protocol.md: storage retry
+  evidence always retains the same actual Executor attempt); whether each one also takes a new tool attempt_id has
+  provenance: gap; gap_note: Tools §3.5.0A gives every retry a new attempt_id and names no case for adapter retries
+  inside one Storage read. Only the read's final result is what
   the tool maps: a read that recovers inside that budget returns the snapshot and no failure reaches the envelope,
   while an exhausted budget is observed as failure_class storage_io carrying the final storage_io_class with no
   retry authority left, so the tool maps retryable false, and which settlement_state that exhausted outcome
@@ -1320,8 +1322,8 @@ canonical_text: >-
   gap. A missing snapshot because no build has run, or a build that fails on
   invalid registry content, is not retryable as a read and is not a failure_class at all: §7.1 keeps validation
   blockers as blocked reason codes and fails an unclassified value closed as blocked_reason_code validation_blocked
-  until its owner extends the enum, so this case carries retryable false and the ToolTurnSettlement settles fatal,
-  while the value its failure_class field carries has provenance: gap; gap_note: §7.1's closed failure_class set has
+  until its owner extends the enum, so this case carries retryable false, its ToolTurnSettlement settlement_state has
+  provenance: gap; gap_note: no owner names the settlement_state for a validation blocker, and the value its failure_class field carries has provenance: gap; gap_note: §7.1's closed failure_class set has
   no validation-blocker member and the envelope typed in Plans/Tools.md §3.5.0A has no blocked_reason_code field, so
   the typed carrier for validation_blocked on one tool attempt is still needed. Tools §3.5.0A governs automatic retry.
 gui_related: false

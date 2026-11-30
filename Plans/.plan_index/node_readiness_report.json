@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T18:54:54Z",
+  "generated_at_utc": "2026-11-30T20:55:14Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -26488,8 +26488,8 @@
         "source_location": {
           "heading": "MGAC-005 - Capabilities Get Response Shape",
           "heading_level": 3,
-          "heading_line": 1375,
-          "line": 1377,
+          "heading_line": 1377,
+          "line": 1379,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26499,8 +26499,8 @@
         "source_location": {
           "heading": "MGAC-008 - Media Capability IDs",
           "heading_level": 3,
-          "heading_line": 1538,
-          "line": 1540,
+          "heading_line": 1540,
+          "line": 1542,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26510,8 +26510,8 @@
         "source_location": {
           "heading": "MGAC-014 - Capability Availability Refresh Visibility",
           "heading_level": 3,
-          "heading_line": 1863,
-          "line": 1865,
+          "heading_line": 1865,
+          "line": 1867,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26521,8 +26521,8 @@
         "source_location": {
           "heading": "MGAC-016 - Media Generate Request Envelope",
           "heading_level": 3,
-          "heading_line": 1961,
-          "line": 1963,
+          "heading_line": 1963,
+          "line": 1965,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26532,8 +26532,8 @@
         "source_location": {
           "heading": "MGAC-019 - Cursor Backend Routing",
           "heading_level": 3,
-          "heading_line": 2145,
-          "line": 2147,
+          "heading_line": 2147,
+          "line": 2149,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26543,8 +26543,8 @@
         "source_location": {
           "heading": "MGAC-021 - Gemini Usage Account Plan Labels",
           "heading_level": 3,
-          "heading_line": 2266,
-          "line": 2268,
+          "heading_line": 2268,
+          "line": 2270,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26554,8 +26554,8 @@
         "source_location": {
           "heading": "MGAC-026 - Media Generate Success Response",
           "heading_level": 3,
-          "heading_line": 2580,
-          "line": 2582,
+          "heading_line": 2582,
+          "line": 2584,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26565,8 +26565,8 @@
         "source_location": {
           "heading": "MGAC-030 - Failure Response And Cursor Error",
           "heading_level": 3,
-          "heading_line": 2837,
-          "line": 2839,
+          "heading_line": 2839,
+          "line": 2841,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26576,8 +26576,8 @@
         "source_location": {
           "heading": "MGAC-038 - Prefix Kind Detection Priority",
           "heading_level": 3,
-          "heading_line": 3266,
-          "line": 3268,
+          "heading_line": 3268,
+          "line": 3270,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26587,8 +26587,8 @@
         "source_location": {
           "heading": "MGAC-039 - Keyword Kind Detection",
           "heading_level": 3,
-          "heading_line": 3317,
-          "line": 3319,
+          "heading_line": 3319,
+          "line": 3321,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26598,8 +26598,8 @@
         "source_location": {
           "heading": "MGAC-040 - Verb Fallback Ambiguity Gate",
           "heading_level": 3,
-          "heading_line": 3366,
-          "line": 3368,
+          "heading_line": 3368,
+          "line": 3370,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26609,8 +26609,8 @@
         "source_location": {
           "heading": "MGAC-057 - Capability Picker Dropdown Items",
           "heading_level": 3,
-          "heading_line": 4254,
-          "line": 4256,
+          "heading_line": 4256,
+          "line": 4258,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26620,8 +26620,8 @@
         "source_location": {
           "heading": "MGAC-058 - Disabled Capability Presentation Accessibility",
           "heading_level": 3,
-          "heading_line": 4311,
-          "line": 4313,
+          "heading_line": 4313,
+          "line": 4315,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26631,8 +26631,8 @@
         "source_location": {
           "heading": "MGAC-059 - Missing Media Provider Footer Copy",
           "heading_level": 3,
-          "heading_line": 4367,
-          "line": 4369,
+          "heading_line": 4369,
+          "line": 4371,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26642,8 +26642,8 @@
         "source_location": {
           "heading": "MGAC-060 - Shared Missing Configuration Footer Pinning",
           "heading_level": 3,
-          "heading_line": 4422,
-          "line": 4424,
+          "heading_line": 4424,
+          "line": 4426,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26653,8 +26653,8 @@
         "source_location": {
           "heading": "MGAC-062 - Enabled Capability Click Prompt Insertion",
           "heading_level": 3,
-          "heading_line": 4531,
-          "line": 4533,
+          "heading_line": 4533,
+          "line": 4535,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26664,8 +26664,8 @@
         "source_location": {
           "heading": "MGAC-064 - Capability Picker Runtime Refresh",
           "heading_level": 3,
-          "heading_line": 4633,
-          "line": 4635,
+          "heading_line": 4635,
+          "line": 4637,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26675,8 +26675,8 @@
         "source_location": {
           "heading": "MGAC-065 - Capability Click Prompt Copy",
           "heading_level": 3,
-          "heading_line": 4690,
-          "line": 4692,
+          "heading_line": 4692,
+          "line": 4694,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26686,8 +26686,8 @@
         "source_location": {
           "heading": "MGAC-066 - Disabled Reason Message Copy",
           "heading_level": 3,
-          "heading_line": 4740,
-          "line": 4742,
+          "heading_line": 4742,
+          "line": 4744,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26697,8 +26697,8 @@
         "source_location": {
           "heading": "MGAC-074 - AC-MED07 Disabled Picker Display Acceptance",
           "heading_level": 3,
-          "heading_line": 5189,
-          "line": 5191,
+          "heading_line": 5191,
+          "line": 5193,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26708,8 +26708,8 @@
         "source_location": {
           "heading": "MGAC-075 - AC-MED08 Capability Click Prompt Acceptance",
           "heading_level": 3,
-          "heading_line": 5241,
-          "line": 5243,
+          "heading_line": 5243,
+          "line": 5245,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26719,8 +26719,8 @@
         "source_location": {
           "heading": "MGAC-081 - AC-MED13A Route Dependent Media Disclosure",
           "heading_level": 3,
-          "heading_line": 5553,
-          "line": 5555,
+          "heading_line": 5555,
+          "line": 5557,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26730,8 +26730,8 @@
         "source_location": {
           "heading": "MGAC-086 - AC-MED18 Picker Accessibility And Refresh Acceptance",
           "heading_level": 3,
-          "heading_line": 5834,
-          "line": 5836,
+          "heading_line": 5836,
+          "line": 5838,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26741,8 +26741,8 @@
         "source_location": {
           "heading": "MGAC-093 - Planning Visual Reference Artifact Consumers",
           "heading_level": 3,
-          "heading_line": 6361,
-          "line": 6363,
+          "heading_line": 6363,
+          "line": 6365,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26752,8 +26752,8 @@
         "source_location": {
           "heading": "MGAC-099 - Vision Bridge Media Capability Eligibility",
           "heading_level": 3,
-          "heading_line": 6413,
-          "line": 6415,
+          "heading_line": 6415,
+          "line": 6417,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26763,8 +26763,8 @@
         "source_location": {
           "heading": "MGAC-100 - P0-MULTIMODAL-INPUT-SETTLEMENT",
           "heading_level": 3,
-          "heading_line": 6537,
-          "line": 6539,
+          "heading_line": 6539,
+          "line": 6541,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -26774,8 +26774,8 @@
         "source_location": {
           "heading": "MGAC-101 - P1-MULTIMODAL-FALLBACK-TRANSCRIPTION-POLICY",
           "heading_level": 3,
-          "heading_line": 6626,
-          "line": 6628,
+          "heading_line": 6628,
+          "line": 6630,
           "path": "Plans/Media_Generation_and_Capabilities.md"
         }
       },
@@ -48155,7 +48155,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "81a0ee9d44d94e9cedee8767e3e8608f2dcff29f89b0a0b0b970c19b1fc4c97c"
+        "recomputed_sha256": "938f0a38c5ac6b455ba78ebc25d7e41288d82925dcdd1abda3f53bad327765f6"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
