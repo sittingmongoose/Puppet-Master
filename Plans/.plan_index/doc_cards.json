@@ -6450,7 +6450,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "90580a274fbe0ad4ba9995bcb7d60d6b3e2fa22cbb049585cec6d19dfc7101f8",
+      "sha256": "9040fe4c382ee2b719f80c60d56aab1ae98dc5fcecd7ba999733ed4e7565c9b9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -19453,7 +19453,7 @@
         "future runtime artifact rows",
         "future runtime artifacts panel"
       ],
-      "line_count": 4417,
+      "line_count": 4418,
       "path": "Plans/Runtime_Artifacts_Panel.md",
       "plan_unit_count": 79,
       "plan_unit_ids": [
@@ -19603,7 +19603,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "adf39d0137787ab35ec481e74a6c81b262af6185cfd17d84d9e53469d7a1239f",
+      "sha256": "79385d5dd0cbc81e3787e41e03f6e72d19d2c2f074cae3acfe42836eeb31699f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -25301,7 +25301,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T19:45:39Z",
+  "generated_at_utc": "2026-11-30T17:50:22Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
