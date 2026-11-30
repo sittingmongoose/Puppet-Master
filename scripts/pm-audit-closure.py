@@ -5646,38 +5646,46 @@ def _vanished_registry_rows(
 
     A batch is rebuilt from the members that survive, so a deleted member would leave a smaller batch
     that validates by hand-edited markers and could erase the reopening it carried: every row history
-    added from this records file must still be somewhere in the registry. The catalog is keyed by
-    identity, so a row whose closure_id was renamed after its append is one of them as well (T329).
-    The report lands on the surviving members of the append that wrote it, or on the line it still
-    sits on when nothing else of that append does, so the rename of a member of a batch that pins no
-    row set — which carries no marker to contradict — is still reported instead of validating clean.
+    added from this records file must still bind its original closure ID to its review record.
+    If the append's line now holds a replacement, the report goes on that line (T329). When the
+    line has been deleted, surviving members provide a place to report the missing row.
     `appends` is the line -> append commit map the batch derivation already read; without one it is
     read here, from the same introductions."""
-    holders: dict[str, list[int]] = {}
-    for line_no, raw in enumerate(lines, 1):
+    identities = set()
+    for raw in lines:
         try:
             parsed = strict_json_loads(raw) if raw.strip() else None
         except (json.JSONDecodeError, AnchorError):
             continue
-        if isinstance(parsed, dict) and isinstance(parsed.get("closure_id"), str):
-            holders.setdefault(parsed["closure_id"], []).append(line_no)
+        if (identity := _reaudit_row_identity(parsed)) is not None:
+            identities.add(identity)
     introductions = _registry_introductions(root, registry_ref, head)
     introduced = _introduced_registry_rows(root, registry_ref, head)
+    bound_by_line = dict(bound)
     out: dict[int, str] = {}
-    for identity, entries in introductions.items():
-        body = introduced.get(identity)
-        reaudit = body.get("reaudit") if isinstance(body, dict) else None
-        if not isinstance(reaudit, dict) or reaudit.get("record") != record_ref or identity[0] in holders:
+    for identity, body in introduced.items():
+        if identity in identities or body["reaudit"].get("record") != record_ref:
             continue
-        commit = entries[0][0]
+        origin = _row_append_commit(root, introductions, body)
+        assert origin is not None  # the body came from the introduction catalog
+        commit, position = origin
+        report = (f"the append of commit {commit[:12]} added {identity[0]} to the registry from {record_ref}, "
+                  "and the registry no longer holds it")
+        if (occupant := bound_by_line.get(position)) is not None:
+            occupant_origin = _row_append_commit(root, introductions, occupant)
+            # A pending row or a later edit at this position has taken the missing member's place.
+            # A committed row introduced elsewhere may have shifted up after a deletion.
+            if occupant_origin is None or (
+                occupant_origin[1] == position and _is_git_ancestor(root, commit, occupant_origin[0])
+            ):
+                out.setdefault(position, report)
+                continue
         if appends is None:
             appends = {}
             for line_no, row in bound:
                 origin = _row_append_commit(root, introductions, row)
                 appends[line_no] = origin[0] if origin is not None else None
         where = sorted(line_no for line_no, owner in appends.items() if owner == commit) or sorted(appends)
-        report = (f"the append of commit {commit[:12]} added {identity[0]} to the registry from {record_ref}, "
-                  "and the registry no longer holds it")
         for line_no in where:
             out.setdefault(line_no, report)
     return out
@@ -5717,7 +5725,7 @@ def _compute_registry_batch_index(resolver: AnchorResolver, registry_ref: str, r
         # No record of the file pins a row set, so its rows carry no marker and nothing else reads the
         # append that wrote them: a member whose closure_id is renamed after that append is still an
         # edit of a committed row, and the identity catalog then looks for an identity no line holds,
-        # so the append's surviving members carry the report (T329).
+        # so use the append's recorded line to report a replacement (T329).
         try:
             vanished = _vanished_registry_rows(root, registry_ref, record_ref, lines, head, bound)
         except AnchorError:

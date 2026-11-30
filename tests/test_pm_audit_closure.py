@@ -968,12 +968,8 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
                             and "added" in e and "and the registry no longer holds it" in e
                             for e in validation["errors"]), validation)
 
-    def test_registry_batch_member_of_a_non_pinning_append_cannot_be_renamed(self) -> None:
-        """T329: a batch whose records pin no row set carries no marker, so no marker contradicts a
-        member rewritten by hand and the row's own rebuild has nothing to compare. The append that
-        wrote the rows is read from history and keyed by identity, so a renamed closure_id leaves an
-        identity no line holds: the surviving members report it instead of the rename validating
-        clean."""
+    def append_non_pinning_batch(self) -> list[dict]:
+        """Commit three re-audit successors from one records file that pins no registry row set."""
         m = pm_audit_closure
         originals = [
             m._self_test_registry_row(**{**self.target, "closure_id": name, "detail_keys": [name]})
@@ -994,17 +990,54 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
         self.commit("one append of all three, pinning nothing")
         self.assertEqual(m.validate_registry(self.registry)["errors"], [])
-        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        return [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+
+    def test_registry_batch_member_of_a_non_pinning_append_cannot_be_renamed(self) -> None:
+        rows = self.append_non_pinning_batch()
         rows[5]["closure_id"] += "-renamed"
         write_jsonl(self.registry, rows)
         self.commit("rename a committed member of a non-pinning append")
-        errors = m.validate_registry(self.registry)["errors"]
-        self.assertEqual(len(errors), 2, errors)
-        for line in (4, 5):
-            self.assertTrue(any(e.startswith(f"{self.registry_ref}:{line}: the append of commit ")
-                                and "added reaudit-fixture--c to the registry from" in e
-                                and "and the registry no longer holds it" in e
-                                for e in errors), errors)
+        report = pm_audit_closure.validate_registry(self.registry)
+        self.assertEqual(len(report["errors"]), 1, report)
+        self.assertTrue(report["errors"][0].startswith(f"{self.registry_ref}:6: the append of commit "), report)
+        self.assertIn("added reaudit-fixture--c to the registry from", report["errors"][0])
+        self.assertEqual(report["superseded_by"], {"1": 4, "2": 5}, report)
+
+    def test_registry_batch_member_of_a_non_pinning_append_cannot_be_deleted(self) -> None:
+        rows = self.append_non_pinning_batch()
+        write_jsonl(self.registry, rows[:-1])
+        self.commit("delete a committed member of a non-pinning append")
+        errors = pm_audit_closure.validate_registry(self.registry)["errors"]
+        self.assertTrue(any("added reaudit-fixture--c to the registry from" in error
+                            and "and the registry no longer holds it" in error
+                            for error in errors), errors)
+
+    def test_selective_replay_rejects_a_copy_that_replaces_a_non_pinning_batch_member(self) -> None:
+        rows = self.append_non_pinning_batch()
+        rows[5] = {**rows[3], "closure_id": "copy-of-first-successor"}
+        write_jsonl(self.registry, rows)
+
+        code, replay = self.append(dry_run=True, only=rows[0]["closure_id"])
+        self.assertEqual((code, replay["already_appended"]), (1, 0), replay)
+        self.assertIn("an earlier append of this record (line 6) does not validate", replay["errors"][0])
+        report = pm_audit_closure.validate_registry(self.registry)
+        self.assertEqual(report["superseded_by"], {"1": 4, "2": 5}, report)
+        self.assertTrue(any(error.startswith(f"{self.registry_ref}:6: the append of commit ")
+                            and "added reaudit-fixture--c to the registry from" in error
+                            for error in report["errors"]), report)
+
+    def test_non_pinning_batch_members_cannot_swap_ids(self) -> None:
+        rows = self.append_non_pinning_batch()
+        rows[4]["closure_id"], rows[5]["closure_id"] = rows[5]["closure_id"], rows[4]["closure_id"]
+        write_jsonl(self.registry, rows)
+        self.commit("swap IDs of two committed members of a non-pinning append")
+        report = pm_audit_closure.validate_registry(self.registry)
+        self.assertEqual(len(report["errors"]), 2, report)
+        for line in (5, 6):
+            self.assertTrue(any(error.startswith(f"{self.registry_ref}:{line}: the append of commit ")
+                                and "and the registry no longer holds it" in error
+                                for error in report["errors"]), report)
+        self.assertEqual(report["superseded_by"], {"1": 4}, report)
 
     def test_registry_pin_batch_refuses_a_live_pin_outside_its_targets(self) -> None:
         m = pm_audit_closure
