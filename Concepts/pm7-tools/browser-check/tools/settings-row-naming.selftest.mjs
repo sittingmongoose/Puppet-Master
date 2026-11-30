@@ -1,7 +1,7 @@
-// FO-134's naming rule: a control named by its row still passes, and so does a purpose-named control inside a composite
+// FO-134's naming rule: a control named by its row still passes, and so does a purpose-named control inside a labelled
 // editor — while an empty name, a generic one ("Select", "Choose…") and another row's label still fail.
-// The rows below are what the stock page states (read from Providers › Models at 1920, PM7 build) and the composite
-// editor the PM7 lead ruled on (BASEWORDS-COMPOSITE).
+// The rows below are what the stock page states (read from Providers › Models at 1920, PM7 build) and the shapes the
+// PM7 lead ruled on (BASEWORDS-COMPOSITE, PM7KIT-681-PURPOSE-NAMED-PICKER).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { namingVerdict, isPurposeName, isListForm } from '../helpers/settings-row-naming.mjs';
@@ -29,17 +29,25 @@ test('the composite Model nicknames editor passes: its group carries the row lab
 	}
 });
 
+test('a picker inside a labelled field passes even when neither the row nor the field label is on it', () => {
+	const v = namingVerdict({ own: 'If the model fails', named: 'Add a backup model', group: '', nested: 'Service and model', names: ['Add a backup model'] }, OTHER);
+	assert.equal(v.ok, true, v.why);
+	assert.match(v.why, /purpose-named inside its field “Service and model”/);
+});
+
 test('an empty name fails', () => {
-	for (const group of ['', 'Model nicknames']) {
-			const v = namingVerdict({ own: 'Model nicknames', named: '', group, names: [''] }, OTHER);
-			assert.equal(v.ok, false, `group ${group || "none"}`);
+	for (const nested of ['', 'Service and model'])
+		for (const group of ['', 'Model nicknames']) {
+			const v = namingVerdict({ own: 'Model nicknames', named: '', group, nested, names: [''] }, OTHER);
+			assert.equal(v.ok, false, `${group}/${nested}`);
 			assert.equal(v.why, 'empty name');
 		}
 });
 
 test('a generic name fails: "Select", "Choose…", and the kind of control', () => {
-	for (const named of ['Select', 'Select…', 'Choose', 'Choose…', 'Choose a model…', 'Edit', 'Add', 'Dropdown', '  ']) {
-			const v = namingVerdict({ own: 'Model nicknames', named, group: 'Model nicknames', names: [named] }, OTHER);
+	for (const named of ['Select', 'Select…', 'Choose', 'Choose…', 'Choose a model…', 'Edit', 'Add', 'Dropdown', '  '])
+		for (const nested of ['', 'Service and model']) {
+			const v = namingVerdict({ own: 'Model nicknames', named, group: 'Model nicknames', nested, names: [named] }, OTHER);
 			assert.equal(v.ok, false, `"${named}" must not pass`);
 			assert.ok(['empty name', 'generic name'].includes(v.why), `${named}: ${v.why}`);
 		}
@@ -55,7 +63,7 @@ test("another row's label fails, editor or not", () => {
 	}
 });
 
-test("a purpose name on a plain row still fails: only a composite editor may name its controls for what they do", () => {
+test("a purpose name on a plain row still fails: only a labelled editor may name its controls for what they do", () => {
 	const v = namingVerdict({ own: 'Theme', named: 'Appearance colors', group: '', nested: '', names: ['Appearance colors'] }, OTHER);
 	assert.equal(v.ok, false);
 	assert.equal(v.why, 'not named by its row');

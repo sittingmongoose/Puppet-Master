@@ -1,10 +1,10 @@
 // Stream F batch 10, base-page words in Settings (Jared's 2026-11-09 Settings feedback, handed over by stream P).
 // FO-134: a switch (and every value control the row renderer draws) is named by its row's own label, not the inventory's
 //   ("Show Actual Model Used"), and a real hover over a switch on Providers & Accounts › Models shows that label with
-//   what a press does ("Turn this setting on." / "...off."), never "Change this setting.". A control inside a composite
-//   editor is named for what it does instead ("Model the new nickname means" in the Model nicknames list):
-//   helpers/settings-row-naming.mjs holds that rule, judged here (BASEWORDS-COMPOSITE) — an empty name, a generic one
-//   or another row's label still fails.
+//   what a press does ("Turn this setting on." / "...off."), never "Change this setting.". A control inside a labelled
+//   editor is named for what it does instead ("Model the new nickname means" in the Model nicknames list, "Add a backup
+//   model" under Service and model): helpers/settings-row-naming.mjs holds that rule, judged here (BASEWORDS-COMPOSITE,
+//   PM7KIT-681-PURPOSE-NAMED-PICKER) — an empty name, a generic one or another row's label still fails.
 // FO-135: the Settings rail has no "Project: … · concept fixture" line; a chapter page's toolbar project button names the project.
 // FO-131: the base scope pickers follow stream P's rule (batch10/fo-b10-e/SCOPE-LIST.md): a thing you add is
 //   "Where it’s available: This project / Every project" (Toolchain's Edit panel, the persona scope row, a command's
@@ -39,18 +39,26 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.settle();
 		await t.page.waitForTimeout(600);
 		// every value control the row renderer draws on the page: its accessible name is the row's visible label, or the
-		// purpose of a control inside a composite editor (its group named after the row)
+		// purpose of a control inside a labelled editor (its group named after the row, or its own labelled field)
 		const names = await f.evaluate(() => {
 			const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 			const text = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
 			// the label a container states for its own contents: its aria-label, or the field label or legend it draws
 			const stated = (e) => clean(e.getAttribute('aria-label') || (e.querySelector(':scope > .pm51-field-label, :scope > legend') || {}).textContent || '');
-			// the row's own composite editor: a group/list/fieldset in its value slot labelled with the row's label
+			// the row's own named editor: a group/list/fieldset in its value slot labelled with the row's label
 			const groupOf = (box, own) => {
 				for (const g of box.querySelectorAll('[role="list"],[role="group"],[role="region"],fieldset')) {
 					if (!g.getClientRects().length) continue;
 					const lab = stated(g);
 					if (lab && lab === own) return lab;
+				}
+				return '';
+			};
+			// a labelled field the control sits inside, within its row ("Service and model")
+			const nestedOf = (el, row) => {
+				for (let e = el && el.parentElement; e && e !== row && row.contains(e); e = e.parentElement) {
+					const lab = stated(e);
+					if (lab) return lab;
 				}
 				return '';
 			};
@@ -71,6 +79,7 @@ for (const surface of ['normal', 'sandbox']) {
 					own,
 					named,
 					group: groupOf(box, clean(own)),
+					nested: nestedOf(naming || ctl, row),
 					names: ctls.map((c) => { const n = c.closest('[aria-label]'); return clean(n ? n.getAttribute('aria-label') || '' : ''); }),
 				});
 			}
