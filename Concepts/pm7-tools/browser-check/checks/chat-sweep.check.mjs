@@ -42,6 +42,13 @@ export const tests = {
   const projectLook=x=>{const fam=familyOf(x.project.family);if(!fam)return '';
    const m=/\blight\b/i.test(x.project.mode||'')?'light':/\bdark\b/i.test(x.project.mode||'')?'dark':(x.dark?'dark':'light');
    return fam+'-'+m;};
+  /* 824: the frame is already on the page before the baseline below navigates it again, so a look lost between the two
+     loads was taken as the look the run saved (PM7KIT-824-LOST-BEFORE-BASELINE). The first load is read here and the
+     baseline must paint the same look. The sandbox attribute is applied to the frame after its first document, so on
+     that surface the first load is a normal document with storage and is not held to the opaque one. */
+  const firstA=await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready,null,{timeout:30000}).then(()=>look()).catch(()=>null);
+  await t.page.waitForTimeout(200);
+  const firstB=firstA?await look():null;
   if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
   // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
   //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
@@ -60,6 +67,10 @@ export const tests = {
   await t.check('the run boots in the look it saved ('+savedLook+')',
    !!bootB.chosen&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
    JSON.stringify({bootA,bootB,savedLook}));
+  /* 824: a look lost on the navigation between the first load and the baseline is caught here: both loads are named */
+  await t.check('the bootstrap paints what the frame\'s first load did ('+lookOf(firstB||bootB)+')',
+   Number(t.args.sandbox)===1||(!!firstB&&lookOf(firstB)===lookOf(bootB)),
+   JSON.stringify({firstA,firstB,bootB,sandbox:Number(t.args.sandbox)===1?'the sandbox attribute lands after the first document, so its first load is not held':false}));
   // the run's saved Project rows, put back after SW01 so the rest of this file still opens in the run's own look
   const inherited=await f.evaluate(()=>{
    const s=PM12_KIMI.getState().settings||{};
