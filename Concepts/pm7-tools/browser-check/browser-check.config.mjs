@@ -44,7 +44,16 @@ export default (ctx) => {
 	// Set true when this test has asked for a size (t.viewport, page.setViewportSize, or t.newContext({viewport})).
 	// Reset at each test; the default page's setViewportSize is wrapped once.
 	let viewportChosen = false;
-	let sizeWrapped = false;
+	// A size set on any page this test opened counts as a size the check asked for (SOL-KITLEAK2-K3). Only the default
+	// page's setter was wrapped, so a size set on a page from t.newContext was thrown away by the next open's reset to
+	// the config viewport. Tracked once per page, whatever page or context it came from.
+	const trackSize = (pg) => {
+		if (!pg || pg.__pmSizeTracked) return pg;
+		pg.__pmSizeTracked = true;
+		const setSize = pg.setViewportSize.bind(pg);
+		pg.setViewportSize = async (size) => { viewportChosen = true; return setSize(size); };
+		return pg;
+	};
 	// True until this test's first t.app.open(): only that open resets the saved look and the viewport. Later
 	// opens in the same test keep both, so a reopen/reload stand-in still sees what the check saved.
 	let firstOpen = true;
@@ -146,12 +155,13 @@ export default (ctx) => {
 			const orig = t.viewport.bind(t);
 			t.viewport = async (w, h) => { viewportChosen = true; return orig(w, h); };
 			const newContext = t.newContext.bind(t);
-			t.newContext = async (opts = {}) => { if (opts && 'viewport' in opts) viewportChosen = true; return newContext(opts); };
-			if (!sizeWrapped) {
-				sizeWrapped = true;
-				const setSize = t.page.setViewportSize.bind(t.page);
-				t.page.setViewportSize = async (size) => { viewportChosen = true; return setSize(size); };
-			}
+			t.newContext = async (opts = {}) => {
+				if (opts && 'viewport' in opts) viewportChosen = true;
+				const made = await newContext(opts);
+				trackSize(made && made.page);
+				return made;
+			};
+			trackSize(t.page);
 		},
 		afterEach: async (t) => {
 			if (![
