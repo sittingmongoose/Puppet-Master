@@ -62,7 +62,17 @@ async function retired(f, id) {
 }
 async function notRetired(t, f, id) {
 	if (!(await retired(f, id))) return true;
-	await t.check(`${id} is retired by the build's placement (retire_ids), so this case is not applicable`, true, 'retired: drawn nowhere');
+	/* FO167R3-L3: this branch used to assert true from the placement entry alone, so a retired row that was still drawn
+	   or still found by search passed. A retired row is drawn nowhere and found by no search, so both are measured:
+	   its own element before and after a reveal (the search's own route), and what PM51.revealSetting answers for it. */
+	const before = await f.evaluate((i) => ({
+		drawn: document.querySelectorAll(`[id="setting-${i}"], [data-setting-id="${i}"]`).length,
+		found: !!(window.PM51 && typeof PM51.revealSetting === 'function' && PM51.revealSetting(i)),
+	}), id);
+	await t.page.waitForTimeout(500);
+	const after = await f.evaluate((i) => document.querySelectorAll(`[id="setting-${i}"], [data-setting-id="${i}"]`).length, id).catch(() => -1);
+	await t.check(`${id} is retired by the build's placement (retire_ids): drawn nowhere and found by no search`, before.drawn === 0 && before.found === false && after === 0,
+		`drawn ${before.drawn}, found by a reveal ${before.found}, drawn after a reveal ${after}`);
 	return false;
 }
 async function tab(t, f, ws, label) {
