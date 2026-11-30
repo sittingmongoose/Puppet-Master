@@ -23,8 +23,9 @@ export const tests={
    const head=await sheet.evaluate(e=>({filter:getComputedStyle(e.querySelector('.pmx-pip-pup')).filter,ids:e.querySelectorAll('.pmx-pip-host [id]').length}));
    await t.check(look+' SW20 head stays id-free',head.ids===0);
    if(look.startsWith('glass'))await t.check(look+' SW20 glow and shadow',(head.filter.match(/drop-shadow/g)||[]).length===2);
-   const pure=await f.evaluate(()=>['idle','happy','alert','error','sleep','think','watch','oops'].every(m=>{const a=PM56_SHELL.pmxPipHost('crew',m);return a===PM56_SHELL.pmxPipHost('crew',m)&&!/(?:\bid=|url\(#)/.test(a)}));
-   await t.check(look+' SW20 eight faces deterministic and no SVG refs',pure);
+   // PM7-STANDING-46: name the face and the reason, so a failure is not a bare 'condition was false'
+   const pure=await f.evaluate(()=>{const out={differs:[],ids:[]};for(const m of ['idle','happy','alert','error','sleep','think','watch','oops']){const a=PM56_SHELL.pmxPipHost('crew',m),b=PM56_SHELL.pmxPipHost('crew',m);if(a!==b)out.differs.push(m);if(/(?:\bid=|url\(#)/.test(a))out.ids.push(m)}return out});
+   await t.check(look+' SW20 eight faces deterministic and no SVG refs',pure.differs.length===0&&pure.ids.length===0,'two calls differ for '+JSON.stringify(pure.differs)+', SVG id or url(#) for '+JSON.stringify(pure.ids));
    if(look.startsWith('retro'))await t.check(look+' sheet has movable face',await face.count()>0);
    await f.evaluate(()=>PM56_APP.ctx().closeDialog());
   }
