@@ -1951,7 +1951,8 @@ canonical_text: >-
   missing-dependency inventory and the remote binding have provenance: gap; gap_note: backup_restore_command_request
   has no source-repository, expected-source-revision, missing-dependency or remote-binding properties, so the
   cmd.backup.history.complete request branch requires only the selected Project, source Host and environment,
-  initiating client and FileSafe decision refs; adding those fields is a schema task for the Backup/Restore owner.
+  initiating client and FileSafe decision refs; adding those fields is a schema task for the Backup/Restore owner,
+  and until then where admission takes the four facts the first acceptance criterion binds from is part of this gap.
   Completion is an effectful operation separate from browse, verification, restore and activation. The
   resulting native closure must be recaptured and verified before a new complete-coverage claim; existing incomplete
   snapshots and receipts retain their historical truth. Its failure codes are those of

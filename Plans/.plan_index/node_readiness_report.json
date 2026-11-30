@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T09:29:01Z",
+  "generated_at_utc": "2026-11-30T18:17:00Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -5720,8 +5720,8 @@
         "source_location": {
           "heading": "BRS-030 — Verify depth and plan resolution (2026-09-27)",
           "heading_level": 2,
-          "heading_line": 2484,
-          "line": 2492,
+          "heading_line": 2485,
+          "line": 2493,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5731,8 +5731,8 @@
         "source_location": {
           "heading": "BRS-031 - Background Backup Capture And The Shown Loss Window",
           "heading_level": 3,
-          "heading_line": 2547,
-          "line": 2549,
+          "heading_line": 2548,
+          "line": 2550,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5742,8 +5742,8 @@
         "source_location": {
           "heading": "BRS-032 - New Project backup choice and first policy",
           "heading_level": 3,
-          "heading_line": 2630,
-          "line": 2632,
+          "heading_line": 2631,
+          "line": 2633,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5753,8 +5753,8 @@
         "source_location": {
           "heading": "BRS-033 - Archive pause, app custody and conversion-aware restore",
           "heading_level": 3,
-          "heading_line": 2712,
-          "line": 2714,
+          "heading_line": 2713,
+          "line": 2715,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -47917,7 +47917,7 @@
       {
         "actual": "196e062d4fb5dd38b28bbed93d6370e3c9205a29169533116b28d46d2c3cc8e2",
         "error": "pnc019_source_hash_stale",
-        "expected": "7d1147033f996a0d2b9b15edc7efc26c8f550ce71fd52938cfc2ea164c8a1758",
+        "expected": "ccee6485cba55bc2bc56dcdeed5a368bf88037628083fa17f514533d3cb1a48c",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -47953,7 +47953,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "8460906c2430228ba38a756d2dc18fdaf7aab27be6b19359829fc75f4639844f",
+        "expected": "1a0bc3836d8631afea2046cd37cc3fb8a79d5a1ce131d125e96aba0472fc9a38",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -47989,20 +47989,12 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "5a1c070b9f0afc24848a6da357c73c6b5ede42b5e563044f0dd0181a62616b6f",
+        "expected": "06e31888c0e5f0f5865021c3e2713dcf4d4419161b113d26eed8fe6ecaa5d40c",
         "source_path": "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/00-plans-index.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Automated_Testing_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Back_Seat_Driver.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48034,19 +48026,7 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/DRY_Rules.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Decision_Log.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Executor_Protocol.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/FileManager.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48059,26 +48039,6 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Forge_Integrations.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Formatters_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/GUI_Rebuild_Requirements_Checklist.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/GitHub_Integration.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Goal_Runtime_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/LSPSupport.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48106,19 +48066,11 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Orchestrator_Page.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/PRD_Builder.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Permissions_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Personas.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48130,19 +48082,7 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Planning_Wizard.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Plugins_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Project_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Prompt_Pipeline.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48162,15 +48102,7 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Server_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Settings_System.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48182,14 +48114,6 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Source_Control_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Tools.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48198,27 +48122,7 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Widget_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Wiring_Matrix.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Wiring_Matrix.production.exclusions.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Wiring_Matrix.production.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/WorktreeGitImprovement.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/agent-rules-context.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48226,31 +48130,7 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/assistant-memory-subsystem.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/automation_authority_contracts.schema.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/event_family_registry.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/event_family_registry.schema.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/human-in-the-loop.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/interview-subagent-integration.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/newtools.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48262,27 +48142,7 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/prd_planning_runtime_contracts.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/projects_refresh_command_bindings.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/rewrite-tie-in-memo.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/settings_inventory.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/storage-plan.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/storage_value_registry.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48293,11 +48153,29 @@
         "source_path": "Plans/usage-feature.md"
       },
       {
-        "error": "event_authority_currentness_validator_drift",
-        "validator_path": "scripts/pm-event-authority-currentness.py"
+        "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
+        "error": "event_authority_closure_census_mismatch",
+        "recomputed_sha256": "3a78290e346ab6b3868cc068aeb4e06d42d441ef74b75a84781929080b0986ae"
       },
       {
-        "error": "event_authority_currentness_live_registry_drift"
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/.audits/event-authority-2026-08-12/closed-world-census/denominator/FRESH_CENSUS_DENOMINATOR.json",
+        "pin": "denominator_sha256"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
+      },
+      {
+        "detail": "missing input: reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+        "error": "event_authority_closure_input_invalid",
+        "section": "depth"
+      },
+      {
+        "detail": "missing input: reports/event-authority-20261124/s6-ledger/TOKEN_DISPOSITIONS.jsonl",
+        "error": "event_authority_closure_input_invalid",
+        "section": "token_ledger"
       },
       {
         "bulk_registration_allowed": false,
