@@ -714,16 +714,15 @@ const ARM_MORE = () => {
 		if (!sum || !root.contains(sum) || sum.parentElement.open) return;
 		const d = sum.parentElement, body = d.querySelector(':scope > .pm51-advanced-body');
 		/* every opening is its own attempt, so a retry inherits nothing from the opening before it */
-		const A = { n: R.attempts.length + 1, deferred: R.deferred, closedClick: !d.open };
+		const A = { n: R.attempts.length + 1, deferred: R.deferred, closedClick: !d.open, animations: 0 };
 		A.pendingClick = d.querySelectorAll('[data-o55-fill="pending"]').length;
 		A.reduced = document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 		R.attempts.push(A); R.pending = A;
-		/* Native Reduced Motion has no animation; toggle is delivered after its default action/fill, so the sections
-		   are read in the first frame that shows them and the row is collected after it. */
-		if (A.reduced) d.addEventListener('toggle', () => queueMicrotask(() => {
-			requestAnimationFrame(() => { A.sections = readSections(body); });
-			collect(body, A);
-		}), { once: true });
+		/* The click's first frame, scheduled here so it is the same frame whichever way the product opens: with its own
+		   animation (the hook below records it) or natively under Reduced Motion. The sections are read as that frame is
+		   painted, and a native opening is collected from there. Reading them after the async `toggle` task instead let
+		   glass.js adopt in half the Reduced Motion cells, and the Glass rows then had nothing to measure. */
+		requestAnimationFrame(() => { A.sections = readSections(body); if (!A.animations) collect(body, A); });
 	};
 	window.addEventListener('click', click, true);
 	const beforeDefault = e => {
@@ -777,10 +776,10 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		for (let n = 1; n <= 3; n++) {
 			r = (await opening(n)) || {};
 			tried.push(`#${n} ${r.sections ? `${r.sections.unadopted} of ${r.sections.cards.length} unadopted, widest border ${r.sections.widest}px` : 'no sections read'}${r.animations ? '' : ', no opening animation'}`);
-			if (measured(r) && (!glass || expectedReduced || r.sections.unadopted > 0)) break;
+			if (measured(r) && (!glass || r.sections.unadopted > 0)) break;
 			t.log(`${label}: opening ${n} was not usable (${r.sections ? `every section already adopted by Glass (${r.sections.unadopted} unadopted)` : `no sections were read${r.animations ? '' : ' and the product opened without an animation'}`}); taking the opening again from a rebuilt chapter`);
 		}
-		const couldMeasure = !glass || expectedReduced || !!(measured(r) && r.sections.unadopted > 0);
+		const couldMeasure = !glass || !!(measured(r) && r.sections && r.sections.unadopted > 0);
 		const sections = (r.sections && r.sections.cards) || [];
 		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
 		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
