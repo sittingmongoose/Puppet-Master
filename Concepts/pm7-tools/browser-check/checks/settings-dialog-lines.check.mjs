@@ -17,7 +17,10 @@
 //   lines  — every copy keeps the line count its words drew on the base, keyed by title, role and words (never a
 //            DOM path). The base drew every confirm's message twice (subtitle and an info or danger strip, before
 //            FO-154), so a warning's strip is compared with the base's strip and a plain confirm's subtitle with the
-//            base's subtitle. It must compare the item's own example in every cell.
+//            base's subtitle. It must compare the item's own example in every cell, and every listed dialog must be
+//            compared in every cell: a dialog whose words have no base row (reworded since the base) or that draws no
+//            copy part at all fails the cell, so a rewording has to be re-recorded, never silently dropped
+//            (FO176R-L3).
 // The baseline is checks/settings-dialog-lines.lines.json: the dialog list a walk found (--set listOut=<json>) and
 // the lines that list drew on a build of 9b212f7aa9 (--set record=<json> --set dialogs=<list> --set walk=0, per
 // surface; cells merge). --set lineBaseline=<json> compares against another recording; --set out=<json> keeps the
@@ -513,7 +516,19 @@ for (const surface of ['normal', 'sandbox']) {
 							if (EXAMPLE.test(k.split('|')[0])) example += 1;
 							if (n > b) { grew.push({ id, k, base: b, now: n }); diffs.push({ id, k, base: b, now: n }); }
 						}
-						if (nobase) t.log(`${id}: ${nobase} copy rows have no base row (new or reworded since the base)`);
+						/* FO176R-L3: a row with no base row is a dialog whose words changed since the base, and a listed dialog
+						   that draws no copy part in this cell dropped out of the comparison. Both used to be a log line only, so a
+						   rewording left that dialog silently uncompared while every cell still passed. Now the comparison must
+						   cover every listed dialog in every cell, and no drawn row may be without a base row. */
+						const listed = [...new Set(items.map((x) => x.title))].filter((x) => !retiredTitles.has(x));
+						const drawn = new Set(Object.keys(rows).map((k) => k.split('|')[0]));
+						const uncovered = listed.filter((x) => !drawn.has(x));
+						const noBase = Object.keys(rows).filter((k) => !base || base[k] === undefined);
+						await t.check(`${id}: every listed dialog is compared against a base row (${listed.length - uncovered.length} of ${listed.length} dialogs)`,
+							!!base && nobase === 0 && uncovered.length === 0,
+							!base ? 'no baseline cell' : [noBase.length ? `${noBase.length} row(s) with no base row: ${noBase.slice(0, 3).map((k) => k.slice(0, 60)).join(' | ')}` : '',
+								uncovered.length ? `${uncovered.length} listed dialog(s) drew no copy: ${uncovered.slice(0, 3).join(' | ')}` : ''].filter(Boolean).join(' · ')
+								|| `${compared} rows compared, 0 with no base`);
 						if (!exampleRetired) await t.check(`${id}: the item's own example is compared`, example > 0, `"Delete all memories?" rows compared: ${example}`);
 						await t.check(`${id}: every dialog's copy keeps the base's line count (${compared} compared)`, held && !!base && compared > 0 && grew.length === 0,
 							!base ? 'no baseline cell' : grew.slice(0, 5).map((d) => `${d.k.slice(0, 70)} ${d.base}->${d.now}`).join(' | ') || (held ? 'nothing compared' : 'look not held'));
