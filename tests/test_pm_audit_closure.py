@@ -1344,6 +1344,51 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         self.assertEqual(validation["errors"], [], validation)
         self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
 
+    def test_registry_pin_batch_survives_a_rebase_of_its_append(self) -> None:
+        """T326 (T308 Opus high r3 finding 3): a rebase of the commit that added a batch moves the
+        adding commit. The batch is rebuilt from the rebased append, so the rows keep their links."""
+        m = pm_audit_closure
+        self.prepare_same_file_records()
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        appended = self.commit("one append of all three")
+        parent = self.git("rev-parse", f"{appended}^")
+        base_branch = self.git("rev-parse", "--abbrev-ref", "HEAD")
+        self.git("checkout", "-q", "-b", "append-branch", appended)
+        # The mainline moves on an unrelated file while the append waits, so the rebase is clean.
+        self.git("checkout", "-q", "-B", base_branch, parent)
+        (self.root / "Plans" / "unrelated.md").write_text("An unrelated Plans file.\n", encoding="utf-8")
+        self.commit("an unrelated Plans change")
+        self.git("checkout", "-q", "append-branch")
+        with patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-11-02T12:00:00 +0000"}):
+            self.git("rebase", "-q", base_branch)
+        self.assertNotEqual(self.git("rev-parse", "HEAD"), appended)
+        self.assertEqual(self.git("show", "-s", "--format=%at", "HEAD"),
+                         self.git("show", "-s", "--format=%at", appended))
+        validation = m.validate_registry(self.registry)
+        self.assertEqual(validation["errors"], [], validation)
+        self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
+
+    def test_one_records_files_rows_in_two_commits_leave_the_first_half_stale(self) -> None:
+        """T326 (T308 Opus high r3 finding 3): rows of one records file that two commits add are one
+        batch per commit. The first half's row-set pin goes stale when the second half lands, so the
+        append that would add it is refused until the earlier half is re-audited."""
+        m = pm_audit_closure
+        self.prepare_same_file_records()
+        code, report = self.append(only="a,b")
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 2, []), report)
+        self.commit("the first half of the records file")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        key = m.REGISTRY_BATCH_ANCHOR
+        self.assertEqual(rows[3]["hashes"][key]["members"], [rows[3]["closure_id"], rows[4]["closure_id"]])
+        self.assertEqual(m.validate_registry(self.registry)["errors"], [])
+        code, report = self.append(only="c")
+        self.assertEqual((code, report["appended"]), (1, 0), report)
+        self.assertTrue(any(e.startswith(f"candidate registry would not validate: {self.registry_ref}:4: "
+                                          "owner_evidence_hashes") and "is stale" in e
+                            for e in report["errors"]), report)
+        self.assertEqual(len([line for line in self.registry.read_bytes().splitlines()]), 5)
+
     def test_registry_pin_batch_rows_cannot_swap_their_lines(self) -> None:
         """T335 (Astra low 2): two committed batch rows exchanging physical registry lines is
         reported. A committed row sits at the line its append wrote it on, so the order of a batch
