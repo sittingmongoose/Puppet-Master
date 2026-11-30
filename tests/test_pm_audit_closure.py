@@ -1465,11 +1465,13 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
                                 for e in validation["errors"]), validation)
         self.assertEqual(validation["superseded_lines"], [], validation)
 
-    def test_merge_only_introduction_of_a_batch_records_no_append(self) -> None:
-        """T326 review (SOL62MAX scripts, non-stopping note): the duplicate-append case merges rows
-        that both parents already hold. A merge commit that first writes the rows is not in
-        `git log --no-merges`, so it records no introduction at all. This pins that outcome until
-        the T325 shape is decided: the rows validate and no append is attributed to them."""
+    def test_merge_only_introduction_of_a_batch_is_its_append(self) -> None:
+        """T325 (T308 review Opus high r3 finding 2), the shape the T326 review found uncovered: the
+        duplicate-append case merges rows both parents already hold, and a merge commit that first
+        writes the rows is not in `git log --no-merges`. Read without merges, those rows had no
+        adding commit at all and counted as uncommitted for good. The merge is now their append: it
+        is the introduction of each row, at the line it wrote, and a row that later moves is
+        reported."""
         m = pm_audit_closure
         self.prepare_same_file_records()
         code, report = self.append()
@@ -1489,13 +1491,27 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         write_jsonl(self.registry, rows)
         self.git("add", "Plans")
         self.git("commit", "-qm", "a merge that first writes the batch")
+        merge = self.git("rev-parse", "HEAD")
         self.assertEqual(len(self.git("rev-list", "--parents", "-n", "1", "HEAD").split()), 3)
         self.assertEqual(self.git("log", "--no-merges", "--oneline", "--", self.registry_ref).count("\n"), 0)
         introduced = m._introduced_registry_rows(self.root, self.registry_ref, "HEAD")
-        self.assertEqual([row["closure_id"] for row in introduced.values()], [], introduced)
+        self.assertEqual(sorted(row["closure_id"] for row in introduced.values()),
+                         sorted(row["closure_id"] for row in rows[3:]), introduced)
+        introductions = m._registry_introductions(self.root, self.registry_ref, "HEAD")
+        for line, row in enumerate(rows[3:], 4):
+            self.assertEqual(m._row_append_commit(self.root, introductions, row), (merge, line))
         validation = m.validate_registry(self.registry)
         self.assertEqual(validation["errors"], [], validation)
         self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
+        # The merge is read as the append, so a batch row that moved is reported (T335's rule).
+        swapped = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        swapped[3], swapped[4] = swapped[4], swapped[3]
+        write_jsonl(self.registry, swapped)
+        self.commit("swap two rows the merge wrote")
+        moved = m.validate_registry(self.registry)
+        for line in (4, 5):
+            self.assertTrue(any(e.startswith(f"{self.registry_ref}:{line}: registry_batch_anchor cannot be rebuilt")
+                                and "does not sit at" in e for e in moved["errors"]), moved)
 
     def test_registry_pin_batch_reads_an_added_row_with_leading_whitespace(self) -> None:
         """T327 (T308 Neon xhigh r3 F1): an added row is read from its own text, not from a `+{`
