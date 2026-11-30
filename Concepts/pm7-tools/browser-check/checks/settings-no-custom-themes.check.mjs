@@ -36,6 +36,11 @@ const PAINT = () => {
 	return JSON.stringify({ attrs: [...h.attributes].filter((a) => a.name !== 'style').map((a) => a.name + '=' + a.value).sort(), style: h.getAttribute('style') || '',
 		accent: cs.getPropertyValue('--accent').trim(), font: b.fontFamily, size: b.fontSize, rowPad: row ? getComputedStyle(row).paddingTop + ' ' + row.getBoundingClientRect().height : '' });
 };
+/* a saved value matches the value it was changed to: a choice control's value may carry a mode after it or word it
+   differently, but a number control's is that number exactly (Text size takes values between 10 and 24, so 17.5 saves
+   as 17.5 and must not pass as 17) */
+const SAVED = (c, was, now) => String(now) !== String(was) && (c.kind === 'number' ? String(now) === c.to
+	: String(now) === c.to || String(now).startsWith(c.to) || String(now).toLowerCase().replace(/[^a-z0-9]/g, '') === c.to.toLowerCase().replace(/[^a-z0-9]/g, '') || Number(now) === Number(c.to));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function settings(t, surface) {
@@ -153,7 +158,7 @@ for (const surface of ['normal', 'sandbox']) {
 			await sleep(900);
 			const now = await f.evaluate((i) => PM51.value(i), c.id);
 			const after = await f.evaluate(PAINT);
-			await t.check(`(5) ${c.id} changed by ${how} to ${c.to} is saved`, String(now) !== String(was) && (String(now) === c.to || String(now).startsWith(c.to) || String(now).toLowerCase().replace(/[^a-z0-9]/g, '') === c.to.toLowerCase().replace(/[^a-z0-9]/g, '') || Number(now) === Number(c.to)), `${JSON.stringify(was)} -> ${JSON.stringify(now)}`);
+			await t.check(`(5) ${c.id} changed by ${how} to ${c.to} is saved`, SAVED(c, was, now), `${JSON.stringify(was)} -> ${JSON.stringify(now)}`);
 			await t.check(`(5) ${c.id} changed to ${c.to} changes what the page paints`, after !== before, `before ${before}\nafter ${after}`);
 		}
 	});
