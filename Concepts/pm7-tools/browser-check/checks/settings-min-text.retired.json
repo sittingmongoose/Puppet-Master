@@ -24,19 +24,19 @@
    "context": "General Appearance, desktop  › App & Input",
    "row": "span|Manage your themes",
    "id": "general.visual.manage-custom-themes",
-   "why": "The same row as the 'General › App & Input' entry, in the state name the 860 and 1280 px cells record: below the rail's wide layout the chapter link's own words are cut to 28 characters ('General Appearance, desktop ' plus the arrow), and the walk names the state from those words. A separate entry because the key is the state the baseline stores, not a pattern over it. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.manage-custom-themes; o55/placement.d/60-app-input.json lists it in retire_ids."
+   "why": "The same row as the 'General › App & Input' entry, in the state name the 740, 1280 and 1920 px cells record: there the chapter link's own words are cut to 28 characters ('General Appearance, desktop ' plus the arrow), and the walk names the state from those words. At 860 px the rail shows the short name instead, so those cells record 'General › App & Input' and are covered by that entry. A separate entry because the key is the state the baseline stores, not a pattern over it. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.manage-custom-themes; o55/placement.d/60-app-input.json lists it in retire_ids."
   },
   {
    "context": "General Appearance, desktop  › App & Input",
    "row": "button|Basic Dark",
    "id": "general.visual.custom-theme-base",
-   "why": "The same button as the 'General › App & Input' entry, in the 28-character state name the 860 and 1280 px cells record. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
+   "why": "The same button as the 'General › App & Input' entry, in the 28-character state name the 740, 1280 and 1920 px cells record. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
   },
   {
    "context": "General Appearance, desktop  › App & Input",
    "row": "button|Basic Light",
    "id": "general.visual.custom-theme-base",
-   "why": "The same button as the 'General › App & Input' entry, in the 28-character state name the 860 and 1280 px cells record. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
+   "why": "The same button as the 'General › App & Input' entry, in the 28-character state name the 740, 1280 and 1920 px cells record. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
   },
   {
    "context": "home",

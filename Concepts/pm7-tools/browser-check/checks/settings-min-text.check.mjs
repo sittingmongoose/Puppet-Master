@@ -36,13 +36,22 @@
 //          themes' row and 'Custom Theme Starting Point's two choice buttons, listed in the App & Input state and
 //          in the 740 px 'home' state that measures the whole stage). --set retired=<json>|none names another
 //          file or turns the list off; a listed entry no cell exercises is reported.
+//          A listed entry is counted as gone only when the cell proves it is in the recorded state: every other
+//          row that state recorded is drawn where the cell reads it, the workspace that holds the listed rows is
+//          opened again at the end of the cell and read to a stable answer (at least twice, up to four times)
+//          with the listed rows still absent and the state's own rows still drawn there, and the page defines no
+//          row (`#setting-<id>`) and no control (`[data-setting="<id>"]`) for the entry's setting id. Any of
+//          those missing fails the cell — "state not reached", "still drawn on the second pass" or "the setting
+//          is still defined" — and is never a pass: the second pass and the id query are what catch a section
+//          the first read merely missed (sol-recheck-minpin: committed main reported 3/3 taken off at normal
+//          Glass Dark 1920x1080 and sandbox NieR Dark 1920x1080).
 // A control that is built to ellipsize its own text (text-overflow: ellipsis: resource names and meta) is
 // exempt from the cut rule and still held to its line count.
 //   browser-check run Concepts/pm7-tools/browser-check/checks/settings-min-text.check.mjs --set page=<build>
 // --set only=size|cut|lines, --set looks=a,b,c, --set fitLooks=a,b,c, --set widths=740x900,860x900,1280x500,
 // --set strict=1, --set list=1 (logs every sub-11 px element and asserts no size),
 // --set lineBaseline=<main-lines.json> [--set record=<out.json>] [--set out=<comparison.json>]
-// --set retired=<json>|none
+// --set retired=<json>|none [--set hideListed=1]
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LOOKS } from '../browser-check.config.mjs';
@@ -239,6 +248,16 @@ const LAYOUT_ALL = () => {
 	document.head.appendChild(s);
 };
 
+/* The page's own mark for a setting: its row carries `#setting-<id>` and its controls carry
+   `data-setting="<id>"`. A page that still defines the setting has them even where no line was laid out, which is
+   what makes this a proof that the setting is gone rather than another sample that may have missed it.
+   Self-contained: serialized into the page alone. */
+const SETTING_ROWS = ([ids]) => ids.map((id) => ({
+	id,
+	row: !!document.getElementById(`setting-${id}`),
+	controls: document.querySelectorAll(`[data-setting="${id}"]`).length,
+}));
+
 /* Every element that draws its own words, the lines it draws them on, the size they are painted at, and (for the
    baseline) how full its fullest line was against the box's content width. Self-contained: serialized into the
    page alone. `minRatio` keeps a line that could gain a line when its glyphs grow 4.8% (10.5 -> 11 px): a line
@@ -286,6 +305,20 @@ const LINES = ([minRatio, only, ws]) => {
 		rows.push({ p, t: text.slice(0, 90), f: +parseFloat(cs.fontSize).toFixed(2), n: lines, w: +width.toFixed(1), r: width > 0 ? +(fullest / width).toFixed(3) : 0 });
 	}
 	return { rows };
+};
+
+/* A hook for showing the retirement proof's bite: --set hideListed=1 hides the listed rows and their controls in
+   the page without retiring the setting, so the state is still reached, the rows are unsampled, and the page still
+   defines them. The check must fail the cell ("the setting is still defined"), never count them as gone — the
+   same channel a late or unlaid-out section leaves open. Self-contained: serialized into the page alone. */
+const HIDE_LISTED = ([ids]) => {
+	const prior = document.getElementById('pm-listed-hidden');
+	if (prior) prior.remove();
+	if (!ids.length) return;
+	const s = document.createElement('style');
+	s.id = 'pm-listed-hidden';
+	s.textContent = ids.map((id) => `#setting-${id}, [data-setting="${id}"] { display: none !important; }`).join('\n');
+	document.head.appendChild(s);
 };
 
 const settle = (t, ms = 350) => t.page.waitForTimeout(ms);
@@ -360,6 +393,33 @@ async function settled(f, ws, tabId) {
 		window.__pmLineSig = sig;
 		return prev === sig;
 	}, ws, { polling: 'raf', timeout: 4000 }).catch(() => {});
+}
+
+/* The second pass a retirement needs: reopen the workspace that holds the listed rows — long after the look was
+   set and after every other state of the cell was walked — and read it to a stable answer. At least two reads and
+   up to four, so a render still settling is never read as an absence. Returns the rows that read saw and how many
+   reads it took. */
+async function confirmListed(t, f, ratio, keys, anchors) {
+	const out = { rows: [], reads: 0 };
+	if (!keys.length) return out;
+	await f.evaluate(() => window.PM51.go('general', 'app-input'));
+	await f.waitForFunction(() => {
+		const b = document.querySelector('[data-continuous-workspace-body="app-input"]');
+		return !!b && b.getAttribute('data-workspace-mounted') === 'true';
+	}, null, { timeout: 15000 }).catch(() => {});
+	await settled(f, 'app-input');
+	await settle(t, 500);
+	let prev = '';
+	for (let i = 0; i < 4; i++) {
+		const r = await f.evaluate(LINES, [ratio, [...keys, ...anchors], 'app-input']);
+		out.reads++;
+		out.rows = r.rows;
+		const sig = r.rows.map((x) => x.p).sort().join(' | ');
+		if (i > 0 && sig === prev) break;
+		prev = sig;
+		await settle(t, 400);
+	}
+	return out;
 }
 
 async function walkSettings(t, f, visit) {
@@ -671,6 +731,14 @@ for (const surface of ['normal', 'sandbox']) {
 						for (const [row] of rows) keys.add(headKey(where, row));
 						wants.set(source, keys);
 					}
+					/* What this cell's baseline lists: the entries it should take off, their row keys, and the
+					   App & Input rows a retirement is anchored on (that state's own rows, never the listed ones). */
+					const cellEntries = [...listedRetired.values()].filter((e) => (base?.[e.context] || []).some((r) => r[0] === e.row));
+					const listedRowsOfCell = new Set(cellEntries.map((e) => e.row));
+					const listedKeysOfCell = [...listedRowsOfCell];
+					const apCtx = Object.keys(base || {}).find((k) => k === 'General › App & Input' || k === 'General Appearance, desktop  › App & Input') || '';
+					const anchors = [...new Set((base?.[apCtx] || []).map(([p]) => headKey(apCtx, p)).filter((p) => !listedRowsOfCell.has(p)))];
+					if (t.args.hideListed && cellEntries.length) await f.evaluate(HIDE_LISTED, [[...new Set(cellEntries.map((e) => e.id))]]);
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
 						const r = await f.evaluate(LINES, [ratio, [...(wants.get(where) || [])], ws]);
@@ -687,10 +755,23 @@ for (const surface of ['normal', 'sandbox']) {
 					else {
 						if (!base) { cellsWithoutBaseline++; diffs.push({ id, why: 'no baseline cell' }); return; }
 						let compared = 0, resized = 0, renamedRows = 0;
-						/* the listed retired entries this cell's baseline holds, how many are gone as listed, and any
-						   still drawn in their own state */
+						/* the listed retired entries this cell's baseline holds, how many are gone as listed, and
+						   every way a retirement can fail to be proven */
 						let listedHere = 0, retiredTaken = 0;
 						const stillDrawn = [];
+						const secondPass = [];
+						const notReached = [];
+						const settingDefined = [];
+						let confirm = { rows: [], reads: 0 };
+						let settingRows = [];
+						if (cellEntries.length) {
+							confirm = await confirmListed(t, f, ratio, listedKeysOfCell, anchors);
+							settingRows = await f.evaluate(SETTING_ROWS, [[...new Set(cellEntries.map((e) => e.id))]]);
+						}
+						const confirmSeen = new Set(confirm.rows.map((x) => x.p));
+						const confirmAnchorsMissing = anchors.filter((k) => !confirmSeen.has(k));
+						const definedIds = new Map(settingRows.filter((x) => x.row || x.controls).map((x) => [x.id, x]));
+						if (cellEntries.length) t.log(`${id}: second pass ${confirm.reads} reads, ${confirm.rows.length} rows${cellEntries.length ? `, anchors ${anchors.length - confirmAnchorsMissing.length}/${anchors.length}, listed seen ${listedKeysOfCell.filter((k) => confirmSeen.has(k)).join(', ') || 'none'}, setting marks ${settingRows.map((x) => `${x.id} row:${x.row ? 'yes' : 'no'} controls:${x.controls}`).join(' ')}` : ''}`);
 						const byState = new Map(states.map((s) => [s.where, s.rows]));
 						const gone = [];
 						const headStates = new Set(states.filter((s) => s && s.where).map((s) => s.where));
@@ -715,7 +796,9 @@ for (const surface of ['normal', 'sandbox']) {
 								const expected = headKey(s.where, p);
 								const cur = now.get(expected);
 								/* A listed retired entry is keyed by the state the baseline stores it in and the row
-								   key it stores there: in its own state only, never another state's 'Basic Dark'. */
+								   key it stores there: in its own state only, never another state's 'Basic Dark'. It is
+								   counted as gone only with the state reached, the second pass agreeing, and the page
+								   defining no row for its setting — a miss in one sample is never a retirement. */
 								const listed = listedRetired.get(JSON.stringify([s.where, p]));
 								if (listed) {
 									listedHere++;
@@ -723,10 +806,32 @@ for (const surface of ['normal', 'sandbox']) {
 									if (cur) {
 										stillDrawn.push(`${s.where} ${p}`);
 										if (t.args.probe) t.log(`still drawn: ${s.where} ${p} — ${listed.id}`);
-									} else {
-										retiredTaken++;
-										if (t.args.probe) t.log(`retired: ${s.where} ${p} — ${listed.id}`);
+										continue;
 									}
+									const others = baseRows.filter(([q]) => q !== p && !listedRetired.has(JSON.stringify([s.where, q])));
+									const othersMissing = others.filter(([q]) => !now.get(headKey(s.where, q)));
+									if (othersMissing.length) {
+										notReached.push(`${s.where} (${othersMissing.length} of its ${others.length} other recorded rows missing: ${othersMissing.slice(0, 3).map(([q]) => q).join(', ')})`);
+										continue;
+									}
+									if (!anchors.length) { notReached.push(`${s.where} (the cell records no App & Input state to anchor it)`); continue; }
+									if (confirmAnchorsMissing.length) {
+										notReached.push(`${s.where} (the second pass missed ${confirmAnchorsMissing.length} of the ${anchors.length} App & Input rows it anchored on: ${confirmAnchorsMissing.slice(0, 3).join(', ')})`);
+										continue;
+									}
+									if (confirmSeen.has(expected)) {
+										secondPass.push(`${s.where} ${p}`);
+										if (t.args.probe) t.log(`still drawn on the second pass: ${s.where} ${p} — ${listed.id}`);
+										continue;
+									}
+									const defined = definedIds.get(listed.id);
+									if (defined) {
+										if (!settingDefined.some((x) => x.startsWith(`${listed.id} `))) settingDefined.push(`${listed.id} (${defined.row ? `its #setting-${listed.id} row` : ''}${defined.row && defined.controls ? ' and ' : ''}${defined.controls ? `${defined.controls} [data-setting] controls` : ''} still in the page)`);
+										if (t.args.probe) t.log(`setting still defined: ${listed.id} row:${defined.row} controls:${defined.controls}`);
+										continue;
+									}
+									retiredTaken++;
+									if (t.args.probe) t.log(`retired: ${s.where} ${p} — ${listed.id}, proven gone`);
 									continue;
 								}
 								if (!cur) {
@@ -750,12 +855,20 @@ for (const surface of ['normal', 'sandbox']) {
 						const missing = gone.length;
 						missingAll += missing;
 						diffs.push(...gone);
-						counters[id] = { states: states.length, rows: measured, compared, resized, missing, changed: renamedRows, unmatched: unmatched.length, retired: listedHere, retiredTaken };
-						t.log(`${id}: ${states.length} states, ${measured} baseline rows seen, ${compared} of ${resized} resized elements compared, ${missing} gone, ${retiredTaken} of ${listedHere} listed retired gone, ${renamedRows} retexted, ${unmatched.length} baseline states unmatched`);
+						counters[id] = { states: states.length, rows: measured, compared, resized, missing, changed: renamedRows, unmatched: unmatched.length, retired: listedHere, retiredTaken, retiredSecondPass: confirm.reads };
+						t.log(`${id}: ${states.length} states, ${measured} baseline rows seen, ${compared} of ${resized} resized elements compared, ${missing} gone, ${retiredTaken} of ${listedHere} listed retired proven gone, ${renamedRows} retexted, ${unmatched.length} baseline states unmatched`);
 						await t.check(`${id}: every baseline row has its head row (${missing} gone)`, missing === 0,
 							gone.map((d) => `${d.where} ${d.expected}`).join(' | ') || 'every baseline row matched or was explicitly retired');
-						if (listedHere) await t.check(`${id}: every listed retired row is gone (${retiredTaken}/${listedHere} taken off)`, stillDrawn.length === 0,
-							stillDrawn.slice(0, 6).join(' | ') || 'none of them drawn');
+						if (listedHere) {
+							const unproven = [
+								...stillDrawn.map((x) => `still drawn: ${x}`),
+								...secondPass.map((x) => `still drawn on the second pass: ${x}`),
+								...notReached.map((x) => `state not reached: ${x}`),
+								...settingDefined.map((x) => `the setting is still defined: ${x}`),
+							];
+							await t.check(`${id}: every listed retired row is gone (${retiredTaken}/${listedHere} proven)`, unproven.length === 0,
+								unproven.slice(0, 6).join(' | ') || 'none of them drawn and every state reached');
+						}
 						await t.check(`${id}: every resized element keeps its line count (${compared} compared)`, ok && compared > 0 && diffs.filter((d) => d.id === id && d.fix).length === 0, diffs.filter((d) => d.id === id && d.fix).slice(0, 6).map((d) => `${d.where} ${d.text.slice(0, 40)} ${d.base}->${d.fix} lines @${d.width}px`).join(' | ') || 'no element behind the baseline');
 						await t.check(`${id}: every baseline state has its head state (${unmatched.length} unmatched)`, unmatched.length === 0, unmatched.slice(0, 4).map((k) => `${k} (${base[k].length} rows)`).join(' | ') || `${Object.keys(base).length} states matched`);
 					}
