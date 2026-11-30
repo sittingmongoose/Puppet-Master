@@ -5512,10 +5512,22 @@ def _row_append_commit(root: Path, introductions: dict[tuple[str, str], list[tup
     if not entries:
         return None
     first, position = entries[0]
-    if any(not _is_git_ancestor(root, first, other) for other, _ in entries[1:]):
-        raise AnchorError(f"commits that do not descend from one another each add {row.get('closure_id')} to the "
-                          "registry, so the append that wrote it cannot be decided")
-    return first, position
+    if all(_is_git_ancestor(root, first, other) for other, _ in entries[1:]):
+        return first, position
+    # A rebased branch landed while its old tip was also merged: the same row text was added by
+    # commits that do not descend from one another (T324). Neither is the append by topology, so
+    # pick the earliest add deterministically — author date first (a rebase keeps it), then the
+    # commit id, then the registry line — instead of raising on every row of a records file that
+    # pins a row set, which would drop their supersession links.
+    return min(entries, key=lambda entry: (_commit_author_epoch(root, entry[0]), entry[0], entry[1]))
+
+
+def _commit_author_epoch(root: Path, commit: str) -> int:
+    """The author timestamp of `commit`, or a large number when it cannot be read, so the choice
+    among commits that do not descend from one another stays deterministic (T324)."""
+    stamp = _git_bytes(root, "show", "-s", "--format=%at", commit)
+    text = stamp.decode().strip() if stamp else ""
+    return int(text) if text.isdigit() else 1 << 62
 
 
 def _committed_records(root: Path, record_ref: str, adding: str) -> dict[str, Any] | str:
