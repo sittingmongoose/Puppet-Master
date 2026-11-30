@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T20:55:14Z",
+  "generated_at_utc": "2026-11-30T21:19:21Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -27478,8 +27478,8 @@
         "source_location": {
           "heading": "MS-136 - Model Capability Usage Signal Display Contract",
           "heading_level": 3,
-          "heading_line": 10234,
-          "line": 10236,
+          "heading_line": 10236,
+          "line": 10238,
           "path": "Plans/Models_System.md"
         }
       },
@@ -30492,8 +30492,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1118,
-          "line": 1120,
+          "heading_line": 1121,
+          "line": 1123,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -32670,8 +32670,8 @@
         "source_location": {
           "heading": "RAP-026 - Artifacts Index Identity And Open Resolution",
           "heading_level": 3,
-          "heading_line": 723,
-          "line": 725,
+          "heading_line": 724,
+          "line": 726,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32681,8 +32681,8 @@
         "source_location": {
           "heading": "RAP-027 - Goal Runtime Receipt And Verification Evidence Projection",
           "heading_level": 3,
-          "heading_line": 777,
-          "line": 779,
+          "heading_line": 778,
+          "line": 780,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32692,8 +32692,8 @@
         "source_location": {
           "heading": "RAP-029 - Plans-To-Code Receipt And Test Evidence Projection",
           "heading_level": 3,
-          "heading_line": 852,
-          "line": 854,
+          "heading_line": 853,
+          "line": 855,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32703,8 +32703,8 @@
         "source_location": {
           "heading": "RAP-030 - Visible Testing And Compile Evidence Projection",
           "heading_level": 3,
-          "heading_line": 919,
-          "line": 921,
+          "heading_line": 920,
+          "line": 922,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32714,8 +32714,8 @@
         "source_location": {
           "heading": "RAP-031 - Discovery Receipt Browsing, Redaction, And Retention Projection",
           "heading_level": 3,
-          "heading_line": 976,
-          "line": 978,
+          "heading_line": 977,
+          "line": 979,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32747,8 +32747,8 @@
         "source_location": {
           "heading": "RAP-034 - History Runtime Artifact And Evidence Projection",
           "heading_level": 3,
-          "heading_line": 1026,
-          "line": 1028,
+          "heading_line": 1027,
+          "line": 1029,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32758,8 +32758,8 @@
         "source_location": {
           "heading": "RAP-035 - Vision Bridge Derived Description Artifacts",
           "heading_level": 3,
-          "heading_line": 1179,
-          "line": 1181,
+          "heading_line": 1180,
+          "line": 1182,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32769,8 +32769,8 @@
         "source_location": {
           "heading": "RAP-036 - Teacher Activity Transparency Projection",
           "heading_level": 3,
-          "heading_line": 1315,
-          "line": 1317,
+          "heading_line": 1316,
+          "line": 1318,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32780,8 +32780,8 @@
         "source_location": {
           "heading": "RAP-037 - Inline Visualizer Artifact Projection And Export Routing",
           "heading_level": 3,
-          "heading_line": 1438,
-          "line": 1440,
+          "heading_line": 1439,
+          "line": 1441,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32791,8 +32791,8 @@
         "source_location": {
           "heading": "RAP-038 - DRY Method Receipt And Disclosure Projection",
           "heading_level": 3,
-          "heading_line": 1492,
-          "line": 1494,
+          "heading_line": 1493,
+          "line": 1495,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32802,8 +32802,8 @@
         "source_location": {
           "heading": "RAP-039 - Notification Delivery Receipt Projection And Export Routing",
           "heading_level": 3,
-          "heading_line": 1554,
-          "line": 1556,
+          "heading_line": 1555,
+          "line": 1557,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32813,8 +32813,8 @@
         "source_location": {
           "heading": "RAP-040 - Free Models Auto Apply Diagnostics And Runtime Evidence Projection",
           "heading_level": 3,
-          "heading_line": 1631,
-          "line": 1633,
+          "heading_line": 1632,
+          "line": 1634,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32824,8 +32824,8 @@
         "source_location": {
           "heading": "RAP-041 - Free Models Route Provenance And Usage Receipt Projection",
           "heading_level": 3,
-          "heading_line": 1689,
-          "line": 1691,
+          "heading_line": 1690,
+          "line": 1692,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32835,8 +32835,8 @@
         "source_location": {
           "heading": "RAP-042 - Containerized Host Evidence Projection And Receipt Browsing Boundary",
           "heading_level": 3,
-          "heading_line": 1750,
-          "line": 1752,
+          "heading_line": 1751,
+          "line": 1753,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32846,8 +32846,8 @@
         "source_location": {
           "heading": "RAP-043 - Usage And Tool Trace Schema Strictness",
           "heading_level": 3,
-          "heading_line": 1847,
-          "line": 1849,
+          "heading_line": 1848,
+          "line": 1850,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32857,8 +32857,8 @@
         "source_location": {
           "heading": "RAP-044 - Usage Artifact Drill-Through And Raw Curated Contract",
           "heading_level": 3,
-          "heading_line": 1961,
-          "line": 1963,
+          "heading_line": 1962,
+          "line": 1964,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32868,8 +32868,8 @@
         "source_location": {
           "heading": "RAP-045 - Case L Canonical History And Projection Trust Consumer",
           "heading_level": 3,
-          "heading_line": 2081,
-          "line": 2083,
+          "heading_line": 2082,
+          "line": 2084,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32879,8 +32879,8 @@
         "source_location": {
           "heading": "RAP-046 - Case L Restore Point And Exact Restore Projection",
           "heading_level": 3,
-          "heading_line": 2145,
-          "line": 2147,
+          "heading_line": 2146,
+          "line": 2148,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32890,8 +32890,8 @@
         "source_location": {
           "heading": "RAP-047 - Case L Storage Access And Blocked Action Affordances",
           "heading_level": 3,
-          "heading_line": 2197,
-          "line": 2199,
+          "heading_line": 2198,
+          "line": 2200,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32901,8 +32901,8 @@
         "source_location": {
           "heading": "RAP-048 - Cozy Shelves Action-To-Command Binding",
           "heading_level": 3,
-          "heading_line": 2251,
-          "line": 2253,
+          "heading_line": 2252,
+          "line": 2254,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32912,8 +32912,8 @@
         "source_location": {
           "heading": "RAP-049 - Freshness x Health Visual Mapping",
           "heading_level": 3,
-          "heading_line": 2315,
-          "line": 2317,
+          "heading_line": 2316,
+          "line": 2318,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32923,8 +32923,8 @@
         "source_location": {
           "heading": "RAP-050 - Positive Empty States",
           "heading_level": 3,
-          "heading_line": 2373,
-          "line": 2375,
+          "heading_line": 2374,
+          "line": 2376,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32934,8 +32934,8 @@
         "source_location": {
           "heading": "RAP-051 - Receipt-Row Unified Expander Consumption",
           "heading_level": 3,
-          "heading_line": 2426,
-          "line": 2428,
+          "heading_line": 2427,
+          "line": 2429,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32945,8 +32945,8 @@
         "source_location": {
           "heading": "RAP-052 - Retention, Pin, And Tombstone Surface",
           "heading_level": 3,
-          "heading_line": 2617,
-          "line": 2619,
+          "heading_line": 2618,
+          "line": 2620,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32956,8 +32956,8 @@
         "source_location": {
           "heading": "RAP-058 — Deleted restore-point evidence admission",
           "heading_level": 3,
-          "heading_line": 3040,
-          "line": 3042,
+          "heading_line": 3041,
+          "line": 3043,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32967,8 +32967,8 @@
         "source_location": {
           "heading": "RAP-059 — Restore-point created consumers",
           "heading_level": 3,
-          "heading_line": 2939,
-          "line": 2941,
+          "heading_line": 2940,
+          "line": 2942,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32978,8 +32978,8 @@
         "source_location": {
           "heading": "RAP-060 — Expired restore-point evidence admission",
           "heading_level": 3,
-          "heading_line": 3102,
-          "line": 3104,
+          "heading_line": 3103,
+          "line": 3105,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32989,8 +32989,8 @@
         "source_location": {
           "heading": "RAP-065 - The Artifact Viewer Tab",
           "heading_level": 3,
-          "heading_line": 3169,
-          "line": 3171,
+          "heading_line": 3170,
+          "line": 3172,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33000,8 +33000,8 @@
         "source_location": {
           "heading": "RAP-129 - Runtime Artifacts Navigation Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 3280,
-          "line": 3282,
+          "heading_line": 3281,
+          "line": 3283,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -47953,7 +47953,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "1040a7a61f70ef6dc43956129d31866f87af032fa36040b1c135a9f11b3eaa93",
+        "expected": "58c008235472b55379b7eba95f78bfb2ef40f7e443522ea46702212497429d15",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48155,12 +48155,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "938f0a38c5ac6b455ba78ebc25d7e41288d82925dcdd1abda3f53bad327765f6"
-      },
-      {
-        "error": "event_authority_closure_frozen_pin_stale",
-        "path": "Plans/.audits/event-authority-2026-08-12/closed-world-census/denominator/FRESH_CENSUS_DENOMINATOR.json",
-        "pin": "denominator_sha256"
+        "recomputed_sha256": "bff80a9f8363677258baeb71394f3d64da04a6c27d3f457f3a3e06e4906dbeba"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48168,14 +48163,90 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "detail": "missing input: reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
-        "error": "event_authority_closure_input_invalid",
-        "section": "depth"
-      },
-      {
-        "detail": "missing input: reports/event-authority-20261124/s6-ledger/TOKEN_DISPOSITIONS.jsonl",
-        "error": "event_authority_closure_input_invalid",
-        "section": "token_ledger"
+        "count": 4214,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "active_generation.v1"
+          },
+          {
+            "detail": "stale pin: Plans/BinaryLocator_Spec.md",
+            "exact_token": "advanced_config.cli_paths"
+          },
+          {
+            "detail": "stale pin: Plans/touch_closure.json",
+            "exact_token": "alias_bindings.exact_target"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "all_writers.v7"
+          },
+          {
+            "detail": "stale pin: Plans/Contracts_V0.md",
+            "exact_token": "all_writers.v8"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "anchor.retained_event_count"
+          },
+          {
+            "detail": "stale pin: Plans/Planning_Ledger_System.md",
+            "exact_token": "anchor.v1"
+          },
+          {
+            "detail": "stale pin: Plans/orchestrator-subagent-integration.md",
+            "exact_token": "app.coordination_append.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Contracts_V0.md",
+            "exact_token": "app.coordination_append.v2"
+          },
+          {
+            "detail": "stale pin: Plans/Contracts_V0.md",
+            "exact_token": "application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "application_automation_pause.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Automated_Testing_System.md",
+            "exact_token": "application_workflow_contracts.schema.json"
+          },
+          {
+            "detail": "stale pin: Plans/Media_Generation_and_Capabilities.md",
+            "exact_token": "artifact.tmp"
+          },
+          {
+            "detail": "stale pin: Plans/Runtime_Artifacts_Panel.md",
+            "exact_token": "artifacts_project_state.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Contracts_V0.md",
+            "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.compaction_commit.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
+          },
+          {
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_projector.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_chat.restore_point_application.v1"
+          },
+          {
+            "detail": "stale pin: Plans/storage-plan.md",
+            "exact_token": "assistant_chat.restore_point_corruption.v1"
+          }
+        ]
       },
       {
         "bulk_registration_allowed": false,
