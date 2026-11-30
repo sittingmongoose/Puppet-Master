@@ -490,19 +490,57 @@ def decode_text(data):
     return data.decode(json.detect_encoding(data)).lstrip("\ufeff")
 
 
+# The evidence formats a Plans tree may carry: an ignored audit screenshot, film, archive, document or
+# database. Only bytes that open with one of these signatures are recognized as evidence (T209).
+EVIDENCE_SIGNATURES = (
+    b"\x89PNG\r\n\x1a\n",  # PNG screenshot
+    b"\xff\xd8\xff",  # JPEG
+    b"GIF87a", b"GIF89a",  # GIF
+    b"%PDF-",  # PDF report
+    b"PK\x03\x04", b"PK\x05\x06",  # ZIP archive
+    b"\x1f\x8b",  # gzip
+    b"RIFF",  # WebP or WAV
+    b"OggS",  # Ogg
+    b"\x1aE\xdf\xa3",  # Matroska or WebM film
+    b"ID3",  # MP3
+    b"\x00\x01\x00\x00", b"OTTO",  # TrueType or OpenType font
+    b"II*\x00", b"MM\x00*",  # TIFF
+    b"BM",  # BMP
+    b"7z\xbc\xaf\x27\x1c",  # 7z archive
+    b"Rar!\x1a\x07",  # RAR archive
+    b"SQLite format 3\x00",  # SQLite database
+)
+
+
+def evidence_signature(data):
+    """The recognized evidence signature these bytes open with, or None (T209).
+
+    A film is an ISO base media file: a box length, then the `ftyp` box type, then the brand.
+    """
+    if data[4:8] == b"ftyp":
+        return data[:8]
+    return next((signature for signature in EVIDENCE_SIGNATURES if data.startswith(signature)), None)
+
+
 def text_of(data):
     """The file's text, or None for recognized non-text evidence (T209).
 
     JSON schema text is UTF-8, UTF-16 or UTF-32, the encodings json.detect_encoding
-    recognises; bytes that decode as none of them are evidence such as a screenshot
-    or a film and cannot be a schema root or a referenced resource. They are skipped
-    instead of aborting the scan, while BOM-marked UTF-16/32 schema text is still
-    read exactly as before.
+    recognises, and BOM-marked UTF-16/32 schema text is still read exactly as before.
+    Bytes that decode as none of them are evidence only when they open with a
+    recognized evidence signature (a screenshot, a film, an archive, a document): that
+    cannot be a schema root or a referenced resource, so it is skipped instead of
+    aborting the scan. Any other undecodable file is text the scan could not read —
+    a schema whose bytes went bad past its `$id` — and refusing with a named reason
+    reports it instead of letting the inventory pass without its declarations.
     """
     try:
         return decode_text(data)
-    except UnicodeDecodeError:
-        return None
+    except UnicodeDecodeError as error:
+        if evidence_signature(data) is not None:
+            return None
+        raise ValueError("scan_undecodable_text: the file decodes as no JSON encoding and opens with no "
+                         f"recognized evidence signature ({error})") from error
 
 
 def _markdown_blocks(text):
@@ -557,7 +595,10 @@ def _exclusion_schema_paths(root, files):
         if not any(token in data for token in (b"$schema", b"$id", b"$ref", b"$dynamicRef",
                                                b"$recursiveRef", b"\\u", b"\x00")):
             continue
-        text = text_of(data)
+        try:
+            text = text_of(data)
+        except ValueError:
+            continue  # undecodable text: the scan loop reports the file instead of admitting the tree
         if text is None:
             continue
         try:
@@ -1316,9 +1357,11 @@ def nontext_evidence_self_test():
     """Standing cases for recognized non-text evidence in the scanned tree (T209).
 
     An ignored audit screenshot carries a NUL byte and the text `$id`, so the
-    candidate filter selects it and the scan used to abort on its bytes. It must be
-    skipped as non-text evidence, while schema text in a BOM-marked UTF-16 encoding
-    is still read and still makes reference targets loadable.
+    candidate filter selects it and the scan used to abort on its bytes. It is
+    skipped as recognized evidence, while schema text in a BOM-marked UTF-16
+    encoding is still read and still makes reference targets loadable. Evidence is
+    only what opens with a recognized signature: a schema whose bytes went bad past
+    its `$id` is text the scan could not read, so it is reported, never dropped.
     """
     import tempfile
     schema = {"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1326,6 +1369,21 @@ def nontext_evidence_self_test():
               "properties": {"occurred_at_utc": {"type": "string", "format": "date-time"}}}
     screenshot = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR$id\xff\xfe\xfd\x80\x00"
     wide = b"\xff\xfe" + json.dumps(schema).encode("utf-16-le")
+    # The $id and a date-time declaration are readable; the bytes after them are not.
+    torn = json.dumps(dict(schema, properties={"observed_at_utc": {"type": "string", "format": "date-time"}})
+                      ).encode() + b"\xff\xfe\xfd"
+
+    def scanned(blobs):
+        """The scan's errors over a scratch root holding exactly these Plans files."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "Plans").mkdir()
+            (root / "scripts").mkdir()
+            (root / "scripts/pm_event_datetime_exclusions.json").write_text("[]")
+            for name, blob in blobs.items():
+                (root / "Plans" / name).write_bytes(blob)
+            return scan(root)[1]
+
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         (root / "Plans").mkdir()
@@ -1334,16 +1392,31 @@ def nontext_evidence_self_test():
         files = list(_files(root / "Plans"))
         try:
             loadable = sorted(_exclusion_schema_paths(root, files))
-            scanned = ",".join(loadable)
+            referenced = ",".join(loadable)
         except (UnicodeDecodeError, ValueError) as refusal:
-            scanned = "aborted:" + type(refusal).__name__
+            referenced = "aborted:" + type(refusal).__name__
+    try:
+        torn_text = "read:" + str(text_of(torn) is not None)
+    except ValueError:
+        torn_text = "refused"
+    reported = scanned({"torn.schema.json": torn})
+    evidence_only = scanned({"audit-screenshot.png": screenshot})
     wide_text = text_of(wide)
     return [
         {"case": "nontext_evidence_does_not_abort_reference_scan",
-         "expected": "Plans/wide.schema.json", "observed": scanned,
-         "ok": scanned == "Plans/wide.schema.json"},
+         "expected": "Plans/wide.schema.json", "observed": referenced,
+         "ok": referenced == "Plans/wide.schema.json"},
         {"case": "nontext_evidence_has_no_text", "expected": None,
          "observed": text_of(screenshot), "ok": text_of(screenshot) is None},
+        {"case": "nontext_evidence_scan_reports_nothing", "expected": [], "observed": evidence_only,
+         "ok": evidence_only == []},
+        {"case": "undecodable_schema_text_is_refused", "expected": "refused",
+         "observed": torn_text, "ok": torn_text == "refused"},
+        {"case": "undecodable_schema_text_is_reported",
+         "expected": [{"path": "Plans/torn.schema.json", "error": "scan_read_failed"}],
+         "observed": [{"path": row.get("path"), "error": row.get("error")} for row in reported],
+         "ok": [(row.get("path"), row.get("error")) for row in reported] ==
+               [("Plans/torn.schema.json", "scan_read_failed")]},
         {"case": "wide_encoding_schema_text_is_read", "expected": "wide.schema.json",
          "observed": (json.loads(wide_text)["$id"].rsplit("/", 1)[-1]
                       if wide_text is not None else None),
