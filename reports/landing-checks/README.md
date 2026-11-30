@@ -31,7 +31,22 @@ host, path, job, state and the command to remove it by hand once nothing uses it
 
 `check` returns 0 when the checker ran and the result was recorded, including a recorded checker
 exit of 2 or 3. It prints the separate checker exit and the `record.json` receipt path on the
-evidence share. Nonzero means the tool could not run or record the check.
+evidence share. Nonzero means the tool could not run or record the check; exit 3 also covers a
+check host that stayed busy for the whole `--host-wait-minutes`.
+
+**One landing check per host.** Two overlapping checks need about 24 GB on Nas1's 19 GB, so the
+remote job holds an exclusive `flock` on a file on the check host's own disk for its whole life:
+`$XDG_STATE_HOME/pm-land/landing-check.lock` (default `~/.local/state/pm-land/`, or the directory
+in `PM_LAND_HOST_LOCK_DIR` when that is set), beside `landing-check.holder.json`, which names the
+lander, topic, commit and job holding it. Before starting a job, `check` probes that lock over
+ssh; while it is held it prints who holds it and waits, up to `--host-wait-minutes` (30 by
+default), then exits 3 with "`<host>` stayed busy for N minutes". A job that loses the race at its
+own start writes `host-busy.json` into its run folder, does nothing, and `check` retries under the
+same deadline, so that exit names the host, not the topic, and the evidence names what held it.
+The kernel drops the lock when the job's process ends, however it ends, so a killed check frees
+the host with no cleanup, and the probe of a free lock takes it for microseconds only. The lock is
+per host and on the check host's disk: two landers checking Nas1 queue behind each other, and a
+check on 1070ti does not wait for one on Nas1.
 
 Under the hand lander's lock, immediately before fast-forward and again before pushing, use:
 
