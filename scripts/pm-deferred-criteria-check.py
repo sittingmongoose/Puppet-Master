@@ -17,6 +17,8 @@ user_approved_incomplete_item each, and the approvals that name them. This check
    approved item whose unit changed must be marked lapsed or closed, and a lapsed item whose hashes match again must
    be re-approved by a new approval rather than left lapsed, unless PWIZ-111 found its unit risky; a closed item's unit must no longer have the recorded
    acceptance_criteria.
+7. With --evidence-root, each closure ref a closed item names is a JSON file under that root whose status is pass and
+   whose plan_unit_id is the item's; without the option closure refs are not read.
 
 Exit 0 when the registry passes, 2 when it has findings, 1 for input or read errors.
 """
@@ -33,6 +35,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "Plans/deferred_acceptance_criteria_registry.json"
 DEFAULT_SCHEMA = ROOT / "Plans/deferred_acceptance_criteria_registry.schema.json"
 DEFAULT_INDEX = ROOT / "Plans/.plan_index/plan_units.jsonl"
+
+# The closure refs that name evidence files, and so are read under --evidence-root; a null ref names nothing.
+CLOSURE_EVIDENCE_FIELDS = ("completeness_check_ref", "referee_check_ref", "test_binding_receipt_ref")
 
 
 def sha256_text(text: str) -> str:
@@ -61,7 +66,34 @@ def load_index(path: Path) -> dict[str, dict[str, Any]]:
     return units
 
 
-def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+def closure_evidence_findings(item: dict[str, Any], evidence_root: Path) -> list[dict[str, Any]]:
+    """Read each closure ref a closed item names as a JSON file under the evidence root; a ref names nothing else."""
+    root = evidence_root.resolve()
+    findings: list[dict[str, Any]] = []
+    for field in CLOSURE_EVIDENCE_FIELDS:
+        ref = item["closure"][field]
+        if ref is None:
+            continue
+        named = Path(ref)
+        path = (named if named.is_absolute() else root / named).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            findings.append({"code": "closure_evidence_missing", "item_id": item["item_id"], "ref": ref})
+            continue
+        try:
+            evidence = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            evidence = None
+        if (
+            not isinstance(evidence, dict)
+            or evidence.get("status") != "pass"
+            or evidence.get("plan_unit_id") != item["plan_unit_id"]
+        ):
+            findings.append({"code": "closure_evidence_not_passing", "item_id": item["item_id"], "ref": ref})
+    return findings
+
+
+def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dict[str, Any]],
+          evidence_root: Path | None = None) -> list[dict[str, Any]]:
     import jsonschema
 
     findings: list[dict[str, Any]] = []
@@ -134,6 +166,8 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
         if state == "closed":
             if criteria_hash(unit.get("acceptance_criteria") or []) == item["acceptance_criteria_sha256"]:
                 findings.append({"code": "closed_item_criteria_unchanged", "item_id": item_id, "plan_unit_id": unit_id})
+            if evidence_root is not None:
+                findings.extend(closure_evidence_findings(item, evidence_root))
             continue
         current = (
             sha256_text(str(unit.get("canonical_text") or "")) == item["canonical_text_sha256"]
@@ -160,6 +194,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    parser.add_argument(
+        "--evidence-root",
+        type=Path,
+        help="read each closed item's closure refs as JSON evidence files under this directory",
+    )
     args = parser.parse_args(argv)
     try:
         registry = json.loads(args.registry.read_text(encoding="utf-8"))
@@ -168,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))
         return 1
-    findings = check(registry, schema, units)
+    findings = check(registry, schema, units, args.evidence_root)
     states: dict[str, int] = {}
     for item in registry.get("items", []) if isinstance(registry, dict) else []:
         if isinstance(item, dict):
