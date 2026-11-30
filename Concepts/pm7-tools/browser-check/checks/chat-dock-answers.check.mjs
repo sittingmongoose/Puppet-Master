@@ -558,8 +558,11 @@ async function helperCase(t, surface) {
 	await t.page.waitForTimeout(400);
 	await t.until(`${surface}: the helper's line carries its question`, () => !!document.querySelector('#pmRoot .composer > .pmx-dock [data-k="pmx-dock:crew-query-perf"] .pmx-dock-q'));
 	const ln = line(f, 'pmx-dock:crew-query-perf');
-	const lq = await f.evaluate(() => { const q = document.querySelector('#pmRoot .composer > .pmx-dock [data-k="pmx-dock:crew-query-perf"] .pmx-dock-q'); return q ? q.textContent : ''; });
-	await t.check(`${surface}: the line shows the command whole`, lq.includes('pg_restore --clean --if-exists -d tastebook_rehearsal snapshots/0007_pre.dump'), lq);
+	// OPUS-FO128C-K3: the row asks whether the line shows the command *whole*, so it reads the rendered words (innerText,
+	// whitespace folded) and requires the row to be drawn, visible and unclipped. textContent alone passed a row that is
+	// present in the DOM but not painted, which is exactly the report's case.
+	const lq = await f.evaluate(() => { const q = document.querySelector('#pmRoot .composer > .pmx-dock [data-k="pmx-dock:crew-query-perf"] .pmx-dock-q'); if (!q) return null; const r = q.getBoundingClientRect(); const cs = getComputedStyle(q); return { text: q.innerText.replace(/\s+/g, ' '), drawn: r.width > 0 && r.height > 0, hidden: cs.visibility === 'hidden' || Number(cs.opacity) === 0, clipped: q.scrollWidth > q.clientWidth + 1 }; });
+	await t.check(`${surface}: the line shows the command whole`, !!lq && lq.drawn && !lq.hidden && !lq.clipped && lq.text.includes('pg_restore --clean --if-exists -d tastebook_rehearsal snapshots/0007_pre.dump'), JSON.stringify(lq));
 	await ln.locator('[data-value="once"]').click();
 	await t.until(`${surface}: Once lets the helper go on`, () => !PM56_ASKS.list().some((a) => a.id.startsWith('collab:crew-query-perf:')) && !document.querySelector('#pmRoot article[data-run-id="crew-query-perf"] [data-action="perm-answer"]'));
 	await t.until(`${surface}: the line leaves the dock`, () => !document.querySelector('#pmRoot .composer > .pmx-dock [data-k="pmx-dock:crew-query-perf"][data-ask]'));
