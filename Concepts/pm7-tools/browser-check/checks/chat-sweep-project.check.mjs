@@ -26,9 +26,14 @@ export const tests={
  'SW35 standalone renderer':async t=>{
   const arg=t.args.standalone||fileURLToPath(new URL('../../../chat-assistant-concepts/5.6 Pro/PM_Chat_Assistant_5.6_Pro_Standalone.html',import.meta.url));
   // An http(s) standalone (a --host run serving the checkout) passes through as-is; only a local path becomes file://
-  const url=/^https?:/i.test(arg)?arg+'?o55=off':pathToFileURL(arg).href+'?o55=off';
+  /* an http(s) standalone that already carries a query (a --host run, a cache-buster) keeps its own parameters: a second
+     '?' made a malformed URL and the frame never booted (KITB12-SW35-QUERY) */
+  const url=/^https?:/i.test(arg)?arg+(arg.includes('?')?'&':'?')+'o55=off':pathToFileURL(arg).href+'?o55=off';
   let f;if(t.app.sandboxed(false)) f=await t.openInSandbox(url);else{await t.page.goto(url);f=t.page.mainFrame();}
   await f.waitForFunction(()=>window.__PM56_BOOT_OK);
+  /* o55 has to be a parameter of its own: with a second '?' it became part of the previous value and the page ran with
+     onboarding on, silently (KITB12-SW35-QUERY) */
+  await t.check('SW35 opens the standalone with o55 off as its own parameter',(()=>{try{return new URL(f.url()).searchParams.get('o55')==='off';}catch(e){return false;}})(),f.url());
   for(const look of LOOKS){
   await f.evaluate(name=>{PM56_DEMO.setTheme(name);PM56_DEMO.openActivity('subagents');},look);
   await t.page.waitForTimeout(300);
