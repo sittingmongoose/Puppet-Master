@@ -373,9 +373,9 @@ def cmd_approve(args: argparse.Namespace) -> int:
     if ids != sorted(ids) or len(set(ids)) != len(ids):
         problems.append({"code": "approved_list_ids_not_sorted_unique"})
     by_unit = {i.get("plan_unit_id"): i for i in registry["items"] if isinstance(i, dict)}
-    for e in entries:
-        if by_unit.get(e.get("plan_unit_id"), {}).get("state") != "proposed":
-            problems.append({"code": "listed_unit_not_proposed", "plan_unit_id": e.get("plan_unit_id")})
+    # A listed unit with no proposed item (for example one a later risk sort moved to risky) drops out of the
+    # approval: the approval still records the whole list it was shown, and approves only what is still proposed.
+    dropped = [e.get("plan_unit_id") for e in entries if by_unit.get(e.get("plan_unit_id"), {}).get("state") != "proposed"]
     if problems:
         return refused("approve", problems)
     numbers = [int(m.group(1)) for a in registry["approvals"] if isinstance(a, dict)
@@ -398,6 +398,8 @@ def cmd_approve(args: argparse.Namespace) -> int:
     }
     approved, changed = [], []
     for e in entries:
+        if e["plan_unit_id"] in dropped:
+            continue
         item = by_unit[e["plan_unit_id"]]
         if (item["canonical_text_sha256"], item["acceptance_criteria_sha256"]) == (
             e["canonical_text_sha256"], e["acceptance_criteria_sha256"]):
@@ -409,7 +411,8 @@ def cmd_approve(args: argparse.Namespace) -> int:
     registry["approvals"].append(approval)
     summary = {"status": "ok", "mode": "approve", "write": args.write, "approval_id": approval_id,
                "approved": len(approved), "refused": 0,
-               "not_approved_unit_changed_since_shown": changed}
+               "not_approved_unit_changed_since_shown": changed,
+               "dropped_not_proposed": dropped}
     findings = precheck(registry, args.index)
     if findings:
         return refuse_on_findings("approve", findings)
