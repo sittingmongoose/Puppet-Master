@@ -17652,7 +17652,7 @@
         "residual_bridge_overreach",
         "scope_authority_or_custody_drift"
       ],
-      "sha256": "a7700b75a70ce36e0fa02a181076ec3b41245961ebcdcf35c12420a687d770db",
+      "sha256": "fa96a84e227bab68ec247aae7352246cc3affbbdf901e950d1dc06ad9df97e5b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 79
@@ -22678,7 +22678,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "8a795f074e4ca368c634f606464b4ea2c391c679bf8c178b9ea05a20f5a40e93",
+      "sha256": "234d6bd29e98f7e5845d6737f3a37369e07d4d02258ce0de89eea28351208c45",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -24093,7 +24093,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "0493608c9a8d34cb861823844405e40de35a87931e26125859191afdda5124b1",
+      "sha256": "8460906c2430228ba38a756d2dc18fdaf7aab27be6b19359829fc75f4639844f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25312,7 +25312,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T07:30:22Z",
+  "generated_at_utc": "2026-11-30T09:29:00Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
