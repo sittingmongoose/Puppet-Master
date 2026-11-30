@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1431-L1536
+Source lines: L1431-L1541
 
-Source SHA256: `402d34fa61b124c96b5a186fce7dfa0689aa9176ebaa126480e5e435de786acd`
+Source SHA256: `fd44f3d86db4e9dea06166a7f368e33b18b7f13a0d005ccce326d226c9ae1e82`
 
 ---
 
@@ -33,7 +33,9 @@ canonical_text: >-
   CompetingValue objects, one per competing claim, each with claim_ref (ref, unique within the list: the PRD ledger
   record that makes the claim, which is a candidate requirement atom the controller reduced (PLS-014), an accepted PRD
   Builder decision, a recorded assumption, a user answer or an accepted user correction, the inputs PRDB-007 resolves
-  conflicts with and the tie-break criterion below names) and value (JSON value: the value the
+  conflicts with and the tie-break criterion below names), withdrawn (boolean, true once the claim's record is
+  superseded or invalidated; a withdrawn claim stays listed, is never selected and takes no part in the tie-break) and
+  value (JSON value: the value the
   claim gives the field at field_path, of the type the PRD declares for that field when it declares one); source_refs[]
   list of ref, every source of every competing claim; confidence_scores[] list of number or null with the same length
   and order as competing_values[], entry i being the confidence the extraction result of claim i recorded, a number
@@ -62,7 +64,10 @@ canonical_text: >-
   refused with invalid_args and writes nothing, and a selected ref that is not a claim of the record is the command's
   missing_claims state. A resolved_by_user resolution stands while every claim it selected is still in
   competing_values[]: a claim that joins later is recorded as an overridden claim and changes nothing, and only a
-  reopen or the removal or invalidation of a selected claim reruns the tie-break. No state is terminal: a reopen, or a
+  reopen or the withdrawal of a selected claim reruns the tie-break. Claims are never removed from competing_values[];
+  when fewer than two claims remain unwithdrawn, the record keeps its current state if it is resolved_by_user and the
+  remaining claim is selected, and otherwise the tie-break runs over the one remaining claim, which its first step
+  selects, and when none remains the state is blocked_requires_user_decision until a new claim joins. No state is terminal: a reopen, or a
   change to competing_values[] outside a standing user resolution, replaces the current resolution, which stays in its
   receipt.
   blocked_requires_user_decision is a blocking conflict for approval, and an Approved PRD Pack freezes the records it

@@ -165425,7 +165425,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-11-30T17:38:01Z",
+  "generated_at_utc": "2026-11-30T17:50:17Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -286239,8 +286239,8 @@
       "source_location": {
         "heading": "Notebook Research Assistance Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1538,
-        "line": 1542,
+        "heading_line": 1543,
+        "line": 1547,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -286256,8 +286256,8 @@
       "source_location": {
         "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
         "heading_level": 3,
-        "heading_line": 1597,
-        "line": 1599,
+        "heading_line": 1602,
+        "line": 1604,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -286290,8 +286290,8 @@
       "source_location": {
         "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 1658,
-        "line": 1660,
+        "heading_line": 1663,
+        "line": 1665,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",

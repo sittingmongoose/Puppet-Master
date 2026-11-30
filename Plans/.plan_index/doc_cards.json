@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "752ba42db469d18bc1865dfdeb33fde85bb8c322255795973a53616b25a160e0",
+      "sha256": "450de8f4dc4088c7cdf9af51cc8f74c163ac430758c3079b4aec2b9722f82ef2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -17275,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "017a11e412775fde858dc3745750f83dc3a443894eb9976294579bc5890f17fa",
+      "sha256": "4e5c984f315df9fd8cdc99d212327f851cde38302f1ee91f0714e167a3d51303",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17744,7 +17744,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2135,
+      "line_count": 2140,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17780,7 +17780,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "402d34fa61b124c96b5a186fce7dfa0689aa9176ebaa126480e5e435de786acd",
+      "sha256": "fd44f3d86db4e9dea06166a7f368e33b18b7f13a0d005ccce326d226c9ae1e82",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -18068,7 +18068,7 @@
         "validation_sweep_finality_drift",
         "validator_graph_integrity_drift"
       ],
-      "sha256": "4969b446de0ccb546bd3542f49f4696af672db8a86dc0ec2fddbb0dfe6fb211d",
+      "sha256": "aabe11463d91a65ebc1d73bd91c4216930383ed45416b8acd7c289ad263e382e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 50,
@@ -25308,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T17:38:02Z",
+  "generated_at_utc": "2026-11-30T17:50:18Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

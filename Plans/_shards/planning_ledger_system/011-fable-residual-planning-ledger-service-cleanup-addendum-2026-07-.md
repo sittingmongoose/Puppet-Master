@@ -4,7 +4,7 @@ Source: `Plans/Planning_Ledger_System.md`
 
 Source lines: L1034-L1294
 
-Source SHA256: `017a11e412775fde858dc3745750f83dc3a443894eb9976294579bc5890f17fa`
+Source SHA256: `4e5c984f315df9fd8cdc99d212327f851cde38302f1ee91f0714e167a3d51303`
 
 ---
 
@@ -128,7 +128,7 @@ RecoveryConflict, the item of `recover_turn` `conflict_records[]`: one disagreem
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `conflict_id` | non-empty string, unique within the response | The conflict. |
-| `conflict_kind` | enum `unapplied_event`, `record_revision_mismatch`, `projection_stale`, `handoff_stale` or `orphan_write` | `unapplied_event`: an event appended by a turn that never committed. `record_revision_mismatch`: a record's revision differs from the one the last commit receipt naming it records. `projection_stale`: a projection is absent, or its revision or hash differs from what its source records produce. `handoff_stale`: the handoff or currentness projection names a revision other than the last committed one. `orphan_write`: a record or projection write that no committed turn's receipt names. |
+| `conflict_kind` | enum `unapplied_event`, `record_revision_mismatch`, `projection_stale`, `handoff_stale` or `orphan_write` | `unapplied_event`: an event appended by a turn that never committed. `record_revision_mismatch`: a record's revision differs from the one the last commit receipt naming it records. `projection_stale`: a projection is absent, or its revision or hash differs from what its source records produce. `handoff_stale`: the handoff or currentness projection names a revision other than the last committed one. `orphan_write`: a record or projection write that no committed turn's receipt, and no import or compaction receipt (`ledger_import_export_receipt`, `ledger_compaction_receipt`), names. |
 | `subject_kind` | enum `event`, `record`, `projection` or `handoff` | `event` for `unapplied_event`; `record` for `record_revision_mismatch`; `projection` for `projection_stale`; `handoff` for `handoff_stale`; `record` or `projection` for `orphan_write`. |
 | `subject_id` | non-empty string | The event, record, projection or handoff id. |
 | `expected_revision`, `observed_revision` | non-negative integer, or null | Non-null for `record_revision_mismatch`, `projection_stale` and `handoff_stale`, except that `observed_revision` is null for a `projection_stale` whose projection is absent; null for `unapplied_event` and `orphan_write`. |

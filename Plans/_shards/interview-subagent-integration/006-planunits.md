@@ -4,7 +4,7 @@ Source: `Plans/interview-subagent-integration.md`
 
 Source lines: L62-L1008
 
-Source SHA256: `752ba42db469d18bc1865dfdeb33fde85bb8c322255795973a53616b25a160e0`
+Source SHA256: `450de8f4dc4088c7cdf9af51cc8f74c163ac430758c3079b4aec2b9722f82ef2`
 
 ---
 
@@ -73,9 +73,9 @@ canonical_text: >-
   Generated instructions follow Plans/assistant-chat-design.md#ACD-199 for explicit wiring and
   completeness. Coverage is owned by the live wiring rules: Plans/UI_Wiring_Rules.md (every interactive element maps
   to one catalog command, orphans fail, and each Wiring Matrix row carries acceptance_checks and evidence_required)
-  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces emits both wiring artifacts). In a
-  project with interactive GUI surfaces, every generated plan node whose scope creates or changes interactive elements
-  or wires their handlers carries wiring references in contract_refs: at least one command catalog ID, written UICommand:<UICommandID> (the
+  and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces that dispatch UICommand IDs emits both
+  wiring artifacts). In such a project, every generated plan node whose scope creates or changes interactive elements
+  that dispatch UICommand IDs, or wires their handlers, carries wiring references in contract_refs: at least one command catalog ID, written UICommand:<UICommandID> (the
   UICommand ContractRef category of Plans/DRY_Rules.md) and resolving in ui/ui_command_catalog.json, for each command
   the node's interactive elements dispatch, the elements themselves being found through those commands' rows in
   ui/wiring_matrix.json. They sit beside the at least one
@@ -96,8 +96,8 @@ acceptance_criteria:
 - This behavior is addressable through ISI-003 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- A GUI project with interactive surfaces gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
-- In a project with interactive GUI surfaces, every generated plan node whose scope creates or changes interactive elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and one for every command its elements dispatch, inlining no wiring specification; plan generation fails a node missing one, and the orchestrator's start-of-tier UI wiring check fails a UI-scoped node with no wiring matrix entry or command catalog ID in contract_refs.
+- A GUI project with interactive surfaces that dispatch UICommand IDs gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
+- In a project with interactive GUI surfaces that dispatch UICommand IDs, every generated plan node whose scope creates or changes such elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and one for every command its elements dispatch, inlining no wiring specification; plan generation fails a node missing one, and the orchestrator's start-of-tier UI wiring check fails a UI-scoped node with no wiring matrix entry or command catalog ID in contract_refs.
 - At the end of a UI-scoped tier the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

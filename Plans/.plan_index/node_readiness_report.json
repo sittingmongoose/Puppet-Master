@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T17:40:31Z",
+  "generated_at_utc": "2026-11-30T17:52:47Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -31372,8 +31372,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1597,
-          "line": 1599,
+          "heading_line": 1602,
+          "line": 1604,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31394,8 +31394,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1658,
-          "line": 1660,
+          "heading_line": 1663,
+          "line": 1665,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -48143,7 +48143,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "16ffd9bb3746712cb813da4d275e238964a1bfbaec968b6cdbd619feace29c00"
+        "recomputed_sha256": "7f38d7f0297f158271768367bd8b6093f3fd2a86cb106f3b974a79266f2278c2"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
