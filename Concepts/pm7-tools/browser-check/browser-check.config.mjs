@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pageHref } from './helpers/page-path.mjs';
+import { waitCover } from './helpers/look-cover.mjs';
 
 export const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-dark`, `${f}-light`]);
 export const WIDTHS = [860, 1024, 1280, 1390, 1920];
@@ -248,21 +249,15 @@ export default (ctx) => {
 				// The painted look can come before the page takes input back: the NieR reboot's plate is pointer-transparent
 				// over the page and holds trusted presses until its reveal, so a click sent in between is swallowed while a
 				// hit-test already lands on the control (KIT-LOOKCOVER). Wait for the page's own cover signal — the same
-				// task that releases the hold sets the plate's pointer-events to none — and fail loudly if it never clears.
-				const coverMs = 20000, coverAt = Date.now();
-				try {
-					await f0.waitForFunction(() => !(window.PM_LOOK_COVERED && PM_LOOK_COVERED()), null, { timeout: coverMs });
-				} catch (e) {
-					const cover = await f0.evaluate(() => {
-						const say = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return `#${el.id || el.className || el.tagName}${el.id ? '' : '.' + String(el.className?.baseVal ?? el.className)} at ${[b.left, b.top, b.width, b.height].map((v) => Math.round(v)).join(',')}${el.style && el.style.pointerEvents ? `, pointer-events ${el.style.pointerEvents}` : ', pointer-events not released'}`; };
-						const plate = document.getElementById('o55np-reboot'), calm = document.getElementById('o55np-calm');
-						const busy = !!(window.PM_THEME_TRANSITION && PM_THEME_TRANSITION.busy && PM_THEME_TRANSITION.busy());
-						return { theme: document.documentElement.getAttribute('data-theme') || '', busy, plate: say(plate), calm: say(calm) };
-					}).catch(() => null);
-					const held = cover ? [cover.plate && 'the NieR reboot plate ' + cover.plate, cover.calm && 'the calm cover ' + cover.calm, cover.busy && 'PM_THEME_TRANSITION.busy()'].filter(Boolean).join('; ') : '';
-					await t.check(`look ${name} cover clears`, false, `PM_LOOK_COVERED() stayed true for ${coverMs} ms with the pointer held${held ? ' by ' + held : ''}${cover && cover.theme ? ` (data-theme ${cover.theme})` : ''}; a press sent now would be lost`, { hard: true });
-				}
-				t.log(`look ${name}: cover clear (PM_LOOK_COVERED() false) ${Date.now() - coverAt} ms after the painted state`);
+				// task that releases the hold sets the plate's pointer-events to none.
+				// VIBE-KIT4 A-3 (VIBE-DRAFTREAD A-3): the cover lifts on frames, so a window Chrome throttles never lifts
+				// it for the window's own reason. helpers/look-cover.mjs counts the page's animation frames during the
+				// wait and keeps the two misses apart: a page that is being drawn and still holds the cover fails by name,
+				// a page that was drawn no frame at all is could-not-judge, named with the count, at about 3 s.
+				const coverAt = Date.now();
+				const cover = await waitCover(t, f0, name);
+				if (cover.ok) t.log(`look ${name}: cover clear (PM_LOOK_COVERED() false) ${Date.now() - coverAt} ms after the painted state`);
+				else await t.check(`look ${name} cover clears`, false, cover.detail, { hard: true });
 				const got = await f0.evaluate(state);
 				const ok = paintedLookHeld(name, got);
 				return t.check(`look ${name} applied`, ok, `data-theme ${got.theme}, NieR ${got.nier ? 'on' : 'off'}`);

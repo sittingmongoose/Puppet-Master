@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, pgdnView, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnBox, pgdnAttempt, pgdnVerdict, pgdnRoute, pgdnView, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -254,20 +254,37 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual(pgdnVerdict([hold([rows], drawn)], { pixels: false }).map((x) => x.ok), [true, false], 'the sandbox surface still fails an unmounted page in view');
 		assert.deepEqual(pgdnVerdict([]).map((x) => x.ok), [false, false, false], 'no hold fails');
 		// PM7-PGDN-FILM-NO-BOX: FINAL60's holds had 240 frames and a key time, no box, and passed as a capture result. A
-		// film without the scroller box or the viewport keeps its frame count, says the geometry is missing, is not
-		// driven again, and its row fails naming the geometry instead of reporting a thin capture
+		// film without the scroller box or the viewport keeps its frame count, says the geometry is missing, and its row
+		// fails naming the geometry instead of reporting a thin capture
+		// VIBE-KIT4 A-1 (VIBE-DRAFTREAD A-1): the hold is now driven again when a film has no geometry — one opening whose
+		// two box reads came back 0x0 used to end the hold at attempt 1 and fail a page whose route was perfect — and a
+		// hold with no judged attempt at all is could-not-judge by name, never a placeholder report.
 		const noBox = pgdnFilm(film(rows), { box: null, view, key: wheel });
 		assert.deepEqual([noBox.frames, noBox.geometry], [rows.length, false], 'a film without the scroller box keeps its frame count and reports no geometry');
 		assert.equal(pgdnFilm(film(rows), { box, view: null, key: wheel }).geometry, false, 'a film without the viewport is the same miss');
 		assert.equal(pgdnFilm(film(rows), { box: { ...box, width: 0 }, view, key: wheel }).geometry, false, 'a zero-width box is not geometry');
 		assert.equal(pg(rows).geometry, true, 'a held film with its box and viewport reports the geometry it judged on');
 		const miss = pgdnAttempt(R, noBox);
-		assert.deepEqual([miss.route, miss.geometry, miss.retry], [true, false, false], 'the DOM reading still stands, the frames are not judged and the hold is not driven again');
-		const noGeo = { n: 'x', r: R, attempts: [{ px: noBox, r: R, ...pgdnAttempt(R, noBox) }] };
+		assert.deepEqual([miss.route, miss.geometry, miss.judged, miss.retry], [true, false, false, true], 'the DOM reading stands, the frames are not judged, and the hold is driven again for a readable box');
+		assert.equal(pgdnAttempt(R, pg(rows)).judged, true, 'a film with its box, its view and enough frames is judged');
+		assert.equal(pgdnAttempt(R, pg(lost)).judged, false, 'a film under the frame floor is not judged');
+		assert.equal(pgdnAttempt(drawn, pg(rows)).retry, false, 'a hold that drew an unmounted page is not driven again, geometry or not');
+		const holdPx = (pxs, r = R) => ({ n: 'x', r, attempts: pxs.map((px) => ({ px, r, ...pgdnAttempt(r, px) })) });
+		const noGeo = holdPx([noBox]);
 		const judgedNoGeo = pgdnVerdict([hold([rows]), noGeo]);
 		assert.deepEqual(judgedNoGeo.map((x) => x.ok), [true, true, false], 'a hold filmed without its geometry fails the pixel row');
-		assert.match(judgedNoGeo[2].detail, /hold x: 15 PageDown.*, \d+ frames, no scroller box or viewport: the frames were not judged/, 'and the row names the missing geometry, not a capture result');
+		assert.match(judgedNoGeo[2].detail, /^could not judge hold x: 1 attempt\(s\) read no scroller box or view \(a 0x0 box: the chapter render had replaced the settings document when it was read\)/, 'and the row says could not judge, by name, with the reason');
+		assert.ok(!/placeholder frame\(s\)/.test(judgedNoGeo[2].detail.split(' | ')[0]), 'a hold the screencast never judged is not reported as a placeholder frame');
 		assert.deepEqual(pgdnVerdict([hold([rows]), noGeo]).map((x) => x.ok), [true, true, false], 'a hold with geometry beside it does not cover for one without');
+		// the fix's own shape: an unreadable attempt followed by a judged clean one passes, and a hold that never gets a
+		// box is could-not-judge on every one of its attempts
+		assert.deepEqual(pgdnVerdict([holdPx([noBox, pg(rows)])]).map((x) => x.ok), [true, true, true], 'a hold whose first box read 0x0 and whose retry read it clean passes');
+		const allNoBox = holdPx(Array.from({ length: FLING_RETRY.attempts }, () => noBox));
+		const neverJudged = pgdnVerdict([allNoBox]);
+		assert.deepEqual(neverJudged.map((x) => x.ok), [true, true, false], `a hold whose every box read 0x0 is not a pass (${FLING_RETRY.attempts} attempts)`);
+		assert.match(neverJudged[2].detail, new RegExp(`^could not judge hold x: ${FLING_RETRY.attempts} attempt\\(s\\) read no scroller box or view`), 'and it names every attempt, not one');
+		const thinThenNoBox = holdPx([pg(lost), noBox]);
+		assert.match(pgdnVerdict([thinThenNoBox])[2].detail, /^could not judge hold x: 1 attempt\(s\) read no scroller box or view .*, 1 attempt\(s\) filmed under 60 frames after the first key/, 'both ways a hold can miss its reading are named');
 		assert.deepEqual(pgdnVerdict(null).map((x) => x.ok), [false, false, false], 'no reading fails');
 		// PM7-PGDN-FILM-NO-BOX round 2: on a recorded run t.page has no Playwright viewport (the film's window has the
 		// size), so viewportSize() was null on every hold and a box read correctly still printed "no scroller box or
@@ -285,6 +302,20 @@ const modeSpread = (img, rect) => {
 		// VIBE-KITPROOF's recorded green run printing "no scroller box or viewport" with the box present
 		assert.ok(live(String(pgdnRoute), /const view = await pgdnView\(t\.page\);/), 'the held PageDown route: the view is read from the page, not from Playwright\'s viewport');
 		assert.ok(!live(String(pgdnRoute), /view: t\.page\.viewportSize\(\)/), 'the held PageDown route: a recording\'s page has no viewport, so viewportSize() is never the view');
+		// VIBE-KIT4 A-2 (VIBE-DRAFTREAD A-2): the box the hold judges on is read on the page, and a settled read that comes
+		// back 0x0 falls back to the arm-time read instead of being passed on as no geometry. VIBE-DRAFTREAD reverted this
+		// half (the box-less return main had) and this self-test stayed green; both halves are pinned now, the fallback on
+		// its rule and the reads on the route's own text.
+		const arm = { x: 627, y: 143, width: 685, height: 912 };
+		assert.deepEqual(pgdnBox({ ...arm, width: 690 }, arm), { ...arm, width: 690 }, 'a settled read with a box is the box the hold judges on');
+		assert.deepEqual(pgdnBox({ x: 0, y: 0, width: 0, height: 0 }, arm), arm, 'a settled read of 0x0 falls back to the read taken when the film was armed');
+		assert.deepEqual(pgdnBox(null, arm), arm, 'a settled read that could not be taken is the same miss');
+		assert.equal(pgdnBox({ x: 0, y: 0, width: 0, height: 0 }, null), null, 'and with no arm-time read either there is no box at all');
+		assert.ok(live(String(pgdnRoute), /R\.boxOf=\(\)=>\{const d=document\.querySelector\('#pm-settings-root #settings-document'\)\|\|sc,r=d\.getBoundingClientRect\(\);return \{x:r\.left,y:r\.top,width:r\.width,height:r\.height\};\}/), 'the held PageDown route: the scroller box is read on the page, where the chapter render cannot hand back the outgoing node');
+		assert.ok(live(String(pgdnRoute), /const b=R\.boxOf\(\);/), 'the held PageDown route: the settled hold reads the scroller box again on the page');
+		assert.ok(live(String(pgdnRoute), /box:window\.__pscPgdnBox\(b,R\.box\)/), 'the held PageDown route: the settled read and the arm-time read are chosen by the pinned rule');
+		assert.ok(live(String(pgdnRoute), /await f\.evaluate\('window\.__pscPgdnBox = ' \+ pgdnBox\.toString\(\)\);|window\.__pscPgdnBox = /), 'the held PageDown route: that rule is installed in the page from its own source');
+		assert.ok(!live(String(pgdnRoute), /settings-document'\)[^\n]*boundingBox\(\)/), 'the held PageDown route: no Playwright locator box stands in for the scroller box');
 		// live: both surfaces run pgdnRoute; it holds trusted PageDowns after a text click, films with the marker and sinks every row
 		for (const surface of ['normal', 'sandbox']) {
 			const name = `R93 #4 a held PageDown down a fresh Code & Tools never shows a page placeholder (${surface})`;

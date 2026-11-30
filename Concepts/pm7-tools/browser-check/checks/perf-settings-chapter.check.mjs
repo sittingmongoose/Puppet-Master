@@ -1382,6 +1382,11 @@ export async function pgdnView(page) {
 	const inner = await page.evaluate(() => ({ width: innerWidth, height: innerHeight })).catch(() => null);
 	return inner && inner.width > 0 && inner.height > 0 ? inner : null;
 }
+/* The box a hold is judged on (VIBE-KIT4 A-2, VIBE-DRAFTREAD A-2): the settled read taken on the page, and the arm-time
+   read when the settled one came back 0x0 — the chapter render replaces the settings document, so the node a Playwright
+   locator resolved is the outgoing one and its box is null. Installed in the page as window.__pscPgdnBox (its source), so
+   the choice is pinned in node and the page cannot quietly fall back to a locator's box. */
+export const pgdnBox = (settled, armed) => settled && settled.width > 0 && settled.height > 0 ? settled : armed;
 export function pgdnFilm(frames, { box, view, key }) {
 	const geometry = !!box && !!view && box.width > 0 && box.height > 0;
 	if (!frames || !frames.length || !geometry || !(key > 0)) return { frames: frames ? frames.length : 0, geometry };
@@ -1398,7 +1403,12 @@ export function pgdnAttempt(r, px) {
 	const route = !!r && r.keys >= PGDN.keys && r.focus === 'body' && r.coldAtKey >= PGDN.minCold && r.mounted >= 1 && r.views >= PGDN.minViews && r.settled === true && Number.isInteger(r.coldFrames);
 	const geometry = !!px && px.geometry === true;
 	const bad = px && Array.isArray(px.bad) ? px.bad.length : 0, resolved = !!px && px.resolved === true;
-	return { route, bad, resolved, geometry, dom: route ? r.coldFrames : null, retry: route && geometry && bad === 0 && r.coldFrames === 0 && !resolved };
+	/* VIBE-KIT4 A-1 (VIBE-DRAFTREAD A-1): geometry used to gate the retry, so one opening where both box reads came back 0x0
+	   ended the hold at attempt 1 and the pixel row failed a page whose route was perfect. A film is judged only when it has
+	   the geometry to read (judged); an unjudged film is driven again on the same retry budget as a thin one, and a hold
+	   that still has no box after the last attempt is reported as could-not-judge by pgdnVerdict, never as a placeholder. */
+	const judged = geometry && resolved;
+	return { route, bad, resolved, geometry, judged, dom: route ? r.coldFrames : null, retry: route && bad === 0 && r.coldFrames === 0 && !judged };
 }
 /* The pixel row is judged on the normal surface only. In T3's sandboxed preview (an opaque, out-of-process frame) the fix
    still shows short blank bands during a hold (0-17 frames per hold, 14 of 16 holds on the GTX 1070 Ti and Alexis) at
@@ -1409,12 +1419,26 @@ export function pgdnVerdict(list, { pixels = true } = {}) {
 	const holds = Array.isArray(list) ? list : [];
 	const line = (h) => `hold ${h.n}: ${h.r ? `${h.r.keys} PageDown, focus ${h.r.focus}, ${h.r.coldAtKey} cold at the first key, ${h.r.mounted} mounted, ${h.r.views} views, settled ${h.r.settled}` : 'no reading'}; ${h.attempts.map((a, k) => `attempt ${k + 1}: ${a.dom == null ? '' : `${a.dom} animation frame(s) with an unmounted page in view${a.dom ? ' [' + (a.r && a.r.coldAt || []).map(([t, p]) => `${t} ms ${p} %`).join('; ') + ']' : ''}, `}${a.px ? `${a.px.frames} frames${a.geometry === false ? ', no scroller box or viewport: the frames were not judged' : `, largest gap ${a.px.maxGap} ms / median ${a.px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ' [' + a.px.bad.slice(0, 4).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') + ']' : ''}`}` : 'no film'}${a.resolved || a.geometry === false ? '' : `, under ${PGDN.minFrames} frames after the first key: not judged`}`).join('; ')}`;
 	const judge = holds.length > 0 && holds.every((h) => h.attempts.length && h.attempts.every((a) => a.route));
-	const clean = judge && holds.every((h) => h.attempts.every((a) => a.bad === 0 && a.geometry !== false) && h.attempts.at(-1).resolved);
+	/* VIBE-KIT4 A-1: only a film with the geometry to read is judged; an attempt without it is skipped, not failed, and a
+	   hold with no judged attempt at all is could-not-judge by name — the page has not been shown to draw a placeholder,
+	   the screencast gave the row nothing to read. */
+	const judgedOf = (h) => h.attempts.filter((a) => a.geometry !== false && !!a.px && a.px.resolved === true);
+	const whyUnjudged = (h) => {
+		const noBox = h.attempts.filter((a) => a.geometry === false).length;
+		const thin = h.attempts.filter((a) => a.geometry !== false && !(a.px && a.px.resolved === true));
+		return [
+			noBox ? `${noBox} attempt(s) read no scroller box or view (a 0x0 box: the chapter render had replaced the settings document when it was read)` : '',
+			thin.length ? `${thin.length} attempt(s) filmed under ${PGDN.minFrames} frames after the first key (${thin.map((a) => a.px ? a.px.after : '?').join('/')} frames)` : ''
+		].filter(Boolean).join(', ');
+	};
+	const clean = judge && holds.every((h) => { const g = judgedOf(h); return g.length > 0 && g.every((a) => a.bad === 0); });
+	const unjudged = holds.filter((h) => judgedOf(h).length === 0);
+	const cleanDetail = [unjudged.length ? `could not judge ${unjudged.map((h) => `hold ${h.n}: ${whyUnjudged(h)}`).join('; ')}: the row has no frame to read, so it neither passes nor reports a placeholder` : '', holds.map(line).join(' | ')].filter(Boolean).join(' | ') || 'no hold ran';
 	const dom = judge && holds.every((h) => h.attempts.every((a) => a.dom === 0));
 	return [
 		{ name: `every hold was ${PGDN.keys} trusted PageDowns from body focus over a fresh Code & Tools with ${PGDN.minCold}+ unmounted pages ahead, mounted a page and settled`, ok: judge, detail: holds.length ? holds.filter((h) => !h.attempts.every((a) => a.route)).slice(0, 3).map(line).join(' | ') || `${holds.length} holds` : 'no hold ran' },
 		{ name: 'a held PageDown never draws an unmounted page: at no animation frame of the hold does one cover a tenth of the view (DOM, after the frame\'s scroll events)', ok: dom, detail: holds.map(line).join(' | ') || 'no hold ran' },
-		...(pixels ? [{ name: 'a held PageDown never shows a page placeholder: no frame from the first key to the settled view has half its bands empty (screencast pixels)', ok: clean, detail: holds.map(line).join(' | ') || 'no hold ran' }] : [])
+		...(pixels ? [{ name: 'a held PageDown never shows a page placeholder: no frame from the first key to the settled view has half its bands empty (screencast pixels)', ok: clean, detail: cleanDetail }] : [])
 	];
 }
 export async function pgdnRoute(t, surface) {
@@ -1439,6 +1463,7 @@ export async function pgdnRoute(t, surface) {
 					await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='code',null,{timeout:5000}).catch(()=>{});
 					const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;const r=p.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/3),y:r.top+r.height/2};});
 					if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(200);}
+					await f.evaluate('window.__pscPgdnBox = ' + pgdnBox.toString());
 					await f.evaluate(()=>{const sc=document.querySelector('#pm-settings-root #settings-document');const R=window.__pscPgdn={keys:0,top0:sc.scrollTop};
 						/* the scroller's box, read on the page: the chapter render replaces the settings document, so a Playwright
 						   locator's box can resolve the outgoing node and come back null (FINAL60: every hold reported a capture) */
@@ -1453,7 +1478,7 @@ export async function pgdnRoute(t, surface) {
 					const settled = await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc.scrollTop,t0=performance.now();const step=()=>{if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).then(()=>true).catch(()=>false);
 					frames = await film.stop();
 					r = await f.evaluate((settled)=>{const sc=document.querySelector('#pm-settings-root #settings-document'),R=window.__pscPgdn;R.done=true;window.removeEventListener('keydown',R.key,{capture:true,passive:true});const b=R.boxOf();
-						return {keys:R.keys,at:R.at,focus:R.focus,coldAtKey:R.coldAtKey,mounted:R.coldAtKey-sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,views:+((sc.scrollTop-R.top0)/sc.clientHeight).toFixed(1),top:Math.round(sc.scrollTop),settled,coldFrames:R.cold.length,coldAt:R.cold.slice(0,6),box:b.width>0&&b.height>0?b:R.box};},settled);
+						return {keys:R.keys,at:R.at,focus:R.focus,coldAtKey:R.coldAtKey,mounted:R.coldAtKey-sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,views:+((sc.scrollTop-R.top0)/sc.clientHeight).toFixed(1),top:Math.round(sc.scrollTop),settled,coldFrames:R.cold.length,coldAt:R.cold.slice(0,6),box:window.__pscPgdnBox(b,R.box)};},settled);
 				} finally { await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{}); if (film && !frames.length) await film.stop().catch(()=>{}); await client.detach().catch(()=>{}); }
 				const box = r && r.box && r.box.width > 0 && r.box.height > 0 ? { x: r.box.x + (off ? off.x : 0), y: r.box.y + (off ? off.y : 0), width: r.box.width, height: r.box.height } : null;
 				/* PM7-PGDN-FILM-NO-BOX (round 2): a recording's page has no Playwright viewport, so viewportSize() was null
