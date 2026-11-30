@@ -3121,7 +3121,7 @@
         "future security adapter registry",
         "future verify dispatcher"
       ],
-      "line_count": 2808,
+      "line_count": 2811,
       "path": "Plans/Backup_Restore_System.md",
       "plan_unit_count": 36,
       "plan_unit_ids": [
@@ -3200,7 +3200,7 @@
         "unverified_or_mispriced_backup_verification",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1dff843ed23e8a1c4b1230da0bffad6243944c30cf2e588dd9040719e370998e",
+      "sha256": "19a1968f3553ac71aa1ab2bdb504c5fc275208945297e76767c4f82686036c48",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 36
@@ -4461,7 +4461,7 @@
         "future command palette",
         "future command parser"
       ],
-      "line_count": 11305,
+      "line_count": 11306,
       "path": "Plans/Commands_System.md",
       "plan_unit_count": 108,
       "plan_unit_ids": [
@@ -4676,7 +4676,7 @@
         "view_state_command_inflation",
         "web_slash_family_drift"
       ],
-      "sha256": "61d56fe56fdab83a1298add2cc321e8a9992bfe6ed9f0c94345e493e8775976d",
+      "sha256": "a2b408bd09423ab0afd3dece051da2f743e7f6434c21c6e19ce215fe901b3573",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -18931,7 +18931,7 @@
         "future proxy configuration service",
         "future sole Server SSH owner and shared protected-auth broker; no implementation claimed"
       ],
-      "line_count": 2798,
+      "line_count": 2806,
       "path": "Plans/Remote_Access_System.md",
       "plan_unit_count": 25,
       "plan_unit_ids": [
@@ -18984,7 +18984,7 @@
         "static_remote_contract_promoted_to_wan_readiness",
         "tailscale_identity_or_product_claim_drift"
       ],
-      "sha256": "1beab71d56166a94eaf7e941bd6f09e15fff59289c404c2f5c4022b08427035e",
+      "sha256": "4dc2ee4b95e5d5b9888b63c4073605dba15c58a9ea6cc7312a05b124449be5b9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 25
@@ -20381,7 +20381,7 @@
         "future sole Server SSH owner and shared protected-auth broker; no implementation claimed",
         "future trust and session services"
       ],
-      "line_count": 3078,
+      "line_count": 3087,
       "path": "Plans/Server_System.md",
       "plan_unit_count": 27,
       "plan_unit_ids": [
@@ -20437,7 +20437,7 @@
         "static_evidence_promoted_to_server_readiness",
         "visible_server_action_without_owner_wiring"
       ],
-      "sha256": "6bce1bdfdb7fefbbb1ca8afc1308c93a609eaf76ee03a09799567c5a63749814",
+      "sha256": "666151a981c7b196b7e506bcec9d5e43c7c076040549022ed385545737f66dc5",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -21689,7 +21689,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 79119,
+      "line_count": 79153,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22678,7 +22678,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "f83d7171ee3d49ae943aaeda9633f3e8e4a1dc197c1dee4bb524876470409d3a",
+      "sha256": "4e7f193117d28761e58c8c556179afe54bf8bce5c2d7621716439eb973dac918",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23806,7 +23806,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22210,
+      "line_count": 22211,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24093,7 +24093,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "17e0bea1a0cab79d9ff1dae2415801a1f0eb8c6ee339af79a5444674f6ad6466",
+      "sha256": "567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25312,7 +25312,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-29T23:20:50Z",
+  "generated_at_utc": "2026-11-30T04:32:58Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

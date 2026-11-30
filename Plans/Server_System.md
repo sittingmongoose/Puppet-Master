@@ -1095,7 +1095,8 @@ canonical_text: 'Newly authored owner contract for server.catalog_changed@1.0.0,
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -1267,7 +1268,8 @@ canonical_text: 'Newly authored owner contract for server.client_pairing_state_c
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -1439,7 +1441,8 @@ canonical_text: 'Newly authored owner contract for server.client_revoked@1.0.0, 
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -1612,7 +1615,8 @@ canonical_text: 'Newly authored owner contract for server.client_trust_changed@1
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -1783,7 +1787,8 @@ canonical_text: 'Newly authored owner contract for server.connection_state_chang
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -1953,7 +1958,8 @@ canonical_text: 'Newly authored owner contract for server.discovery_expired@1.0.
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -2123,7 +2129,8 @@ canonical_text: 'Newly authored owner contract for server.discovery_observed@1.0
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -2294,7 +2301,8 @@ canonical_text: 'Newly authored owner contract for server.endpoint_changed@1.0.0
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal
@@ -2473,7 +2481,8 @@ canonical_text: 'Newly authored owner contract for server.identity_mismatch_dete
   marking pending state settled or publishing event-backed terminal history. Use barrier durability where the existing
   authority/approval/outbox contract requires it. A late event refusal never undoes or fabricates an earlier independently
   settled domain action. Crash/retry starts by resolving the original source and pending intent, then the original
-  append result; unavailable original evidence is recovery_required/unavailable, not a new operation.
+  append result; unavailable original evidence is recovery_required/unavailable, not a new operation. A
+  recovery_required custody row leaves that state only as the W3E custody paragraph of Plans/storage-plan.md states.
 
   Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes "pm.w3e.owner_fact.v1\0"
   + hex(owner_method) + "\0" + hex(original_operation_id) + "\0" + hex(immutable_fact_id). hex is lowercase hexadecimal

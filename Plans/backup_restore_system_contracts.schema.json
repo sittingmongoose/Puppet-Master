@@ -7040,6 +7040,7 @@
         "cmd.backup.recovery_key.acknowledge_saved",
         "cmd.backup.recovery_key.rotate",
         "cmd.backup.recovery_key.reencrypt",
+        "cmd.backup.history.complete",
         "cmd.restore.preview",
         "cmd.restore.project_in_place",
         "cmd.restore.project_as_new",
@@ -7082,7 +7083,7 @@
     "backup_restore_command_request": {
       "title": "BackupRestoreCommandRequest",
       "$anchor": "BackupRestoreCommandRequest",
-      "description": "One owner-DRY request envelope for the exact 41 canonical backup/restore commands. Conditional branches add action-specific repository, destination, snapshot, RecoverySet, currentness, preview, protected-channel, lease, confirmation, and target requirements. cmd.backup.verify additionally requires an immutable snapshot binding, a typed verification admission binding, and exactly one depth selection: a direct verification_depth or an owner-resolved verification plan selector.",
+      "description": "One owner-DRY request envelope for the exact 42 canonical backup/restore commands. Conditional branches add action-specific repository, destination, snapshot, RecoverySet, currentness, preview, protected-channel, lease, confirmation, and target requirements. cmd.backup.verify additionally requires an immutable snapshot binding, a typed verification admission binding, and exactly one depth selection: a direct verification_depth or an owner-resolved verification plan selector.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -7971,6 +7972,24 @@
                 ]
               }
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "cmd.backup.history.complete"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "repository_id",
+              "repository_revision",
+              "source_host_id",
+              "source_environment_id",
+              "initiating_client_id"
+            ]
           }
         }
       ]
