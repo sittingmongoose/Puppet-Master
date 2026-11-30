@@ -8,27 +8,35 @@
 // own switch, is main's GPU path exactly (no cover, no hide, and close()'s give-back is a no-op). So each look is opened
 // and closed --set closes (5) times each way, alternating, on the same page, browser and host, and the page's own close
 // is judged against that control: no host's numbers are written in here.
-// Per look (default Basic Dark, Glass Dark and Retro Dark: Retro and Basic draw Pip on the main thread, so a held frame
-// shows there; Glass and NieR move on the compositor) and surface (--set sandbox=0|1, default the normal page):
+// Per look (default Basic Dark, Glass Dark, Retro Dark and NieR Dark: Retro and Basic draw Pip on the main thread, so a
+// held frame shows there; Glass and NieR move on the compositor; NieR's page effects sit over the window) and surface
+// (--set sandbox=0|1, default the normal page):
 // (1) the window opened with the app hidden in every judged close of the page's own arm (data-o55-solid) where the page
 //     hides it (O55.solid.get() true), and never in the control's;
 // (2) close frame 0: from the close (called at the start of an animation frame, as a press is answered) to the next
 //     animation frame; (3) close frame 1: the frame after it; (4) close() -> html[data-o55-open] removed (the window
 //     and its scrim have left and the app is awake). Each is within the control's range plus two 60 Hz frames (33 ms,
 //     what separates a stall a person sees from main's close; pm-fo-lead 2026-11-30): the median of the page's own
-//     closes and all but at most one of them at or under the control's largest plus 33 ms. The fix still paints the
-//     app it did not draw while hidden in the close's first frame (about 10 ms on the RTX 3090, 25-50 ms on the GTX
-//     1070 Ti and the P1000: a known FO-253 cost on weak GPUs, logged by the lead); the row does not excuse more.
-// (0) no body child the window can hold and that is drawn at rest (opacity over 0, visible) has an opacity transition or
-//     animation (the hide is opacity 0 since FO-253 close: one would fade the app back in under a fading scrim instead
-//     of giving it back at once; a HUD at opacity 0 at rest does not change when the hide applies).
+//     closes and all but at most one of them at or under the control's largest plus 33 ms. The fix still lays out and
+//     paints the app it did not draw while hidden in the close's first frame (about 10-20 ms on the RTX 3090, 25-60 ms
+//     on the GTX 1070 Ti and the P1000: a known FO-253 cost on weak GPUs, logged by the lead); the row excuses no more.
+// (0) no held part fades: in the 8 frames after the open hides the app and after the close gives it back, none runs an
+//     opacity transition (the hide is opacity 0 with content-visibility: hidden since FO-253 close; NieR's Pod has an
+//     opacity transition of its own and, over the window, faded out after the mount and back in late; the page holds
+//     transitions off while the hide is switched, data-o55-unhide).
+// (5) while open (a 3 s trace of the settled window each way), the page's own hide keeps the app out of the page's layer
+//     list: Chrome's whole-page layerization (PaintArtifactCompositor full updates, ms a second) at most half the
+//     control's, where the page hides the app. What FO-253's hide is for; opacity 0 alone fails it (Chrome still paints
+//     and layerizes the app), visibility and opacity 0 with content-visibility: hidden pass. --set open=0 leaves it out.
 // --set looks=, closes= (5), reasons= (close: the close button's; close,done adds Done's close, which NieR folds into
 // the Guided Tour's handoff, 66-nier-window.js). The cancel before the mount is onboarding-app-hidden's third cell.
 // Logged: every close's first 6 frame gaps, both arms. Red on 4e74aef638 (page 5ffa1e41...: frame 0 holds the whole
-// app's restyle) on the RTX 3090, the GTX 1070 Ti, the P1000 and the Mac M3; green on the fix and on main dd999be14f
-// (00a9109b...: both arms are the same close there) on the 3090 and the Mac. On the 1070 Ti and the P1000 the fix is
-// still red (the unpainted app's paint, above); main hides the app there too where its slow-computer rule says so.
+// app's restyle) on the RTX 3090, the GTX 1070 Ti, the P1000 and the Mac M3; red on an opacity-only hide ((5), and (0)
+// in NieR Dark); green on the fix and on main dd999be14f (00a9109b...: both arms are the same close there, (5) is not
+// judged) on the 3090 and the Mac. On the 1070 Ti and the P1000 the fix is still red (the unpainted app's layout and
+// paint, above); main hides the app there too where its slow-computer rule says so.
 import { muteSound, parkPointer, refreshRate } from '../helpers/quiet-page.mjs';
+import { traceWindow } from '../helpers/frame-trace.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* the slack over the control's largest: two 60 Hz frames, what separates a stall a person sees from main's close
@@ -45,7 +53,12 @@ const CYCLE = ({ solid, reason }) => new Promise((resolve, reject) => {
 	const O = window.O55, html = document.documentElement;
 	const raf = ((O.motion && O.motion.real && O.motion.real.raf) || window.requestAnimationFrame).bind(window);
 	O.solid.set(solid);
+	/* (0) a held part that runs an opacity transition in the frames after the hide is switched (it fades instead of
+	   going or coming back at once) */
+	const fades = new Set();
+	const fading = (k) => { let left = k; const look = () => { for (const n of document.querySelectorAll('body > [data-o55-held]')) if (n.getAnimations().some((a) => a.transitionProperty === 'opacity' && a.playState === 'running')) fades.add(n.id || String(n.className || '') || n.tagName); if (--left > 0) raf(look); }; raf(look); };
 	O.ui.open();
+	fading(8);
 	const t0 = performance.now();
 	const ready = () => { const r = document.getElementById('pm-o55-onboarding'); return !!r && html.hasAttribute('data-o55-open') && !r.classList.contains('o55-opening') && !!r.querySelector('.o55-pane > .o55-layer[data-screen]'); };
 	const wait = () => {
@@ -65,18 +78,20 @@ const CYCLE = ({ solid, reason }) => new Promise((resolve, reject) => {
 				mo.disconnect();
 				O.solid.set(null);
 				const gaps = st.map((x, k) => Math.round((x - (k ? st[k - 1] : at)) * 10) / 10);
-				resolve({ hidden, gaps, gone: gone == null ? null : Math.round(gone - at) });
+				resolve({ hidden, gaps, gone: gone == null ? null : Math.round(gone - at), fades: [...fades] });
 			};
-			raf(() => { at = performance.now(); if (reason) O.ui.close(reason); else O.ui.close(); raf(tick); });
+			raf(() => { at = performance.now(); if (reason) O.ui.close(reason); else O.ui.close(); fading(8); raf(tick); });
 		})), 1500);
 	};
 	wait();
 });
 
 export default async function (t) {
-	const looks = String(t.args.looks || 'basic-dark,glass-dark,retro-dark').split(',').filter(Boolean);
+	const looks = String(t.args.looks || 'basic-dark,glass-dark,retro-dark,nier-dark').split(',').filter(Boolean);
 	/* --set reasons=close,done: also Done's close (NieR folds the window on it, 66-nier-window.js) */
 	const reasons = String(t.args.reasons || 'close').split(',').filter(Boolean);
+	/* --set open=0 leaves out row (5)'s traces */
+	const traceOpen = String(t.args.open ?? '1') !== '0';
 	const n = Math.max(1, Number(t.args.closes || 5));
 	const W = 1920, H = 1080;
 	await t.viewport(W, H);
@@ -85,6 +100,7 @@ export default async function (t) {
 	const ok = await f.waitForFunction(() => !!(window.O55 && O55.ui && O55.ui.open && O55.solid && window.PM_PAGES), null, { timeout: 60000 }).then(() => true, () => false);
 	await t.check('page ready', ok, ok ? 'ok' : 'O55 never came up', { hard: true });
 	await sleep(4000);
+	const cdp = await t.page.context().newCDPSession(t.page);
 	const hz = await refreshRate(f);
 	const frame = 1000 / hz;
 	t.log(`display: ${hz.toFixed(1)} Hz, one frame ${frame.toFixed(1)} ms; slack over the control ${SLACK.toFixed(1)} ms`);
@@ -95,18 +111,30 @@ export default async function (t) {
 		await parkPointer(t.page, W, H);
 		await sleep(2500);
 		const pageHides = await f.evaluate(() => O55.solid.get() === true);
-		/* the parts the window holds take no opacity transition or animation: the hide is opacity 0 since FO-253 close, so
-		   one would fade the app in under a fading scrim instead of giving it back at once */
-		const moving = await f.evaluate(() => [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT').map((n) => {
-			const cs = getComputedStyle(n);
-			/* (one at opacity 0 or hidden at rest, a HUD shown only while it works, does not change when the hide applies) */
-			if (Number(cs.opacity) === 0 || cs.visibility !== 'visible') return null;
-			const props = cs.transitionProperty.split(',').map((x) => x.trim()), durs = cs.transitionDuration.split(',').map((x) => parseFloat(x) || 0);
-			const tr = props.some((p, i) => (p === 'opacity' || p === 'all') && (durs[i % durs.length] || 0) > 0);
-			const an = n.getAnimations().some((a) => a.effect && a.effect.getKeyframes().some((k) => 'opacity' in k));
-			return tr || an ? (n.id || String(n.className || '') || n.tagName) + (tr ? ' transition ' + cs.transition : ' animation') : null;
-		}).filter(Boolean));
-		await t.check(`${look}: (0) no part the window holds that is drawn at rest fades its opacity (a transition or animation on it)`, moving.length === 0, moving.join('; ') || 'none');
+		/* (5) while open, the hidden app is out of the page's layer list: what FO-253's hide is for (every redraw of Pip
+		   re-sorted the whole page's layers, three quarters of them the dimmed app's). A 3 s trace of the settled window
+		   each way: Chrome's whole-page layerization (PaintArtifactCompositor full updates, ms a second) with the page's
+		   own hide at most half of the control's. Opacity 0 alone failed it (Chrome still painted and layerized the
+		   app: 36-110 ms a second against 37-93); visibility and content-visibility pass (5-16). Judged where the page
+		   hides the app (O55.solid.get() true), logged elsewhere (main). */
+		if (traceOpen) {
+			const open = {};
+			for (const arm of ['own', 'control']) {
+				await f.evaluate((s) => { O55.solid.set(s); O55.ui.open(); }, arm === 'own' ? null : false);
+				await f.waitForFunction(() => { const r = document.getElementById('pm-o55-onboarding'); return !!r && !r.classList.contains('o55-opening') && !!r.querySelector('.o55-pane > .o55-layer[data-screen]'); }, null, { timeout: 20000 });
+				await sleep(2000);
+				const tr = await traceWindow(cdp, { ms: 3000 });
+				open[arm] = { pac: tr.pac ? tr.pac.full : null, main: tr.cost ? tr.cost.main : null, hidden: await f.evaluate(() => document.documentElement.hasAttribute('data-o55-solid')), loss: tr.dataLoss };
+				await f.evaluate(() => O55.ui.close());
+				await f.waitForFunction(() => !document.documentElement.hasAttribute('data-o55-open'), null, { timeout: 10000 }).catch(() => {});
+				await f.evaluate(() => O55.solid.set(null));
+				await sleep(800);
+			}
+			const line = `own: app hidden ${open.own.hidden}, layerization ${open.own.pac} ms/s, main thread ${open.own.main} ms/s; control: ${open.control.pac} ms/s, ${open.control.main} ms/s`;
+			t.log(`${look}: (5) the settled open window, 3 s: ${line}`);
+			if (pageHides) await t.check(`${look}: (5) while open, the hidden app is out of the layer list (whole-page layerization at most half the dimmed-app control's)`,
+				open.own.hidden && open.own.pac != null && open.control.pac != null && !open.own.loss && !open.control.loss && open.own.pac <= open.control.pac / 2, line);
+		}
 		for (const reason of reasons) {
 			const lk = reason === 'close' ? look : `${look} ${reason}`;
 			const own = [], ctl = [];
@@ -124,6 +152,8 @@ export default async function (t) {
 			const o = good(own), c = good(ctl);
 			await t.check(`${lk}: every close measured (${n} each way)`, o.length === n && c.length === n, `own ${o.length}/${n}, control ${c.length}/${n}`);
 			if (!o.length || !c.length) continue;
+			const fadeAll = [...new Set(o.flatMap((r) => r.fades || []))];
+			await t.check(`${lk}: (0) no part the window holds fades (runs an opacity transition) in the frames after the open hides it or the close gives it back`, fadeAll.length === 0, fadeAll.join(', ') || 'none');
 			await t.check(`${lk}: (1) the page's own closes start with the app hidden where the page hides it, the control's never`,
 				o.every((r) => r.hidden === pageHides) && c.every((r) => !r.hidden), `O55.solid.get() ${pageHides}; own ${o.map((r) => r.hidden).join(',')}; control ${c.map((r) => r.hidden).join(',')}`);
 			const judge = async (row, pick) => {

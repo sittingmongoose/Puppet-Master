@@ -6,7 +6,7 @@
 // By the app's own controls: Settings' Theme and "Light or dark" rows set the look (helpers/settings-look.mjs), Settings
 // Home's Run Onboarding Again opens the window, its close button closes it. Per look and surface:
 // (1) open: html carries data-o55-solid, every part of the app beneath (body > [data-o55-held]) is not drawn (computes
-//     visibility hidden, or opacity 0 since FO-253 close, 2026-11-30), and no element inside it draws anyway (under
+//     visibility hidden, or opacity 0: the hide is opacity 0 with content-visibility: hidden since FO-253 close, 2026-11-30), and no element inside it draws anyway (under
 //     visibility a descendant set back to visible would show through; under opacity 0 only a top-layer element can);
 //     the look painted is the look set; logged: whether the browser renders in software and O55.solid.get();
 // (2) pixels under the dim: a strip of the screen left of the window (where the Activity bar and the Files panel are)
@@ -23,8 +23,10 @@
 //     one reach no held part (no pointer or mouse event targets one), leave none of it :hover, and no held part is in
 //     the hit-test stack under those points (document.elementsFromPoint: what a hole in the cover would reach). pm7-build, FO-253 close (2026-11-30): visibility: hidden took the
 //     app out of the Tab order and of hit-testing, opacity 0 does neither; the held parts are inert (setInert in
-//     60-ui-core.js marks each held part inert with the same list the hide reads). (10) and (11) are red on the fix with
-//     that inert step removed (its controls take focus; it is in the hit-test stack), green on the fix.
+//     60-ui-core.js marks each held part inert with the same list the hide reads). Red on an opacity-only hide with that
+//     inert step removed (fix2's page: 23 of its controls took focus, held parts in the hit-test stack); with the inert
+//     step removed from the fix, (11) is red (the held parts' own boxes hit-test) and (10) passes (content-visibility:
+//     hidden alone keeps the insides from focus); green on the fix and on 4e74aef638.
 // (2) also: the whole screen around the window matches the same dim with the app hidden by the page's own switch
 //     (O55.solid.set(true), then put back): in Glass the dim hides the app pixel-for-pixel even on main, so Glass is red
 //     on main by rows (1) only. Logged, not judged: the longest frame gap from the press until settled, and at the close.
@@ -389,7 +391,7 @@ const COLD_PROBE = () => {
   const read = () => {
     const ids = ['pmRoot', 'pmOverlayRoot', 'pm56Fx'].map((id) => document.getElementById(id)).filter(Boolean);
     const all = [...new Set(ids.concat([...document.querySelectorAll('.pm56-host')]))];
-    /* not drawn: visibility hidden, or opacity 0 on it or an ancestor (the hide is opacity since FO-253 close) */
+    /* not drawn: visibility hidden, or opacity 0 on it or an ancestor (the hide is opacity 0 with content-visibility: hidden since FO-253 close) */
     const gone = (n) => { if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) if (Number(getComputedStyle(a).opacity) === 0) return true; return false; };
     const held = [...document.querySelectorAll('body > [data-o55-held]')];
     return { ids: ids.length, hosts: all.length, hostsHidden: all.filter(gone).length, idsHidden: ids.filter(gone).length, held: held.length, heldHidden: held.filter(gone).length };

@@ -21,7 +21,7 @@
 //   (4) the app stays hidden: the app's own top-level parts (APP_IDS and APP_CLASSES: #pm-home-workspace, .app-shell,
 //       #pmw-overlay, #pm56-layers, the wallpaper prints, the hover proxies and the rest) are held while the window is
 //       open, and the chat's hosts #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host are not drawn (visibility hidden,
-//       or opacity 0 on them or an ancestor: the hide is opacity 0 on each held part since FO-253 close, 2026-11-30).
+//       or opacity 0 on them or an ancestor: the hide is opacity 0 with content-visibility: hidden on each held part since FO-253 close, 2026-11-30).
 //       This is the row that keeps the fix from loosening the hold: an exclusion that also let the app through would pass
 //       (1) to (3) and fail here.
 // Logged, not judged: every direct body child with its id, whether it is held and what it computes, and where it sits in

@@ -297,7 +297,7 @@ export const PROBE = () => {
 		out() { return !!this.lens && (!this.lens.isConnected || this.lens.style.opacity === '0'); },
 		back() { return !!this.lens && this.lens.isConnected && this.lens.style.opacity !== '0' && getComputedStyle(this.lens).visibility !== 'hidden'; },
 		/* out of sight: out, or inside a part of the page that is not drawn (visibility hidden, or opacity 0 on it or an
-		   ancestor: the onboarding window's solid backdrop hides the app by opacity 0 since FO-253 close, 2026-11-30) */
+		   ancestor: the onboarding window's solid backdrop hides the app by opacity 0 with content-visibility: hidden since FO-253 close, 2026-11-30) */
 		unseen() {
 			if (this.out()) return true;
 			if (getComputedStyle(this.lens).visibility === 'hidden') return true;
