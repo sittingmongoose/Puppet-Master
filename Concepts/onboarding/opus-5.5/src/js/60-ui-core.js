@@ -1585,7 +1585,7 @@
      10-window.css key on that, not on [inert]: a rule on any [inert] descendant made every inert toggle anywhere, the
      editor's sheet included, restyle that whole subtree, 86.8 ms on an editor open, B6 trace), and the parts not inert
      already are made inert, as before. */
-  let returnFocus = null, inerted = [], held = [];
+  let returnFocus = null, inerted = [], held = [], boxless = [], boxed = [], boxWatch = [];
   /* An open while the window is already open (the demo's Open at one screen, Run Onboarding Again, an open before a
      close has finished) holds only what is new: it once read the app it had itself made inert as "inert already",
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
@@ -1598,10 +1598,33 @@
       const add = Array.from(document.body.children).filter((n) => n !== S.root && !free(n) && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
+      /* A held part with no box of its own (display: contents: the 5.6 chat's #pm56-layers, NieR's #o55np-calm-host)
+         is not hidden by the opacity and content-visibility the hide sets (10-window.css): its children draw for it.
+         It is marked data-o55-contents (its own ::before and ::after are hidden by that) and each of its children
+         data-o55-box, which the hide covers; children that come later (the calm cover) are marked as they come, and a
+         child with no box either is taken the same way (FO-253 close round 2, neon-recheck-close F1: #pm56Fx stayed
+         drawn and in Retro its pixel grid lay over the dim and the window). Marks, not a child selector: a rule ending
+         in `> *` under the html state would restyle the whole page each time the hide is switched. */
+      const box = (c) => {
+        if (c.nodeType !== 1 || c.hasAttribute('data-o55-box')) return;
+        c.setAttribute('data-o55-box', ''); boxed.push(c);
+        if (getComputedStyle(c).display === 'contents') contents(c);
+      };
+      const contents = (n) => {
+        if (n.hasAttribute('data-o55-contents')) return;
+        n.setAttribute('data-o55-contents', ''); boxless.push(n);
+        Array.from(n.children).forEach(box);
+        const mo = new MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach(box)));
+        mo.observe(n, { childList: true }); boxWatch.push(mo);
+      };
+      add.forEach((n) => { if (getComputedStyle(n).display === 'contents') contents(n); });
     } else {
       inerted.forEach((n) => n.removeAttribute('inert'));
       held.forEach((n) => n.removeAttribute('data-o55-held'));
-      inerted = []; held = [];
+      boxWatch.forEach((mo) => mo.disconnect());
+      boxless.forEach((n) => n.removeAttribute('data-o55-contents'));
+      boxed.forEach((n) => n.removeAttribute('data-o55-box'));
+      inerted = []; held = []; boxless = []; boxed = []; boxWatch = [];
     }
   }
   /* Run Onboarding Again (the Home menu, Settings, the demo pill) starts over for real: a new run, a clean fixture

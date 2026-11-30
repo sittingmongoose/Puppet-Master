@@ -48,9 +48,14 @@ html[data-o55-open][data-o55-nier-parts] body > [data-o55-held] :is(.o55-spin, .
    The two :not(#...) give the rule two ids' weight: a look's own !important opacity on a part of the app outranked it
    (Glass's `html[data-theme^="glass"] #pixelGrid { opacity: .055 !important }` drew the full-screen pixel grid under
    the dim; kit check onboarding-app-hidden (1)), as in the loop hold above. */
-html[data-o55-solid] body > [data-o55-held]:not(#o55-held-a):not(#o55-held-b) { opacity: 0 !important; content-visibility: hidden !important; }
+/* A held part with no box of its own (display: contents, marked data-o55-contents by setInert) takes neither property:
+   its children (marked data-o55-box) and its own ::before and ::after are hidden instead (round 2: the 5.6 chat's
+   #pm56-layers holds #pm56Fx, whose Retro pixel grid at z-index 2147483000 was left drawn over the dim and the window). */
+html[data-o55-solid] :is(body > [data-o55-held], [data-o55-box]):not(#o55-held-a):not(#o55-held-b) { opacity: 0 !important; content-visibility: hidden !important; }
+html[data-o55-solid] [data-o55-contents]:not(#o55-held-a):not(#o55-held-b)::before,
+html[data-o55-solid] [data-o55-contents]:not(#o55-held-a):not(#o55-held-b)::after { opacity: 0 !important; }
 /* the frames the hide is switched in (60-ui-core.js setSolid): no held part fades (NieR's Pod has an opacity transition) */
-html[data-o55-unhide] body > [data-o55-held]:not(#o55-held-a):not(#o55-held-b) { transition: none !important; }
+html[data-o55-unhide] :is(body > [data-o55-held], [data-o55-box]):not(#o55-held-a):not(#o55-held-b) { transition: none !important; }
 .o55-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--background) 74%, transparent); }
 /* The click paints this dim before the window is built (the open used to stay undimmed through that work).
    The flash is one empty element, so the click frame can paint it; the real scrim replaces it on the next
