@@ -66,6 +66,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LOOKS } from '../browser-check.config.mjs';
+import { appInputState } from '../helpers/settings-states.mjs';
 
 const SIZES = [[740, 900], [860, 900], [1280, 500]];
 const FIT_LOOKS = ['basic-dark', 'retro-light', 'nier-dark'];
@@ -823,7 +824,9 @@ for (const surface of ['normal', 'sandbox']) {
 					const cellEntries = [...listedRetired.values()].filter((e) => (base?.[e.context] || []).some((r) => r[0] === e.row));
 					const listedRowsOfCell = new Set(cellEntries.map((e) => e.row));
 					const listedKeysOfCell = [...listedRowsOfCell];
-					const apCtx = Object.keys(base || {}).find((k) => k === 'General › App & Input' || k === 'General Appearance, desktop  › App & Input') || '';
+					/* The state that holds the listed rows is found by its workspace's own words: the rail's label is cut to
+					   28 characters from whatever that width drew, so the name is not a constant (helpers/settings-states.mjs). */
+					const apCtx = appInputState(base);
 					const anchors = [...new Set((base?.[apCtx] || []).map(([p]) => headKey(apCtx, p)).filter((p) => !listedRowsOfCell.has(p)))];
 					if (t.args.hideListed && cellEntries.length) await f.evaluate(HIDE_LISTED, [[...new Set(cellEntries.map((e) => e.id))]]);
 					const states = await walkSettings(t, f, async (where, ws) => {
