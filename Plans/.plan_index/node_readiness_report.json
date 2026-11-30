@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T18:04:19Z",
+  "generated_at_utc": "2026-11-30T18:17:49Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -24827,8 +24827,8 @@
         "source_location": {
           "heading": "ISI-010 - Required Question Submit And Draft State",
           "heading_level": 3,
-          "heading_line": 491,
-          "line": 493,
+          "heading_line": 495,
+          "line": 497,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -24838,8 +24838,8 @@
         "source_location": {
           "heading": "ISI-011 - Runtime Identity Visibility",
           "heading_level": 3,
-          "heading_line": 545,
-          "line": 547,
+          "heading_line": 549,
+          "line": 551,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -31372,8 +31372,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1602,
-          "line": 1604,
+          "heading_line": 1605,
+          "line": 1607,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31394,8 +31394,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1663,
-          "line": 1665,
+          "heading_line": 1666,
+          "line": 1668,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -48143,7 +48143,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "7f38d7f0297f158271768367bd8b6093f3fd2a86cb106f3b974a79266f2278c2"
+        "recomputed_sha256": "38d2c11d0cc7bdd2e4607d790bba326e76d5a171947fdb27e8a0b6dd826366c2"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

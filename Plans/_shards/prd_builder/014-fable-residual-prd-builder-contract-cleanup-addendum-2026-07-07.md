@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1431-L1541
+Source lines: L1431-L1544
 
-Source SHA256: `fd44f3d86db4e9dea06166a7f368e33b18b7f13a0d005ccce326d226c9ae1e82`
+Source SHA256: `7dbd27b91ad7fc1d84ae9c22d6f6936c6dc06fae60cec722b669bbdd5f8c64cc`
 
 ---
 
@@ -34,7 +34,9 @@ canonical_text: >-
   record that makes the claim, which is a candidate requirement atom the controller reduced (PLS-014), an accepted PRD
   Builder decision, a recorded assumption, a user answer or an accepted user correction, the inputs PRDB-007 resolves
   conflicts with and the tie-break criterion below names), withdrawn (boolean, true once the claim's record is
-  superseded or invalidated; a withdrawn claim stays listed, is never selected and takes no part in the tie-break) and
+  superseded or invalidated; a withdrawn claim stays listed, is never selected and takes no part in the tie-break),
+  overridden (boolean, true for a claim that joined while a resolved_by_user resolution stood; it stays listed and is
+  never selected while that resolution stands, and joins the tie-break when the tie-break next runs) and
   value (JSON value: the value the
   claim gives the field at field_path, of the type the PRD declares for that field when it declares one); source_refs[]
   list of ref, every source of every competing claim; confidence_scores[] list of number or null with the same length
@@ -47,8 +49,9 @@ canonical_text: >-
   ref, each a claim_ref of competing_values[]; selected_value? nullable JSON value, the value every selected claim
   carries; resolver_actor? nullable ref, the resolve command's actor_ref for resolved_by_user and the PRD Builder
   controller's actor ref for the other resolved states; resolved_at_ms? nullable integer (milliseconds since the Unix
-  epoch), when the current state was set; audit_receipt_ref? nullable ref, the receipt of the resolution that set the
-  current state. selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
+  epoch), when the current resolution was set; audit_receipt_ref? nullable ref, the receipt of the resolution that set
+  the current state: the resolve command's conflict_resolution_receipt for resolved_by_user, and for the other resolved
+  states the reduction_receipt or recovery receipt whose run set it. selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
   null, exactly when resolution_state is blocked_requires_user_decision; selected_value? is null in that state and
   otherwise holds the selected claims' common value, which may itself be JSON null.
   ConflictRecord resolution states and triggers. When the controller's reduction records the conflict (the
