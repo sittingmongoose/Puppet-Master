@@ -4,14 +4,16 @@
 // row says "Say when a different model answered"). It must not become the opposite fault either — a false stop on a
 // purpose-named control inside a labelled row, which is correct product naming and the PM7 lead's 2026-11-30 ruling:
 // a composite editor names its group after the row ("Model nicknames") and each control inside it for what that control
-// does ("Model the new nickname means", "New nickname"). Row BASEWORDS-COMPOSITE.
+// does ("Model the new nickname means", "New nickname"); a labelled field inside a row names its picker for what it
+// does ("Add a backup model" under "Service and model"). Rows BASEWORDS-COMPOSITE and PM7KIT-681-PURPOSE-NAMED-PICKER.
 //
 // So a control passes when its accessible name is:
 //   - the row's own label ("Theme"), the original FO-134 rule; or
 //   - the row's list form, "<row>: N items. Edit"; or
-//   - a purpose name, in a row that is a composite editor: its value slot shows a group/list whose label IS the row's
-//     label ("Model nicknames"). Then only when the name is non-empty, not generic ("Select", "Choose…"), names no
-//     other row on the page, and is unique in its row.
+//   - a purpose name, in a row that is a labelled editor: its value slot shows a group/list/field whose label IS the
+//     row's label ("Model nicknames"), or the control sits inside a labelled field of its own ("Service and model").
+//     Then only when the name is non-empty, not generic ("Select", "Choose…"), names no other row on the page, and is
+//     unique in its row.
 // Anything else fails, and the failure says which: empty, generic, another row's label, or the inventory's.
 
 const trim = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -43,10 +45,11 @@ export function isPurposeName(name, own, otherRowLabels = []) {
 	return !otherRowLabels.some((o) => same(n, o));
 }
 
-// row: { id, own, named, group, names }   gathered from the page by the check
+// row: { id, own, named, group, nested, names }   gathered from the page by the check
 //   own     the row's own visible label (its .setting-label's own text)
 //   named   the control's accessible name as the page states it (its aria-label)
-//   group   the label of a visible group/list in the row's value slot that is named after the row, else ''
+//   group   the label of a visible group/list/field in the row's value slot that is named after the row, else ''
+//   nested  the label of a labelled field this control sits inside within the row, else ''
 //   names   every name the row's value slot states (uniqueness)
 // otherRowLabels: the own labels of the page's other rows ("names a different row still fails")
 // returns { ok, why } — why says which rule decided it, for the failure line
@@ -57,9 +60,10 @@ export function namingVerdict(row, otherRowLabels = []) {
 	if (named === own) return { ok: true, why: 'named by its row' };
 	if (named && isListForm(named, own)) return { ok: true, why: 'list count after its name' };
 	const group = trim(row && row.group);
+	const nested = trim(row && row.nested);
 	const names = Array.isArray(row && row.names) ? row.names.map(trim) : [];
 	const unique = names.filter((x) => x === named).length <= 1;
-	const editor = group && same(group, own) ? `its group “${group}”` : '';
+	const editor = (group && same(group, own) ? `its group “${group}”` : '') || (nested ? `its field “${nested}”` : '');
 	if (editor && isPurposeName(named, own, otherRowLabels) && unique)
 		return { ok: true, why: `purpose-named inside ${editor}` };
 	if (!named) return { ok: false, why: 'empty name' };
