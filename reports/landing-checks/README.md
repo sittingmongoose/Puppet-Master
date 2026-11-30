@@ -65,6 +65,35 @@ inventory trigger one re-scan. Verification exits 0 when the receipt matches and
 original checker exit. A mismatch is named and returns nonzero. The checker exit still governs
 the landing judgment.
 
+### Concepts-only landings
+
+A change that touches only `Concepts/` can be checked without the three repository checks:
+`python3 -B scripts/pm-land.py check <branch> --concepts-only --on <host>` requires the branch to be
+a fast-forward of the fetched `origin/main` and every changed path, both sides of a cross-directory
+move included, to be under `Concepts/`; it refuses on either before it waits for a host, then runs
+only the shard check and `pm-plans-verify.py lint-path-refs` in the remote checkout. Its receipt
+carries `kind: concepts-only` and `concepts_base` (the `origin/main` it was measured against), exits
+0 when both passed, 2 when either failed and 3 when either could not run, and its `report` is the
+light report (`concepts-check.json`): it records no landing-check report and no row report.
+`--compare-full` runs the ordinary full check on the same checkout as well: the full check's exit
+is then the receipt's exit and the light result is kept in `concepts_comparison`, with both report
+paths printed.
+
+`verify` accepts a light receipt like any other (the landing lock, the `Concepts/` range, the
+receipt bytes, the witness, the ignored inventory and the published topic) and prints the receipt
+argument beside `PUBLISH_LEASE`. Publication is `publish --lease <sha> --commit <sha> --receipt
+<record.json>`: it re-applies the light re-checks (scope, input inventory, witness, published topic
+and batch admission) immediately before the push. Without `--receipt`, `publish` pushes on the lease
+alone and re-runs none of them, and it cannot tell a light landing from a full one, so the argument
+is the lander's duty.
+
+**Rollout: the mode is not a rule yet.** The text goes into `.claude/CLAUDE.md` only after five real
+Concepts-only landings, each checked with `--concepts-only --compare-full`, show the full check
+finding nothing the light check missed; one of the five is recorded at 2026-11-30. Until they exist
+a landing uses `--compare-full` and its full check's exit, and the light check alone decides
+nothing: it never runs `run-gates`, `audit-governance` or the plan-migration check, which is exactly
+what the comparison measures.
+
 `verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
 read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
 `--rollback-check`). A lock directory without `held/`, or a holder that is missing, empty or
