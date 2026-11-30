@@ -26,6 +26,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
+import { settleBox } from '../helpers/box-settle.mjs';
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const ALL = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
@@ -706,8 +707,19 @@ const ARM_MORE = () => {
 		/* What the opening's last frame paints: its final keyframe applied to the body, which keeps that height once the
 		   animation has finished (a running animation overrides the element's own height). */
 		if (A.animations && Number.isFinite(A.endpoint)) A.endBox = boxAt(body, A.endpoint);
-		/* The box the body rests at, read two frames after the opening ended, when the animation no longer applies. */
-		requestAnimationFrame(() => requestAnimationFrame(() => { A.rest = boxOf(body); A.done = true; }));
+		/* The box the body rests at: read one frame at a time once the opening has ended, until it has held for four frames
+		   (or thirty have gone by, about half a second), so a height change that lands on frame 3 or later is in it —
+		   VIBE-KITREAD K5 (FO252-254-KIT-READ): two frames after 'finished' it was in neither side of the comparison and
+		   the panel's snap went unmeasured. window.__pscSettle is helpers/box-settle.mjs's own rule. */
+		A.heights = [];
+		const read = () => {
+			const b = boxOf(body);
+			A.heights.push(b.height);
+			const s = window.__pscSettle({ heights: A.heights, stable: 4, cap: 30 });
+			if (!s.done) { requestAnimationFrame(read); return; }
+			A.settle = s; A.rest = { width: b.width, height: s.height }; A.done = true;
+		};
+		requestAnimationFrame(read);
 	};
 	const click = e => {
 		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary');
@@ -744,6 +756,8 @@ const ARM_MORE = () => {
 	R.stop = () => { window.removeEventListener('click', click, true); document.removeEventListener('click', beforeDefault); Element.prototype.animate = animate; };
 };
 async function moreOptionsRow(t, f, label, expectedReduced, glass) {
+	/* the resting box's own rule in the page (helpers/box-settle.mjs), before the probe that reads with it */
+	await f.evaluate('window.__pscSettle = ' + settleBox.toString()).catch((e) => t.log(`${label}: could not install the settle rule: ${e.message}`));
 	await f.evaluate(ARM_MORE);
 	/* One landing: Code & Tools, the Spelling row through the search, then the summary's native click that opens More
 	   options. From the second try on the chapter is rebuilt by a trip through General first, so the sections the
@@ -782,7 +796,7 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		const couldMeasure = !glass || !!(measured(r) && r.sections && r.sections.unadopted > 0);
 		const sections = (r.sections && r.sections.cards) || [];
 		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
-		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
+		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)} (${r.settle ? `settled after ${r.settle.read} frames, ${r.settle.moved} px from the box it ended on` : 'no settle read'}), clipped ${JSON.stringify(r.clipped)}`);
 		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, !!r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify({ opening: r.n, tried, pendingClick: r.pendingClick, closedClick: r.closedClick }));
 		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify({ opening: r.n, pendingBeforeDefault: r.pendingBeforeDefault }));
 		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify({ opening: r.n, done: r.done, cancelled: r.cancelled, pendingEnd: r.pendingEnd, rows: r.rows }));
@@ -799,7 +813,7 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		/* Judged on the box the last frame paints against the box the body rests at, both read as rects: an un-revealed
 		   section's translateY(10px) is in scrollHeight but not in either box, so the row no longer follows the reveal's
 		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
-		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
+		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height, read where the body settles (four frames that hold, thirty at most)'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && !!r.settle && r.settle.read >= 4 && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
 		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0, JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish'));
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
