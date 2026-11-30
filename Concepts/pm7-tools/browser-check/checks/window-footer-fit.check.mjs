@@ -127,6 +127,9 @@ const BUSY = () => {
 	const root = document.getElementById('pm-o55-onboarding'), win = root && root.querySelector('.o55-win');
 	const layer = root && root.querySelector('.o55-pane > .o55-layer:not(.o55-out)'), foot = layer && layer.querySelector(':scope > .o55-foot');
 	if (!foot) return 'no footer';
+	/* (a closed window is not settled: close() hides the root but keeps the pane and its footer, so the last screen's footer
+	   is still there to read — FO-253 round 3 opens in three frames, one more than this reader had) */
+	if (root.hidden) return 'window hidden';
 	if (root.classList.contains('o55-opening') || root.classList.contains('o55-hold')) return 'window opening';
 	if (layer.classList.contains('o55-entering') || layer.classList.contains('o55-hold')) return 'screen entering';
 	const fin = (a) => { try { return a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().endTime); } catch (_) { return false; } };
@@ -144,15 +147,16 @@ async function settle(f) {
 const frames = (f, n) => f.evaluate((k) => new Promise((res) => { let i = 0; const s = () => (++i >= k ? res() : requestAnimationFrame(s)); requestAnimationFrame(s); }), n);
 
 // Q4-2: the footer of `screen` as one frame draws it (its layout, Back's word, every label's lines, as READ reads them),
-// null until that screen's footer exists, held while it is hidden; read at the start of a frame, it is what the frame
-// before painted
+// null until that screen's footer is painted; read at the start of a frame, it is what the frame before painted
 const FRAME = (screen) => {
 	const LINES = (rs) => { let n = 0, end = -Infinity; for (const q of rs.filter((x) => x.width > 0).sort((a, b) => a.top - b.top)) { if ((q.top + q.bottom) / 2 > end) { n++; end = q.bottom; } else end = Math.max(end, q.bottom); } return n; };
 	const root = document.getElementById('pm-o55-onboarding'), win = root && root.querySelector('.o55-win');
 	const layer = root && root.querySelector('.o55-pane > .o55-layer:not(.o55-out)'), foot = layer && layer.querySelector(':scope > .o55-foot');
-	if (!foot || layer.getAttribute('data-screen') !== screen) return null;
-	/* (not drawn: held, hidden, or not yet laid out; the window is not displayed for the frame its opening starts in) */
-	const held = root.hidden ? 'window hidden' : root.classList.contains('o55-hold') || layer.classList.contains('o55-hold') ? 'held' : !foot.getClientRects().length || !win.getClientRects().length ? 'not laid out' : getComputedStyle(foot).visibility === 'hidden' ? 'hidden' : '';
+	/* (a closed window draws nothing: the pane keeps the last screen's footer while the root is hidden, and the recorder's
+	   clock starts at the mount, not at that leftover. null, so a frame is painted once the window is displayed) */
+	if (!foot || root.hidden || layer.getAttribute('data-screen') !== screen) return null;
+	/* (not drawn: held, or not yet laid out; the window is not displayed for the frame its opening starts in) */
+	const held = root.classList.contains('o55-hold') || layer.classList.contains('o55-hold') ? 'held' : !foot.getClientRects().length || !win.getClientRects().length ? 'not laid out' : getComputedStyle(foot).visibility === 'hidden' ? 'hidden' : '';
 	if (held) return { held };
 	const ctl = [...foot.querySelectorAll('button, a[href], [role="button"]')].filter((b) => b.getClientRects().length && b.getBoundingClientRect().width > 0 && getComputedStyle(b).visibility !== 'hidden');
 	const cw = getComputedStyle(win);
