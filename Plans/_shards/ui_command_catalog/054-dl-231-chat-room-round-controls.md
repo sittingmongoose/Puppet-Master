@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L19841-L20259
 
-Source SHA256: `8460906c2430228ba38a756d2dc18fdaf7aab27be6b19359829fc75f4639844f`
+Source SHA256: `1a0bc3836d8631afea2046cd37cc3fb8a79d5a1ce131d125e96aba0472fc9a38`
 
 ---
 

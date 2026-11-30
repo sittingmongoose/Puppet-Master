@@ -2934,7 +2934,7 @@ canonical_text: >-
   Plans/dt_event_contracts.schema.json with boolean cache_is_input_subset and reasoning_is_output_subset. The closed
   usage_event payload (pm.event_payload.usage_event.v1) has no field for token_counting_adapter_id or
   token_counting_basis, although Plans/Contracts_V0.md asks to preserve them when provider semantics differ. Their
-  event representation is the governed successor payload edition pm.event_payload.usage_event.v2, which carries both
+  event representation is a required governed successor payload edition, pm.event_payload.usage_event.v2 (not yet registered), which carries both
   as strings beside the v1 fields and keeps every v1 field, value and digest unchanged for historical records. The
   successor edition is its own event-authority schema task under DL-045; this unit does not hand-widen the closed v1
   payload and authors no v2 schema.

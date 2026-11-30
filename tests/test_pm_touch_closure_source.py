@@ -937,9 +937,9 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         kinds = {row[3]: row[2] for row in registry["rows"]}
         # 1300, +32 DL-333 resolution 9b History/Vision bridge/Teacher rows, -1 DL-335
         # catalog.chat_worktree_bind_existing (retired; UCC-058 forbids exposing it).
-        # The live count also carries Q5c/DL-471 (+2), C-FIX79/DL-2602 (+3) and, from TS-Q6,
-        # catalog.backup_history_complete (+1), matching scripts/pm7-qa2-alignment-check.py and
-        # Plans/pm7_build_contracts.fixtures.json.
+        # The old pin (1331) was already stale: the matrix held 1338 entries before TS-Q6 added
+        # catalog.backup_history_complete, so the live count is 1339, matching
+        # scripts/pm7-qa2-alignment-check.py and Plans/pm7_build_contracts.fixtures.json.
         self.assertEqual(len(matrix["entries"]), 1339)
         for action in self.ALL:
             with self.subTest(action=action):

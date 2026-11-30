@@ -165363,7 +165363,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-11-30T09:29:00Z",
+  "generated_at_utc": "2026-11-30T18:14:35Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -183191,8 +183191,8 @@
       "source_location": {
         "heading": "Retention and evidence limits",
         "heading_level": 4,
-        "heading_line": 2048,
-        "line": 2060,
+        "heading_line": 2049,
+        "line": 2061,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183208,8 +183208,8 @@
       "source_location": {
         "heading": "Event and native qualification boundary",
         "heading_level": 4,
-        "heading_line": 2144,
-        "line": 2150,
+        "heading_line": 2145,
+        "line": 2151,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183225,8 +183225,8 @@
       "source_location": {
         "heading": "BRS-026 - Coherent original Workflow Goal cancellation backup and restore",
         "heading_level": 3,
-        "heading_line": 2208,
-        "line": 2229,
+        "heading_line": 2209,
+        "line": 2230,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183242,8 +183242,8 @@
       "source_location": {
         "heading": "BRS-027 - Source-coupled started projection recovery and disclosure",
         "heading_level": 3,
-        "heading_line": 2296,
-        "line": 2310,
+        "heading_line": 2297,
+        "line": 2311,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183259,8 +183259,8 @@
       "source_location": {
         "heading": "BRS-028 - Whole original cancellation source retention and combined projection recovery",
         "heading_level": 3,
-        "heading_line": 2353,
-        "line": 2369,
+        "heading_line": 2354,
+        "line": 2370,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183276,8 +183276,8 @@
       "source_location": {
         "heading": "BRS-029 — Mandatory original phase custody; optional coherent derived generation, source lifetime and restore ordering (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 2416,
-        "line": 2418,
+        "heading_line": 2417,
+        "line": 2419,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183293,8 +183293,8 @@
       "source_location": {
         "heading": "BRS-030 — Verify depth and plan resolution (2026-09-27)",
         "heading_level": 2,
-        "heading_line": 2484,
-        "line": 2492,
+        "heading_line": 2485,
+        "line": 2493,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183310,8 +183310,8 @@
       "source_location": {
         "heading": "BRS-031 - Background Backup Capture And The Shown Loss Window",
         "heading_level": 3,
-        "heading_line": 2547,
-        "line": 2549,
+        "heading_line": 2548,
+        "line": 2550,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183327,8 +183327,8 @@
       "source_location": {
         "heading": "BRS-032 - New Project backup choice and first policy",
         "heading_level": 3,
-        "heading_line": 2630,
-        "line": 2632,
+        "heading_line": 2631,
+        "line": 2633,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",
@@ -183344,8 +183344,8 @@
       "source_location": {
         "heading": "BRS-033 - Archive pause, app custody and conversion-aware restore",
         "heading_level": 3,
-        "heading_line": 2712,
-        "line": 2714,
+        "heading_line": 2713,
+        "line": 2715,
         "path": "Plans/Backup_Restore_System.md"
       },
       "status": "accepted",

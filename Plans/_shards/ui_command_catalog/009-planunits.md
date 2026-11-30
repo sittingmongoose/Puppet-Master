@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L1301-L7200
 
-Source SHA256: `8460906c2430228ba38a756d2dc18fdaf7aab27be6b19359829fc75f4639844f`
+Source SHA256: `1a0bc3836d8631afea2046cd37cc3fb8a79d5a1ce131d125e96aba0472fc9a38`
 
 ---
 
@@ -3232,8 +3232,8 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
 
   Owner-refusal rule for chat commands (this unit states it for every chat unit that cites it). Result carrier -
   ChatOwnerCommandResultV2 has no field for the kind or the detail, and its digest binds the original result on
-  replay, so the successor edition carries them: ChatOwnerCommandResultV3 in
-  Plans/application_workflow_contracts.schema.json keeps every V2 field and adds refusal_kind (string, one of the
+  replay, so a successor edition must carry them: the required ChatOwnerCommandResultV3, not yet authored in
+  Plans/application_workflow_contracts.schema.json, keeps every V2 field and adds refusal_kind (string, one of the
   twelve shared owner error kinds of the Typed error vocabulary in Plans/Commands_System.md) and refusal_detail
   (string,
   present exactly when that kind needs one), with each detail constrained to its own kind and command by the list
