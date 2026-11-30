@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-30T04:32:59Z",
+  "generated_at_utc": "2026-11-30T05:59:30Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -5720,8 +5720,8 @@
         "source_location": {
           "heading": "BRS-030 — Verify depth and plan resolution (2026-09-27)",
           "heading_level": 2,
-          "heading_line": 2476,
-          "line": 2484,
+          "heading_line": 2481,
+          "line": 2489,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5731,8 +5731,8 @@
         "source_location": {
           "heading": "BRS-031 - Background Backup Capture And The Shown Loss Window",
           "heading_level": 3,
-          "heading_line": 2539,
-          "line": 2541,
+          "heading_line": 2544,
+          "line": 2546,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5742,8 +5742,8 @@
         "source_location": {
           "heading": "BRS-032 - New Project backup choice and first policy",
           "heading_level": 3,
-          "heading_line": 2622,
-          "line": 2624,
+          "heading_line": 2627,
+          "line": 2629,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5753,8 +5753,8 @@
         "source_location": {
           "heading": "BRS-033 - Archive pause, app custody and conversion-aware restore",
           "heading_level": 3,
-          "heading_line": 2704,
-          "line": 2706,
+          "heading_line": 2709,
+          "line": 2711,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -47953,13 +47953,13 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224",
+        "expected": "c9c13e9bcc379b086eaa3ea819f422f0eaefffaf76bdb3917bb0f50745fe20e2",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "02f8384b4fd76a0753034a497722c31a9f9b501a83b97bd27d8e3d5f4a2241d5",
+        "expected": "143cc10f2703fd9ba6dbf04a673acff123fa163ada3a4a08beca5a2bf558ce0b",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {

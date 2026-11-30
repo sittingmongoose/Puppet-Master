@@ -3666,6 +3666,30 @@
       }
     },
     {
+      "name": "command_history_complete_binds_project_source_and_filesafe",
+      "definition": "backup_restore_command_request",
+      "value": {
+        "schema_id": "pm.backup_restore_system.command_request.v1",
+        "schema_version": "1.0.0",
+        "command_id": "cmd.backup.history.complete",
+        "command_instance_id": "command:brs:history-complete",
+        "actor_ref": "actor:user:01",
+        "permission_snapshot_ref": "permission:backup-history:01",
+        "idempotency_key": "idem-history-complete",
+        "expected_currentness_ref": "currentness:source-closure:alpha-01",
+        "expected_currentness_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "source_surface": "project_card",
+        "return_route_ref": "route:project-alpha:backup-history",
+        "target_project_ids": [
+          "project:alpha"
+        ],
+        "source_host_id": "execution-host:home-01",
+        "source_environment_id": "execution-environment:native-linux-01",
+        "initiating_client_id": "client:desktop-01",
+        "filesafe_decision_ref": "filesafe-decision:history-complete-01"
+      }
+    },
+    {
       "name": "command_recovery_key_export_is_human_only",
       "definition": "backup_restore_command_request",
       "value": {
@@ -5505,6 +5529,15 @@
         "archive_consent_receipt_ref"
       ],
       "expected_invariant": "archive_retrieval_requires_human_consent"
+    },
+    {
+      "name": "history_completion_requires_filesafe_decision",
+      "definition": "backup_restore_command_request",
+      "base_valid": "command_history_complete_binds_project_source_and_filesafe",
+      "remove": [
+        "filesafe_decision_ref"
+      ],
+      "expected_invariant": "history_completion_requires_current_filesafe_decision"
     },
     {
       "name": "key_export_requires_human_step_up",
