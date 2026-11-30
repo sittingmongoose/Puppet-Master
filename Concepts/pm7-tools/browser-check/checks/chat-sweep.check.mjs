@@ -37,8 +37,8 @@ export const tests = {
    const th=window.O55&&O55.theme?O55.theme():null, slug=document.documentElement.getAttribute('data-theme')||'';
    const nier=th?!!th.nier:!!(window.PM_NIER&&PM_NIER.on&&PM_NIER.on());
    const dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-   let storage='open';try{localStorage.getItem('x');}catch(e){storage='blocked';}
-   return {timeOrigin:performance.timeOrigin,w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,storage,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
+   let storage='open';try{localStorage.getItem('x');}catch(e){storage=e.name==='SecurityError'?'blocked':e.name;}
+   return {timeOrigin:performance.timeOrigin,origin:window.origin,w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||'',mode:(th&&th.mode)||'',nier,saved,project,dark,storage,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
   });
   const lookOf=x=>x.chosen+'-'+x.mode;
   const basicDark=x=>x.slug==='basic-dark'&&x.chosen==='basic'&&x.mode==='dark'&&!x.nier;
@@ -56,15 +56,23 @@ export const tests = {
      was exempted there: a saved Friendly Dark, NieR or Retro Light first load "matched" a Basic Dark bootstrap. The frame
      now opens empty and takes the attribute before its first app load, so both loads run under the same flags with the
      same storage context, and the comparison below is judged on both surfaces. */
-  const sandbox=Number(t.args.sandbox)===1;
+  const sandbox=t.app.sandboxed(false);
+  const sandboxFlags='allow-scripts allow-forms allow-popups allow-downloads';
   const [f]=await t.openSideBySide([{url:sandbox?'about:blank':visitUrl('initial'),width:1024,height:480}],{height:480,settleMs:0});
   if(sandbox){
-   await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
+   await (await f.frameElement()).evaluate((el,flags)=>el.setAttribute('sandbox',flags),sandboxFlags);
    await f.goto(visitUrl('initial'),{timeout:30000});
   }
   const firstA=await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready,null,{timeout:30000}).then(()=>look()).catch(()=>null);
   await t.page.waitForTimeout(200);
   const firstB=firstA?await look():null;
+  const opaqueDocument=async (visit,doc)=>{
+   const flags=await (await f.frameElement()).getAttribute('sandbox');
+   return t.check('SW01 uses an opaque sandbox for '+visit,
+    flags===sandboxFlags&&doc?.origin==='null'&&doc.storage==='blocked',
+    JSON.stringify({flags,origin:doc?.origin,storage:doc?.storage}));
+  };
+  if(sandbox&&!await opaqueDocument('the first load',firstB))return;
   // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
   //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
   //   no idle/settling delay is introduced into a measured reload.
@@ -79,6 +87,7 @@ export const tests = {
    Number.isFinite(previous?.timeOrigin)&&Number.isFinite(current.timeOrigin)&&previous.timeOrigin!==current.timeOrigin,
    JSON.stringify({previous:previous?.timeOrigin,current:current.timeOrigin}));
   if(!await freshDocument('bootstrap',firstB,bootB))return;
+  if(sandbox&&!await opaqueDocument('bootstrap',bootB))return;
   // the run's look is the one it has saved before the first reload (a surface without storage saves nothing and is
   //   held to what it boots in); the saved mode may be 'Auto', which is resolved against the browser's colour scheme
   const savedIdentity=projectLook(bootB)||(bootB.saved.family?bootB.saved.family+'-'+(bootB.saved.mode==='auto'?bootB.mode:bootB.saved.mode):'');
@@ -145,6 +154,7 @@ export const tests = {
    await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
    const frame=await look();
    if(!await freshDocument('measured reload '+i,previous,frame))break;
+   if(sandbox&&!await opaqueDocument('measured reload '+i,frame))break;
    previous=frame;
    t.log('measured reload '+i+' '+lookOf(frame)+' slug '+frame.slug+' '+JSON.stringify({w:frame.w,h:frame.h,cover:frame.cover}));
    await t.check('fresh Basic Dark Home after reload '+i,frame.w===1024&&frame.h===480&&basicDark(frame)&&!frame.cover,JSON.stringify({frame}));
