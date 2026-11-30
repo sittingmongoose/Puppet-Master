@@ -13,8 +13,12 @@ async function pick(f, id, label) {
   await f.getByRole('option', {name: label, exact: true}).click();
 }
 export default async function (t) {
-  let f = await t.app.open();
+  // PM7-THEMEFAMILY-UNFILMABLE-NORMAL: size before the app opens. On a recording t.viewport(w, h) holds the page in a
+  // frame of that size, and asking for it after t.app.open() loads the page again into that frame (framedViewport's
+  // first call): the frame the check held then dies on its next locator (#tab-settings). Sized here, the open lands
+  // in the frame at once, and the widths below are live resizes of it.
   await t.viewport(1390, 900);
+  let f = await t.app.open();
   await settings(f);
   const choices = await f.locator(`${select(THEME)} option`).allTextContents();
   await t.equal('five family choices', choices, FAMILIES);

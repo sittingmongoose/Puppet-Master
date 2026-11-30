@@ -225,11 +225,19 @@ export default (ctx) => {
 						return 'settings';
 					}
 					const nier = f === 'nier';
-					PM_THEME.setMode(m, { persist: false });
+					/* PM7-THEMEFAMILY-UNFILMABLE-NORMAL: the pair is written under PM_THEME_TRANSITION's cover, as the Settings
+					   pick does (PM7_SETTINGS_TOME's family and mode writes). Written straight through, a film shows the
+					   50-140 ms old-colour pane the cover exists to hide (FINAL60 F8: looks.check.mjs's ten switches). The
+					   NieR switch is its own covered transition (the reboot plate), so it is negotiated before the write. */
 					if (!nier && window.PM_NIER && PM_NIER.on()) await PM_NIER.set(false, { persist: false });
-					try { PM_THEME.setFamily(f, { persist: false }); } catch (e) { if (!nier) throw e; }
 					if (nier && !(document.documentElement.getAttribute('data-theme') || '').startsWith('nier') && window.PM_NIER) await PM_NIER.set(true, { persist: false });
-					PM_THEME.setMode(m, { persist: false });
+					const write = () => {
+						PM_THEME.setMode(m, { persist: false });
+						try { PM_THEME.setFamily(f, { persist: false }); } catch (e) { if (!nier) throw e; }
+						PM_THEME.setMode(m, { persist: false });
+					};
+					if (typeof window.PM_THEME_TRANSITION === 'function') window.PM_THEME_TRANSITION(write, { family: f, mode: m });
+					else write();
 					return 'persist';
 				}, [family, mode, route.save]);
 				if (route.save && via !== 'settings') t.log('NOTE look ' + name + ': Settings host missing, painted with persist:false');
