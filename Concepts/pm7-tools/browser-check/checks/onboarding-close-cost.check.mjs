@@ -25,8 +25,9 @@
 //     opacity transition of its own and, over the window, faded out after the mount and back in late; the page holds
 //     transitions off while the hide is switched, data-o55-unhide).
 // (5) while open (a 3 s trace of the settled window each way), the page's own hide keeps the app out of the page's layer
-//     list: Chrome's whole-page layerization (PaintArtifactCompositor full updates, ms a second) at most half the
-//     control's, where the page hides the app. What FO-253's hide is for; opacity 0 alone fails it (Chrome still paints
+//     list: Chrome's whole-page layerization (PaintArtifactCompositor full updates, ms a second) at most two thirds of
+//     the control's, where the page hides the app (own over control: opacity 0 alone 0.96-1.04, visibility 0.14-0.61,
+//     the fix 0.13-0.56). What FO-253's hide is for; opacity 0 alone fails it (Chrome still paints
 //     and layerizes the app), visibility and opacity 0 with content-visibility: hidden pass. --set open=0 leaves it out.
 // --set looks=, closes= (5), reasons= (close: the close button's; close,done adds Done's close, which NieR folds into
 // the Guided Tour's handoff, 66-nier-window.js). The cancel before the mount is onboarding-app-hidden's third cell.
@@ -117,9 +118,10 @@ export default async function (t) {
 		/* (5) while open, the hidden app is out of the page's layer list: what FO-253's hide is for (every redraw of Pip
 		   re-sorted the whole page's layers, three quarters of them the dimmed app's). A 3 s trace of the settled window
 		   each way: Chrome's whole-page layerization (PaintArtifactCompositor full updates, ms a second) with the page's
-		   own hide at most half of the control's. Opacity 0 alone failed it (Chrome still painted and layerized the
-		   app: 36-110 ms a second against 37-93); visibility and content-visibility pass (5-16). Judged where the page
-		   hides the app (O55.solid.get() true), logged elsewhere (main). */
+		   own hide at most two thirds of the control's. Measured as own over control: opacity 0 alone 0.96-1.04 (Chrome
+		   still painted and layerized the app); visibility (4e74aef638) 0.14-0.61 and the fix 0.13-0.56, the most in NieR
+		   Dark, whose dimmed app has the fewest layers (35-40 ms a second). Judged where the page hides the app
+		   (O55.solid.get() true), logged elsewhere (main). */
 		if (traceOpen) {
 			const open = {};
 			for (const arm of ['own', 'control']) {
@@ -135,8 +137,8 @@ export default async function (t) {
 			}
 			const line = `own: app hidden ${open.own.hidden}, layerization ${open.own.pac} ms/s, main thread ${open.own.main} ms/s; control: ${open.control.pac} ms/s, ${open.control.main} ms/s`;
 			t.log(`${look}: (5) the settled open window, 3 s: ${line}`);
-			if (pageHides) await t.check(`${look}: (5) while open, the hidden app is out of the layer list (whole-page layerization at most half the dimmed-app control's)`,
-				open.own.hidden && open.own.pac != null && open.control.pac != null && !open.own.loss && !open.control.loss && open.own.pac <= open.control.pac / 2, line);
+			if (pageHides) await t.check(`${look}: (5) while open, the hidden app is out of the layer list (whole-page layerization at most two thirds of the dimmed-app control's)`,
+				open.own.hidden && open.own.pac != null && open.control.pac != null && !open.own.loss && !open.control.loss && open.own.pac <= open.control.pac * 2 / 3, line);
 		}
 		for (const reason of reasons) {
 			const lk = reason === 'close' ? look : `${look} ${reason}`;
