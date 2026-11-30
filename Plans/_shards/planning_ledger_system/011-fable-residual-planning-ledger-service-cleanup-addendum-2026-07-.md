@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L1034-L1251
+Source lines: L1034-L1254
 
-Source SHA256: `03cdd2ee1889386f08109cb8e20b5e98796e717f646ef5b9eb8dad0e30e82261`
+Source SHA256: `23302c7329f03542b749a8180a0ce3cc7a5584c6b33f43480f8e0987c57f5843`
 
 ---
 
@@ -40,11 +40,14 @@ canonical_text: >-
   conflict_records[] (provenance: gap; gap_note: no record shape is defined for either).
   Failure results, each a refusal that writes nothing. After scope and authorization checks, append_event and
   commit_turn first resolve an existing key and digest (append_event by idempotency_key, commit_turn by turn_id): the
-  same key and digest returns the original event or result, and a different digest is idempotency_conflict. Only a
+  same key and digest returns the original event or result, and a different digest is idempotency_conflict; what the
+  digest covers and how it is computed has provenance: gap; gap_note: no owner names the digest's fields or rule. Only a
   new write runs the version check, returning stale_revision when expected_projection_version (append_event, when set)
   or expected_current_version (commit_turn) differs from the current version. A commit that fails after partial writes
   leaves the thread
-  ledger_sync_blocked as PLS-015 requires. import_package returns import_path_traversal, import_absolute_path,
+  ledger_sync_blocked as PLS-015 requires; whether append_event and commit_turn are refused on a ledger_sync_blocked
+  thread, and with which code, has provenance: gap; gap_note: PLS-015 lists only the downstream actions the state
+  disables. import_package returns import_path_traversal, import_absolute_path,
   import_symlink_escape, import_package_too_large, import_expanded_too_large, or import_ledger_collision (an id or
   name collision with no recorded replace or keep-both policy).
 gui_related: false
