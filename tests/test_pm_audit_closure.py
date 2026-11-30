@@ -1363,6 +1363,38 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
         self.assertEqual(validation["errors"], [], validation)
         self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
 
+    def test_registry_pin_batch_ignores_a_backdated_edit_of_a_row(self) -> None:
+        """T324 review (SOL62MAX scripts, non-stopping note): an edit of a committed row adds its
+        identity a second time, so a side branch whose descendant edit carries an older author date
+        could win the append selection and cost the rows their links. Only adds of the intact row
+        are candidates, so a descendant edit never is one however it is dated."""
+        m = pm_audit_closure
+        self.prepare_same_file_records()
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        ordered = self.commit("one append of all three")
+        parent = self.git("rev-parse", f"{ordered}^")
+        # The side branch keeps the old tip and edits one appended row in a descendant dated before
+        # the append itself: an add of the row's identity, later in history, earlier by author date.
+        self.git("checkout", "-q", "-b", "edited-tip", ordered)
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        rows[3]["closure_reason"] += " Edited after the append."
+        write_jsonl(self.registry, rows)
+        with patch.dict(os.environ, {"GIT_AUTHOR_DATE": "@915148800 +0000"}):  # 1999-01-01, days earlier
+            edited = self.commit("edit a committed row")
+        self.assertLess(int(self.git("show", "-s", "--format=%at", edited)),
+                        int(self.git("show", "-s", "--format=%at", ordered)))
+        self.git("checkout", "-q", "-B", "mainline", parent)
+        with patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-11-02T12:00:00 +0000"}):
+            self.git("cherry-pick", ordered)
+        # The merge keeps the intact rows of the mainline, as a careful hand resolution would, so the
+        # edited text lives in history only and the registry bytes are the append's own.
+        self.git("merge", "-q", "--no-ff", "--no-edit", "-X", "ours", "edited-tip")
+        self.assertEqual(len(self.git("rev-list", "--parents", "-n", "1", "HEAD").split()), 3)
+        validation = m.validate_registry(self.registry)
+        self.assertEqual(validation["errors"], [], validation)
+        self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
+
     def test_registry_pin_batch_survives_a_rebase_of_its_append(self) -> None:
         """T326 (T308 Opus high r3 finding 3): a rebase of the commit that added a batch moves the
         adding commit. The batch is rebuilt from the rebased append, so the rows keep their links."""

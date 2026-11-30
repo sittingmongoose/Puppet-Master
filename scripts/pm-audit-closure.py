@@ -5509,7 +5509,17 @@ def _row_append_commit(root: Path, introductions: dict[tuple[str, str], list[tup
     # pick the earliest add deterministically — author date first (a rebase keeps it), then the
     # commit id, then the registry line — instead of raising on every row of a records file that
     # pins a row set, which would drop their supersession links.
-    return min(entries, key=lambda entry: (_commit_author_epoch(root, entry[0]), entry[0], entry[1]))
+    #
+    # An edit of the row is also an add of its identity, and an edit carried with an older author
+    # date would win that tie-break with row text no append wrote (T324 review). Only introductions
+    # of the intact row are candidates: an add that descends from another add of the identity is
+    # one later edit of it, never its append. Adds in one commit are incomparable to each other.
+    introductions_only = [
+        entry for entry in entries
+        if not any(other[0] != entry[0] and _is_git_ancestor(root, other[0], entry[0]) for other in entries)
+    ]
+    return min(introductions_only,
+               key=lambda entry: (_commit_author_epoch(root, entry[0]), entry[0], entry[1]))
 
 
 def _commit_author_epoch(root: Path, commit: str) -> int:
