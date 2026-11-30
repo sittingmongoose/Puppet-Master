@@ -944,9 +944,10 @@ fast_forward_checked() {
 
 publish_checked() {
     test "$(git rev-parse HEAD)" = "$PM_LAND_COMMIT" || return
-    if test -z "${PM_LAND_PUBLISH_LEASE:-}"; then
-        verify_checked || return
-    fi
+    # The lease this publishes on is the one the verification immediately before this push prints: the
+    # fast-forward and the shard check come between step 4's verify and here, and a lease taken before them
+    # describes a tree nothing has read since (review SOL62HIGH r2, B4). Never reuse one: verify again.
+    verify_checked || return
     lease=$PM_LAND_PUBLISH_LEASE
     test -n "$lease" || return
     if test -n "${PM_LAND_CONCEPTS_ONLY:-}"; then
@@ -972,13 +973,15 @@ passes `--batch-start`. For the batch's closing follow-up, set `PM_LAND_BATCH_CL
 `PM_LAND_BATCH_START` and `PM_LAND_BASE` unset): `verify_checked` then passes `--batch-close`, which requires the
 batch to still be open, `origin/main` to be its last `batch-landing` row, and this commit to change only the
 snapshot and the baseline. In every route, `verify` reads `origin/main` once and prints `PUBLISH_LEASE=<that tip>`;
-`publish_checked` hands exactly that value to `pm-land.py publish`, which leases every push target on it, never on a
-reread of `origin/main`, and refuses when the ref or the candidate moved after verification. `publish_checked`
-verifies only while it has no lease yet: a retry after a partial publication keeps `PM_LAND_PUBLISH_LEASE` from the
-first call and hands it — with the same commit and receipt — straight to `publish`, because a fresh `verify` refuses
-once a target has taken the commit. Unset it to verify a new candidate. For a Concepts-only
-landing, set `PM_LAND_CONCEPTS_ONLY=1`: `publish_checked` then passes `--receipt`, which re-runs the light check's
-own re-checks (`verify_concepts_publication`) immediately before the push.
+`publish_checked` verifies again immediately before it pushes, as step 7 says, and hands the `PUBLISH_LEASE` that
+verification printed to `pm-land.py publish`, which leases every push target on it, never on a reread of
+`origin/main`, and refuses when the ref or the candidate moved after verification. The hold is part of that
+refusal: `verify` records who holds the lock when it prints the lease, and `publish` refuses a lock that has
+become someone else's or been released and retaken since, even a live one. A retry after a partial publication is
+the command `publish` printed — the original lease, `$PM_LAND_COMMIT` and, for a Concepts-only landing, the same
+`--receipt` — because a fresh `verify` refuses once a target has taken the commit; `publish_checked` is not the
+retry. For a Concepts-only landing, set `PM_LAND_CONCEPTS_ONLY=1`: `publish_checked` then passes `--receipt`, which
+re-runs the light check's own re-checks (`verify_concepts_publication`) immediately before the push.
 
 Run `fast_forward_checked` after judging the remote result. After the shared shard
 check, run `publish_checked`. If it fails, follow step 8 immediately. It publishes every push

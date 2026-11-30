@@ -5102,6 +5102,150 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertEqual(land.revision(self.shared, "HEAD"), candidate)
 
 
+class LandingHelperTests(unittest.TestCase):
+    """The README's shell helper drives the reviewed tool: review SOL62HIGH r2, B4.
+
+    The helper handed the fast-forward's lease straight to `publish`, so the verification step 7 requires
+    immediately before the push never ran on a first publication: a check input that changed after the
+    fast-forward was published unseen.
+    """
+
+    setUp = LandingFixture.setUp
+    git = LandingFixture.git
+    put = LandingFixture.put
+    make_record = LandingFixture.make_record
+    write_holder = LandingFixture.write_holder
+    local_verify = LandingFixture.local_verify
+    bare = PublishAllTargetsTests.bare
+    tip = PublishAllTargetsTests.tip
+    two_push_urls = PublishAllTargetsTests.two_push_urls
+
+    def helper_block(self):
+        """The README's `sh` block, verbatim, as a lander sources it."""
+        readme = (Path(__file__).resolve().parents[1] / "reports/landing-checks/README.md").read_text(
+            encoding="utf-8")
+        block = readme.split("```sh\nverify_checked() {", 1)[1].split("\n}\n```", 1)[0]
+        return "verify_checked() {" + block + "\n}\n"
+
+    def wrapper(self):
+        """The reviewed `pm-land.py`, re-pointed at this fixture: what the helper's `python3 -B` runs."""
+        script = Path(__file__).with_name("pm-land.py").resolve()
+        (self.root / "wrapper.json").write_text(json.dumps(
+            {"script": str(script), "shared": str(self.shared), "clone": str(self.clone),
+             "evidence": str(self.evidence), "remote": str(self.remote), "folder": str(self.folder)}),
+            encoding="utf-8")
+        path = self.root / "wrapper.py"
+        path.write_text(WRAPPER, encoding="utf-8")
+        return path
+
+    def environment(self):
+        """The lander's shell: `PM_LAND_SCRIPT` and the receipt, commit and base of this landing."""
+        return {**os.environ, "PM_LAND_SCRIPT": str(self.wrapper()),
+                "PM_LAND_WRAPPER_CONFIG": str(self.root / "wrapper.json"),
+                "PM_LAND_VERIFY_LOG": str(self.root / "verify.log"), "PM_LAND_RECEIPT": str(self.path),
+                "PM_LAND_COMMIT": self.head, "PM_LAND_BASE": self.base}
+
+    def run_helper(self, body, environment=None):
+        """`body` after the README's helper in the shared checkout: what a lander types, in order."""
+        helper = self.root / "helper.sh"
+        helper.write_text(self.helper_block(), encoding="utf-8")
+        script = f"set -u\n. {shlex.quote(str(helper))}\n{body}\n"
+        return subprocess.run(["sh", "-c", script], cwd=self.shared, env=environment or self.environment(),
+                              capture_output=True, text=True)
+
+    def test_first_publication_verifies_immediately_before_it_pushes(self):
+        """The review's B4: a check input changed after the fast-forward must stop the first publication."""
+        nas = self.two_push_urls()
+        self.make_record(0)
+        result = self.run_helper("fast_forward_checked || exit 9\n"
+                                 "printf '%s\\n' 'late ignored input change' >> Plans/.audits/ignored.txt\n"
+                                 "publish_checked")
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        # The push's own verification read the changed input and refused; the fast-forward's lease was not reused.
+        self.assertIn("ignored input mismatch", result.stderr + result.stdout)
+        self.assertNotIn("Push targets:", result.stdout)
+        self.assertEqual(self.tip(self.origin), self.base)
+        self.assertEqual(self.tip(nas), self.base)
+
+    def test_first_publication_verifies_twice_before_it_publishes(self):
+        """The same helper with nothing changed: the push's verification runs and prints the lease it uses."""
+        nas = self.two_push_urls()
+        self.make_record(0)
+        result = self.run_helper("fast_forward_checked || exit 9\npublish_checked")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # Once before the fast-forward (step 4), once immediately before the push (step 7).
+        self.assertEqual(result.stdout.count("PUBLISH_LEASE="), 2, result.stdout)
+        self.assertEqual(self.tip(self.origin), self.head)
+        self.assertEqual(self.tip(nas), self.head)
+
+    def test_the_printed_retry_finishes_a_partial_publication(self):
+        """B3 with the printed command executed: after one target took the commit, `publish` names the retry."""
+        nas = self.two_push_urls()
+        rejected = self.bare("rejected.git", self.base)
+        self.git(self.shared, "remote", "add", "rejecting", str(rejected))
+        hook = self.put(rejected, "hooks/pre-receive", "#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.git(rejected, "config", "core.hooksPath", str(hook.parent))
+        self.make_record(0)
+        result = self.run_helper("fast_forward_checked || exit 9\npublish_checked")
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        self.assertEqual(self.tip(self.origin), self.head)
+        self.assertEqual(self.tip(nas), self.head)
+        self.assertEqual(self.tip(rejected), self.base)
+        retry = [line for line in result.stderr.splitlines() if line.startswith("python3 -B ")]
+        self.assertEqual(len(retry), 1, result.stderr)
+        self.assertIn(f"--lease {self.base} --commit {self.head}", retry[0])
+        self.assertEqual(self.tip(rejected), self.base)
+        hook.unlink()
+        # The printed line names the script `publish` runs from; here that is the reviewed tool, re-pointed at
+        # the fixture. Every other word of it — the lease, the commit, the quoting — is what `publish` printed.
+        command = shlex.split(retry[0])
+        self.assertEqual(command[:3], ["python3", "-B", str(Path(__file__).with_name("pm-land.py").resolve())])
+        command[2] = str(self.wrapper())
+        finished = subprocess.run(command, cwd=self.shared, env=self.environment(),
+                                  capture_output=True, text=True)
+        self.assertEqual(finished.returncode, 0, finished.stdout + finished.stderr)
+        self.assertEqual(self.tip(rejected), self.head)
+
+
+WRAPPER = '''"""Run the reviewed pm-land.py against one test fixture: what the README's helper calls."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+
+config = json.loads(Path(os.environ["PM_LAND_WRAPPER_CONFIG"]).read_text())
+spec = importlib.util.spec_from_file_location("pm_land_fixture", config["script"])
+land = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(land)
+shared, evidence = Path(config["shared"]), Path(config["evidence"])
+land.SHARED = shared
+# The checking host's own clone: the receipt witness is written under its common git directory.
+land.CLONE = Path(config["clone"])
+land.EVIDENCE = evidence
+land.RUNS = evidence / "scratch/landing-remote"
+land.LOCK_DIR = evidence / "scratch/landing-lock"
+land.LEASE_DIR = evidence / "scratch/landing-lease"
+land.MACHINES = {host: socket.gethostname() for host in land.HOSTS}
+land.worktree_path = lambda folder: Path(config["remote"])
+land.raw_capture_verifier().RAW_EVIDENCE_DIRECTORY = evidence
+
+
+def local_verify(host, *args, **kwargs):
+    """The witness in this process: the worker's own reader, not an ssh to a real host."""
+    land.remote_verify(Path(config["folder"]), args[5])
+    return subprocess.CompletedProcess(args, 0, "", "")
+
+
+land.ssh = local_verify
+raise SystemExit(land.main(sys.argv[1:]))
+'''
+
+
 
 if __name__ == "__main__":
     unittest.main()
