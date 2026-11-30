@@ -26,8 +26,9 @@
 //            never from the gate's poseKey; the head's box (pipBB) is put through both, and the largest corner gap in
 //            device pixels is that frame's staleness. A cell fails when the head is more than --set poseMax (default
 //            0.25: the 0.1 px step plus the corner sum of its parts, A147 measured 0.19 after the repair) device px
-//            stale for more than --set poseRun (default 2) frames in a row. Retro (its own stepped draw) and a still
-//            stage are logged, not judged.
+//            stale for longer than --set poseStaleMs (default 20) milliseconds in a row: the allowance is stated in time,
+//            so a 60 Hz and a 120 Hz display allow the same staleness (R150 L2; the frame count is still reported).
+//            Retro (its own stepped draw) and a still stage are logged, not judged.
 //   glyphs   on Welcome (Pip asleep, its z's rising; not NieR, which has none), in the same window: after every stepped frame
 //            of the stage's loop, each live z's opacity as the page wrote it against the opacity a full draw would write
 //            at that tick (render()'s own fade, 1 - (life/max)^2, rounded by the page's R). A cell fails when a z is off
@@ -49,7 +50,7 @@
 // counters when it has them).
 // --set looks= (default all ten; `dark` the five Dark looks) --set screens= (default welcome,where,ready)
 // --set settle= (default 20000) --set viewSettle= (default 6000) --set ms= --set restMax= --set restShare= --set miss=
-// --set poseMs= (0 leaves the pose and glyph rows out) --set zRun= --set zPer= --set poseMax= --set poseRun= --set motion=0 leaves out the every-frame windows. One surface per run (--set sandbox=1 for the sandbox).
+// --set poseMs= (0 leaves the pose and glyph rows out) --set zRun= --set zPer= --set poseMax= --set poseStaleMs= (the stale allowance in ms, 20 default; poseRun= is the frame fallback for a reading with no times) --set motion=0 leaves out the every-frame windows. One surface per run (--set sandbox=1 for the sandbox).
 import { muteSound } from '../helpers/quiet-page.mjs';
 import { POSE, restVerdict } from './perf-onb-rest.check.mjs';
 
@@ -113,7 +114,7 @@ export const POSEWATCH = (ms) => new Promise((res) => {
 	};
 	const bb = st.pipBB && st.pipBB.h ? st.pipBB.h : [8, 29, 48, 31];
 	const corners = [[bb[0], bb[1]], [bb[0] + bb[2], bb[1]], [bb[0], bb[1] + bb[3]], [bb[0] + bb[2], bb[1] + bb[3]]];
-	const W = { frames: 0, gaps: [], maxPx: 0, k: st.map ? st.map.k : null, dpr: window.devicePixelRatio || 1, worst: null };
+	const W = { frames: 0, gaps: [], times: [], maxPx: 0, k: st.map ? st.map.k : null, dpr: window.devicePixelRatio || 1, worst: null };
 	const own = Object.prototype.hasOwnProperty.call(st, 'loop'), orig = st.loop;
 	let lastT = st.t, t0 = performance.now(), done = false;
 	const finish = () => { if (done) return; done = true; if (own) st.loop = orig; else delete st.loop; W.secs = (performance.now() - t0) / 1000; res(W); };
@@ -125,7 +126,7 @@ export const POSEWATCH = (ms) => new Promise((res) => {
 			let gap = 0;
 			for (const [x, y] of corners) { const p = new DOMPoint(x, y), u = p.matrixTransform(a), v = p.matrixTransform(b); gap = Math.max(gap, Math.hypot(u.x - v.x, u.y - v.y)); }
 			const px = gap * (st.map ? st.map.k : 1) * W.dpr;
-			W.frames++; W.gaps.push(Math.round(px * 1000) / 1000);
+			W.frames++; W.gaps.push(Math.round(px * 1000) / 1000); W.times.push(Math.round(performance.now() * 10) / 10);
 			if (px > W.maxPx) { W.maxPx = px; W.worst = { t: Math.round(st.t * 1000) / 1000, written, ref }; }
 		}
 		if (performance.now() - t0 >= ms) finish();
@@ -180,17 +181,34 @@ export function zVerdict(r, o = {}) {
 	return { ok, why: `${r.size ? r.size + ': ' : ''}${r.glyphs} z's over ${r.frames} frames (${r.glyphFrames} readings): ${r.stale} readings off a full draw's opacity (want at most ${per} a z, ${allowed}: a new z is off in the frame it appears), the longest run ${r.longest} frames (want at most ${run})${ok ? '' : `: a z drawn late (worst at t ${r.worst && r.worst.t}: written ${r.worst && r.worst.written}, full draw ${r.worst && r.worst.want})`}` };
 }
 
-// a pose reading against the rule (at most poseMax device px stale for at most poseRun frames in a row): { ok, why }
+// a pose reading against the rule (at most poseMax device px stale for at most poseStaleMs milliseconds in a row; the
+// allowance is stated in time so a 60 Hz and a 120 Hz display allow the same staleness, R150 L2): { ok, why }
 export function poseVerdict(r, o = {}) {
-	const max = o.poseMax ?? .25, run = o.poseRun ?? 2;
+	const max = o.poseMax ?? .25, run = o.poseRun ?? 2, wantMs = o.poseStaleMs ?? 20;
 	if (!r || r.err) return { ok: false, why: `no reading (${r && r.err || 'none'}): could not judge` };
 	if (r.skip) return { ok: true, skip: true, why: `${r.skip}: logged, not judged` };
 	if (!(r.frames > 30)) return { ok: false, why: `${r ? r.frames : 0} stepped frames read: could not judge` };
 	let longest = 0, cur = 0, over = 0;
 	for (const g of r.gaps) { if (g > max) { cur++; over++; longest = Math.max(longest, cur); } else cur = 0; }
 	const sorted = r.gaps.slice().sort((a, b) => a - b), p99 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * .99))];
-	const ok = longest <= run;
-	return { ok, longest, why: `the painted head at most ${r.maxPx.toFixed(2)} device px from a full draw (p99 ${p99.toFixed(2)}); ${over} of ${r.frames} frames over ${max} px, the longest run ${longest} frames (want at most ${run})${ok ? '' : `: a pose drawn late (worst at t ${r.worst && r.worst.t}: written ${r.worst && r.worst.written} | full draw ${r.worst && r.worst.ref})`}` };
+	// the same run read as time: from the first stale reading to the first reading after it, or one frame's step on past
+	// the last reading when the run ends the window (a reading with no time beside it falls back to the frame count)
+	const times = Array.isArray(r.times) && r.times.length === r.gaps.length ? r.times : null;
+	let longestMs = null;
+	if (times) {
+		let start = -1, best = 0;
+		for (let i = 0; i < r.gaps.length; i++) {
+			if (r.gaps[i] > max) {
+				if (start < 0) start = i;
+				const after = i + 1 < times.length ? times[i + 1] : times[i] + (i > 0 ? times[i] - times[i - 1] : 0);
+				best = Math.max(best, after - times[start]);
+			} else start = -1;
+		}
+		longestMs = Math.round(best * 10) / 10;
+	}
+	const ok = longestMs !== null ? longestMs <= wantMs : longest <= run;
+	const limit = longestMs !== null ? `${longest} frames, ${longestMs} ms (want at most ${wantMs} ms)` : `${longest} frames (want at most ${run})`;
+	return { ok, longest, longestMs, why: `the painted head at most ${r.maxPx.toFixed(2)} device px from a full draw (p99 ${p99.toFixed(2)}); ${over} of ${r.frames} frames over ${max} px, the longest run ${limit}${ok ? '' : `: a pose drawn late (worst at t ${r.worst && r.worst.t}: written ${r.worst && r.worst.written} | full draw ${r.worst && r.worst.ref})`}` };
 }
 
 // a rest reading against the rule: { ok, why }
@@ -240,7 +258,7 @@ export default async function (t) {
 	const looks = lookArg === 'all' ? ALL : lookArg === 'dark' ? ALL.filter((l) => l.endsWith('-dark')) : lookArg.split(',').filter(Boolean);
 	const screens = String(t.args.screens || 'welcome,where,ready').split(',').filter(Boolean);
 	const poseMs = Number(t.args.poseMs || 6000), zRun = Number(t.args.zRun ?? 2), zPer = Number(t.args.zPer ?? 2);
-	const ms = Number(t.args.ms || 3000), o = { poseMax: Number(t.args.poseMax ?? .25), poseRun: Number(t.args.poseRun ?? 2), restMax: Number(t.args.restMax ?? 60), restShare: Number(t.args.restShare ?? .5), slowShare: Number(t.args.slowShare ?? .85), miss: Number(t.args.miss ?? 2) };
+	const ms = Number(t.args.ms || 3000), o = { poseMax: Number(t.args.poseMax ?? .25), poseRun: Number(t.args.poseRun ?? 2), poseStaleMs: Number(t.args.poseStaleMs ?? 20), restMax: Number(t.args.restMax ?? 60), restShare: Number(t.args.restShare ?? .5), slowShare: Number(t.args.slowShare ?? .85), miss: Number(t.args.miss ?? 2) };
 	const W = 1920, H = 1080;
 	await t.viewport(W, H);
 	await muteSound(t.page);
@@ -295,7 +313,7 @@ export default async function (t) {
 			if (pr) {
 				const pv = poseVerdict(pr, o);
 				t.log(`${cell}: pose: ${pv.why}`);
-				if (!pv.skip) await t.check(`${cell}: the painted head is never more than ${o.poseMax} px from a full draw for more than ${o.poseRun} frames`, pv.ok, pv.why);
+				if (!pv.skip) await t.check(`${cell}: the painted head is never more than ${o.poseMax} px from a full draw for longer than ${o.poseStaleMs} ms`, pv.ok, pv.why);
 			}
 			if (zr) {
 				const zv = zVerdict(zr, { zRun, zPer });

@@ -52,6 +52,17 @@ assert.equal(rest({ full: 0, part: 0, frames: 3, secs: .05, fps: 0 }).ok, false)
 	assert.equal(pose(reading(gaps(360, .4, 3))).ok, false, 'three frames over the limit');
 	assert.equal(pose({ err: 'no stage' }).ok, false); assert.equal(pose({ frames: 5, gaps: [0, 0, 0, 0, 0], maxPx: 0 }).ok, false, 'too few frames: could not judge');
 	assert.equal(pose({ skip: "Retro's own stepped draw (20/s)" }).skip, true);
+	// the allowance is stated in time (R150 L2: at 60 Hz two Friendly Dark cells passed at exactly 33 ms stale for
+	// poseRun's two-frame allowance). Two stale frames are 17 ms at 120 Hz and 33 ms at 60 Hz; the same reading must
+	// pass the first and fail the second, so a 60 Hz display is not forgiven what a 120 Hz display needs.
+	const timed = (g, hz) => ({ ...reading(g), times: g.map((_, i) => Math.round(i * (1000 / hz) * 10) / 10) });
+	assert.equal(pose(timed(gaps(360, .4, 2), 120)).ok, true, 'two stale frames at 120 Hz are 17 ms');
+	assert.equal(pose(timed(gaps(360, .4, 2), 60)).ok, false, 'two stale frames at 60 Hz are 33 ms, over 20');
+	assert.match(pose(timed(gaps(360, .4, 2), 60)).why, /2 frames, 33(\.\d)? ms \(want at most 20 ms\)/);
+	assert.equal(pose(timed(gaps(360, .4, 1), 60)).ok, true, 'one stale frame at 60 Hz is 17 ms');
+	assert.equal(pose(timed(gaps(360, .4, 3), 60)).ok, false, 'three stale frames at 60 Hz are 50 ms');
+	assert.equal(pose(timed(gaps(360, .4, 2), 60), { poseStaleMs: 40 }).ok, true, 'a wider allowance passes the same cell');
+	assert.equal(pose(timed(gaps(360, .4, 2), 60)).longestMs, 33.3, 'the run is reported in milliseconds too');
 }
 // a sleeping z's written opacity against a full draw's (A150): a z off only in the frame it appears passes; one step too
 // opaque for 3 frames in a row (c5292b0416, Basic Dark Welcome at 320x640 on Jared's PC) fails; no z read never passes
