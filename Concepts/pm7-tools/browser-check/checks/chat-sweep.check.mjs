@@ -68,17 +68,24 @@ export const tests = {
   // the calibrated scene, saved the way a person saves it (Settings' own Theme and Light-or-dark rows): a refused
   //   write paints without saving, and its return value says so. Setup only: the paint is waited for before the first
   //   measured reload, and nothing is waited for inside one.
+  /* 824: a row that already holds the calibrated value is not written again. Writing it marked an unchanged default
+     Theme as edited in Settings ("Changed in this project" on a fresh Project) after a timing check
+     (PM7KIT-SW01-DEFAULT-MARKED-EDITED). */
   const calibratedRows=await f.evaluate(()=>{
-   const ids=['general.visual.theme','general.visual.theme-mode'];
-   const st0=PM12_KIMI.getState(),s0=st0.settings||{};
-   const before={theme:s0[ids[0]]||'',mode:s0[ids[1]]||'',changed:ids.map(i=>!!st0.changed[i])};
-   const accepted=[PM12_KIMI.setSettingFromHost(ids[0],'Basic Dark'),PM12_KIMI.setSettingFromHost(ids[1],'Dark')];
-   const st=PM12_KIMI.getState(),s=st.settings||{};
-   return {before,writes:ids,accepted,theme:s[ids[0]]||'',mode:s[ids[1]]||'',changed:ids.map(i=>!!st.changed[i])};
+   const ids=['general.visual.theme','general.visual.theme-mode'],want={'general.visual.theme':'Basic Dark','general.visual.theme-mode':'Dark'};
+   const read=()=>{const st=PM12_KIMI.getState(),s=st.settings||{};return {theme:s[ids[0]]||'',mode:s[ids[1]]||'',changed:ids.map(i=>!!st.changed[i])};};
+   const before=read(),writes=[],accepted=[];
+   if(before.theme!==want[ids[0]])writes.push(ids[0]);
+   if(before.mode!==want[ids[1]])writes.push(ids[1]);
+   for(const id of writes)accepted.push(PM12_KIMI.setSettingFromHost(id,want[id]));
+   return {before,writes,accepted,...read()};
   });
   await t.check('SW01 saves Basic Dark through the app\'s Theme setting before the first reload',
    calibratedRows.accepted.every(x=>x===true)&&calibratedRows.theme==='Basic Dark'&&calibratedRows.mode==='Dark',
    JSON.stringify({inherited,calibratedRows}));
+  await t.check('SW01 leaves a Theme row that already holds Basic Dark unmarked in this project',
+   calibratedRows.before.theme!=='Basic Dark'||!calibratedRows.changed[0],
+   JSON.stringify({before:calibratedRows.before,changed:calibratedRows.changed,writes:calibratedRows.writes}));
   await f.waitForFunction(()=>document.documentElement.getAttribute('data-theme')==='basic-dark'&&!(window.PM_LOOK_COVERED&&PM_LOOK_COVERED()),null,{timeout:20000}).catch(()=>{});
   await t.page.waitForTimeout(500);
   const calibrated=await look();
