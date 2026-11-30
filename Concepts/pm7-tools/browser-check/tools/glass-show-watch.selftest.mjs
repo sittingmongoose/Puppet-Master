@@ -1,7 +1,7 @@
 // Constructed schedules for the browser check's own probes. Run with node.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { PROBE, TIMER_PROBE, appearanceVerdict, restAttribution, restChurn, showTabs, showTabsLocked, showWatchSites } from '../checks/glass-show-watch.check.mjs';
+import { PROBE, TIMER_PROBE, appearanceVerdict, lensRecoveryVerdict, restAttribution, restChurn, showTabs, showTabsLocked, showWatchSites } from '../checks/glass-show-watch.check.mjs';
 
 const url = 'file:///glass-test.html';
 const script = `<script id="lg-js">
@@ -196,3 +196,35 @@ const overlap = fixture({ ...range, ...chainSites }, chain);
 overlap.run('__swt.arm(); awaitShow(2000); checkShownNow();');
 assert.match(restChurn(overlap.run('__swt.read()')), /2 timers were pending at once/);
 console.log('PASS row 13 rejects redundant cancellation and overlapping timers while accepting a queued-check clear');
+
+/* ---- VIBE-KITREAD K6 (FO252-254-KIT-READ): row 9's own subject, glass.js's recovery, on constructed samples ----
+   The row judged "the lens is out of sight within 700 ms" through PROBE.unseen(), which accepts any ancestor at opacity 0.
+   On the FO-253 page the hide puts .app-shell at opacity 0 about two frames into the open, so the row passed on the hide
+   alone, ~33 ms in, and the 700 ms budget belonged to the app hide, not to the lens: a page whose glass.js never noticed
+   the solid backdrop passed it (glass.js takes the lens out about 1.5 s after the open on that page). The two clauses are
+   judged apart now. */
+{
+	/* the page the row could not tell from a correct one: the app hide satisfies "out of sight" at 33 ms, and the lens's
+	   own inline opacity never leaves '0'... in fact never goes to '0', so glass.js did nothing */
+	const hiddenOnly = { unseen: { ok: true, ms: 33, lastMissMs: 0, maxGapMs: 8 }, out: { ok: false, ms: 2600, lastMissMs: 2600, maxGapMs: 9 } };
+	assert.equal(appearanceVerdict(hiddenOnly.unseen, 700), 'pass', 'K6: the clause as it judged PASSES a page whose lens glass.js never took out (the app hide is at opacity 0)');
+	const v = lensRecoveryVerdict(hiddenOnly, 700, 2200);
+	assert.equal(v.sight, 'pass', 'the visible requirement is met: the lens is not drawn, the hide saw to it');
+	assert.equal(v.lens, 'late', 'K6: and glass.js\'s own recovery is not: the lens was still its own opacity at 2.6 s');
+	assert.equal(v.pass, false, 'K6: the row must FAIL that page, not pass it on the hide');
+
+	/* the FO-253 head measured: out of sight at 200 ms (the hide), glass.js out at about 1.5 s (inside the 2000 ms net) */
+	const head = { unseen: { ok: true, ms: 200, lastMissMs: 190, maxGapMs: 9 }, out: { ok: true, ms: 1500, lastMissMs: 1420, maxGapMs: 11 } };
+	assert.equal(lensRecoveryVerdict(head, 700, 2200).pass, true, 'the head passes both clauses');
+
+	/* a lens hidden at once by glass.js's own hand (rows 1-4's path): both clauses pass at the same moment */
+	const atOnce = { unseen: { ok: true, ms: 18, lastMissMs: 0, maxGapMs: 16 }, out: { ok: true, ms: 18, lastMissMs: 0, maxGapMs: 16 } };
+	assert.equal(lensRecoveryVerdict(atOnce, 700, 2200).pass, true);
+	assert.equal(lensRecoveryVerdict({ unseen: atOnce.unseen, out: { ok: false, ms: 2600, lastMissMs: 2600, maxGapMs: 9 } }, 700, 2200).lens, 'late', 'and a page that only hides it fails the second clause');
+
+	/* never measured: no origin, or no sample at all, is not a pass */
+	assert.equal(lensRecoveryVerdict({ unseen: atOnce.unseen, out: { ok: false, ms: -1, lastMissMs: 0, maxGapMs: 0 } }, 700, 2200).lens, 'missing origin');
+	assert.equal(lensRecoveryVerdict({ unseen: atOnce.unseen }, 700, 2200).pass, false, 'no sample of the lens at all is not a pass');
+	console.log('PASS row 9 judges glass.js\'s own hand on the lens apart from "not drawn", so the FO-253 app hide can no longer pass it (VIBE-KITREAD K6)');
+}
+
