@@ -2610,6 +2610,13 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
                       f"{lock_dir / 'held'}, then write your agent name, branch and UTC time to holder.txt), as "
                       "`batch-check` and `--batch-close` already require, and release it with `rm -r` after the "
                       "push")
+    if holder["dead"]:
+        # The rule's own clock, enforced where the hold is asked about: a holder whose latest time is over 90
+        # minutes old may be cleared and retaken by the next lander, so it is not a hold this route can run on.
+        raise Refusal(f"{route} runs only while the landing lock is held: {holder['reason']} at "
+                      f"{lock_dir / 'held'}. Renew holder.txt atomically if you are the holder (a temp file in "
+                      "held/ renamed over it, never `>`); otherwise the rule lets you read it and clear `held/` "
+                      "when its latest time is over 90 minutes old, then take the lock and rerun")
     return holder
 
 
