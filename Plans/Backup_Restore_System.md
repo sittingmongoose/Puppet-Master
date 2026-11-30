@@ -376,7 +376,7 @@ status: accepted
 owner_doc: Plans/Backup_Restore_System.md
 canonical_text: >-
   Settings, Onboarding, Doctor, Server and Project cards, native/web UI, palette, natural-language routing, API, and
-  automation use the exact 41 cmd.backup and cmd.restore IDs listed here. One owner-DRY discriminated schema now specifies
+  automation use the exact 42 cmd.backup and cmd.restore IDs listed here. One owner-DRY discriminated schema now specifies
   typed request/result/error/availability records; action classes require exact target identity, currentness, preview,
   recovery point, approval, confirmation, destination generation, and policy revision where applicable. Runtime still requires
   ObservableWork, one sole handler, admitted event or explicit receipt-only effect, production wiring, accessibility and
@@ -1944,7 +1944,12 @@ canonical_text: >-
   Backup offers a separately authorized workflow to obtain missing repository history or large-file
   data for the exact selected source coverage. It consumes the Source Control transport owner and current credential
   authorization, with explicit source, target, missing dependency scope, network cost and potentially large download
-  disclosure. Completion is an effectful operation separate from browse, verification, restore and activation. The
+  disclosure. The typed request fields for the source repository identity, the expected source revision, the
+  missing-dependency inventory and the remote binding have provenance: gap; gap_note: backup_restore_command_request
+  has no source-repository, expected-source-revision, missing-dependency or remote-binding properties, so the
+  cmd.backup.history.complete request branch requires only the selected Project, source Host and environment,
+  initiating client and FileSafe decision refs; adding those fields is a schema task for the Backup/Restore owner.
+  Completion is an effectful operation separate from browse, verification, restore and activation. The
   resulting native closure must be recaptured and verified before a new complete-coverage claim; existing incomplete
   snapshots and receipts retain their historical truth. Its failure codes are those of
   backup_restore_command_error.error_code, and no failure claims complete coverage or replaces the last complete

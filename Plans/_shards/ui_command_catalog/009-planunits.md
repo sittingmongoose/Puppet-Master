@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L1301-L7200
 
-Source SHA256: `567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224`
+Source SHA256: `c9c13e9bcc379b086eaa3ea819f422f0eaefffaf76bdb3917bb0f50745fe20e2`
 
 ---
 
@@ -3220,7 +3220,7 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
-  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked, and its
+  A refused cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected, and its
   refusal is declared as a shared owner error kind (Plans/Commands_System.md, Typed error vocabulary, CS-078) with,
   where the kind alone is not enough, a failure detail (2026-11-28 spec completeness repair) - target_not_found when
   the thread is missing or already deleted; precondition_failed with detail confirmation_required when the

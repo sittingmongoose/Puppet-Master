@@ -4510,7 +4510,7 @@ canonical_text: 'Chat thread lifecycle and discovery commands create, archive, d
   and search threads while preserving lineage and stable identity; cmd.chat.delete is a separately confirmed
   whole-thread action that immediately removes ordinary projections, requests physical content purge within
   24 hours unless held, and preserves a content-free tombstone plus non-content authority receipts.
-  A refused or blocked cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected or blocked, and its
+  A refused cmd.chat.delete returns ChatOwnerCommandResultV2 outcome rejected, and its
   refusal is declared as a shared owner error kind (Plans/Commands_System.md, Typed error vocabulary, CS-078) with,
   where the kind alone is not enough, a failure detail (2026-11-28 spec completeness repair) - target_not_found when
   the thread is missing or already deleted; precondition_failed with detail confirmation_required when the
@@ -15183,7 +15183,7 @@ preserved_exact_tokens:
 
 ## Central Touch Reverse-GUI Catalog Addendum - 2026-09-01
 
-These 232 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
+These 233 rows are the reverse-GUI projection of CS-074. They register no synthetic control: an existing same-intent control may be rebound, an owner surface may expose the action when required, and headless-only reachability remains explicitly classifiable. Every visible control must read typed availability and disabled reason before dispatch and return to the exact initiating route/focus/continuation.
 
 | Command | Label | Owner binding | Sole future handler | Intended GUI consumers / return |
 |---|---|---|---|---|
@@ -15431,7 +15431,7 @@ plan_unit_id: UCC-152
 unit_type: gui_command_catalog
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: 'The 232 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
+canonical_text: 'The 233 CS-074 commands have exact intended GUI consumers, typed availability and disabled-reason behavior,
   sole future handler routes, deterministic returns, and no synthetic-control requirement. DL-259 D7 B, Jared 2026-10-31:
   the existing Tailscale connector commands serve either their Server owner or the initiating native Client’s local connector.
   Request, result, error, availability, permission, IPC and receipt preserve connector_owner, owner_client_id and the
@@ -15459,7 +15459,7 @@ gui_classification_reason: This PlanUnit is the exact GUI reverse-coverage catal
 depends_on: [UCC-151, CS-074, FGI-013, RAS-015]
 unblocks: []
 acceptance_criteria:
-- All 232 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
+- All 233 CS-074 commands appear exactly once in this table with owner binding, handler, consumers, and return semantics.
 - Existing same-intent controls are rebound; nearby non-equivalent controls are not relabeled and no synthetic control
   is invented merely for coverage.
 - Disabled, keyboard, focus, accessibility, result/error, and exact-return behavior is evidenced before production certification.

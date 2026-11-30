@@ -3121,7 +3121,7 @@
         "future security adapter registry",
         "future verify dispatcher"
       ],
-      "line_count": 2811,
+      "line_count": 2816,
       "path": "Plans/Backup_Restore_System.md",
       "plan_unit_count": 36,
       "plan_unit_ids": [
@@ -3200,7 +3200,7 @@
         "unverified_or_mispriced_backup_verification",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "19a1968f3553ac71aa1ab2bdb504c5fc275208945297e76767c4f82686036c48",
+      "sha256": "fa5fa943c08db82ee38df9edd35147320fbb799881c3bf442f112d696162e120",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 36
@@ -4343,7 +4343,7 @@
         "wonderer_converges_or_contaminates_blind_phase",
         "wonderer_or_grill_me_misrepresented"
       ],
-      "sha256": "7f2e1ac2e2239eac87a07319c0b03ea6ff8a512dc5b773cded3415633a799940",
+      "sha256": "790be2e1016d1543dadb372d2525ad6bf7ce106a493dcb62dbee0b5548e291ff",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 64
@@ -4389,7 +4389,7 @@
         "provenance: gap; gap_note: no verifier tests provider-native state never being read back as canonical, a constrained adapter disclosed on the participant row and in the configuration modal, or temporary research provisioning being permission-gated, run-scoped and torn down at the run's end.",
         "provenance: gap; gap_note: no verifier tests restart rehydration of the run, roster, transcripts and artifacts from durable records, a denied permission stopping only the affected participant, or the quota wait that preserves transcripts without restarting the run.",
         "provenance: gap; gap_note: no verifier tests restart survival of the target ribbon and participant transcripts (this unit's fourth criterion), or the per-thread Activity domains it states.",
-        "provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem boundary, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me; the additive option rows in the three sheets are tested by the same verifier's --browser pass (B1 to B1d).",
+        "provenance: gap; gap_note: no verifier tests the Wonderer Persona and Skill identity and its non-profile-subsystem boundary, or the PRD Builder and Planning Wizard start flows naming BSD, Wonderer and Grill Me; the additive option rows in the three sheets are tested by wonderer-grill-verify.mjs --browser (B1 to B1d).",
         "python3 scripts/pm-plan-index.py validate",
         "python3 scripts/pm-plan-migration.py",
         "python3 scripts/pm-plans-verify.py run-gates",
@@ -4676,7 +4676,7 @@
         "view_state_command_inflation",
         "web_slash_family_drift"
       ],
-      "sha256": "a2b408bd09423ab0afd3dece051da2f743e7f6434c21c6e19ce215fe901b3573",
+      "sha256": "7dc4ae67795974dd220ea1b43f30268cc90919bcb0af4506c4614e3c34a2e189",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -21689,7 +21689,7 @@
         "scripts/pm_home_layout_v2_slot_receipt.py",
         "scripts/pm_setup_validation_oracles.py"
       ],
-      "line_count": 79153,
+      "line_count": 79157,
       "path": "Plans/storage-plan.md",
       "plan_unit_count": 804,
       "plan_unit_ids": [
@@ -22678,7 +22678,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "4e7f193117d28761e58c8c556179afe54bf8bce5c2d7621716439eb973dac918",
+      "sha256": "372f3d2f0bac68d396b8630675692bfa34291d9c042392aded006979cfce66f7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -24093,7 +24093,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224",
+      "sha256": "c9c13e9bcc379b086eaa3ea819f422f0eaefffaf76bdb3917bb0f50745fe20e2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25312,7 +25312,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T04:32:58Z",
+  "generated_at_utc": "2026-11-30T05:59:26Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
