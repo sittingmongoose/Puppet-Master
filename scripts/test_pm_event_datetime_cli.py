@@ -1,4 +1,4 @@
-"""CLI regressions for the NUMRULE date-time self-test and frozen module."""
+"""CLI regressions for the NUMRULE date-time self-test and the module's entry point."""
 
 from contextlib import redirect_stdout
 import io
@@ -15,6 +15,7 @@ import pm_event_numbers
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "scripts/pm_event_datetime_selftest.py"
+MODULE = ROOT / "scripts/pm_event_datetime.py"
 CORPUS = ROOT / "Plans/event_number_recipe_corpus.json"
 
 
@@ -27,14 +28,31 @@ class DateTimeCliTest(unittest.TestCase):
             text=True,
         )
 
-    def test_old_command_is_silent(self):
-        result = subprocess.run(
-            [sys.executable, "-B", "scripts/pm_event_datetime.py", "--self-test"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "", ""))
+    def test_module_self_test_runs_the_suite(self):
+        import pm_event_datetime_selftest
+        for exit_code in (0, 1):
+            with self.subTest(exit_code=exit_code):
+                with (
+                    patch.object(pm_event_datetime_selftest, "main", return_value=exit_code) as suite,
+                    patch.object(sys, "argv", [str(MODULE), "--self-test"]),
+                    self.assertRaises(SystemExit) as exit_,
+                ):
+                    runpy.run_path(str(MODULE), run_name="__main__")
+                suite.assert_called_once_with()
+                self.assertEqual(exit_.exception.code, exit_code)
+
+    def test_module_refuses_missing_and_unsupported_arguments(self):
+        for args in ((), ("--unknown",), ("--self-test", "--scope", "numbers")):
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "-B", str(MODULE), *args],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("usage:", result.stderr)
+                self.assertEqual(result.stdout, "")
 
     def test_self_test_checks_committed_corpus_and_inventory(self):
         result = self.run_cli("--self-test")

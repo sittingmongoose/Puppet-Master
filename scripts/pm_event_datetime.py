@@ -660,3 +660,27 @@ def _bind(base, schema, registry, selection, profile, **kwargs):
     return _bound_validator(base)(
         schema, registry=registry, format_checker=checker, storage_selection=selection,
         datetime_binding=_Binding(checker, registry, selection, pins), _resolver=resolver, **kwargs)
+
+
+def main(argv=None):
+    """Run the date-time suite for `--self-test`; refuse every other argument (T151, T200).
+
+    The suite is pm_event_datetime_selftest.py: the all-scope NUMRULE corpus plus
+    the date-time inventory gate, printing its JSON report. Until this entry point
+    existed, `python3 scripts/pm_event_datetime.py --self-test` imported the module
+    and exited 0 with no output, so the command the SWEEP-P2B brief names passed
+    without checking anything. An unknown or missing argument is a usage error.
+    """
+    import argparse
+    parser = argparse.ArgumentParser(
+        description="Run the NUMRULE date-time suite (pm_event_datetime_selftest.py).",
+        allow_abbrev=False)
+    parser.add_argument("--self-test", action="store_true", required=True,
+                        help="run the all-scope NUMRULE suite, including date-time inventory admission")
+    parser.parse_args(argv)
+    from pm_event_datetime_selftest import main as selftest
+    return selftest()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
