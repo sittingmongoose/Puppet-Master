@@ -15,7 +15,10 @@ those; every method under ``excluded_construction`` (constructors, factories, fi
 name the written construction rules C1-C3 exclude (construction-and-owner-methods.md) is not wrapped either: it is
 reported under ``construction_by_rule``, a guard kept after the census fix (final/methods.json listed three
 S1CancelWorld methods because its FIXTURE_CLASS regex missed a digit; final-a16b drops them and final-a19 keeps them
-out, so the guard skips nothing on the pinned list). A name in both lists is refused at install.
+out, so the guard skips nothing on the pinned list). A name in both lists is refused at install. Round 2 C7: a
+whole-root schema bank's ``validate`` (bridge.SCHEMA_BANKS) is likewise never wrapped (``schema_by_rule``): its
+decision is the bridge's schema-row decide outside any recorded direct trial, so recording it would credit a
+decision the recorded run does not contain.
 
 A call through the wrapper is recorded (run as a DG5 complete call through bridge.entry_call, exactly as a census
 entry is) only when it is a direct call in the census probe's sense (outside-probe-v5.py):
@@ -28,12 +31,35 @@ entry is) only when it is a direct call in the census probe's sense (outside-pro
     under ``construction_calls``.
 Any other call runs the original method unchanged and unrecorded (a nested call stays nested).
 
+Round 2 (lead ruling 1124101552-8f55, items C1-C7; regression pm_goal_dg5_direct_calls_r2_selftest.py): case
+wrappers come from the explicit CASE_WRAPPERS list (C1); a runner's own verdict reads are harness and never
+record (C2, ``harness_calls``), including a registered runner frame with no case wrapper on the stack
+(RUNNER_FRAMES: CF1 run()'s post-case refusal read); construction matches a frame's own function, so an action
+returned by a factory-named generator records (C4); and a recorded direct call's parent run is the corpus
+execution, so registered entries nested in it still record as entries (C5, bridge DIRECT_PARENT) — wrapping a
+composite listed method must not swallow the entries (and corpus slots) inside it.
+
+Round C8 (lead ruling 1126000814-88f1; regression pm_goal_dg5_direct_calls_c8_selftest.py): recording a direct
+call never writes through to the bridge's descriptor memos (FROZEN/MEMBERS/CASE_BANKS — the state the
+load_once_singleton_changed and schema_bank_changed_within_case gates verify). entry_call's descriptor walks
+memoize whatever mutable per-case objects they reach: an instance held as a class attribute (a per-case world,
+RW.World.CURRENT = self) freezes as a load-once singleton and then drifts with the case's own continued
+execution, and a schema bank bound before that freeze digests differently at the settle recompute once MEMBERS
+holds the bank's internals — under ON both gates failed R5/positive/off_run_rows_validated_then_noop for a
+reason that cannot occur with the collector off, where no walk ever reaches those graphs. Every recorded call
+now runs entry_call under a snapshot of the memos, restored at the start of the parent run (the corpus's own
+execution and the registered entries nested in it bind against the same clean memos as OFF) and after
+entry_call when no parent run was reached; the descriptor itself is still computed and sealed in full.
+
 The complete call needs a store to seal: the receiver's world or Storage, found as a census entry finds it, or
 (for a module function or a receiver without one) the first argument that is a TestOwnerStorage or holds one. The
 bridge runs every recorded call twice (a sealed child, then the parent) and restores only that root between them, so:
   - addendum 10 fix 2 (review REAL 2): a call that can reach a store outside that root (as CF06-P03's
     build_context reaches the case's goal-db beside its storage), or whose reach walk is too large to finish, is not
     recorded; it is counted under ``unsealable_calls``;
+  - round 2 C3 (lead ruling 1124101552-8f55): the same holds for a reachable filesystem path into a tree disjoint
+    from that root (as BackupOwner.take's destination beside the sealed storage); such a call is refused, never
+    sealed-and-restored (the bridge restores exactly one root). Paths inside the root or containing it are fine;
   - a call with no store to seal (the lead's addendum 19 point 4: no declared purity list) is recorded only when it
     is mechanically shown to leave nothing behind: the owner-state digest (pm_goal_dg5_owner_state, the family's
     hook) and the visible store digests are equal before and after, in both the child and the parent run, and both
@@ -129,20 +155,70 @@ def _resolve(key, entry):
 
 
 def construction_frame(code):
-    """A frame of construction, whatever its module (addendum 10, review REAL 1): a constructor or factory by name
-    (C1/C2) anywhere in its qualified name, or any function of a fixture class (C3: World, *World, Suite, Corpus,
-    FaultPlan), including functions nested in one."""
-    parts = [part for part in code.co_qualname.split('.') if part != '<locals>']
-    if any(part in CONSTRUCTORS or part in FACTORIES for part in parts):
+    """A frame of construction, whatever its module (addendum 10, review REAL 1): the frame's OWN function is a
+    constructor or factory by name (C1/C2), or a direct method of a fixture class (C3: World, *World, Suite,
+    Corpus, FaultPlan).
+
+    Round 2 C4 (lead ruling 1124101552-8f55; deep review NEW-1): match the frame's own function, not every name
+    in its qualified name. An action lambda DEFINED inside a factory-named generator (cb_case's make, DG-U's
+    _req_neg.make) and run by the case after the generator returned has only the lambda frame on the stack, so
+    it is the case's action, not construction; a call made while the generator itself runs still has the
+    generator's own frame on the stack and is refused by that frame."""
+    if code.co_name in CONSTRUCTORS or code.co_name in FACTORIES:
         return True
-    return any(part in FIXTURE_CLASSES or (part.endswith('World') and part[:1].isupper()) for part in parts[:-1])
+    parts = code.co_qualname.split('.')
+    if len(parts) >= 2 and parts[-1] == code.co_name:
+        owner = parts[-2]
+        return owner in FIXTURE_CLASSES or (owner.endswith('World') and owner[:1].isupper())
+    return False
 
 
-def case_wrapper(name):
-    """A DG5 family-source or plumbing frame (the wrappers that set bridge.CASE around a case runner); not a case
-    body: the supplement modules hold case bodies and this module holds the wrapper itself."""
-    return isinstance(name, str) and name.startswith('pm_goal_dg5_') and not name.startswith('pm_goal_dg5_supplement') \
-        and name != __name__
+# Round 2 C1 (lead ruling 1124101552-8f55; both deep readers): the case wrappers that set bridge.CASE around a
+# case runner, as an explicit (module, qualified name) list — never a module prefix. At the base any
+# pm_goal_dg5_* frame became the boundary, so step_case.<locals>.make inside pm_goal_dg5_adapter (which holds
+# supplement case BODIES as well as the wrapper install) was itself the boundary and its LifecycleReducer.initial
+# calls recorded unchecked. The list is every bridge.CASE setter in the six family bridges and the entries
+# plumbing (grep CASE[0] = over scripts/pm_goal_dg5_*.py; each pair verified live by __globals__/co_qualname):
+CASE_WRAPPERS = {
+    ('pm_goal_dg5_adapter', 'install.<locals>.bind.<locals>.call'),   # adapter Suite positive/negative
+    ('pm_goal_dg5_ca', 'cases.<locals>.bind.<locals>.call'),          # CA Suite positive/negative
+    ('pm_goal_dg5_cf', 'install_cf1.<locals>.run_path'),              # CF1 run_path (case = run_path + aftercalls)
+    ('pm_goal_dg5_cf', 'install_cf2.<locals>.run_case'),              # CF2 run_case
+    ('pm_goal_dg5_cf', 'install_cf3.<locals>.bind.<locals>.call'),    # CF3 Corpus positive/negative
+    ('pm_goal_dg5_entries', 'suite_cases.<locals>.run'),              # shared plumbing Suite._run wrapper
+    ('pm_goal_dg5_r', 'install.<locals>.run_case'),                   # DG-R run_case
+    ('pm_goal_dg5_s', 'suite_cases.<locals>.run'),                    # DG-S Suite._run wrapper
+    ('pm_goal_dg5_u', 'main'),                                        # DG-U main loop sets CASE per case
+}
+# A wrapper missing from this list fails closed: with no boundary on the stack every frame is checked, so its
+# cases' direct calls are missed and counted, never falsely recorded. New family sources add their wrapper here
+# (the selftest registers its generated wrappers the same way).
+
+
+def case_wrapper(frame):
+    """This frame is a DG5 case wrapper from the explicit list above (it set bridge.CASE and calls the runner)."""
+    return (frame.f_globals.get('__name__'), frame.f_code.co_qualname) in CASE_WRAPPERS
+
+
+# Round 2 C2: a runner's verdict-read helpers (the exception classifiers every oracle Suite/run_case calls
+# after the case body, e.g. code_of -> a listed refusal_code/code_of). A segment made only of these, between
+# the listed call and the runner, is the runner reading its verdict, never a case body calling an owner.
+VERDICT_HELPERS = frozenset({'code_of'})
+# The bridge's and this collector's own frames are harness, never corpus case code (e.g. boundaries.invoke
+# calling recorder.snapshot() while a case is current).
+HARNESS_MODULES = frozenset({'pm_goal_dg5_boundaries', __name__})
+# CF1's original run_path IS the authored case body (the census counts its own calls as direct; recheck
+# NOTE 2), so for that one wrapper the "runner" frame belongs to the checked segment like any body frame.
+BODY_RUNNERS = frozenset({('pm_goal_dg_cf1_oracles', 'run_path')})
+# Round 2 C2 follow-up (DG5 decision on the CF1 stopper, 2026-11-24): a case runner can still be on the stack
+# after its case wrapper returned. pm_goal_dg_cf1_oracles.run()'s exception handler reads A.refusal_code(error)
+# once install_cf1.run_path is done — CASE still current, no case wrapper on the stack — so the collector filed
+# the runner's own verdict read (42 records on the fixed CF-03 run; the census's own call site for the method is
+# pm_goal_dg_cf1_oracles.py:811(run)). A listed call whose immediate caller is one of these runner frames and
+# that has no case wrapper on the stack is harness, never a record. A missing entry records a runner read, so the
+# real-case trial c2_cf1_runner_refusal_code pins it; case semantics are untouched (no CASE save/restore), so
+# every legitimate post-run_path body call still records.
+RUNNER_FRAMES = {('pm_goal_dg_cf1_oracles', 'run')}
 
 
 def direct(frame):
@@ -154,7 +230,17 @@ def direct(frame):
         listed helper that a fixture or an oracle constructor calls is never recorded, whatever methods.json lists.
         "Between" is every frame from the caller up to, not including, the case runner: the frame the DG5 case
         wrapper called (the first case_wrapper frame up the stack sets bridge.CASE and calls the runner, e.g.
-        Suite.negative, run_case, Suite._run). With no case wrapper on the stack every frame is checked."""
+        Suite.negative, run_case, Suite._run). With no case wrapper on the stack every frame is checked.
+    (c) Round 2 C2 (lead ruling 1124101552-8f55; recheck NOTE 2 is REAL): the runner position is checked as
+        harness. The runner's job is to call the case body (or its returned action), so a call with no frame
+        below the runner — or only verdict-read helpers below it — originates in the runner itself (Suite._run
+        -> dg_s_world:code_of, Suite.negative -> code_of -> refusal_code, run_case -> dg_r_world:code_of) and
+        is never recorded; counted under harness_calls. Only when a real body frame sits below the runner is
+        the runner itself exempt from the construction check, exactly as before (fixture-class runners such as
+        Suite.negative still pass their cases' own calls). Bridge/collector frames in the segment are harness
+        for the same reason. CF1's run_path is the one body-runner (BODY_RUNNERS). A registered runner frame
+        with no case wrapper on the stack (CF1's run() reading its refusal code once the case is over) is
+        harness too (RUNNER_FRAMES)."""
     frames = []
     while frame is not None:
         frames.append(frame)
@@ -162,19 +248,34 @@ def direct(frame):
     for f in frames:
         if owner_module(f.f_globals.get('__name__')):
             return False, 'owner frame'
-    boundary = next((i for i, f in enumerate(frames) if case_wrapper(f.f_globals.get('__name__'))), None)
-    segment = frames if boundary is None else frames[:max(boundary - 1, 0)]
+    boundary = next((i for i, f in enumerate(frames) if case_wrapper(f)), None)
+    if boundary is None and (frames[0].f_globals.get('__name__'), frames[0].f_code.co_qualname) in RUNNER_FRAMES:
+        return False, 'harness runner frame ' + frames[0].f_code.co_qualname
+    if boundary is None:
+        segment = frames
+    elif boundary == 0:
+        return False, 'harness frame ' + frames[0].f_code.co_qualname   # the case wrapper itself is the caller
+    else:
+        runner = frames[boundary - 1]
+        if (runner.f_globals.get('__name__'), runner.f_code.co_qualname) in BODY_RUNNERS:
+            segment = frames[:boundary]
+        else:
+            below = frames[:boundary - 1]
+            if not below or all(f.f_code.co_name in VERDICT_HELPERS for f in below):
+                return False, 'harness runner verdict read via ' + frames[0].f_code.co_qualname
+            segment = below
     for f in segment:
+        if f.f_globals.get('__name__') in HARNESS_MODULES:
+            return False, 'harness frame ' + f.f_code.co_qualname
         if construction_frame(f.f_code):
             return False, 'construction frame ' + f.f_code.co_qualname
     return True, None
 
 
 def _stores(roots, limit=None):
-    """(stores, truncated): every TestOwnerStorage reachable from `roots` (``_reach``): the stores a call through
-    these objects can reach."""
-    found, _, truncated = _reach(roots, limit)
-    return found, truncated
+    """(stores, paths, truncated): every TestOwnerStorage and every filesystem path reachable from `roots`
+    (``_reach``): the durable places a call through these objects can reach."""
+    return _reach(roots, limit)
 
 
 def _store(value):
@@ -214,7 +315,7 @@ def _world(receiver, args, kwargs):
 
 
 def _reach(roots, limit=None):
-    """(stores, reaches_path, truncated): every TestOwnerStorage and whether any filesystem path is reachable from
+    """(stores, paths, truncated): every TestOwnerStorage and every filesystem path reachable from
     `roots`, through instance attributes (``__dict__`` and ``__slots__``), dict keys and values, lists, tuples, sets,
     function closures and defaults, bound methods (their ``__self__``) and functools.partial objects. Classes and
     modules are not followed (module state is the owner-state digest's part). Bounded: at `limit` objects the walk
@@ -225,13 +326,13 @@ def _reach(roots, limit=None):
     import pm_goal_test_storage as storage
     from pathlib import PurePath
     limit = REACH_LIMIT if limit is None else limit
-    seen, found, paths, todo = set(), [], False, list(roots)
+    seen, found, paths, todo = set(), [], [], list(roots)
     atoms = (str, bytes, bytearray, int, float, complex, bool, type, types.ModuleType, types.BuiltinFunctionType,
              types.CodeType)
     while todo:
         value = todo.pop()
         if isinstance(value, PurePath):
-            paths = True
+            paths.append(value)
             continue
         if value is None or isinstance(value, atoms) or id(value) in seen:
             continue
@@ -277,6 +378,59 @@ def _filled(cell):
         return True
     except ValueError:
         return False
+
+
+# Round C8 (lead ruling 1126000814-88f1): the descriptor-memo isolation for recorded direct calls (module
+# docstring). The memos are the bridge's FROZEN/FROZEN_PARTS/MEMBERS/CASE_BANKS plus the bank memo's case;
+# FAILURES is snapshotted by length because entry_call's opening settle_case_banks writes its drift records
+# there between the snapshot and the parent run (rolling the memos back re-defers that verification to the
+# next settle, exactly as with the collector off, so its record must roll back with them).
+DESCRIPTOR_MEMOS = ('FROZEN', 'FROZEN_PARTS', 'MEMBERS', 'CASE_BANKS')
+
+
+def _memo_state():
+    return tuple(dict(getattr(bridge, name)) for name in DESCRIPTOR_MEMOS) + \
+        (bridge.CASE_BANK_STATE[0], len(bridge.FAILURES))
+
+
+def _memo_restore(state):
+    for name, saved in zip(DESCRIPTOR_MEMOS, state[:4]):
+        table = getattr(bridge, name)
+        table.clear()
+        table.update(saved)
+    bridge.CASE_BANK_STATE[0] = state[4]
+    del bridge.FAILURES[state[5]:]
+
+
+def _entry_call(case, label, family, action, work, **kwargs):
+    """bridge.entry_call under the C8 no-write-through rule.
+
+    entry_call's descriptor walks (invoke's descriptor_sha256 over the live argument/world graph) memoize
+    whatever mutable per-case objects they reach — an instance held as a class attribute (the case's world)
+    freezes as a load-once singleton, a schema bank binds as a case bank — and those memos outlive the
+    recording: the case's own continued execution drifts the frozen singleton, and the MEMBERS a freeze
+    fills change the digest of every bank bound before it, so the two state gates report mutations the
+    recording only observed. The snapshot is restored at the start of the parent run — inside the
+    collector's own action, so the corpus execution and every registered entry nested in it bind against
+    the same memos they would see with the collector off — and in the finally when no parent run was
+    reached (a refused or failed sealed child). The sealed child's and the probe fork's own memo writes
+    already die with the child."""
+    outer = _memo_state()
+    done = []
+
+    def scrub():
+        if not done:
+            done.append(True)
+            _memo_restore(outer)
+
+    def run():
+        scrub()
+        return action()
+
+    try:
+        return bridge.entry_call(case, label, family, run, work, **kwargs)
+    finally:
+        scrub()
 
 
 class NotShown(Exception):
@@ -469,8 +623,9 @@ def _record_pure(family, key, original, hook, arguments, stores, action, outcome
     REPORTS[family]['recorded_calls'] = REPORTS[family].get('recorded_calls', 0) + 1
     _count(family, 'no_store_recorded', key)
     try:
-        return bridge.entry_call(case, label, family, checked, _empty_work(), world=None, arguments=arguments,
-                                 original=original, target=target(case, bridge.target_rows(case.get('expected')), label))
+        return _entry_call(case, label, family, checked, _empty_work(), world=None, arguments=arguments,
+                           original=original, target=target(case, bridge.target_rows(case.get('expected')), label),
+                           direct=True)   # C5: nested registered entries still record in the parent run
     finally:
         files = sorted(side.iterdir(), key=lambda f: int(f.name.split('-')[0]))
         child = pickle.loads(files[0].read_bytes()) if files else None
@@ -508,6 +663,9 @@ def _wrap(family, key, owner, name, raw):
             if why.startswith('construction'):
                 built = REPORTS[family].setdefault('construction_calls', {})
                 built[key] = built.get(key, 0) + 1
+            elif why.startswith('harness'):
+                harness = REPORTS[family].setdefault('harness_calls', {})
+                harness[key] = harness.get(key, 0) + 1
             return original(*args, **kwargs)
         receiver = args[0] if bound_kind in ('method', 'class') and args else None
         rest = args[1:] if receiver is not None else args
@@ -517,10 +675,20 @@ def _wrap(family, key, owner, name, raw):
         # Addendum 10 fix 2 (review REAL 2): only the found root is restored between the sealed child and the parent,
         # so the call is recorded only when every store it can reach lies under that root; otherwise (a sibling store,
         # as CF06-P03's goal-db, or a walk too large to finish) it runs unrecorded and is counted.
-        stores, truncated = _stores([world, *args, *kwargs.values()])
+        # Round 2 C3 (lead ruling 1124101552-8f55; recheck NOTE 1 is REAL): the same holds for reachable filesystem
+        # paths, which _stores used to drop. BackupOwner.take(st, d/'unit') writes <case>/unit/ beside the sealed
+        # <case>/storage root; the sealed child's writes there are never restored and break the parent
+        # (backup/dest_empty, child_parent_disagree in 9/20 CF3 cf12 cases). The collector REFUSES such a call
+        # instead of sealing arbitrary paths: the bridge restores exactly one root, and snapshotting/restoring
+        # paths anywhere a walk can reach (including repository files) would let the observer rewrite them.
+        # A path inside the root, or an ancestor container of it (the world's work directory), stays admissible;
+        # a path into a disjoint tree is unsealable. String paths remain invisible to _reach (deep note F5).
+        stores, paths, truncated = _stores([world, *args, *kwargs.values()])
         base = Path(root).resolve()
         outside = sorted({str(Path(st.root).resolve()) for st in stores if not Path(st.root).resolve().is_relative_to(base)})
-        if outside or truncated:
+        disjoint = sorted({str(p) for p in {Path(p).resolve() for p in paths}
+                           if not p.is_relative_to(base) and not base.is_relative_to(p)})
+        if outside or disjoint or truncated:
             unsealable = REPORTS[family].setdefault('unsealable_calls', {})
             unsealable[key] = unsealable.get(key, 0) + 1
             return original(*args, **kwargs)
@@ -528,14 +696,22 @@ def _wrap(family, key, owner, name, raw):
         from pm_goal_dg5_declarations import target
         label = case['id'] + '/direct/' + key
         REPORTS[family]['recorded_calls'] = REPORTS[family].get('recorded_calls', 0) + 1
-        return bridge.entry_call(case, label, family, lambda: original(*args, **kwargs), root, world=world,
-                                 arguments=dict(receiver=receiver, args=rest, kwargs=kwargs), original=original,
-                                 target=target(case, bridge.target_rows(case.get('expected')), label))
+        return _entry_call(case, label, family, lambda: original(*args, **kwargs), root, world=world,
+                           arguments=dict(receiver=receiver, args=rest, kwargs=kwargs), original=original,
+                           target=target(case, bridge.target_rows(case.get('expected')), label),
+                           direct=True)   # C5: nested registered entries still record in the parent run
     call._dg5_direct = True
     call._dg5_direct_key = key
     call._dg5_direct_family = family
     wrapped = staticmethod(call) if bound_kind == 'static' else classmethod(call) if bound_kind == 'class' else call
     setattr(owner, name, wrapped)
+
+
+def schema_validator(key, entry):
+    """A listed whole-root schema bank validate (bridge.SCHEMA_BANKS): its guard decision is the bridge's
+    schema-row decide, made in install_schema_rows' wrapper only while a complete call is under way."""
+    return any(entry.get('module') == module and key == cls + '.validate'
+               for module, cls, *_ in bridge.SCHEMA_BANKS)
 
 
 def install(family, evidence=None):
@@ -555,10 +731,18 @@ def install(family, evidence=None):
     if overlap:
         raise ValueError('%s: listed owner methods that are construction: %s' % (family, overlap))
     report['construction_by_rule'] = sorted(key for key in section['owner_methods'] if construction(key))
+    # Round 2 C7 (lead ruling 1124101552-8f55): a schema bank's validate is never wrapped. Examined on
+    # S2/cast_* (Bank.validate, pm_goal_dg_s_oracles.py:584): the recorded trial runs the collector's captured
+    # original, bypassing the bridge schema wrapper, so the schema row is never decided inside the recorded
+    # run (empty refusing_sites, CANNOT_DECIDE; the row is only named, via SCHEMA_ROW in the parent). A
+    # recorded call must contain the decision it is credited with, so these stay unwrapped and run exactly as
+    # with the collector off, where a direct validate likewise makes no row decision. Reported, never wrapped.
+    report['schema_by_rule'] = sorted(key for key, entry in section['owner_methods'].items()
+                                      if schema_validator(key, entry))
     done = set(report['wrapped']) | set(report['entries'])
     report['not_loaded'] = []
     for key, entry in sorted(section['owner_methods'].items()):
-        if key in done or key in report['construction_by_rule']:
+        if key in done or key in report['construction_by_rule'] or key in report['schema_by_rule']:
             continue
         resolved = _resolve(key, entry)
         if resolved is None:
