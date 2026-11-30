@@ -253,6 +253,21 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual(pgdnVerdict([hold([edge])], { pixels: false }).map((x) => x.ok), [true, true], 'the sandbox surface: the judgeability and DOM rows only (its screencast bands are logged)');
 		assert.deepEqual(pgdnVerdict([hold([rows], drawn)], { pixels: false }).map((x) => x.ok), [true, false], 'the sandbox surface still fails an unmounted page in view');
 		assert.deepEqual(pgdnVerdict([]).map((x) => x.ok), [false, false, false], 'no hold fails');
+		// PM7-PGDN-FILM-NO-BOX: FINAL60's holds had 240 frames and a key time, no box, and passed as a capture result. A
+		// film without the scroller box or the viewport keeps its frame count, says the geometry is missing, is not
+		// driven again, and its row fails naming the geometry instead of reporting a thin capture
+		const noBox = pgdnFilm(film(rows), { box: null, view, key: wheel });
+		assert.deepEqual([noBox.frames, noBox.geometry], [rows.length, false], 'a film without the scroller box keeps its frame count and reports no geometry');
+		assert.equal(pgdnFilm(film(rows), { box, view: null, key: wheel }).geometry, false, 'a film without the viewport is the same miss');
+		assert.equal(pgdnFilm(film(rows), { box: { ...box, width: 0 }, view, key: wheel }).geometry, false, 'a zero-width box is not geometry');
+		assert.equal(pg(rows).geometry, true, 'a held film with its box and viewport reports the geometry it judged on');
+		const miss = pgdnAttempt(R, noBox);
+		assert.deepEqual([miss.route, miss.geometry, miss.retry], [true, false, false], 'the DOM reading still stands, the frames are not judged and the hold is not driven again');
+		const noGeo = { n: 'x', r: R, attempts: [{ px: noBox, r: R, ...pgdnAttempt(R, noBox) }] };
+		const judgedNoGeo = pgdnVerdict([hold([rows]), noGeo]);
+		assert.deepEqual(judgedNoGeo.map((x) => x.ok), [true, true, false], 'a hold filmed without its geometry fails the pixel row');
+		assert.match(judgedNoGeo[2].detail, /hold x: 15 PageDown.*, \d+ frames, no scroller box or viewport: the frames were not judged/, 'and the row names the missing geometry, not a capture result');
+		assert.deepEqual(pgdnVerdict([hold([rows]), noGeo]).map((x) => x.ok), [true, true, false], 'a hold with geometry beside it does not cover for one without');
 		assert.deepEqual(pgdnVerdict(null).map((x) => x.ok), [false, false, false], 'no reading fails');
 		// live: both surfaces run pgdnRoute; it holds trusted PageDowns after a text click, films with the marker and sinks every row
 		for (const surface of ['normal', 'sandbox']) {

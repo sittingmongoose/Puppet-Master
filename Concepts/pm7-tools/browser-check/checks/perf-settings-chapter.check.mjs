@@ -1365,10 +1365,16 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
    attempts had a gap over three medians, with 0 placeholder frames in all 26), so a resolved capture would almost never
    come. A hold is judged on every frame captured from its first key on, and needs PGDN.minFrames of them; main shows
    11-72 placeholder frames in every hold (16 of 16), so the bound costs no power there. The gap stays on the tool-issues
-   list (FO248P-PGDN-GAP). */
+   list (FO248P-PGDN-GAP).
+   PM7-PGDN-FILM-NO-BOX (FINAL60 1.4): the scroller's box is read on the page, from the same element the hold scrolls,
+   when the recorder is armed and again once the document has settled (the frame's offset is added on the sandbox). A
+   Playwright locator's box came back null on every FINAL60 hold: the chapter render replaces the settings document, so
+   the handle it resolved was the outgoing node. A film without a box or viewport keeps its frame count, reports
+   geometry: false, is not retried, and its row names the missing geometry instead of passing as a capture. */
 export const PGDN = { keys: 15, gap: 50, quarters: 4, empty: 2, holds: 2, minCold: 3, minViews: 5, minFrames: 60 };
 export function pgdnFilm(frames, { box, view, key }) {
-	if (!frames || !frames.length || !box || !view || !(key > 0)) return { frames: frames ? frames.length : 0 };
+	const geometry = !!box && !!view && box.width > 0 && box.height > 0;
+	if (!frames || !frames.length || !geometry || !(key > 0)) return { frames: frames ? frames.length : 0, geometry };
 	const imgs = frames.map((f) => decodePng(f.png)), sx = imgs[0].width / view.width, sy = imgs[0].height / view.height, i = FLING_FILM.inset;
 	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
 	const after = frames.map((f, k) => ({ i: k, dt: +(f.wall - key).toFixed(1) })).filter((r) => r.dt >= 0);
@@ -1376,12 +1382,13 @@ export function pgdnFilm(frames, { box, view, key }) {
 	for (const r of after) { r.bands = filmBands(imgs[r.i], rect, PGDN.quarters); r.bad = r.bands.filter((v) => v < FLING_FILM.floor).length >= PGDN.empty; }
 	const gaps = after.slice(1).map((r, k) => +(r.dt - after[k].dt).toFixed(1)), sorted = gaps.slice().sort((x, y) => x - y);
 	const median = sorted.length ? sorted[sorted.length >> 1] : null, maxGap = gaps.length ? Math.max(...gaps) : null;
-	return { frames: frames.length, after: after.length, median, maxGap, resolved: after.length >= PGDN.minFrames, bad: after.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })) };
+	return { frames: frames.length, geometry, after: after.length, median, maxGap, resolved: after.length >= PGDN.minFrames, bad: after.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })) };
 }
 export function pgdnAttempt(r, px) {
 	const route = !!r && r.keys >= PGDN.keys && r.focus === 'body' && r.coldAtKey >= PGDN.minCold && r.mounted >= 1 && r.views >= PGDN.minViews && r.settled === true && Number.isInteger(r.coldFrames);
+	const geometry = !!px && px.geometry === true;
 	const bad = px && Array.isArray(px.bad) ? px.bad.length : 0, resolved = !!px && px.resolved === true;
-	return { route, bad, resolved, dom: route ? r.coldFrames : null, retry: route && bad === 0 && r.coldFrames === 0 && !resolved };
+	return { route, bad, resolved, geometry, dom: route ? r.coldFrames : null, retry: route && geometry && bad === 0 && r.coldFrames === 0 && !resolved };
 }
 /* The pixel row is judged on the normal surface only. In T3's sandboxed preview (an opaque, out-of-process frame) the fix
    still shows short blank bands during a hold (0-17 frames per hold, 14 of 16 holds on the GTX 1070 Ti and Alexis) at
@@ -1390,9 +1397,9 @@ export function pgdnAttempt(r, px) {
    bands there (0-60 per hold). They are logged in the detail and listed on the tool-issues list (FO248P-SANDBOX-PGDN). */
 export function pgdnVerdict(list, { pixels = true } = {}) {
 	const holds = Array.isArray(list) ? list : [];
-	const line = (h) => `hold ${h.n}: ${h.r ? `${h.r.keys} PageDown, focus ${h.r.focus}, ${h.r.coldAtKey} cold at the first key, ${h.r.mounted} mounted, ${h.r.views} views, settled ${h.r.settled}` : 'no reading'}; ${h.attempts.map((a, k) => `attempt ${k + 1}: ${a.dom == null ? '' : `${a.dom} animation frame(s) with an unmounted page in view${a.dom ? ' [' + (a.r && a.r.coldAt || []).map(([t, p]) => `${t} ms ${p} %`).join('; ') + ']' : ''}, `}${a.px ? `${a.px.frames} frames, largest gap ${a.px.maxGap} ms / median ${a.px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ' [' + a.px.bad.slice(0, 4).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') + ']' : ''}` : 'no film'}${a.resolved ? '' : `, under ${PGDN.minFrames} frames after the first key: not judged`}`).join('; ')}`;
+	const line = (h) => `hold ${h.n}: ${h.r ? `${h.r.keys} PageDown, focus ${h.r.focus}, ${h.r.coldAtKey} cold at the first key, ${h.r.mounted} mounted, ${h.r.views} views, settled ${h.r.settled}` : 'no reading'}; ${h.attempts.map((a, k) => `attempt ${k + 1}: ${a.dom == null ? '' : `${a.dom} animation frame(s) with an unmounted page in view${a.dom ? ' [' + (a.r && a.r.coldAt || []).map(([t, p]) => `${t} ms ${p} %`).join('; ') + ']' : ''}, `}${a.px ? `${a.px.frames} frames${a.geometry === false ? ', no scroller box or viewport: the frames were not judged' : `, largest gap ${a.px.maxGap} ms / median ${a.px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ' [' + a.px.bad.slice(0, 4).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') + ']' : ''}`}` : 'no film'}${a.resolved || a.geometry === false ? '' : `, under ${PGDN.minFrames} frames after the first key: not judged`}`).join('; ')}`;
 	const judge = holds.length > 0 && holds.every((h) => h.attempts.length && h.attempts.every((a) => a.route));
-	const clean = judge && holds.every((h) => h.attempts.every((a) => a.bad === 0) && h.attempts.at(-1).resolved);
+	const clean = judge && holds.every((h) => h.attempts.every((a) => a.bad === 0 && a.geometry !== false) && h.attempts.at(-1).resolved);
 	const dom = judge && holds.every((h) => h.attempts.every((a) => a.dom === 0));
 	return [
 		{ name: `every hold was ${PGDN.keys} trusted PageDowns from body focus over a fresh Code & Tools with ${PGDN.minCold}+ unmounted pages ahead, mounted a page and settled`, ok: judge, detail: holds.length ? holds.filter((h) => !h.attempts.every((a) => a.route)).slice(0, 3).map(line).join(' | ') || `${holds.length} holds` : 'no hold ran' },
@@ -1414,16 +1421,18 @@ export async function pgdnRoute(t, surface) {
 			const hold = { n: `${look} ${n}`, attempts: [], r: null };
 			for (let k = 1; k <= FLING_RETRY.attempts; k++) {
 				await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
-				const box = await f.locator('#settings-document').boundingBox();
+				const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
 				const client = await t.page.context().newCDPSession(t.page); let film, frames = [], r = null;
 				try {
 					await t.page.evaluate(()=>{const d=document.createElement('div');d.id='psc-vsync-marker';d.setAttribute('aria-hidden','true');Object.assign(d.style,{position:'fixed',right:'0',top:'0',width:'2px',height:'2px',background:'currentColor',willChange:'opacity',pointerEvents:'none',zIndex:'2147483647'});document.documentElement.appendChild(d);d.animate([{opacity:.5},{opacity:1}],{duration:1000,iterations:Infinity,direction:'alternate'});});
 					await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
 					await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='code',null,{timeout:5000}).catch(()=>{});
-					const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
 					const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;const r=p.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/3),y:r.top+r.height/2};});
 					if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(200);}
 					await f.evaluate(()=>{const sc=document.querySelector('#pm-settings-root #settings-document');const R=window.__pscPgdn={keys:0,top0:sc.scrollTop};
+						/* the scroller's box, read on the page: the chapter render replaces the settings document, so a Playwright
+						   locator's box can resolve the outgoing node and come back null (FINAL60: every hold reported a capture) */
+						R.boxOf=()=>{const d=document.querySelector('#pm-settings-root #settings-document')||sc,r=d.getBoundingClientRect();return {x:r.left,y:r.top,width:r.width,height:r.height};};R.box=R.boxOf();
 						R.key=e=>{if(e.key!=='PageDown'||!e.isTrusted)return;if(!R.keys){R.at=performance.timeOrigin+performance.now();R.focus=document.activeElement===document.body?'body':(document.activeElement?.tagName||'none').toLowerCase();R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;}R.keys++;};
 						window.addEventListener('keydown',R.key,{capture:true,passive:true});
 						/* DOM: at each animation frame of the hold (after its scroll events), an unmounted page covering a tenth of the view or more */
@@ -1433,13 +1442,14 @@ export async function pgdnRoute(t, surface) {
 					for (let q = 0; q < PGDN.keys; q++) { await t.page.keyboard.press('PageDown'); await t.page.waitForTimeout(PGDN.gap); }
 					const settled = await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc.scrollTop,t0=performance.now();const step=()=>{if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).then(()=>true).catch(()=>false);
 					frames = await film.stop();
-					r = await f.evaluate((settled)=>{const sc=document.querySelector('#pm-settings-root #settings-document'),R=window.__pscPgdn;R.done=true;window.removeEventListener('keydown',R.key,{capture:true,passive:true});
-						return {keys:R.keys,at:R.at,focus:R.focus,coldAtKey:R.coldAtKey,mounted:R.coldAtKey-sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,views:+((sc.scrollTop-R.top0)/sc.clientHeight).toFixed(1),top:Math.round(sc.scrollTop),settled,coldFrames:R.cold.length,coldAt:R.cold.slice(0,6)};},settled);
+					r = await f.evaluate((settled)=>{const sc=document.querySelector('#pm-settings-root #settings-document'),R=window.__pscPgdn;R.done=true;window.removeEventListener('keydown',R.key,{capture:true,passive:true});const b=R.boxOf();
+						return {keys:R.keys,at:R.at,focus:R.focus,coldAtKey:R.coldAtKey,mounted:R.coldAtKey-sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,views:+((sc.scrollTop-R.top0)/sc.clientHeight).toFixed(1),top:Math.round(sc.scrollTop),settled,coldFrames:R.cold.length,coldAt:R.cold.slice(0,6),box:b.width>0&&b.height>0?b:R.box};},settled);
 				} finally { await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{}); if (film && !frames.length) await film.stop().catch(()=>{}); await client.detach().catch(()=>{}); }
+				const box = r && r.box && r.box.width > 0 && r.box.height > 0 ? { x: r.box.x + (off ? off.x : 0), y: r.box.y + (off ? off.y : 0), width: r.box.width, height: r.box.height } : null;
 				const px = pgdnFilm(frames, { box, view: t.page.viewportSize(), key: r && r.at });
 				const a = { px, r, ...pgdnAttempt(r, px) };
 				hold.attempts.push(a); hold.r = r;
-				t.log(`${look} ${surface} PageDown hold ${n} attempt ${k}: ${JSON.stringify(r)}; ${a.dom} animation frame(s) with an unmounted page in view; ${px.frames} frames, largest gap ${px.maxGap} ms / median ${px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ': ' + px.bad.slice(0, 6).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') : ''}${a.retry ? ' -> retry' : ''}`);
+				t.log(`${look} ${surface} PageDown hold ${n} attempt ${k}: ${JSON.stringify(r)}; ${a.dom} animation frame(s) with an unmounted page in view; ${px.geometry === false ? `${px.frames} frames and no scroller box or viewport: the hold is not judged` : `${px.frames} frames, largest gap ${px.maxGap} ms / median ${px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ': ' + px.bad.slice(0, 6).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') : ''}`}${a.retry ? ' -> retry' : ''}`);
 				if (!a.retry) break;
 			}
 			holds.push(hold);
