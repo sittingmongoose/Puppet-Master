@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3235,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-11-29T23:20:51Z",
+  "generated_at_utc": "2026-11-30T04:32:59Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -5610,8 +5610,8 @@
         "source_location": {
           "heading": "BRS-011 - Central Sole Future Handler Bindings",
           "heading_level": 3,
-          "heading_line": 1504,
-          "line": 1506,
+          "heading_line": 1508,
+          "line": 1510,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5676,8 +5676,8 @@
         "source_location": {
           "heading": "BRS-017 - Coordinator, Capture Barrier, Independent Repositories, And Durable Authority",
           "heading_level": 3,
-          "heading_line": 1555,
-          "line": 1557,
+          "heading_line": 1559,
+          "line": 1561,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5687,8 +5687,8 @@
         "source_location": {
           "heading": "BRS-018 - Destination, Headless Authentication, Recovery Key, And Human Delivery Safety",
           "heading_level": 3,
-          "heading_line": 1598,
-          "line": 1600,
+          "heading_line": 1602,
+          "line": 1604,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5698,8 +5698,8 @@
         "source_location": {
           "heading": "BRS-019 - Locate, Browse, Restore, Retention, And Durable Operational Safety",
           "heading_level": 3,
-          "heading_line": 1674,
-          "line": 1676,
+          "heading_line": 1678,
+          "line": 1680,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5709,8 +5709,8 @@
         "source_location": {
           "heading": "BRS-023 - Phase-Local Restore Evidence And Bound Emergency Consent",
           "heading_level": 3,
-          "heading_line": 1832,
-          "line": 1834,
+          "heading_line": 1836,
+          "line": 1838,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5720,8 +5720,8 @@
         "source_location": {
           "heading": "BRS-030 — Verify depth and plan resolution (2026-09-27)",
           "heading_level": 2,
-          "heading_line": 2473,
-          "line": 2481,
+          "heading_line": 2476,
+          "line": 2484,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5731,8 +5731,8 @@
         "source_location": {
           "heading": "BRS-031 - Background Backup Capture And The Shown Loss Window",
           "heading_level": 3,
-          "heading_line": 2536,
-          "line": 2538,
+          "heading_line": 2539,
+          "line": 2541,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5742,8 +5742,8 @@
         "source_location": {
           "heading": "BRS-032 - New Project backup choice and first policy",
           "heading_level": 3,
-          "heading_line": 2619,
-          "line": 2621,
+          "heading_line": 2622,
+          "line": 2624,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -5753,8 +5753,8 @@
         "source_location": {
           "heading": "BRS-033 - Archive pause, app custody and conversion-aware restore",
           "heading_level": 3,
-          "heading_line": 2701,
-          "line": 2703,
+          "heading_line": 2704,
+          "line": 2706,
           "path": "Plans/Backup_Restore_System.md"
         }
       },
@@ -6699,8 +6699,8 @@
         "source_location": {
           "heading": "CDRY-021 — Wand module controls that are not commands",
           "heading_level": 3,
-          "heading_line": 7537,
-          "line": 7562,
+          "heading_line": 7538,
+          "line": 7563,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -6710,8 +6710,8 @@
         "source_location": {
           "heading": "CDRY-022 - The Wand Modules Mint Exactly Seven Commands On DL-130",
           "heading_level": 3,
-          "heading_line": 7803,
-          "line": 7825,
+          "heading_line": 7804,
+          "line": 7826,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -6721,8 +6721,8 @@
         "source_location": {
           "heading": "CDRY-023 - The Closure Answers Mint Exactly Two More Commands",
           "heading_level": 3,
-          "heading_line": 8002,
-          "line": 8016,
+          "heading_line": 8003,
+          "line": 8017,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8063,8 +8063,8 @@
         "source_location": {
           "heading": "CS-074 - Remaining Touch Primary Command Closure",
           "heading_level": 3,
-          "heading_line": 6110,
-          "line": 6112,
+          "heading_line": 6111,
+          "line": 6113,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8074,8 +8074,8 @@
         "source_location": {
           "heading": "CS-075 - ConnectionDraft Activation Registration And Candidate Normalization",
           "heading_level": 3,
-          "heading_line": 6211,
-          "line": 6213,
+          "heading_line": 6212,
+          "line": 6214,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8085,8 +8085,8 @@
         "source_location": {
           "heading": "CS-077 - Neutral Source-Control Primary Registration Completion",
           "heading_level": 3,
-          "heading_line": 6305,
-          "line": 6307,
+          "heading_line": 6306,
+          "line": 6308,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8096,8 +8096,8 @@
         "source_location": {
           "heading": "CS-078 - Assistant Redesign Central Contract, Event, And Record Registration",
           "heading_level": 3,
-          "heading_line": 6553,
-          "line": 6555,
+          "heading_line": 6554,
+          "line": 6556,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8107,8 +8107,8 @@
         "source_location": {
           "heading": "CS-081 - Commands Shortcuts Mutation-Routing Census",
           "heading_level": 3,
-          "heading_line": 7223,
-          "line": 7225,
+          "heading_line": 7224,
+          "line": 7226,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8118,8 +8118,8 @@
         "source_location": {
           "heading": "CS-082 - Project Recovery And Forge CI Command Consumers",
           "heading_level": 3,
-          "heading_line": 7368,
-          "line": 7370,
+          "heading_line": 7369,
+          "line": 7371,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8129,8 +8129,8 @@
         "source_location": {
           "heading": "CS-083 - Git Adapter Command Contracts And Sole Targets",
           "heading_level": 3,
-          "heading_line": 7440,
-          "line": 7442,
+          "heading_line": 7441,
+          "line": 7443,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8140,8 +8140,8 @@
         "source_location": {
           "heading": "CS-085 - Central Contract Records For The Wand Module Commands",
           "heading_level": 3,
-          "heading_line": 7684,
-          "line": 7707,
+          "heading_line": 7685,
+          "line": 7708,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8151,8 +8151,8 @@
         "source_location": {
           "heading": "CS-086 - Text-Editing Keys Inside Sheet Text Fields",
           "heading_level": 3,
-          "heading_line": 7625,
-          "line": 7629,
+          "heading_line": 7626,
+          "line": 7630,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8162,8 +8162,8 @@
         "source_location": {
           "heading": "CS-087 - Central Contract Records For The Closure-Wave Commands",
           "heading_level": 3,
-          "heading_line": 7900,
-          "line": 7931,
+          "heading_line": 7901,
+          "line": 7932,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8173,8 +8173,8 @@
         "source_location": {
           "heading": "CS-088 - cmd.chat.plan.open_version Opens One Exact Plan Version's Document",
           "heading_level": 3,
-          "heading_line": 8166,
-          "line": 8168,
+          "heading_line": 8167,
+          "line": 8169,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8184,8 +8184,8 @@
         "source_location": {
           "heading": "CS-093 - 5.6 Pro Chat Round Non-Command Controls And The Subagent Open Reuse",
           "heading_level": 3,
-          "heading_line": 8072,
-          "line": 8087,
+          "heading_line": 8073,
+          "line": 8088,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8195,8 +8195,8 @@
         "source_location": {
           "heading": "CS-100 - Panel Tab And Layout Command Families, Local Action Prefixes And The View-State Ruling",
           "heading_level": 3,
-          "heading_line": 8232,
-          "line": 8254,
+          "heading_line": 8233,
+          "line": 8255,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8206,8 +8206,8 @@
         "source_location": {
           "heading": "CS-101 - Aliases And Retired Ids Of The Panel And Terminal Redesign",
           "heading_level": 3,
-          "heading_line": 8365,
-          "line": 8401,
+          "heading_line": 8366,
+          "line": 8402,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8217,8 +8217,8 @@
         "source_location": {
           "heading": "CS-102 - Customize And Notification Local Actions",
           "heading_level": 3,
-          "heading_line": 8486,
-          "line": 8488,
+          "heading_line": 8487,
+          "line": 8489,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8228,8 +8228,8 @@
         "source_location": {
           "heading": "CS-103 - Wonderer Research Alias And Grilling Session Dispatch",
           "heading_level": 3,
-          "heading_line": 8585,
-          "line": 8587,
+          "heading_line": 8586,
+          "line": 8588,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8239,8 +8239,8 @@
         "source_location": {
           "heading": "CS-104 - Hosted Chat Dispatch And Local Actions",
           "heading_level": 3,
-          "heading_line": 8655,
-          "line": 8657,
+          "heading_line": 8656,
+          "line": 8658,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8250,8 +8250,8 @@
         "source_location": {
           "heading": "CS-105 - Project Box Dispatch And Shortcuts",
           "heading_level": 3,
-          "heading_line": 8762,
-          "line": 8764,
+          "heading_line": 8763,
+          "line": 8765,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8261,8 +8261,8 @@
         "source_location": {
           "heading": "CS-106 - Work Action Contracts And Local Prefixes",
           "heading_level": 3,
-          "heading_line": 8845,
-          "line": 8847,
+          "heading_line": 8846,
+          "line": 8848,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8272,8 +8272,8 @@
         "source_location": {
           "heading": "CS-107 - DL-270 Storage Profile Command Boundary",
           "heading_level": 3,
-          "heading_line": 9020,
-          "line": 9032,
+          "heading_line": 9021,
+          "line": 9033,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8283,8 +8283,8 @@
         "source_location": {
           "heading": "CS-108 — Free Models route disable owner contract",
           "heading_level": 3,
-          "heading_line": 9117,
-          "line": 9119,
+          "heading_line": 9118,
+          "line": 9120,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8294,8 +8294,8 @@
         "source_location": {
           "heading": "CS-109 - Projects Refresh Settings",
           "heading_level": 3,
-          "heading_line": 9236,
-          "line": 9238,
+          "heading_line": 9237,
+          "line": 9239,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8305,8 +8305,8 @@
         "source_location": {
           "heading": "CS-110 - Projects Refresh Projects",
           "heading_level": 3,
-          "heading_line": 9419,
-          "line": 9421,
+          "heading_line": 9420,
+          "line": 9422,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8316,8 +8316,8 @@
         "source_location": {
           "heading": "CS-111 - Projects Refresh No Project",
           "heading_level": 3,
-          "heading_line": 9789,
-          "line": 9791,
+          "heading_line": 9790,
+          "line": 9792,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8327,8 +8327,8 @@
         "source_location": {
           "heading": "CS-112 - Projects Refresh Automation",
           "heading_level": 3,
-          "heading_line": 10223,
-          "line": 10225,
+          "heading_line": 10224,
+          "line": 10226,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8338,8 +8338,8 @@
         "source_location": {
           "heading": "CS-113 - Projects Refresh Goal Crew",
           "heading_level": 3,
-          "heading_line": 10382,
-          "line": 10384,
+          "heading_line": 10383,
+          "line": 10385,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8349,8 +8349,8 @@
         "source_location": {
           "heading": "CS-114 - Projects Refresh Plan Schedule",
           "heading_level": 3,
-          "heading_line": 10542,
-          "line": 10544,
+          "heading_line": 10543,
+          "line": 10545,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -8360,8 +8360,8 @@
         "source_location": {
           "heading": "CS-125 - Debug Investigation Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 10706,
-          "line": 10708,
+          "heading_line": 10707,
+          "line": 10709,
           "path": "Plans/Commands_System.md"
         }
       },
@@ -33121,8 +33121,8 @@
         "source_location": {
           "heading": "RAS-011 - Remote Link Test Normalization-Only Alias",
           "heading_level": 3,
-          "heading_line": 2147,
-          "line": 2149,
+          "heading_line": 2155,
+          "line": 2157,
           "path": "Plans/Remote_Access_System.md"
         }
       },
@@ -33132,8 +33132,8 @@
         "source_location": {
           "heading": "RAS-012 - Central Sole Future Handler Bindings",
           "heading_level": 3,
-          "heading_line": 2235,
-          "line": 2237,
+          "heading_line": 2243,
+          "line": 2245,
           "path": "Plans/Remote_Access_System.md"
         }
       },
@@ -33143,8 +33143,8 @@
         "source_location": {
           "heading": "RAS-013 - Remote-Link Test Pre-Dispatch Normalization",
           "heading_level": 3,
-          "heading_line": 2286,
-          "line": 2288,
+          "heading_line": 2294,
+          "line": 2296,
           "path": "Plans/Remote_Access_System.md"
         }
       },
@@ -33154,8 +33154,8 @@
         "source_location": {
           "heading": "RAS-014 - Route-first discovery and pairing for an existing Puppet Master",
           "heading_level": 3,
-          "heading_line": 2343,
-          "line": 2345,
+          "heading_line": 2351,
+          "line": 2353,
           "path": "Plans/Remote_Access_System.md"
         }
       },
@@ -33165,8 +33165,8 @@
         "source_location": {
           "heading": "RAS-015 - PM-owned Go tsnet connector, durable authorization, and private-route replacement",
           "heading_level": 3,
-          "heading_line": 2502,
-          "line": 2504,
+          "heading_line": 2510,
+          "line": 2512,
           "path": "Plans/Remote_Access_System.md"
         }
       },
@@ -37048,8 +37048,8 @@
         "source_location": {
           "heading": "SRV-011 - Trusted Client Management Command Closure",
           "heading_level": 3,
-          "heading_line": 2722,
-          "line": 2724,
+          "heading_line": 2731,
+          "line": 2733,
           "path": "Plans/Server_System.md"
         }
       },
@@ -37059,8 +37059,8 @@
         "source_location": {
           "heading": "SRV-012 - Central Sole Future Handler Bindings",
           "heading_level": 3,
-          "heading_line": 2794,
-          "line": 2796,
+          "heading_line": 2803,
+          "line": 2805,
           "path": "Plans/Server_System.md"
         }
       },
@@ -37070,8 +37070,8 @@
         "source_location": {
           "heading": "SRV-013 - Backup continuity and remote-endpoint provenance",
           "heading_level": 3,
-          "heading_line": 2849,
-          "line": 2851,
+          "heading_line": 2858,
+          "line": 2860,
           "path": "Plans/Server_System.md"
         }
       },
@@ -40260,8 +40260,8 @@
         "source_location": {
           "heading": "UCC-152 - Remaining Touch Reverse-GUI Closure",
           "heading_level": 3,
-          "heading_line": 15426,
-          "line": 15428,
+          "heading_line": 15427,
+          "line": 15429,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40271,8 +40271,8 @@
         "source_location": {
           "heading": "UCC-153 - ConnectionDraft Activation Catalog And Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15525,
-          "line": 15527,
+          "heading_line": 15526,
+          "line": 15528,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40282,8 +40282,8 @@
         "source_location": {
           "heading": "UCC-154 - Post-Integration Auth Alias Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15570,
-          "line": 15572,
+          "heading_line": 15571,
+          "line": 15573,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40293,8 +40293,8 @@
         "source_location": {
           "heading": "UCC-155 - Neutral Source-Control Concrete Catalog And Reverse Coverage",
           "heading_level": 3,
-          "heading_line": 15614,
-          "line": 15616,
+          "heading_line": 15615,
+          "line": 15617,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40304,8 +40304,8 @@
         "source_location": {
           "heading": "UCC-156 - Assistant Redesign Command Registration And Alias Census",
           "heading_level": 3,
-          "heading_line": 15893,
-          "line": 15895,
+          "heading_line": 15894,
+          "line": 15896,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40315,8 +40315,8 @@
         "source_location": {
           "heading": "UCC-157 - Assistant Redesign Retired Command Surfaces",
           "heading_level": 3,
-          "heading_line": 15953,
-          "line": 15955,
+          "heading_line": 15954,
+          "line": 15956,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40326,8 +40326,8 @@
         "source_location": {
           "heading": "Working Notebook Command Rows Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 16058,
-          "line": 16062,
+          "heading_line": 16059,
+          "line": 16063,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40337,8 +40337,8 @@
         "source_location": {
           "heading": "15. UI Command Catalog Dispositions and Exact Reuse Rules (APR-023)",
           "heading_level": 3,
-          "heading_line": 16142,
-          "line": 16166,
+          "heading_line": 16143,
+          "line": 16167,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40348,8 +40348,8 @@
         "source_location": {
           "heading": "UCC-160 - Accepted Terminal Action Contracts",
           "heading_level": 3,
-          "heading_line": 16238,
-          "line": 16240,
+          "heading_line": 16239,
+          "line": 16241,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40359,8 +40359,8 @@
         "source_location": {
           "heading": "UCC-161 — Research Decision Review",
           "heading_level": 3,
-          "heading_line": 16339,
-          "line": 16341,
+          "heading_line": 16340,
+          "line": 16342,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40370,8 +40370,8 @@
         "source_location": {
           "heading": "UCC-162 — Jujutsu Accepted Action Planning And Admission Boundary",
           "heading_level": 3,
-          "heading_line": 16482,
-          "line": 16484,
+          "heading_line": 16483,
+          "line": 16485,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40381,8 +40381,8 @@
         "source_location": {
           "heading": "UCC-163 — Jujutsu Consumer Action Inventory And Return Context",
           "heading_level": 3,
-          "heading_line": 16587,
-          "line": 16589,
+          "heading_line": 16588,
+          "line": 16590,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40392,8 +40392,8 @@
         "source_location": {
           "heading": "UCC-164 - Consume The Central Command Response Contract",
           "heading_level": 3,
-          "heading_line": 16407,
-          "line": 16409,
+          "heading_line": 16408,
+          "line": 16410,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40403,8 +40403,8 @@
         "source_location": {
           "heading": "UCC-165 - Project Recovery And Forge Delete/CI Central Admission",
           "heading_level": 3,
-          "heading_line": 16646,
-          "line": 16648,
+          "heading_line": 16647,
+          "line": 16649,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40414,8 +40414,8 @@
         "source_location": {
           "heading": "UCC-166 - Commands Shortcuts Central Consumers",
           "heading_level": 3,
-          "heading_line": 16793,
-          "line": 16795,
+          "heading_line": 16794,
+          "line": 16796,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40425,8 +40425,8 @@
         "source_location": {
           "heading": "UCC-167 - Git Adapter Command Mapping And Availability",
           "heading_level": 3,
-          "heading_line": 16900,
-          "line": 16902,
+          "heading_line": 16901,
+          "line": 16903,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40436,8 +40436,8 @@
         "source_location": {
           "heading": "UCC-168 - Chat Busy Send Steer Command And Reused Chat Controls",
           "heading_level": 3,
-          "heading_line": 16953,
-          "line": 16955,
+          "heading_line": 16954,
+          "line": 16956,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40447,8 +40447,8 @@
         "source_location": {
           "heading": "UCC-169 - Wand Module Source Surfaces And Catalog Revisions",
           "heading_level": 3,
-          "heading_line": 17086,
-          "line": 17088,
+          "heading_line": 17087,
+          "line": 17089,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40458,8 +40458,8 @@
         "source_location": {
           "heading": "UCC-170 - Wand Module Command Census",
           "heading_level": 3,
-          "heading_line": 17241,
-          "line": 17545,
+          "heading_line": 17242,
+          "line": 17546,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40469,8 +40469,8 @@
         "source_location": {
           "heading": "UCC-171 - Wand Module New Command Rows",
           "heading_level": 3,
-          "heading_line": 17666,
-          "line": 17699,
+          "heading_line": 17667,
+          "line": 17700,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40480,8 +40480,8 @@
         "source_location": {
           "heading": "UCC-172 - Wand Module Surfaces And Row Revisions After The Owner's Answers",
           "heading_level": 3,
-          "heading_line": 17809,
-          "line": 17837,
+          "heading_line": 17810,
+          "line": 17838,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40491,8 +40491,8 @@
         "source_location": {
           "heading": "UCC-173 - Wand Module Labels",
           "heading_level": 3,
-          "heading_line": 17947,
-          "line": 17968,
+          "heading_line": 17948,
+          "line": 17969,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40502,8 +40502,8 @@
         "source_location": {
           "heading": "UCC-174 - Wand Module Closure Command Rows",
           "heading_level": 3,
-          "heading_line": 18054,
-          "line": 18091,
+          "heading_line": 18055,
+          "line": 18092,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40513,8 +40513,8 @@
         "source_location": {
           "heading": "UCC-175 - ELI5 Sheet Surface And The ELI5 Setting Command",
           "heading_level": 3,
-          "heading_line": 18203,
-          "line": 18231,
+          "heading_line": 18204,
+          "line": 18232,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40524,8 +40524,8 @@
         "source_location": {
           "heading": "UCC-176 - Open Plan And A Bound Goal's Open Exact Plan · Vn Open One Exact Plan Version",
           "heading_level": 3,
-          "heading_line": 18471,
-          "line": 18473,
+          "heading_line": 18472,
+          "line": 18474,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40535,8 +40535,8 @@
         "source_location": {
           "heading": "UCC-188 - 5.6 Pro Chat Round Command Census And Subagent Open Reuse",
           "heading_level": 3,
-          "heading_line": 18378,
-          "line": 18380,
+          "heading_line": 18379,
+          "line": 18381,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40546,8 +40546,8 @@
         "source_location": {
           "heading": "UCC-200 - Panel Tab And Layout Commands, Menus, Lists And Open Routes",
           "heading_level": 3,
-          "heading_line": 18830,
-          "line": 18832,
+          "heading_line": 18831,
+          "line": 18833,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40557,8 +40557,8 @@
         "source_location": {
           "heading": "UCC-201 - Terminal Commands Re-Scoped To One Session Per Tab",
           "heading_level": 3,
-          "heading_line": 19217,
-          "line": 19219,
+          "heading_line": 19218,
+          "line": 19220,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40568,8 +40568,8 @@
         "source_location": {
           "heading": "UCC-202 - Duplicate Command Ids Settled",
           "heading_level": 3,
-          "heading_line": 19368,
-          "line": 19370,
+          "heading_line": 19369,
+          "line": 19371,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40579,8 +40579,8 @@
         "source_location": {
           "heading": "UCC-203 - The Chat Column's Commands And The Retired Chat Docking Rows",
           "heading_level": 3,
-          "heading_line": 19468,
-          "line": 19470,
+          "heading_line": 19469,
+          "line": 19471,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40590,8 +40590,8 @@
         "source_location": {
           "heading": "UCC-204 - Editor Appearance And Shared Control Dispatch",
           "heading_level": 3,
-          "heading_line": 19557,
-          "line": 19559,
+          "heading_line": 19558,
+          "line": 19560,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40601,8 +40601,8 @@
         "source_location": {
           "heading": "UCC-205 - Check It Across The Three Collaborative Kinds",
           "heading_level": 3,
-          "heading_line": 19677,
-          "line": 19679,
+          "heading_line": 19678,
+          "line": 19680,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40612,8 +40612,8 @@
         "source_location": {
           "heading": "UCC-206 - Grilling Controls Reuse The Question Host",
           "heading_level": 3,
-          "heading_line": 19760,
-          "line": 19762,
+          "heading_line": 19761,
+          "line": 19763,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40623,8 +40623,8 @@
         "source_location": {
           "heading": "UCC-207 - Chat Room Pause Switch And User Next Round",
           "heading_level": 3,
-          "heading_line": 19840,
-          "line": 19842,
+          "heading_line": 19841,
+          "line": 19843,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40634,8 +40634,8 @@
         "source_location": {
           "heading": "UCC-208 - Hosted Chat Producers Keep Their Existing Commands",
           "heading_level": 3,
-          "heading_line": 19918,
-          "line": 19920,
+          "heading_line": 19919,
+          "line": 19921,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40645,8 +40645,8 @@
         "source_location": {
           "heading": "UCC-209 - Project Box Command And Shortcut Producers",
           "heading_level": 3,
-          "heading_line": 20051,
-          "line": 20053,
+          "heading_line": 20052,
+          "line": 20054,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40656,8 +40656,8 @@
         "source_location": {
           "heading": "UCC-210 - Work Commands And Navigation",
           "heading_level": 3,
-          "heading_line": 20107,
-          "line": 20109,
+          "heading_line": 20108,
+          "line": 20110,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40667,8 +40667,8 @@
         "source_location": {
           "heading": "UCC-211 - Pip Editor And Settings Hosts",
           "heading_level": 3,
-          "heading_line": 20207,
-          "line": 20209,
+          "heading_line": 20208,
+          "line": 20210,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40678,8 +40678,8 @@
         "source_location": {
           "heading": "UCC-212 - DL-270 Chat Load-Older Command And Storage Dispositions",
           "heading_level": 3,
-          "heading_line": 20284,
-          "line": 20286,
+          "heading_line": 20285,
+          "line": 20287,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40689,8 +40689,8 @@
         "source_location": {
           "heading": "UCC-213 — Free Models route disable command",
           "heading_level": 3,
-          "heading_line": 20389,
-          "line": 20391,
+          "heading_line": 20390,
+          "line": 20392,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40700,8 +40700,8 @@
         "source_location": {
           "heading": "UCC-214 - Projects Refresh Settings",
           "heading_level": 3,
-          "heading_line": 20519,
-          "line": 20521,
+          "heading_line": 20520,
+          "line": 20522,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40711,8 +40711,8 @@
         "source_location": {
           "heading": "UCC-215 - Projects Refresh Projects",
           "heading_level": 3,
-          "heading_line": 20703,
-          "line": 20705,
+          "heading_line": 20704,
+          "line": 20706,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40722,8 +40722,8 @@
         "source_location": {
           "heading": "UCC-216 - Projects Refresh No Project",
           "heading_level": 3,
-          "heading_line": 21074,
-          "line": 21076,
+          "heading_line": 21075,
+          "line": 21077,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40733,8 +40733,8 @@
         "source_location": {
           "heading": "UCC-217 - Projects Refresh Automation",
           "heading_level": 3,
-          "heading_line": 21509,
-          "line": 21511,
+          "heading_line": 21510,
+          "line": 21512,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40744,8 +40744,8 @@
         "source_location": {
           "heading": "UCC-218 - Projects Refresh Goal Crew",
           "heading_level": 3,
-          "heading_line": 21669,
-          "line": 21671,
+          "heading_line": 21670,
+          "line": 21672,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -40755,8 +40755,8 @@
         "source_location": {
           "heading": "UCC-219 - Projects Refresh Plan Schedule",
           "heading_level": 3,
-          "heading_line": 21830,
-          "line": 21832,
+          "heading_line": 21831,
+          "line": 21833,
           "path": "Plans/UI_Command_Catalog.md"
         }
       },
@@ -47953,13 +47953,13 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "17e0bea1a0cab79d9ff1dae2415801a1f0eb8c6ee339af79a5444674f6ad6466",
+        "expected": "567c862fb2d4d99f66406622a8c3e187f10aa0b01a423027a3c4873bc3dfa224",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "27bd1aa91e31734076b70aafca212b752a384fba13066baaf7e0b4ec3ecff7ee",
+        "expected": "02f8384b4fd76a0753034a497722c31a9f9b501a83b97bd27d8e3d5f4a2241d5",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {

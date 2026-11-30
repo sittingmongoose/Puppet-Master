@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-29T22:44:36Z",
+  "generated_at_utc": "2026-11-30T04:31:45Z",
   "index_path": "Plans/_shards/storage-plan/00-index.md",
-  "index_sha256": "6f08d2f3cf95fe28dfbdda3ecea3104b5e9c74c0e6745402448b498c814d2eec",
+  "index_sha256": "9feb1ca7a7f0c3f9b887c10ce7296c03c322f4fab11911ef128499f902564a6d",
   "manifest_path": "Plans/_shards/storage-plan/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/storage-plan/001-preamble.md",
-      "sha256": "900faf17a54a11f16b1e86155acfee446b6786e971357e6d35d68c67a7ed408e",
+      "sha256": "1adf4a00cc8eee75754a835e8a2eec1e30af3301328d30fdd4e7214998be7ab9",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/storage-plan/002-canonical-owner-section-requirements.md",
-      "sha256": "d076e6d1a1ddd39ed598001021592c81d6441e50c3d9a9053e85effdbcdfd3e9",
+      "sha256": "49a461b838b1f7e48ec9fd38e4d85a56b6f6bd494ab1e02706547b93af537b81",
       "shard_id": "002",
       "source_line_end": 169,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Summary",
       "path": "Plans/_shards/storage-plan/003-summary.md",
-      "sha256": "0b0b477b252ecd7f02d5fec2bfa187de0bf11e78e38d2f4bfc91eca5bc2f1dc8",
+      "sha256": "d06d138a66b73ef87cb9d7a67e9961c5475782bb771459186f5d69e01512d353",
       "shard_id": "003",
       "source_line_end": 175,
       "source_line_start": 171,
@@ -35,7 +35,7 @@
     {
       "heading": "Table of Contents",
       "path": "Plans/_shards/storage-plan/004-table-of-contents.md",
-      "sha256": "74ca09e42bbd40a91327c9d14e07b018e84122d22927b52f74f77248dbfbbb20",
+      "sha256": "a287bdc824bc896f41653976ff5beb901ef93e4ccfe78637e24185f73fbd3658",
       "shard_id": "004",
       "source_line_end": 188,
       "source_line_start": 177,
@@ -44,7 +44,7 @@
     {
       "heading": "1. Definitions and concepts",
       "path": "Plans/_shards/storage-plan/005-1.-definitions-and-concepts.md",
-      "sha256": "e39992627caff6146e79c3259e9981697a76923ce005c83061ff76211d49b5f6",
+      "sha256": "de5ce3a4e23c20ee6d888a40e955723c4a663757cceb8f1b9ba0ca7c3000c945",
       "shard_id": "005",
       "source_line_end": 230,
       "source_line_start": 190,
@@ -53,7 +53,7 @@
     {
       "heading": "2. How we're going to do it",
       "path": "Plans/_shards/storage-plan/006-2.-how-we-re-going-to-do-it.md",
-      "sha256": "d828ca9a671df910bd24576d558898eb39cc415f322f6c09ebb7d722d1bdfbb0",
+      "sha256": "0b17b37be950b621f835df9bfba11d959d265e2fa73b300c89e895e6dc32f397",
       "shard_id": "006",
       "source_line_end": 2092,
       "source_line_start": 231,
@@ -62,7 +62,7 @@
     {
       "heading": "3. Implementation checklist",
       "path": "Plans/_shards/storage-plan/007-3.-implementation-checklist.md",
-      "sha256": "fced328fa5d9c19a2ac317174bd40fb9260e3a98032785de92bb5fd89f23bf34",
+      "sha256": "413780edcdd979ad3cfcb07e9e96a25434369ea988bf0adb8a483a3dba4c2292",
       "shard_id": "007",
       "source_line_end": 2109,
       "source_line_start": 2094,
@@ -71,7 +71,7 @@
     {
       "heading": "4. Impact on chat (Assistant / Interview)",
       "path": "Plans/_shards/storage-plan/008-4.-impact-on-chat-assistant-interview.md",
-      "sha256": "37e45a49d77d06f8810d19bc4d94b48cb49b5da4ba739ed24aba045112904350",
+      "sha256": "d4c92842b3f9c780ae8907218745fc9b5c450ab333f3ef5ce0ed47ba37f621ac",
       "shard_id": "008",
       "source_line_end": 2339,
       "source_line_start": 2111,
@@ -80,7 +80,7 @@
     {
       "heading": "5. Gaps and how we address them",
       "path": "Plans/_shards/storage-plan/009-5.-gaps-and-how-we-address-them.md",
-      "sha256": "d214a9ec3f74b7b23daeda885c40aed9a480ffce4f73c12150a9216382dc2666",
+      "sha256": "51e9e27de01ec7158be3ee616a403f26885909485598af504467b305dfdab605",
       "shard_id": "009",
       "source_line_end": 2426,
       "source_line_start": 2340,
@@ -89,7 +89,7 @@
     {
       "heading": "6. Potential problems and solutions",
       "path": "Plans/_shards/storage-plan/010-6.-potential-problems-and-solutions.md",
-      "sha256": "76b474127d6bad7495182f97d0abd981a49bd4f2bac41e9025c3afc0f9cd2fc8",
+      "sha256": "86d3db5d895ff7ce1580a8b75eeed050cf90645f73754e9986521bf6af5f369b",
       "shard_id": "010",
       "source_line_end": 2451,
       "source_line_start": 2428,
@@ -98,7 +98,7 @@
     {
       "heading": "7. Backup, restore, compaction, and optional storage enhancements",
       "path": "Plans/_shards/storage-plan/011-7.-backup-restore-compaction-and-optional-storage-enhancements.md",
-      "sha256": "bd67371d3a81864f322502625d9367c18a68fa567ad8a48be994d7f9cf506d24",
+      "sha256": "27911e0194218dd0671640298bd29929753edadd2ef5a3cbf7d7c174fba67372",
       "shard_id": "011",
       "source_line_end": 2463,
       "source_line_start": 2453,
@@ -107,7 +107,7 @@
     {
       "heading": "8. Implementation order and testing",
       "path": "Plans/_shards/storage-plan/012-8.-implementation-order-and-testing.md",
-      "sha256": "1be2b8f80e830f09f79228ca9a827e322e414f226644832a17344c2724afb845",
+      "sha256": "e145025849c43f1421e4c299ecd45878994594ffc44287c8e2935144401f4f25",
       "shard_id": "012",
       "source_line_end": 2595,
       "source_line_start": 2465,
@@ -116,7 +116,7 @@
     {
       "heading": "Version history",
       "path": "Plans/_shards/storage-plan/013-version-history.md",
-      "sha256": "783491849060f43c2b8a1fa42c66f5cedb2c180033592c66aacca5d0ca717381",
+      "sha256": "aecb2025c6e75b7efd654d3dd982c65627c760c0af55e0e77cf3722a7be821e5",
       "shard_id": "013",
       "source_line_end": 2604,
       "source_line_start": 2597,
@@ -125,7 +125,7 @@
     {
       "heading": "Scheduler Runtime, Safe-Point, and Remediation Storage Addendum (2026-03-08)",
       "path": "Plans/_shards/storage-plan/014-scheduler-runtime-safe-point-and-remediation-storage-addendum-20.md",
-      "sha256": "b7d91df820eb4fe1c9de17d94307439e4abbd57f9103788f783f6746faad6c66",
+      "sha256": "ff2e0fea40bce910d93768449a045f4157d34af03f34d4391507281b04aaaf98",
       "shard_id": "014",
       "source_line_end": 2643,
       "source_line_start": 2606,
@@ -134,7 +134,7 @@
     {
       "heading": "Runtime Attempt / Safe Point / Queue Analysis Storage Addendum (2026-03-09)",
       "path": "Plans/_shards/storage-plan/015-runtime-attempt-safe-point-queue-analysis-storage-addendum-2026-.md",
-      "sha256": "da18bf6518689be2c7e22b766e43f594d9e2b2a219c6fbc5e7e0948b03505140",
+      "sha256": "b0c322941b955509c763c9d07f93105ae6bb094376212ca45557f19400e93d36",
       "shard_id": "015",
       "source_line_end": 2658,
       "source_line_start": 2644,
@@ -143,7 +143,7 @@
     {
       "heading": "Runtime Attempt / Safe Point / Queue Analysis Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/storage-plan/016-runtime-attempt-safe-point-queue-analysis-canonical-alignment-20.md",
-      "sha256": "1c8cb359b53e042bbd9d8df2355ae5d274bce93f21c4fce96ca2861f0d099c79",
+      "sha256": "7b51ce33eb44e70e1a0ca18593e3670e477690380989eaf481552787a3bdc621",
       "shard_id": "016",
       "source_line_end": 2713,
       "source_line_start": 2659,
@@ -152,7 +152,7 @@
     {
       "heading": "Runtime Recovery Persistence and Restart Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/storage-plan/017-runtime-recovery-persistence-and-restart-canonical-alignment-202.md",
-      "sha256": "e30d2f98f6a8b33c48e23b3f1f9d9e9cb2b2cf40cfc20862e2f7ec9d36e42860",
+      "sha256": "b32cbdedc2f5e20cb99a16597a1160c46647cae7a5ebb4bc6be470d7558171eb",
       "shard_id": "017",
       "source_line_end": 2734,
       "source_line_start": 2714,
@@ -161,7 +161,7 @@
     {
       "heading": "Permission Snapshot Storage and Safe-Point Namespace Addendum",
       "path": "Plans/_shards/storage-plan/018-permission-snapshot-storage-and-safe-point-namespace-addendum.md",
-      "sha256": "d44ab7413a6c1ecb4d97f995992c27e71bb90ae2100b5e104d83f25d28b58b18",
+      "sha256": "21517669d8d89d17aa33682a2a6d01b33796516c4104aaffb4897b7c59af315a",
       "shard_id": "018",
       "source_line_end": 2767,
       "source_line_start": 2735,
@@ -170,7 +170,7 @@
     {
       "heading": "Assistant Worktree Binding Storage Addendum",
       "path": "Plans/_shards/storage-plan/019-assistant-worktree-binding-storage-addendum.md",
-      "sha256": "71247ed12c8e72fab0b2107a1efdb0495f5b0199bf6a46eb4882b01d812b72ce",
+      "sha256": "282d919d8a6704912879d26f636ae0787857040b7c5b451338eaf7f04c2695af",
       "shard_id": "019",
       "source_line_end": 2774,
       "source_line_start": 2769,
@@ -179,7 +179,7 @@
     {
       "heading": "8. Web content caching persistence",
       "path": "Plans/_shards/storage-plan/020-8.-web-content-caching-persistence.md",
-      "sha256": "fa2f5a4a0619a5acf2252173bdb2eefa332f55fb6117b9fcbd55518227f52cb9",
+      "sha256": "de89f41715c44de96a2806d1853024dda7fd1f972fc9e10c8e19667f6f8f3a82",
       "shard_id": "020",
       "source_line_end": 2829,
       "source_line_start": 2775,
@@ -188,7 +188,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/storage-plan/021-owner-consumer-map.md",
-      "sha256": "d0f090550865c07fe6ee712d62ed93ae4374f98e05a6662d15163367bad7033f",
+      "sha256": "1c624428ca75c575a623784abe8cad2d43a44bc93aad8c2a1af9b38bcec017bd",
       "shard_id": "021",
       "source_line_end": 2835,
       "source_line_start": 2831,
@@ -197,7 +197,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/storage-plan/022-planunits.md",
-      "sha256": "98c935a2977918a2f9cfef1741daf67b5a3a1614e31e2639f9f5dab6b4302767",
+      "sha256": "cb43c08174fd7e35c86fca60562c6aa04183783ed16ec316ebb54686d2bf48a7",
       "shard_id": "022",
       "source_line_end": 15687,
       "source_line_start": 2837,
@@ -206,7 +206,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/storage-plan/023-migration-coverage.md",
-      "sha256": "4d06ea504d0b6ef9fcb65fe352f3001ff56f6515206c7e6de18c326b4147c2ec",
+      "sha256": "aad9e7e663a369bed9d5f98a4e0c935279007497d5b9cd6b3407311aedb5a446",
       "shard_id": "023",
       "source_line_end": 15699,
       "source_line_start": 15689,
@@ -215,7 +215,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/storage-plan/024-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "bc665c649e8f104c096db3c17ce6c782d2a42436ec203e023c63e64b80f93138",
+      "sha256": "5b4587027340594769eb6a6e073ff9f6e65c444846bfa8e7cffb84138dd987c3",
       "shard_id": "024",
       "source_line_end": 15741,
       "source_line_start": 15701,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-001",
       "path": "Plans/_shards/storage-plan/025-ledger-compile-addendum-pldg-20260616-001.md",
-      "sha256": "a21bdb90888fd5d7faa21c2ded647208eccbcf0ab5501a75b55989c330875647",
+      "sha256": "63143f1b1375f96c23094c9d163804152c5bd6bbbf9261650fef89a39b489a5e",
       "shard_id": "025",
       "source_line_end": 15855,
       "source_line_start": 15743,
@@ -233,7 +233,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/storage-plan/026-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "df0d02bdd0940cd8cc25e99b2e8e0d0c6ab95dade9c24836d9f2526cb6ff89d8",
+      "sha256": "76d57188fd961d6a0faaa3e63d53a20818a31c229fbfc189d2b94a503fa18b46",
       "shard_id": "026",
       "source_line_end": 15970,
       "source_line_start": 15857,
@@ -242,7 +242,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/storage-plan/027-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "77819bd3247d00c1dc7ce42219e9312eea50f0d11a4381adb5b31131b07ca7cf",
+      "sha256": "381ee590c35df65bfe973ca86ef43763ab4329654b0be87303a81e634e7f4029",
       "shard_id": "027",
       "source_line_end": 16067,
       "source_line_start": 15973,
@@ -251,7 +251,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/storage-plan/028-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "3c02436d5f88e4e6bda6029caac640b81a0d5e5b61f6fc330c9e40a4a502ef73",
+      "sha256": "f305a51cc13c8d890902d11994f3d75fe7578390d1400d859a5b0daac1884d22",
       "shard_id": "028",
       "source_line_end": 16168,
       "source_line_start": 16069,
@@ -260,7 +260,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/storage-plan/029-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "0f394b50dddf3f6da3101b4e11fddfdbe6c6952b5b7560dc6a680b851d7bb884",
+      "sha256": "944c2d0dba1bd82af25b2d5df136b0ff3c522256f949b18180aa626891b17125",
       "shard_id": "029",
       "source_line_end": 16488,
       "source_line_start": 16171,
@@ -269,7 +269,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/storage-plan/030-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "423749434ba1724d529aa358eb79e64aaf1bdb4ed7b6582b85f32266c9dea8a1",
+      "sha256": "4678edf68455696deb5a0a9d1ef262c2ff7c41e782d187bf3fa1868cefb15255",
       "shard_id": "030",
       "source_line_end": 16692,
       "source_line_start": 16490,
@@ -278,7 +278,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/storage-plan/031-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "006810a6936947bb97fa9e7c88347cf2b3fe254ddfff1cb535fa7f3ebdfe94fc",
+      "sha256": "321590377d717fb557c38744fc5993296b601708178d64623eb61106451554d3",
       "shard_id": "031",
       "source_line_end": 16803,
       "source_line_start": 16694,
@@ -287,7 +287,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/storage-plan/032-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "1b131da7316e3d975a18850bae6f94372dd1fcf0a5c2f2f4321c0476d6a1d89f",
+      "sha256": "e681f45ebbda9ab0868af9135fb576108375504dda2eaff110fea1364f78e094",
       "shard_id": "032",
       "source_line_end": 16894,
       "source_line_start": 16805,
@@ -296,7 +296,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/storage-plan/033-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "49641a713b5bdfb132d4bb84f6df589249fe3a5501fd94d08eea9c165d54c570",
+      "sha256": "6b0afa31226562fa440f802ebdf892e14d04b2e0a91fd6e2c3cd7ef4366e905a",
       "shard_id": "033",
       "source_line_end": 17373,
       "source_line_start": 16896,
@@ -305,7 +305,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/storage-plan/034-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "aa897df65391f22d3ac30dbf71fe9f3dfd7f84ceb04fd786c164002408483473",
+      "sha256": "614fd0c58c4701f561a69787000456122b44291aab20f7a3ea34fbcf602379bf",
       "shard_id": "034",
       "source_line_end": 17488,
       "source_line_start": 17375,
@@ -314,7 +314,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/storage-plan/035-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "f2e8b29a11f760afc058df780ae99a02d5da2c420a3a56c5010266d5817acd0c",
+      "sha256": "59f97fb24fb39c817ecf9465700f0ef62fd1ec834e747972922fc9373b7d572e",
       "shard_id": "035",
       "source_line_end": 17495,
       "source_line_start": 17489,
@@ -323,7 +323,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/storage-plan/036-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "0b0346d37138fe7a6eff3bce5b5806a258aa27bf7ef7866587beee06b3cecb0a",
+      "sha256": "1154dac26325bec922345a47037be9e4d12670f2613cc9a9ba2f6d0c4ed4985b",
       "shard_id": "036",
       "source_line_end": 17576,
       "source_line_start": 17497,
@@ -332,7 +332,7 @@
     {
       "heading": "Case L durable-state owner canon - 2026-07-17",
       "path": "Plans/_shards/storage-plan/037-case-l-durable-state-owner-canon-2026-07-17.md",
-      "sha256": "913ce39bd25e6bab9c61e0e9afd8f58cb0f7d383275fbc939151127e035c20d3",
+      "sha256": "10ee996e0fde4453f39f70bd6f714fd4aba3e01b274861e68b9c0c44575e7be9",
       "shard_id": "037",
       "source_line_end": 18978,
       "source_line_start": 17578,
@@ -341,7 +341,7 @@
     {
       "heading": "Known-37 Case L owner materialization",
       "path": "Plans/_shards/storage-plan/038-known-37-case-l-owner-materialization.md",
-      "sha256": "585b238f4429c6001430a3adce48cd343790052069b63afefabf147dd6815834",
+      "sha256": "2a827a63a11a3f77b770003fc6545ab645589a481671a142e541fac3533bced2",
       "shard_id": "038",
       "source_line_end": 19066,
       "source_line_start": 18981,
@@ -350,7 +350,7 @@
     {
       "heading": "PMConcept7 Home Workspace layout \u2014 2026-08-04",
       "path": "Plans/_shards/storage-plan/039-pmconcept7-home-workspace-layout-2026-08-04.md",
-      "sha256": "2f41ce144ca05dcaa61a342f1cb8edff7445309061017ae8606dba652888a9bb",
+      "sha256": "17c43654973d5ff911e0fceedd88e9ebf7db979018df9ff35130a4aa87db8a1a",
       "shard_id": "039",
       "source_line_end": 19154,
       "source_line_start": 19068,
@@ -359,7 +359,7 @@
     {
       "heading": "Run & Debug Revival Addendum - 2026-07-27",
       "path": "Plans/_shards/storage-plan/040-run-debug-revival-addendum-2026-07-27.md",
-      "sha256": "bb15382953dad9c5ab09638becd0d838c842b86068706d137953ba80f4b6f6e5",
+      "sha256": "ecf594607de1e785b863091f855aee42d07e15255cc3a0a18b6c9e3f0fc7ed93",
       "shard_id": "040",
       "source_line_end": 19203,
       "source_line_start": 19156,
@@ -368,7 +368,7 @@
     {
       "heading": "Shared Integration Runtime persistence and migration addendum (2026-08-13)",
       "path": "Plans/_shards/storage-plan/041-shared-integration-runtime-persistence-and-migration-addendum-20.md",
-      "sha256": "bcaac356e2ef557cb991089f4eeaccebe51d646d648d9f2d334f31342f973f70",
+      "sha256": "fffe25c7f0fbaa0042dcd800a73f17c1536fd46dfb0f263df372a77bbf2f4630",
       "shard_id": "041",
       "source_line_end": 19379,
       "source_line_start": 19205,
@@ -377,7 +377,7 @@
     {
       "heading": "u11 Prism II Usage View-State Addendum - 2026-08-18",
       "path": "Plans/_shards/storage-plan/042-u11-prism-ii-usage-view-state-addendum-2026-08-18.md",
-      "sha256": "82167abe80cdbed0acc68b6f388ac8502d76bb94547c3613f6462024b5780da5",
+      "sha256": "cd541040cce379171d62a17a4a28703029243a4333332f4f93a5aef0660daf74",
       "shard_id": "042",
       "source_line_end": 19471,
       "source_line_start": 19381,
@@ -386,7 +386,7 @@
     {
       "heading": "PMConcept7 Recovery Settled Layout Addendum - 2026-08-27",
       "path": "Plans/_shards/storage-plan/043-pmconcept7-recovery-settled-layout-addendum-2026-08-27.md",
-      "sha256": "1ff654f31bbe024cd8c3359c6af77a6bd25a8b304d6b3cd7c07574598f931643",
+      "sha256": "bd4e87d92f487d55ad8f8a8c62dedb88b57101e38434803fd7e6e746a5914e0c",
       "shard_id": "043",
       "source_line_end": 19655,
       "source_line_start": 19473,
@@ -395,7 +395,7 @@
     {
       "heading": "Packet-Authoritative Storage Disposition And Redaction Addendum - 2026-08-31",
       "path": "Plans/_shards/storage-plan/044-packet-authoritative-storage-disposition-and-redaction-addendum-.md",
-      "sha256": "a05cd1d321c621d098fc75f72392eb36d314cf1cbf1a60c39b5645595d489496",
+      "sha256": "aa97d2e23e635679d9d8768f0a20b060394c6dd03c6ec0df95dd39e24273468e",
       "shard_id": "044",
       "source_line_end": 19900,
       "source_line_start": 19657,
@@ -404,7 +404,7 @@
     {
       "heading": "Back Seat Driver Contract-Family Persistence Disposition Addendum - 2026-09-23",
       "path": "Plans/_shards/storage-plan/045-back-seat-driver-contract-family-persistence-disposition-addendu.md",
-      "sha256": "fd918e10f59651b3b466487de962ff356f510a91c4861c32aaaf82ec9867161f",
+      "sha256": "3150ba189feecfeb7e58a1b014635c24fdcc32cac8ab6526f91ae52c21761960",
       "shard_id": "045",
       "source_line_end": 19980,
       "source_line_start": 19902,
@@ -413,7 +413,7 @@
     {
       "heading": "Forge, Backup v2, And Go tsnet Storage/Redaction Transaction - 2026-09-01",
       "path": "Plans/_shards/storage-plan/046-forge-backup-v2-and-go-tsnet-storage-redaction-transaction-2026-.md",
-      "sha256": "4bf5df5e213dccc7c3bd0e47e16ddd59bc5562e56c50d8ec96ef6ece86c17aac",
+      "sha256": "18786c8b0bec44f9b5943deaae577f901705e5cb827f943bd6ed042506b19b78",
       "shard_id": "046",
       "source_line_end": 20091,
       "source_line_start": 19982,
@@ -422,7 +422,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Records, Replay, And Migration Matrix (2026-09-03)",
       "path": "Plans/_shards/storage-plan/047-additive-correction-v4-records-replay-and-migration-matrix-2026-.md",
-      "sha256": "67173e62a48f4d409ab0e682c79678b346f5abc74bba7b289d2fc5fbac284899",
+      "sha256": "2dec8c8a5e192d1d8a782176f5b2beb1521e250d1c7def377c3e9029a69d1dbc",
       "shard_id": "047",
       "source_line_end": 20172,
       "source_line_start": 20093,
@@ -431,7 +431,7 @@
     {
       "heading": "Working Notebook And Context Transition Storage Addendum (2026-09-05)",
       "path": "Plans/_shards/storage-plan/048-working-notebook-and-context-transition-storage-addendum-2026-09.md",
-      "sha256": "c81fe4cba4fa6f8ed29a7dea109d61d42b9d1e970244152a8f4f7493fff59cb1",
+      "sha256": "775b98f978eebd097f4580926a71f6361a39dda74a99158d58205a0ab3d573fb",
       "shard_id": "048",
       "source_line_end": 20296,
       "source_line_start": 20174,
@@ -440,7 +440,7 @@
     {
       "heading": "Research decision disposition persistence",
       "path": "Plans/_shards/storage-plan/049-research-decision-disposition-persistence.md",
-      "sha256": "074464e22e37c7212bb87e6b46d14005537faf0858a15dd291b194900947ad0f",
+      "sha256": "dedee300f7974a580d6f6ae549fe2d5d08cd744cc761a4497b0b44a445c03559",
       "shard_id": "049",
       "source_line_end": 20384,
       "source_line_start": 20299,
@@ -449,7 +449,7 @@
     {
       "heading": "Compaction completion persistence contract (DL-039 and DL-040)",
       "path": "Plans/_shards/storage-plan/050-compaction-completion-persistence-contract-dl-039-and-dl-040.md",
-      "sha256": "1b06e030b92ab9f317871468a1943a91b7c51ded79cca02ce303eea775c08f16",
+      "sha256": "67fa9ceed6b58f4955b6cad7cb964899bb327452af4938844705b713868aa09e",
       "shard_id": "050",
       "source_line_end": 20446,
       "source_line_start": 20386,
@@ -458,7 +458,7 @@
     {
       "heading": "DL-042 \u2014 Historical TODO Event Migration Consumer Boundary (2026-09-11)",
       "path": "Plans/_shards/storage-plan/051-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md",
-      "sha256": "3a3c3cd9eed1fde3603a6ab97c808b7c36908658eea87e84eaf6eabb6f3c3a59",
+      "sha256": "72583ac79ba54394b1690fda1365187b6b68d621bb518c801206e198b54eb5d9",
       "shard_id": "051",
       "source_line_end": 20453,
       "source_line_start": 20449,
@@ -467,7 +467,7 @@
     {
       "heading": "Scoped Browser Event Persistence \u2014 2026-09-10",
       "path": "Plans/_shards/storage-plan/052-scoped-browser-event-persistence-2026-09-10.md",
-      "sha256": "7099a21f7f785682ee6163c47b811371c7818cde296b10d098be1f6f47144ba6",
+      "sha256": "e0c4825de43dda01def625694c695a130d00c6c752647345f737ef7c35b81968",
       "shard_id": "052",
       "source_line_end": 20510,
       "source_line_start": 20455,
@@ -476,7 +476,7 @@
     {
       "heading": "Browser Program prepared persistence bindings \u2014 2026-11-14",
       "path": "Plans/_shards/storage-plan/053-browser-program-prepared-persistence-bindings-2026-11-14.md",
-      "sha256": "450fe0dead2f29a59dbef347594d8eebd1502d9240a9cc6097acb2f3731e06ab",
+      "sha256": "11f63d8c3dae0dfb08aa7021a53b60ba74dd815563aa31cc78b8858b4a718868",
       "shard_id": "053",
       "source_line_end": 24281,
       "source_line_start": 20512,
@@ -485,7 +485,7 @@
     {
       "heading": "Jujutsu D5 Owner Requirements (2026-09-11)",
       "path": "Plans/_shards/storage-plan/054-jujutsu-d5-owner-requirements-2026-09-11.md",
-      "sha256": "e5067b06728fcf15275ad096e6042e305e7392f1d9fd72fe48659fd599c8e55c",
+      "sha256": "34c62578fc770e67bfd046658f75a899f8f2a41f7b91ec22a85f1aa195ab07a6",
       "shard_id": "054",
       "source_line_end": 24423,
       "source_line_start": 24282,
@@ -494,7 +494,7 @@
     {
       "heading": "Run-start index consumers and checkpoint - 2026-09-11",
       "path": "Plans/_shards/storage-plan/055-run-start-index-consumers-and-checkpoint-2026-09-11.md",
-      "sha256": "1d568d66e8ea313d80da4d352f4daaa0caf7312a9dedd6d503db97df4f325bba",
+      "sha256": "c4f2c958ccd0898cbcc3e8ced5c44d59cf95af5359e284cf25c759bc12d52224",
       "shard_id": "055",
       "source_line_end": 24569,
       "source_line_start": 24425,
@@ -503,7 +503,7 @@
     {
       "heading": "Browser workspace-created index and checkpoint \u2014 2026-09-11",
       "path": "Plans/_shards/storage-plan/056-browser-workspace-created-index-and-checkpoint-2026-09-11.md",
-      "sha256": "f0b3c06a9ff8309082ac3df646b1e5375d259768f523c5d046ca395aaa3bd481",
+      "sha256": "863f7acaf0909dfcf0a8b4645d27b93639274b96f32830f6e07808b15518b9bd",
       "shard_id": "056",
       "source_line_end": 24921,
       "source_line_start": 24571,
@@ -512,7 +512,7 @@
     {
       "heading": "Restore-point created consumer checkpoint contract",
       "path": "Plans/_shards/storage-plan/057-restore-point-created-consumer-checkpoint-contract.md",
-      "sha256": "8af1dc8c8d2e57733cbaaca7e960e906e823eca0b9cee55b79015eba608cb2bf",
+      "sha256": "6e41888c33163cb2d00b4f4f05dc6768d92e77c6952c262235096d52f602023a",
       "shard_id": "057",
       "source_line_end": 25102,
       "source_line_start": 24924,
@@ -521,7 +521,7 @@
     {
       "heading": "Restore-point retention summary contract",
       "path": "Plans/_shards/storage-plan/058-restore-point-retention-summary-contract.md",
-      "sha256": "f736240fdd599e4ceb4429d2acf8dd68e236d7bdf883501fe19afb12dd6886b2",
+      "sha256": "e775465aa514978a7d50fc784cb87bcf202b95bb48ffd77b1d8a43730334fa36",
       "shard_id": "058",
       "source_line_end": 25982,
       "source_line_start": 25104,
@@ -530,7 +530,7 @@
     {
       "heading": "Run-start and restore-created versioned index adoption",
       "path": "Plans/_shards/storage-plan/059-run-start-and-restore-created-versioned-index-adoption.md",
-      "sha256": "27b84ce81bed26988d1a2b7da9cda06700ed44173f37827f498b982d671215a3",
+      "sha256": "264e1ed97eaa80e3e269eb1620c67e0bfed277effb16bea25b395d9c601d9cab",
       "shard_id": "059",
       "source_line_end": 26044,
       "source_line_start": 25984,
@@ -539,7 +539,7 @@
     {
       "heading": "Browser workspace-reset filtered checkpoint \u2014 2026-09-11",
       "path": "Plans/_shards/storage-plan/060-browser-workspace-reset-filtered-checkpoint-2026-09-11.md",
-      "sha256": "fce5bdbba4e7181e26186cc1446fb00e207c4dff7d2a07e3d12e5e3eb8cbc5c5",
+      "sha256": "2463bfc44c07b2c62067a77f44d9083f33adc6882e14f6a7d519085b568e274a",
       "shard_id": "060",
       "source_line_end": 26855,
       "source_line_start": 26046,
@@ -548,7 +548,7 @@
     {
       "heading": "First append receipt custody",
       "path": "Plans/_shards/storage-plan/061-first-append-receipt-custody.md",
-      "sha256": "924f84bf81345c0bc7b7b311a5e365315f1646254159349528f4bfdbf2c54b03",
+      "sha256": "bdefad0b717bd44a9bc7850472839ab810dc8579b2f9b0ad19e855c5a04fd0bc",
       "shard_id": "061",
       "source_line_end": 27112,
       "source_line_start": 26858,
@@ -557,7 +557,7 @@
     {
       "heading": "Goal body storage custody",
       "path": "Plans/_shards/storage-plan/062-goal-body-storage-custody.md",
-      "sha256": "5474e4a0fd86bbcea2d41b76775f51db825463c2e36726cc2613a8d16554e19b",
+      "sha256": "7c6c77ee0d6a440d7e95f309416e7065f8d7e99639abe1586b0094efa02cd622",
       "shard_id": "062",
       "source_line_end": 27260,
       "source_line_start": 27114,
@@ -566,7 +566,7 @@
     {
       "heading": "Restore-point deletion custody and checkpoint",
       "path": "Plans/_shards/storage-plan/063-restore-point-deletion-custody-and-checkpoint.md",
-      "sha256": "302e1bdfef4f50002fd9a49ce827727067d56e328a9b2f43112d062a76ac8d22",
+      "sha256": "1c8886159bb9be151e67fa3b3203ae4b5bd7efd04940da9e5abc966609bd9462",
       "shard_id": "063",
       "source_line_end": 27405,
       "source_line_start": 27262,
@@ -575,7 +575,7 @@
     {
       "heading": "Restore-point delete original-result custody",
       "path": "Plans/_shards/storage-plan/064-restore-point-delete-original-result-custody.md",
-      "sha256": "f0fd16cc0307423acfc8ab3a7c0c44c65896e3eee55b5635e273a7c1a6eed89b",
+      "sha256": "9123073db92114f7c03f23e02fe4752df01f5067c1adf98363e7ee24642d4df5",
       "shard_id": "064",
       "source_line_end": 27498,
       "source_line_start": 27408,
@@ -584,7 +584,7 @@
     {
       "heading": "Restore Point Expired Custody And Checkpoint",
       "path": "Plans/_shards/storage-plan/065-restore-point-expired-custody-and-checkpoint.md",
-      "sha256": "81c7146302bfb1a5ef375d734cf969a22209e63ee7aa9cba67cfe6ddeb03bd84",
+      "sha256": "1bdae3dc8f18b2721a4ac5fe784d470dda12ac4068029853e40bcc068914f7ac",
       "shard_id": "065",
       "source_line_end": 27703,
       "source_line_start": 27503,
@@ -593,7 +593,7 @@
     {
       "heading": "Restore-point original admission and retained-custody read phases",
       "path": "Plans/_shards/storage-plan/066-restore-point-original-admission-and-retained-custody-read-phase.md",
-      "sha256": "ad00cacb5d536ea9c33ecee06370f6562b9430b265898637d3e0587dd71fdc22",
+      "sha256": "9335ceb9c7efe3cbaef800305bbf1ae8d70195ebf4150d6d1a2e8def0f9926d3",
       "shard_id": "066",
       "source_line_end": 27881,
       "source_line_start": 27705,
@@ -602,7 +602,7 @@
     {
       "heading": "Registered restore-point application, corruption and recovery-unavailable event depth (PNC-019 S3, 2026-11-14)",
       "path": "Plans/_shards/storage-plan/067-registered-restore-point-application-corruption-and-recovery-una.md",
-      "sha256": "ef7595ccb18d8b110da579541f033e038abd2821e06e87091402d8d8950894d5",
+      "sha256": "1f3c5e0c426e3bb00b221d06c5f94d7ebbb46daf64e08d5585b0d4c659338203",
       "shard_id": "067",
       "source_line_end": 28089,
       "source_line_start": 27883,
@@ -611,7 +611,7 @@
     {
       "heading": "Legal-hold transition custody and passive history",
       "path": "Plans/_shards/storage-plan/068-legal-hold-transition-custody-and-passive-history.md",
-      "sha256": "547832fa5528129715969f8c9725e028f562b76a070031a5a57c84d976873bbf",
+      "sha256": "02dc22b0001978ee6808042f216c84575200ef97f74c2cd3700cc275e469ef2a",
       "shard_id": "068",
       "source_line_end": 28303,
       "source_line_start": 28091,
@@ -620,7 +620,7 @@
     {
       "heading": "Original Standard certification receipt custody",
       "path": "Plans/_shards/storage-plan/069-original-standard-certification-receipt-custody.md",
-      "sha256": "c3de2717c53b607596bf376cedb7f6dc57150410a198b2f317d7cc3f2ecb628e",
+      "sha256": "bda3ae5237b721ad9ed37dd73bb7f7e2c026384ede1593e9a2f5b4b4d5e45cef",
       "shard_id": "069",
       "source_line_end": 28393,
       "source_line_start": 28305,
@@ -629,7 +629,7 @@
     {
       "heading": "Storage integrity finding custody and read contract",
       "path": "Plans/_shards/storage-plan/070-storage-integrity-finding-custody-and-read-contract.md",
-      "sha256": "d72b4de4e07fb1af27aaadcd7e3c4cab4e5f673ae56405c91d74bb4f612bcdcf",
+      "sha256": "6f431ec3321e0126b8c224999bff7e8f401601820385acfee6bddd20dab1f443",
       "shard_id": "070",
       "source_line_end": 28673,
       "source_line_start": 28395,
@@ -638,7 +638,7 @@
     {
       "heading": "Registered Storage, platform and seglog family depth completion (PNC-019 S3, 2026-11-14)",
       "path": "Plans/_shards/storage-plan/071-registered-storage-platform-and-seglog-family-depth-completion-p.md",
-      "sha256": "43d443ecd04c3d4cda369afea03d92038c85652e284f4c01281ecb08e9376bc0",
+      "sha256": "bb5c00290a7a7bee56d4e05a721d1ae15c50d41dcef1e82a9dcbf52f0a34a096",
       "shard_id": "071",
       "source_line_end": 28954,
       "source_line_start": 28674,
@@ -647,7 +647,7 @@
     {
       "heading": "Platform capability decision custody",
       "path": "Plans/_shards/storage-plan/072-platform-capability-decision-custody.md",
-      "sha256": "3cf27849d8c3acae6800e9f5dbf05e22f77648eed1d86d0dff4ce271f58ea6d5",
+      "sha256": "0f49af8a62efdf89dbcbe554d2eb0a325446ecd989416aae13af76921804bcad",
       "shard_id": "072",
       "source_line_end": 29086,
       "source_line_start": 28956,
@@ -656,7 +656,7 @@
     {
       "heading": "Boot recovery aggregate and original producer custody",
       "path": "Plans/_shards/storage-plan/073-boot-recovery-aggregate-and-original-producer-custody.md",
-      "sha256": "1eb7c480cbb564a82ae2b1bdb38a93f1a01eab473f543ce1c0e50c35d6be81ce",
+      "sha256": "61d1554027e9473171fdba87cf55b61729a98faeeefc35e1b1e93d42601ae0eb",
       "shard_id": "073",
       "source_line_end": 29203,
       "source_line_start": 29088,
@@ -665,7 +665,7 @@
     {
       "heading": "Boot earliest receipt continuity and activation",
       "path": "Plans/_shards/storage-plan/074-boot-earliest-receipt-continuity-and-activation.md",
-      "sha256": "c10b306b3bcd29db9cb4d929c7299b736b12adfd6cdf84fc29032e2c4be80b08",
+      "sha256": "c5dc56490ddf4f83b8fc97d1cb0694575c40c167ace192e185014e7fa024ba6a",
       "shard_id": "074",
       "source_line_end": 29306,
       "source_line_start": 29205,
@@ -674,7 +674,7 @@
     {
       "heading": "Recovery original action custody and publication",
       "path": "Plans/_shards/storage-plan/075-recovery-original-action-custody-and-publication.md",
-      "sha256": "b4e846c950e785ae7d6a07d8fd10da1a11af466ea67a27415b2ac1868be1fdd6",
+      "sha256": "2948bdc69692732bcd0f33c827c3e0e5c51a19941e8eef276e408532af393a4c",
       "shard_id": "075",
       "source_line_end": 29397,
       "source_line_start": 29308,
@@ -683,7 +683,7 @@
     {
       "heading": "Goal start original command custody and publication",
       "path": "Plans/_shards/storage-plan/076-goal-start-original-command-custody-and-publication.md",
-      "sha256": "8234330fb11becc635b3ba58bc0a3e918e405fc1d1580202607b5faa554bd93e",
+      "sha256": "03f8c7b5a1d82b389c8e2d2ec80739beaba56ef05f5faaf0148fa1bb2a183c45",
       "shard_id": "076",
       "source_line_end": 29430,
       "source_line_start": 29399,
@@ -692,7 +692,7 @@
     {
       "heading": "SP-294 - Goal start original command custody and publication",
       "path": "Plans/_shards/storage-plan/077-sp-294-goal-start-original-command-custody-and-publication.md",
-      "sha256": "42592e3f46f10ff57a333d551198e7119c95fc71ebba06e8f53759fd0f2f898a",
+      "sha256": "cb16410253aa7b976fc9319689abe734c96f1234403a98f3ac3679d0ff8af827",
       "shard_id": "077",
       "source_line_end": 29494,
       "source_line_start": 29432,
@@ -701,7 +701,7 @@
     {
       "heading": "Compaction original native source, phase custody and detail retirement",
       "path": "Plans/_shards/storage-plan/078-compaction-original-native-source-phase-custody-and-detail-retir.md",
-      "sha256": "e5e3c917fd85a76a02b5f424519364759811f28c3530738a2502400e615d6fee",
+      "sha256": "19d18a6ee7f7a308c946c2b6b8620eb0d1ca0adccf14a495572e411b66c5b2b7",
       "shard_id": "078",
       "source_line_end": 29703,
       "source_line_start": 29496,
@@ -710,7 +710,7 @@
     {
       "heading": "Goal-created passive current reader and original command members",
       "path": "Plans/_shards/storage-plan/079-goal-created-passive-current-reader-and-original-command-members.md",
-      "sha256": "0d25c90fd53dd2ee66f2267c8b9cb5ac0f977f15b1735032463f5468c3f1e44c",
+      "sha256": "755b2b097865c0c0f064425cfa4256541e5a84914dc0a2e9cf64e798a59f159d",
       "shard_id": "079",
       "source_line_end": 29835,
       "source_line_start": 29704,
@@ -719,7 +719,7 @@
     {
       "heading": "Original Goal update source, physical custody and publication",
       "path": "Plans/_shards/storage-plan/080-original-goal-update-source-physical-custody-and-publication.md",
-      "sha256": "71a644bc856b597d275ad2b46a5fb2be4f4605b9cb62ccc6ee8931b0012d448d",
+      "sha256": "d991d355d45d2332fef8eebb17578001401acdaaf468b8a0b58ce32ee2a976e4",
       "shard_id": "080",
       "source_line_end": 32586,
       "source_line_start": 29836,
@@ -728,7 +728,7 @@
     {
       "heading": "SP-314 \u2014 Original Standard authority families and fresh whole stored profiles (2026-09-20)",
       "path": "Plans/_shards/storage-plan/081-sp-314-original-standard-authority-families-and-fresh-whole-stor.md",
-      "sha256": "3d789a91c1d5b9594596b35a47738ce1241e1b40eda3516319f9fed8e05c12df",
+      "sha256": "7763a36818764ee44db973bc48d2e667766d4089b957da57197d470f688653cb",
       "shard_id": "081",
       "source_line_end": 32684,
       "source_line_start": 32589,
@@ -737,7 +737,7 @@
     {
       "heading": "SP-315 \u2014 Certified producer current and retained source disclosure (2026-09-21)",
       "path": "Plans/_shards/storage-plan/082-sp-315-certified-producer-current-and-retained-source-disclosure.md",
-      "sha256": "93b069b9bce928c541eddb00a4952767bd8fa6a2d47bf77479f5da8dd0ad160f",
+      "sha256": "d343460aa3c9dcfc036f040665224d0d94d318626fc66feb8a057dc8da8e2eba",
       "shard_id": "082",
       "source_line_end": 32744,
       "source_line_start": 32687,
@@ -746,7 +746,7 @@
     {
       "heading": "SP-316 \u2014 Seven compact authority families, eleven v7 profile-qualified wrapper routes and atomic native/Event release (2026-09-21)",
       "path": "Plans/_shards/storage-plan/083-sp-316-seven-compact-authority-families-eleven-v7-profile-qualif.md",
-      "sha256": "b83aa34c0a9e59976a5aefd66ea4117ffa0eecc832c24dbb8dced4369667615d",
+      "sha256": "eea0e123c980200d4266bc24a7cc4413b7874ea0ecb204e184662b36a8b6f5a5",
       "shard_id": "083",
       "source_line_end": 32820,
       "source_line_start": 32747,
@@ -755,7 +755,7 @@
     {
       "heading": "SP-317 \u2014 Two projection/checkpoint families and exact RP-PROJECTION-3GEN transaction/generation/cutover obligations (2026-09-21)",
       "path": "Plans/_shards/storage-plan/084-sp-317-two-projection-checkpoint-families-and-exact-rp-projectio.md",
-      "sha256": "ef471ea168ec49804b645e4b67e9700db5acb2642436e870452e588ed1305891",
+      "sha256": "d02b69ba23f85f62eed72778e364fe64a6e34224818598d2ea29963efd4fccd9",
       "shard_id": "084",
       "source_line_end": 32897,
       "source_line_start": 32823,
@@ -764,7 +764,7 @@
     {
       "heading": "Terminal workgroup moved \u2014 exact passive source read",
       "path": "Plans/_shards/storage-plan/085-terminal-workgroup-moved-exact-passive-source-read.md",
-      "sha256": "2101a3fa939e5dd18a1b51c3c183d73abfeeca8a5533d1139e192f448d9f9d81",
+      "sha256": "de6377646fcc01aa84fb948688a9a9975f77b0c14513581ae152841cde7f7737",
       "shard_id": "085",
       "source_line_end": 32956,
       "source_line_start": 32899,
@@ -773,7 +773,7 @@
     {
       "heading": "Coordination event persistence binding (DL-045, 2026-09-25)",
       "path": "Plans/_shards/storage-plan/086-coordination-event-persistence-binding-dl-045-2026-09-25.md",
-      "sha256": "d38f8f03bdf7fc2ba1674717716c2744ce8848bde5049e4967aed29ee5d023ef",
+      "sha256": "a9c4e5e9c698a8bd5d5d47706a292b5086cc306c93bd2b74d00b86b18f3f9e5a",
       "shard_id": "086",
       "source_line_end": 33605,
       "source_line_start": 32957,
@@ -782,7 +782,7 @@
     {
       "heading": "Project Creation-Recovery Context Custody Addendum - 2026-09-26",
       "path": "Plans/_shards/storage-plan/087-project-creation-recovery-context-custody-addendum-2026-09-26.md",
-      "sha256": "82d04f43431085e225c3b4b61e48d52d1be67dcbee66859cc2e5d98355b5510d",
+      "sha256": "192a3f44c4080d9238a65267b6467422bbd87b8b36a6891c42cb84147b64bfd4",
       "shard_id": "087",
       "source_line_end": 33667,
       "source_line_start": 33607,
@@ -791,7 +791,7 @@
     {
       "heading": "Application update check schedule persistence \u2014 2026-09-27",
       "path": "Plans/_shards/storage-plan/088-application-update-check-schedule-persistence-2026-09-27.md",
-      "sha256": "d08b1b078c4677fd862153af568f539f602daaa400820e195ca1e253d3f0e188",
+      "sha256": "863c85c633af4e5b6427d141de6445088890265450482f99a5ae6b3d5d732902",
       "shard_id": "088",
       "source_line_end": 33710,
       "source_line_start": 33669,
@@ -800,7 +800,7 @@
     {
       "heading": "Project automation pause custody \u2014 2026-09-29",
       "path": "Plans/_shards/storage-plan/089-project-automation-pause-custody-2026-09-29.md",
-      "sha256": "1f0f7ccfa5a979865aaf610ee576f8773c84dae62d410d8f43c239d61489ca4a",
+      "sha256": "aaa3e79980c58fd7e188208d44f77de5f6e140f89f93b9e23f753ded7f24b009",
       "shard_id": "089",
       "source_line_end": 33776,
       "source_line_start": 33712,
@@ -809,7 +809,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 The v2 Home layout record, terminal appearance and terminal records (2026-10-09)",
       "path": "Plans/_shards/storage-plan/090-dl-180-to-dl-185-the-v2-home-layout-record-terminal-appearance-a.md",
-      "sha256": "46d5fd85ca6d79905b5fb56ea98b6ab6d5af2757cb3d533e9fda7c4314fa2ace",
+      "sha256": "5c5dc0740c87e4b2db5116bc784fed308156f5771ff05567017779567f824a93",
       "shard_id": "090",
       "source_line_end": 34268,
       "source_line_start": 33778,
@@ -818,7 +818,7 @@
     {
       "heading": "DL-218 record families and legacy Grill Me conversion",
       "path": "Plans/_shards/storage-plan/091-dl-218-record-families-and-legacy-grill-me-conversion.md",
-      "sha256": "0592aaf64bde8a7b3903fce59aa17efd7f60ea99077773ed234bdc1974af7d87",
+      "sha256": "bf0a2e013d066afab196b39b4970d891ee1d5d5d3b699a6615f09410188be4b6",
       "shard_id": "091",
       "source_line_end": 34346,
       "source_line_start": 34270,
@@ -827,7 +827,7 @@
     {
       "heading": "DL-270 storage profile: compression, durability, payloads, pages, mirrors, analytics, engines, media, gates and placement (2026-10-31)",
       "path": "Plans/_shards/storage-plan/092-dl-270-storage-profile-compression-durability-payloads-pages-mir.md",
-      "sha256": "3807c9e8d86135b95c4548e6645efd1971156b9dc842605fd37c50339dcc27a5",
+      "sha256": "f64044d0b39e7a0153d62c6383c5ffb60ec4ab6360968897d0795b0e096d7269",
       "shard_id": "092",
       "source_line_end": 37721,
       "source_line_start": 34349,
@@ -836,7 +836,7 @@
     {
       "heading": "Collaborative workflow event persistence binding (DL-090, 2026-11-04)",
       "path": "Plans/_shards/storage-plan/093-collaborative-workflow-event-persistence-binding-dl-090-2026-11-.md",
-      "sha256": "d0305053ecfb6b0ae2f03ebf86577211dc86a8193b20bea21bcf0bd036c71bbf",
+      "sha256": "ae5ea0b20e88cad76e9de5d7718be07506377de603a7ce563c4211d4ed76e363",
       "shard_id": "093",
       "source_line_end": 47208,
       "source_line_start": 37722,
@@ -845,7 +845,7 @@
     {
       "heading": "SP-500 \u2014 attempt.completed prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/094-sp-500-attempt.completed-prepared-event-authority-contract.md",
-      "sha256": "64863e0e375b9a113a6dc50c6486386aab02cec815dc1cc9c9c16394a0916695",
+      "sha256": "22a600f1e49c6a57e4e6c422e8f365c27a0edf5c9c75d72078ed2f10a01203cb",
       "shard_id": "094",
       "source_line_end": 47268,
       "source_line_start": 47211,
@@ -854,7 +854,7 @@
     {
       "heading": "SP-501 \u2014 attempt.started prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/095-sp-501-attempt.started-prepared-event-authority-contract.md",
-      "sha256": "57c4879808e35edb4c5aded35ecdeb747fbd33043f6e25c37086817ff2a60d52",
+      "sha256": "473005b5df7e21a551ee5fdf38edd7d9484b9be61e695accef7094ed3f84574c",
       "shard_id": "095",
       "source_line_end": 47328,
       "source_line_start": 47271,
@@ -863,7 +863,7 @@
     {
       "heading": "SP-502 \u2014 node.blocked prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/096-sp-502-node.blocked-prepared-event-authority-contract.md",
-      "sha256": "203938abfde4859f892b0d53efcf32c2c5dd5c8696ba69abd2f89e8ee99ce7d2",
+      "sha256": "3dc180ea6e2fecc35b8f4d993c78fe9557154c0eaca5ff0d157b50811d4e20a2",
       "shard_id": "096",
       "source_line_end": 47388,
       "source_line_start": 47331,
@@ -872,7 +872,7 @@
     {
       "heading": "SP-503 \u2014 node.completed prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/097-sp-503-node.completed-prepared-event-authority-contract.md",
-      "sha256": "7e68720f1d0cfe2e6362cff4c029637be1443cac39261afcf8c8c539b389a545",
+      "sha256": "89c63f1bc19e4d3fe38ac47b33335fd0ecc7d6084751660d12fe7e7f2e0d8b71",
       "shard_id": "097",
       "source_line_end": 47448,
       "source_line_start": 47391,
@@ -881,7 +881,7 @@
     {
       "heading": "SP-504 \u2014 node.started prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/098-sp-504-node.started-prepared-event-authority-contract.md",
-      "sha256": "02f0b71e4a945de5e6dcef35bba2b9fb0e8f820ddb263cae734cacd69149c9c3",
+      "sha256": "1d8c271e61ec6cbc7f4f0c34651d79975571112a2e22b11456e89705a3525b46",
       "shard_id": "098",
       "source_line_end": 47508,
       "source_line_start": 47451,
@@ -890,7 +890,7 @@
     {
       "heading": "SP-505 \u2014 node.unblocked prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/099-sp-505-node.unblocked-prepared-event-authority-contract.md",
-      "sha256": "66c7dc46db7e1e46aea620bdf0685ced3972531a94747d3609fd0073ed6c827c",
+      "sha256": "5edda66015a249d6a19462664dd7195ea9cca1009d968f5598692268107b9f4d",
       "shard_id": "099",
       "source_line_end": 47568,
       "source_line_start": 47511,
@@ -899,7 +899,7 @@
     {
       "heading": "SP-506 \u2014 plan.decomposition_degraded prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/100-sp-506-plan.decomposition_degraded-prepared-event-authority-cont.md",
-      "sha256": "330f26a61c6c056464d2599f2462fa3f616f94bc16400ee3f2689bddb6c49300",
+      "sha256": "b88d0ac86028806ad3b72cb5a2965a8ff5146d9701d490885b2a99fa9ade4124",
       "shard_id": "100",
       "source_line_end": 47628,
       "source_line_start": 47571,
@@ -908,7 +908,7 @@
     {
       "heading": "SP-507 \u2014 remediation.resolved prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/101-sp-507-remediation.resolved-prepared-event-authority-contract.md",
-      "sha256": "605a941081406fbf8f90793dd1a829f70a11be65192e4b88e3227fe8fb534d0d",
+      "sha256": "d5c2ec48b71e217ebb6f75332a6a3533a0c91c2b225bd53f7f72999761ccf867",
       "shard_id": "101",
       "source_line_end": 47688,
       "source_line_start": 47631,
@@ -917,7 +917,7 @@
     {
       "heading": "SP-508 \u2014 remediation.spawned prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/102-sp-508-remediation.spawned-prepared-event-authority-contract.md",
-      "sha256": "4dc0288f2145fd3d88471246aeba07b7119fc285ca284653d2ba2124b1495837",
+      "sha256": "70a546b8a867fc7dd00feb8ad5f4d7980732f8e5da7752decf73cdbd67768337",
       "shard_id": "102",
       "source_line_end": 47748,
       "source_line_start": 47691,
@@ -926,7 +926,7 @@
     {
       "heading": "SP-509 \u2014 run.completed prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/103-sp-509-run.completed-prepared-event-authority-contract.md",
-      "sha256": "f6c9b08d64ded78a9c1aaa9964e50190de25e604174316499726bc79c5d9a0a6",
+      "sha256": "97b0f0d88d4b8020a81a0d42a58d9adde39a0b2bf84ad5289080191b69513857",
       "shard_id": "103",
       "source_line_end": 47808,
       "source_line_start": 47751,
@@ -935,7 +935,7 @@
     {
       "heading": "SP-510 \u2014 run.graph_integrity_failed prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/104-sp-510-run.graph_integrity_failed-prepared-event-authority-contr.md",
-      "sha256": "713e754b6fc8deb4a2501bc499c83ebddce9628a84e04db898468eb162ee56ee",
+      "sha256": "de70273ea40cf3d9289782e2112debcfc0356cb2f9519a2d8cb2e02cba7d8a89",
       "shard_id": "104",
       "source_line_end": 47868,
       "source_line_start": 47811,
@@ -944,7 +944,7 @@
     {
       "heading": "SP-511 \u2014 run.node_backoff_expired prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/105-sp-511-run.node_backoff_expired-prepared-event-authority-contrac.md",
-      "sha256": "2ccc91a2ad11dc6231b3da55059a68f306fe067769a00254b53e100b2a4c92dd",
+      "sha256": "3434d5f81824fc60516e6a4e8a60d7ace844d11b40f25d84e92c10f95b007c99",
       "shard_id": "105",
       "source_line_end": 47928,
       "source_line_start": 47871,
@@ -953,7 +953,7 @@
     {
       "heading": "SP-512 \u2014 run.node_backoff_started prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/106-sp-512-run.node_backoff_started-prepared-event-authority-contrac.md",
-      "sha256": "d73e4b8dc4c0092f0b213867094fd058ed6036ac2a8427325a340634d752870b",
+      "sha256": "9af6f62746fb3bf8a76cbdb94ddd6ef5b1d107a6e5376d74f12fa8fd44269611",
       "shard_id": "106",
       "source_line_end": 47988,
       "source_line_start": 47931,
@@ -962,7 +962,7 @@
     {
       "heading": "SP-513 \u2014 run.node_ready prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/107-sp-513-run.node_ready-prepared-event-authority-contract.md",
-      "sha256": "a529ba24c4d94c8649b996a7d3c57425f40f5068e01332c99592444851a460e4",
+      "sha256": "18417f224638010ef3393c310ec94a8b80b62d54555d80168b1afe953bb989f5",
       "shard_id": "107",
       "source_line_end": 48048,
       "source_line_start": 47991,
@@ -971,7 +971,7 @@
     {
       "heading": "SP-514 \u2014 run.node_retry_scheduled prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/108-sp-514-run.node_retry_scheduled-prepared-event-authority-contrac.md",
-      "sha256": "0de5a51f2aed39a0aeda4fdf373f46fed629c49c422727dffe6262acc13f5b13",
+      "sha256": "1d6711ba55b87be345a53a8502954ccd031000912dddade5cd8ac414dc6e19ad",
       "shard_id": "108",
       "source_line_end": 48108,
       "source_line_start": 48051,
@@ -980,7 +980,7 @@
     {
       "heading": "SP-515 \u2014 scheduler.pass prepared Event Authority contract",
       "path": "Plans/_shards/storage-plan/109-sp-515-scheduler.pass-prepared-event-authority-contract.md",
-      "sha256": "423fdffbf48aa96327c202a60902adb664e72569261d6a10b714d42d1b4b0ad0",
+      "sha256": "fd93721aab7a9cc9a77c4bae668dacf42235fae73754ffea4818697115cb323b",
       "shard_id": "109",
       "source_line_end": 53908,
       "source_line_start": 48111,
@@ -989,7 +989,7 @@
     {
       "heading": "The v2 Home layout slot and receipt contract (DL-045, 2026-11-04)",
       "path": "Plans/_shards/storage-plan/110-the-v2-home-layout-slot-and-receipt-contract-dl-045-2026-11-04.md",
-      "sha256": "4d274766199b2b5f16e0a223e125534ea9414836142dd96bbd794cebc4e4cc7a",
+      "sha256": "c490059323a2008f43ccb0da3cfc011f519eef6d3dc351f8086809a4c8e64e6a",
       "shard_id": "110",
       "source_line_end": 54014,
       "source_line_start": 53909,
@@ -998,7 +998,7 @@
     {
       "heading": "Runtime artifact event contracts prepared without admission \u2014 2026-11-04",
       "path": "Plans/_shards/storage-plan/111-runtime-artifact-event-contracts-prepared-without-admission-2026.md",
-      "sha256": "7a9a5c168cd854aaadec31f63df77247138e688b9f01caadd395bc8b19acaac7",
+      "sha256": "e7dd1723e8ce487ff33d41db24ff7325140b81927e2bb196e5541f5200b233c6",
       "shard_id": "111",
       "source_line_end": 57264,
       "source_line_start": 54017,
@@ -1007,7 +1007,7 @@
     {
       "heading": "DG-OWN-D exact historical reader boundary completion (2026-11-05)",
       "path": "Plans/_shards/storage-plan/112-dg-own-d-exact-historical-reader-boundary-completion-2026-11-05.md",
-      "sha256": "54b5aa5aea38664a04e71641aa14ec7a24a5888aab62e5ae39f85884ec81895a",
+      "sha256": "cc7479339086b088bd9770082ef4ff33e9e2a8778203947bbb73848d17b98f13",
       "shard_id": "112",
       "source_line_end": 57748,
       "source_line_start": 57268,
@@ -1016,7 +1016,7 @@
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/storage-plan/113-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "bc8ddf27b5cb9b3a52228e5d9e8a80648023e3bbda1bb4267ec3e683a49cd136",
+      "sha256": "2188eb772cf10ff3037bc687c1cd5e500e80f28233d55c185770f97812d0d2b7",
       "shard_id": "113",
       "source_line_end": 58265,
       "source_line_start": 57750,
@@ -1025,7 +1025,7 @@
     {
       "heading": "W3A Forge event source and history bindings (phase 1, without admission)",
       "path": "Plans/_shards/storage-plan/114-w3a-forge-event-source-and-history-bindings-phase-1-without-admi.md",
-      "sha256": "d9bf442e25c3b9fed30dc0d98d737826776b38a2114e06097d49ad252fd3b63c",
+      "sha256": "352fecfa5e0cb509a28e983529773fc46df7c8e3f4cdc393eb2f26f362e6233d",
       "shard_id": "114",
       "source_line_end": 64970,
       "source_line_start": 58268,
@@ -1034,7 +1034,7 @@
     {
       "heading": "Prepared Source Control Storage contracts \u2014 W3B phase 1, 2026-11-05",
       "path": "Plans/_shards/storage-plan/115-prepared-source-control-storage-contracts-w3b-phase-1-2026-11-05.md",
-      "sha256": "5920811aaaed5e5cbf4fc303b4c9754d61d19d45c1f3deb80d5192e814bd0644",
+      "sha256": "f0be9276367065ab867d27cfc84b185ce7fd2c67c2fe54a6e278a33fd52ec890",
       "shard_id": "115",
       "source_line_end": 67134,
       "source_line_start": 64972,
@@ -1043,7 +1043,7 @@
     {
       "heading": "W3C Event Authority phase-1 prepared contracts - 2026-11-05",
       "path": "Plans/_shards/storage-plan/116-w3c-event-authority-phase-1-prepared-contracts-2026-11-05.md",
-      "sha256": "6c3231311ee2643262551bace93e989bcac02bc7ff45e73b6456fe677b8e190c",
+      "sha256": "591eda7385ce386f2a7b8ea8d706d0afda0cb9c86a08f6653a83cefbea311799",
       "shard_id": "116",
       "source_line_end": 70423,
       "source_line_start": 67137,
@@ -1052,394 +1052,394 @@
     {
       "heading": "W3E event authority drafts - phase 1 (2026-11-05)",
       "path": "Plans/_shards/storage-plan/117-w3e-event-authority-drafts-phase-1-2026-11-05.md",
-      "sha256": "c1e3916c3f1bb0113a60432c1fec3f222bc08845ebe7fa05ebd6c23a97abe8a1",
+      "sha256": "e9b699e07ae354adcbf5893f111614adf6de0a8a8d8a119d3763d8c2e807523f",
       "shard_id": "117",
-      "source_line_end": 72423,
+      "source_line_end": 72457,
       "source_line_start": 70425,
       "split_rule": "heading-##"
     },
     {
       "heading": "Event Authority W3F Phase 1 \u2014 Prepared Without Admission (2026-11-05)",
       "path": "Plans/_shards/storage-plan/118-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md",
-      "sha256": "69769fefdb22c491e7906ac604c1074c6cbcae91a26beed99d82cc2b628ff25a",
+      "sha256": "d541d41f4c4a45131d3483b5dc794ac65633cc3a6fac052a6ed83caed4a3f05b",
       "shard_id": "118",
-      "source_line_end": 73390,
-      "source_line_start": 72424,
+      "source_line_end": 73424,
+      "source_line_start": 72458,
       "split_rule": "heading-##"
     },
     {
       "heading": "W3G event authority phase 1 - prepared without admission (2026-11-05)",
       "path": "Plans/_shards/storage-plan/119-w3g-event-authority-phase-1-prepared-without-admission-2026-11-0.md",
-      "sha256": "716ae05edd431e1370997302d4bd8eca2b6e86de345e5f709775797904f5e3d2",
+      "sha256": "a9029cf90f5a1f96a75f1831fdcad11c26aff2180d6ac9273d34f69f14791218",
       "shard_id": "119",
-      "source_line_end": 74989,
-      "source_line_start": 73393,
+      "source_line_end": 75023,
+      "source_line_start": 73427,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1550 \u2014 `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/120-sp-1550-assistant_plan.schedule_invalidated-publication-retentio.md",
-      "sha256": "fe28ab28f3862a807788ed1c5516b1590539197836c3c6cd7f58ec85024c1beb",
+      "sha256": "ee484d9aa2edaee7345efa770ff649d27e5acc3ec538e369c990bb164043dd62",
       "shard_id": "120",
-      "source_line_end": 75059,
-      "source_line_start": 74991,
+      "source_line_end": 75093,
+      "source_line_start": 75025,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1551 \u2014 `docker.compose.scenario.deleted` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/121-sp-1551-docker.compose.scenario.deleted-publication-retention-an.md",
-      "sha256": "e8b552ee6bfc4bc1c66e035f2ff83bff2932cffb69138c6c974f79266386651c",
+      "sha256": "2134a4e511a702c693c2b42697eee8cbe21bd3d031f80bcfdec663e58af07dff",
       "shard_id": "121",
-      "source_line_end": 75129,
-      "source_line_start": 75061,
+      "source_line_end": 75163,
+      "source_line_start": 75095,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1552 \u2014 `docker.compose.scenario.edited` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/122-sp-1552-docker.compose.scenario.edited-publication-retention-and.md",
-      "sha256": "e50d54bae8fe11bfd205b1ae0ff254371f6e7dff1c4ef29676293e84fceb8d80",
+      "sha256": "62835fccc64af5a0144431ccadb743e9cd3bcef4a5f65c1ceda3399d774db7f2",
       "shard_id": "122",
-      "source_line_end": 75199,
-      "source_line_start": 75131,
+      "source_line_end": 75233,
+      "source_line_start": 75165,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1553 \u2014 `docker.compose.scenario.run` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/123-sp-1553-docker.compose.scenario.run-publication-retention-and-re.md",
-      "sha256": "164d26da4e6e9932d8b1b6c9516475eef0b0bd37443663d1dade89c562ca9504",
+      "sha256": "b1e4d83ef8f130e73678e4f8c81f6c00f23d92f0d23ebada4f75292205b431ab",
       "shard_id": "123",
-      "source_line_end": 75269,
-      "source_line_start": 75201,
+      "source_line_end": 75303,
+      "source_line_start": 75235,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1554 \u2014 `docker.compose.scenario.saved` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/124-sp-1554-docker.compose.scenario.saved-publication-retention-and-.md",
-      "sha256": "f94a9a40a27650d6397e1c210649b838e8f64c10ab3f5b203f09adb3f8852c27",
+      "sha256": "e067c6bcc13682b68b99eda3c351815e9fb2bc9112911005459bca569acf6b0f",
       "shard_id": "124",
-      "source_line_end": 75339,
-      "source_line_start": 75271,
+      "source_line_end": 75373,
+      "source_line_start": 75305,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1555 \u2014 `execution_window.created` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/125-sp-1555-execution_window.created-publication-retention-and-reade.md",
-      "sha256": "1d821da23e698e98bf2059f124c62f6b58fe2867b3e5d103d778f7d516a6a805",
+      "sha256": "46d556a205b87e4bde9a665da5dd4dd172249ee90ae962a302dbb5c88df9cfab",
       "shard_id": "125",
-      "source_line_end": 75409,
-      "source_line_start": 75341,
+      "source_line_end": 75443,
+      "source_line_start": 75375,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1556 \u2014 `execution_window.invalidated` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/126-sp-1556-execution_window.invalidated-publication-retention-and-r.md",
-      "sha256": "c47d67766f94a8c8dc9aff9f6616e6a62e29f4ad1fa77e5337b013a728bd30d6",
+      "sha256": "83123a9b3d77bc2f16ebff5dff1c242f268b21d9008284e4b8f87929c6be6ad6",
       "shard_id": "126",
-      "source_line_end": 75479,
-      "source_line_start": 75411,
+      "source_line_end": 75513,
+      "source_line_start": 75445,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1557 \u2014 `execution_window.updated` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/127-sp-1557-execution_window.updated-publication-retention-and-reade.md",
-      "sha256": "02499d23be77e7c670262a4612c9a876019349991387d749c4c0ce14daffde6b",
+      "sha256": "9faf63778a1e2d620c6c7dafef5a42db8c63a3169513201d12e04fbd1673d6e9",
       "shard_id": "127",
-      "source_line_end": 75549,
-      "source_line_start": 75481,
+      "source_line_end": 75583,
+      "source_line_start": 75515,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1558 \u2014 `goal.continuation_evaluated` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/128-sp-1558-goal.continuation_evaluated-publication-retention-and-re.md",
-      "sha256": "1ef966b2d71217727a7daaecfb9486ae7546f3582afcc03938bd9a0e325ef398",
+      "sha256": "2aa03df660185477c7581749537979405b12428bb26b0a634cb9de3272fc6298",
       "shard_id": "128",
-      "source_line_end": 75619,
-      "source_line_start": 75551,
+      "source_line_end": 75653,
+      "source_line_start": 75585,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1559 \u2014 `named_plan.archived` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/129-sp-1559-named_plan.archived-publication-retention-and-reader-new.md",
-      "sha256": "a92e7ee88ee3c917037525b486b4dde66bba9f518eb85651f6ef2ed04e27878b",
+      "sha256": "6a86ff31c81a4530a1279a366b5669b0aa5a0f6787879908d0f362af8c911238",
       "shard_id": "129",
-      "source_line_end": 75689,
-      "source_line_start": 75621,
+      "source_line_end": 75723,
+      "source_line_start": 75655,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1560 \u2014 `named_plan.child_refs_changed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/130-sp-1560-named_plan.child_refs_changed-publication-retention-and-.md",
-      "sha256": "e7f8293feb6fa78806a963a208afc56d837ea0212ab36f185e37d3dd88da8c3e",
+      "sha256": "685a32490e503229030b049cdedec09a10f2f2b036f34245b9650aea52416922",
       "shard_id": "130",
-      "source_line_end": 75759,
-      "source_line_start": 75691,
+      "source_line_end": 75793,
+      "source_line_start": 75725,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1561 \u2014 `named_plan.created` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/131-sp-1561-named_plan.created-publication-retention-and-reader-newl.md",
-      "sha256": "4ba9d1e96bda7861c614c5a3cafc5f79bd0d4a70eedee421cb345e86c64c312b",
+      "sha256": "f1ca9a3692b689873825bafad235ca1159d889b2ca3a0de5b2dfd8dcffbdb87f",
       "shard_id": "131",
-      "source_line_end": 75829,
-      "source_line_start": 75761,
+      "source_line_end": 75863,
+      "source_line_start": 75795,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1562 \u2014 `named_plan.priority_changed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/132-sp-1562-named_plan.priority_changed-publication-retention-and-re.md",
-      "sha256": "9b94de73f2c8afa14213803a9a54224e5a03225cbc994e5f2c11c5b20e1542e1",
+      "sha256": "980a7ba7b70debcf4916f093e7656e95f33a7a400efcaf4d78051e12468ff69a",
       "shard_id": "132",
-      "source_line_end": 75899,
-      "source_line_start": 75831,
+      "source_line_end": 75933,
+      "source_line_start": 75865,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1563 \u2014 `named_plan.renamed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/133-sp-1563-named_plan.renamed-publication-retention-and-reader-newl.md",
-      "sha256": "8f6230a877b3156bfc274e458a84dcd30bd54c2af37521b326da2a7906849de9",
+      "sha256": "bbfd28ef39e3a65bcefc2fa0508885e0a61034736ac3ff7f7ba7de8ab4e4aa8b",
       "shard_id": "133",
-      "source_line_end": 75969,
-      "source_line_start": 75901,
+      "source_line_end": 76003,
+      "source_line_start": 75935,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1564 \u2014 `named_plan.restored` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/134-sp-1564-named_plan.restored-publication-retention-and-reader-new.md",
-      "sha256": "e64cdbcd6e846ae556e38812a195995d97f78830b725efa39659a177350c46aa",
+      "sha256": "9081bc8a74455baa0f31ec31133b6d914fa0c7553a4dbda255fbac216990d7cb",
       "shard_id": "134",
-      "source_line_end": 76039,
-      "source_line_start": 75971,
+      "source_line_end": 76073,
+      "source_line_start": 76005,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1565 \u2014 `runtime.automation_pause_changed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/135-sp-1565-runtime.automation_pause_changed-publication-retention-a.md",
-      "sha256": "3adbfb40e9fb1bc6be8da549d8d8b6aa9231914c4016846ae18cece40d691324",
+      "sha256": "fb6b43b1a54605cd0b0a31a20c4c0e668428263acd929bcadfd1797388400045",
       "shard_id": "135",
-      "source_line_end": 76109,
-      "source_line_start": 76041,
+      "source_line_end": 76143,
+      "source_line_start": 76075,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1566 \u2014 `runtime.quota_resume_attempted` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/136-sp-1566-runtime.quota_resume_attempted-publication-retention-and.md",
-      "sha256": "4a665c48603712726835f9eda2f78fa705b53ffe1eac3267901145923af48450",
+      "sha256": "a9e53ab492935afce09e6a177d1b08595bd4acf37184895106fa0835156bf5bb",
       "shard_id": "136",
-      "source_line_end": 76179,
-      "source_line_start": 76111,
+      "source_line_end": 76213,
+      "source_line_start": 76145,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1567 \u2014 `runtime.quota_resume_consent_changed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/137-sp-1567-runtime.quota_resume_consent_changed-publication-retenti.md",
-      "sha256": "72cd6e2e0fed19e198e93f6ac3cd6643e3ac4d4cb3dea57bc3809df29ccbf737",
+      "sha256": "7371b45b842aec0ac68dbe2b2e0a59e8e9ab97d53b3c266babfb78856746fa77",
       "shard_id": "137",
-      "source_line_end": 76249,
-      "source_line_start": 76181,
+      "source_line_end": 76283,
+      "source_line_start": 76215,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1568 \u2014 `runtime.quota_wait_started` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/138-sp-1568-runtime.quota_wait_started-publication-retention-and-rea.md",
-      "sha256": "89a9ce090805eeb3fc27a4150caebfd8a88fa61d7bb28ce68e939f2b173e3070",
+      "sha256": "b57fa4204fa13cff7b5cdffd51a85a28ffce35addfed2985b6a1f0aaab437298",
       "shard_id": "138",
-      "source_line_end": 76319,
-      "source_line_start": 76251,
+      "source_line_end": 76353,
+      "source_line_start": 76285,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1569 \u2014 `scheduled_dispatch.cancelled` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/139-sp-1569-scheduled_dispatch.cancelled-publication-retention-and-r.md",
-      "sha256": "195e9745f6d386575fb6c4758fb0d8efafdbc3f31bf0f58f71641da78bb2c905",
+      "sha256": "5ffccfcec2c68143a09a636171fd1e6160d16161fbd081d304018601fd424181",
       "shard_id": "139",
-      "source_line_end": 76389,
-      "source_line_start": 76321,
+      "source_line_end": 76423,
+      "source_line_start": 76355,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1570 \u2014 `scheduled_dispatch.created` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/140-sp-1570-scheduled_dispatch.created-publication-retention-and-rea.md",
-      "sha256": "f34f3110e59edba2436431dcaad9a94cceb4b2b5a85c636d65328ab1f4c8089e",
+      "sha256": "0628142bd857a7a64eb4d7f357dc67b61576d66d5ed43130cbcd04ef102e82d6",
       "shard_id": "140",
-      "source_line_end": 76459,
-      "source_line_start": 76391,
+      "source_line_end": 76493,
+      "source_line_start": 76425,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1571 \u2014 `scheduled_dispatch.dispatched` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/141-sp-1571-scheduled_dispatch.dispatched-publication-retention-and-.md",
-      "sha256": "a6374e537a119ab9c24af2c7feddac55c8e13b374f667cfe539725da9f9ec3ca",
+      "sha256": "1011b031ea0e3a6630e0c2f15ac99c6c453e6ed2f59d504840e8157de7d04f29",
       "shard_id": "141",
-      "source_line_end": 76529,
-      "source_line_start": 76461,
+      "source_line_end": 76563,
+      "source_line_start": 76495,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1572 \u2014 `scheduled_dispatch.failed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/142-sp-1572-scheduled_dispatch.failed-publication-retention-and-read.md",
-      "sha256": "c429cb68ba3addeff676cd78292f73607ad2627832f767066243bc0747d454f0",
+      "sha256": "9434060b46ef96c432c934118dbbe47d879d22fe6d8509dd2b5ba6bb5d98c92d",
       "shard_id": "142",
-      "source_line_end": 76599,
-      "source_line_start": 76531,
+      "source_line_end": 76633,
+      "source_line_start": 76565,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1573 \u2014 `scheduled_dispatch.held` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/143-sp-1573-scheduled_dispatch.held-publication-retention-and-reader.md",
-      "sha256": "63be5de0344418668126ec7c5ee24c60a84df5d27b1b1cc70715545ac7b68942",
+      "sha256": "e242794f910a506fce96c3262536f1afec344a677480c459ec12dd787f5b3815",
       "shard_id": "143",
-      "source_line_end": 76669,
-      "source_line_start": 76601,
+      "source_line_end": 76703,
+      "source_line_start": 76635,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1574 \u2014 `scheduled_dispatch.updated` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/144-sp-1574-scheduled_dispatch.updated-publication-retention-and-rea.md",
-      "sha256": "ac14a6cef2a330c58bcf4300643ed8920455bff3b825cc8612b1131bf5e3ee14",
+      "sha256": "9da6cd9e58672609832b2d1d25aae8519aa9941b63529383eec51ec67aa13fe5",
       "shard_id": "144",
-      "source_line_end": 76739,
-      "source_line_start": 76671,
+      "source_line_end": 76773,
+      "source_line_start": 76705,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1575 \u2014 `todo.created` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/145-sp-1575-todo.created-publication-retention-and-reader-newly-auth.md",
-      "sha256": "8f803ec57c7bb9cf0ca4e8854cf43a5239b9873533b772e67a22555bab2601c7",
+      "sha256": "de29af88378685378d54a05326f8da227f19c217858bbc2de1cb2fa5e8ac3c32",
       "shard_id": "145",
-      "source_line_end": 76809,
-      "source_line_start": 76741,
+      "source_line_end": 76843,
+      "source_line_start": 76775,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1576 \u2014 `todo.dependency_changed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/146-sp-1576-todo.dependency_changed-publication-retention-and-reader.md",
-      "sha256": "f596813891fa1a37275498c7cfc2a411f6a663fce34bbfebfcdf77c70bd5e170",
+      "sha256": "2c928845c0a7fb80287a0549bef10e0da4d62eae5017c1fae63fe868bcf59fde",
       "shard_id": "146",
-      "source_line_end": 76879,
-      "source_line_start": 76811,
+      "source_line_end": 76913,
+      "source_line_start": 76845,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1577 \u2014 `todo.removed_from_current_list` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/147-sp-1577-todo.removed_from_current_list-publication-retention-and.md",
-      "sha256": "87edfb39bd9c082b9bbbd30e35f674727807b1673ff2d9aa8dfb347193e20726",
+      "sha256": "5b8df68f58b10a271f4eeb60eb5d3a870debd0caf9dc346c4cdbaadb7fc1e3d2",
       "shard_id": "147",
-      "source_line_end": 76949,
-      "source_line_start": 76881,
+      "source_line_end": 76983,
+      "source_line_start": 76915,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1578 \u2014 `todo.reordered` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/148-sp-1578-todo.reordered-publication-retention-and-reader-newly-au.md",
-      "sha256": "f18e279e9aead6a146adbae44aef3ddc89633c058bd80029ee866903642e662e",
+      "sha256": "7ea3de82c6d7eab976c1ce6e60f810bba4294f39b85dbd33f25e54e864d9f69a",
       "shard_id": "148",
-      "source_line_end": 77019,
-      "source_line_start": 76951,
+      "source_line_end": 77053,
+      "source_line_start": 76985,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1579 \u2014 `todo.status_changed` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/149-sp-1579-todo.status_changed-publication-retention-and-reader-new.md",
-      "sha256": "4a5595efe28767f1d5210383a3e80532a4e252b96a2c4472f3e65a10e0c1de76",
+      "sha256": "e6e27dc232f79724f9bdb6976ee3f85eadd22bb783116c6afb602ac500e1872e",
       "shard_id": "149",
-      "source_line_end": 77089,
-      "source_line_start": 77021,
+      "source_line_end": 77123,
+      "source_line_start": 77055,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1580 \u2014 `todo.updated` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/150-sp-1580-todo.updated-publication-retention-and-reader-newly-auth.md",
-      "sha256": "0b7bd6206b9d2e4dad6cfe74d236c56b12722766137e53613bb964c1d30de1b2",
+      "sha256": "e9999be25d831435641f024b9a7fd892a463ba72e1324269a41b6c0b2dc04689",
       "shard_id": "150",
-      "source_line_end": 77159,
-      "source_line_start": 77091,
+      "source_line_end": 77193,
+      "source_line_start": 77125,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-1581 \u2014 `todo.work_bound` publication, retention and reader (newly authored, no admission)",
       "path": "Plans/_shards/storage-plan/151-sp-1581-todo.work_bound-publication-retention-and-reader-newly-a.md",
-      "sha256": "d4aae5b50d9c58c8d9f7f50849b47828cd5c0a806bcb0065a16955e237361526",
+      "sha256": "b0c08519aca663e259c5bdf116f0ecab4360cd7eaa4259a65aee9d6e689fe8b1",
       "shard_id": "151",
-      "source_line_end": 77229,
-      "source_line_start": 77161,
+      "source_line_end": 77263,
+      "source_line_start": 77195,
       "split_rule": "heading-##"
     },
     {
       "heading": "W3I continuity source-lineage persistence \u2014 prepared without admission (2026-11-05)",
       "path": "Plans/_shards/storage-plan/152-w3i-continuity-source-lineage-persistence-prepared-without-admis.md",
-      "sha256": "cd44babeef0fa3c157ad189d20c5149ac322277ecde2207bdec63363b0ca4822",
+      "sha256": "85644b9e6abc70b1b43f807d51f6e08f4e2675c5c72b0a7e0fdca68ac91a56d9",
       "shard_id": "152",
-      "source_line_end": 78559,
-      "source_line_start": 77231,
+      "source_line_end": 78593,
+      "source_line_start": 77265,
       "split_rule": "heading-##"
     },
     {
       "heading": "PNC-019 S2: storage custody of the three DL-300 families (newly authored under DL-411, 2026-11-14)",
       "path": "Plans/_shards/storage-plan/153-pnc-019-s2-storage-custody-of-the-three-dl-300-families-newly-au.md",
-      "sha256": "7454468e778922915d57e124824780bb1758f6511af14762b4f1ee7f79f5abc7",
+      "sha256": "670223a08ff1038a192a763bc15761a7d40d076cc53b81fc605fd67087f20dd7",
       "shard_id": "153",
-      "source_line_end": 78563,
-      "source_line_start": 78561,
+      "source_line_end": 78597,
+      "source_line_start": 78595,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-2300 \u2014 `settings.layer.changed` publication, retention and reader (newly authored, DL-411)",
       "path": "Plans/_shards/storage-plan/154-sp-2300-settings.layer.changed-publication-retention-and-reader-.md",
-      "sha256": "7dba596adf3f1ab4a08b60d8576080e51f517f4562612bf0dc11e576aca6f2cf",
+      "sha256": "6a7268c67ceefaa72d30cd747955684d2506723e547f85ebd3256aa82c2cb22b",
       "shard_id": "154",
-      "source_line_end": 78634,
-      "source_line_start": 78565,
+      "source_line_end": 78668,
+      "source_line_start": 78599,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-2301 \u2014 `approval.chat_tool_requested` publication, retention and reader (newly authored, DL-411)",
       "path": "Plans/_shards/storage-plan/155-sp-2301-approval.chat_tool_requested-publication-retention-and-r.md",
-      "sha256": "7514649a75beb9d064a9633f524bbfb111992455c186e8507a857e860fcb8ee8",
+      "sha256": "14b14a63e24738b87e405c8495d10d2ddaa68337e2cfaf85d1f8bc1798e5b8e7",
       "shard_id": "155",
-      "source_line_end": 78705,
-      "source_line_start": 78636,
+      "source_line_end": 78739,
+      "source_line_start": 78670,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-2302 \u2014 `approval.chat_tool_resolved` publication, retention and reader (newly authored, DL-411)",
       "path": "Plans/_shards/storage-plan/156-sp-2302-approval.chat_tool_resolved-publication-retention-and-re.md",
-      "sha256": "2c6388683a30723289b2b5199696774019ad5cfbc7c153ef7fe87b6746c850a5",
+      "sha256": "3f74d2034a16f7ca2bddc8b162e0b478bd83857aae9ed84c3771012c51dca367",
       "shard_id": "156",
-      "source_line_end": 78776,
-      "source_line_start": 78707,
+      "source_line_end": 78810,
+      "source_line_start": 78741,
       "split_rule": "heading-##"
     },
     {
       "heading": "SP-2303 \u2014 Project chat-tool approval source record (newly authored, DL-411)",
       "path": "Plans/_shards/storage-plan/157-sp-2303-project-chat-tool-approval-source-record-newly-authored-.md",
-      "sha256": "3df2222dff590865fb770e613f956f064a2d7ba98f797e586cfe9dac57567a78",
+      "sha256": "c46acedabcf751044c6d9c080e63b75fa6c9f9a17732a966e2ab3a2ea98d0f80",
       "shard_id": "157",
-      "source_line_end": 78832,
-      "source_line_start": 78778,
+      "source_line_end": 78866,
+      "source_line_start": 78812,
       "split_rule": "heading-##"
     },
     {
       "heading": "Prepared tier-start setup-check outcome histories (E8-6 B)",
       "path": "Plans/_shards/storage-plan/158-prepared-tier-start-setup-check-outcome-histories-e8-6-b.md",
-      "sha256": "3e5e663b4d85cc9d0c351271c3441bf7826195466e58205f2b7864b642440b7f",
+      "sha256": "5a824671ba4d3ae193da7e9cc302dd56b840ada004082cb55499537adfd6dbb2",
       "shard_id": "158",
-      "source_line_end": 78932,
-      "source_line_start": 78834,
+      "source_line_end": 78966,
+      "source_line_start": 78868,
       "split_rule": "heading-##"
     },
     {
       "heading": "goal_run.replanned persistence, Storage roles and projection (PNC-019 lane rv8b, 2026-11-14)",
       "path": "Plans/_shards/storage-plan/159-goal_run.replanned-persistence-storage-roles-and-projection-pnc-.md",
-      "sha256": "01238b030fa1579d3073a949a88701304879eb17412c8972fd1efc371309c329",
+      "sha256": "2e5f9fcab8065523ae8d003a5241afb6fab31473ad6f0cbcf9c3cd6188bb1cf2",
       "shard_id": "159",
-      "source_line_end": 79119,
-      "source_line_start": 78934,
+      "source_line_end": 79153,
+      "source_line_start": 78968,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 79119,
+    "line_count": 79153,
     "path": "Plans/storage-plan.md",
-    "sha256": "f83d7171ee3d49ae943aaeda9633f3e8e4a1dc197c1dee4bb524876470409d3a"
+    "sha256": "4e7f193117d28761e58c8c556179afe54bf8bce5c2d7621716439eb973dac918"
   }
 }

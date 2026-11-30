@@ -43,7 +43,7 @@ DEPTH_TO_READ_SCOPE = {
     "sampled_data": "sampled_object_bytes",
     "full_data": "full_object_bytes",
 }
-EXPECTED_COMMAND_COUNT = 41
+EXPECTED_COMMAND_COUNT = 42
 VERIFY_DEFINITIONS = {
     "backup_restore_command_request",
     "backup_verification_receipt",
