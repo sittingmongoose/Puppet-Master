@@ -28166,12 +28166,35 @@ html[data-o55-open][data-o55-nier-parts] body > [data-o55-held] :where(.pml-nier
 html[data-o55-open][data-o55-nier-parts] body > [data-o55-held] :is(t7.t7.t7:not(*)) { animation-play-state: paused !important; }
 /* the solid backdrop (60-ui-core.js, FO-253): on every computer and in every look the app is not drawn at all while
    the window is open; the scrim lies over the page's own ground. (It was only for a computer that could not composite
-   the app beneath at full rate until Jared's call on 2026-11-28.) */
-html[data-o55-solid] body > [data-o55-held] { visibility: hidden !important; }
-/* the 5.6 Pro chat's hosts start from visibility: visible (pm7-port/css/01-reset.css resets the inherited text
-   properties on every .pm56-host), so its body-level effects layer (#pm56Fx, a full-screen box in the chat's canvas
-   colour) showed through the hidden app: they are hidden with it (FO-253) */
-html[data-o55-solid] body > [data-o55-held] .pm56-host { visibility: hidden !important; }
+   the app beneath at full rate until Jared's call on 2026-11-28.)
+   Each held part is hidden by opacity 0 and content-visibility: hidden, not by visibility (FO-253 close, 2026-11-30).
+   Visibility is inherited: giving it back restyled the whole app (about 23,900 nodes, 4,600 to 7,100 of them in full:
+   the ones with a transition, an animation or a pseudo-element) in the close's first frame, 71-166 ms on the RTX 3090 and
+   193-365 ms on the GTX 1070 Ti where main's takes 7-15 and 18-27 ms, past PM_START_ON_SHOWN's 40 ms hold, so the
+   window's exit and Retro's Pip waited (neon-recheck-chatrun F1). Neither property is inherited: the switch restyles the
+   held parts alone, both ways. content-visibility: hidden keeps the app's insides out of style, layout, paint and the
+   page's layer list while the window is open, which is what the hide was for: opacity 0 alone still had Chrome paint and
+   layerize the app on every redraw of Pip (open window, Mac M3: layer updates 30-110 ms a second against 5-16 with
+   visibility or with this). Its layout is kept, at its last size (contain-intrinsic-size auto, set while open in
+   20-motion.css), so it comes back with no shift. Opacity 0 hides the parts' own boxes, and nothing inside can show
+   through: a descendant can set visibility back to visible (the 5.6 Pro chat's .pm56-host did, and its full-screen
+   effects layer showed through, FO-253 round 1), never its ancestor's opacity or content-visibility. A held part's own
+   opacity transition is held off while the hide is switched (data-o55-unhide below), so the app goes and comes back at
+   once.
+   The open is unchanged: the cover still answers the click and the hide still has a frame of its own.
+   The two :not(#...) give the rule two ids' weight: a look's own !important opacity on a part of the app outranked it
+   (Glass's `html[data-theme^="glass"] #pixelGrid { opacity: .055 !important }` drew the full-screen pixel grid under
+   the dim; kit check onboarding-app-hidden (1)), as in the loop hold above. */
+/* A held part with no box of its own (display: contents, marked data-o55-contents by setInert) takes neither property:
+   its children (marked data-o55-box) and its own ::before and ::after are hidden instead (round 2: the 5.6 chat's
+   #pm56-layers holds #pm56Fx, whose Retro pixel grid at z-index 2147483000 was left drawn over the dim and the window). */
+html[data-o55-solid] :is(body > [data-o55-held]):not(#o55-held-a):not(#o55-held-b),
+html[data-o55-solid] :where([data-o55-box]):not(.t7:not(*)):not(t7:not(*)):not(#o55-held-a):not(#o55-held-b) { opacity: 0 !important; content-visibility: hidden !important; }
+html[data-o55-solid] [data-o55-contents]:not(#o55-held-a):not(#o55-held-b)::before,
+html[data-o55-solid] [data-o55-contents]:not(#o55-held-a):not(#o55-held-b)::after { opacity: 0 !important; }
+/* the frames the hide is switched in (60-ui-core.js setSolid): no held part fades (NieR's Pod has an opacity transition) */
+html[data-o55-unhide] :is(body > [data-o55-held]):not(#o55-held-a):not(#o55-held-b),
+html[data-o55-unhide] :where([data-o55-box]):not(.t7:not(*)):not(t7:not(*)):not(#o55-held-a):not(#o55-held-b) { transition: none !important; }
 .o55-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--background) 74%, transparent); }
 /* The click paints this dim before the window is built (the open used to stay undimmed through that work).
    The flash is one empty element, so the click frame can paint it; the real scrim replaces it on the next
@@ -28184,7 +28207,8 @@ html[data-o55-solid] body > [data-o55-held] .pm56-host { visibility: hidden !imp
    and NieR, light and dark (0.00 % of them differ by more than 8 levels), and Glass Dark/Light change by
    at most the difference between this mix and Glass's own scrim when the window takes the dim over. */
 /* The cover of the click's first frame (FO-253 round 3, 60-ui-core.js open): the app is covered there, and
-   hidden only in the next frame. Hiding it restyles the whole app (about 23,900 nodes), and with that in the
+   hidden only in the next frame. Hiding it restyled the whole app (about 23,900 nodes, while the hide was
+   visibility; the held parts alone since FO-253 close, above), and with that in the
    same frame as the first dim (round 2) the click's first answer came 150-233 ms after the press on a cold
    open (2026-11-29, GTX 1070 Ti, Glass Dark; main 50 ms). The cover is one element, so the first frame
    stays as cheap as main's; the window is built in the frame after the hide. It paints what the body paints,
@@ -74368,7 +74392,10 @@ html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.workspa
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.workspace-stage),
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.document-layout),
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.document-main) { background: transparent !important; }
-html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root section.settings-section { padding: 18px 20px !important; margin-bottom: 14px !important; }
+/* A section's border goes here, with the selector glass.js adopts it by (SURFACES), not only at [data-lg-kind]: a section
+   filled in a click (More options' first-screen groups) was laid out with its 1 px border, measured by the opening, and
+   adopted a frame later, so the body shrank 2 px a section under the running opening and snapped at its end (R92). */
+html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root section.settings-section { padding: 18px 20px !important; margin-bottom: 14px !important; border: 0 !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :is(.domain-link.active),
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root :where(.side-card):not(.t7.t7:not(*)) { background: var(--lg-fill-press) !important; box-shadow: inset 0 1px 0 var(--lg-edge-top) !important; border: 0 !important; }
 html[data-lg="on"][data-theme^="glass"]:not(#lgz) #pm-settings-root aside.domain-rail { margin: 0 6px 0 2px; }
@@ -126561,7 +126588,12 @@ function o55ArmDisclosures(scope) {
       if (d.dataset.o55Busy) return; d.dataset.o55Busy = '1';
       const opening = !d.open;
       if (opening) d.open = true;
-      const full = body.scrollHeight;
+      /* The end height is the body's own layout box, not its scrollHeight. A section still waiting to reveal sits
+         translateY(10px) down (styles.css .will-reveal), a transformed descendant's overflow counts in scrollHeight,
+         and the opening itself reveals that section: the animation ended 10 px past the body and the panel snapped up
+         at its end (R92 P1). The computed height is the used border-box height (#panel-settings is border-box, as the
+         keyframes' height is), fractional and in the body's own CSS pixels, so it is also exact under the app's zoom. */
+      const full = parseFloat(getComputedStyle(body).height) || body.offsetHeight;
       const a1 = body.animate([{ height: opening ? '0px' : full + 'px', opacity: opening ? 0 : 1 }, { height: opening ? full + 'px' : '0px', opacity: opening ? 1 : 0 }], { duration: Math.min(420, 200 + full / 12), easing: o55Ease() });
       body.style.overflow = 'clip';
       a1.finished.then(() => { if (!opening) d.open = false; body.style.overflow = ''; delete d.dataset.o55Busy; }, () => { delete d.dataset.o55Busy; });
@@ -186853,7 +186885,7 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      10-window.css key on that, not on [inert]: a rule on any [inert] descendant made every inert toggle anywhere, the
      editor's sheet included, restyle that whole subtree, 86.8 ms on an editor open, B6 trace), and the parts not inert
      already are made inert, as before. */
-  let returnFocus = null, inerted = [], held = [];
+  let returnFocus = null, inerted = [], held = [], boxless = [], boxed = [], boxWatch = [];
   /* An open while the window is already open (the demo's Open at one screen, Run Onboarding Again, an open before a
      close has finished) holds only what is new: it once read the app it had itself made inert as "inert already",
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
@@ -186866,10 +186898,33 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       const add = Array.from(document.body.children).filter((n) => n !== S.root && !free(n) && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
+      /* A held part with no box of its own (display: contents: the 5.6 chat's #pm56-layers, NieR's #o55np-calm-host)
+         is not hidden by the opacity and content-visibility the hide sets (10-window.css): its children draw for it.
+         It is marked data-o55-contents (its own ::before and ::after are hidden by that) and each of its children
+         data-o55-box, which the hide covers; children that come later (the calm cover) are marked as they come, and a
+         child with no box either is taken the same way (FO-253 close round 2, neon-recheck-close F1: #pm56Fx stayed
+         drawn and in Retro its pixel grid lay over the dim and the window). Marks, not a child selector: a rule ending
+         in `> *` under the html state would restyle the whole page each time the hide is switched. */
+      const box = (c) => {
+        if (c.nodeType !== 1 || c.hasAttribute('data-o55-box')) return;
+        c.setAttribute('data-o55-box', ''); boxed.push(c);
+        if (getComputedStyle(c).display === 'contents') contents(c);
+      };
+      const contents = (n) => {
+        if (n.hasAttribute('data-o55-contents')) return;
+        n.setAttribute('data-o55-contents', ''); boxless.push(n);
+        Array.from(n.children).forEach(box);
+        const mo = new MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach(box)));
+        mo.observe(n, { childList: true }); boxWatch.push(mo);
+      };
+      add.forEach((n) => { if (getComputedStyle(n).display === 'contents') contents(n); });
     } else {
       inerted.forEach((n) => n.removeAttribute('inert'));
       held.forEach((n) => n.removeAttribute('data-o55-held'));
-      inerted = []; held = [];
+      boxWatch.forEach((mo) => mo.disconnect());
+      boxless.forEach((n) => n.removeAttribute('data-o55-contents'));
+      boxed.forEach((n) => n.removeAttribute('data-o55-box'));
+      inerted = []; held = []; boxless = []; boxed = []; boxWatch = [];
     }
   }
   /* Run Onboarding Again (the Home menu, Settings, the demo pill) starts over for real: a new run, a clean fixture
@@ -186889,12 +186944,27 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
      opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app is not seen from the
      click's first frame on, under the click's full dim (covered by the page's own ground in that frame, hidden from
      the next: #o55-open-cover, round 3), and comes back unchanged as the window starts to close, under
-     the full scrim, before the window leaves: it is only not drawn (visibility), so its layout, scroll and state stay.
+     the full scrim, before the window leaves: it is only not drawn (opacity 0 and content-visibility: hidden on each held
+     part, 10-window.css), so its layout, scroll and state stay. Giving it back restyles the held parts alone, so the
+     close's first frame costs about what main's does (FO-253 close, 2026-11-30: as visibility, which is inherited, it
+     restyled the whole app in that frame, and the exit waited 70-365 ms for it; kit check onboarding-close-cost).
      Checks only: O55.solid.set(false) shows the dimmed live app again (glass-frost-resize measures the frost over it);
      set(null) is the default, hidden. */
   const SOLID_DEFAULT = true;
   let SOLID = SOLID_DEFAULT;
-  const setSolid = (on) => { const h = document.documentElement; if (h.hasAttribute('data-o55-solid') !== !!on) h.toggleAttribute('data-o55-solid', !!on); };
+  /* The hide is opacity, so a held part with an opacity transition of its own would fade instead of going and coming
+     back at once: NieR's Pod (#o55np-pod, 180 ms in two steps) sits over the window (the NieR page effects are at
+     2147482650) and was still drawn there after the mount, and came back late at the close. In the frames the switch is
+     made in, the held parts take no transition (data-o55-unhide, 10-window.css), and the attribute goes two frames on. */
+  let unhide = 0;
+  const setSolid = (on) => {
+    const h = document.documentElement;
+    if (h.hasAttribute('data-o55-solid') === !!on) return;
+    h.setAttribute('data-o55-unhide', '');
+    h.toggleAttribute('data-o55-solid', !!on);
+    const n = ++unhide;
+    O55.motion.real.raf(() => O55.motion.real.raf(() => { if (n === unhide) h.removeAttribute('data-o55-unhide'); }));
+  };
   O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? SOLID_DEFAULT : !!v; setSolid(!!SOLID && S.open); } };
 
   /* A new install's window opens by itself about 140 ms after the page has loaded (95-boot.js), and Settings paints the
@@ -186983,7 +187053,8 @@ window.O55_COPY={"chrome":{"brand":"Puppet Master","progressLabel":"Setup progre
       }
       /* The first frame paints the cover and the scrim, and restyles nothing of the app: it answers the click as fast
          as a plain dim does (the frame callback here only waits for that frame to be the one on screen). The next
-         frame hides the app under the cover, the whole app's restyle in a frame of its own; the one after builds the
+         frame hides the app under the cover, in a frame of its own (the whole app's restyle while the hide was visibility;
+         the held parts' alone since FO-253 close); the one after builds the
          window, whose mount takes the cover away: the app is hidden by then, and the window's own scrim has taken the
          dim over. */
       O55.motion.real.raf(() => {
