@@ -1250,10 +1250,40 @@
             "blocked"
           ]
         },
+        "blocker_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "capability_requirements": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/capability_requirement"
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "acceptance_criteria"
+        ],
+        "properties": {
+          "acceptance_criteria": {
+            "maxItems": 0
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "blocker_refs"
+        ],
+        "properties": {
+          "status": {
+            "const": "blocked"
+          },
+          "blocker_refs": {
+            "minItems": 1
           }
         }
       }
@@ -3815,6 +3845,7 @@
             "source_control_gap",
             "currentness_gap",
             "runtime_forbidden",
+            "acceptance_criteria_deferred",
             "other"
           ]
         },
