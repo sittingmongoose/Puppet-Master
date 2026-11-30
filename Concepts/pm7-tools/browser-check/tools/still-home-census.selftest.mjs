@@ -94,4 +94,18 @@ assert.equal(unknown.due.length, 1, 'a null start without pending stays judged')
 const advanced = stillHomeDue([{ what: 'x', start: null, pending: true, currentTime: 1200, state: 'running' }], { stillAt: STILL_AT, now: NOW, lookAgain: 5000 });
 assert.equal(advanced.queued.length, 0, 'pending with an advanced current time is not the queued shape');
 assert.equal(advanced.due.length, 1);
+// 4. OM17-STILLPAGE-QUEUED-ONE-SAMPLE: one census cannot tell a start that is merely in flight from a loop the page
+// re-queues continuously. The census's second sample, one frame later, names the queued shape it saw again
+// (`queuedAgain`), and that one is due; the name that began by then stays logged.
+const inFlight = { what: 'orbit-pulse on orbit-node-pip', start: null, pending: true, currentTime: 0, state: 'running', queuedAgain: false };
+const requeue = { what: 'requeue-loop on i.nx', start: null, pending: true, currentTime: 0, state: 'running', queuedAgain: true };
+const q2 = stillHomeDue([inFlight, requeue], { stillAt: STILL_AT, now: NOW, lookAgain: 5000 });
+assert.equal(q2.due.length, 1, 'a loop queued again one frame later is due');
+assert.equal(q2.due[0].what, 'requeue-loop on i.nx', 'the re-queued loop is the one judged');
+assert.equal(q2.queued.length, 1, 'a start in flight is still logged, not judged');
+assert.equal(q2.queued[0].what, 'orbit-pulse on orbit-node-pip');
+assert.deepEqual(Array.from(q2.requeued, (r) => r.what), ['requeue-loop on i.nx'], 'the receipt names it as re-queued');
+// the census takes that second sample itself, and only when something was queued
+assert.match(source.slice(start, end), /queuedAgain/, 'the census records which queued animations are queued again one frame later');
+assert.match(source.slice(start, end), /requestAnimationFrame/, 'the second sample is a frame later, not a second now');
 console.log('PASS the census receipt carries playState/pending/currentTime and a four-frame persistence recheck: the five real queued animations are logged not judged, the older and permanently pending loops are due, the young loop is logged, and an unclassified null start still fails');

@@ -129,6 +129,22 @@ export const CENSUS = async () => {
 		}
 		out.pendingRecheckMs = Math.round(performance.now() - out.now);
 	}
+	// A second census a frame later (OM17-STILLPAGE-QUEUED-ONE-SAMPLE): a loop the page re-queues continuously shows the
+	// queued shape again under the same name, while a start that was merely in flight has begun by then. One sample
+	// cannot tell them apart, so the row logged both; the name seen again is judged, the one that began stays logged.
+	if (out.runAt.some((r) => r.pending && r.start == null)) {
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		const again = new Set();
+		for (const a of document.getAnimations()) {
+			let it = 1; try { it = a.effect.getTiming().iterations; } catch (e) { /* none */ }
+			if (it !== Infinity || a.playState !== 'running') continue;
+			const el = a.effect && a.effect.target;
+			const nm = (a.animationName || (a.constructor && a.constructor.name) || '?') + (a.effect && a.effect.pseudoElement ? ' ' + a.effect.pseudoElement : '');
+			if (a.pending && a.startTime == null && (a.currentTime == null || a.currentTime === 0)) again.add(`${nm} on ${desc(el)}`);
+		}
+		for (const r of out.runAt) r.queuedAgain = again.has(r.what);
+		out.queuedAgainMs = Math.round(performance.now() - out.now);
+	}
 	return out;
 };
 
@@ -167,12 +183,16 @@ export function stillJudged(view, { drawn = 15, main = 10, starts = 60, hz = nul
 // current time 0) is rechecked after four frames. One that has started or paused is logged; one still running
 // and pending with a null start and zero or null current time is due. An older loop (started before the still mark, or more than lookAgain before the census, or an
 // unclassified null start) is due; one that began after the still mark and less than lookAgain before the census is
-// young, logged. Exported for tools/still-home-census.selftest.mjs.
+// young, logged. A queued animation whose name is queued again one frame later (`queuedAgain`, the census's second
+// sample) is a loop re-queued continuously, not a start in flight, and is due (OM17-STILLPAGE-QUEUED-ONE-SAMPLE).
+// Exported for tools/still-home-census.selftest.mjs.
 export function stillHomeDue(runAt, { stillAt, now, lookAgain = 5000 }) {
-	const queued = runAt.filter((r) => r.pending && r.start == null && (r.currentTime == null || r.currentTime === 0) && !r.stillPending);
+	const isQueued = (r) => r.pending && r.start == null && (r.currentTime == null || r.currentTime === 0) && !r.stillPending;
+	const requeued = runAt.filter((r) => isQueued(r) && r.queuedAgain);
+	const queued = runAt.filter((r) => isQueued(r) && !r.queuedAgain);
 	const due = runAt.filter((r) => !queued.includes(r) && (stillAt == null || r.start == null || r.start < stillAt || now - r.start > lookAgain));
 	const young = runAt.filter((r) => !due.includes(r) && !queued.includes(r));
-	return { due, young, queued };
+	return { due, young, queued, requeued };
 }
 
 // The still state's marks in a trace's events and, per mark, the style recalcs of the page's main thread after it
