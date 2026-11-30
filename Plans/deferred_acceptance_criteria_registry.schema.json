@@ -146,7 +146,8 @@
         "state",
         "completeness_finding_ref",
         "lapse",
-        "closure"
+        "closure",
+        "criteria_added"
       ],
       "properties": {
         "item_id": {
@@ -228,6 +229,7 @@
           "enum": [
             "proposed",
             "approved",
+            "criteria_added",
             "closed",
             "lapsed"
           ]
@@ -308,6 +310,30 @@
             }
           ],
           "description": "Non-null exactly when state is closed: the version that added the real criteria, the PWIZ-110 result, the PWIZ-111 result where it applies, and the PNC-039 test-binding receipt (null only for criteria written in the plan before compilation)."
+        },
+        "criteria_added": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "successor_version_ref",
+                "acceptance_criteria_sha256"
+              ],
+              "properties": {
+                "successor_version_ref": {
+                  "$ref": "#/$defs/non_empty_string"
+                },
+                "acceptance_criteria_sha256": {
+                  "$ref": "#/$defs/sha256"
+                }
+              }
+            }
+          ],
+          "description": "Set when the PNC-039 successor version adds the unit's criteria (state criteria_added, and kept on closure): that version and the unit's new acceptance_criteria hash."
         }
       },
       "allOf": [
@@ -375,6 +401,44 @@
           "else": {
             "properties": {
               "lapse": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "criteria_added",
+                  "closed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "criteria_added": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "proposed",
+                  "approved"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "criteria_added": {
                 "type": "null"
               }
             }

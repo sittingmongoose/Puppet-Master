@@ -127,7 +127,7 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
         if unit is None:
             findings.append({"code": "unit_missing", "item_id": item_id, "plan_unit_id": unit_id})
             continue
-        if state in {"proposed", "approved"} and unit.get("status") != "accepted":
+        if state in {"proposed", "approved", "criteria_added"} and unit.get("status") != "accepted":
             findings.append({"code": "unit_not_accepted", "item_id": item_id, "status": unit.get("status")})
         if unit.get("owner_doc") != item["artifact"]:
             findings.append({"code": "artifact_not_owner_doc", "item_id": item_id, "owner_doc": unit.get("owner_doc")})
@@ -139,6 +139,14 @@ def check(registry: dict[str, Any], schema: dict[str, Any], units: dict[str, dic
             sha256_text(str(unit.get("canonical_text") or "")) == item["canonical_text_sha256"]
             and criteria_hash(unit.get("acceptance_criteria") or []) == item["acceptance_criteria_sha256"]
         )
+        if state == "criteria_added":
+            added_current = (
+                sha256_text(str(unit.get("canonical_text") or "")) == item["canonical_text_sha256"]
+                and criteria_hash(unit.get("acceptance_criteria") or []) == item["criteria_added"]["acceptance_criteria_sha256"]
+            )
+            if not added_current:
+                findings.append({"code": "criteria_added_unit_changed", "item_id": item_id, "plan_unit_id": unit_id})
+            continue
         if state in {"proposed", "approved"} and not current:
             code = "approved_unit_changed" if state == "approved" else "proposal_stale"
             findings.append({"code": code, "item_id": item_id, "plan_unit_id": unit_id})

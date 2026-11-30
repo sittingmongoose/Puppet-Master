@@ -181,6 +181,7 @@ def build_item(unit: dict[str, Any], record_ref: str, evidence_refs: list[str], 
         "completeness_finding_ref": finding_ref,
         "lapse": None,
         "closure": None,
+        "criteria_added": None,
     }
 
 
@@ -192,6 +193,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         rows = read_json(args.sort)
         units = load_index(args.index)
         finding_units = load_index(args.finding_index)
+        findings = set(read_json(args.findings))
+        reviewed_placeholder = read_json(args.reviewed_placeholder) if args.reviewed_placeholder else {}
     except (OSError, json.JSONDecodeError) as exc:
         return fail_input(str(exc))
     if not isinstance(rows, list):
@@ -247,6 +250,13 @@ def cmd_build(args: argparse.Namespace) -> int:
             continue
         if not isinstance(unit.get("owner_doc"), str) or not unit["owner_doc"]:
             problems.append({"code": "unit_missing_owner_doc", "plan_unit_id": plan_unit_id})
+            continue
+        if plan_unit_id not in findings:
+            problems.append({"code": "no_open_completeness_finding", "plan_unit_id": plan_unit_id})
+            continue
+        unreviewed = [c for c in (unit.get("acceptance_criteria") or []) if not PLACEHOLDER_RE.search(str(c))]
+        if unreviewed and plan_unit_id not in reviewed_placeholder:
+            problems.append({"code": "criteria_not_placeholder", "plan_unit_id": plan_unit_id, "criteria": unreviewed})
             continue
         found = finding_units.get(plan_unit_id)
         if found is None or criteria_hash(found.get("acceptance_criteria") or []) != criteria_hash(
@@ -312,6 +322,22 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 LIST_SCHEMA_ID = "pm.deferred_acceptance_criteria_list.v1"
+# Wording of the plan migration's placeholder criteria families (governance, lineage, ownership and no-WorkNode
+# statements). A criterion matching none of these is treated as a possible real criterion: its unit is refused unless
+# a person reviewed it as placeholder-only and listed it in --reviewed-placeholder.
+PLACEHOLDER_RE = re.compile(
+    r"(traceab|preserv|lossless|exact[- ](token|text)|source[ _-]?lineage|source spans?|NodeSeed|WorkNode|owner doc|"
+    r"owner boundar|remains? (the )?owner|retain\w* .*ownership|ContractRef|PlanUnit|mirror coverage|Phase 2B|"
+    r"coverage map|split_recommended|migration|bridge|compatibility|canonical|retired|audit|plan (examples?|evidence)|"
+    r"source (body|atom|evidence|fields)|not (treated|promoted|executable|required|created|compressed|split)|"
+    r"does not (become|create|own|re-own|redefine|mandate)|do not (create|own|re-own|redefine)|"
+    r"must not (create|redefine)|remain\w* (explicit|aligned|visible|available|traceable|a high-level|extraction|live|"
+    r"scoped|represented|illustrative|evidence|examples|residual|future|a consumer|consumer|normative|addressable)|"
+    r"consumer (projection|surface)|explicitly scoped|reference lineage|owner adoption|without creating|"
+    r"represented without|executable|re-own|defers? full contracts|reinforces existing|redefine MVP scope|"
+    r"MVP remains defined)",
+    re.I,
+)
 BASE_COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -367,6 +393,12 @@ def cmd_approve(args: argparse.Namespace) -> int:
     if not BASE_COMMIT_RE.match(str(listed.get("base_commit") or "")):
         problems.append({"code": "approved_list_base_commit_invalid"})
     actual = list_hash(entries)
+    try:
+        card_text = args.decision_card.read_text(encoding="utf-8")
+    except OSError as exc:
+        return fail_input(str(exc))
+    if actual not in card_text:
+        problems.append({"code": "decision_card_does_not_show_list", "decision_card": str(args.decision_card)})
     if actual != args.expected_list_sha256 or actual != listed.get("list_sha256"):
         problems.append({"code": "approved_list_not_the_one_shown", "expected": args.expected_list_sha256, "actual": actual})
     ids = [e.get("plan_unit_id") for e in entries]
@@ -441,6 +473,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--export-list", type=Path, help="write the list of proposed units and hashes an approver is shown")
     parser.add_argument("--base-commit", help="with --export-list: the full commit the hashes were taken at")
     parser.add_argument("--finding-index", type=Path, help="with --sort: plan_units.jsonl at the completeness scan's base")
+    parser.add_argument("--findings", type=Path, help="with --sort: JSON list of unit ids with an open kind-4 completeness finding")
+    parser.add_argument("--reviewed-placeholder", type=Path, help="with --sort: JSON object {unit id: reason} of units a person reviewed as placeholder-only")
+    parser.add_argument("--decision-card", type=Path, help="with --approve: the decision card file, which must show the list SHA-256")
     parser.add_argument("--finding-source", help="with --sort: the completeness scan's finding source, e.g. a COUNT.md path and SHA-256")
     parser.add_argument("--repropose-lapsed", action="store_true", help="let a sort row re-propose a lapsed item with its unit's current hashes")
     args = parser.parse_args(argv)
@@ -456,6 +491,7 @@ def main(argv: list[str] | None = None) -> int:
                 ("--approved-at", args.approved_at),
                 ("--approved-list", args.approved_list),
                 ("--expected-list-sha256", args.expected_list_sha256),
+                ("--decision-card", args.decision_card),
             )
             if not value
         ]
@@ -470,8 +506,8 @@ def main(argv: list[str] | None = None) -> int:
         return fail_input("--sort is required unless --approve is given")
     if not args.evidence:
         return fail_input("at least one --evidence is required")
-    if args.finding_index is None or not args.finding_source:
-        return fail_input("--finding-index and --finding-source are required with --sort")
+    if args.finding_index is None or not args.finding_source or args.findings is None:
+        return fail_input("--finding-index, --findings and --finding-source are required with --sort")
     if any(not evidence for evidence in args.evidence):
         return fail_input("--evidence refs must be non-empty")
     return cmd_build(args)

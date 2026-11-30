@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4959-L5256
+Source lines: L4959-L5258
 
-Source SHA256: `a2c962360e9dd0a4356f26d1b56e5fa7cfcb79d516184aa8add9ba4abf83e342`
+Source SHA256: `f274a53b9d9932f4bd87fd7796dcf9331ff4d0582d1645a82d89aaf33fd3a742`
 
 ---
 
@@ -257,12 +257,14 @@ canonical_text: >-
   as an answer about deferral in general, approves nothing. Broad permission is invalid: an approval of a category, a
   count, a pattern or the remainder of a set approves nothing, an item names exactly one unit, a unit that is not on
   an approved list stays incomplete under PWIZ-012, and an item is approved only when its current hashes equal the
-  ones its approval lists. An item's state is proposed until an approval names it, then approved. It becomes closed,
-  its only terminal state, when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
+  ones its approval lists. An item's state is proposed until an approval names it, then approved. When the PNC-039
+  successor version adds the unit's criteria, the item moves to criteria_added, recording that version and the unit's
+  new acceptance_criteria hash, and it still defers the unit. It becomes closed, its only terminal state, from
+  criteria_added when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
   their tests are bound under PNC-039, or, for criteria written in the plan before compilation, when that plan edit's
   criteria pass those checks; the closure records the version that added the criteria, the check results and, under
-  PNC-039, the test-binding receipt. It becomes lapsed when the unit's canonical_text or acceptance_criteria change in
-  any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse
+  PNC-039, the test-binding receipt. It becomes lapsed, from approved or criteria_added, when the unit's
+  canonical_text or acceptance_criteria change in any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse
   recording which; a lapsed item returns to approved only through a new approval that names it with the unit's
   current hashes. A lapsed or proposed item defers nothing, so its unit is incomplete under PWIZ-012. A gap marker, a
   recorded open question, a risk-sort result or a decision card's option text carries no approval authority

@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2169-L2566
+Source lines: L2169-L2567
 
-Source SHA256: `02f97812341f9761fa754340343786ae70e3770eb3629c1992f187b45f3a2374`
+Source SHA256: `0fa1ae337c09f2ffc5d58cdfb5284cb17726980fb672da1da0e7c28970c57277`
 
 ---
 
@@ -341,7 +341,7 @@ status: accepted
 owner_doc: Plans/Plan_To_Node_Compilation.md
 canonical_text: >-
   When PlanCompile drafts a WorkNodeRequest (PNC-013) whose source_plan_unit_ids include a requirement (a PlanUnit
-  of any unit_type, as PWIZ-112 uses the word) with a current approved, or still open, user_approved_incomplete_item that defers its acceptance criteria to WorkNode creation
+  of any unit_type, as PWIZ-112 uses the word) with a current user_approved_incomplete_item in state approved or criteria_added that defers its acceptance criteria to WorkNode creation
   (Plans/Planning_Wizard.md#PWIZ-112), that drafting meets the item's reopen condition, WorkNodeRequest creation. The
   request is drafted with status blocked and names the item among its blocker refs, and it stays blocked, so Executor
   intake cannot accept it and no WorkNodeRecord is materialized from it, until all four of these hold. First,
@@ -359,16 +359,17 @@ canonical_text: >-
   units, to units with current approved items and changes nothing else, and any other change in that version needs the
   ordinary approval. Fourth, PNC-038 has bound their tests in the request's test_binding. The item closes only then,
   recording the successor version, the check results and the binding receipt, and not when the criteria are added: a
-  request redrafted from the successor version, including after a restart, stays blocked under the still-open item
-  until that binding succeeds. The placeholder
+  request redrafted from the successor version, including after a restart, stays blocked under the item, now
+  criteria_added (PWIZ-112), until that binding succeeds. The placeholder
   criteria stay in the unit and never count as its acceptance criteria. Once approved, the criteria and their tests
   change only through a successor plan, as PNC-038 requires for any fixture or expectation. Compile certification
   accepts a blocked request as deferred under its current item, while a request drafted from a requirement whose only
   criteria are placeholders and that has no current approved item fails certification closed with a finding naming
-  the requirement, as PWIZ-012's zero-incomplete gate requires. While blocked, a deferred requirement contributes
-  nothing to the request's acceptance_criteria and only its placeholder acceptance units to source_acceptance_unit_ids,
+  the requirement, as PWIZ-012's zero-incomplete gate requires. While blocked and before the successor version adds its criteria, a
+  deferred requirement contributes nothing to the request's acceptance_criteria and only its placeholder acceptance units to source_acceptance_unit_ids,
   as lineage that binds no test, while every other source unit keeps its own criteria and acceptance units; the
-  request's acceptance_criteria is empty only when every source unit is deferred. An Activation Decision cannot accept a scope
+  request's acceptance_criteria is empty only when every source unit is deferred. From the successor version on, the
+  blocked request carries the requirement's new criteria so that PNC-038 can bind their tests. An Activation Decision cannot accept a scope
   that includes a blocked request or a request that depends on one; a scope without them may proceed. The blocker refs, and
   an empty acceptance_criteria allowed only while status is blocked with a current approved deferral item among them
   (in Plans/plans_to_code_handoff.schema.json worknode_request and in the planunit_normalization,
