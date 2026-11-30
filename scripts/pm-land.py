@@ -894,6 +894,9 @@ def verify_rollback(candidate, target):
         raise Refusal("rollback would overwrite local paths: " + ", ".join(sorted(collisions)))
     require_clean_shared_index(root)
     require_clean_shared_tracked(root)
+    # B2: the tracked-file and collision scans above read the whole tree; the hold that covered them must still be
+    # the hold that covers the reset the lander runs after this returns.
+    require_hold_at(LOCK_DIR, "verify --rollback-check", "the rollback is reported safe")
     say(f"Verified rollback paths from {candidate} to {target}.")
     return 0
 
@@ -1003,7 +1006,16 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     destinations = [(f"remote {', '.join(names)} ({url})", url) for names, url in targets]
     say("Push targets:\n" + "\n".join(f"  {label}" for label, _ in destinations))
     push_errors: dict[str, str] = {}
+    blocked: Optional[str] = None
     for label, url in destinations:
+        # B2: entry read the hold before the receipt route's witness and the publication preflight, and both take
+        # minutes. The push is the moment the lock covers, so it is read again here, per target; a hold that ended
+        # stops the remaining pushes and is reported with the readbacks below, which keeps the original lease (B3).
+        try:
+            require_hold_at(LOCK_DIR, "publish", f"main is pushed to {label}")
+        except Refusal as refusal:
+            blocked = str(refusal)
+            break
         # The commit expression keeps a ref named after the object ID from shadowing it.
         result = git(root, "push", "--no-follow-tags", f"--force-with-lease={MAIN_REF}:{lease}",
                      "--", url, f"{commit}^{{commit}}:{MAIN_REF}", check=False)
@@ -1012,6 +1024,8 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
                                 + (f": {result.stderr.strip()}" if result.stderr.strip() else ""))
 
     failures: list[str] = []
+    if blocked:
+        failures.append(blocked)
     warnings: list[str] = []
     verified: dict[str, str] = {}
     for label, url in destinations:
@@ -1041,9 +1055,19 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     if failures:
         report = ["publishing the landed commit to every push target failed:", *failures, *warnings]
         if verified:
+            # B3: the retry may happen in a new shell after a target took the commit, and a fresh `verify` refuses
+            # there because fetched origin/main is now the candidate. Print the command the original lease retries
+            # with, so the retry needs no fresh verification and no recovering the lease by hand.
+            retry = ["python3", "-B", str(Path(__file__).resolve()), "publish"]
+            if Path(root).resolve() != Path(SHARED).resolve():
+                retry.extend(["--repo", str(Path(root).resolve())])
+            retry.extend(["--lease", lease, "--commit", commit])
+            if receipt is not None:
+                retry.extend(["--receipt", str(receipt)])
             report.extend(["Verified targets:", *verified.values(),
                            "the landed targets are published; fix the failing one and rerun publish "
-                           "with the same arguments (landed targets report up to date)"])
+                           "with the same arguments (landed targets report up to date):",
+                           shlex.join(retry)])
         raise Refusal("\n".join(report))
     for warning in warnings:
         print(warning, file=sys.stderr)
@@ -2620,6 +2644,23 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
     return holder
 
 
+def require_hold_at(lock_dir: Path, route: str, boundary: str) -> dict[str, Any]:
+    """The hold, read again at the moment a route acts, not only when it started.
+
+    `require_held_lock` guards entry. The witness, a Concepts-only receipt's re-checks and the publication preflight
+    take minutes, so a hold that stood at entry can be released, taken over by another lander, or run past the
+    90-minute rule before the route writes anything: `verify` still printed `PUBLISH_LEASE`, `verify
+    --rollback-check` still reported the paths safe, and `publish` still pushed after such a change (review
+    SOL62HIGH r1, B1 and B2). The rule is about the moment of the action, so each success boundary reads the same
+    three questions again — `held/` exists, `holder.txt` reads, and its latest time is inside the 90 minutes — and
+    refuses there.
+    """
+    try:
+        return require_held_lock(lock_dir, route)
+    except Refusal as refusal:
+        raise Refusal(f"the landing lock's hold ended before {boundary}: {refusal}") from None
+
+
 def batch_rows(fields: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
     """`batch-landing: <branch> <sha> <receipt>` rows, and the rows that are not that: refused, never dropped.
 
@@ -3580,6 +3621,11 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
             say(f"Verified {head} against {checked_base} on {host} as the closing follow-up of the batch at {closing}. "
                 f"Landing checker exit {record['exit_code']}.")
         else:
+            # B1 and B2: the witness and the preflight above take minutes. The lease is what the lander fast-forwards
+            # and publishes on, so the hold and the ordinary admission are read again here, at the moment it is
+            # printed, and a lock that vanished or crossed the 90 minutes during the check refuses instead.
+            require_hold_at(LOCK_DIR, "verify", "the lease is printed")
+            require_single_landing(pinned)
             say(f"Verified {head} against {checked_base} on {host}. Landing checker exit {record['exit_code']}.")
     say(f"PUBLISH_LEASE={pinned}")
     if record.get("kind") == CONCEPTS_ONLY:
