@@ -106,7 +106,22 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check(`If the model fails: ${rows.length} drawn controls are named by their row's label`, rows.length >= 2 && unnamed.length === 0, unnamed.slice(0, 4).map((r) => `"${r.name}" vs "${r.own}"`).join('; ') || `${rows.length} rows`);
 		await t.check('If the model fails: nothing reads “Change this setting”', !!got && !got.retired, got ? String(got.retired) : 'no editor');
 		const field = ((got && got.fields) || []).find((x) => x.label === 'Service and model') || { name: '' };
-		await t.check('If the model fails: “Service and model” names its picker “Add a backup model”', field.name === 'Add a backup model', `"${field.name}"`);
+		/* 681: the raw read above takes the first `select, [aria-label]` in the field, which is the hidden native select
+		   carrying the renderer's name, so a page whose visible picker is unnamed -- or named from elsewhere by
+		   aria-labelledby -- still passed. The browser's own accessible name decides, and both reads are scoped to the
+		   field that says "Service and model": exactly one visible combobox sits in it, and the browser names it
+		   "Add a backup model". */
+		const inField = await f.getByRole('combobox').evaluateAll((els) => els.filter((e) => {
+			const box = e.closest('.pm51-field'), lab = box && box.querySelector('.pm51-field-label');
+			return !!lab && lab.textContent.replace(/\s+/g, ' ').trim() === 'Service and model';
+		}).map((e) => e.tagName.toLowerCase() + ' "' + (e.getAttribute('aria-label') || '') + '"')).catch(() => null);
+		const named = await f.getByRole('combobox', { name: 'Add a backup model', exact: true }).evaluateAll((els) => els.filter((e) => {
+			const box = e.closest('.pm51-field'), lab = box && box.querySelector('.pm51-field-label');
+			return !!lab && lab.textContent.replace(/\s+/g, ' ').trim() === 'Service and model';
+		}).length).catch(() => -1);
+		await t.check('If the model fails: “Service and model” names its picker “Add a backup model”',
+			!!inField && inField.length === 1 && named === 1,
+			`field controls ${JSON.stringify(inField)}, named "Add a backup model" ${named}, hidden select reads "${field.name}"`);
 	};
 
 	tests[`FO-135 no rail project line (${surface})`] = async (t) => {
