@@ -5620,6 +5620,69 @@ def _registry_batch_index(resolver: AnchorResolver, registry_ref: str, record_re
     return resolver._registry_batches[key]
 
 
+def _bound_registry_rows(lines: list[str], record_ref: str) -> list[tuple[int, dict[str, Any]]]:
+    """The rows of a registry text that are bound to one records file, by line: the members a batch
+    is derived from."""
+    bound: list[tuple[int, dict[str, Any]]] = []
+    for line_no, raw in enumerate(lines, 1):
+        # Only an escaped spelling hides the path from this filter, and it is parsed too.
+        if record_ref not in raw and "\\" not in raw:
+            continue
+        try:
+            row = strict_json_loads(raw) if raw.strip() else None
+        except (json.JSONDecodeError, AnchorError):
+            continue  # validate_registry reports the line itself
+        if isinstance(row, dict) and isinstance(row.get("reaudit"), dict) and row["reaudit"].get("record") == record_ref:
+            bound.append((line_no, row))
+    return bound
+
+
+def _vanished_registry_rows(
+    root: Path, registry_ref: str, record_ref: str, lines: list[str], head: str,
+    bound: list[tuple[int, dict[str, Any]]], appends: dict[int, str | None] | None = None,
+) -> dict[int, str]:
+    """Line -> report for a row that the history of this registry added from `record_ref` and that the
+    registry no longer holds under the identity its append wrote (T328).
+
+    A batch is rebuilt from the members that survive, so a deleted member would leave a smaller batch
+    that validates by hand-edited markers and could erase the reopening it carried: every row history
+    added from this records file must still be somewhere in the registry. The catalog is keyed by
+    identity, so a row whose closure_id was renamed after its append is one of them as well (T329).
+    The report lands on the surviving members of the append that wrote it, or on the line it still
+    sits on when nothing else of that append does, so the rename of a member of a batch that pins no
+    row set — which carries no marker to contradict — is still reported instead of validating clean.
+    `appends` is the line -> append commit map the batch derivation already read; without one it is
+    read here, from the same introductions."""
+    holders: dict[str, list[int]] = {}
+    for line_no, raw in enumerate(lines, 1):
+        try:
+            parsed = strict_json_loads(raw) if raw.strip() else None
+        except (json.JSONDecodeError, AnchorError):
+            continue
+        if isinstance(parsed, dict) and isinstance(parsed.get("closure_id"), str):
+            holders.setdefault(parsed["closure_id"], []).append(line_no)
+    introductions = _registry_introductions(root, registry_ref, head)
+    introduced = _introduced_registry_rows(root, registry_ref, head)
+    out: dict[int, str] = {}
+    for identity, entries in introductions.items():
+        body = introduced.get(identity)
+        reaudit = body.get("reaudit") if isinstance(body, dict) else None
+        if not isinstance(reaudit, dict) or reaudit.get("record") != record_ref or identity[0] in holders:
+            continue
+        commit = entries[0][0]
+        if appends is None:
+            appends = {}
+            for line_no, row in bound:
+                origin = _row_append_commit(root, introductions, row)
+                appends[line_no] = origin[0] if origin is not None else None
+        where = sorted(line_no for line_no, owner in appends.items() if owner == commit) or sorted(appends)
+        report = (f"the append of commit {commit[:12]} added {identity[0]} to the registry from {record_ref}, "
+                  "and the registry no longer holds it")
+        for line_no in where:
+            out.setdefault(line_no, report)
+    return out
+
+
 def _compute_registry_batch_index(resolver: AnchorResolver, registry_ref: str, record_ref: str) -> dict[str, Any] | str:
     base = resolver
     while isinstance(base, _RegistryAnchorResolver):
@@ -5647,32 +5710,32 @@ def _compute_registry_batch_index(resolver: AnchorResolver, registry_ref: str, r
     records = _committed_records(root, record_ref, adding)
     if isinstance(records, str):
         return records
-    if not any(_record_registry_pins(root, record_ref, adding, record, registry_ref) for record in records.values()):
-        return {"pins": False}
     text = resolver.text(registry_ref)
+    lines = _lines(text)
+    bound = _bound_registry_rows(lines, record_ref)
+    if not any(_record_registry_pins(root, record_ref, adding, record, registry_ref) for record in records.values()):
+        # No record of the file pins a row set, so its rows carry no marker and nothing else reads the
+        # append that wrote them: a member whose closure_id is renamed after that append is still an
+        # edit of a committed row, and the identity catalog then looks for an identity no line holds,
+        # so the append's surviving members carry the report (T329).
+        try:
+            vanished = _vanished_registry_rows(root, registry_ref, record_ref, lines, head, bound)
+        except AnchorError:
+            vanished = {}  # no catalog to read, and no marker of this batch either to report it on
+        return {"pins": False, "lines": vanished,
+                "ids": {line_no: row.get("closure_id") for line_no, row in bound}}
     content_key = (str(root), registry_ref, record_ref, head, adding, sha256_text(text))
     if content_key not in _REGISTRY_BATCH_INDEX:
         _REGISTRY_BATCH_INDEX[content_key] = _derive_registry_batches(
-            root, registry_ref, record_ref, _lines(text), head, adding, records, ledger,
+            root, registry_ref, record_ref, lines, head, adding, records, ledger, bound,
         )
     return _REGISTRY_BATCH_INDEX[content_key]
 
 
 def _derive_registry_batches(
     root: Path, registry_ref: str, record_ref: str, lines: list[str], head: str, adding: str,
-    records: dict[str, Any], ledger: "ReceiptLedger",
+    records: dict[str, Any], ledger: "ReceiptLedger", bound: list[tuple[int, dict[str, Any]]],
 ) -> dict[str, Any]:
-    bound: list[tuple[int, dict[str, Any]]] = []
-    for line_no, raw in enumerate(lines, 1):
-        # Only an escaped spelling hides the path from this filter, and it is parsed too.
-        if record_ref not in raw and "\\" not in raw:
-            continue
-        try:
-            row = strict_json_loads(raw) if raw.strip() else None
-        except (json.JSONDecodeError, AnchorError):
-            continue  # validate_registry reports the line itself
-        if isinstance(row, dict) and isinstance(row.get("reaudit"), dict) and row["reaudit"].get("record") == record_ref:
-            bound.append((line_no, row))
     out: dict[int, dict[str, Any] | str | None] = {}
     appends: dict[int, str | None] = {}
     stamp = ledger.author_time(adding)
@@ -5717,28 +5780,11 @@ def _derive_registry_batches(
         # A batch is rebuilt from the members that survive, so a deleted member would leave a smaller
         # batch that validates by hand-edited markers and could erase the reopening it carried (T328).
         # Every row history added from this records file must still be somewhere in the registry.
-        holders: dict[str, list[int]] = {}
-        for line_no, raw in enumerate(lines, 1):
-            try:
-                parsed = strict_json_loads(raw) if raw.strip() else None
-            except (json.JSONDecodeError, AnchorError):
-                continue
-            if isinstance(parsed, dict) and isinstance(parsed.get("closure_id"), str):
-                holders.setdefault(parsed["closure_id"], []).append(line_no)
-        introduced = _introduced_registry_rows(root, registry_ref, head)
-        for identity, entries in introductions.items():
-            body = introduced.get(identity)
-            reaudit = body.get("reaudit") if isinstance(body, dict) else None
-            if not isinstance(reaudit, dict) or reaudit.get("record") != record_ref or identity[0] in holders:
-                continue
-            commit = entries[0][0]
-            where = sorted(line_no for line_no, owner in appends.items() if owner == commit) or sorted(appends)
-            for line_no in where:
-                if isinstance(out.get(line_no), str):
-                    continue  # the row's own rebuild error is the more precise report
-                out[line_no] = (f"registry_batch_anchor cannot be rebuilt: the append of commit {commit[:12]} "
-                                f"added {identity[0]} to the registry from {record_ref}, and the registry no "
-                                "longer holds it")
+        for line_no, report in _vanished_registry_rows(root, registry_ref, record_ref, lines, head,
+                                                       bound, appends).items():
+            if isinstance(out.get(line_no), str):
+                continue  # the row's own rebuild error is the more precise report
+            out[line_no] = f"registry_batch_anchor cannot be rebuilt: {report}"
     return {"pins": True, "lines": out, "ids": {line_no: row.get("closure_id") for line_no, row in bound},
             "appends": appends, "stamp": stamp}
 
@@ -5801,8 +5847,6 @@ def _derived_registry_batch(row: dict[str, Any], resolver: AnchorResolver, regis
         if REGISTRY_BATCH_ANCHOR in hashes:
             raise AnchorError(f"registry_batch_anchor cannot be checked against committed data: {index}")
         return None  # validate_reaudit_row reports the records file problem on this row
-    if not index["pins"]:
-        return None
     ids = index["ids"]
     line = row.get("_line_no")
     if not isinstance(line, int) or line not in ids or ids[line] != row.get("closure_id"):
@@ -5811,7 +5855,7 @@ def _derived_registry_batch(row: dict[str, Any], resolver: AnchorResolver, regis
     entry = index["lines"].get(line) if line is not None else None
     if isinstance(entry, str):
         raise AnchorError(entry)
-    return entry
+    return entry if index["pins"] else None
 
 
 def _pin_registry_batch(
