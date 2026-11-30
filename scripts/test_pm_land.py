@@ -4443,6 +4443,24 @@ class LandingLockTests(unittest.TestCase):
                 with self.assertRaisesRegex(land.Refusal, "being written or is broken"):
                     land.verify_receipt(self.path)
 
+    def test_verify_refuses_a_holder_whose_90_minutes_ran_out(self):
+        """The rule's clock, on the single-landing route: an expired holder may be cleared and retaken."""
+        self.make_record(1)
+        when = time.time() - 100 * 60
+        moment = land.iso(datetime.fromtimestamp(when, timezone.utc))
+        (self.held / "holder.txt").write_text(f"agent: fixture\ntime: {moment}\n", encoding="utf-8")
+        for path in (self.held / "holder.txt", self.held):
+            os.utime(path, (when, when))
+        with self.assertRaisesRegex(land.Refusal, "nothing written for 100 min"):
+            land.verify_receipt(self.path)
+        with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
+            with self.assertRaisesRegex(land.Refusal, "cannot be read"):
+                land.verify_receipt(self.path)
+        # A renewal atomically rewritten over holder.txt is the same hold, alive again.
+        self.write_holder()
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.verify_receipt(self.path), 0)
+
     def test_verify_runs_while_the_lock_is_held(self):
         self.make_record(1)
         output = io.StringIO()
