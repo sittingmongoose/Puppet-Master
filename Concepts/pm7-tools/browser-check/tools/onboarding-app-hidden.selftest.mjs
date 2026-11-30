@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 /* the check's own judges, as the row calls them (a dynamic import, so a missing one fails the assertion it belongs to
    and not the module's link) */
-const { groundDiff, groundVerdict, edgeShare, edgeBlocks, blockDiff, coverVerdict, driftVerdict } = await import('../checks/onboarding-app-hidden.check.mjs');
+const { groundDiff, groundVerdict, heldCoverage, APP_PARTS, edgeShare, edgeBlocks, blockDiff, coverVerdict, driftVerdict } = await import('../checks/onboarding-app-hidden.check.mjs');
 
 /* the judged area of a ground cell at 1440x900: the screen less the window grown by 120 px and the demo bar, about
    500k px there. Constructed flat: the plain ground under the dim. */
@@ -126,5 +126,36 @@ assert.ok(225 / (W * H) < 0.005, 'the part is 0.017 % of the area, far under row
 assert.equal(driftVerdict({ share: 225 / (W * H), blockMean: drift.mean }).ok, false, 'K2: row (8) must FAIL a 15x15 part at 13 levels');
 assert.equal(driftVerdict({ share: 225 / (W * H), blockMean: blockDiff(flat(), settled, rects).mean }).ok, true, 'and pass a frame that is the settled open');
 
+/* ---- VIBE-KITREAD K3 (FO252-254-KIT-READ): every reference the check builds came from the page's own data-o55-held, so
+   a page that marked one body child fewer held (a regression in setInert's list) drew that part while every held part was
+   properly hidden — and row (1), its leak scan, row (2)'s page-switch reference and row (12)'s visibility reference all
+   agreed with it. Constructed: the same open with one part left out of the held list. */
+/* row (1) as it judged at f1d4b290e4 */
+const coverageAsJudged = (o) => o.held > 0 && o.hiddenHeld === o.held && o.leaks === 0;
+const good = { held: 8, hiddenHeld: 8, leaks: 0, omitted: [], knownDrawn: [] };
+assert.equal(coverageAsJudged(good), true, 'the page that holds every part passes the row as it judged');
+assert.equal(heldCoverage(good).ok, true, `and it passes the row with the coverage: ${heldCoverage(good).why}`);
+
+/* an omitted body child: 7 of 7 held parts hidden, nothing inside them draws — the row as it judged passes it */
+const omittedOne = { held: 7, hiddenHeld: 7, leaks: 0, omitted: ['#pm56-layers'], knownDrawn: [] };
+assert.equal(coverageAsJudged(omittedOne), true, 'K3: row (1) as it judged PASSES a page that held 7 parts and drew an eighth it never marked');
+assert.equal(heldCoverage(omittedOne).ok, false, 'K3: the row must FAIL it: the part the page did not hold was drawn outside every reference');
+assert.match(heldCoverage(omittedOne).why, /did not hold/);
+
+/* the same page with the omission put on the page's free list instead: the held list is complete, and only the parts the
+   check names itself can see it */
+const freeListed = { held: 7, hiddenHeld: 7, leaks: 0, omitted: [], knownDrawn: ['#pm56Fx'] };
+assert.equal(coverageAsJudged(freeListed), true, 'K3: row (1) as it judged PASSES a page whose free list excuses an app part');
+assert.equal(heldCoverage(freeListed).ok, false, 'K3: a named app part drawn under the dim must fail the row');
+assert.match(heldCoverage(freeListed).why, /named app parts/);
+
+/* the parts the check names itself are the ones the cold cell already names, plus .app-shell (the lens layer's holder) */
+assert.deepEqual(APP_PARTS, ['#pmRoot', '#pmOverlayRoot', '#pm56Fx', '.app-shell', '.pm56-host'], 'K3: the app parts the check names itself');
+
+/* and a page that holds nothing at all is not a pass either, as before */
+assert.equal(heldCoverage({ held: 0, hiddenHeld: 0, leaks: 0, omitted: [], knownDrawn: [] }).ok, false);
+assert.equal(heldCoverage({ held: 8, hiddenHeld: 8, leaks: 1, omitted: [], knownDrawn: [] }).ok, false, 'a visible descendant that draws still fails');
+
+console.log('PASS row (1) fails a page that held one part fewer than it drew, and a page whose free list excuses an app part (VIBE-KITREAD K3)');
 console.log('PASS the ground row judges a 15x15 block over FINAL60\'s 12 levels and a single 255-level dot, which its share (0.1 % of the area) passed (VIBE-KITREAD K1)');
 console.log('PASS the cold rows judge a 15x15 block of structure (a drawn glyph, 0.008 % of the area) and, in (8), a 15x15 part over FINAL60\'s 12 levels, which their shares (1.5 % and 0.5 %) and row (5)\'s own selection passed (VIBE-KITREAD K2)');

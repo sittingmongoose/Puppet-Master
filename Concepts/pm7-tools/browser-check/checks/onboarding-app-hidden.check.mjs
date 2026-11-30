@@ -8,6 +8,9 @@
 // (1) open: html carries data-o55-solid, every part of the app beneath (body > [data-o55-held]) is not drawn (computes
 //     visibility hidden, or opacity 0: the hide is opacity 0 with content-visibility: hidden since FO-253 close, 2026-11-30), and no element inside it draws anyway (under
 //     visibility a descendant set back to visible would show through; under opacity 0 only a top-layer element can);
+//     every part of the app the page had drawn before the open is held, and the parts this check names itself
+//     (#pmRoot, #pmOverlayRoot, #pm56Fx, .app-shell, .pm56-host) are not drawn (VIBE-KITREAD K3, FO252-254-KIT-READ:
+//     every reference here is built from the page's own list, so an omitted part was in neither picture);
 //     the look painted is the look set; logged: whether the browser renders in software and O55.solid.get();
 // (2) pixels under the dim: a strip of the screen left of the window (where the Activity bar and the Files panel are)
 //     carries no edges (under 0.2 % of its pixels differ from a neighbour by more than 24 levels), while the same strip
@@ -135,6 +138,22 @@ const COLD_DEFAULT_LOOKS = ['basic-dark', 'glass-dark', 'retro-dark'];
 /* the ground under the dim, every look (FO-253 close round 2) */
 const GROUND_LOOKS = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
 
+/* the app's own parts, named here rather than read from the page (VIBE-KITREAD K3, FO252-254-KIT-READ): every reference
+   this check builds came from data-o55-held, so a page that marked one body child fewer held — a regression in setInert's
+   list in 60-ui-core.js — drew that part while every held part was properly hidden, and row (1), its leak scan, row (2)'s
+   page-switch reference and row (12)'s visibility reference all agreed with it. These are the parts the cold cell already
+   names (#pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host) and .app-shell, which holds the lens layer #lg-lenses. */
+export const APP_PARTS = ['#pmRoot', '#pmOverlayRoot', '#pm56Fx', '.app-shell', '.pm56-host'];
+/* row (1)'s verdict: the parts the page holds are hidden and draw nothing, every part of the app the page had drawn
+   before the open is held, and none of the parts this check names itself is drawn */
+export function heldCoverage({ held, hiddenHeld, leaks, omitted, knownDrawn }) {
+	if (!(held > 0)) return { ok: false, why: 'the page holds no part of the app (no data-o55-held)' };
+	if (hiddenHeld !== held) return { ok: false, why: `${hiddenHeld} of ${held} held parts hidden` };
+	if (leaks) return { ok: false, why: `${leaks} visible descendants inside the hidden app that draw` };
+	if (omitted && omitted.length) return { ok: false, why: `the page did not hold every part it drew before the open: ${omitted.join(', ')}` };
+	if (knownDrawn && knownDrawn.length) return { ok: false, why: `named app parts are drawn under the dim: ${knownDrawn.join(', ')}` };
+	return { ok: true, why: `${held} of ${held} held parts hidden, nothing drawn inside them, every part drawn before the open held, none of ${APP_PARTS.join(' ')} drawn` };
+}
 /* the app's state a close must give back unchanged */
 const STATE = () => {
 	const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
@@ -148,7 +167,7 @@ const STATE = () => {
 	};
 };
 /* while open: what the window has done to the app beneath */
-const OPEN_STATE = () => {
+const OPEN_STATE = (known) => {   /* known: the app parts this check names itself, KNOWN_PARTS */
 	const held = [...document.querySelectorAll('body > [data-o55-held]')];
 	window.__fo253held = held.filter((n) => (window.__fo253shown || []).includes(n));
 	/* an element that would draw something: text of its own, a picture, a ground, a border or a shadow */
@@ -191,6 +210,15 @@ const OPEN_STATE = () => {
 	}
 	/* the boxes of held parts still drawn, by name (a part with display: contents names its children) */
 	const drawnAt = held.flatMap((n) => P.boxes(n).filter((b) => !P.hiddenBox(b)).map(P.name)).slice(0, 8);
+	/* VIBE-KITREAD K3 (FO252-254-KIT-READ): every reference this check builds came from the page's own data-o55-held, so a
+	   page that marked one body child fewer held drew the app while every held part was properly hidden, and no row could
+	   see it. Two anchors outside that list: every body child the page had drawn before the open (window.__fo253shown, read
+	   on the page before the press) must be held now, and the app's parts this check names itself must not be drawn. */
+	const label = (n) => n.id ? '#' + n.id : n.tagName.toLowerCase() + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/)[0] : '');
+	const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
+	const root = document.getElementById('pm-o55-onboarding'), heldSet = new Set(held);
+	const omitted = (window.__fo253shown || []).filter((n) => n.isConnected && n !== root && !free(n) && !heldSet.has(n)).map(label).slice(0, 6);
+	const knownDrawn = (known || []).flatMap((s) => [...document.querySelectorAll(s)]).filter((n) => P.drawn(n)).map(label).slice(0, 6);
 	const win = document.querySelector('#pm-o55-onboarding .o55-win');
 	const wr = win ? win.getBoundingClientRect() : null;
 	let soft = null; try { soft = !!O55.motion.softwareRendered(); } catch (_) {}
@@ -198,7 +226,7 @@ const OPEN_STATE = () => {
 	return {
 		solidAttr: document.documentElement.hasAttribute('data-o55-solid'),
 		held: held.length,
-		hiddenHeld: held.filter(gone).length, drawnAt,
+		hiddenHeld: held.filter(gone).length, drawnAt, omitted, knownDrawn,
 		leaks, leakAt, quiet, quietAt,
 		theme: document.documentElement.getAttribute('data-theme') || '',
 		win: wr ? { left: Math.round(wr.left), top: Math.round(wr.top), right: Math.round(wr.right), bottom: Math.round(wr.bottom) } : null,
@@ -289,10 +317,11 @@ async function cycle(t, surface, look, { reduced = false } = {}) {
 	const gapsOpen = await f.evaluate(() => { const g = window.__fo253gaps; g.on = false; return { max: Math.round(g.max), over50: Math.round(g.over50) }; });
 	t.log(`${tag}: open: longest frame gap from the press to settled ${gapsOpen.max} ms; frame gaps over 50 ms add up to ${gapsOpen.over50} ms (logged, not judged)`);
 	await f.evaluate(INSTALL_PAINTED);
-	const open = await f.evaluate(OPEN_STATE);
+	const open = await f.evaluate(OPEN_STATE, APP_PARTS);
 	t.log(`${tag}: open: ${JSON.stringify(open)}`);
 	await t.check(`${tag}: (1) open: html carries data-o55-solid`, open.solidAttr, `solid attribute ${open.solidAttr}; O55.solid.get() ${open.solid}; software rendered ${open.soft}`);
-	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (each of its boxes; display: contents parts by their children)`, open.held > 0 && open.hiddenHeld === open.held, `${open.hiddenHeld} of ${open.held} held parts hidden${open.drawnAt.length ? '; still drawn: ' + open.drawnAt.join(', ') : ''}`);
+	const coverage = heldCoverage(open);
+	await t.check(`${tag}: (1) open: every part of the app beneath is not drawn (each of its boxes; display: contents parts by their children), and every part it had drawn before the open is held`, coverage.ok, `${coverage.why}${open.drawnAt.length ? '; still drawn (by the page\'s own list): ' + open.drawnAt.join(', ') : ''}`);
 	await t.check(`${tag}: (1) open: nothing inside the hidden app draws anyway`, open.hiddenHeld === open.held && open.leaks === 0, open.hiddenHeld !== open.held ? 'the app is not hidden' : `${open.leaks} visible descendants that draw: ${open.leakAt.join(', ')}`);
 	if (open.quiet) t.log(`${tag}: open: ${open.quiet} visible descendants inside the hidden app that draw nothing of their own: ${open.quietAt.join(', ')}`);
 	await t.check(`${tag}: (1) open: the look painted is the look set`, open.theme === look, open.theme);
@@ -627,6 +656,8 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
   await t.check(`${tag}: the look set is painted before the open`, theme === look, theme, { hard: true });
   if (theme !== look) return;
   await f.evaluate(INSTALL_PAINTED);
+  /* the parts of the app drawn before the press: rows (1) and the settled-open reference judge that the page held every one */
+  await f.evaluate(() => { window.__fo253shown = [...document.body.children].filter((n) => n.id !== 'pm-o55-onboarding' && n.tagName !== 'SCRIPT' && window.__paintedBoxes.drawn(n)); });
   await f.evaluate(COLD_PROBE);
   let clock;
   await t.unmarked(async () => {   /* the pointer ring is drawn into the page: none of it in the frames this cell reads */
@@ -657,9 +688,10 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
 
   /* the reference is the settled open; it counts only when the page then computes the app hidden */
   await f.evaluate(INSTALL_PAINTED);
-  const open = await f.evaluate(OPEN_STATE);
-  const clean = open.solidAttr && open.held > 0 && open.hiddenHeld === open.held && open.leaks === 0;
-  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${open.hiddenHeld} of ${open.held} held parts hidden${open.drawnAt.length ? ' (still drawn: ' + open.drawnAt.join(', ') + ')' : ''}, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
+  const open = await f.evaluate(OPEN_STATE, APP_PARTS);
+  const coverage = heldCoverage(open);
+  const clean = open.solidAttr && coverage.ok;
+  await t.check(`${tag}: the settled open hides the app (the reference every frame is read against)`, clean, `solid ${open.solidAttr}, ${coverage.why}${open.drawnAt.length ? ' (still drawn: ' + open.drawnAt.join(', ') + ')' : ''}, ${open.leaks} visible descendants that draw: ${open.leakAt.slice(0, 2).join(' | ')}`);
 
   const refImg = decodePng(frames[frames.length - 1].png);
   const w = refImg.width, h = refImg.height;
