@@ -46,7 +46,11 @@
 //      so it takes the lens out later, about 1.5 s; the lens layer #lg-lenses is inside .app-shell, a part the hide
 //      covers, so it is not drawn either way), the behind-window lens out of sight (out, or not drawn) within 700 ms
 //      of the open call (branch 181-451 ms, main
-//      159-434 ms: the window-open path, which this change does not touch; main's worst x1.5 rounded up); on close,
+//      159-434 ms: the window-open path, which this change does not touch; main's worst x1.5 rounded up). FKITREAD-20261130:
+//      on the FO-253 page the row is answered by the hide, not by the wake -- unseen() is true from the frame the app goes
+//      to opacity 0 (263 ms measured, Glass Dark, gtx1070ti) -- and the lens's own wake had not come at all by the end of the
+//      window (out false with 6,000 ms asked), so it is logged with its time and not judged: no page today has a wake for a
+//      row to hold. What the wake does stays a product question (the lens is left behind the hidden app). On close,
 //      back within 200 ms of the removal of data-o55-open (the root observer's own trigger; branch 8-24 ms, main
 //      7-27 ms, the spec's budget kept). The window's exit animation runs before that removal; the wall time from
 //      the close() call is logged, not judged (532-1062 ms seen).
@@ -549,6 +553,15 @@ async function cell(t, surface, W, H) {
 				const out = await f.evaluate(() => window.__gsw.sample);
 				t.log(`row 9 ${tag}: lens out of sight in ${Math.round(out.ms)} ms from the open call (budget 700 ms; out ${await f.evaluate(() => window.__gsw.out())} now)`);
 				await checkAppearance(t, `row 9: the open puts the behind-window lens out of sight within 700 ms ${tag}`, out, 700);
+				/* FKITREAD-20261130: the row above is answered by the hide, not by glass.js -- the app under the window goes to
+				   opacity 0 on the open's second frame (263 ms, Glass Dark, gtx1070ti) and unseen() is true from then, whatever
+				   the wake does. So the lens's own wake (out() alone: its inline opacity or its removal) is sampled from the same
+				   mark and logged, not judged: on this page it had not come by the end of the window (still out false with 6,000 ms
+				   asked), and a judged row would fail a page that is right in the row's terms. A later page whose wake does come is
+				   logged with its time. */
+				await f.evaluate(() => window.__gsw.arm('out', 6000));
+				const lens = await f.evaluate(() => window.__gsw.sample);
+				t.log(`row 9 ${tag}: the lens's own wake: ${lens.ok ? `out in ${Math.round(lens.ms)} ms` : `not out by ${Math.round(lens.ms)} ms`} from the open call (logged, not judged: the row above is the hide); out now ${await f.evaluate(() => window.__gsw.out())}`);
 				await f.waitForFunction(() => document.documentElement.hasAttribute('data-o55-solid') && !document.getElementById('pm-o55-onboarding').classList.contains('o55-opening'), null, { timeout: 10000 });
 				const solid = await f.evaluate(() => { const n = document.querySelector('nav.page-tabs'); if (getComputedStyle(n).visibility === 'hidden') return true; for (let a = n; a && a !== document.documentElement; a = a.parentElement) { const c = getComputedStyle(a); if (c.display !== 'contents' && (Number(c.opacity) === 0 || (a !== n && c.contentVisibility === 'hidden'))) return true; } return false; });
 				await t.check(`row 9: the solid backdrop hides the strip ${tag}`, solid, solid ? '' : 'nav.page-tabs is drawn under the open solid window (not visibility:hidden, no ancestor at opacity 0): the row judged nothing');
