@@ -1942,12 +1942,23 @@ def validate_reaudit_owner_decision(decision: dict[str, str], line: int, label: 
         errors.append(f"{label}: card.options must include the pinned choice {pins['choice']!r}")
 
 
-def _reaudit_split_reading(judged: dict[str, Any], old_status: str) -> tuple[str, str | None, str | None] | None:
+def _reading_names_its_own_row(judged: dict[str, Any], own_ids: tuple[str, ...]) -> bool:
+    """A reading may not name the row under audit, or the re-audit row it is read into, as
+    its later closure: a supersession needs a distinct later row of the same finding (T306)."""
+    later_id = judged.get("later_closure_id")
+    return isinstance(later_id, str) and later_id in own_ids
+
+
+def _reaudit_split_reading(
+    judged: dict[str, Any], old_status: str, own_ids: tuple[str, ...] = (),
+) -> tuple[str, str | None, str | None] | None:
     verdict, status, later_id = (judged.get(key) for key in ("verdict", "status_now", "later_closure_id"))
     if not isinstance(verdict, str) or verdict not in REAUDIT_VERDICTS or (
         status is not None and not isinstance(status, str)
     ) or (later_id is not None and not isinstance(later_id, str)):
         return None
+    if _reading_names_its_own_row(judged, own_ids):
+        return None  # reported by the caller as a self-reference, never read as a supersession (T306)
     if verdict == "resolved_differently":
         if status not in ALLOWED_STATUSES or later_id is not None:
             return None
@@ -2081,7 +2092,7 @@ def validate_reaudit_unanimous_split_receipt(
 
 def validate_reaudit_split_readings(
     packet: dict[str, Any], worker: dict[str, Any] | None, sol: dict[str, Any], astra: dict[str, Any],
-    preliminary: dict[str, Any] | None, old_status: str, label: str, errors: list[str],
+    preliminary: dict[str, Any] | None, old_status: str, own_ids: tuple[str, ...], label: str, errors: list[str],
 ) -> None:
     initial_readings = {}
     for who, judged in (("sol", sol), ("astra", astra), ("preliminary", preliminary)):
@@ -2090,7 +2101,10 @@ def validate_reaudit_split_readings(
         verdict = judged.get("verdict")
         if not isinstance(verdict, str) or verdict not in REAUDIT_VERDICTS:
             errors.append(f"{label}: record.reviews.{who} initial evidence must carry a judgment verdict")
-        elif (reading := _reaudit_split_reading(judged, old_status)) is None:
+        elif _reading_names_its_own_row(judged, own_ids):
+            errors.append(f"{label}: record.reviews.{who} initial evidence names this row "
+                          f"({judged['later_closure_id']}) as its own later closure")
+        elif (reading := _reaudit_split_reading(judged, old_status, own_ids)) is None:
             errors.append(f"{label}: record.reviews.{who} initial evidence must specify a valid judgment")
         else:
             initial_readings[who] = reading
@@ -2183,6 +2197,9 @@ def validate_reaudit_record(
     decision = record.get("owner_decision")
     deps = record["dependencies"]
     evidence = record["evidence"]
+    # A reading may name neither the row under audit nor the re-audit row that carries it as
+    # its later closure; a supersession needs a distinct later row of the same finding (T306).
+    own_ids = tuple(str(value) for value in (supersedes.get("closure_id"), row.get("closure_id")) if value)
     if record.get("schema_id") != REAUDIT_RECORD_SCHEMA or record.get("reaudit_id") != reaudit.get("reaudit_id"):
         errors.append(f"{label}: record schema_id or reaudit_id does not match")
     if record.get("closure_id") != supersedes.get("closure_id") or record.get("line") != supersedes.get("line"):
@@ -2356,8 +2373,11 @@ def validate_reaudit_record(
             judged_verdict = "supported"  # the status decides
         if decision is not None:
             final_reasons[who] = judged.get("rationale" if who == "worker" else "reason")
-            reading = _reaudit_split_reading(judged, target.get("closure_status"))
-            if reading is None or review.get("verdict") != reading[0]:
+            reading = _reaudit_split_reading(judged, target.get("closure_status"), own_ids)
+            if _reading_names_its_own_row(judged, own_ids):
+                errors.append(f"{label}: record.reviews.{who} evidence names this row "
+                              f"({judged['later_closure_id']}) as its own later closure")
+            elif reading is None or review.get("verdict") != reading[0]:
                 errors.append(f"{label}: record.reviews.{who}.verdict must match a valid reading in its judged output")
             else:
                 readings[who] = reading
@@ -2446,7 +2466,7 @@ def validate_reaudit_record(
                         )
                 validate_reaudit_packet_anchors(split_packet, "anchors_at_R", snapshot, at_commit, f"{label}: split packet", errors)
                 validate_reaudit_split_readings(split_packet, worker_source, initial_sol, initial_astra,
-                                                preliminary, target.get("closure_status"), label, errors)
+                                                preliminary, target.get("closure_status"), own_ids, label, errors)
         validate_reaudit_split_outcome(record, readings, label, errors)
 
 
@@ -6406,7 +6426,12 @@ def cmd_self_test(args: argparse.Namespace) -> int:
                             first["row_sha256"] = "2" * 64
                         elif split_case == "initial_unspecified_status":
                             first["verdict"] = "resolved_differently"
+                        elif split_case == "reading_names_target":
+                            first.update(verdict="superseded_by_later_closure", status_now=None,
+                                         later_closure_id=rec["closure_id"])
                     earlier.append(dict(reading=role, **{key: first.get(key) for key in ("verdict", "status_now", "reason")}))
+                    if who == "sol" and split_case == "reading_names_target":
+                        earlier[-1].update(status_now=None, later_closure_id=rec["closure_id"])
                     if who == "sol" and split_case == "missing_initial_verdict":
                         first.pop("verdict")
                     initial.write_text(json.dumps(first) + "\n")
@@ -6479,6 +6504,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
                 ("owner_initial_commit_must_match", "supported", split_record("supported", "not_supported", "supported", split_case="initial_wrong_commit"), "initial evidence names a different recheck_commit"),
                 ("owner_initial_row_hash_must_match", "supported", split_record("supported", "not_supported", "supported", split_case="initial_wrong_row"), "initial evidence is for a different version of the superseded row"),
                 ("owner_initial_changed_status_must_be_specified", "supported", split_record("supported", "not_supported", "supported", split_case="initial_unspecified_status"), "initial evidence must specify a valid judgment"),
+                ("owner_initial_reading_cannot_name_its_own_row", "supported", split_record("supported", "not_supported", "supported", split_case="reading_names_target"), "names this row"),
                 ("owner_preliminary_reading_must_match_its_receipt", "supported", split_record("supported", "not_supported", "supported", split_case="preliminary_label_only"), "earlier reading B must match the committed preliminary"),
                 ("owner_bound_preliminary_reading_passes", "supported", split_record("supported", "not_supported", "supported", split_case="preliminary_bound"), None),
                 ("owner_rationale_must_include_all_final_reasons", "supported", split_record("supported", "not_supported", "supported", split_case="incomplete_rationale"), "rationale must include the committed astra reason"),
