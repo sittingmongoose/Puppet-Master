@@ -12,20 +12,44 @@ export const tests = {
   const url=t.args.page?(/^https?:/.test(t.args.page)?t.args.page:pathToFileURL(t.args.page).href):new URL('../../../PMConcept7.html',import.meta.url).href;
   const [f]=await t.openSideBySide([{url:url+'?o55=off',width:1024,height:480}],{height:480,settleMs:0});
   if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
-  // Match the retained films: bootstrap Home once, then measure the first input
-  // after each fresh reload. No idle/settling delay is introduced.
-  let savedLook='';
+  // 824 (FO156-158-K1): the look is the run's, read from the page's own boot before the first reload and held for
+  //   every reload. Taken from the first reload instead, a run that lost its saved look on the way in (the bootstrap
+  //   saves one look, a reload paints another) passed on the wrong look: the first reload supplied the expectation
+  //   after it had already had the chance to lose it. NieR paints over Basic's slug in data-theme (data-o55-nier is
+  //   a separate attribute), so O55.theme()'s chosen family x mode is the look and the slug alone is not.
+  const look=()=>f.evaluate(()=>{
+   let saved={family:'',mode:''};
+   try{saved={family:localStorage.getItem('pm.themeFamily')||'',mode:localStorage.getItem('pm.themeMode')||''};}catch(e){}
+   const th=window.O55&&O55.theme?O55.theme():null, slug=document.documentElement.getAttribute('data-theme')||'';
+   const nier=th?!!th.nier:!!(window.PM_NIER&&PM_NIER.on&&PM_NIER.on());
+   const [fam,mode]=slug.split('-');
+   return {w:innerWidth,h:innerHeight,slug,chosen:(th&&th.chosen)||fam||'',mode:(th&&th.mode)||mode||'',nier,saved,cover:!!document.querySelector('#pmRoot .activity-panel.cover')};
+  });
+  const lookOf=x=>x.chosen+'-'+x.mode;
+  // Match the retained films: bootstrap Home once, then measure the first input after each fresh reload. The two
+  //   bootstrap reads let a boot hook that applies the look land (it runs just after boot, as the break page's does);
+  //   no idle/settling delay is introduced into a measured reload.
+  await f.goto(url+'?o55=off',{timeout:30000});
+  await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready);
+  await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
+  const bootA=await look();
+  await t.page.waitForTimeout(200);
+  const bootB=await look();
+  // the run's look is the one it has saved before the first reload (a surface without storage saves nothing and is
+  //   held to what it boots in); the saved mode may be 'auto', which is the mode the page resolved
+  const savedIdentity=bootB.saved.family?bootB.saved.family+'-'+(bootB.saved.mode==='auto'?bootB.mode:bootB.saved.mode):'';
+  const savedLook=savedIdentity||lookOf(bootB);
+  t.log('run look '+savedLook+' '+JSON.stringify({bootA,bootB}));
+  await t.check('the run boots in the look it saved ('+savedLook+')',
+   !!bootB.chosen&&lookOf(bootA)===lookOf(bootB)&&(!savedIdentity||lookOf(bootB)===savedIdentity),
+   JSON.stringify({bootA,bootB,savedLook}));
   for(let i=0;i<Number(t.args.reps||10);i++) {
    await t.page.mouse.move(0,0);
    await f.goto(url+'?o55=off&first-paint-reload='+i,{timeout:30000});
    await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready);
    await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
-   // 824 (FO156-158-K1): SW01 asserted Basic Dark by name, so a run whose saved look was another one failed all ten frames
-   //   although the frame itself was fresh. The cell is about a fresh Home after a reload, not about which look it opens in:
-   //   the first frame's painted look is taken as this run's and every later frame must show that same one.
-   const frame=await f.evaluate(()=>({w:innerWidth,h:innerHeight,theme:document.documentElement.dataset.theme||'',cover:!!document.querySelector('#pmRoot .activity-panel.cover')}));
-   if(!savedLook)savedLook=frame.theme;
-   await t.check('fresh Home after reload '+i+' ('+savedLook+')',frame.w===1024&&frame.h===480&&frame.theme===savedLook&&!frame.cover,JSON.stringify({savedLook,frame}));
+   const frame=await look();
+   await t.check('fresh '+savedLook+' Home after reload '+i,frame.w===1024&&frame.h===480&&lookOf(frame)===savedLook&&!frame.cover,JSON.stringify({savedLook,frame}));
    const b=f.locator('#pmRoot [data-action="open-activity"]').first();
    await f.evaluate(installActivityInputProbe);
    await f.evaluate(()=>{
