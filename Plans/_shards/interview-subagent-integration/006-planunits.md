@@ -4,7 +4,7 @@ Source: `Plans/interview-subagent-integration.md`
 
 Source lines: L62-L1014
 
-Source SHA256: `155ee89508191883d09c5eaa04f3d337ea786ce37f4b97f75c3960ff55c64993`
+Source SHA256: `14b8ec631354321f566ee7e784c5f5b889b90cb0e9831ddf1b817da6a7b1c8b5`
 
 ---
 
@@ -77,8 +77,8 @@ canonical_text: >-
   and Plans/Project_Output_Artifacts.md (a project with interactive GUI surfaces that dispatch UICommand IDs emits both
   wiring artifacts). In such a project, every generated plan node whose scope creates or changes interactive elements
   that dispatch UICommand IDs, or wires their handlers, carries wiring references in contract_refs: at least one command catalog ID, written UICommand:<UICommandID> (the
-  UICommand ContractRef category of Plans/DRY_Rules.md) and resolving in ui/ui_command_catalog.json to a row's command_id, or to the alias_of_command_id
-  of an alias row (Plans/UI_Command_Catalog.md section 2.0), for each command the node's interactive elements dispatch, the
+  UICommand ContractRef category of Plans/DRY_Rules.md) and resolving in ui/ui_command_catalog.json to a row's command_id, or, for a command a
+  contract row lists in `alias_command_ids`, to the canonical id it projects to (Plans/prd_planning_runtime_contracts.json ui_command_contracts; PLS-019 records a compatibility alias as the canonical id it projects to), for each command the node's interactive elements dispatch, the
   elements themselves being the node's own: the entries of ui/wiring_matrix.json its work creates, changes or wires, keyed
   by ui_element_id and naming their ui_command_id (Plans/Wiring_Matrix.schema.json). They sit beside the at least one
   ProjectContract:* entry every node shard carries (Plans/Project_Output_Artifacts.md section 5.1), which still
@@ -103,7 +103,7 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - A GUI project with interactive surfaces that dispatch UICommand IDs gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
-- In a project with interactive GUI surfaces that dispatch UICommand IDs, every generated plan node whose scope creates or changes such elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and one for every command its elements dispatch, inlining no wiring specification; plan generation fails a node missing one, and the orchestrator's start-of-tier UI wiring check fails or warns a UI-scoped node with no wiring matrix entry or command catalog ID in contract_refs, per its fail-or-warn policy for built-but-not-wired work (Plans/orchestrator-subagent-integration.md start verification).
+- In a project with interactive GUI surfaces that dispatch UICommand IDs, every generated plan node whose scope creates or changes such elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, at least one wiring reference in contract_refs (UICommand:<UICommandID> resolving in ui/ui_command_catalog.json) and one for every command its elements dispatch, inlining no wiring specification; plan generation fails a node missing one, and the orchestrator's start-of-tier UI wiring check requires a UI-scoped node's contract_refs to include at least one wiring matrix entry or command catalog ID, its finding taking one of start verification's fail, warning or pass outcomes (Plans/orchestrator-subagent-integration.md start verification, OSI-112).
 - At the end of a UI-scoped tier the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

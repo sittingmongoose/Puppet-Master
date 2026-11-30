@@ -4,7 +4,7 @@ Source: `Plans/PRD_Builder.md`
 
 Source lines: L1431-L1545
 
-Source SHA256: `5904c30fac4f3b9cf974248d46ee7a15ce5e4e5c7e715b90b6cb3697cc73e704`
+Source SHA256: `e68415b2a0d441cb72db80c81685490e715a302bacaca9592e0fe18b373be764`
 
 ---
 
@@ -66,7 +66,7 @@ canonical_text: >-
   state with its selected_claim_refs; an empty selection or a selection whose claims carry different values is
   refused with invalid_args and writes nothing, and a selected ref that is not an unwithdrawn claim of the record is refused with invalid_args, while a record with no
   unwithdrawn claim is the command's missing_claims disabled state (code blocked_state_required). A resolved_by_user resolution stands while every claim it selected is still unwithdrawn in
-  competing_values[]: a claim that joins later while that resolution stands is recorded as an overridden claim and changes nothing, and only a
+  competing_values[]: a claim that joins later while that resolution stands is recorded as an overridden claim, which leaves the selection and the resolution state as they were (the turn records such a join as `updated`, PLS-019), and only a
   reopen or the withdrawal of a selected claim reruns the tie-break. Claims are never removed from competing_values[];
   when fewer than two claims remain unwithdrawn, the record keeps its current state if it is resolved_by_user and the
   remaining claim is selected, and otherwise the tie-break runs over the one remaining claim, which its first step

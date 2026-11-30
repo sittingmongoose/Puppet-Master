@@ -12749,7 +12749,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "155ee89508191883d09c5eaa04f3d337ea786ce37f4b97f75c3960ff55c64993",
+      "sha256": "14b8ec631354321f566ee7e784c5f5b889b90cb0e9831ddf1b817da6a7b1c8b5",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -17275,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "702cc87249d9bdb5fe0c70bc1d25b7bd14c13508d7fae9042b5c14e2931e276e",
+      "sha256": "e0927b47418827f955b855c33ce3d990c44de889893f37062ff70dc2933ce6a9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17780,7 +17780,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "5904c30fac4f3b9cf974248d46ee7a15ce5e4e5c7e715b90b6cb3697cc73e704",
+      "sha256": "e68415b2a0d441cb72db80c81685490e715a302bacaca9592e0fe18b373be764",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25308,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T20:21:54Z",
+  "generated_at_utc": "2026-11-30T21:13:02Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
