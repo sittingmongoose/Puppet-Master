@@ -17275,7 +17275,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "d5ac2c4124a696bc79670e62af212cfdaddcb658d4f2e6cea8bbea244ea0d286",
+      "sha256": "aa5990c16bdac20798cc9d573a1e2c740762df681ba88c25073b7bebff7f874f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -25308,7 +25308,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-11-30T19:16:22Z",
+  "generated_at_utc": "2026-11-30T22:36:22Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
