@@ -1440,6 +1440,63 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
                             for e in report["errors"]), report)
         self.assertEqual(len([line for line in self.registry.read_bytes().splitlines()]), 5)
 
+    def test_one_generated_append_split_across_two_commits_is_reported(self) -> None:
+        """T326 review (SOL62MAX scripts, non-stopping note): the two-commit case asserts only a
+        refused second append while it is pending. Commit one generated three-row append as two
+        actual commits and read the outcome it names: each commit is its own append, so the markers
+        of the batch that wrote the rows no longer match the batch rebuilt for either half."""
+        m = pm_audit_closure
+        key = m.REGISTRY_BATCH_ANCHOR
+        self.prepare_same_file_records()
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        appended = self.commit("one append of all three")
+        parent = self.git("rev-parse", f"{appended}^")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        self.assertEqual(sorted(rows[3]["hashes"][key]["members"]), sorted(row["closure_id"] for row in rows[3:]))
+        self.git("reset", "-q", "--hard", parent)
+        write_jsonl(self.registry, rows[:5])
+        self.commit("the first half of one generated append")
+        write_jsonl(self.registry, rows)
+        self.commit("the second half of the same generated append")
+        validation = m.validate_registry(self.registry)
+        for line in (4, 5, 6):
+            self.assertTrue(any(e.startswith(f"{self.registry_ref}:{line}: {key} differs from the batch rebuilt")
+                                for e in validation["errors"]), validation)
+        self.assertEqual(validation["superseded_lines"], [], validation)
+
+    def test_merge_only_introduction_of_a_batch_records_no_append(self) -> None:
+        """T326 review (SOL62MAX scripts, non-stopping note): the duplicate-append case merges rows
+        that both parents already hold. A merge commit that first writes the rows is not in
+        `git log --no-merges`, so it records no introduction at all. This pins that outcome until
+        the T325 shape is decided: the rows validate and no append is attributed to them."""
+        m = pm_audit_closure
+        self.prepare_same_file_records()
+        code, report = self.append()
+        self.assertEqual((code, report["appended"], report["errors"]), (0, 3, []), report)
+        appended = self.commit("one append of all three")
+        parent = self.git("rev-parse", f"{appended}^")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        self.git("reset", "-q", "--hard", parent)
+        self.git("checkout", "-q", "-b", "side", parent)
+        (self.root / "Plans" / "side.md").write_text("A side change.\n", encoding="utf-8")
+        self.commit("a side change")
+        self.git("checkout", "-q", "-B", "mainline", parent)
+        (self.root / "Plans" / "main.md").write_text("A mainline change.\n", encoding="utf-8")
+        self.commit("a mainline change")
+        # An evil merge: neither parent holds the three rows, and the merge commit writes them.
+        self.git("merge", "-q", "--no-ff", "--no-commit", "side")
+        write_jsonl(self.registry, rows)
+        self.git("add", "Plans")
+        self.git("commit", "-qm", "a merge that first writes the batch")
+        self.assertEqual(len(self.git("rev-list", "--parents", "-n", "1", "HEAD").split()), 3)
+        self.assertEqual(self.git("log", "--no-merges", "--oneline", "--", self.registry_ref).count("\n"), 0)
+        introduced = m._introduced_registry_rows(self.root, self.registry_ref, "HEAD")
+        self.assertEqual([row["closure_id"] for row in introduced.values()], [], introduced)
+        validation = m.validate_registry(self.registry)
+        self.assertEqual(validation["errors"], [], validation)
+        self.assertEqual(validation["superseded_lines"], [1, 2, 3], validation)
+
     def test_registry_pin_batch_rows_cannot_swap_their_lines(self) -> None:
         """T335 (Astra low 2): two committed batch rows exchanging physical registry lines is
         reported. A committed row sits at the line its append wrote it on, so the order of a batch
