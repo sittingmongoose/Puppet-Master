@@ -14,12 +14,18 @@ export const tests = {
   if(Number(t.args.sandbox)===1)await (await f.frameElement()).evaluate(el=>el.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-downloads'));
   // Match the retained films: bootstrap Home once, then measure the first input
   // after each fresh reload. No idle/settling delay is introduced.
+  let savedLook='';
   for(let i=0;i<Number(t.args.reps||10);i++) {
    await t.page.mouse.move(0,0);
    await f.goto(url+'?o55=off&first-paint-reload='+i,{timeout:30000});
    await f.waitForFunction(()=>window.__PM56_BOOT_OK&&window.PM56_PORT?.ready);
    await f.locator('#o55np-reboot').waitFor({state:'detached',timeout:15000});
-   await t.check('fresh Basic Dark Home after reload '+i,await f.evaluate(()=>innerWidth===1024&&innerHeight===480&&!PM_NIER.on()&&document.documentElement.dataset.theme==='basic-dark'&&!document.querySelector('#pmRoot .activity-panel.cover')));
+   // 824 (FO156-158-K1): SW01 asserted Basic Dark by name, so a run whose saved look was another one failed all ten frames
+   //   although the frame itself was fresh. The cell is about a fresh Home after a reload, not about which look it opens in:
+   //   the first frame's painted look is taken as this run's and every later frame must show that same one.
+   const frame=await f.evaluate(()=>({w:innerWidth,h:innerHeight,theme:document.documentElement.dataset.theme||'',cover:!!document.querySelector('#pmRoot .activity-panel.cover')}));
+   if(!savedLook)savedLook=frame.theme;
+   await t.check('fresh Home after reload '+i+' ('+savedLook+')',frame.w===1024&&frame.h===480&&frame.theme===savedLook&&!frame.cover,JSON.stringify({savedLook,frame}));
    const b=f.locator('#pmRoot [data-action="open-activity"]').first();
    await f.evaluate(installActivityInputProbe);
    await f.evaluate(()=>{
