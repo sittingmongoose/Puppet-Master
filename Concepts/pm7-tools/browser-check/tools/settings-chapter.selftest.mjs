@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnBox, pgdnAttempt, pgdnVerdict, pgdnRoute, pgdnView, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnBox, pgdnAttempt, pgdnVerdict, pgdnRoute, pgdnView, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, FLICK, FLICK_FAIL, FLICK_SHAPES, flickTicks, flickCrossing, armWheelFlick, wheelFlickVerdict, wheelFlickRoute, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 import { settleBox } from '../helpers/box-settle.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
@@ -1557,3 +1557,122 @@ const modeSpread = (img, rect) => {
 	console.log('PASS the settle read runs its whole window: a body that holds four frames and then grows on frame 5 fails by name (box moved 10 px at frame 5 after it had settled) where the endpoint row alone passes it (VIBE-KIT3 B-1)');
 }
 
+/* FO-250 H1 (VIBE-WHEEL): Chrome makes only the first tick of a wheel sequence cancelable once it is not prevented, so a
+   per-gesture fix can act only while the tick that crosses half a view is still cancelable. The route reads that flag
+   per tick and a flick whose crossing tick was not cancelable fails by name. The all-uncancelable sequences below are
+   the Mac's own (FO250H1-REPORT.md:15) and the CDP scroll gesture's, measured on the VM (10 ticks, first cancelable,
+   the other 9 not); the all-cancelable one is Playwright's mouse.wheel, which is why the wheel driver cannot go red. */
+{
+	const ticksOf = (deltas, flags, { view = 800, shape = 'wheel', gap = 20, over = true, label = 'vm flick 1 (wheel)', top = 700 } = {}) => ({
+		label, shape, start: 0, top, view, ticks: deltas.map((dy, i) => ({ dy, dx: 0, mode: 0, cancelable: flags[i], over, now: 1000 + i * gap, ts: 1000 + i * gap }))
+	});
+	const wheel = (flags, opts = {}) => ticksOf(flags.map(() => opts.dy || 150), flags, { ...opts, shape: 'wheel', label: opts.label || 'vm flick 1 (wheel)' });
+	const gesture = (deltas, flags, opts = {}) => ticksOf(deltas, flags, { shape: 'gesture', view: 912, gap: 15, label: 'vm flick 1 (gesture)', ...opts });
+	const rows = (f, opts) => wheelFlickVerdict([].concat(f), opts);
+	const ok = (f, opts) => rows(f, opts).map((r) => r.ok);
+	const second = (f, opts) => rows(f, opts)[1];
+	// the wheel flick the route drives: 4-6 ticks of 100-250 px, each under half a view, the sequence over it
+	for (const view of [700, 800, 1080, 1400]) {
+		const ticks = flickTicks(view);
+		assert.equal(ticks.length, FLICK.ticks, `five ticks at ${view} px of view`);
+		assert.ok(ticks.every((v) => v >= FLICK.lo && v <= FLICK.hi), `every tick of a ${view} px flick is 100-250 px: ${ticks.join(',')}`);
+		assert.ok(ticks.every((v) => v < view / 2), `and under half a view, so no tick is the product's own single-tick jump: ${ticks.join(',')}`);
+		assert.ok(ticks.reduce((n, v) => n + v, 0) >= view / 2, `the whole flick crosses half a view: ${ticks.join(',')} of ${view / 2}`);
+		assert.ok(flickCrossing(ticks.map((dy) => ({ dy })), view) > 0, `the crossing tick is a later one, not the first (${view} px)`);
+	}
+	assert.deepEqual(flickTicks(800), [115, 144, 173, 144, 130], 'a 800 px view: 0.8, 1, 1.2, 1, 0.9 of 144 px');
+	// all cancelable (what Playwright's mouse.wheel sends) is the shape the kit's older fling rows drive: judged, reported
+	assert.deepEqual(ok(wheel([true, true, true, true, true])), [true, true], 'five cancelable ticks, crossing on the third: both rows pass');
+	assert.match(second(wheel([true, true, true, true, true])).name, /the crossing tick was cancelable, so the page can act on this flick/);
+	assert.match(second(wheel([true, true, true, true, true])).detail, /tick 3 of 5 \(150 px cancelable at 1040 ms\)/);
+	// the Mac's sequence (FO250H1: one cancelable event, the rest not): the crossing tick cannot be acted on, so it fails
+	const mac = [true, false, false, false, false];
+	assert.deepEqual(ok(wheel(mac)), [true, false], 'the Mac-like wheel sequence is judgeable and fails the judgement');
+	assert.equal(second(wheel(mac)).name, FLICK_FAIL, 'and it fails by name');
+	assert.equal(FLICK_FAIL, 'the crossing tick was not cancelable: the page cannot act on this flick');
+	assert.match(second(wheel(mac)).detail, /vm flick 1 \(wheel\): tick 3 of 5 \(150 px NOT cancelable at 1040 ms\)/, 'the detail names the flick and the crossing tick with its own flag');
+	assert.match(second(wheel(mac)).detail, /the browser has already scrolled this tick/, 'and says why a page cannot cancel it');
+	assert.match(second(wheel([true, true, false, false, false])).detail, /tick 3 of 5 \(150 px NOT cancelable/, 'the crossing tick is the third, not whichever tick was uncancelable');
+	// the CDP scroll gesture's own sequence, as measured: 10 ticks, ~80 px, first cancelable, the other nine not
+	const measured = gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50], [true, false, false, false, false, false, false, false, false, false]);
+	assert.deepEqual(ok(measured), [true, false], 'the gesture sequence is a flick (2-12 ticks, inside 400 ms) and fails the judgement');
+	assert.equal(second(measured).name, FLICK_FAIL, 'the route fails on the gesture sequence by name');
+	assert.match(second(measured).detail, /tick 7 of 10 \(86 px NOT cancelable/, 'the crossing tick is the seventh: 505 px of the 456 px it takes');
+	assert.match(rows(measured)[0].detail, /flags \[C,u,u,u,u,u,u,u,u,u\], prevented \[-,-,-,-,-,-,-,-,-,-\], deltas \[43,36,83,84,86,87,86,84,81,50\]/, 'every tick of it is logged, its cancelable flag and its delta');
+	// a gesture whose crossing tick a fix kept cancelable passes: that is what preventing the first tick buys
+	assert.deepEqual(ok(gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50], [true, true, true, true, true, true, true, true, true, true])), [true, true], 'all cancelable passes');
+	// judged only with the flick's own shape: its driver's tick count and window, inside the document, a crossing
+	assert.deepEqual(ok(wheel([true, true, true])), [false, false], 'three ticks are not the wheel flick');
+	assert.deepEqual(ok(wheel([true, true, true, true, true, true, true])), [false, false], 'seven are not either');
+	assert.deepEqual(ok(wheel([true, true, true, true], { gap: 90 })), [false, false], 'ticks 270 ms apart are not a flick (over 200)');
+	assert.deepEqual(ok(wheel([true, true, true, true], { view: 400, dy: 250 })), [false, false], 'a 250 px tick against a 400 px view is the product\'s own single-tick jump, not a flick');
+	assert.deepEqual(ok(wheel([true, true, true, true], { dy: 400 })), [false, false], 'and a 400 px tick is outside the 100-250 px the wheel flick is made of');
+	assert.deepEqual(ok(wheel([true, true, true, true], { dy: 60 })), [false, false], 'as is a 60 px one');
+	assert.deepEqual(ok(wheel([true, true, true, true], { over: false })), [false, false], 'a tick outside the document is not the chapter\'s flick');
+	assert.deepEqual(ok(wheel([true, true, true, true], { view: 1600, dy: 100 })), [false, false], 'a flick that never crosses half a view is not judged (and never passes)');
+	assert.match(rows(wheel([true, true, true, true], { view: 1600, dy: 100 }))[1].detail, /no tick crossed half of the 1600 px view/);
+	assert.deepEqual(ok(wheel([true, true, true, true], { view: 0 })), [false, false], 'no document view, no judgement');
+	assert.deepEqual(ok(gesture([43, 83], [true, false], { gap: 240 })), [false, false], 'two gesture ticks 240 ms apart are still inside 400 ms');
+	assert.match(rows(gesture([43, 36, 83], [true, false, false], { gap: 240 }))[0].detail, /480 ms of ticks \(over 400\)/, 'three at 240 ms are not: over the gesture\'s 400 ms');
+	assert.deepEqual(ok(gesture([43, 36, 83, 84, 86, 87, 86, 84, 81, 50, 60, 70, 80], [true, false, false, false, false, false, false, false, false, false, false, false, false])), [false, false], 'more than twelve ticks is not a sequence the route judges');
+	assert.deepEqual(ok(gesture([900], [false])), [false, false], 'one tick is not a sequence');
+	assert.deepEqual(ok([]), [false], 'no flick reading at all fails');
+	// a cancelable crossing tick on a sequence the route could not judge is not a pass
+	assert.equal(rows(wheel([true, true, true, true], { gap: 90 }))[1].ok, false, 'an unjudgeable flick cannot pass on its crossing tick');
+	assert.match(rows(wheel([true, true, true, true], { gap: 90 }))[1].detail, /the flick itself was not judgeable: 270 ms of ticks \(over 200\)/);
+	// logged, not judged: the flags, the deltas and the times of every tick
+	assert.match(rows(wheel(mac))[0].detail, /flags \[C,u,u,u,u\], prevented \[-,-,-,-,-\], deltas \[150,150,150,150,150\], at \[0,20,40,60,80\] ms/, 'every tick\'s cancelable flag, delta and time is logged');
+	// the recorder reads the page's own document, passively, and the final defaultPrevented after the dispatch
+	class Node {}
+	const rec = (() => {
+		const doc = new Node();
+		Object.assign(doc, { id: 'settings-document', clientHeight: 812.4, scrollTop: 40, inside: new Set() });
+		doc.contains = (n) => doc.inside.has(n);
+		const listeners = [], micro = [];
+		const win = { __pscFlick: null, addEventListener: (name, fn, opts) => listeners.push({ name, fn, opts }), removeEventListener: (name, fn) => { const i = listeners.findIndex((l) => l.name === name && l.fn === fn); if (i >= 0) listeners.splice(i, 1); } };
+		const globals = { window: win, Node, document: { querySelector: (s) => s === '#pm-settings-root #settings-document' ? doc : null }, performance: { now: () => 1234.5 }, queueMicrotask: (f) => micro.push(f) };
+		invoke(armWheelFlick, globals);
+		return { doc, win, listeners, micro };
+	})();
+	assert.equal(rec.listeners.length, 1, 'the recorder adds one listener');
+	assert.deepEqual([rec.listeners[0].name, rec.listeners[0].opts.capture, rec.listeners[0].opts.passive], ['wheel', true, true], 'a capture-phase wheel listener, passive');
+	assert.deepEqual(rec.win.__pscFlick.view, 812, 'and reads the document\'s own view');
+	const tick = (over, cancelable) => {
+		const target = new Node();
+		if (over) rec.doc.inside.add(target);
+		const e = { isTrusted: true, deltaY: 173, deltaX: 0, deltaMode: 0, cancelable, defaultPrevented: false, target, timeStamp: 1210.5 };
+		rec.listeners[0].fn(e);
+		return e;
+	};
+	const e1 = tick(true, false), e2 = tick(false, true);
+	rec.listeners[0].fn({ ...e1, isTrusted: false });
+	assert.equal(rec.win.__pscFlick.ticks.length, 2, 'a trusted tick is recorded, a script\'s is not');
+	assert.deepEqual({ ...rec.win.__pscFlick.ticks[0], now: 0 }, { dy: 173, dx: 0, mode: 0, cancelable: false, over: true, now: 0, ts: 1210.5, prevented: null }, 'with the delta, the cancelable flag, the time and no prevented reading yet');
+	assert.equal(rec.win.__pscFlick.ticks[1].over, false, 'a tick outside the document says so');
+	e1.defaultPrevented = true; e2.defaultPrevented = false;
+	for (const f of rec.micro.splice(0)) f();
+	assert.deepEqual([...rec.win.__pscFlick.ticks.map((x) => x.prevented)], [true, false], 'the final defaultPrevented is read after the dispatch, per tick');
+	rec.win.__pscFlick.stop();
+	assert.equal(rec.listeners.length, 0, 'stop() takes the listener off');
+	invoke(armWheelFlick, { window: rec.win, Node, document: { querySelector: () => rec.doc }, performance: { now: () => 9 }, queueMicrotask: () => {} });
+	assert.equal(rec.win.__pscFlick.ticks.length, 0, 're-arming starts a fresh tick list');
+	rec.win.__pscFlick.stop();
+	// live pins: the route is a test on both surfaces and its default driver is the only CDP path that leaves the later
+	// ticks uncancelable, so this row can go red in automation (the wheel driver cannot, and is kept for the record)
+	for (const surface of ['normal', 'sandbox']) {
+		const name = `FO-250 a flick of small wheel ticks over Code & Tools: the tick that crosses half a view is cancelable (${surface})`;
+		assert.equal(typeof tests[name], 'function', `the flick row is a live test on the ${surface} surface`);
+		assert.ok(live(String(tests[name]), /wheelFlickRoute\(t, surface\)/), 'the row runs wheelFlickRoute');
+	}
+	const route = String(wheelFlickRoute), verdict = String(wheelFlickVerdict), recorder = String(armWheelFlick);
+	assert.ok(recorder.includes("addEventListener('wheel', onWheel, { capture: true, passive: true })"), 'the recorder is a capture-phase wheel listener, passive, so the page still decides prevention');
+	assert.ok(recorder.includes('e.cancelable') && recorder.includes('e.deltaY') && recorder.includes('performance.now()'), 'and records the cancelable flag, the delta and the time of every tick');
+	assert.ok(recorder.includes('queueMicrotask(() => { row.prevented = e.defaultPrevented; })'), 'the final defaultPrevented is read after the dispatch, not at the capture');
+	assert.equal(FLICK.driver, 'gesture', 'the default driver is the CDP scroll gesture: mouse.wheel and Input.dispatchMouseEvent always send cancelable wheels');
+	assert.ok(route.includes('opts.driver || t.args.flickDriver || FLICK.driver') && route.includes('flickSend(t, cdp, box, ticks, driver, seen.view)'), 'and --set flickDriver= overrides the driver per run');
+	assert.ok(FLICK_SHAPES.gesture.min >= 2 && FLICK_SHAPES.gesture.max >= 6, 'the gesture judge takes a sequence of 2-12 ticks: its count and sizes are Chrome\'s');
+	assert.ok(route.includes('flickTicks(seen.view)') && route.includes('seen.range < seen.view * 2'), 'over a long chapter, its ticks taken from the document\'s own view');
+	assert.ok(live(route, /for \(const row of wheelFlickVerdict\(readings\)\) await t\.check\(/), 'and judged by wheelFlickVerdict');
+	assert.ok(verdict.includes('FLICK_FAIL') && verdict.includes('c.cancelable === false'), 'a crossing tick that is not cancelable fails by name, whatever the shape');
+	console.log(`PASS FO-250 flick: the tick that crosses half a view must be cancelable (a Mac-like or gesture sequence fails by name: "${FLICK_FAIL}"), logged per tick from a capture-phase listener, live on both surfaces`);
+}
