@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L25622-L26039
 
-Source SHA256: `5b5361b45916e6aa511cc8c869c63afe56dd3cca5315bbea3dc46056fdbb31a3`
+Source SHA256: `f31fe539507a551354e4c0809452cf261047fdfd422316f389e4c603344b0aca`
 
 ---
 
@@ -313,7 +313,7 @@ Family payloads and state machines:
 
 | Family | Required payload fields | States | Transitions |
 | --- | --- | --- | --- |
-| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal state may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
+| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
 | `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
 | `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded`, `abandoned` | `requested -> validated -> applied\|rejected`; `applied -> rolled_back\|superseded` only with a decision and transition report; `requested` and `validated` move to `abandoned` when the owning work is cancelled. |
 | `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing\|stale\|degraded\|unavailable`; non-current states return to `current` only after canonical revalidation evidence, and may move directly to another non-current state, each being a fresh observation (drafted). One observation can meet two guards, for example `generation_match` false and `projection_health` `unavailable`: its payload keeps both facts, and which single composite `status` it writes has provenance: gap; gap_note: no owner rule orders the two axes, because Plans/Glossary.md#G-012 keeps freshness, health and write availability evaluated separately and Plans/FinalGUISpec.md section 7.1 names the five rendered composite states without stating which one wins when two hold. |
