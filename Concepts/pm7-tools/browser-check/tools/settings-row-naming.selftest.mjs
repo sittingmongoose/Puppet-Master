@@ -1,0 +1,80 @@
+// FO-134's naming rule: a control named by its row still passes, and so does a purpose-named control inside a composite
+// editor — while an empty name, a generic one ("Select", "Choose…") and another row's label still fail.
+// The rows below are what the stock page states (read from Providers › Models at 1920, PM7 build) and the composite
+// editor the PM7 lead ruled on (BASEWORDS-COMPOSITE).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { namingVerdict, isPurposeName, isListForm } from '../helpers/settings-row-naming.mjs';
+
+const OTHER = ['Theme', 'Everyday model', 'Service tried first', 'Randomness', 'Service and model'];
+
+test('a control named by its row passes (the original FO-134 rule)', () => {
+	for (const own of ['Theme', 'Everyday model', 'Say when a different model answered', 'Gemini cache lifetime'])
+		assert.equal(namingVerdict({ id: 'x', own, named: own, group: '', nested: '', names: [own] }, OTHER).ok, true, own);
+});
+
+test('a list button that says its count after the name passes', () => {
+	const v = namingVerdict({ own: 'Extra options for a service', named: 'Extra options for a service: No entries yet. Edit', group: '', nested: '', names: [] }, OTHER);
+	assert.equal(v.ok, true, v.why);
+	assert.equal(isListForm('Extra options for a service: No entries yet. Edit', 'Extra options for a service'), true);
+	assert.equal(isListForm('Extra options for a service: two entries', 'Extra options for a service'), false);
+});
+
+test('the composite Model nicknames editor passes: its group carries the row label, its controls say what they do', () => {
+	const names = ['Model the new nickname means', 'New nickname', 'Model for “fast”', 'Remove “fast”'];
+	for (const named of names) {
+		const v = namingVerdict({ id: 'setting-ai.models.model-alias', own: 'Model nicknames', named, group: 'Model nicknames', nested: '', names }, OTHER);
+		assert.equal(v.ok, true, `${named}: ${v.why}`);
+		assert.match(v.why, /purpose-named inside its group “Model nicknames”/);
+	}
+});
+
+test('an empty name fails', () => {
+	for (const group of ['', 'Model nicknames']) {
+			const v = namingVerdict({ own: 'Model nicknames', named: '', group, names: [''] }, OTHER);
+			assert.equal(v.ok, false, `group ${group || "none"}`);
+			assert.equal(v.why, 'empty name');
+		}
+});
+
+test('a generic name fails: "Select", "Choose…", and the kind of control', () => {
+	for (const named of ['Select', 'Select…', 'Choose', 'Choose…', 'Choose a model…', 'Edit', 'Add', 'Dropdown', '  ']) {
+			const v = namingVerdict({ own: 'Model nicknames', named, group: 'Model nicknames', names: [named] }, OTHER);
+			assert.equal(v.ok, false, `"${named}" must not pass`);
+			assert.ok(['empty name', 'generic name'].includes(v.why), `${named}: ${v.why}`);
+		}
+});
+
+test("another row's label fails, editor or not", () => {
+	for (const named of ['Theme', 'Everyday model', 'Service and model']) {
+		const inEditor = namingVerdict({ own: 'Model nicknames', named, group: 'Model nicknames', nested: '', names: [named] }, OTHER);
+		assert.equal(inEditor.ok, false, `${named} in a composite editor`);
+		assert.equal(inEditor.why, 'names a different row');
+		const plain = namingVerdict({ own: 'Gemini cache lifetime', named, group: '', nested: '', names: [named] }, OTHER);
+		assert.equal(plain.ok, false, named);
+	}
+});
+
+test("a purpose name on a plain row still fails: only a composite editor may name its controls for what they do", () => {
+	const v = namingVerdict({ own: 'Theme', named: 'Appearance colors', group: '', nested: '', names: ['Appearance colors'] }, OTHER);
+	assert.equal(v.ok, false);
+	assert.equal(v.why, 'not named by its row');
+});
+
+test('the same purpose name twice in one row fails', () => {
+	const v = namingVerdict({ own: 'Model nicknames', named: 'Model for “fast”', group: 'Model nicknames', nested: '', names: ['Model for “fast”', 'Model for “fast”'] }, OTHER);
+	assert.equal(v.ok, false);
+	assert.match(v.why, /more than one control/);
+});
+
+test('isPurposeName: names a purpose, never the inventory’s own label or a generic word', () => {
+	assert.equal(isPurposeName('Model the new nickname means', 'Model nicknames', OTHER), true);
+	assert.equal(isPurposeName('Model nicknames', 'Model nicknames', OTHER), false, 'its own row label');
+	assert.equal(isPurposeName('Choose…', 'Model nicknames', OTHER), false);
+	assert.equal(isPurposeName('Everyday model', 'Model nicknames', OTHER), false, "another row's label");
+	assert.equal(isPurposeName('  ', 'Model nicknames', OTHER), false);
+});
+
+test('a row that states no label is not judged', () => {
+	assert.equal(namingVerdict({ id: 'x', own: '', named: 'anything', group: '', nested: '', names: [] }, OTHER).ok, true);
+});

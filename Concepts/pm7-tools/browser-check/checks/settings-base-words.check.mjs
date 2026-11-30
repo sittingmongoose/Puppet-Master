@@ -1,7 +1,10 @@
 // Stream F batch 10, base-page words in Settings (Jared's 2026-11-09 Settings feedback, handed over by stream P).
 // FO-134: a switch (and every value control the row renderer draws) is named by its row's own label, not the inventory's
 //   ("Show Actual Model Used"), and a real hover over a switch on Providers & Accounts › Models shows that label with
-//   what a press does ("Turn this setting on." / "...off."), never "Change this setting.".
+//   what a press does ("Turn this setting on." / "...off."), never "Change this setting.". A control inside a composite
+//   editor is named for what it does instead ("Model the new nickname means" in the Model nicknames list):
+//   helpers/settings-row-naming.mjs holds that rule, judged here (BASEWORDS-COMPOSITE) — an empty name, a generic one
+//   or another row's label still fails.
 // FO-135: the Settings rail has no "Project: … · concept fixture" line; a chapter page's toolbar project button names the project.
 // FO-131: the base scope pickers follow stream P's rule (batch10/fo-b10-e/SCOPE-LIST.md): a thing you add is
 //   "Where it’s available: This project / Every project" (Toolchain's Edit panel, the persona scope row, a command's
@@ -9,6 +12,8 @@
 //   name equal to that label); Git's identity is a computer's: "Where it applies: Every project on <computer> /
 //   This project", never "on this server" or "Only this project".
 // Each test runs on the surfaces asked for (normal and T3's sandbox unless --set sandbox= picks one).
+
+import { namingVerdict } from '../helpers/settings-row-naming.mjs';
 
 async function settings(t, surface, [w, h] = [1920, 1080]) {
 	await t.viewport(w, h);
@@ -33,24 +38,50 @@ for (const surface of ['normal', 'sandbox']) {
 		await f.locator('[data-continuous-workspace-body="providers"] .manager-tab', { hasText: /^\s*Models\s*$/ }).first().click();
 		await t.settle();
 		await t.page.waitForTimeout(600);
-		// every value control the row renderer draws on the page: its accessible name is the row's visible label
+		// every value control the row renderer draws on the page: its accessible name is the row's visible label, or the
+		// purpose of a control inside a composite editor (its group named after the row)
 		const names = await f.evaluate(() => {
+			const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+			const text = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+			// the label a container states for its own contents: its aria-label, or the field label or legend it draws
+			const stated = (e) => clean(e.getAttribute('aria-label') || (e.querySelector(':scope > .pm51-field-label, :scope > legend') || {}).textContent || '');
+			// the row's own composite editor: a group/list/fieldset in its value slot labelled with the row's label
+			const groupOf = (box, own) => {
+				for (const g of box.querySelectorAll('[role="list"],[role="group"],[role="region"],fieldset')) {
+					if (!g.getClientRects().length) continue;
+					const lab = stated(g);
+					if (lab && lab === own) return lab;
+				}
+				return '';
+			};
 			const body = document.querySelector('[data-continuous-workspace-body="providers"]');
 			const out = [];
 			for (const row of body.querySelectorAll('.setting-row[data-setting-id], .setting-row[id^="setting-"]')) {
 				if (!row.getClientRects().length) continue;
-				const ctl = row.querySelector(':scope > .setting-control [aria-label][data-setting], :scope > .setting-control [aria-label] [data-setting]');
 				const lab = row.querySelector(':scope > .setting-copy .setting-label');
-				if (!ctl || !lab) continue;
-				const own = [...lab.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
-				const named = ctl.closest('[aria-label]').getAttribute('aria-label') || '';
-				out.push({ id: row.dataset.settingId || row.id, own, named });
+				const box = row.querySelector(':scope > .setting-control');
+				const ctls = box ? [...row.querySelectorAll(':scope > .setting-control [aria-label][data-setting], :scope > .setting-control [aria-label] [data-setting]')] : [];
+				if (!ctls.length || !lab) continue;
+				const ctl = ctls[0];
+				const naming = ctl.closest('[aria-label]');
+				const own = text(lab);
+				const named = naming ? naming.getAttribute('aria-label') || '' : '';
+				out.push({
+					id: row.dataset.settingId || row.id,
+					own,
+					named,
+					group: groupOf(box, clean(own)),
+					names: ctls.map((c) => { const n = c.closest('[aria-label]'); return clean(n ? n.getAttribute('aria-label') || '' : ''); }),
+				});
 			}
 			return out;
 		});
-		// a list's button says its count after the name ("Name: 3 items. Edit")
-		const off = names.filter((x) => x.own && x.named !== x.own && !(x.named.startsWith(x.own + ': ') && x.named.endsWith('. Edit')));
-		await t.check(`Models: ${names.length} drawn controls are named by their row's label`, names.length >= 5 && off.length === 0, off.slice(0, 6).map((x) => `${x.id}: "${x.named}" vs "${x.own}"`).join('; ') || `${names.length} controls`);
+		// a list's button says its count after the name ("Name: 3 items. Edit"); a composite editor names each control
+		// inside it for what that control does; anything else must be the row's label (helpers/settings-row-naming.mjs)
+		const labels = names.map((x) => x.own).filter(Boolean);
+		const judged = names.map((x) => ({ ...x, verdict: namingVerdict(x, labels.filter((l) => l !== x.own)) }));
+		const off = judged.filter((x) => !x.verdict.ok);
+		await t.check(`Models: ${names.length} drawn controls are named by their row's label`, names.length >= 5 && off.length === 0, off.slice(0, 6).map((x) => `${x.id}: "${x.named}" vs "${x.own}" (${x.verdict.why})`).join('; ') || `${names.length} controls: ${judged.filter((x) => x.verdict.why.startsWith('purpose')).map((x) => `${x.id} “${x.named}”`).join('; ') || 'all named by their row'}`);
 		// a real hover over the first switch on Models
 		const sw = f.locator('[data-continuous-workspace-body="providers"] .setting-row .toggle[role="switch"][data-action="toggle-setting"]').first();
 		await sw.scrollIntoViewIfNeeded();
