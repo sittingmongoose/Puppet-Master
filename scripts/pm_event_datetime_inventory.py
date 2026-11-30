@@ -490,6 +490,21 @@ def decode_text(data):
     return data.decode(json.detect_encoding(data)).lstrip("\ufeff")
 
 
+def text_of(data):
+    """The file's text, or None for recognized non-text evidence (T209).
+
+    JSON schema text is UTF-8, UTF-16 or UTF-32, the encodings json.detect_encoding
+    recognises; bytes that decode as none of them are evidence such as a screenshot
+    or a film and cannot be a schema root or a referenced resource. They are skipped
+    instead of aborting the scan, while BOM-marked UTF-16/32 schema text is still
+    read exactly as before.
+    """
+    try:
+        return decode_text(data)
+    except UnicodeDecodeError:
+        return None
+
+
 def _markdown_blocks(text):
     from markdown_it import MarkdownIt
     tokens = MarkdownIt("commonmark").parse(text)
@@ -542,7 +557,9 @@ def _exclusion_schema_paths(root, files):
         if not any(token in data for token in (b"$schema", b"$id", b"$ref", b"$dynamicRef",
                                                b"$recursiveRef", b"\\u", b"\x00")):
             continue
-        text = decode_text(data)
+        text = text_of(data)
+        if text is None:
+            continue
         try:
             documents = decoded_documents(text)
         except ValueError:
@@ -744,8 +761,8 @@ def scan(root=ROOT, report=None):
                 if not (any(f.encode() in data for f in FIELDS) or b"\\u" in data or b"\x00" in data or
                         b"patternProperties" in data or b"propertyNames" in data):
                     continue
-                text = decode_text(data)
-                if not schema_candidate(text):
+                text = text_of(data)
+                if text is None or not schema_candidate(text):
                     continue
                 file_key = (path, "file")
                 if file_key in excluded and excluded[file_key]["sha256"] == hashlib.sha256(text.encode()).hexdigest():
@@ -1295,6 +1312,44 @@ def embedded_reference_self_test():
     ]
 
 
+def nontext_evidence_self_test():
+    """Standing cases for recognized non-text evidence in the scanned tree (T209).
+
+    An ignored audit screenshot carries a NUL byte and the text `$id`, so the
+    candidate filter selects it and the scan used to abort on its bytes. It must be
+    skipped as non-text evidence, while schema text in a BOM-marked UTF-16 encoding
+    is still read and still makes reference targets loadable.
+    """
+    import tempfile
+    schema = {"$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$id": "https://pm-selftest.invalid/wide.json",
+              "properties": {"occurred_at_utc": {"type": "string", "format": "date-time"}}}
+    screenshot = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR$id\xff\xfe\xfd\x80\x00"
+    wide = b"\xff\xfe" + json.dumps(schema).encode("utf-16-le")
+    cases = []
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        (root / "Plans").mkdir()
+        (root / "Plans/audit-screenshot.png").write_bytes(screenshot)
+        (root / "Plans/wide.schema.json").write_bytes(wide)
+        files = list(_files(root / "Plans"))
+        try:
+            loadable = sorted(_exclusion_schema_paths(root, files))
+            observed = ",".join(loadable)
+        except (UnicodeDecodeError, ValueError) as refusal:
+            observed = "aborted:" + type(refusal).__name__
+        expected = "Plans/wide.schema.json"
+        cases.append({"case": "nontext_evidence_does_not_abort_reference_scan",
+                      "expected": expected, "observed": observed, "ok": observed == expected})
+    cases.append({"case": "nontext_evidence_has_no_text", "expected": None,
+                  "observed": text_of(screenshot), "ok": text_of(screenshot) is None})
+    cases.append({"case": "wide_encoding_schema_text_is_read", "expected": "wide.schema.json",
+                  "observed": (json.loads(text_of(wide))["$id"].rsplit("/", 1)[-1]
+                               if text_of(wide) is not None else None),
+                  "ok": text_of(wide) is not None and json.loads(text_of(wide)) == schema})
+    return cases
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
@@ -1302,7 +1357,7 @@ def main():
                         help="run the standing same-file $id reference cases instead of the gate")
     args = parser.parse_args()
     if args.self_test:
-        cases = embedded_reference_self_test()
+        cases = embedded_reference_self_test() + nontext_evidence_self_test()
         print(json.dumps({"self_test": "embedded_references", "cases": cases,
                           "pass": all(case["ok"] for case in cases)}, indent=2))
         return int(not all(case["ok"] for case in cases))
