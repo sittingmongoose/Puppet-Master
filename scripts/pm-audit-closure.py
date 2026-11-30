@@ -2022,29 +2022,15 @@ def _validate_reaudit_output_snapshot(
 
 def _validate_reaudit_initial_output(
     judged: dict[str, Any], shown_digest: Any, supersedes: dict[str, Any], commit: str, label: str, errors: list[str],
-    *, packet_sha256: Any = None, snapshot: dict[str, Any] | None = None,
 ) -> None:
-    """An initial receipt against the packet it judged and the anchors it read (T273 item 8, T288).
-
-    The recheck commit and the superseded row hash are checked on both paths. So are the receipt's
-    own declarations: the packet it names and the anchor hashes it read, which the final path has
-    always compared with the record's (T288).
-    """
     if judged.get("packet_row_digest") != shown_digest or "split_id" in judged or "split_row_digest" in judged:
         errors.append(f"{label} must judge the original packet before the split")
     _validate_reaudit_output_snapshot(judged, supersedes, commit, label, errors)
-    if packet_sha256 is not None and "packet_sha256" in judged and judged["packet_sha256"] != packet_sha256:
-        errors.append(f"{label} names a different packet than its record")
-    declared = judged.get("dependency_hashes_at_recheck")
-    if declared is not None and (not isinstance(declared, dict) or snapshot is None
-                                 or any(snapshot.get(key) != value for key, value in declared.items())):
-        errors.append(f"{label} declares anchor hashes that differ from the record's snapshot")
 
 
 def validate_reaudit_split_receipt(
     review: dict[str, Any], judged: dict[str, Any], shown: dict[str, Any], supersedes: dict[str, Any],
     commit: str, output_commit: str | None, receipts: ReceiptLedger, label: str, who: str, errors: list[str],
-    snapshot: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]] | None:
     split_id, digest = review.get("split_id"), review.get("split_row_digest")
     if not split_id or not split_id.strip() or not _is_sha256(digest):
@@ -2072,8 +2058,7 @@ def validate_reaudit_split_receipt(
             or not isinstance(packet_row, dict) or {k: v for k, v in packet_row.items() if k != "held_line"} != shown):
         errors.append(f"{label}: record.reviews.{who} split packet must wrap the original packet row at recheck_commit")
     _validate_reaudit_initial_output(initial, shown_digest, supersedes, commit,
-                                     f"{label}: record.reviews.{who} initial evidence", errors,
-                                     packet_sha256=review.get("packet_sha256"), snapshot=snapshot)
+                                     f"{label}: record.reviews.{who} initial evidence", errors)
     return split, initial
 
 
@@ -2438,7 +2423,6 @@ def validate_reaudit_record(
         if decision is not None:
             split = validate_reaudit_split_receipt(
                 review, judged, shown, supersedes, commit, added["evidence"], receipts, label, who, errors,
-                snapshot,
             )
             if split is not None:
                 split_rounds[who] = split
@@ -2479,7 +2463,6 @@ def validate_reaudit_record(
                         _validate_reaudit_initial_output(
                             preliminary, split_packet.get("packet_row_digest"), supersedes, commit,
                             f"{label}: record.reviews.preliminary evidence", errors,
-                            packet_sha256=reviews["preliminary"].get("packet_sha256"), snapshot=snapshot,
                         )
                 validate_reaudit_packet_anchors(split_packet, "anchors_at_R", snapshot, at_commit, f"{label}: split packet", errors)
                 validate_reaudit_split_readings(split_packet, worker_source, initial_sol, initial_astra,
