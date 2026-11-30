@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 /* the check's own judges, as the row calls them (a dynamic import, so a missing one fails the assertion it belongs to
    and not the module's link) */
-const { groundDiff, groundVerdict } = await import('../checks/onboarding-app-hidden.check.mjs');
+const { groundDiff, groundVerdict, edgeShare, edgeBlocks, blockDiff, coverVerdict, driftVerdict } = await import('../checks/onboarding-app-hidden.check.mjs');
 
 /* the judged area of a ground cell at 1440x900: the screen less the window grown by 120 px and the demo bar, about
    500k px there. Constructed flat: the plain ground under the dim. */
@@ -84,4 +84,47 @@ assert.equal(groundVerdict(wrong, clean).ok, false, 'an unjudgeable pair never p
 assert.equal(groundVerdict(groundDiff(ground, flat(), [{ left: 0, top: 0, right: W, bottom: H }], 3), clean).ok, false,
 	'with every pixel skipped the row judged nothing');
 
+/* ---- VIBE-KITREAD K2 (FO252-254-KIT-READ): rows (5), (6) and (8) judged shares of the area outside the window, and row
+   (5)'s "shows no app structure" clause was the row's own selection predicate. 1.5 % of about 500k px is 7.5-8.4k px
+   and 0.5 % is 2.5-2.8k px: a frame carrying a 15x15 block of app (0.04 %) passed all three. The block sees it, and
+   (8) also takes FINAL60's bar (the block's mean difference from the settled open, 12 levels) where the click's dim and
+   the window's own scrim are the same paint. */
+const rects = [[0, W, 0, H]];   /* the judged area as one rectangle: no window mounted in these pictures */
+/* row (5) as it judged at f1d4b290e4: the frame is selected by its share, and the row then asserted that same selection */
+const selects = (edges, flat = 0.015) => edges < flat;
+/* a frame with a drawn glyph in it: a 12x12 patch of 30-level stripes, 72 px of structure in a 15x15 block, 0.008 % of
+   the area */
+const glyph = () => {
+	const im = flat();
+	for (let y = 400; y < 412; y += 2) for (let x = 700; x < 712; x++) {
+		const i = (y * W + x) * 4;
+		for (let k = 0; k < 3; k++) im.data[i + k] = Math.min(255, im.data[i + k] + 30);
+	}
+	return im;
+};
+const frame = glyph();
+const share5 = edgeShare(frame, rects);
+assert.ok(share5 < 0.015, `K2: the share row (5) judges passes a drawn glyph: ${(share5 * 100).toFixed(4)} % of the outside area (line 1.5 %)`);
+assert.ok(share5 < 0.005, `K2: row (8)'s share passes it too: ${(share5 * 100).toFixed(4)} % (line 0.5 %)`);
+assert.equal(selects(share5), true, 'K2: row (5) as it judged (the share that selects the frame, then asserted of the selected frame) PASSES a drawn glyph outside the window');
+const blocks = edgeBlocks(frame, rects);
+assert.ok(blocks.max >= 40, `the drawn glyph fills a 15x15 block with structure: ${blocks.max} px at ${JSON.stringify(blocks.at)}`);
+assert.equal(coverVerdict({ edges: share5, block: blocks.max }, 0.015).ok, false, 'K2: row (5) must FAIL that frame, not select it and agree with itself');
+assert.equal(coverVerdict({ edges: 0, block: 0 }, 0.015).ok, true, 'K2: the plain ground under the dim still passes row (5)');
+const still = flat();
+assert.equal(edgeBlocks(still, rects).max, 0, 'the plain ground has no structure in any block');
+assert.equal(coverVerdict({ edges: 0, block: edgeBlocks(still, rects).max }, 0.015).ok, true, 'and it passes row (5) and (6)');
+
+/* (8): the settled open as the reference — a 15x15 part at 13 levels is over FINAL60's bar, and its share of the area is
+   under the 0.5 % the row judged */
+const settled = flat();
+const part = flat();
+add(part, 300, 200, 15, 15, 13);
+const drift = blockDiff(part, settled, rects);
+assert.equal(drift.mean, 13, `the block's mean difference from the settled open is 13 levels at ${JSON.stringify(drift.at)}`);
+assert.ok(225 / (W * H) < 0.005, 'the part is 0.017 % of the area, far under row (8)\'s 0.5 %');
+assert.equal(driftVerdict({ share: 225 / (W * H), blockMean: drift.mean }).ok, false, 'K2: row (8) must FAIL a 15x15 part at 13 levels');
+assert.equal(driftVerdict({ share: 225 / (W * H), blockMean: blockDiff(flat(), settled, rects).mean }).ok, true, 'and pass a frame that is the settled open');
+
 console.log('PASS the ground row judges a 15x15 block over FINAL60\'s 12 levels and a single 255-level dot, which its share (0.1 % of the area) passed (VIBE-KITREAD K1)');
+console.log('PASS the cold rows judge a 15x15 block of structure (a drawn glyph, 0.008 % of the area) and, in (8), a 15x15 part over FINAL60\'s 12 levels, which their shares (1.5 % and 0.5 %) and row (5)\'s own selection passed (VIBE-KITREAD K2)');

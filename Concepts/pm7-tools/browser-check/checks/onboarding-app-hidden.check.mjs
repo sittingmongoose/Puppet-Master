@@ -55,9 +55,14 @@
 //     the plain ground under a dim is not (0.3 % at most, the sharpest is Glass Dark's wallpaper; 0.0 % once the
 //     window's frost is up), so a frame is "the cover or the dim" when under --set flat (1.5 %) of the pixels outside
 //     the window differ from a neighbour by more than 24 levels. A dimmed app is not a dim: in Glass round 2's first
-//     dim scored *below* the page before against the settled open, which is how the cover frames slipped past;
+//     dim scored *below* the page before against the settled open, which is how the cover frames slipped past. And a
+//     share of 1.5 % of that area is 7.5-8.4k px, so VIBE-KITREAD K2 (FO252-254-KIT-READ) added the block: the frame
+//     must also hold no 15x15 block of 40 or more structured pixels (a drawn part of 0.04 % of the area passed the
+//     share alone). The clause is no longer the row's own selection predicate: the share selects the frame, the block
+//     judges it;
 // (6) from that frame to the settled window, no frame shows the app outside the window: every one of them stays under
-//     the same edge line. The window's box is grown 120 px (the shadow's reach) and left out, and so is the demo bar
+//     the same edge line, and (K2) holds no 15x15 block of a drawn part. The window's box is grown 120 px (the
+//     shadow's reach) and left out, and so is the demo bar
 //     it keeps lit (row (9)). The settled frame is the reference for (8) and counts only when the page then computes
 //     the app hidden (as rows (1): solid, every held part hidden, nothing inside that draws, and the chat's hosts
 //     #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden); else the cell fails on that and judges no frame;
@@ -66,7 +71,9 @@
 //     other is made while frames are measured);
 // (8) the mount adds no app pixel (the first mounted frame is as free of structure as the cover) and, where the page
 //     gives the click's dim the window's own scrim rule, every judged frame is the settled open's pixels outside the
-//     window: under 0.5 % of them differ by more than 8 levels. Where a look's window scrim is painted by another
+//     window: under 0.5 % of them differ by more than 8 levels, and (K2) no 15x15 block of them by more than FINAL60's
+//     12 levels on average — 0.5 % of the area is 2.5-2.8k px, so a 15x15 part at 13 levels, 0.017 % of it, passed the
+//     share alone. Where a look's window scrim is painted by another
 //     package (Liquid Glass's veil over a frosted print of the wallpaper, glass.css) no element outside that package
 //     can paint it, so the click's dim is the plain mix there and the mount's change of the ground's colour is logged,
 //     not judged, with both computed backgrounds named. It is round 2's dim, and the same change round 2 had;
@@ -498,7 +505,7 @@ const DIM_FACT = () => {
 };
 /* the share of pixels that differ from their right or lower neighbour by more than 24 levels in any channel: the
    app's content is edges, the plain ground under a dim is not (row (2)'s strip measure, over the whole screen) */
-function edgeShare(img, rects) {
+export function edgeShare(img, rects) {
   let n = 0, e = 0;
   for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) {
     const i = (y * img.width + x) * 4, r = i + 4, b = i + img.width * 4;
@@ -507,6 +514,75 @@ function edgeShare(img, rects) {
     n++; if (d > 24) e++;
   }
   return n ? e / n : 1;
+}
+/* the 15x15 block of the judged area whose sum of `values` is largest, from a summed-area table over the values and over
+   which pixels are judged: a block of which less than three quarters is judged (one at the window's edge) is not read */
+function blockMax(values, inside, w, h, block) {
+	const sw = w + 1, sum = new Float64Array(sw * (h + 1)), cnt = new Float64Array(sw * (h + 1));
+	for (let y = 0; y < h; y++) {
+		let rs = 0, rc = 0;
+		for (let x = 0; x < w; x++) {
+			rs += values[y * w + x]; rc += inside[y * w + x];
+			sum[(y + 1) * sw + x + 1] = sum[y * sw + x + 1] + rs;
+			cnt[(y + 1) * sw + x + 1] = cnt[y * sw + x + 1] + rc;
+		}
+	}
+	const at = (t, x, y) => t[y * sw + x];
+	const need = block * block * 3 / 4;
+	let best = { value: -1, at: null, n: 0 };   /* minus one, so a block of nothing (an identical pair) still wins one */
+	for (let y = 0; y + block <= h; y++) for (let x = 0; x + block <= w; x++) {
+		const c = at(cnt, x + block, y + block) - at(cnt, x, y + block) - at(cnt, x + block, y) + at(cnt, x, y);
+		if (c < need) continue;
+		const s = at(sum, x + block, y + block) - at(sum, x, y + block) - at(sum, x + block, y) + at(sum, x, y);
+		if (s > best.value) best = { value: s, at: [x, y], n: c };
+	}
+	return best;
+}
+/* the 15x15 block of the judged area with the most structured pixels in it (VIBE-KITREAD K2, FO252-254-KIT-READ): rows
+   (5) and (6) judged shares of the outside of the window, 1.5 % of about 500k px is 7.5-8.4k px, so a frame carrying a
+   15x15 block of app (0.04 %) passed them. A pixel is structure when it differs from its right or lower neighbour by
+   more than 24 levels, row (2)'s and (5)'s own measure; a block of `min` of them is a drawn part. */
+export function edgeBlocks(img, rects, opts = {}) {
+	const block = opts.block || 15, level = opts.level ?? 24, w = img.width, h = img.height;
+	const structured = new Uint8Array(w * h), inside = new Uint8Array(w * h);
+	for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1 - 1; y++) for (let x = x0; x < x1 - 1; x++) {
+		const i = (y * w + x) * 4, r = i + 4, b = i + w * 4;
+		const d = Math.max(Math.abs(img.data[i] - img.data[r]), Math.abs(img.data[i + 1] - img.data[r + 1]), Math.abs(img.data[i + 2] - img.data[r + 2]),
+			Math.abs(img.data[i] - img.data[b]), Math.abs(img.data[i + 1] - img.data[b + 1]), Math.abs(img.data[i + 2] - img.data[b + 2]));
+		inside[y * w + x] = 1;
+		if (d > level) structured[y * w + x] = 1;
+	}
+	const best = blockMax(structured, inside, w, h, block);
+	return { max: Math.round(best.value), at: best.at, n: best.n };
+}
+/* the 15x15 block of the judged area whose mean difference from a reference picture is largest (row (8)'s measure, and
+   FINAL60's bar: a change of more than 12 grey levels counts, FINAL60-CLOSEFIX-REPORT.md:12) */
+export function blockDiff(img, ref, rects, block = 15) {
+	if (img.width !== ref.width || img.height !== ref.height) return { mean: 255, at: null, n: 0 };
+	const w = img.width, h = img.height, diff = new Float64Array(w * h), inside = new Uint8Array(w * h);
+	for (const [x0, x1, y0, y1] of rects) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+		const i = (y * w + x) * 4;
+		diff[y * w + x] = Math.max(Math.abs(img.data[i] - ref.data[i]), Math.abs(img.data[i + 1] - ref.data[i + 1]), Math.abs(img.data[i + 2] - ref.data[i + 2]));
+		inside[y * w + x] = 1;
+	}
+	const best = blockMax(diff, inside, w, h, block);
+	return { mean: best.n ? Math.round((best.value / best.n) * 100) / 100 : 255, at: best.at, n: best.n };
+}
+/* row (5)'s verdict, and row (6)'s per frame: the share as it always judged, and no 15x15 block holding `min` structured
+   pixels (a drawn part of a fraction of the area, which the share cannot see) */
+export function coverVerdict(frame, flat, opts = {}) {
+	const min = opts.min ?? 40;
+	if (!(frame.edges < flat)) return { ok: false, why: `${pct(frame.edges)} edge pixels outside the window (line ${pct(flat)})` };
+	if (!((frame.block ?? 0) < min)) return { ok: false, why: `a 15x15 block holds ${frame.block} structured pixels (limit ${min}): a drawn part on the dim` };
+	return { ok: true, why: `${pct(frame.edges)} edge pixels outside the window, the fullest 15x15 block ${frame.block ?? 0} of ${min}` };
+}
+/* row (8)'s verdict: the share as it always judged, and no 15x15 block over FINAL60's 12 levels against the settled
+   open (a painted part at any contrast, which 0.5 % of the area cannot see) */
+export function driftVerdict(frame, opts = {}) {
+	const share = opts.share ?? 0.005, bar = opts.bar ?? 12;
+	if (!(frame.share < share)) return { ok: false, why: `${pct(frame.share)} of the outside pixels differ from the settled open by more than 8 levels (line ${pct(share)})` };
+	if (!((frame.blockMean ?? 255) <= bar)) return { ok: false, why: `a 15x15 block differs from the settled open by ${frame.blockMean} levels on average (bar ${bar})` };
+	return { ok: true, why: `${pct(frame.share)} differ from the settled open by more than 8 levels, the largest 15x15 block by ${frame.blockMean} levels` };
 }
 /* rectangles [x0, x1, y0, y1] with a box [left, top, right, bottom] taken out of them */
 function minusBox(rects, box) {
@@ -611,7 +687,7 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
     const img = decodePng(fr.png);
     const vs = over(img, rects, (i) => largestDiff(img, refImg, i));
     const ch = over(img, rects, (i) => largestDiff(img, preImg, i));   /* the click's first answer, as main's dim is one */
-    rows.push({ wall: fr.wall, elapsed: fr.wall - up, edges: edgeShare(img, rects), share: vs.share, mean: vs.mean, change: ch.share, rgb: vs.rgb, lit: lit(img, brand) });
+    rows.push({ wall: fr.wall, elapsed: fr.wall - up, edges: edgeShare(img, rects), block: edgeBlocks(img, rects).max, share: vs.share, blockMean: blockDiff(img, refImg, rects).mean, mean: vs.mean, change: ch.share, rgb: vs.rgb, lit: lit(img, brand) });
   }
   /* the first frame that paints the cover or the dim: the frame in which the app's structure is gone from the screen
      outside the window. A dimmed app is still structure (4.6 % edge pixels measured on this page), the cover or the
@@ -646,21 +722,21 @@ async function coldOpen(t, surface, look, run = 1, runs = 1) {
   const clicked = probe.mark && probe.mark.click ? probe.mark.click.ts : null;
   const covered = probe.mark && probe.mark.cover ? probe.mark.cover.ts : null;
   t.log(`${tag}: the click's own time (page clock, generated input): the click at +${ms(clicked == null ? null : clicked - probe.up.ts)} ms, the cover in the page at +${ms(covered == null ? null : covered - probe.up.ts)} ms (${ms(covered == null || clicked == null ? null : covered - clicked)} ms after the click), the first frame callback after the release at +${ms(probe.frames.length ? probe.frames[0].ts - probe.up.ts : null)} ms; the click's first answer on screen ${ms(changedMs)} ms after the release (the plain dim: ${ms(firstMs)} ms)`);
-  const struct = judged.filter((x) => !(x.edges < flat));
-  const drift = judged.filter((x) => !(x.share < 0.005));
+  const struct = judged.filter((x) => !coverVerdict(x, flat).ok);
+  const drift = judged.filter((x) => !driftVerdict(x).ok);
   const barFrames = rows.map((x) => stateAt(x.wall)).filter(Boolean);
   const barWrong = barFrames.filter((s) => s.barZ != null && (s.cover ? s.barZ !== '2147483004' : s.barZ !== ''));
   t.log(`${tag}: first dim ${firstMs == null ? 'never seen' : ms(firstMs) + ' ms after the release'} (the frame before it, ${prev ? ms(prev.elapsed) + ' ms' : 'none'}, is the page's app); the window mounted ${ms(mountWall == null ? null : mountWall - up)} ms after the release; ${judged.length} frames judged from the first dim, longest gap between two ${ms(Math.max(0, ...gaps))} ms; the wordmark at 65 % ${reveal < 0 ? 'not found' : ms(rows[reveal].elapsed) + ' ms after the release, ' + ms(rows[reveal].wall - rows[Math.max(first, 0)].wall) + ' ms after the first dim'}; outside the window: first dim ${colour(rows[first] && rows[first].rgb)}, settled ${colour(rows[rows.length - 1].rgb)}`);
   if (t.args.coldFrames) t.log(`${tag}: a line a frame [ms after the release, edge share, share over 8 levels from the settled open, wordmark pixels lit]: ${JSON.stringify(rows.map((x) => [Math.round(x.elapsed), Number((x.edges * 100).toFixed(3)), Number((x.share * 100).toFixed(2)), x.lit]))}`);
   await t.check(`${tag}: the app is what fills the screen before the release (the frame before the press is the app, with edges)`, preEdges >= 0.02, `${pct(preEdges)} edge pixels outside the window before the press`, { hard: true });
-  await t.check(`${tag}: (5) the first frame that paints the cover or the dim comes within ${limit} ms of the release and shows no app structure`, firstMs != null && firstMs <= limit && rows[first].edges < flat, firstMs == null ? 'no frame after the release is free of the app\'s structure: the app is on screen through the whole capture' : `${ms(firstMs)} ms, ${pct(rows[first].edges)} edge pixels there (the frame before it, at ${ms(prev && prev.elapsed)} ms, is the page's app)`);
-  await t.check(`${tag}: (6) from that frame to the settled window, no frame shows the app outside the window (under ${pct(flat)} edge pixels in every one)`, judged.length > 0 && struct.length === 0, !judged.length ? 'no frame shows the cover or the dim' : `${struct.length} of ${judged.length} frames have structure: ${struct.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.edges)}`).join('; ')}${struct.length > 3 ? '; ...' : ''}`);
+  await t.check(`${tag}: (5) the first frame that paints the cover or the dim comes within ${limit} ms of the release and shows no app structure (under ${pct(flat)} edge pixels, and no 15x15 block of a drawn part)`, firstMs != null && firstMs <= limit && coverVerdict(rows[first], flat).ok, firstMs == null ? 'no frame after the release is free of the app\'s structure: the app is on screen through the whole capture' : `${ms(firstMs)} ms, ${coverVerdict(rows[first], flat).why} (the frame before it, at ${ms(prev && prev.elapsed)} ms, is the page's app)`);
+  await t.check(`${tag}: (6) from that frame to the settled window, no frame shows the app outside the window (under ${pct(flat)} edge pixels in every one, and no 15x15 block of a drawn part)`, judged.length > 0 && struct.length === 0, !judged.length ? 'no frame shows the cover or the dim' : `${struct.length} of ${judged.length} frames have structure: ${struct.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.edges)}, block ${x.block}`).join('; ')}${struct.length > 3 ? '; ...' : ''}`);
   await t.check(`${tag}: (7) the first three mounted frames hide the app and the chat hosts (data-o55-solid; #pmRoot, #pmOverlayRoot, #pm56Fx and their .pm56-host hidden)`, probe.mounted.length === 3 && probe.mounted.every((x) => x.solid && x.ids >= 1 && x.idsHidden === x.ids && x.hosts > 0 && x.hostsHidden === x.hosts && x.held > 0 && x.heldHidden === x.held), probe.mounted.map((x) => `${x.solid ? 'solid' : 'no solid'}, named hosts ${x.idsHidden}/${x.ids}, .pm56-host ${x.hostsHidden}/${x.hosts}, held ${x.heldHidden}/${x.held}`).join(' | ') || 'no mounted frame was read');
-  await t.check(`${tag}: (8) the mount adds no app pixel: the first mounted frame is as free of structure as the cover`, mountIdx > 0 && rows[mountIdx].edges < flat, mountIdx > 0 ? `${pct(rows[mountIdx].edges)} edge pixels in the frame that shows the window (the cover had ${pct(rows[Math.max(first, 0)].edges)})` : 'the mount was not captured');
+  await t.check(`${tag}: (8) the mount adds no app pixel: the first mounted frame is as free of structure as the cover`, mountIdx > 0 && coverVerdict(rows[mountIdx], flat).ok, mountIdx > 0 ? `${coverVerdict(rows[mountIdx], flat).why} in the frame that shows the window (the cover had ${pct(rows[Math.max(first, 0)].edges)}, block ${rows[Math.max(first, 0)].block})` : 'the mount was not captured');
   if (dim.same) {
-    await t.check(`${tag}: (8) the cover and the hidden app agree with the settled open, frame for frame (under 0.5 % of the outside pixels over 8 levels)`, judged.length > 0 && drift.length === 0, `${drift.length} of ${judged.length} frames differ: ${drift.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.share)} (mean ${ms(x.mean)} levels)`).join('; ')}${drift.length > 3 ? '; ...' : ''}`);
+    await t.check(`${tag}: (8) the cover and the hidden app agree with the settled open, frame for frame (under 0.5 % of the outside pixels over 8 levels, and no 15x15 block over FINAL60's 12 levels)`, judged.length > 0 && drift.length === 0, `${drift.length} of ${judged.length} frames differ: ${drift.slice(0, 3).map((x) => `${ms(x.elapsed)} ms ${pct(x.share)} (mean ${ms(x.mean)} levels, block ${x.blockMean})`).join('; ')}${drift.length > 3 ? '; ...' : ''}`);
   } else {
-    t.log(`${tag}: (8) not judged on colour here: the window's own scrim is not the click's dim (the window's paints ${dim.win}; the click's paints ${dim.click}), so the ground's colour changes when the window takes the dim over. The last frame before the mount against the first after it: ${jump ? `${pct(jump.share)} of the outside pixels differ by more than 8 levels (mean ${ms(jump.mean)})` : 'the mount was not captured with a frame on each side of it'}`);
+    t.log(`${tag}: (8) not judged on colour here: the window's own scrim is not the click's dim (the window's paints ${dim.win}; the click's paints ${dim.click}), so the ground's colour changes when the window takes the dim over. The last frame before the mount against the first after it: ${jump ? `${pct(jump.share)} of the outside pixels differ by more than 8 levels (mean ${ms(jump.mean)})` : 'the mount was not captured with a frame on each side of it'}; the largest 15x15 block's difference from the settled open over the judged frames: ${judged.length ? Math.max(...judged.map((x) => x.blockMean)) : 'none'} levels (logged, not judged: the ground's colour is another paint here)`);
   }
   await t.check(`${tag}: (9) the demo bar keeps its place: lifted over the cover while it is up, its own z-index once the cover is gone`, barFrames.length > 0 && barWrong.length === 0, barFrames.length ? `${barWrong.length} of ${barFrames.length} frames have it wrong: ${barWrong.slice(0, 3).map((s) => `cover ${s.cover}, z "${s.barZ}"`).join('; ')}` : 'the page has no demo bar');
 }
