@@ -9887,6 +9887,8 @@ future work only and preserves the provider's account/profile rows and saved def
 
 Re-enable health evidence has `provenance: gap` and `gap_note: the provider owner has yet to specify whether prior route health evidence may be reused after re-enable or fresh verification is required`.
 
+A first route health verification of a `configured` entry that reports degraded service has `provenance: gap` and `gap_note: the owner text names degraded only as evidence after healthy, so whether such an entry stays configured or moves to degraded is not stated`.
+
 Disable is offered from every state except `disabled` and `removed`, a half-finished `discovered` entry
 included. Remove is offered only on a `disabled` entry: a provider in `discovered`, `configured`, `healthy` or
 `degraded` must be turned off first, so removal always takes two steps and a setup is hard to lose by accident
