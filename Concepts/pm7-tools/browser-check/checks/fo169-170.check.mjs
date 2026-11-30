@@ -18,6 +18,11 @@ async function paintedLook(t, f, look) {
  await t.app.look(look);
  // The look can be applied while the cover is still lifting. Give the exposed line a frame before reading its ink.
  await f.waitForFunction(() => !(window.PM_THEME_TRANSITION?.busy?.() || window.PM_LOOK_COVERED?.()), null, { timeout: 20000 });
+ // FO-169 (row 1996): the NieR reboot paints the shutter slats from #o55np-reboot, which can still be attached after the
+ //   transition reports itself idle and the cover says it is clear - a capture taken then keeps the slats over the line.
+ //   Wait for it to be gone as well (bounded, and at once for a look that has no reboot); a reboot that never detaches
+ //   fails here instead of being photographed.
+ await f.waitForFunction(() => { const r = document.getElementById('o55np-reboot'); return !r || !r.getClientRects().length; }, null, { timeout: 20000 });
  await f.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 }
 export const tests = {

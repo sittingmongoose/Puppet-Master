@@ -15,6 +15,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest.mock import patch
@@ -114,6 +115,15 @@ class LandingFixture(unittest.TestCase):
         path_patcher = patch.object(land, "worktree_path", return_value=self.remote)
         path_patcher.start()
         self.addCleanup(path_patcher.stop)
+        # The host lock: a worker started here locks a folder of this fixture, and `check` sees a free host
+        # without ssh unless a test says otherwise.
+        self.host_locks = self.root / "host-locks"
+        lock_env = patch.dict(os.environ, {land.HOST_LOCK_DIR_ENV: str(self.host_locks)})
+        lock_env.start()
+        self.addCleanup(lock_env.stop)
+        probe = patch.object(land, "probe_host_lock", return_value={"free": True, "holder": None})
+        self.probe = probe.start()
+        self.addCleanup(probe.stop)
 
         self.git(self.shared, "init", "-b", "main")
         self.git(self.shared, "config", "user.email", "fixture@example.invalid")
@@ -258,6 +268,97 @@ class LandingFixture(unittest.TestCase):
               self.assertRaisesRegex(land.Refusal, "local topic .* origin is")):
             land.check_topic(self.shared, self.branch, "nas1")
         new_run.assert_not_called()
+
+    # ------------------------------------------------------------------ one landing check per host
+    def test_check_probes_the_host_and_runs_with_no_new_output_when_it_is_free(self):
+        output = io.StringIO()
+        with (patch.object(land, "new_run", return_value=self.folder), patch.object(land, "start_remote_job"),
+              patch.object(land, "cleanup_after_check"), redirect_stdout(output)):
+            self.assertEqual(land.check_topic(self.shared, self.branch, "nas1"), 0)
+        self.probe.assert_called_once_with("nas1")
+        # Exactly the lines a check printed before host locks, with the temporary folder normalised (its name
+        # may contain any word, "lock" and "busy" included).
+        self.assertEqual(output.getvalue().replace(str(self.root), "<root>").splitlines(), [
+            "Receipt: <root>/evidence/scratch/landing-remote/fixture-run/record.json",
+            "Landing checker exit 1 (findings to read). Shard check exit 0. "
+            "Report: <root>/evidence/scratch/landing-remote/fixture-run/landing-check.json"])
+        self.assertEqual(land.read_json(self.folder / land.LANDER_FILE)["lander_machine"], socket.gethostname())
+
+    def test_check_waits_for_a_busy_host_before_it_pins_and_then_runs(self):
+        busy = {"free": False, "holder": lock_holder(job="pm-check-live")}
+        self.probe.side_effect = [busy, busy, {"free": True, "holder": None}]
+        output = io.StringIO()
+        with (patch.object(land, "origin_refs", wraps=land.origin_refs) as pins,
+              patch.object(land, "new_run", return_value=self.folder),
+              patch.object(land, "start_remote_job") as start, patch.object(land, "cleanup_after_check"),
+              patch.object(land, "lease_sleep", side_effect=lambda _s: self.assertEqual(pins.call_count, 0)),
+              redirect_stdout(output)):
+            self.assertEqual(land.check_topic(self.shared, self.branch, "nas1"), 0)
+        start.assert_called_once()
+        self.assertEqual(output.getvalue().count("nas1 is busy: landing-check lock held by other-lander for fix/other "
+                                                 "aaaaaaaaaaaa, job pm-check-live since "), 1)
+        self.assertIn("nas1 is free. Starting the check.", output.getvalue())
+
+    def test_a_job_that_finds_the_host_taken_does_nothing_and_check_waits_and_retries(self):
+        lost = self.runs / "lost-run"
+        lost.mkdir()
+
+        def first_finds_it_taken(folder, *args):
+            if folder == lost:
+                land.write_json(folder / land.HOST_BUSY_FILE, {"holder": lock_holder(job="pm-check-winner")})
+
+        output = io.StringIO()
+        with (patch.object(land, "new_run", side_effect=[lost, self.folder]),
+              patch.object(land, "start_remote_job", side_effect=first_finds_it_taken) as start,
+              patch.object(land, "cleanup_after_check") as clean, patch.object(land, "lease_sleep"),
+              redirect_stdout(output)):
+            self.assertEqual(land.check_topic(self.shared, self.branch, "nas1"), 0)
+        self.assertEqual([c.args[0] for c in start.call_args_list], [lost, self.folder])
+        clean.assert_called_once_with(self.folder, "nas1")
+        self.assertIn(f"nas1 was taken by another check as this one started; nothing ran. Evidence: {lost}",
+                      output.getvalue())
+        self.assertIn("job pm-check-winner", output.getvalue())
+        self.assertIn(f"Landing checker exit 1", output.getvalue())
+
+    def test_a_busy_host_times_out_with_exit_three_and_runs_no_check(self):
+        self.probe.return_value = {"free": False, "holder": lock_holder(job="pm-check-live")}
+        stderr = io.StringIO()
+        with (patch.object(land, "new_run") as new_run, patch.object(land, "lease_sleep"),
+              redirect_stdout(io.StringIO()), redirect_stderr(stderr), working_directory(self.shared)):
+            self.assertEqual(land.main(["check", self.branch, "--host-wait-minutes", "0"]), 3)
+        new_run.assert_not_called()
+        self.assertIn("nas1 stayed busy for 0 minutes: its landing-check lock is held by other-lander for fix/other "
+                      "aaaaaaaaaaaa, job pm-check-live", stderr.getvalue())
+
+    def test_check_without_on_probes_the_default_host_and_verify_probes_nothing(self):
+        self.probe.side_effect = AssertionError("verify takes no lock")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.verify(self.head, self.base), 0)
+        self.probe.side_effect = None
+        with (patch.object(land, "new_run", return_value=self.folder), patch.object(land, "start_remote_job"),
+              patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO()),
+              working_directory(self.shared)):
+            self.assertEqual(land.main(["check", self.branch]), 0)
+        self.probe.assert_called_once_with("nas1")
+        source = Path(land.__file__).read_text(encoding="utf-8")
+        self.assertEqual(source.count("hold_host_lock("), 2)  # its definition and the worker's one call
+        self.assertEqual(source.count("probe_host_lock("), 2)  # its definition and HostWait's one call
+
+    def test_the_worker_holds_the_host_lock_for_the_whole_check_and_frees_it_after(self):
+        seen = {}
+
+        def remote_check(folder, *args):
+            seen.update(land.host_lock_state())
+
+        with (patch.object(land, "remote_check", side_effect=remote_check),
+              patch.object(land.Path, "absolute", return_value=self.folder / "worker.py")):
+            self.assertEqual(land.worker_main(["check", "nas1", self.ref, self.head, self.tree, self.base]), 0)
+        self.assertFalse(seen["free"])
+        self.assertEqual((seen["holder"]["topic"], seen["holder"]["commit"], seen["holder"]["job"]),
+                         (self.ref, self.head, land.job_name(self.folder)))
+        self.assertTrue(land.host_lock_state()["free"])
+        self.assertFalse((self.host_locks / land.HOST_LOCK_HOLDER).exists())
+        self.assertFalse((self.folder / land.HOST_BUSY_FILE).exists())
 
     def test_remote_checkout_rejects_a_branch_that_moved_after_pin(self):
         self.git(self.origin, "update-ref", self.ref, self.base, self.head)
@@ -1797,6 +1898,306 @@ def landing_report(pre=(), more: int = 0, counter=(), compare: int = 0, timeouts
         lines.append(tail)
     return "\n".join(lines)
 
+
+def lock_holder(**fields):
+    """The display record another check's worker would have written."""
+    return {"schema": land.HOST_LOCK_SCHEMA, "host": "nas1", "machine": "ubuntu-agent-nas1",
+            "topic": "refs/heads/fix/other", "commit": "a" * 40, "job": None, "run_folder": "/runs/other",
+            "started_utc": land.iso(), "worker_pid": 1, "lander": "other-lander", "lander_machine": "vm", **fields}
+
+
+class working_directory:
+    def __init__(self, path):
+        self.path = path
+
+    def __enter__(self):
+        self.previous = Path.cwd()
+        os.chdir(self.path)
+
+    def __exit__(self, *exc):
+        os.chdir(self.previous)
+
+
+class HostLockTests(unittest.TestCase):
+    """One landing check per host: the worker's lock on the host's own disk, and the lander's wait."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="test-pm-land-lock-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.locks = self.root / "host-locks"
+        env = patch.dict(os.environ, {land.HOST_LOCK_DIR_ENV: str(self.locks)})
+        env.start()
+        self.addCleanup(env.stop)
+        self.folder = self.root / "run-a"
+        self.folder.mkdir()
+        self.clock = [1000.0]
+        self.sleeps = []
+        clock = patch.object(land, "lease_clock", side_effect=lambda: self.clock[0])
+        clock.start()
+        self.addCleanup(clock.stop)
+        sleeper = patch.object(land, "lease_sleep", side_effect=self.sleep)
+        sleeper.start()
+        self.addCleanup(sleeper.stop)
+        quick = patch.object(land, "HOST_LOCK_TRY_SECONDS", 0.1)
+        quick.start()
+        self.addCleanup(quick.stop)
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.clock[0] += seconds
+
+    def test_the_lock_is_held_shown_and_freed_and_its_file_stays(self):
+        self.assertEqual(land.host_lock_state(), {"free": True, "holder": None})
+        land.write_json(self.folder / land.LANDER_FILE, {"lander": "me", "lander_machine": "vm"})
+        lock = land.hold_host_lock(self.folder, "nas1", "refs/heads/fix/a", "b" * 40)
+        state = land.host_lock_state()
+        self.assertFalse(state["free"])
+        self.assertEqual((state["holder"]["job"], state["holder"]["lander"], state["holder"]["worker_pid"]),
+                         (land.job_name(self.folder), "me", os.getpid()))
+        self.assertEqual(land.describe_holder(state["holder"])[:22], "me for fix/a bbbbbbbbb")
+        lock.release()
+        lock.release()  # a second release is a no-op
+        self.assertEqual(land.host_lock_state(), {"free": True, "holder": None})
+        self.assertTrue((self.locks / land.HOST_LOCK_NAME).exists())  # every job locks the same inode
+
+    def test_a_second_job_finds_the_host_taken_and_records_who_has_it(self):
+        first = land.hold_host_lock(self.folder, "nas1", "refs/heads/fix/a", "b" * 40)
+        second = self.root / "run-b"
+        second.mkdir()
+        self.assertIsNone(land.hold_host_lock(second, "nas1", "refs/heads/fix/b", "c" * 40))
+        busy = land.read_json(second / land.HOST_BUSY_FILE)
+        self.assertEqual(busy["holder"]["job"], land.job_name(self.folder))
+        first.release()
+        third = land.hold_host_lock(second, "nas1", "refs/heads/fix/b", "c" * 40)
+        self.assertIsNotNone(third)
+        third.release()
+
+    def test_the_holder_file_is_shown_but_never_decides(self):
+        self.locks.mkdir()
+        land.write_json(self.locks / land.HOST_LOCK_HOLDER, lock_holder(job="pm-check-crashed"))  # left by a dead job
+        lock = land.hold_host_lock(self.folder, "nas1", "refs/heads/fix/a", "b" * 40)
+        self.assertIsNotNone(lock)
+        lock.release()
+        self.assertEqual(land.describe_holder(None), "a check that has not written its holder file yet")
+
+    def test_the_wait_repeats_its_notice_every_five_minutes_and_ends_in_host_busy(self):
+        busy = {"free": False, "holder": lock_holder(job="pm-check-first")}
+        output = io.StringIO()
+        with (patch.object(land, "probe_host_lock", return_value=busy), redirect_stdout(output),
+              self.assertRaisesRegex(land.HostBusy, "nas1 stayed busy for 12 minutes: its landing-check lock is held by "
+                                                    "other-lander for fix/other aaaaaaaaaaaa, job pm-check-first")):
+            land.HostWait("nas1", 12).until_free()
+        self.assertEqual(sum(self.sleeps), 12 * 60)
+        self.assertEqual(set(self.sleeps), {land.HOST_LEASE_POLL_SECONDS})
+        self.assertEqual(output.getvalue().count("nas1 is busy:"), 3)  # at 0, 5 and 10 minutes
+
+    def test_an_unreadable_probe_lets_the_job_decide(self):
+        with patch.object(land, "probe_host_lock", return_value=None), redirect_stdout(io.StringIO()) as output:
+            land.HostWait("nas1", 0).until_free()
+        self.assertEqual((output.getvalue(), self.sleeps), ("", []))
+
+    def test_a_lost_start_race_waits_on_the_same_deadline(self):
+        waiter = land.HostWait("nas1", 1)
+        land.write_json(self.folder / land.HOST_BUSY_FILE, {"holder": lock_holder(job="pm-check-winner")})
+        with redirect_stdout(io.StringIO()) as output:
+            waiter.lost_race(self.folder)
+            waiter.lost_race(self.folder)
+            with self.assertRaises(land.HostBusy):
+                waiter.lost_race(self.folder)
+        self.assertEqual(self.sleeps, [30, 30])
+        self.assertIn("job pm-check-winner", output.getvalue())
+
+    def test_probe_host_lock_reads_the_hosts_answer_and_nothing_else(self):
+        answers = [subprocess.CompletedProcess([], 0, '{"free": false, "holder": null}\n', ""),
+                   subprocess.CompletedProcess([], 255, "", "ssh: timed out"),
+                   subprocess.CompletedProcess([], 0, "not json\n", ""),
+                   subprocess.CompletedProcess([], 0, '{"free": "yes"}\n', "")]
+        with patch.object(land, "ssh", side_effect=answers) as ssh:
+            self.assertEqual(land.probe_host_lock("nas1"), {"free": False, "holder": None})
+            self.assertEqual([land.probe_host_lock("nas1") for _ in range(3)], [None, None, None])
+        self.assertEqual(ssh.call_args.args[:5], ("nas1", "python3", "-B", "-", "probe-host-lock"))
+        self.assertIn("def probe_worker(", ssh.call_args.kwargs["input_text"])
+
+    def test_the_cli_takes_a_finite_wait_and_refuses_the_rest(self):
+        with patch.object(land, "check_topic", return_value=0) as check, \
+                working_directory(Path(__file__).resolve().parent):
+            self.assertEqual(land.main(["check", "fix/topic", "--on", "1070ti", "--host-wait-minutes", "5"]), 0)
+        self.assertEqual(check.call_args.args[1:], ("fix/topic", "1070ti"))
+        self.assertEqual(check.call_args.kwargs, {"host_wait_minutes": 5.0})
+        for value in ("-1", "inf", "nan"):
+            with self.subTest(value=value), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit), \
+                    working_directory(Path(__file__).resolve().parent):
+                land.main(["check", "fix/topic", "--host-wait-minutes", value])
+
+
+# A real worker process for the lock tests: it loads this pm-land.py and takes the host lock with the real
+# hold_host_lock, as the worker's check mode does first, in a run folder of its own.
+#   hold: print HELD (or BUSY and exit 3), then hold until killed or stdin closes.
+#   rounds <n>: run n jobs one after another, each retrying until it gets the lock. Inside, it creates
+#   <locks>/inside with O_EXCL, so a second holder at the same time is seen; a marker left by a holder that was
+#   SIGKILLed inside (its process is gone or a zombie) is counted apart.
+LOCK_CHILD = r"""
+import importlib.util, json, os, sys, time, uuid
+from pathlib import Path
+script, runs, mode, arg = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+spec = importlib.util.spec_from_file_location("pm_land", script)
+land = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(land)
+land.HOST_LOCK_TRY_SECONDS = 0.0
+
+folder = runs / uuid.uuid4().hex  # one run folder per worker: a busy attempt rewrites its host-busy.json
+folder.mkdir(parents=True)
+
+def job():
+    return land.hold_host_lock(folder, "nas1", "refs/heads/fix/child", "c" * 40)
+
+def alive(pid):
+    try:
+        state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return False
+    return state not in ("Z", "X")
+
+if mode == "hold":
+    lock = job()
+    if lock is None:
+        print("BUSY", flush=True)
+        sys.exit(3)
+    print("HELD", flush=True)
+    sys.stdin.read()
+    lock.release()
+    sys.exit(0)
+# The kernel drops a SIGKILLed holder's flock while it closes its files, a moment before /proc shows it as a
+# zombie. A marker whose owner still looks alive is counted as `dual` only if that owner then removes it
+# itself, which a second live holder would do; if the owner turns out dead, it was that exit window.
+counts = {"rounds": 0, "dual": 0, "killed_inside": 0, "exit_window": 0, "busy": 0}
+marker = land.host_lock_dir() / "inside"
+for _ in range(int(arg)):
+    while (lock := job()) is None:
+        counts["busy"] += 1
+        time.sleep(0.001)
+    seen = None
+    while True:
+        try:
+            fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+            break
+        except FileExistsError:
+            try:
+                other = int(marker.read_text() or "0")
+            except (OSError, ValueError):
+                continue
+            if alive(other):
+                seen = other
+                time.sleep(0.001)
+                continue
+            counts["killed_inside"] += 1
+            counts["exit_window"] += seen == other
+            seen = None
+            try:
+                marker.unlink()
+            except FileNotFoundError:
+                pass
+    counts["dual"] += seen is not None  # the marker went away while its owner was alive: it was inside too
+    os.write(fd, str(os.getpid()).encode())
+    os.close(fd)
+    time.sleep(0.002)
+    marker.unlink(missing_ok=True)  # missing only when a second holder was inside too
+    lock.release()
+    counts["rounds"] += 1
+print(json.dumps(counts), flush=True)
+"""
+
+
+class HostLockProcessTests(unittest.TestCase):
+    """Real worker processes contending for one host's lock on its local disk."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="test-pm-land-lockproc-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.env = {**os.environ, land.HOST_LOCK_DIR_ENV: str(self.root / "host-locks")}
+
+    def child(self, mode, arg=0):
+        child = subprocess.Popen([sys.executable, "-B", "-c", LOCK_CHILD, str(Path(land.__file__)),
+                                  str(self.root / "runs"), mode, str(arg)], env=self.env, stdin=subprocess.PIPE,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(self.end, child)
+        return child
+
+    @staticmethod
+    def end(child):
+        if child.poll() is None:
+            child.kill()
+        child.wait(30)
+        for stream in (child.stdin, child.stdout, child.stderr):
+            if stream and not stream.closed:
+                stream.close()
+
+    def holder(self):
+        child = self.child("hold")
+        self.assertEqual(child.stdout.readline().strip(), "HELD", child.stderr.read() if child.poll() else "")
+        return child
+
+    def contender(self):
+        child = self.child("hold")
+        line = child.stdout.readline().strip()
+        if line == "HELD":
+            child.stdin.close()
+        self.assertEqual(child.wait(30), 0 if line == "HELD" else 3)
+        return line
+
+    def probe(self):
+        """The real probe path: pm-land.py's source on stdin, as `check` sends it over ssh."""
+        source = Path(land.__file__).read_text(encoding="utf-8").replace(
+            'if __name__ == "__main__":', 'MACHINES = {host: socket.gethostname() for host in HOSTS}\n'
+                                          'if __name__ == "__main__":')
+        result = subprocess.run([sys.executable, "-B", "-", "probe-host-lock", "nas1"], input=source, env=self.env,
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_two_jobs_contend_and_the_second_gets_the_lock_after_the_first_ends(self):
+        self.assertEqual(self.probe(), {"free": True, "holder": None})
+        first = self.holder()
+        self.assertEqual(self.contender(), "BUSY")
+        state = self.probe()
+        self.assertFalse(state["free"])
+        self.assertEqual(state["holder"]["worker_pid"], first.pid)
+        first.stdin.close()
+        self.assertEqual(first.wait(30), 0)
+        self.assertEqual(self.contender(), "HELD")
+
+    def test_sigkill_of_the_holding_job_frees_the_lock(self):
+        first = self.holder()
+        self.assertEqual(self.contender(), "BUSY")
+        first.send_signal(signal.SIGKILL)
+        first.wait(30)
+        self.assertTrue(self.probe()["free"])
+        self.assertEqual(self.contender(), "HELD")
+
+    def test_jobs_started_together_let_exactly_one_check_run(self):
+        children = [self.child("hold") for _ in range(8)]
+        lines = [child.stdout.readline().strip() for child in children]
+        self.assertEqual(sorted(lines), ["BUSY"] * 7 + ["HELD"])
+
+    def test_no_two_holders_across_many_rounds_with_holders_killed(self):
+        workers = [self.child("rounds", 15) for _ in range(6)]
+        victims = [self.child("rounds", 10000) for _ in range(2)]
+        time.sleep(1.0)
+        for victim in victims:
+            victim.send_signal(signal.SIGKILL)
+            victim.wait(30)
+        totals = {"rounds": 0, "dual": 0, "killed_inside": 0, "exit_window": 0, "busy": 0}
+        for worker in workers:
+            out, err = worker.communicate(timeout=300)
+            self.assertEqual(worker.returncode, 0, err)
+            for key, value in json.loads(out.strip().splitlines()[-1]).items():
+                totals[key] += value
+        self.assertEqual(totals["dual"], 0, totals)
+        self.assertEqual(totals["rounds"], 6 * 15)
+        self.assertGreater(totals["busy"], 0, totals)  # they did contend
+        self.assertEqual(self.contender(), "HELD")
 
 CRASH = 'Traceback (most recent call last):\n  File "scripts/pm-landing-check.py", line 9, in main\nKeyError: \'x\''
 
@@ -3764,6 +4165,219 @@ class CheckBatchBaseTests(unittest.TestCase):
     def test_a_base_that_is_not_on_main_is_refused(self):
         with self.assertRaisesRegex(land.Refusal, "is not on the fetched origin/main"):
             land.check_topic(self.shared, self.branch, "nas1", self.head)
+
+
+class ConceptsLandingTests(unittest.TestCase):
+    setUp = LandingFixture.setUp
+    git = LandingFixture.git
+    put = LandingFixture.put
+    cleanup = LandingFixture.cleanup
+    make_record = LandingFixture.make_record
+    local_verify = LandingFixture.local_verify
+    verify = LandingFixture.verify
+
+    def topic(self, *paths):
+        for path in paths:
+            self.put(self.shared, path, "candidate\n")
+            self.git(self.shared, "add", "--", path)
+        self.git(self.shared, "commit", "-m", "Concepts candidate")
+        self.head = land.revision(self.shared, "HEAD")
+        self.tree = land.revision(self.shared, "HEAD^{tree}")
+        self.git(self.shared, "branch", "-f", self.branch, self.head)
+        self.git(self.shared, "push", "--force", "origin", f"{self.head}:{self.ref}")
+        self.git(self.shared, "reset", "--keep", self.base)
+
+    def concept_receipt(self, *, lint=0, shard=0, full=None, main=None):
+        self.cleanup()
+        self.folder = self.runs / "concepts-run"
+        self.folder.mkdir()
+        self.path = self.folder / "record.json"
+        calls = []
+
+        def capture(args, root, stdout, stderr):
+            self.assertEqual(root, self.remote)
+            if tuple(args) == land.SHARD:
+                calls.append("shards")
+                land.write_json(stdout, {"status": "pass" if not shard else "fail"})
+                return shard, 1
+            if tuple(args) == land.PATH_LINT:
+                calls.append("paths")
+                land.write_json(stdout, {"check": "lint-path-refs", "status": "pass" if not lint else "fail",
+                                         "failures": [] if not lint else [{"error": "missing_ref"}]})
+                return lint, 2
+            self.assertIsNotNone(full)
+            self.assertEqual(tuple(args[:len(land.CHECK)]), land.CHECK)
+            calls.append("full")
+            land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
+                                     "base": self.base, "blocking": int(full == 2),
+                                     "subcheck_timeout_seconds": land.TIMEOUT})
+            return full, 3
+
+        with (patch.object(land, "capture", side_effect=capture),
+              patch.object(land, "enable_child_subreaper", return_value=False)):
+            land.remote_check(self.folder, "nas1", self.ref, self.head, self.tree, self.base,
+                              main=main, concepts_only=True, compare_full=full is not None)
+        self.assertEqual(calls, ["shards", "paths"] + (["full"] if full is not None else []))
+        return land.read_json(self.path)
+
+    def test_check_refuses_mixed_topic_before_waiting(self):
+        self.topic("Concepts/page.html", "scripts/also.py")
+        with (patch.object(land, "start_remote_job") as start,
+              self.assertRaisesRegex(land.Refusal, "outside Concepts/: scripts/also.py")):
+            land.check_topic(self.shared, self.branch, "nas1", concepts_only=True)
+        self.probe.assert_not_called()
+        start.assert_not_called()
+
+    def test_cross_directory_move_checks_both_sides(self):
+        (self.shared / "Concepts").mkdir()
+        self.git(self.shared, "mv", "tracked.txt", "Concepts/page.txt")
+        self.git(self.shared, "commit", "-m", "move into Concepts")
+        with self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt"):
+            land.require_concepts_diff(self.shared, self.base, land.revision(self.shared, "HEAD"))
+
+    def test_worker_refuses_mixed_topic_before_checkout(self):
+        self.topic("Concepts/page.html", "Plans/also.md")
+        self.cleanup()
+        with self.assertRaisesRegex(land.Refusal, "outside Concepts/: Plans/also.md"):
+            land.prepare_remote(self.folder, self.ref, self.head, self.tree, self.base, concepts_only=True)
+        self.assertFalse(self.remote.exists())
+
+    def test_light_check_passes_and_verifies_and_publishes_to_private_remote(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt()
+        self.assertEqual((record["kind"], record["exit_code"], record["check_seconds"]), ("concepts-only", 0, 3))
+        self.assertEqual(record["concepts_base"], self.base)
+        self.assertIsNone(record["row_report"])
+        self.assertNotIn("concepts_comparison", record)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(self.verify(self.head, self.base), 0)
+        self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
+        self.assertIn(f"--receipt {self.path}", output.getvalue())
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            self.assertEqual(land.publish_main(self.shared, self.base, self.head, receipt=self.path), 0)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
+
+    def test_light_failure_is_a_blocker_and_publish_stops(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt(lint=1)
+        self.assertEqual(record["exit_code"], 2)
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with self.assertRaisesRegex(land.Refusal, "checker exit 2 blocks publication"):
+            land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_failed_shard_check_also_blocks_light_mode(self):
+        self.topic("Concepts/page.html")
+        self.assertEqual(self.concept_receipt(shard=1)["exit_code"], 2)
+
+    def test_comparison_binds_both_reports_and_uses_the_full_verdict(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt(lint=1, full=0)
+        self.assertEqual(record["kind"], "concepts-only")
+        self.assertEqual(record["exit_code"], 0)
+        self.assertEqual(record["concepts_comparison"]["exit_code"], 2)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(self.verify(self.head, self.base), 0)
+        (self.folder / "path-refs.json").write_text("{}")
+        with self.assertRaisesRegex(land.Refusal, "path_ref_report_sha256"):
+            self.verify(self.head, self.base)
+
+    def test_verify_and_publish_reject_scope_even_with_a_matching_receipt(self):
+        def lint(args, root, out, err):
+            land.write_json(out, {"check": "lint-path-refs", "status": "pass", "failures": []})
+            return 0, 1
+
+        with patch.object(land, "capture", side_effect=lint):
+            fields = land.run_concepts_check(self.folder, self.remote, self.head, self.base, 0, 1)
+        self.make_record(fields.pop("exit_code"), **fields, kind="concepts-only", concepts_base=self.base)
+        with (patch.object(land, "ssh") as witness,
+              self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt")):
+            land.verify_receipt(self.path, self.head, self.base)
+        witness.assert_not_called()
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with self.assertRaisesRegex(land.Refusal, "outside Concepts/: tracked.txt"):
+            land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_pinned_check_transports_comparison_options(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt(full=0)
+        with (patch.object(land, "new_run", return_value=self.folder),
+              patch.object(land, "start_remote_job") as start,
+              patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO()) as output):
+            self.assertEqual(land.check_topic(self.shared, self.branch, "nas1",
+                                              concepts_only=True, compare_full=True), 0)
+        start.assert_called_once_with(self.folder, "nas1", self.ref, self.head, self.tree,
+                                      self.base, self.base, False, concepts_only=True, compare_full=True)
+        self.assertIn("Landing checker exit 0", output.getvalue())
+        self.assertIn("Concepts-only comparison exit 0", output.getvalue())
+
+    def test_publish_rejects_light_member_after_a_full_batch_predecessor(self):
+        self.put(self.shared, "scripts/first.py", "full check\n")
+        self.git(self.shared, "add", "--", "scripts/first.py")
+        self.git(self.shared, "commit", "-m", "first batch member requires the full check")
+        predecessor = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "push", "origin", f"{predecessor}:{land.MAIN_REF}")
+        self.git(self.shared, "fetch", "origin")
+        self.topic("Concepts/page.html")
+        self.concept_receipt(main=predecessor)
+        self.lock = land.LOCK_DIR
+        BatchVerifyTests.earlier_receipt(self, predecessor)
+        BatchVerifyTests.holder(self, self.base,
+                                [f"fix/first {predecessor} {self.folder / 'earlier.record.json'}"])
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            reason = "the previous member has a full landing report"
+            with self.assertRaisesRegex(land.Refusal, reason):
+                land.verify_receipt(self.path, self.head, batch_start=self.base)
+            with self.assertRaisesRegex(land.Refusal, reason):
+                land.publish_main(self.shared, predecessor, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), predecessor)
+
+    def test_publish_rechecks_batch_age_after_verify(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        self.lock = land.LOCK_DIR
+        BatchVerifyTests.holder(self, self.base)
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.verify_receipt(self.path, self.head, batch_start=self.base), 0)
+            held = self.lock / "held/holder.txt"
+            first_push = land.iso(land.now_utc() - timedelta(hours=3))
+            held.write_text(held.read_text() + f"batch-first-push: {first_push}\n", encoding="utf-8")
+            with self.assertRaisesRegex(land.Refusal, "past the two hours"):
+                land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_light_members_compare_passing_results_in_a_batch(self):
+        self.topic("Concepts/first.html")
+        prior_head = self.head
+        prior = self.concept_receipt()
+        land.require_batch_judgment(self.shared, self.base, prior_head, self.base, prior, [], 1)
+        prior_path = self.path
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        self.put(self.shared, "Concepts/second.html", "second\n")
+        self.git(self.shared, "add", "--", "Concepts/second.html")
+        self.git(self.shared, "commit", "-m", "second member")
+        head = land.revision(self.shared, "HEAD")
+        second = self.runs / "second"
+        second.mkdir()
+
+        def lint(args, root, out, err):
+            land.write_json(out, {"check": "lint-path-refs", "status": "pass", "failures": []})
+            return 0, 1
+
+        with patch.object(land, "capture", side_effect=lint):
+            current = land.run_concepts_check(second, self.shared, head, prior_head, 0, 1)
+        current.update(kind="concepts-only", concepts_base=prior_head, shard_exit_code=0)
+        rows = [{"sha": prior_head, "receipt": str(prior_path)}]
+        land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
+        prior.pop("kind")
+        land.write_json(prior_path, prior)
+        with self.assertRaisesRegex(land.Refusal, "use --compare-full"):
+            land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
 
 
 class PublishAllTargetsTests(unittest.TestCase):

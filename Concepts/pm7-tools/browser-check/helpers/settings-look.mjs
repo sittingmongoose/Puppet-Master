@@ -66,6 +66,31 @@ export async function captureBaseline(t, f) {
 	return s;
 }
 
+/* A Theme row's dropdown, pressed as a person presses it. The row that timed out (833, Retro Dark 1390x900) was a bare
+   `trigger.click()`: a press landed while the page was still taking input back or a list from the step before was already
+   open, so the next step hunted an option under a closed list and waited out Playwright's 30 s. Here a list left open is
+   closed first, the press is bounded (6 s) and retried three times, and the list must be open before an option is picked.
+   A picker that never opens throws, so the cell fails with the reason instead of passing or hanging. */
+async function openPicker(t, f, setting, what) {
+	const trigger = f.locator(`select[data-setting="${setting}"]`).locator('..').locator('.pm51-dd-trigger').first();
+	const list = f.locator('.pm51-dd-list');
+	const listsOpen = () => f.evaluate(() => [...document.querySelectorAll('.pm51-dd-list')].some((l) => l.getClientRects().length > 0));
+	for (let attempt = 1; attempt <= 3; attempt++) {
+		if (await listsOpen()) {
+			await f.keyboard.press('Escape').catch(() => {});
+			await list.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+			if (await listsOpen()) await trigger.click({ timeout: 4000 }).catch(() => {});
+			await list.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+			if (!(await listsOpen())) continue;   // closed: press it open on the next pass
+		}
+		await trigger.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
+		const pressed = await trigger.click({ timeout: 6000 }).then(() => true).catch(() => false);
+		if (pressed && await list.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false)) return true;
+		await t.page.waitForTimeout(250);
+	}
+	throw new Error(`Theme › ${what}: the "${setting}" picker did not open after 3 bounded presses`);
+}
+
 /* toGeneral: open General first (the Theme rows live there); a caller already on General passes false */
 export async function setLookBySetting(t, f, look, { toGeneral = true } = {}) {
 	await captureBaseline(t, f);
@@ -92,11 +117,9 @@ export async function setLookBySetting(t, f, look, { toGeneral = true } = {}) {
 		['general.visual.theme', family === 'nier' ? 'NieR' : family[0].toUpperCase() + family.slice(1)],
 		['general.visual.theme-mode', mode === 'light' ? 'Light' : 'Dark'],
 	]) {
-		const trigger = f.locator(`select[data-setting="${setting}"]`).locator('..').locator('.pm51-dd-trigger');
 		const labels = await f.locator(`select[data-setting="${setting}"] option`).allTextContents();
 		const name = labels.includes(value) ? value : `${value} ${mode === 'light' ? 'Light' : 'Dark'}`;
-		await trigger.first().scrollIntoViewIfNeeded();
-		await trigger.first().click();
+		await openPicker(t, f, setting, name);
 		await f.getByRole('option', { name, exact: true }).click({ timeout: 8000 });
 		await f.locator('.pm51-dd-list').waitFor({ state: 'hidden', timeout: 8000 }).catch(() => {});
 		/* a family pick can start a look transition (NieR's wipe): it holds every press until it lifts */

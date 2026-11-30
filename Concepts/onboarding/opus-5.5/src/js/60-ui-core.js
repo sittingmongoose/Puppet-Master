@@ -270,10 +270,23 @@
   }
   /* Look reveal: a circular (Retro: stepped) reveal of the new world from the chosen tile. Browser View Transitions
      when available; otherwise the scene cross-fade already covers the change. Input never waits for it. */
+  /* FO-243: the look a pick asked for whose reveal has not yet written it. A reveal writes the theme in its update, which
+     the browser runs only after it has taken the old picture, a frame or more after the click (seconds on a slow GPU or a
+     loaded machine), so until then the painted look is still the old one. A Light picked inside that time read the old
+     family off the page and applied Basic Light instead of Glass Light. The pickers read the look through lookAsked():
+     the pick still on its way when there is one, and the painted look otherwise, exactly as before. */
+  let lookPending = null;
+  function lookAsked() {
+    if (lookPending) return { family: lookPending.family, mode: lookPending.mode };
+    const th = O55.theme();
+    return { family: th.chosen, mode: th.selectedMode };
+  }
   function applyLook(family, mode, originEl) {
     /* (a look picked here is the person's choice: closed unfinished, the window saves it, FO-216) */
     S.lookPicked = true;
+    const mine = { family, mode };
     const apply = () => {
+      if (lookPending === mine) lookPending = null;
       try { window.PM_THEME.setFamily(family, { persist: false }); window.PM_THEME.setMode(mode, { persist: false }); }
       catch (_) { document.documentElement.setAttribute('data-theme', (typeof window.PM_THEME_PAINT_FAMILY === 'function' ? window.PM_THEME_PAINT_FAMILY(family) : family) + '-' + mode); }
       // Auto and an explicit mode can paint the same colours; the controls still changed.
@@ -285,7 +298,11 @@
     /* the look asked for already (PM_THEME's family: during NieR's moment the paint still shows the old look): nothing
        to reveal, and no Settings note, because nothing is saved here */
     const now = O55.theme(), asked = askedFamily(now);
-    if (asked === family && now.selectedMode === mode) return;
+    /* (against the pick still on its way when there is one: the page shows the look before it) */
+    const cur = lookPending || { family: asked, mode: now.selectedMode };
+    if (cur.family === family && cur.mode === mode) return;
+    /* a later pick replaces one still on its way (this one's reveal, below, sets it again) */
+    lookPending = null;
     /* repainting the page for a look is expected heavy work: it never counts toward low-resource mode */
     O55.motion.quiet(2500);
     /* the keys down are only the one that made this pick, if a key did (R36-1): a key whose key-up never reached the page
@@ -348,6 +365,7 @@
         return Promise.race([F.ready, new Promise((res) => setTimeout(res, 300))]);
       });
     };
+    lookPending = mine;
     try { vt = S.vt = document.startViewTransition(update); S.vtEnd = endWait; }
     catch (_) { release(); S.vt = null; ['data-o55-vt', 'data-o55-vt-b', 'data-o55-vt-still'].forEach((a) => document.documentElement.removeAttribute(a)); apply(); return; }
     vt.ready.then(() => {
@@ -405,6 +423,7 @@
     /* what waited is still the look's repaint: it never counts toward low-resource mode either (it ran past the click's
        quiet and switched the VM to the instant path after two changes) */
     vt.finished.finally(() => {
+      if (lookPending === mine) lookPending = null;
       O55.motion.quiet(2500);
       /* (variant B: the app takes the new look now, in the frame of the transition's own end restyle: endWait(), above) */
       endWait();
@@ -442,6 +461,12 @@
     skipLook();
     S.vtPress = { x: e.clientX, y: e.clientY, t: performance.now() };
   }, true);
+  /* FO-243: the click is judged from the press's release, not its start. On a slow machine the press's own work (the
+     skipped reveal, the new look's restyle) held the release back for seconds, and a press 1.5 s old lost its click:
+     Light picked just after Glass did nothing and the window stayed in Glass Dark. A press whose click never came is
+     still let go 1.5 s after its release. Where it was released is kept too: the click is handed on only when the
+     release is on the control that was pressed (below). */
+  document.addEventListener('pointerup', (e) => { const k = S.vtPress; if (k && k.up == null) { k.up = performance.now(); k.ux = e.clientX; k.uy = e.clientY; } }, true);
   /* Only a deliberate key ends it (R35). A key held down is not pressed again: a look picked by keyboard (Enter on its
      row) began its reveal with that key, and its auto-repeat (flagged or not) is not new input; a key counts again once
      it has come up. Nor is a key that says nothing to the page: an IME's composition (isComposing, 'Process', keyCode
@@ -465,10 +490,26 @@
   document.addEventListener('click', (e) => {
     const k = S.vtPress; if (!k) return;
     S.vtPress = null;
-    if (performance.now() - k.t > 1500 || e.target !== document.documentElement) return;
+    if (performance.now() - (k.up != null ? k.up : k.t) > 1500 || e.target !== document.documentElement) return;
     const el = document.elementFromPoint(k.x, k.y);
-    if (el && el !== document.documentElement) { e.stopPropagation(); e.preventDefault(); el.click(); }
+    if (!el || el === document.documentElement) return;
+    /* FO-243: a press is cancelled, as on any button, when it is released somewhere else. Held on Continue (or on
+       Light) through the reveal, dragged off and released on the heading, it still clicked Continue: the browser's click
+       went to the page root, and the press point alone was hit. Both points are hit now, on the page as it is at the
+       click, and each is taken up to the control it lies in; the click is handed on only when they are the same one. */
+    const up = k.ux == null ? el : document.elementFromPoint(k.ux, k.uy);
+    const c = pressControl(el);
+    if (pressControl(up) !== c) return;
+    /* FO-243: the click goes to the control the press resolved to, not the raw hit. Over a mode button's icon the hit
+       is its svg or path, which has no click(): the call threw after the browser's click was already cancelled, and
+       Light pressed on its icon during the Glass reveal was lost. An element with no click() is sent a click event. */
+    e.stopPropagation(); e.preventDefault();
+    if (typeof c.click === 'function') c.click();
+    else c.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: k.x, clientY: k.y }));
   }, true);
+  const PRESSABLE = 'button, a[href], input, select, textarea, summary, label, [data-o55-do], [role="button"], [role="link"], '
+    + '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"], [role="radio"], [role="checkbox"], [role="switch"], [role="tab"]';
+  const pressControl = (n) => (n && n.closest && n.closest(PRESSABLE)) || n;
 
   /* ---------------------------------------------------------------- rail */
   function renderRail() {
@@ -1108,7 +1149,6 @@
     if (!hold) { leave(); focusHeading(); skin('screen', layer, dir); O55.motion.real.setTimeout(armStageTokens, 1600); return; }
     O55.motion.release(() => {
       S.root.classList.remove('o55-hold');
-      if (dir === 'open') checkSolid(); /* the opening is the window's busiest motion: measured while it plays */
       /* The opening may be the skin's to play first (NieR's cold open: the window opens empty, a boot log runs where the
          title will be and its line becomes the title's rule). The screen waits for the skin's promise, or for a key or
          a press, which shows it at once (a key also lands on its primary); the stage shows when the promise says
@@ -1442,8 +1482,8 @@
     if (action === 'talk') { if (O55.talk.toggle('onboarding')) O55.sound.play('select'); return; }
     /* the look menu is a small sheet: it opens and closes with the sheet sounds, as in the tour's bar */
     if (action === 'lookMenu') { S.lookOpen = !S.lookOpen; O55.sound.play(S.lookOpen ? 'sheet' : 'unsheet'); renderLook(); return; }
-    if (action === 'lookFamily') { applyLook(arg, O55.theme().selectedMode, t); return; }
-    if (action === 'lookMode') { applyLook(O55.theme().chosen, arg, t); return; }
+    if (action === 'lookFamily') { applyLook(arg, lookAsked().mode, t); return; }
+    if (action === 'lookMode') { applyLook(lookAsked().family, arg, t); return; }
     if (action === 'lookNier' || action === 'lookNierAdjust') { if (O55.lookMenu && O55.lookMenu.nier) O55.lookMenu.nier(action, t); return; }
     if (action === 'go') return go(arg);
     const def = SCREENS.defs[S.sess.screen];
@@ -1545,19 +1585,46 @@
      10-window.css key on that, not on [inert]: a rule on any [inert] descendant made every inert toggle anywhere, the
      editor's sheet included, restyle that whole subtree, 86.8 ms on an editor open, B6 trace), and the parts not inert
      already are made inert, as before. */
-  let returnFocus = null, inerted = [], held = [];
+  let returnFocus = null, inerted = [], held = [], boxless = [], boxed = [], boxWatch = [];
   /* An open while the window is already open (the demo's Open at one screen, Run Onboarding Again, an open before a
      close has finished) holds only what is new: it once read the app it had itself made inert as "inert already",
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
   function setInert(on) {
     if (on) {
-      const add = Array.from(document.body.children).filter((n) => n !== S.root && n.id !== 'pm-hover-tag-root' && n.id !== 'o55-demo' && n.tagName !== 'SCRIPT' && !held.includes(n));
+      /* which body children the window never holds is one list, 14-window-hold.js's FREE (its loop hold reads the same
+         test), so a part of the page that must draw over the window is added there and nowhere else; the window itself is
+         not free of the hold, it is the thing holding, so it is named here */
+      const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
+      const add = Array.from(document.body.children).filter((n) => n !== S.root && !free(n) && !held.includes(n));
       add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
       held = held.concat(add);
+      /* A held part with no box of its own (display: contents: the 5.6 chat's #pm56-layers, NieR's #o55np-calm-host)
+         is not hidden by the opacity and content-visibility the hide sets (10-window.css): its children draw for it.
+         It is marked data-o55-contents (its own ::before and ::after are hidden by that) and each of its children
+         data-o55-box, which the hide covers; children that come later (the calm cover) are marked as they come, and a
+         child with no box either is taken the same way (FO-253 close round 2, neon-recheck-close F1: #pm56Fx stayed
+         drawn and in Retro its pixel grid lay over the dim and the window). Marks, not a child selector: a rule ending
+         in `> *` under the html state would restyle the whole page each time the hide is switched. */
+      const box = (c) => {
+        if (c.nodeType !== 1 || c.hasAttribute('data-o55-box')) return;
+        c.setAttribute('data-o55-box', ''); boxed.push(c);
+        if (getComputedStyle(c).display === 'contents') contents(c);
+      };
+      const contents = (n) => {
+        if (n.hasAttribute('data-o55-contents')) return;
+        n.setAttribute('data-o55-contents', ''); boxless.push(n);
+        Array.from(n.children).forEach(box);
+        const mo = new MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach(box)));
+        mo.observe(n, { childList: true }); boxWatch.push(mo);
+      };
+      add.forEach((n) => { if (getComputedStyle(n).display === 'contents') contents(n); });
     } else {
       inerted.forEach((n) => n.removeAttribute('inert'));
       held.forEach((n) => n.removeAttribute('data-o55-held'));
-      inerted = []; held = [];
+      boxWatch.forEach((mo) => mo.disconnect());
+      boxless.forEach((n) => n.removeAttribute('data-o55-contents'));
+      boxed.forEach((n) => n.removeAttribute('data-o55-box'));
+      inerted = []; held = []; boxless = []; boxed = []; boxWatch = [];
     }
   }
   /* Run Onboarding Again (the Home menu, Settings, the demo pill) starts over for real: a new run, a clean fixture
@@ -1569,28 +1636,36 @@
     O55.motion.setLowResource(!!S.env.lowResource, 'scenario');
     if (O55.tour && O55.tour.reset) O55.tour.reset({ silent: true, force: true });
   }
-  /* Solid backdrop. A computer that cannot draw the dimmed app beneath at full rate (no GPU: the app's live backdrop
-     blurs, paper grounds and translucent layers composited in software, one pass per frame of motion in the window)
-     gets a solid backdrop instead, so the window's own motion stays at 60 fps; a fast computer keeps the dimmed live
-     app. Known at once when the browser renders in software (O55.motion.softwareRendered), otherwise measured over the
-     first opening (the app then goes once the scrim covers it); kept for the page, and the app comes back as the
-     window starts to close. */
-  let SOLID = null;
-  const setSolid = (on) => { const h = document.documentElement; if (h.hasAttribute('data-o55-solid') !== !!on) h.toggleAttribute('data-o55-solid', !!on); };
-  function checkSolid() {
-    if (SOLID !== null || document.hidden || O55.motion.reduced()) return;
-    O55.motion.sampleFrames(900).then((r) => {
-      if (SOLID !== null || document.hidden) return;
-      /* fewer than a dozen frames in 0.9 s is itself the answer (a Glass skin without a GPU draws three a second) */
-      SOLID = r.n < 12 || r.median > 21;
-      if (SOLID && S.open && !S.root.classList.contains('o55-opening')) setSolid(true);
-    });
-  }
-  O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? null : !!v; setSolid(!!SOLID && S.open); } };
-  /* (asking the browser whether it renders in software builds a WebGL context, 180 ms on the VM: done once while the
-     page is idle after it loads, never inside the window's opening) */
-  const warm = () => { try { O55.motion.softwareRendered(); } catch (_) {} };
-  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 6000 }); else window.setTimeout(warm, 3000);
+  /* Solid backdrop (FO-253, Jared 2026-11-28: "I decided on hide the live app behind the onboarding weeks ago. I said
+     to hide it. Do that."; pm7-perf README decision 2). While the window is open the app beneath is not drawn at all,
+     on every computer and in every look: the scrim lies over the page's own ground (10-window.css, data-o55-solid).
+     Every redraw of Pip made Chrome re-sort the whole page's layers, three quarters of them the dimmed app's (about
+     130-160 ms a second: Basic 680 -> 546, Glass 877 -> 721). This was the slow computers' path (no GPU, or a first
+     opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app is not seen from the
+     click's first frame on, under the click's full dim (covered by the page's own ground in that frame, hidden from
+     the next: #o55-open-cover, round 3), and comes back unchanged as the window starts to close, under
+     the full scrim, before the window leaves: it is only not drawn (opacity 0 and content-visibility: hidden on each held
+     part, 10-window.css), so its layout, scroll and state stay. Giving it back restyles the held parts alone, so the
+     close's first frame costs about what main's does (FO-253 close, 2026-11-30: as visibility, which is inherited, it
+     restyled the whole app in that frame, and the exit waited 70-365 ms for it; kit check onboarding-close-cost).
+     Checks only: O55.solid.set(false) shows the dimmed live app again (glass-frost-resize measures the frost over it);
+     set(null) is the default, hidden. */
+  const SOLID_DEFAULT = true;
+  let SOLID = SOLID_DEFAULT;
+  /* The hide is opacity, so a held part with an opacity transition of its own would fade instead of going and coming
+     back at once: NieR's Pod (#o55np-pod, 180 ms in two steps) sits over the window (the NieR page effects are at
+     2147482650) and was still drawn there after the mount, and came back late at the close. In the frames the switch is
+     made in, the held parts take no transition (data-o55-unhide, 10-window.css), and the attribute goes two frames on. */
+  let unhide = 0;
+  const setSolid = (on) => {
+    const h = document.documentElement;
+    if (h.hasAttribute('data-o55-solid') === !!on) return;
+    h.setAttribute('data-o55-unhide', '');
+    h.toggleAttribute('data-o55-solid', !!on);
+    const n = ++unhide;
+    O55.motion.real.raf(() => O55.motion.real.raf(() => { if (n === unhide) h.removeAttribute('data-o55-unhide'); }));
+  };
+  O55.solid = { get: () => SOLID, set(v) { SOLID = v == null ? SOLID_DEFAULT : !!v; setSolid(!!SOLID && S.open); } };
 
   /* A new install's window opens by itself about 140 ms after the page has loaded (95-boot.js), and Settings paints the
      Project's stored theme as the page loads (DOMContentLoaded): the look a new install starts in, Basic Dark (the head
@@ -1610,8 +1685,16 @@
     });
     installHold.observe(html, { attributes: true, attributeFilter: ['data-theme', 'style'] });
   }
-  let openGen = 0, pendingMount = null;
-  function clearOpenScrim() { const n = document.getElementById('o55-open-scrim'); if (n) n.remove(); }
+  let openGen = 0, pendingMount = null, coverBarZ = null;
+  /* the click's cover and its scrim go together (FO-253 round 3): at the mount, when the window's own scrim has
+     taken over, and when an open is given up before its window was built. The demo bar's own z-index goes back with
+     the cover that outbid it (see open below). */
+  function clearOpenScrim() {
+    const n = document.getElementById('o55-open-scrim'); if (n) n.remove();
+    const c = document.getElementById('o55-open-cover'); if (c) c.remove();
+    const bar = document.getElementById('o55-demo');
+    if (bar && coverBarZ != null) { bar.style.zIndex = coverBarZ; coverBarZ = null; }
+  }
   /* A caller that opens the window and drives it in the same turn (go, back, refresh: the demo bar, the film and
      scenario tools) gets the window built first; close before the build cancels the open. */
   function flushOpen() { const m = pendingMount; if (m) { pendingMount = null; m(); } }
@@ -1632,10 +1715,10 @@
   }
   function open(opts) {
     opts = opts || {};
-    /* The scrim dims on the click, and the window is mounted on the next frame. Building it in the click's own
-       turn held the first paint for most of a second, so the app sat undimmed (minor 14). The click adds one
-       empty scrim and returns; the build, the inert app and the theme land on the next frame, under that dim.
-       A window already on screen (Start over) mounts where it is. */
+    /* The scrim dims on the click, and the window is mounted frames later. Building it in the click's own
+       turn held the first paint for most of a second, so the app sat undimmed (minor 14). The click adds the
+       empty scrim (and the cover, FO-253) and returns; the hidden app, the build and the theme land on later
+       frames, under that dim. A window already on screen (Start over) mounts where it is. */
     if (!opts._mount) {
       O55.motion.quiet(2200); /* building the window is expected to be heavy; it never counts as a slow computer */
       /* a new install started in the page (the demo's Reset) turns to Basic Dark in the click's own task, so the
@@ -1648,14 +1731,40 @@
       const mount = () => { if (mounted || gen !== openGen) return; mounted = true; pendingMount = null; open(Object.assign({}, opts, { _mount: true, _wasShown: wasShown, returnFocus: focus })); };
       if (wasShown) { mount(); return true; }
       pendingMount = mount;
+      /* The cover and the scrim go up in the click's own task, so its first frame paints them (FO-253 round 3): the
+         page's own ground over the app, dimmed, which is what the open shows once the app is hidden. Neither is held
+         (both are outside the held roots, 10-window.css). */
+      if (SOLID && !document.getElementById('o55-open-cover')) {
+        const cover = document.createElement('div');
+        cover.id = 'o55-open-cover'; cover.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cover);
+        /* The demo bar is the one thing over the dim that the open leaves lit: setInert keeps it out of the held app,
+           so the window is drawn over it too. The cover has to outbid the app's own top layers (the NieR page effects
+           at 2147482650), so it is over the bar as well; the bar is lifted over it for the cover's two frames, as it
+           sits at rest, and put back when the cover goes (clearOpenScrim). One inline property on one small element:
+           the frame stays cheap, and the bar does not blink out and back. */
+        const bar = document.getElementById('o55-demo');
+        if (bar && coverBarZ == null) { coverBarZ = bar.style.zIndex; bar.style.zIndex = '2147483004'; }
+      }
       if (!document.getElementById('o55-open-scrim')) {
         const flash = document.createElement('div');
         flash.id = 'o55-open-scrim'; flash.setAttribute('aria-hidden', 'true');
         document.body.appendChild(flash);
       }
-      /* A single rAF runs before the next paint, so the scrim would be added and removed with the build and never
-         drawn. The empty frame lets that paint happen; the build is the frame after. */
-      O55.motion.real.raf(() => { if (gen === openGen) O55.motion.real.raf(mount); });
+      /* The first frame paints the cover and the scrim, and restyles nothing of the app: it answers the click as fast
+         as a plain dim does (the frame callback here only waits for that frame to be the one on screen). The next
+         frame hides the app under the cover, in a frame of its own (the whole app's restyle while the hide was visibility;
+         the held parts' alone since FO-253 close); the one after builds the
+         window, whose mount takes the cover away: the app is hidden by then, and the window's own scrim has taken the
+         dim over. */
+      O55.motion.real.raf(() => {
+        if (gen !== openGen || mounted) return;
+        O55.motion.real.raf(() => {
+          if (gen !== openGen || mounted) return;
+          if (SOLID) { setSolid(true); setInert(true); }
+          O55.motion.real.raf(mount);
+        });
+      });
       return true;
     }
     const wasShown = !!opts._wasShown;
@@ -1702,6 +1811,9 @@
     if (installHold) { installHold.disconnect(); installHold = null; }
     const r = S.root; r.hidden = false; r.setAttribute('data-open', 'true');
     document.documentElement.setAttribute('data-o55-open', 'true');
+    /* A same-turn caller can flush the pending mount before the scrim frame. Give it the same solid backdrop
+       before syncTheme/layoutClass read style and layout. */
+    if (SOLID && !wasShown) setSolid(true);
     if (window.PM_DEMO && window.PM_DEMO.clock && window.PM_DEMO.clock.pause) { try { window.PM_DEMO.clock.pause(); S.pausedClock = true; } catch (_) {} }
     if (S.env.lowResource) O55.motion.setLowResource(true, 'scenario');
     /* (the look chosen last wins, FO-216: one chosen since this run was closed is the run's now) */
@@ -1715,9 +1827,6 @@
        stays until this root is on screen, so the dim never drops out between the two. */
     if (!wasShown && !O55.motion.reduced()) r.classList.add('o55-hold');
     clearOpenScrim();
-    /* known in advance on a computer that renders in software: the backdrop is solid from the first frame */
-    if (SOLID === null && O55.motion.softwareRendered()) SOLID = true;
-    if (SOLID && !wasShown) setSolid(true);
     O55.motion.settled(r.querySelector('.o55-win'), { subtree: false, fallback: 2800 }).then(() => { if (S.open) { r.classList.remove('o55-opening', 'o55-scrim-lit'); if (SOLID) setSolid(true); } });
     const pane = r.querySelector('.o55-pane'); pane.innerHTML = '';
     /* a transient left in the reused window from an earlier run (a toast) would play again now: none carries over */
@@ -1835,7 +1944,11 @@
      grows out of the same rectangle in the same frame (see O55.tour.start({from})) */
   function close(reason, o) {
     skipLook(); /* a look's reveal ends with the window (R33) */
-    if (pendingMount) { pendingMount = null; openGen++; clearOpenScrim(); }
+    if (pendingMount) {
+      pendingMount = null; openGen++; clearOpenScrim(); setSolid(false);
+      /* A previous window may still be closing and owns the hold until its own finish. */
+      if (!document.documentElement.hasAttribute('data-o55-open')) setInert(false);
+    }
     if (!S.open) return;
     const handoff = !!(o && o.handoff);
     const def = SCREENS.defs[S.sess.screen];
@@ -1943,5 +2056,5 @@
     return true;
   }
 
-  Object.assign(O55.ui, { S, build, open, close, go, back, onBranch, refresh, transition, charm, applyLook, renderRail, renderScene, footHtml, shake, skin, tip, closeTip, act, fill, prewarm, parkStale });
+  Object.assign(O55.ui, { S, build, open, close, go, back, onBranch, refresh, transition, charm, applyLook, lookAsked, renderRail, renderScene, footHtml, shake, skin, tip, closeTip, act, fill, prewarm, parkStale });
 })();

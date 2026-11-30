@@ -269,7 +269,12 @@ function o55ArmDisclosures(scope) {
       if (d.dataset.o55Busy) return; d.dataset.o55Busy = '1';
       const opening = !d.open;
       if (opening) d.open = true;
-      const full = body.scrollHeight;
+      /* The end height is the body's own layout box, not its scrollHeight. A section still waiting to reveal sits
+         translateY(10px) down (styles.css .will-reveal), a transformed descendant's overflow counts in scrollHeight,
+         and the opening itself reveals that section: the animation ended 10 px past the body and the panel snapped up
+         at its end (R92 P1). The computed height is the used border-box height (#panel-settings is border-box, as the
+         keyframes' height is), fractional and in the body's own CSS pixels, so it is also exact under the app's zoom. */
+      const full = parseFloat(getComputedStyle(body).height) || body.offsetHeight;
       const a1 = body.animate([{ height: opening ? '0px' : full + 'px', opacity: opening ? 0 : 1 }, { height: opening ? full + 'px' : '0px', opacity: opening ? 1 : 0 }], { duration: Math.min(420, 200 + full / 12), easing: o55Ease() });
       body.style.overflow = 'clip';
       a1.finished.then(() => { if (!opening) d.open = false; body.style.overflow = ''; delete d.dataset.o55Busy; }, () => { delete d.dataset.o55Busy; });

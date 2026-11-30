@@ -16,6 +16,7 @@
 // only. --set sandbox=0: a normal page instead of T3's sandbox. --set selftest=empty|nocontinue: break the window on purpose
 // (its content emptied, or its main action removed): the check must fail.
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
+import { clearToastsOver } from '../helpers/toasts.mjs';
 const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-light`, `${f}-dark`]);
 // what a walk of Connect GitLab must cover: its three steps in order, ended by its last action; lines read per step and in all
 const STEPS = ['Sign in', 'Git access', 'Check'];
@@ -139,8 +140,31 @@ export default async function (t) {
 			const ok = await f.evaluate(([fm, m]) => { const th = document.documentElement.getAttribute('data-theme') || '', nier = document.documentElement.getAttribute('data-o55-nier') === 'on' || !!(window.PM_NIER && PM_NIER.on()); return fm === 'nier' ? nier && th.endsWith('-' + m) : !nier && th === `${fm}-${m}`; }, [fam, mode]);
 			if (!ok) { relooks++; await t.app.look(look); await f.waitForTimeout(1200); }
 		};
+		// FO-171 (row 894): the staged notices whose box meets the setup window, as the shared guard reads them
+		const noticesOver = () => f.evaluate(() => {
+			const w = document.querySelector('.o55g-win'); if (!w || !document.querySelector('#rsStage')) return [];
+			const wb = w.getBoundingClientRect();
+			return [...document.querySelectorAll('#rsStage .pmn-toast')]
+				.filter((c) => !c.classList.contains('pmn-leaving') && !c.classList.contains('pmn-flying'))
+				.map((c) => { const b = c.getBoundingClientRect(); return { id: c.getAttribute('data-pmn-id') || '', title: (c.querySelector('.pmn-title') || c).textContent.trim().slice(0, 48), meets: !!b.width && !!b.height && !(b.right < wb.left || b.left > wb.right || b.bottom < wb.top || b.top > wb.bottom) }; })
+				.filter((x) => x.meets && x.id);
+		}).catch(() => []);
+		const clearCover = async (label) => {
+			if (!(await noticesOver()).length) return null;
+			const dismissed = await clearToastsOver(t, f, f.locator('.o55g-win').first(), label, 'the setup window').catch(() => 0);
+			const left = await noticesOver();
+			if (!left.length) return null;
+			return `${left.length} notice${left.length > 1 ? 's' : ''} still painted over the window (${left.map((x) => `"${x.title}"`).join(', ')}; ${dismissed} dismissed by their own buttons); no reading taken through them`;
+		};
 		const readAll = async (label) => {
 			states++;
+			// FO-171 (row 894): the step's own buttons — the sign-in, the check — raise a Glass notice, and a notice under
+			//   the title bar can paint over the window these readings take their pixels from; a reading taken through a
+			//   card is not a reading of the window. The shared guard (helpers/toasts.mjs) dismisses every staged card that
+			//   meets the window by the card's own button before the read; a card that will not leave is named and the
+			//   state is not read, so the look fails with those words instead of a contrast taken through the card.
+			const cover = await clearCover(label);
+			if (cover) { bad.push(`${look}: ${label}: ${cover}`); return; }
 			await holdLook();
 			const n = await f.evaluate(() => { const w = document.querySelector('.o55g-win'); let k = 0; for (const e of w.querySelectorAll('*')) { const c = getComputedStyle(e); if (/(auto|scroll)/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 2) { e.setAttribute('data-sw-scroll', String(k++)); e.scrollTop = 0; } } return k; });
 			await f.waitForTimeout(250);

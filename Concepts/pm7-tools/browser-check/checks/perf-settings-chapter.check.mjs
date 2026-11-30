@@ -22,8 +22,11 @@
 // and Code & Tools, both ways (`--set seq=a:b,...`). Both surfaces (`--set sandbox=0` and `1`). `--set motion=reduce`
 // runs under Reduced Motion. `--set appReduce=1` exercises the app preference; combine with `motion=reduce` to cover both sources in More options.
 // `--set settle=<ms>` waits after each look change (default 4000).
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
+import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const ALL = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
 const LOOKS = ['basic-dark', 'friendly-light', 'retro-dark', 'glass-dark', 'nier-light'];
@@ -153,7 +156,7 @@ export function firstScreenVerdict(code) {
 const ACTIVE = () => (document.querySelector('#pm-settings-root .domain-link.active') || {}).dataset?.domain || '';
 
 export async function press(t, f, domain, { waitForHoverTags = false } = {}) {
-	if (waitForHoverTags) {
+	const qualify = async () => {
 		// PM7PERF-SETCHAPTER-HOVER-SAMPLE-UNQUALIFIED: tags bind on real hover intent. The stock walk never hovered
 		// the leaving chapter's controls, so the AI chapter reached the press with zero bound tags and the sample
 		// abstained (astra-max-15: an ordinary mouse hover opened a real outgoing control tip before the same chapter
@@ -172,14 +175,24 @@ export async function press(t, f, domain, { waitForHoverTags = false } = {}) {
 			await f.locator('#workspace-stage [data-pm-hover-bound="true"]').first().waitFor({ state: 'attached', timeout: 10000 });
 		} catch (error) {
 			if (error.name !== 'TimeoutError') throw error;
-			// Capture the switch anyway so the could-judge row reports the missing tags.
+			// ARM may still find tags that appear as the pointer moves to the chapter link.
 		}
+	};
+	const aim = async () => {
+		const box = await f.locator(`#pm-settings-root .domain-link[data-domain="${domain}"]`).first().boundingBox();
+		if (!box) throw new Error(`no chapter link for ${domain}`);
+		await t.page.mouse.move(Math.round(box.x + Math.min(box.width / 2, 60)), Math.round(box.y + box.height / 2));
+		await t.page.waitForTimeout(300);
+		return f.evaluate(ARM);
+	};
+	if (waitForHoverTags) await qualify();
+	let armed = await aim();
+	if (waitForHoverTags && !armed.tagged) {
+		// The first tag can arrive late or disappear as the pointer leaves the control. Qualify and sample once more
+		// before pressing. A second miss remains an explicit missing witness.
+		await qualify();
+		armed = await aim();
 	}
-	const box = await f.locator(`#pm-settings-root .domain-link[data-domain="${domain}"]`).first().boundingBox();
-	if (!box) throw new Error(`no chapter link for ${domain}`);
-	await t.page.mouse.move(Math.round(box.x + Math.min(box.width / 2, 60)), Math.round(box.y + box.height / 2));
-	await t.page.waitForTimeout(300);
-	const armed = await f.evaluate(ARM);
 	await t.page.mouse.down(); await t.page.waitForTimeout(90); await t.page.mouse.up();
 	return armed;
 }
@@ -317,17 +330,193 @@ export function hoverVerdict(rows) {
 		{ name: 'the old chapter\'s tagged nodes let go of their tags by collection after the fill\'s completion wait', ok: !kept.length, detail: kept.map((r) => `${r.pair}: ${r.taggedStill} of ${r.tagged}`).join('; ') }
 	];
 }
+/* FO-245: judge the compositor's CDP screencast. The DOM can be filled while the compositor still shows only the
+   background. Read edge detail (text, rules, controls) so that even a bright Glass gradient cannot stand in for rows.
+   The settled view identifies the occupied destination bands. Each quarter must retain 30% of its reference detail.
+   Sixteen narrower bands catch local blanks with a background-level cutoff that tolerates ordinary shifts in detail.
+   Compare the chapter's pre-input frames with the source view, then compare against the destination from input time.
+   FO-248P: a frame after the input still identical to the source view (under FLING_FILM.held of its pixels changed) is
+   the view held while the page works, not a blank (flingFilm). */
+export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540 };
+export async function filmFling(client) {
+	const frames = [];
+	const on = (ev) => {
+		client.send('Page.screencastFrameAck', { sessionId: ev.sessionId }).catch(() => {});
+		frames.push({ wall: ev.metadata.timestamp * 1000, png: Buffer.from(ev.data, 'base64') });
+	};
+	client.on('Page.screencastFrame', on);
+	await client.send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: FLING_FILM.width, maxHeight: FLING_FILM.height });
+	return { frames, async stop() { await client.send('Page.stopScreencast').catch(() => {}); client.off('Page.screencastFrame', on); return frames.slice().sort((a, b) => a.wall - b.wall); } };
+}
+/* each band's detail: the share of its pixels with a luminance step of FLING_FILM.edge or more to the right or below */
+export function filmBands(img, rect, bands = FLING_FILM.bands) {
+	const h = (rect.y1 - rect.y0) / bands, out = [], w = img.width, d = img.data, T = FLING_FILM.edge;
+	const lum = (x, y) => { const i = (y * w + x) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
+	for (let k = 0; k < bands; k++) {
+		const y0 = rect.y0 + Math.round(k * h), y1 = rect.y0 + Math.round((k + 1) * h);
+		let n = 0, edges = 0;
+		for (let y = y0; y < y1 - 1; y++) for (let x = rect.x0; x < rect.x1 - 1; x++) {
+			const l = lum(x, y);
+			n++; if (Math.abs(l - lum(x + 1, y)) >= T || Math.abs(l - lum(x, y + 1)) >= T) edges++;
+		}
+		out.push(n ? +(edges / n).toFixed(4) : 0);
+	}
+	return out;
+}
+/* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
+   are the input and Code chapter commit times on the capture clock (epoch ms). */
+export function flingFilm(frames, { box, view, wheel, commit = wheel }) {
+	if (!frames || !frames.length || !box || !view || !(wheel > 0)) return { frames: frames ? frames.length : 0 };
+	const imgs = frames.map((f) => decodePng(f.png)), sx = imgs[0].width / view.width, sy = imgs[0].height / view.height, i = FLING_FILM.inset;
+	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
+	const rows = frames.map((f, k) => ({ i: k, dt: +(f.wall - wheel).toFixed(1), bands: filmBands(imgs[k], rect), quarters: filmBands(imgs[k], rect, 4) }));
+	const lastRow = rows.at(-1), settled = lastRow.bands, judged = settled.filter((v) => v >= FLING_FILM.floor).length;
+	const judgedQuarters = lastRow.quarters.filter((v) => v >= FLING_FILM.floor).length;
+	const before = rows.findLast((r) => frames[r.i].wall < wheel && r.bands.some((v) => v >= FLING_FILM.floor));
+	const after = rows.filter((r) => frames[r.i].wall >= wheel);
+	const watched = rows.filter((r) => frames[r.i].wall >= Math.min(commit, wheel));
+	/* moved: the frame differs from the last frame before the wheel in at least half as many pixels as the settled frame
+	   does (a hover or a caret changes a few rows, the scroll changes the view) */
+	const src = before ? imgs[before.i] : null, last = imgs.at(-1);
+	const diff = (img) => { let n = 0, d = 0; for (let y = rect.y0; y < rect.y1; y += 2) for (let x = rect.x0; x < rect.x1; x += 2) { const p = (y * img.width + x) * 4; n++; if (Math.max(Math.abs(img.data[p] - src.data[p]), Math.abs(img.data[p + 1] - src.data[p + 1]), Math.abs(img.data[p + 2] - src.data[p + 2])) > 24) d++; } return n ? d / n : 0; };
+	/* FO-248P: a frame after the input that is still the source view (under FLING_FILM.held of its pixels changed) is the
+	   view held while the page works, not a blank: Home from the end of a page holds the end view, whose foot is empty,
+	   and that view reads as unfilled against the settled top view. A blank never matches a source view with rows. */
+	for (const r of watched) {
+		const reference = frames[r.i].wall < wheel ? before || lastRow : lastRow;
+		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
+			|| r.bands.some((v, k) => reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
+			&& !(src && frames[r.i].wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
+	}
+	const moved = src ? diff(last) : 0;
+	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
+	/* The marker prompts frames at vsync, but CDP can omit display frames. Keep the three-capture-median
+	   gate around arrival. Even in an accepted gap, a blank shorter than about two capture intervals can
+	   go unwitnessed. The shortest real blank was one display frame (batch-21 RTX, frame 892). */
+	const gaps = after.slice(1).map((r, k) => +(r.dt - after[k].dt).toFixed(1));
+	const sortedGaps = gaps.slice().sort((x, y) => x - y), median = sortedGaps.length ? sortedGaps[sortedGaps.length >> 1] : null;
+	const span = dest && before ? rows.slice(before.i, Math.min(rows.length, dest.i + 2)) : [];
+	const spanGaps = span.slice(1).map((r, k) => r.dt - span[k].dt);
+	const spanGap = spanGaps.length ? Math.max(...spanGaps) : null;
+	const resolved = median > 0 && spanGap != null && spanGap <= 3 * median;
+	const estimate = (gap) => Math.max(0, Math.round(gap / median) - 1);
+	const unwitnessed = median > 0 ? watched.reduce((n, r) => n + (r.i ? estimate(r.dt - rows[r.i - 1].dt) : 0), 0) : null;
+	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, source: before ? before.bands : null,
+		after: after.length, dest, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
+		timeline: rows.filter((r) => r.dt > -250 && r.dt < 500).map((r) => `${r.dt}:${r.bands.map((v) => Math.round(v * 1000)).join('/')}${r.bad ? '!' : ''}`).join(' '),
+		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), maxGap: gaps.length ? Math.max(...gaps) : null };
+}
 /* R93 #4's fling rows (exported for tools/settings-chapter.selftest.mjs). R97 #3: Terminal look must still be pending
    when the wheel is delivered (the commit's sample is logged only), and the scroll frame's sample must have Terminal look
-   in view, so the empty-list row has the pending target in front of it. */
-export function flingVerdict(r) {
+   in view, so the empty-list row has the pending target in front of it. FO-245: the frames on screen are judged by
+   flingFilm; a missing film, a settled view without two banded rows or no destination frame cannot pass.
+   FO-245 round 3 (A245 high finding 1): two more routes land on the chapter's last page, Containers (code-reference),
+   while it is still an unmounted placeholder: a single long wheel to the bottom of a fresh Code & Tools, and End from
+   it. Their target is that page: unmounted when the input is delivered (r.wheelTargetPending; r.wheelPending counts the
+   chapter's unmounted pages), in view in the sampled scroll frame, and no visible list or unmounted page in that frame.
+   The input's delivery time and position keep the names wheel, wheelEpoch and wheelTop for the End key too. */
+export const FLING_ROUTES = {
+	terminal: { input: 'wheel', target: 'Terminal look', pending: 'the wheel was delivered with Terminal look pending',
+		travel: 'a real wheel crossed at least one viewport and brought Terminal look into view', empty: 'no visible list is empty at the scroll frame' },
+	'wheel-bottom': { input: 'wheel', target: 'the last page (Containers)', pending: 'a single long wheel to the bottom was delivered with the last page (Containers) unmounted',
+		travel: 'the long wheel crossed at least one viewport and brought the last page into view', empty: 'no visible list or unmounted page is empty at the scroll frame' },
+	end: { input: 'End', target: 'the last page (Containers)', pending: 'End was delivered with the last page (Containers) unmounted',
+		travel: 'End crossed at least one viewport and brought the last page into view', empty: 'no visible list or unmounted page is empty at the scroll frame' },
+	/* FO-245 round 4 (R143 high): End after a click on the document's plain text. Focus is then on the page's body, so
+	   only Chrome's last-clicked scroller ties the key to the document; the route needs that focus at the key.
+	   FO-245 round 5: 'end' and 'end-text' were kept for FO-248 but not registered as tests; FO-248P registers both again
+	   (see the test list). */
+	'end-text': { input: 'End', focus: 'body', target: 'the last page (Containers)', pending: 'End after a click on the document\'s plain text was delivered with focus on the page body and the last page (Containers) unmounted',
+		travel: 'End crossed at least one viewport and brought the last page into view', empty: 'no visible list or unmounted page is empty at the scroll frame' },
+	/* FO-248P: Home back up a fresh Code & Tools. A trusted End first (it leaves the pages between unmounted: the fix mounts
+	   only the end pages, main's smooth End only those its observer reached), then, once the document has held still, a
+	   trusted click on plain text of that view (focus on the body) and a trusted Home. The target is the chapter's first
+	   page; the precondition is unmounted pages between the view and it when Home is delivered. Upward: the travel is
+	   measured up from the key's position. */
+	home: { input: 'Home', up: true, focus: 'body', target: 'the first page', pending: 'Home after End and a text click was delivered with focus on the page body and unmounted pages between the view and the first page',
+		travel: 'Home crossed at least one viewport and brought the first page into view', empty: 'no visible list or unmounted page is empty at the scroll frame' }
+};
+export function flingVerdict(r, film, route = 'terminal') {
+	const R = FLING_ROUTES[route] || FLING_ROUTES.terminal, input = R.input === 'wheel' ? 'wheel' : `${R.input} key`;
+	const f = film && film.settled ? film : { frames: film ? film.frames : 0, bad: [], unread: true };
+	const shown = (x) => x ? `frame ${x.i} at ${x.dt} ms [${x.bands.join(', ')}]` : 'none';
 	return [
-		{ name: 'the wheel was delivered with Terminal look pending', ok: !!r.wheel && r.wheelPending > 0 && r.wheelTargetPending === true,
-			detail: r.wheel ? `at wheel delivery ${r.wheelPending} lists pending, Terminal look pending ${r.wheelTargetPending} (at commit ${r.pending}, ${r.targetPending})` : 'no wheel event was seen after the commit' },
-		{ name: 'a real wheel crossed at least one viewport and brought Terminal look into view', ok: !!r.sampled && r.moved >= r.height && r.targetInView === true,
-			detail: r.sampled ? `moved ${r.moved} px of a ${r.height} px view; Terminal look in view ${!!r.targetInView}` : `no scroll-frame sample with Terminal look in view (${r.framesBefore || 0} scroll frames past one viewport without it)` },
-		{ name: 'no visible list is empty at the scroll frame', ok: !!r.sampled && r.empty.length === 0, detail: (r.empty || []).join(',') || 'no scroll-frame sample' }
+		{ name: R.pending, ok: !!r.wheel && r.wheelPending > 0 && r.wheelTargetPending === true && (!R.focus || r.wheelFocus === R.focus),
+			detail: r.wheel ? `at ${input} delivery ${r.wheelPending} ${route === 'terminal' ? 'lists' : 'pages'} pending, ${R.target} pending ${r.wheelTargetPending}${R.focus ? `, focus on ${r.wheelFocus || 'unknown'}` : ''} (at commit ${r.pending}, ${r.targetPending})` : `no ${input} event was seen after the commit` },
+		{ name: R.travel, ok: !!r.sampled && (R.up ? -r.moved : r.moved) >= r.height && r.targetInView === true,
+			detail: r.sampled ? `moved ${r.moved} px of a ${r.height} px view; ${R.target} in view ${!!r.targetInView}` : `no scroll-frame sample with ${R.target} in view (${r.framesBefore || 0} scroll frames past one viewport without it)` },
+		{ name: R.empty, ok: !!r.sampled && Array.isArray(r.empty) && r.empty.length === 0, detail: (r.empty || []).join(',') || 'no scroll-frame sample' },
+		{ name: `no blank or unfilled frames from the Code chapter commit through the ${input} and settle (screencast pixels)`,
+			ok: f.frames > 0 && f.judgedQuarters >= 2 && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
+			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
 	];
+}
+/* A blank in any attempt fails. Retry a clean unresolved capture or a Terminal look fill that finished
+   between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
+   and filled rows. At least one must actually exercise the pending target. */
+export const FLING_RETRY = { attempts: 5 };
+const CAPTURE_GAPS = 'capture gaps (host load or renderer stall)';
+const execFileAsync = promisify(execFile);
+
+async function readBrowserSlots(host) {
+	const { stdout } = await execFileAsync('browser-check', ['slots', '--host', host, '--json'], { timeout: 8000, maxBuffer: 256 * 1024 });
+	return JSON.parse(stdout);
+}
+
+export async function captureCpuDetail(host, readSlots = readBrowserSlots) {
+	if (!host) return '';
+	try {
+		const { rows } = await readSlots(host);
+		const state = rows?.find(({ machine }) => machine.name === host || machine.fleet === host)?.state;
+		if (!state || state.snapshot) return '';
+		const sample = [state.fleet_queue?.cpu, state.cpu].find((cpu) => Number.isFinite(cpu?.busy_pct));
+		if (!sample) return '';
+		const sampledFor = sample.covered_s ?? sample.sample_s;
+		return `browser host ${host} CPU ${sample.busy_pct}% busy${Number.isFinite(sampledFor) ? ` over ${sampledFor} s` : ''} (sampled after retries)`;
+	} catch {
+		return '';
+	}
+}
+export function flingAttempt(r, px, kind = 'terminal') {
+	const rows = flingVerdict(r, px, kind), bad = px && Array.isArray(px.bad) ? px.bad.length : 0;
+	const resolved = !!px && px.resolved === true, route = rows.slice(0, 3).every((x) => x.ok);
+	const idleFilled = kind === 'terminal' && r.committed && r.targetPending === true && r.wheel > 0 &&
+		r.wheelTargetPending === false && rows[1].ok && rows[2].ok;
+	return { rows, bad, resolved, route, idleFilled, retry: bad === 0 && (idleFilled || (route && !resolved)),
+		gap: px && px.spanGap != null ? px.spanGap : null, median: px && px.median != null ? px.median : null, frames: px ? px.frames || 0 : 0 };
+}
+export function flingAttemptLine(a) {
+	return `${a.resolved ? 'resolved' : 'not resolved'}, span gap ${a.gap} ms / median ${a.median} ms (${a.frames} frames), ${a.bad} bad frame(s)${a.idleFilled ? ', Terminal look filled before the wheel' : a.route ? '' : ', a wheel, travel or target row failed'}${a.retry ? ' -> retry' : ' -> decides'}`;
+}
+/* attempt(k) drives the route once and returns { r, px } (the page recorder's state and flingFilm's reading) */
+export async function retryFling(attempt, max = FLING_RETRY.attempts, route = 'terminal') {
+	const out = [];
+	for (let k = 1; k <= max; k++) {
+		const { r, px } = await attempt(k);
+		const a = { k, r, px, ...flingAttempt(r, px, route) };
+		out.push(a);
+		if (!a.retry) break;
+	}
+	return out;
+}
+export function flingRetryVerdict(list, route = 'terminal') {
+	if (!list || !list.length) return flingVerdict({}, null, route).map((row) => ({ ...row, ok: false, detail: 'no fling attempt ran' }));
+	const used = list.at(-1), log = list.map((a) => `attempt ${a.k}: ${flingAttemptLine(a)}`).join('; ');
+	const anyBad = list.some((a) => a.bad > 0);
+	const captureGaps = list.length === FLING_RETRY.attempts && list.every((a) => a.route && !a.resolved && a.bad === 0);
+	return used.rows.map((row, i) => {
+		if (i < 3) {
+			const ok = row.ok && list.every((a) => a.rows[i].ok || (i === 0 && a.idleFilled));
+			return { ...row, ok, detail: `${row.detail} (attempt ${used.k} of ${list.length})` };
+		}
+		const detail = `${row.detail}; ${list.length} attempt(s), at most ${FLING_RETRY.attempts}: ${log}`;
+		if (captureGaps) {
+			const kind = CAPTURE_GAPS;
+			const gaps = list.map((a) => `${a.gap ?? 'unmeasured'} / ${a.median ?? 'unmeasured'}`).join(', ');
+			return { kind, name: `${kind}: ${row.name}`, ok: false, detail: `${kind}: ${list.length} attempts unresolved, 0 bad frames, gaps ${gaps} ms (span / median); ${detail}` };
+		}
+		return { ...row, ok: row.ok && used.route && used.resolved && !anyBad, detail };
+	});
 }
 /* R132-FOLLOWUPS 3 (exported for tools/settings-chapter.selftest.mjs): the fling scroll gate. Only a scroll after the
    delivered wheel arms the sample, and the travel credited to the wheel is measured from its delivery position
@@ -456,72 +645,164 @@ async function restoredFocusRow(t, f, surface, dir) {
 }
 
 /* R92 P1: search lands at Spelling with the later More options groups still pending. Observe the real opening
-   animation without delaying any callback: its last height must match the filled body's natural scrollHeight.
+   animation without delaying any callback and judge the box it paints: the box its final keyframe gives the body
+   must be the box the body rests at once the opening has ended, within 1 px (PM7PERF-R92-ENDPOINT-BOX). A box's
+   scrollable overflow, which this row compared before, counts the translateY(10px) the reveal puts on a section it
+   has not shown yet, so it moved by 10 px with the reveal's timing and the row flipped between pass and fail.
+   Glass adds PM7PERF-R92-GLASS-ADOPTION: a section keeps its 1 px border until glass.js adopts it, the opening
+   measured the body while it still had them, and the panel snapped 2 px a section at its end. So the row reads the
+   sections in the opening's first frame, requires every one of them borderless there whether or not it is adopted,
+   and in Glass requires the opening to have been taken while at least one was still unadopted: a page that let every
+   section adopt first (d567723d68, Glass-only order) opened 4 px too tall and passed as though it were fixed.
    Main is the eager control; a page with the first-screen wrapper must prove pending groups at the click. */
 const ARM_MORE = () => {
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
-	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), clicked: false, done: false, animations: 0 };
-	const collect = (body) => {
-		R.natural = body.scrollHeight;
-		R.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
-		const b = body.getBoundingClientRect(), end = R.endpoint ?? R.natural;
-		R.bodyHeight = b.height;
+	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), attempts: [] };
+	/* A box at a given height: put the height on the element for one read and take it off again in the same task, so
+	   no frame is painted with it. The rect, not scrollHeight: a section the reveal has not shown yet is translated
+	   10 px down, which is inside a box's scrollable overflow but outside its painted box. */
+	const boxOf = (n) => { const b = n.getBoundingClientRect(); return { width: b.width, height: b.height }; };
+	const boxAt = (n, height) => {
+		const prev = n.style.height;
+		n.style.height = height + 'px';
+		const b = boxOf(n);
+		n.style.height = prev;
+		return b;
+	};
+	/* How far down an element is drawn by the reveal: the section it belongs to carries translateY(10px) while it
+	   waits (`will-reveal`) and animates it away over 260 ms (`is-revealed`), so the current matrix is the offset,
+	   whether a class or the running animation put it there. */
+	const revealShift = (n) => {
+		const blk = n.closest('.section-block'), t = blk && getComputedStyle(blk).transform;
+		if (!t || t === 'none') return 0;
+		const v = t.slice(t.indexOf('(') + 1, t.lastIndexOf(')')).split(',').map(Number);
+		return (v.length === 16 ? v[13] : v[5]) || 0;
+	};
+	/* What the opening's body holds of Glass: glass.js adopts a section a frame or more after the frame the
+	   disclosure opens in and leaves data-lg-kind on it, and a section carries no border from its adoption on (on a
+	   page with the Glass fix, from the first frame at all). Read in the opening's first frame. */
+	const readSections = (body) => {
+		const cards = [...body.querySelectorAll('section.settings-section')].map(s => {
+			const cs = getComputedStyle(s);
+			return {
+				id: s.getAttribute('data-section-id') || s.id || '(no id)',
+				adopted: s.hasAttribute('data-lg-kind'),
+				borders: ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs.getPropertyValue('border-' + k.toLowerCase() + '-width')) || 0)
+			};
+		});
+		return { cards, widest: cards.reduce((w, c) => Math.max(w, ...c.borders), 0), unadopted: cards.filter(c => !c.adopted).length };
+	};
+	const collect = (body, A) => {
+		A.natural = body.scrollHeight;
+		A.pendingEnd = body.querySelectorAll('[data-o55-fill="pending"]').length;
+		const b = body.getBoundingClientRect(), end = A.endpoint ?? A.natural;
+		A.bodyHeight = b.height;
 		const rows = [...body.querySelectorAll('.setting-row')].filter(n => n.getBoundingClientRect().height > 0);
-		R.rows = rows.length;
-		/* The endpoint is the opening's final clip box; checking only the post-animation box hides a snap. */
-		R.clipped = rows.filter(n => { const r = n.getBoundingClientRect(); return r.top < b.top - 1 || r.bottom > b.top + end + 1; }).map(n => ({id:n.id, top:n.getBoundingClientRect().top-b.top, bottom:n.getBoundingClientRect().bottom-b.top}));
-		R.done = true;
+		A.rows = rows.length;
+		/* The endpoint is the opening's final clip box, so a row past it is clipped even if the box later grows; but a
+		   section the reveal has not finished showing is drawn that much lower, and the opening's end (245-255 ms) can
+		   come before the reveal's 260 ms, so the shift is taken off before a row is called clipped. */
+		A.clipped = rows.map(n => { const r = n.getBoundingClientRect(), ty = revealShift(n); return {id:n.id, top:r.top-ty-b.top, bottom:r.bottom-ty-b.top}; }).filter(r => r.top < -1 || r.bottom > end + 1);
+		/* What the opening's last frame paints: its final keyframe applied to the body, which keeps that height once the
+		   animation has finished (a running animation overrides the element's own height). */
+		if (A.animations && Number.isFinite(A.endpoint)) A.endBox = boxAt(body, A.endpoint);
+		/* The box the body rests at, read two frames after the opening ended, when the animation no longer applies. */
+		requestAnimationFrame(() => requestAnimationFrame(() => { A.rest = boxOf(body); A.done = true; }));
 	};
 	const click = e => {
 		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary');
 		if (!sum || !root.contains(sum) || sum.parentElement.open) return;
-		const d = sum.parentElement;
-		R.clicked = true; R.pendingClick = d.querySelectorAll('[data-o55-fill="pending"]').length;
-		R.closedClick = !d.open;
-		R.reduced = document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-		/* Native Reduced Motion has no animation; toggle is delivered after its default action/fill. */
-		if (R.reduced) d.addEventListener('toggle', () => queueMicrotask(() => collect(d.querySelector(':scope > .pm51-advanced-body'))), { once: true });
+		const d = sum.parentElement, body = d.querySelector(':scope > .pm51-advanced-body');
+		/* every opening is its own attempt, so a retry inherits nothing from the opening before it */
+		const A = { n: R.attempts.length + 1, deferred: R.deferred, closedClick: !d.open, animations: 0 };
+		A.pendingClick = d.querySelectorAll('[data-o55-fill="pending"]').length;
+		A.reduced = document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+		R.attempts.push(A); R.pending = A;
+		/* The click's first frame, scheduled here so it is the same frame whichever way the product opens: with its own
+		   animation (the hook below records it) or natively under Reduced Motion. The sections are read as that frame is
+		   painted, and a native opening is collected from there. Reading them after the async `toggle` task instead let
+		   glass.js adopt in half the Reduced Motion cells, and the Glass rows then had nothing to measure. */
+		requestAnimationFrame(() => { A.sections = readSections(body); if (!A.animations) collect(body, A); });
 	};
 	window.addEventListener('click', click, true);
 	const beforeDefault = e => {
-		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary');
-		if (R.clicked && sum && root.contains(sum)) R.pendingBeforeDefault = sum.parentElement.querySelectorAll('[data-o55-fill="pending"]').length;
+		const sum = e.target.closest && e.target.closest('details.pm51-advanced > summary'), A = R.pending;
+		if (A && sum && root.contains(sum) && A.pendingBeforeDefault === undefined) A.pendingBeforeDefault = sum.parentElement.querySelectorAll('[data-o55-fill="pending"]').length;
 	};
 	document.addEventListener('click', beforeDefault);
 	Element.prototype.animate = function () {
-		const a = animate.apply(this, arguments);
-		if (R.clicked && this.matches('.pm51-advanced-body')) {
-			R.animations++; R.endpoint = parseFloat(a.effect.getKeyframes().at(-1).height);
-			a.finished.then(() => queueMicrotask(() => collect(this)), () => { R.cancelled = true; R.done = true; });
+		const a = animate.apply(this, arguments), A = R.pending;
+		if (A && !A.animations && this.matches('.pm51-advanced-body')) {
+			const body = this;
+			A.animations = 1; A.endpoint = parseFloat(a.effect.getKeyframes().at(-1).height);
+			/* the opening's first animation frame: the frame the body's sections are first painted in */
+			requestAnimationFrame(() => { A.sections = readSections(body); });
+			a.finished.then(() => queueMicrotask(() => collect(body, A)), () => { A.cancelled = true; A.done = true; });
 		}
 		return a;
 	};
 	R.stop = () => { window.removeEventListener('click', click, true); document.removeEventListener('click', beforeDefault); Element.prototype.animate = animate; };
 };
-async function moreOptionsRow(t, f, label, expectedReduced) {
-	await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
-	await t.page.waitForTimeout(700);
-	await f.locator('#pm-settings-root [data-global-search]').fill('general.interaction.spellcheck-words');
-	const result = f.locator('[data-search-result="setting"][data-search-payload*="general.interaction.spellcheck-words"]').first();
-	await result.waitFor({ state: 'visible', timeout: 5000 });
+async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 	await f.evaluate(ARM_MORE);
-	try {
+	/* One landing: Code & Tools, the Spelling row through the search, then the summary's native click that opens More
+	   options. From the second try on the chapter is rebuilt by a trip through General first, so the sections the
+	   opening gets carry no adoption from an opening before it. */
+	const opening = async (n) => {
+		if (n > 1) {
+			await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click();
+			await t.page.waitForTimeout(1500);
+		}
+		await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+		await t.page.waitForTimeout(700);
+		await f.locator('#pm-settings-root [data-global-search]').fill('general.interaction.spellcheck-words');
+		const result = f.locator('[data-search-result="setting"][data-search-payload*="general.interaction.spellcheck-words"]').first();
+		await result.waitFor({ state: 'visible', timeout: 5000 });
 		await result.click();
 		/* Deliver the summary's native click promptly, without a mouse focus scroll changing which sections reveal.
 		   This invokes the existing disclosure/default action; it does not call a fill or animation implementation. */
-		await f.locator('#workspace-stage details.pm51-advanced > summary').first().evaluate(n => n.click());
-		await f.waitForFunction(() => window.__pscMore.done, null, { timeout: 5000 }).catch(() => {});
-		const r = await f.evaluate(() => { const { stop, ...r } = window.__pscMore; return r; });
-		t.log(`${label}: deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, clipped ${JSON.stringify(r.clipped)}`);
-		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, r.clicked && r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify(r));
-		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify(r));
-		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify(r));
+		await f.locator('#workspace-stage details.pm51-advanced > summary').first().evaluate(node => node.click());
+		await f.waitForFunction(n => { const a = window.__pscMore.attempts; return a.length >= n && !!a[n - 1].done; }, n, { timeout: 20000 }).catch(() => {});
+		return f.evaluate(n => window.__pscMore.attempts[n - 1] || null, n);
+	};
+	try {
+		/* An opening is only worth judging if it was measured at all (the product's own opening animation ran and the
+		   body's sections were read in its first frame) and, in Glass, if Glass had not adopted them all before it was
+		   measured. A try that gives neither is not a pass: the opening is taken again from a rebuilt chapter, up to 3
+		   times, and never measuring one before adoption is a fail, never a pass. */
+		const tried = [];
+		let r = null;
+		const measured = (x) => !!(x && x.done && !x.cancelled && x.sections && (x.reduced || x.animations === 1));
+		for (let n = 1; n <= 3; n++) {
+			r = (await opening(n)) || {};
+			tried.push(`#${n} ${r.sections ? `${r.sections.unadopted} of ${r.sections.cards.length} unadopted, widest border ${r.sections.widest}px` : 'no sections read'}${r.animations ? '' : ', no opening animation'}`);
+			if (measured(r) && (!glass || r.sections.unadopted > 0)) break;
+			t.log(`${label}: opening ${n} was not usable (${r.sections ? `every section already adopted by Glass (${r.sections.unadopted} unadopted)` : `no sections were read${r.animations ? '' : ' and the product opened without an animation'}`}); taking the opening again from a rebuilt chapter`);
+		}
+		const couldMeasure = !glass || !!(measured(r) && r.sections && r.sections.unadopted > 0);
+		const sections = (r.sections && r.sections.cards) || [];
+		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
+		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
+		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, !!r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify({ opening: r.n, tried, pendingClick: r.pendingClick, closedClick: r.closedClick }));
+		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify({ opening: r.n, pendingBeforeDefault: r.pendingBeforeDefault }));
+		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify({ opening: r.n, done: r.done, cancelled: r.cancelled, pendingEnd: r.pendingEnd, rows: r.rows }));
 		await t.check(`${label}: disclosure uses the requested motion state`, r.reduced === expectedReduced, `requested ${expectedReduced}, observed ${r.reduced}`);
-		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && Math.abs(r.endpoint - r.natural) <= 1, `endpoint ${r.endpoint}; natural ${r.natural}; animations ${r.animations}`);
+		if (glass) {
+			/* A section's 1 px border is what the opening measured before the Glass fix: it must be gone in the first
+			   frame the opening is painted in, adopted or not, and the reading must have been taken before adoption. */
+			const bordered = sections.filter(c => c.borders.some(w => w > 0));
+			await t.check(`${label}: no Glass section in the More options body has a border in the opening's first frame`, couldMeasure && sections.length > 0 && bordered.length === 0,
+				!sections.length ? 'no section.settings-section was found in the More options body' : !couldMeasure ? `could not measure before adoption: every opening (${tried.join('; ')}) met all sections adopted` : bordered.map(c => `${c.id} ${c.borders.join('/')}px${c.adopted ? ' (adopted)' : ''}`).join('; '));
+			await t.check(`${label}: the opening was measured before Glass adopted a section`, couldMeasure,
+				couldMeasure ? `${sections.filter(c => !c.adopted).length} of ${sections.length} sections were still unadopted in the opening's first frame (${tried.join('; ')})` : `could not measure before adoption after ${tried.length} openings: ${tried.join('; ')}`);
+		}
+		/* Judged on the box the last frame paints against the box the body rests at, both read as rects: an un-revealed
+		   section's translateY(10px) is in scrollHeight but not in either box, so the row no longer follows the reveal's
+		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
+		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
 		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0, JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish'));
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
-
 // PM7PERF-SETCHAPTER-SELECTALL-MAC-KEY-REMOTE: Playwright resolves ControlOrMeta on the DRIVER's platform, so a
 // Linux driver sent Control+A to Mac Chrome and the five native selection rows failed (astra-max-15: Command+A
 // selected Terminal colors and the editing words in all four native editor controls on both pages). Choose the
@@ -766,80 +1047,986 @@ for (const surface of ['normal','sandbox']) {
 		}
 	};
 }
-for (const surface of ['normal', 'sandbox']) {
-	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame (${surface})`] = async (t) => {
-		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
-		await t.viewport(1920, 1080); await muteSound(t.page);
-		await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
-		const f = await t.app.open({sandbox:surface === 'sandbox'});
-		await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
-		for (const look of ['basic-dark','nier-light']) {
-			await setLookBySetting(t,f,look);
-			if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
+/* FO-245 round 3: the looks every fling route runs in. Glass Dark and Glass Light are in by default (A245 high finding 2:
+   their wallpaper passed the round 1 reading with no row on screen); `--set flingLooks=all` runs all ten looks,
+   `--set flingLooks=a,b` any of them. */
+export const FLING_LOOKS = ['basic-dark', 'nier-light', 'glass-dark', 'glass-light'];
+export const flingLooks = (arg) => !arg ? FLING_LOOKS.slice() : String(arg) === 'all' ? ALL.slice() : String(arg).split(',').map((s) => s.trim()).filter((l) => ALL.includes(l));
+/* FO-245 round 4 (R143 medium 2, exported for tools/settings-chapter.selftest.mjs): End on a focused tab of a fresh
+   AI & Providers belongs to the tab list, as on main: the last tab is selected and focused, still in view, and the
+   document does not move. Round 3's End/Home listener ran in the capture phase before the tab list and jumped the
+   document 2,023 px to the chapter's end. The precondition is the chapter still having unmounted pages at the key, which
+   is when that listener acts. */
+export const TAB_END_TRAVEL = 2;
+export function tabEndVerdict(r) {
+	const ok0 = !!r && !!r.key && r.focusTab === true && r.coldAtKey > 0 && r.tabs > 1 && r.startIndex >= 0 && r.startIndex < r.tabs - 1;
+	return [
+		{ name: 'End reached a focused tab, not the last, while the chapter still had unmounted pages', ok: ok0,
+			detail: !r || !r.key ? 'no trusted End was seen on the tab' : `focus on a tab ${r.focusTab}, tab ${r.startIndex + 1} of ${r.tabs}, ${r.coldAtKey} unmounted page(s) at the key` },
+		{ name: 'End on a focused tab selects and focuses the last tab, which stays in view', ok: ok0 && r.lastSelected === true && r.lastFocused === true && r.lastInView === true,
+			detail: r ? `last tab selected ${r.lastSelected}, focused ${r.lastFocused}, in view ${r.lastInView}; focus after on ${r.focusAfter}` : 'no reading' },
+		{ name: `End on a focused tab leaves the document where it was (within ${TAB_END_TRAVEL} px)`, ok: ok0 && r.maxTravel != null && r.maxTravel <= TAB_END_TRAVEL,
+			detail: r ? `the document moved at most ${r.maxTravel} px (${r.scrolls} scroll events), ended ${r.travel} px from where it was` : 'no reading' }
+	];
+}
+export async function tabEndRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
+	await f.locator('#pm-settings-root .domain-link[data-domain="ai"]').first().click();
+	await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='ai',null,{timeout:5000}).catch(()=>{});
+	await t.page.waitForTimeout(700);
+	const pre = await f.evaluate(() => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),v=sc.getBoundingClientRect();
+		const tab=[...sc.querySelectorAll('[role="tablist"] [role="tab"]')].find(x=>{const r=x.getBoundingClientRect(),l=[...x.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];return r.height>0&&r.top>=v.top&&r.bottom<=v.bottom&&l.indexOf(x)<l.length-1&&getComputedStyle(x).visibility==='visible';});
+		if(!tab)return {tab:null};
+		tab.focus({preventScroll:true});
+		const list=[...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+		const R=window.__pscTab={key:false,start:sc.scrollTop,maxTravel:0,scrolls:0,tabs:list.length,startIndex:list.indexOf(tab),manager:tab.dataset.manager||null};
+		const key=e=>{if(e.key!=='End'||!e.isTrusted||R.key)return;R.key=true;R.focusTab=document.activeElement===tab;R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;};
+		const scroll=e=>{if(e.target.id!=='settings-document')return;R.scrolls++;R.maxTravel=Math.max(R.maxTravel,Math.round(Math.abs(e.target.scrollTop-R.start)));};
+		window.addEventListener('keydown',key,{capture:true,passive:true});window.addEventListener('scroll',scroll,true);
+		R.stop=()=>{window.removeEventListener('keydown',key,{capture:true,passive:true});window.removeEventListener('scroll',scroll,true);};
+		return {tab:tab.id||tab.textContent.trim(),focused:document.activeElement===tab};
+	});
+	if (!pre.tab) { await t.check(`${surface}: AI & Providers shows a tab list in its first view`, false, 'no tab, other than a last one, in the first view'); return; }
+	await t.page.keyboard.press('End');
+	await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc&&sc.scrollTop,t0=performance.now();const step=()=>{if(!sc)return res(true);if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).catch(()=>{});
+	const r = await f.evaluate(() => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),R=window.__pscTab;R.stop();
+		const a=document.activeElement,list=a&&a.closest?a.closest('[role="tablist"]'):null,tabs=list?[...list.querySelectorAll('[role="tab"]')]:[];
+		const mgr=R.manager?sc.querySelector(`[data-pm51-manager="${CSS.escape(R.manager)}"]`):null;
+		const all=mgr?[...mgr.querySelectorAll('[role="tablist"] [role="tab"]')]:tabs,last=all[all.length-1];
+		const v=sc.getBoundingClientRect(),b=last?last.getBoundingClientRect():null;
+		const {stop,...out}=R;
+		return {...out,travel:Math.round(sc.scrollTop-R.start),lastSelected:!!last&&last.getAttribute('aria-selected')==='true',lastFocused:!!last&&a===last,
+			lastInView:!!b&&b.height>0&&b.top>=v.top&&b.bottom<=v.bottom,focusAfter:a?a.tagName.toLowerCase()+(a.id?'#'+a.id:''):'none'};
+	});
+	t.log(`${surface} End on a focused tab (${pre.tab}): ${JSON.stringify(r)}`);
+	for (const row of tabEndVerdict(r)) await t.check(`${surface}: ${row.name}`,row.ok,row.detail);
+}
+/* FO-245 round 5 (R144, exported for tools/settings-chapter.selftest.mjs): two more widgets whose own End/Home round
+   4's listener overrode. Main is the reference for both; the precondition is the chapter still having unmounted pages at
+   the key, which is when that listener acted.
+   - The AI & Providers roster (.roster-list) is its own scroller. End after a click on a provider row scrolls the roster
+     to its end (main: 487 px) and leaves the document where it was; r4 jumped the document 5,169-5,235 px to the
+     chapter's end and left the roster where it was.
+   - The General wallpaper picker's tiles (.wpk-row .wpk-tile, radios) take Home in a delegated keydown listener on
+     document, which ran after r4's. After a real wheel down to the picker and a click on its first tile, Home keeps the
+     focus on that tile and the document where it was (main: still at about 480 px); r4 jumped it to the chapter's top. */
+export const GUARD_TRAVEL = 2;
+export const ROSTER_MIN_ROOM = 40;
+export const WPK_MIN_TOP = 100;
+export function rosterEndVerdict(r) {
+	const ok0 = !!r && !!r.key && r.focusRoster === true && r.coldAtKey > 0 && r.rosterRoom > ROSTER_MIN_ROOM;
+	return [
+		{ name: 'End reached a focused provider row of the roster, with room to scroll the roster and unmounted pages in the chapter', ok: ok0,
+			detail: !r || !r.key ? 'no trusted End was seen on the roster' : `focus in the roster ${r.focusRoster} (${r.focusAtKey}), the roster could scroll ${r.rosterRoom} px more, ${r.coldAtKey} unmounted page(s) at the key` },
+		{ name: `End on a provider row scrolls the roster to its end (within ${GUARD_TRAVEL} px)`, ok: ok0 && r.rosterEnd != null && r.rosterMax != null && r.rosterEnd > r.rosterStart && r.rosterMax - r.rosterEnd <= GUARD_TRAVEL,
+			detail: r ? `the roster went from ${r.rosterStart} to ${r.rosterEnd} px of ${r.rosterMax}` : 'no reading' },
+		{ name: `End on a provider row leaves the document where it was (within ${GUARD_TRAVEL} px)`, ok: ok0 && r.maxTravel != null && r.maxTravel <= GUARD_TRAVEL,
+			detail: r ? `the document moved at most ${r.maxTravel} px (${r.scrolls} scroll events), ended ${r.travel} px from where it was` : 'no reading' }
+	];
+}
+export function wpkHomeVerdict(r) {
+	const ok0 = !!r && !!r.key && r.focusFirst === true && r.coldAtKey > 0 && r.startTop >= WPK_MIN_TOP && r.wheels > 0;
+	return [
+		{ name: 'Home reached the wallpaper picker\'s focused first tile after a real wheel, with the document scrolled and unmounted pages in the chapter', ok: ok0,
+			detail: !r || !r.key ? 'no trusted Home was seen on the picker' : `focus on the first tile ${r.focusFirst}, the document at ${r.startTop} px after ${r.wheels} wheel step(s), ${r.coldAtKey} unmounted page(s) at the key` },
+		{ name: 'Home on the first tile keeps the focus on it, chosen', ok: ok0 && r.firstFocused === true && r.firstChecked === true,
+			detail: r ? `the first tile focused ${r.firstFocused}, checked ${r.firstChecked}; focus after on ${r.focusAfter}` : 'no reading' },
+		{ name: `Home on the wallpaper picker leaves the document where it was (within ${GUARD_TRAVEL} px)`, ok: ok0 && r.maxTravel != null && r.maxTravel <= GUARD_TRAVEL,
+			detail: r ? `the document moved at most ${r.maxTravel} px (${r.scrolls} scroll events), ended ${r.travel} px from where it was` : 'no reading' }
+	];
+}
+/* one guard's page: the chapter fresh (entered from another one), at 1920x1080, with the run's motion */
+async function guardPage(t, surface, from, to) {
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	await f.locator(`#pm-settings-root .domain-link[data-domain="${from}"]`).first().click(); await t.page.waitForTimeout(700);
+	await f.locator(`#pm-settings-root .domain-link[data-domain="${to}"]`).first().click();
+	await f.waitForFunction((to)=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain===to,to,{timeout:5000}).catch(()=>{});
+	await t.page.waitForTimeout(700);
+	return f;
+}
+/* the document and the roster have both held still for a second of animation frames (a smooth End animates either) */
+const guardSettle = (f) => f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document'),rl=sc&&sc.querySelector('.roster-list');const at=()=>`${sc&&sc.scrollTop}/${rl&&rl.scrollTop}`;let top=at(),t0=performance.now();const step=()=>{if(!sc)return res(true);if(at()!==top){top=at();t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).catch(()=>{});
+export async function rosterEndRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await guardPage(t, surface, 'general', 'ai');
+	/* a provider row of the roster in view (in the roster's and the document's view), but not its last */
+	const found = await f.evaluate(() => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),rl=sc&&sc.querySelector('.roster-list');
+		if(!rl)return null;
+		const v=sc.getBoundingClientRect(),w=rl.getBoundingClientRect(),rows=[...rl.querySelectorAll('.resource-row')];
+		const row=rows.slice(0,-1).find(x=>{const r=x.getBoundingClientRect();return r.height>8&&r.top>=Math.max(v.top,w.top)&&r.bottom<=Math.min(v.bottom,w.bottom)&&getComputedStyle(x).visibility==='visible';});
+		if(!row)return {rows:rows.length};
+		row.setAttribute('data-psc-guard','');return {rows:rows.length};
+	});
+	if (!found || !(await f.locator('[data-psc-guard]').count())) { await t.check(`${surface}: AI & Providers shows a roster with a provider row in view`, false, found ? `${found.rows} provider rows, none but the last wholly in view` : 'no roster'); return; }
+	await f.locator('[data-psc-guard]').click({position:{x:12,y:8}});
+	await f.evaluate(()=>document.querySelector('[data-psc-guard]')?.removeAttribute('data-psc-guard'));
+	await t.page.waitForTimeout(500);
+	await f.evaluate(() => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),rl=sc.querySelector('.roster-list');
+		const R=window.__pscGuard={key:false,start:sc.scrollTop,maxTravel:0,scrolls:0};
+		const key=e=>{if(e.key!=='End'||!e.isTrusted||R.key)return;R.key=true;const a=document.activeElement;R.focusRoster=!!a&&rl.contains(a);R.focusAtKey=a?a.tagName.toLowerCase()+'.'+String(a.className).split(' ')[0]:'none';R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;R.rosterStart=Math.round(rl.scrollTop);R.rosterRoom=Math.round(rl.scrollHeight-rl.clientHeight-rl.scrollTop);R.start=sc.scrollTop;};
+		const scroll=e=>{if(e.target.id!=='settings-document')return;R.scrolls++;R.maxTravel=Math.max(R.maxTravel,Math.round(Math.abs(e.target.scrollTop-R.start)));};
+		window.addEventListener('keydown',key,{capture:true,passive:true});window.addEventListener('scroll',scroll,true);
+		R.stop=()=>{window.removeEventListener('keydown',key,{capture:true,passive:true});window.removeEventListener('scroll',scroll,true);};
+	});
+	await t.page.keyboard.press('End');
+	await guardSettle(f);
+	const r = await f.evaluate(() => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),rl=sc.querySelector('.roster-list'),R=window.__pscGuard;R.stop();
+		const {stop,...out}=R;
+		return {...out,travel:Math.round(sc.scrollTop-R.start),rosterEnd:rl?Math.round(rl.scrollTop):null,rosterMax:rl?Math.round(rl.scrollHeight-rl.clientHeight):null};
+	});
+	t.log(`${surface} End on the roster: ${JSON.stringify(r)}`);
+	for (const row of rosterEndVerdict(r)) await t.check(`${surface}: ${row.name}`,row.ok,row.detail);
+}
+export async function wpkHomeRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await guardPage(t, surface, 'code', 'general');
+	if (!(await f.locator('#pm-settings-root #settings-document .wpk-row .wpk-tile').count())) { await t.check(`${surface}: General shows the wallpaper picker`, false, 'no .wpk-row .wpk-tile in the document'); return; }
+	/* a real wheel over the document, a notch at a time, until the picker's first tile is in view away from the edges */
+	const box = await f.locator('#settings-document').boundingBox();
+	await t.page.mouse.move(box.x+box.width*.6,box.y+box.height*.5);
+	const inView = () => f.evaluate(() => {const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect(),e=d.querySelector('.wpk-row .wpk-tile'),r=e&&e.getBoundingClientRect();return !!r&&r.height>4&&r.top>=v.top+80&&r.bottom<=v.bottom-80;});
+	let wheels = 0;
+	for (; wheels < 40 && !(await inView()); wheels++) { await t.page.mouse.wheel(0,120); await guardSettle(f); }
+	if (!(await inView())) { await t.check(`${surface}: a real wheel brought the wallpaper picker's first tile into view`, false, `${wheels} wheel steps`); return; }
+	await f.locator('#pm-settings-root #settings-document .wpk-row .wpk-tile').first().click({position:{x:12,y:12}});
+	await t.page.waitForTimeout(500);
+	await f.evaluate((wheels) => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),first=sc.querySelector('.wpk-row .wpk-tile');
+		const R=window.__pscGuard={key:false,wheels,start:sc.scrollTop,maxTravel:0,scrolls:0};
+		const key=e=>{if(e.key!=='Home'||!e.isTrusted||R.key)return;R.key=true;R.focusFirst=document.activeElement===first;R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;R.start=sc.scrollTop;R.startTop=Math.round(sc.scrollTop);};
+		const scroll=e=>{if(e.target.id!=='settings-document')return;R.scrolls++;R.maxTravel=Math.max(R.maxTravel,Math.round(Math.abs(e.target.scrollTop-R.start)));};
+		window.addEventListener('keydown',key,{capture:true,passive:true});window.addEventListener('scroll',scroll,true);
+		R.stop=()=>{window.removeEventListener('keydown',key,{capture:true,passive:true});window.removeEventListener('scroll',scroll,true);};
+	}, wheels);
+	await t.page.keyboard.press('Home');
+	await guardSettle(f);
+	const r = await f.evaluate(() => {
+		const sc=document.querySelector('#pm-settings-root #settings-document'),first=sc.querySelector('.wpk-row .wpk-tile'),R=window.__pscGuard;R.stop();
+		const a=document.activeElement,{stop,...out}=R;
+		return {...out,travel:Math.round(sc.scrollTop-R.start),firstFocused:!!first&&a===first,firstChecked:!!first&&first.getAttribute('aria-checked')==='true',focusAfter:a?a.tagName.toLowerCase()+'.'+String(a.className).split(' ')[0]:'none'};
+	});
+	t.log(`${surface} Home on the wallpaper picker: ${JSON.stringify(r)}`);
+	for (const row of wpkHomeVerdict(r)) await t.check(`${surface}: ${row.name}`,row.ok,row.detail);
+}
+/* FO-245 round 6 (R145 medium, exported for tools/settings-chapter.selftest.mjs): End from a fresh Code & Tools lands at
+   the end, as on main. Chrome animates a keyboard End (5-17 scroll events, even with scroll-behavior auto under Reduced
+   Motion) toward the end it measured at the key. Round 3's cold-page mount ran in every scroll event, so on the round 5
+   revert it mounted 2-5 pages during that animation; the document grew 1,100-1,700 px and the animation still stopped at
+   the old end, 630-1,270 px short, in 26 of 112 presses. Main mounts only through its IntersectionObserver and always
+   lands 45-46 px from the end (0 of 107 short). Round 6 mounts in the scroll event only while a wheel scroll is under way.
+   Each press: Code & Tools entered fresh from General, then a trusted End (and Ctrl+End off Mac), alternately from a visible
+   button of the first view (focused without scrolling) and after a trusted click on plain text (focus on the body). The press is
+   judged once the document has held still for END_SETTLE ms (capped at END_CAP ms), and only when the chapter still had
+   unmounted pages at the key and the key had more than END_MIN_TRAVEL px to go. END_GAP: main lands 45-46 px from the end in
+   every press (R145, 107 presses, three hosts) and R145's shortest short landing was 634 px; 150 px is three times main's
+   landing and under a quarter of the shortest short one. The revert is short in about one press in four, so END_REPS
+   presses of each start (2 x END_REPS per surface) leave it green by chance about once in a hundred runs (0.77^16). */
+export const END_GAP = 150;
+export const END_REPS = 8;
+export const END_MIN_TRAVEL = 5000;
+export const END_SETTLE = 1500;
+export const END_CAP = 6000;
+export function endLandKey(platform, index) {
+	return /^Mac/.test(platform) || index % 4 < 2 ? 'End' : 'Control+End';
+}
+
+export function endLandVerdict(list, want = 2 * END_REPS) {
+	const presses = Array.isArray(list) ? list : [];
+	const judgeable = (p) => !!p && p.key === true && p.coldAtKey > 0 && p.focusOk === true && p.travelWant > END_MIN_TRAVEL && p.settled === true && p.gap != null;
+	const bad = presses.filter((p) => !judgeable(p));
+	const ok0 = presses.length >= want && !bad.length;
+	const short = presses.filter((p) => judgeable(p) && !(p.gap >= -2 && p.gap <= END_GAP));
+	const line = (p) => p ? `${p.key === true ? p.keyName : 'no key'} from ${p.from}: gap ${p.gap} px${p.settled === true ? '' : ' (still scrolling at the cap)'}, ${p.coldAtKey} cold, ${p.travelWant} px to go, focus ${p.focusAtKey}` : 'no reading';
+	return [
+		{ name: `every End reached a fresh Code & Tools (unmounted pages at the key, more than ${END_MIN_TRAVEL} px to go, focus where the route put it) and its scroll settled`, ok: ok0,
+			detail: presses.length < want ? `${presses.length} of ${want} presses read` : bad.length ? `not judgeable: ${bad.slice(0, 4).map(line).join('; ')}` : `${presses.length} presses, each with ${Math.min(...presses.map((p) => p.coldAtKey))}+ unmounted pages at the key` },
+		{ name: `End from a fresh Code & Tools lands at the end: every press within ${END_GAP} px of it (main: 45-46 px)`, ok: ok0 && !short.length,
+			detail: short.length ? `${short.length} of ${presses.length} short: ${short.slice(0, 6).map(line).join('; ')}` : `gaps ${presses.map((p) => p.gap).join(', ')} px` }
+	];
+}
+export async function endLandRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await guardPage(t, surface, 'general', 'code');
+	const platform = await f.evaluate(() => navigator.platform);
+	t.log(`${surface} End landing browser platform: ${platform}`);
+	const reps = Number(t.args.endReps || END_REPS), presses = [];
+	for (let i = 0; i < 2 * reps; i++) {
+		const from = i % 2 ? 'text' : 'button', keyName = endLandKey(platform, i);
+		if (i) {
 			await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
-			const box = await f.locator('#settings-document').boundingBox();
-			await f.evaluate(() => {
-				const root=document.getElementById('pm-settings-root');
-				const R=window.__pscFling={committed:false,sampled:false,pending:0,empty:[]};
-				const mo=new MutationObserver(() => {
-					if(root.querySelector('.domain-link.active')?.dataset.domain!=='code')return;
-					mo.disconnect(); const sc=root.querySelector('#settings-document'),sec=root.querySelector('#section-editor-terminal-look');
-					R.pending=root.querySelectorAll('[data-o55-fill="pending"]').length;
-					R.targetPending=!!sec?.querySelector('[data-o55-fill="pending"]');
-					if(!sc||!sec){R.committed=true;return;}
-					const b=sec.getBoundingClientRect(),v=sc.getBoundingClientRect();
-					R.start=sc.scrollTop;R.delta=b.top-v.top+b.height*.55;R.height=sc.clientHeight;R.committed=true;
-				});
-				const scroll=e=>{
-					const sc=e.target;
-					/* R132-FOLLOWUPS 3: only a scroll after the delivered wheel arms (flingScrollGate mirrors this in node) */
-					if(sc.id!=='settings-document'||!R.committed||!R.wheel||R.sampled||R.armed||Math.abs(sc.scrollTop-R.start)<R.height)return;
-					R.armed=true;
-					requestAnimationFrame(()=>{
-						const v=sc.getBoundingClientRect();
-						/* R97 #3: the sample is the first scroll frame, past one viewport, with Terminal look in view (an
-						   animated wheel scroll may cross the first viewport before it gets there) */
-						const tb=root.querySelector('#section-editor-terminal-look')?.getBoundingClientRect();
-						R.targetInView=!!tb&&tb.height>0&&tb.bottom>v.top&&tb.top<v.bottom;
-						if(!R.targetInView){R.armed=false;R.framesBefore=(R.framesBefore||0)+1;return;}
-						R.top=sc.scrollTop;R.moved=R.wheelTop==null?null:R.top-R.wheelTop;
-						R.empty=[...sc.querySelectorAll('[data-o55-fill="pending"]')].filter(l=>{
-							if(l.closest('details:not([open])'))return false;
-							const b=l.closest('[data-section-id]').getBoundingClientRect();
-							if(!b.height||b.bottom<=v.top||b.top>=v.bottom)return false;
-							const r=l.getBoundingClientRect();return r.height>0&&r.bottom>v.top&&r.top<v.bottom;
-						}).map(l=>l.closest('[data-section-id]').dataset.sectionId);
-						R.sampled=true;
-					});
-				};
-				/* R97 #3: the precondition is judged when the wheel is delivered, not at the commit: three driver steps lie
-				   between them, and an idle fill that finishes in that gap leaves nothing for the wheel to test. Passive, so
-				   the scroll keeps its own path. */
-				const wheel=()=>{
-					if(!R.committed||R.wheel)return;
-					const sec=root.querySelector('#section-editor-terminal-look');
-					R.wheel=performance.now();R.wheelPending=root.querySelectorAll('[data-o55-fill="pending"]').length;
-					R.wheelTargetPending=!!sec?.querySelector('[data-o55-fill="pending"]');
-					R.wheelTop=root.querySelector('#settings-document')?.scrollTop??null;
-				};
-				mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-				window.addEventListener('scroll',scroll,true);
-				window.addEventListener('wheel',wheel,{capture:true,passive:true});
-				R.stop=()=>{mo.disconnect();window.removeEventListener('scroll',scroll,true);window.removeEventListener('wheel',wheel,{capture:true,passive:true});};
-			});
-			try {
-				await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
-				await f.waitForFunction(()=>window.__pscFling.committed,null,{timeout:5000});
-				const delta=await f.evaluate(()=>window.__pscFling.delta);
-				await t.page.mouse.move(box.x+box.width*.65,box.y+box.height*.55);
-				await t.page.mouse.wheel(0,Math.ceil(delta));
-				await f.waitForFunction(()=>window.__pscFling.sampled,null,{timeout:5000}).catch(()=>{});
-				const r=await f.evaluate(()=>{const {stop,...r}=window.__pscFling;return r;});
-				t.log(`${look} ${surface} fling: ${r.pending} lists pending at commit, target pending ${r.targetPending}; at wheel delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no wheel seen'}; moved ${r.moved} px (${r.height} px view), Terminal look in view ${!!r.targetInView}; empty visible lists at scroll-frame rAF: ${r.empty.join(',')||'none'}`);
-				for (const row of flingVerdict(r)) await t.check(`${look} ${surface}: ${row.name}`,row.ok,row.detail);
-			} finally {await f.evaluate(()=>window.__pscFling.stop());}
+			await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+			await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='code',null,{timeout:5000}).catch(()=>{});
+			await t.page.waitForTimeout(700);
 		}
+		if (from === 'button') {
+			await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const b=[...d.querySelectorAll('button')].find(x=>{const r=x.getBoundingClientRect();return r.height&&r.top>=v.top&&r.bottom<v.bottom&&getComputedStyle(x).visibility==='visible';});b?.focus({preventScroll:true});});
+		} else {
+			/* a trusted click on a plain paragraph of the first view (inside no control), which leaves focus on the body */
+			const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;p.setAttribute('data-psc-end-text','');const r=p.getBoundingClientRect();return {x:Math.min(20,r.width/3),y:r.height/2};});
+			if (at) { await f.locator('[data-psc-end-text]').click({position:at}); await f.evaluate(()=>document.querySelector('[data-psc-end-text]')?.removeAttribute('data-psc-end-text')); await t.page.waitForTimeout(300); }
+		}
+		await f.evaluate((from) => {
+			const sc=document.querySelector('#pm-settings-root #settings-document');
+			const R=window.__pscEnd={key:false,from};
+			const key=e=>{if(e.key!=='End'||!e.isTrusted||R.key)return;R.key=true;R.keyName=e.ctrlKey?'Control+End':'End';const a=document.activeElement;
+				R.focusAtKey=a===document.body?'body':a?a.tagName.toLowerCase()+(sc.contains(a)?' in the document':' outside the document'):'none';
+				R.focusOk=from==='button'?!!a&&a.tagName==='BUTTON'&&sc.contains(a):a===document.body;
+				R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;R.travelWant=Math.round(sc.scrollHeight-sc.clientHeight-sc.scrollTop);};
+			window.addEventListener('keydown',key,{capture:true,passive:true});
+			R.stop=()=>window.removeEventListener('keydown',key,{capture:true,passive:true});
+		}, from);
+		await t.page.keyboard.press(keyName);
+		/* settled: the document has held still for END_SETTLE ms of animation frames, or END_CAP ms have passed */
+		const settled = await f.evaluate(([quiet,cap])=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document'),t00=performance.now();let top=sc.scrollTop,h=sc.scrollHeight,t0=t00;const step=()=>{if(sc.scrollTop!==top||sc.scrollHeight!==h){top=sc.scrollTop;h=sc.scrollHeight;t0=performance.now();}if(performance.now()-t0>=quiet)return res(true);if(performance.now()-t00>=cap)return res(false);requestAnimationFrame(step);};requestAnimationFrame(step);}),[END_SETTLE,END_CAP]).catch(()=>false);
+		const r = await f.evaluate((settled) => {
+			const sc=document.querySelector('#pm-settings-root #settings-document'),R=window.__pscEnd;R.stop();
+			const {stop,...out}=R;
+			return {...out,settled,gap:Math.round(sc.scrollHeight-sc.clientHeight-sc.scrollTop),top:Math.round(sc.scrollTop)};
+		}, settled);
+		t.log(`${surface} End landing ${i + 1}/${2 * reps}: ${JSON.stringify(r)}`);
+		presses.push(r);
+	}
+	for (const row of endLandVerdict(presses, 2 * reps)) await t.check(`${surface}: ${row.name}`,row.ok,row.detail);
+}
+/* the fling recorder, run in the page (exported for the selftest's route pins) */
+export function armFling(route) {
+	const root=document.getElementById('pm-settings-root'),deep=route!=='terminal',home=route==='home';
+	const R=window.__pscFling={route,committed:false,sampled:false,pending:0,empty:[]};
+	/* the route's target: Terminal look, or the chapter's last page (Containers) for the deep routes */
+	const lastBody=()=>{const b=root.querySelectorAll('#settings-document [data-continuous-workspace-body]');return b[b.length-1]||null;};
+	const firstBody=()=>root.querySelector('#settings-document [data-continuous-workspace-body]');
+	const target=()=>home?firstBody()?.closest('[data-workspace-block]'):deep?lastBody()?.closest('[data-workspace-block]'):root.querySelector('#section-editor-terminal-look');
+	const pendingNow=()=>deep?root.querySelectorAll('#settings-document [data-continuous-workspace-body][data-workspace-mounted="false"]').length:root.querySelectorAll('[data-o55-fill="pending"]').length;
+	/* Home: its target, the first page, is mounted; what it must cross is the pages between, still unmounted */
+	const targetPendingNow=()=>home?pendingNow()>0:deep?lastBody()?.dataset.workspaceMounted==='false':!!root.querySelector('#section-editor-terminal-look')?.querySelector('[data-o55-fill="pending"]');
+	const mo=new MutationObserver(() => {
+		if(root.querySelector('.domain-link.active')?.dataset.domain!=='code')return;
+		mo.disconnect(); R.commitEpoch=performance.timeOrigin+performance.now(); const sc=root.querySelector('#settings-document'),sec=target();
+		R.pending=pendingNow();
+		R.targetPending=targetPendingNow();
+		if(!sc||!sec){R.committed=true;return;}
+		const b=sec.getBoundingClientRect(),v=sc.getBoundingClientRect();
+		/* a deep wheel overshoots the bottom by a view, so it lands on the page's end whatever its estimate */
+		R.start=sc.scrollTop;R.delta=deep?sc.scrollHeight-sc.scrollTop+sc.clientHeight:b.top-v.top+b.height*.55;R.height=sc.clientHeight;R.committed=true;
+	});
+	const scroll=e=>{
+		const sc=e.target;
+		/* R132-FOLLOWUPS 3: only a scroll after the delivered wheel arms (flingScrollGate mirrors this in node) */
+		if(sc.id!=='settings-document'||!R.committed||!R.wheel||R.sampled||R.armed||Math.abs(sc.scrollTop-R.start)<R.height)return;
+		R.armed=true;
+		requestAnimationFrame(()=>{
+			const v=sc.getBoundingClientRect();
+			/* R97 #3: the sample is the first scroll frame, past one viewport, with the target in view (an
+			   animated wheel scroll may cross the first viewport before it gets there) */
+			const tb=target()?.getBoundingClientRect();
+			R.targetInView=!!tb&&tb.height>0&&tb.bottom>v.top&&tb.top<v.bottom;
+			if(!R.targetInView){R.armed=false;R.framesBefore=(R.framesBefore||0)+1;return;}
+			R.top=sc.scrollTop;R.moved=R.wheelTop==null?null:R.top-R.wheelTop;
+			R.empty=[...sc.querySelectorAll('[data-o55-fill="pending"]')].filter(l=>{
+				if(l.closest('details:not([open])'))return false;
+				const b=l.closest('[data-section-id]').getBoundingClientRect();
+				if(!b.height||b.bottom<=v.top||b.top>=v.bottom)return false;
+				const r=l.getBoundingClientRect();return r.height>0&&r.bottom>v.top&&r.top<v.bottom;
+			}).map(l=>l.closest('[data-section-id]').dataset.sectionId);
+			/* FO-245 r3: a page still unmounted in the view is empty too */
+			for(const p of sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]')){const r=p.getBoundingClientRect();if(r.height>0&&r.bottom>v.top&&r.top<v.bottom)R.empty.push('page:'+p.dataset.continuousWorkspaceBody);}
+			R.sampled=true;
+		});
 	};
+	/* R97 #3: the precondition is judged when the input is delivered, not at the commit: three driver steps lie
+	   between them, and an idle fill that finishes in that gap leaves nothing for the input to test. Passive, so
+	   the scroll keeps its own path. The End route's key is its input (trusted, End only). */
+	const wheel=e=>{
+		if(!e.isTrusted||(e.type==='keydown'&&e.key!==(home?'Home':'End')))return;
+		if(!R.committed||R.wheel)return;
+		/* Home starts where End left the page: the travel is measured from there */
+		if(home)R.start=root.querySelector('#settings-document')?.scrollTop??R.start;
+		// The event clock can lead the listener when the renderer is busy. Keep delivery time for the DOM probe.
+		R.wheel=performance.now();R.wheelEpoch=performance.timeOrigin+e.timeStamp;R.wheelPending=pendingNow();
+		R.wheelTargetPending=targetPendingNow();
+		R.wheelTop=root.querySelector('#settings-document')?.scrollTop??null;
+		const ae=document.activeElement;R.wheelFocus=ae===document.body?'body':ae?ae.tagName.toLowerCase()+(ae.id?'#'+ae.id:''):'none';
+	};
+	const kind=route==='end'||route==='end-text'||route==='home'?'keydown':'wheel';
+	mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+	window.addEventListener('scroll',scroll,true);
+	window.addEventListener(kind,wheel,{capture:true,passive:true});
+	R.stop=()=>{mo.disconnect();window.removeEventListener('scroll',scroll,true);window.removeEventListener(kind,wheel,{capture:true,passive:true});};
+}
+
+export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
+	/* FO-245 round 2: one attempt drives the whole route (General, then Code, then the wheel or End) with a fresh page
+	   recorder and film; retryFling can repeat a clean attempt within the same budget */
+	const attempt=async(k)=>{
+		await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
+		if (hooks.afterGeneral) await hooks.afterGeneral();
+		const box = await f.locator('#settings-document').boundingBox();
+		await f.evaluate(armFling, route);
+		/* FO-245: the compositor's frames from before the press to after the fling settles (flingFilm) */
+		const client=await t.page.context().newCDPSession(t.page);let film,frames=[];
+		try {
+			/* the capture-fidelity marker (flingFilm): top right of the top page, outside the settings document. A Web
+			   Animations opacity animation, which the page's reduced-motion rules (animation: none) cannot stop. */
+			await t.page.evaluate(()=>{const d=document.createElement('div');d.id='psc-vsync-marker';d.setAttribute('aria-hidden','true');Object.assign(d.style,{position:'fixed',right:'0',top:'0',width:'2px',height:'2px',background:'currentColor',willChange:'opacity',pointerEvents:'none',zIndex:'2147483647'});document.documentElement.appendChild(d);d.animate([{opacity:.5},{opacity:1}],{duration:1000,iterations:Infinity,direction:'alternate'});});
+			film=await filmFling(client);
+			await t.page.waitForFunction(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
+			await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+			await f.waitForFunction(()=>window.__pscFling.committed,null,{timeout:5000});
+			if(route==='end'){
+				/* End scrolls the document from a control inside it: a visible button of the first view, focused without
+				   scrolling (A245's route); the key is a trusted press */
+				const focused=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const b=[...d.querySelectorAll('button')].find(x=>{const r=x.getBoundingClientRect();return r.height&&r.top>=v.top&&r.bottom<v.bottom&&getComputedStyle(x).visibility==='visible';});b?.focus({preventScroll:true});return !!b&&document.activeElement===b;});
+				if(!focused)t.log(`${look} ${surface} end attempt ${k}: no visible button in the document to focus`);
+				await t.page.keyboard.press('End');
+			}else if(route==='end-text'){
+				/* FO-245 r4 (R143 high): a trusted click on plain text of the first view (a paragraph inside no control),
+				   which leaves focus on the page's body, then a trusted End */
+				const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;p.setAttribute('data-psc-text-click','');const r=p.getBoundingClientRect();return {x:Math.min(20,r.width/3),y:r.height/2};});
+				if(at){await f.locator('[data-psc-text-click]').click({position:at});await f.evaluate(()=>document.querySelector('[data-psc-text-click]')?.removeAttribute('data-psc-text-click'));}
+				else t.log(`${look} ${surface} end-text attempt ${k}: no plain text in the document's first view to click`);
+				await t.page.keyboard.press('End');
+			}else if(route==='home'){
+				/* FO-248P: a trusted click on plain text of the first view (focus on the body: the chapter's own link, which
+				   has the focus after its click, would keep End away from the document) and a trusted End; then, once the
+				   document has held still for a second, a trusted click on plain text of that view at its position on the
+				   screen (a locator click there can wait on actionability for good), then a trusted Home */
+				const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
+				const text=()=>f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;const r=p.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/3),y:r.top+r.height/2};});
+				const first=await text();
+				if(first){await t.page.mouse.click((off?off.x:0)+first.x,(off?off.y:0)+first.y);await t.page.waitForTimeout(200);}
+				await t.page.keyboard.press('End');
+				await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc.scrollTop,t0=performance.now();const step=()=>{if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).catch(()=>{});
+				const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;const r=p.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/3),y:r.top+r.height/2};});
+				if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(300);}
+				else t.log(`${look} ${surface} home attempt ${k}: no plain text in the end view to click`);
+				/* INTEG4 (FO-248K + FO-248P): FO-248K compares the frames from the chapter commit to the input with the source view.
+				   For Home the source view is the end view End left, so its window opens here, once End has settled and the
+				   text is clicked: the End before it is judged by the End routes. */
+				await f.evaluate(()=>{window.__pscFling.commitEpoch=performance.timeOrigin+performance.now();});
+				await t.page.keyboard.press('Home');
+			}else{
+				const [delta] = await Promise.all([
+					f.evaluate(()=>window.__pscFling.delta),
+					t.page.mouse.move(box.x+box.width*.65,box.y+box.height*.55)
+				]);
+				await t.page.mouse.wheel(0,Math.ceil(delta));
+			}
+			await f.waitForFunction(()=>window.__pscFling.sampled,null,{timeout:5000}).catch(()=>{});
+			/* the fling has settled when the scroller has held still for a second of animation frames */
+			await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc&&sc.scrollTop,t0=performance.now();const step=()=>{if(!sc)return res(true);if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).catch(()=>{});
+			frames=await film.stop();
+			const r=await f.evaluate(()=>{const {stop,...r}=window.__pscFling;return r;});
+			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
+			const px=flingFilm(frames,{box,view,wheel:r.wheelEpoch,commit:r.commitEpoch});
+			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit`);
+			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[box.x,box.y,box.width,box.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled): ${px.timeline||'none'}`);
+			return {r,px};
+		} finally {await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{});if(film&&!frames.length)await film.stop().catch(()=>{});await client.detach().catch(()=>{});await f.evaluate(()=>window.__pscFling.stop());}
+	};
+	const attempts=await retryFling(attempt,FLING_RETRY.attempts,route);
+	for (const a of attempts) t.log(`${look} ${surface} ${route} fling attempt ${a.k}/${FLING_RETRY.attempts}: ${flingAttemptLine(a)}`);
+	for (const row of flingRetryVerdict(attempts,route)) {
+		const cpu = row.kind === CAPTURE_GAPS ? await captureCpuDetail(t.run?.chromeHost) : '';
+		await t.check(`${look} ${surface}: ${row.name}`, row.ok, [row.detail, cpu].filter(Boolean).join('; '));
+	}
+}
+
+/* FO-248P (R143 medium, exported for tools/settings-chapter.selftest.mjs): a held PageDown down a fresh Code & Tools. Each
+   page edge the hold crosses showed its unmounted placeholder for a frame or more before main's observer mounted it (GTX
+   1070 Ti films, 4 holds each: main 10, 7, 0 and 0 placeholder frames, FO-245 r6 35, 7, 6 and 0). PGDN: a hold is PGDN.keys
+   trusted PageDowns PGDN.gap ms apart after a trusted click on plain text of the first view (focus on the body), filmed
+   with the fling recorder's screencast and marker from before the first key until the document has held still for a
+   second. Mid-scroll frames all show different rows, so a frame is not compared with the settled one: a placeholder
+   frame is one where at least PGDN.empty of the four bands read under FLING_FILM.floor of edge detail (an unmounted page
+   or an unfilled list covering half the view; rows, headings and section cards read 40-180 per mille, an empty band 0-9).
+   Capture gaps are logged, not judged (unlike the fling routes): every page the hold reaches costs a mount frame of
+   100-330 ms on the GTX 1070 Ti, on main as on the fix, and the screencast delivers nothing across it (21 of 26 fix
+   attempts had a gap over three medians, with 0 placeholder frames in all 26), so a resolved capture would almost never
+   come. A hold is judged on every frame captured from its first key on, and needs PGDN.minFrames of them; main shows
+   11-72 placeholder frames in every hold (16 of 16), so the bound costs no power there. The gap stays on the tool-issues
+   list (FO248P-PGDN-GAP). */
+export const PGDN = { keys: 15, gap: 50, quarters: 4, empty: 2, holds: 2, minCold: 3, minViews: 5, minFrames: 60 };
+export function pgdnFilm(frames, { box, view, key }) {
+	if (!frames || !frames.length || !box || !view || !(key > 0)) return { frames: frames ? frames.length : 0 };
+	const imgs = frames.map((f) => decodePng(f.png)), sx = imgs[0].width / view.width, sy = imgs[0].height / view.height, i = FLING_FILM.inset;
+	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
+	const after = frames.map((f, k) => ({ i: k, dt: +(f.wall - key).toFixed(1) })).filter((r) => r.dt >= 0);
+	/* INTEG4: the four quarters FO-248P measured (FO-248K's FLING_FILM.bands is 16, for the fling judge's narrow bands) */
+	for (const r of after) { r.bands = filmBands(imgs[r.i], rect, PGDN.quarters); r.bad = r.bands.filter((v) => v < FLING_FILM.floor).length >= PGDN.empty; }
+	const gaps = after.slice(1).map((r, k) => +(r.dt - after[k].dt).toFixed(1)), sorted = gaps.slice().sort((x, y) => x - y);
+	const median = sorted.length ? sorted[sorted.length >> 1] : null, maxGap = gaps.length ? Math.max(...gaps) : null;
+	return { frames: frames.length, after: after.length, median, maxGap, resolved: after.length >= PGDN.minFrames, bad: after.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })) };
+}
+export function pgdnAttempt(r, px) {
+	const route = !!r && r.keys >= PGDN.keys && r.focus === 'body' && r.coldAtKey >= PGDN.minCold && r.mounted >= 1 && r.views >= PGDN.minViews && r.settled === true && Number.isInteger(r.coldFrames);
+	const bad = px && Array.isArray(px.bad) ? px.bad.length : 0, resolved = !!px && px.resolved === true;
+	return { route, bad, resolved, dom: route ? r.coldFrames : null, retry: route && bad === 0 && r.coldFrames === 0 && !resolved };
+}
+/* The pixel row is judged on the normal surface only. In T3's sandboxed preview (an opaque, out-of-process frame) the fix
+   still shows short blank bands during a hold (0-17 frames per hold, 14 of 16 holds on the GTX 1070 Ti and Alexis) at
+   frames where no unmounted page is in the view (the DOM row: 0 in 32 of 32 fix holds, main 2-15 in 30 of 32): the
+   frame's compositor scrolls ahead of what its page has painted, which page code does not reach. Main shows the same
+   bands there (0-60 per hold). They are logged in the detail and listed on the tool-issues list (FO248P-SANDBOX-PGDN). */
+export function pgdnVerdict(list, { pixels = true } = {}) {
+	const holds = Array.isArray(list) ? list : [];
+	const line = (h) => `hold ${h.n}: ${h.r ? `${h.r.keys} PageDown, focus ${h.r.focus}, ${h.r.coldAtKey} cold at the first key, ${h.r.mounted} mounted, ${h.r.views} views, settled ${h.r.settled}` : 'no reading'}; ${h.attempts.map((a, k) => `attempt ${k + 1}: ${a.dom == null ? '' : `${a.dom} animation frame(s) with an unmounted page in view${a.dom ? ' [' + (a.r && a.r.coldAt || []).map(([t, p]) => `${t} ms ${p} %`).join('; ') + ']' : ''}, `}${a.px ? `${a.px.frames} frames, largest gap ${a.px.maxGap} ms / median ${a.px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ' [' + a.px.bad.slice(0, 4).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') + ']' : ''}` : 'no film'}${a.resolved ? '' : `, under ${PGDN.minFrames} frames after the first key: not judged`}`).join('; ')}`;
+	const judge = holds.length > 0 && holds.every((h) => h.attempts.length && h.attempts.every((a) => a.route));
+	const clean = judge && holds.every((h) => h.attempts.every((a) => a.bad === 0) && h.attempts.at(-1).resolved);
+	const dom = judge && holds.every((h) => h.attempts.every((a) => a.dom === 0));
+	return [
+		{ name: `every hold was ${PGDN.keys} trusted PageDowns from body focus over a fresh Code & Tools with ${PGDN.minCold}+ unmounted pages ahead, mounted a page and settled`, ok: judge, detail: holds.length ? holds.filter((h) => !h.attempts.every((a) => a.route)).slice(0, 3).map(line).join(' | ') || `${holds.length} holds` : 'no hold ran' },
+		{ name: 'a held PageDown never draws an unmounted page: at no animation frame of the hold does one cover a tenth of the view (DOM, after the frame\'s scroll events)', ok: dom, detail: holds.map(line).join(' | ') || 'no hold ran' },
+		...(pixels ? [{ name: 'a held PageDown never shows a page placeholder: no frame from the first key to the settled view has half its bands empty (screencast pixels)', ok: clean, detail: holds.map(line).join(' | ') || 'no hold ran' }] : [])
+	];
+}
+export async function pgdnRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	const holds = [], per = Number(t.args.pgdnHolds || PGDN.holds);
+	for (const look of flingLooks(t.args.flingLooks)) {
+		await setLookBySetting(t,f,look);
+		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
+		for (let n = 1; n <= per; n++) {
+			const hold = { n: `${look} ${n}`, attempts: [], r: null };
+			for (let k = 1; k <= FLING_RETRY.attempts; k++) {
+				await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click(); await t.page.waitForTimeout(700);
+				const box = await f.locator('#settings-document').boundingBox();
+				const client = await t.page.context().newCDPSession(t.page); let film, frames = [], r = null;
+				try {
+					await t.page.evaluate(()=>{const d=document.createElement('div');d.id='psc-vsync-marker';d.setAttribute('aria-hidden','true');Object.assign(d.style,{position:'fixed',right:'0',top:'0',width:'2px',height:'2px',background:'currentColor',willChange:'opacity',pointerEvents:'none',zIndex:'2147483647'});document.documentElement.appendChild(d);d.animate([{opacity:.5},{opacity:1}],{duration:1000,iterations:Infinity,direction:'alternate'});});
+					await f.locator('#pm-settings-root .domain-link[data-domain="code"]').first().click();
+					await f.waitForFunction(()=>document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain==='code',null,{timeout:5000}).catch(()=>{});
+					const off=surface==='sandbox'?await f.frameElement().then((h)=>h.boundingBox()).catch(()=>null):null;
+					const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';const p=[...d.querySelectorAll('p')].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible';});if(!p)return null;const r=p.getBoundingClientRect();return {x:r.left+Math.min(20,r.width/3),y:r.top+r.height/2};});
+					if(at){await t.page.mouse.click((off?off.x:0)+at.x,(off?off.y:0)+at.y);await t.page.waitForTimeout(200);}
+					await f.evaluate(()=>{const sc=document.querySelector('#pm-settings-root #settings-document');const R=window.__pscPgdn={keys:0,top0:sc.scrollTop};
+						R.key=e=>{if(e.key!=='PageDown'||!e.isTrusted)return;if(!R.keys){R.at=performance.timeOrigin+performance.now();R.focus=document.activeElement===document.body?'body':(document.activeElement?.tagName||'none').toLowerCase();R.coldAtKey=sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length;}R.keys++;};
+						window.addEventListener('keydown',R.key,{capture:true,passive:true});
+						/* DOM: at each animation frame of the hold (after its scroll events), an unmounted page covering a tenth of the view or more */
+						R.cold=[];const tick=()=>{if(R.done)return;if(R.keys){const v=sc.getBoundingClientRect();let c=0;for(const b of sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]')){const r=b.getBoundingClientRect();c+=Math.max(0,Math.min(r.bottom,v.bottom)-Math.max(r.top,v.top));}const p=Math.round(100*c/v.height);if(p>=10)R.cold.push([Math.round(performance.timeOrigin+performance.now()-R.at),p]);}requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+					film = await filmFling(client);
+					await t.page.waitForFunction(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
+					for (let q = 0; q < PGDN.keys; q++) { await t.page.keyboard.press('PageDown'); await t.page.waitForTimeout(PGDN.gap); }
+					const settled = await f.waitForFunction(()=>new Promise(res=>{const sc=document.querySelector('#pm-settings-root #settings-document');let top=sc.scrollTop,t0=performance.now();const step=()=>{if(sc.scrollTop!==top){top=sc.scrollTop;t0=performance.now();}if(performance.now()-t0>=1000)return res(true);requestAnimationFrame(step);};requestAnimationFrame(step);}),null,{timeout:15000}).then(()=>true).catch(()=>false);
+					frames = await film.stop();
+					r = await f.evaluate((settled)=>{const sc=document.querySelector('#pm-settings-root #settings-document'),R=window.__pscPgdn;R.done=true;window.removeEventListener('keydown',R.key,{capture:true,passive:true});
+						return {keys:R.keys,at:R.at,focus:R.focus,coldAtKey:R.coldAtKey,mounted:R.coldAtKey-sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,views:+((sc.scrollTop-R.top0)/sc.clientHeight).toFixed(1),top:Math.round(sc.scrollTop),settled,coldFrames:R.cold.length,coldAt:R.cold.slice(0,6)};},settled);
+				} finally { await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{}); if (film && !frames.length) await film.stop().catch(()=>{}); await client.detach().catch(()=>{}); }
+				const px = pgdnFilm(frames, { box, view: t.page.viewportSize(), key: r && r.at });
+				const a = { px, r, ...pgdnAttempt(r, px) };
+				hold.attempts.push(a); hold.r = r;
+				t.log(`${look} ${surface} PageDown hold ${n} attempt ${k}: ${JSON.stringify(r)}; ${a.dom} animation frame(s) with an unmounted page in view; ${px.frames} frames, largest gap ${px.maxGap} ms / median ${px.median} ms, ${a.bad} placeholder frame(s)${a.bad ? ': ' + px.bad.slice(0, 6).map((b) => `${b.dt} ms ${b.bands.join('/')}`).join('; ') : ''}${a.retry ? ' -> retry' : ''}`);
+				if (!a.retry) break;
+			}
+			holds.push(hold);
+		}
+	}
+	const pixels = surface === 'normal';
+	if (!pixels) t.log(`${surface} PageDown screencast, logged and not judged on this surface (pgdnVerdict): ${holds.map((h) => `${h.n} ${h.attempts.map((a) => a.bad).join('/')}`).join(', ')} placeholder frame(s) per attempt`);
+	for (const row of pgdnVerdict(holds, { pixels })) await t.check(`${surface}: ${row.name}`,row.ok,row.detail);
+}
+/* One fling route (FLING_ROUTES) on one surface, in every fling look (exported for the selftest's live pins). */
+/* FO-250: on macOS the settings document is a composited scroller, so the compositor draws a long wheel's destination
+   from the last committed paint before the main thread's frame reaches it; on Windows and Linux at device scale 1 it
+   scrolls by repainting, and the compositor shows nothing new until that frame. FLING_COMPOSITE forces the Mac's mode
+   on any host (will-change: scroll-position on the document, nothing else), so the fling routes judge that path on the
+   GTX 1070 Ti and the VM too: the FO-245 page blanks 9 to 16 frames there; on the Mac the style changes nothing. */
+export const FLING_COMPOSITE = '#pm-settings-root #settings-document { will-change: scroll-position; }';
+export async function flingRoute(t, surface, route, opts = {}) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	if (opts.composite) await f.addStyleTag({content:FLING_COMPOSITE});
+	let composited = !opts.composite;
+	/* FO-250: the first attempt checks, once the document exists, that the composite style took (INTEG4: the check runs
+	   from runFlingLook's attempt, which FO-248K split out of this loop, right after its General click) */
+	const hooks = {afterGeneral: async () => {
+		if (composited) return;
+		const wc = await f.evaluate(() => { const d = document.querySelector('#pm-settings-root #settings-document'); return d ? getComputedStyle(d).willChange : 'no document'; });
+		composited = true;
+		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
+	}};
+	for (const look of flingLooks(t.args.flingLooks)) {
+		await setLookBySetting(t,f,look);
+		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
+		await runFlingLook(t, f, look, surface, route, hooks);
+	}
+}
+/* FO-250 round 2 (R149 M1): the long-wheel jump must leave a wheel over a scroller inside the document that contains its
+   overscroll to the browser, at that scroller's end too. Main: the AI & Providers and Memory rosters
+   (overscroll-behavior: contain) keep a wheel at their end and the document stays still; 07f3a9ef1e jumped the document
+   by the whole wheel. Per chapter: the first roster that scrolls and contains its overscroll is brought into view and
+   scrolled to its end, then one trusted wheel of the document's view height goes over it. */
+export async function rosterWheelRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	for (const chapter of ['ai', 'memory']) {
+		const link = chapter === 'ai' ? f.locator('#pm-settings-root .domain-link[data-domain="ai"]').first()
+			: f.locator('#pm-settings-root .domain-link').filter({hasText:/^\s*Memory/}).first();
+		await link.click(); await t.page.waitForTimeout(900);
+		/* Memory's roster (Personas) is on a page still unmounted at the arrival: bring each such page into view so the
+		   page's own observer mounts it */
+		for (let k = 0; k < 4; k++) {
+			const cold = await f.evaluate(() => {
+				const d = document.querySelector('#pm-settings-root #settings-document');
+				if (!d || [...d.querySelectorAll('.roster-list')].some((x) => x.scrollHeight > x.clientHeight + 4)) return false;
+				const b = d.querySelector('[data-continuous-workspace-body][data-workspace-mounted="false"]');
+				if (!b) return false; b.scrollIntoView({block:'start', behavior:'instant'}); return true;
+			});
+			if (!cold) break;
+			await t.page.waitForTimeout(700);
+		}
+		const set = await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document');
+			const l = d && [...d.querySelectorAll('.roster-list')].find((x) => { const cs = getComputedStyle(x); return x.scrollHeight > x.clientHeight + 4 && x.getBoundingClientRect().height > 80 && /^(auto|scroll|overlay)$/.test(cs.overflowY) && cs.overscrollBehaviorY !== 'auto'; });
+			if (!l) return null;
+			l.scrollIntoView({block:'center', behavior:'instant'}); l.scrollTop = l.scrollHeight;
+			l.setAttribute('data-psc-roster-wheel', '');
+			const R = window.__pscRosterWheel = {seen:false};
+			window.addEventListener('wheel', (e) => { if (!R.seen && e.isTrusted) { R.seen = true; R.cancelable = e.cancelable; R.inRoster = l.contains(e.target); } }, {capture:true, passive:true, once:true});
+			return {view:d.clientHeight, room:d.scrollHeight - d.clientHeight - d.scrollTop, overscroll:getComputedStyle(l).overscrollBehaviorY};
+		});
+		if (!set) { await t.check(`${surface} ${chapter}: a roster that scrolls and contains its overscroll is on the page`, false, 'none found'); continue; }
+		await t.page.waitForTimeout(500);
+		const before = await f.evaluate(() => { const l = document.querySelector('[data-psc-roster-wheel]'), d = document.querySelector('#pm-settings-root #settings-document'); return {doc:d.scrollTop, roster:l.scrollTop, end:l.scrollHeight - l.clientHeight}; });
+		const b = await f.locator('[data-psc-roster-wheel]').boundingBox();
+		await t.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+		await t.page.mouse.wheel(0, set.view);
+		await t.page.waitForTimeout(900);
+		const after = await f.evaluate(() => { const l = document.querySelector('[data-psc-roster-wheel]'), d = document.querySelector('#pm-settings-root #settings-document'); const r = {doc:d.scrollTop, roster:l.scrollTop, ...window.__pscRosterWheel}; l.removeAttribute('data-psc-roster-wheel'); return r; });
+		const detail = `overscroll ${set.overscroll}; document view ${set.view} px, ${Math.round(set.room)} px of room below; roster ${Math.round(before.roster)}/${Math.round(before.end)} before; wheel ${set.view} px seen ${after.seen}, over the roster ${after.inRoster}, cancelable ${after.cancelable}; document ${Math.round(before.doc)} -> ${Math.round(after.doc)}`;
+		t.log(`${surface} ${chapter} roster wheel: ${detail}`);
+		await t.check(`${surface} ${chapter}: the roster was at its end with room in the document below, and the wheel went over it`, before.roster >= before.end - 1 && set.room >= set.view && after.seen && after.inRoster, detail);
+		await t.check(`${surface} ${chapter}: a view-long wheel over a roster at its end leaves the document still (main's behaviour)`, Math.abs(after.doc - before.doc) < 1, detail);
+	}
+}
+/* INTEG4 fix 1 (A152, exported for tools/settings-chapter.selftest.mjs): four rows from A152's real input sequences. */
+async function a152Settings(t, surface) {
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	const f = await t.app.open({sandbox:surface === 'sandbox'});
+	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
+	return f;
+}
+async function a152Chapter(t, f, name, wait = 850) {
+	await f.locator(`#pm-settings-root .domain-link[data-domain="${name}"]`).first().click();
+	await f.waitForFunction((n) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === n, name);
+	await t.page.waitForTimeout(wait);
+}
+/* A152 M1: AI & Providers' roster filtered to one provider, and to none. The list contains its overscroll and has no
+   range left; main keeps the document still under a view-long wheel over it (A152: integration moved it 912 px). */
+export function filteredRosterVerdict(r) {
+	const ran = !!r && r.css !== 'auto' && r.room >= r.view && r.range <= 1 && r.rows === r.wantRows && !!r.wheel && r.wheel.trusted && r.wheel.inside && r.wheel.dy >= r.view;
+	return [
+		{ name: `a view-long trusted wheel went over the roster filtered to ${r && r.wantRows} row(s) (contained, no range, a view of room in the document)`, ok: ran, detail: JSON.stringify(r) },
+		{ name: `the document stays still under it (main's behaviour; A152 M1)`, ok: ran && Math.abs(r.after - r.before) < 1, detail: r ? `document ${r.before} -> ${r.after} px` : 'no reading' }
+	];
+}
+export async function filteredRosterRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface);
+	for (const want of [1, 0]) {
+		await a152Chapter(t, f, 'general'); await a152Chapter(t, f, 'ai');
+		const field = f.getByPlaceholder('Filter services').first();
+		const list = field.locator('xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " resource-roster ")][1]').locator('.roster-list').first();
+		await field.click();
+		const text = want ? await list.evaluate((el) => {
+			const rows = [...el.querySelectorAll('.resource-row')];
+			return rows.map((r) => r.querySelector('.resource-row-name')?.textContent.trim()).filter(Boolean)
+				.find((n) => rows.filter((r) => (r.textContent + ' ' + (r.dataset.filterText || '')).toLowerCase().includes(n.toLowerCase())).length === 1) || null;
+		}) : 'zzqx no such provider';
+		if (!text) { await t.check(`${surface}: a provider name that filters the roster to one row`, false, 'none'); continue; }
+		await t.page.keyboard.type(text); await t.page.waitForTimeout(600);
+		await list.evaluate((el) => el.scrollIntoView({block:'center', behavior:'instant'})); await t.page.waitForTimeout(500);
+		const box = want ? await list.locator('.resource-row:visible').first().boundingBox() : await list.boundingBox();
+		if (!box || box.height < 4) { await t.check(`${surface}: the roster filtered to ${want} row(s) has a hit area`, false, JSON.stringify(box)); continue; }
+		await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		const before = await list.evaluate((el) => {
+			const sc = document.querySelector('#pm-settings-root #settings-document');
+			window.__pscRosterHit = null;
+			window.addEventListener('wheel', (e) => { const r = window.__pscRosterHit = { trusted: e.isTrusted, inside: el.contains(e.target), cancelable: e.cancelable, dy: e.deltaY }; }, { capture:true, passive:true, once:true });
+			return { before: sc.scrollTop, view: sc.clientHeight, room: sc.scrollHeight - sc.clientHeight - sc.scrollTop, range: el.scrollHeight - el.clientHeight, css: getComputedStyle(el).overscrollBehaviorY, rows: [...el.querySelectorAll('.resource-row')].filter((x) => x.offsetHeight > 0).length };
+		});
+		await t.page.mouse.wheel(0, before.view); await t.page.waitForTimeout(950);
+		const after = await f.evaluate(() => ({ after: document.querySelector('#pm-settings-root #settings-document').scrollTop, wheel: window.__pscRosterHit }));
+		const r = { filter: text, wantRows: want, ...before, ...after };
+		t.log(`${surface} filtered roster (${want}): ${JSON.stringify(r)}`);
+		for (const row of filteredRosterVerdict(r)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+		await field.fill('');
+	}
+}
+/* A152 M2: a provider row of AI & Providers keeps focus, the pointer is over the document outside the roster, a 120 px
+   wheel, then End within 0-32 ms. Main: the document moves the wheel's 120 px and End scrolls the roster (A152:
+   integration landed the document 5,235 px down). */
+export const A152_FOCUSED = { delays: [0, 0, 0, 4, 12, 32], notch: 120 };
+/* INTEG4 fix 2 (R153 M1): the same sequence after a press on the roster's own background (between rows, on no control),
+   which leaves focus on the body: Chrome still gives End to the roster, the last scroller pressed. d8300df4f5 landed the
+   document 5,235 px down in 7 of 9 trials on the RTX 3090 (End 0-4 ms after the wheel); main 120 px in 9 of 9. */
+export const A152_BACKGROUND = { delays: [0, 0, 0, 0, 0, 0, 4, 4, 4] };
+export function focusedEndVerdict(list, mode = 'row') {
+	const runs = Array.isArray(list) ? list : [];
+	const owner = (r) => mode === 'background' ? r.key.focusBody && r.pressInList === true : r.key.focusInList;
+	const ran = (r) => !!r && r.wheel && r.wheel.inDoc && !r.wheel.inList && r.key && owner(r) && r.key.at >= r.wheel.at && r.key.at - r.wheel.at < 1000 && r.cold > 0 && r.range - r.child > 50 && r.room > 600;
+	const kept = (r) => ran(r) && r.docEnd - r.parent >= -2 && r.docEnd - r.parent <= A152_FOCUSED.notch + 5 && r.range - r.listEnd <= 16;
+	const line = (r) => r ? `${r.delay} ms: document ${r.parent} -> ${r.docEnd} px, roster ${r.child} -> ${r.listEnd} of ${r.range}` : 'no reading';
+	return [
+		{ name: mode === 'background' ? 'every trial was a press on the roster\'s background (focus on the body), a trusted wheel over the document outside the roster, then End, with unmounted pages and room in both' : `every trial was a trusted wheel over the document outside the roster, then End on a focused roster row with unmounted pages and room in both`, ok: runs.length > 0 && runs.every(ran), detail: runs.filter((r) => !ran(r)).map(line).join('; ') || `${runs.length} trials` },
+		{ name: `the document moved only the wheel's distance and End scrolled the roster to its end (main's behaviour; A152 M2)`, ok: runs.length > 0 && runs.every(kept), detail: runs.map(line).join('; ') || 'no trial' }
+	];
+}
+export async function focusedEndRoute(t, surface, mode = 'row') {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface), runs = [];
+	for (const delay of mode === 'background' ? A152_BACKGROUND.delays : A152_FOCUSED.delays) {
+		await a152Chapter(t, f, 'general', 700); await a152Chapter(t, f, 'ai', 700);
+		let pressInList = null;
+		if (mode === 'background') {
+			/* a point of the roster on no focusable control (R153's procedure), pressed for real */
+			const spot = await f.evaluate(() => {
+				const l = document.querySelector('#pm-settings-root #settings-document .roster-list'); l.scrollTop = 0; const b = l.getBoundingClientRect();
+				const foc = 'button, a[href], input, select, textarea, [tabindex], [contenteditable]';
+				for (let y = b.top + 2; y < b.bottom - 2; y += 3) for (let x = b.left + 2; x < b.right - 2; x += 6) { const e = document.elementFromPoint(x, y); if (e && l.contains(e) && !e.closest(foc)) return { x, y }; }
+				return null;
+			});
+			if (!spot) { runs.push(null); continue; }
+			const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
+			await f.evaluate(() => { window.__pscPress = null; window.addEventListener('pointerdown', (e) => { window.__pscPress = document.querySelector('#pm-settings-root #settings-document .roster-list').contains(e.target); }, { capture: true, passive: true, once: true }); });
+			await t.page.mouse.click((off ? off.x : 0) + spot.x, (off ? off.y : 0) + spot.y); await t.page.waitForTimeout(450);
+			pressInList = await f.evaluate(() => window.__pscPress);
+		} else {
+			const row = f.locator('#settings-document .roster-list button.resource-row:visible').first();
+			await row.click({position:{x:12, y:8}}); await t.page.waitForTimeout(450);
+		}
+		const rb = await f.locator('#settings-document .roster-list').first().boundingBox(), db = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.move(Math.min(db.x + db.width - 25, rb.x + rb.width + 80), Math.min(db.y + db.height - 70, Math.max(db.y + 75, rb.y + 75)));
+		await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), l = d.querySelector('.roster-list');
+			const R = window.__pscFocused = { parent: d.scrollTop, room: d.scrollHeight - d.clientHeight - d.scrollTop, child: l.scrollTop, range: l.scrollHeight - l.clientHeight, cold: d.querySelectorAll('[data-workspace-mounted="false"]').length, wheel: null, key: null };
+			const watch = (e) => { if (!e.isTrusted || (e.type === 'keydown' && e.key !== 'End')) return; const x = { at: e.timeStamp, inDoc: d.contains(e.target), inList: l.contains(e.target), focusInList: l.contains(document.activeElement), focusBody: document.activeElement === document.body }; if (e.type === 'wheel') R.wheel = R.wheel || x; else R.key = R.key || x; };
+			const opt = { capture:true, passive:true };
+			window.addEventListener('wheel', watch, opt); window.addEventListener('keydown', watch, opt);
+			R.close = () => { window.removeEventListener('wheel', watch, opt); window.removeEventListener('keydown', watch, opt); const { close, ...o } = R; return { ...o, docEnd: d.scrollTop, listEnd: l.scrollTop }; };
+		});
+		await t.page.mouse.wheel(0, A152_FOCUSED.notch);
+		if (delay) await t.page.waitForTimeout(delay);
+		await t.page.keyboard.press('End');
+		await t.page.waitForTimeout(1400);
+		const r = { delay, mode, pressInList, ...(await f.evaluate(() => window.__pscFocused.close())) };
+		t.log(`${surface} ${mode === 'background' ? 'roster background' : 'focused roster'} End: ${JSON.stringify(r)}`);
+		runs.push(r);
+	}
+	for (const row of focusedEndVerdict(runs, mode)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+/* A152 M3: End from a fresh Code & Tools after a click on plain text, then a trusted wheel up as soon as the bottom
+   first appears: a view-scale wheel (0.8 of the view) and one 120 px notch. Main keeps every reversal (the document
+   ends that far above the bottom); A152: integration snapped back to the bottom in 7 of 10 trials. */
+export const A152_REVERSE = { trials: [['large', 0], ['large', 0], ['large', 16], ['notch', 0], ['notch', 0], ['notch', 16]], notch: 120, large: 0.8 };
+export function reverseVerdict(list) {
+	const runs = Array.isArray(list) ? list : [];
+	const ran = (r) => !!r && r.key && r.key.focus === 'BODY' && r.key.cold > 0 && r.arrived && r.wheel && r.wheel.doc && r.wheel.dy < 0 && r.wheel.top > 4 * r.view && r.wheel.room < 160;
+	const kept = (r) => ran(r) && r.finalRoom > r.dist * 0.55 && r.wheel.top - r.finalTop > r.dist * 0.45;
+	const line = (r) => r ? `${r.kind} ${r.delay} ms: wheel ${r.dist} px at ${r.wheel ? r.wheel.top : '?'} (room ${r.wheel ? r.wheel.room : '?'}), final ${r.finalTop} (room ${r.finalRoom})` : 'no reading';
+	return [
+		{ name: 'every trial was a trusted End from body focus over unmounted pages, then a trusted wheel up over the document as the bottom first appeared', ok: runs.length > 0 && runs.every(ran), detail: runs.filter((r) => !ran(r)).map(line).join('; ') || `${runs.length} trials` },
+		{ name: 'the wheel up after End holds: the document ends its distance above the bottom, no snap back (main\'s behaviour; A152 M3)', ok: runs.length > 0 && runs.every(kept), detail: runs.map(line).join('; ') || 'no trial' }
+	];
+}
+export async function reverseAfterEndRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface), runs = [];
+	for (const [kind, delay] of A152_REVERSE.trials) {
+		await a152Chapter(t, f, 'general', 700); await a152Chapter(t, f, 'code', 300);
+		const at = await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), v = d.getBoundingClientRect();
+			for (const p of d.querySelectorAll('p')) {
+				const r = p.getBoundingClientRect(), a = p.closest('button,a,input,[data-action],[tabindex]');
+				if (r.width < 40 || r.height < 8 || r.top < v.top + 35 || r.bottom > v.bottom - 35 || (a && d.contains(a))) continue;
+				const x = r.left + 15, y = r.top + r.height / 2; if (p.contains(document.elementFromPoint(x, y))) return { x, y };
+			}
+			return null;
+		});
+		const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
+		if (!at) { runs.push(null); continue; }
+		await t.page.mouse.click((off ? off.x : 0) + at.x, (off ? off.y : 0) + at.y);
+		const rect = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.move(rect.x + rect.width * .65, rect.y + rect.height * .55);
+		await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document');
+			const R = window.__pscReverse = { key: null, wheel: null }, opt = { passive:true, capture:true };
+			const rec = (e) => { if (!e.isTrusted || (e.key && e.key !== 'End')) return; const x = { top: d.scrollTop, room: d.scrollHeight - d.clientHeight - d.scrollTop, cold: d.querySelectorAll('[data-workspace-mounted="false"]').length, dy: e.deltaY, doc: d.contains(e.target), focus: document.activeElement.tagName }; if (e.type === 'keydown') R.key = R.key || x; else R.wheel = R.wheel || x; };
+			window.addEventListener('keydown', rec, opt); window.addEventListener('wheel', rec, opt);
+			R.close = () => { window.removeEventListener('keydown', rec, opt); window.removeEventListener('wheel', rec, opt); const { close, ...o } = R; return { ...o, view: d.clientHeight, finalTop: d.scrollTop, finalRoom: d.scrollHeight - d.clientHeight - d.scrollTop }; };
+		});
+		await t.page.waitForTimeout(180);
+		await t.page.keyboard.press('End');
+		const arrived = await f.waitForFunction(() => { const sc = document.querySelector('#pm-settings-root #settings-document'); return sc.scrollTop > 4 * sc.clientHeight && sc.scrollHeight - sc.clientHeight - sc.scrollTop < 150; }, null, { timeout: 2200 }).then(() => true, () => false);
+		if (delay) await t.page.waitForTimeout(delay);
+		const dist = kind === 'notch' ? A152_REVERSE.notch : Math.round(rect.height * A152_REVERSE.large);
+		await t.page.mouse.wheel(0, -dist);
+		await t.page.waitForTimeout(1250);
+		const r = { kind, delay, dist, arrived, ...(await f.evaluate(() => window.__pscReverse.close())) };
+		t.log(`${surface} reverse after End: ${JSON.stringify(r)}`);
+		runs.push(r);
+	}
+	for (const row of reverseVerdict(runs)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+/* INTEG4 fix 3 (R154 M1): a trusted press on plain text of a fresh Code & Tools (focus on the body; Chrome's scroller for
+   the key is the paragraph pressed), then a trusted press on a non-interactive point of the app header, outside the
+   Settings document, then End. Main leaves the document still at its top; c6c61196ca kept the paragraph, took End and
+   landed the document 19,179 px down (19,214 in the sandbox), 3/3 per surface on the Quadro P1000 and the RTX 3090. The
+   kit's own stand-in for the pressed node passed an outside node straight to the listener, which is how this went unseen. */
+export const R154_HEADER = { trials: 3 };
+export function headerEndVerdict(runs) {
+	const list = Array.isArray(runs) ? runs : [];
+	const ran = (r) => !!r && r.presses.length === 2 && r.presses.every((p) => p.trusted) && r.presses[0].inDoc &&
+		!r.presses[0].shell && r.presses[1].shell && r.before.body === true && r.before.top < 2 && r.before.cold > 0 && r.before.room > 600 && r.key && r.key.trusted && r.key.focus === 'BODY';
+	const kept = (r) => ran(r) && r.key.prevented === false && r.after.top < 2 && r.after.room > 600;
+	const line = (r) => r && r.after ? `document ${Math.round(r.before.top)} -> ${Math.round(r.after.top)} px (room ${Math.round(r.after.room)}), End taken ${!!(r.key && r.key.prevented)}, focus ${r.key ? r.key.focus : '?'}, presses ${r.presses.map((p) => `${p.tag}${p.shell ? ' outside' : ''}`).join(' then ')}` : 'no reading';
+	return [
+		{ name: 'every trial was a trusted press on plain Settings text, then a trusted press in the app header outside Settings (non-interactive), with focus on the body and unmounted pages ahead',
+			ok: list.length > 0 && list.every(ran), detail: list.filter((r) => !ran(r)).map(line).join('; ') || `${list.length} trials` },
+		{ name: 'End after the app-header press is not cancelled and leaves the Settings document still (main\'s behaviour; R154 M1)', ok: list.length > 0 && list.every(kept), detail: list.map(line).join('; ') || 'no trial' }
+	];
+}
+export async function headerEndRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface), off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null, runs = [];
+	for (let k = 1; k <= R154_HEADER.trials; k++) {
+		await a152Chapter(t, f, 'general', 700); await a152Chapter(t, f, 'code', 300);
+		/* plain text of the first view (a paragraph inside no control) and a non-interactive point of the app header above
+		   the document, under no pointer cursor (R154's own procedure) */
+		const at = await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), root = document.querySelector('#pm-settings-root'), b = d.getBoundingClientRect();
+			const blocked = 'a,button,input,textarea,select,summary,label,[tabindex],[contenteditable],[role="button"],[data-action]';
+			let text = null, shell = null;
+			for (const p of d.querySelectorAll('p')) {
+				const a = p.getBoundingClientRect(), x = a.left + 16, y = a.top + a.height / 2, el = document.elementFromPoint(x, y);
+				if (a.width > 50 && a.height > 8 && y > b.top + 30 && y < b.bottom - 40 && p.contains(el) && !el.closest(blocked)) { text = { x, y }; break; }
+			}
+			for (let y = 10; y < b.top - 2 && !shell; y += 8) for (let x = 24; x < innerWidth - 24; x += 18) {
+				const el = document.elementFromPoint(x, y);
+				if (!el || root.contains(el) || el.closest(blocked) || getComputedStyle(el).cursor === 'pointer') continue;
+				if (el === document.body || el === document.documentElement || el.closest('header,[id],[class]')) { shell = { x, y }; break; }
+			}
+			return { text, shell };
+		});
+		if (!at.text || !at.shell) { t.log(`${surface} header End ${k}: no plain text point or no app-header point (${JSON.stringify(at)})`); runs.push(null); continue; }
+		await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), root = document.querySelector('#pm-settings-root');
+			const R = window.__pscHeader = { presses: [], key: null };
+			const press = (e) => R.presses.push({ trusted: e.isTrusted, inDoc: d.contains(e.target), shell: !root.contains(e.target) && !d.contains(e.target), tag: e.target.tagName });
+			/* bubble, as the page's take-over is: prevented is read after it ran */
+			const key = (e) => { if (e.key === 'End') R.key = R.key || { trusted: e.isTrusted, prevented: e.defaultPrevented, focus: document.activeElement.tagName }; };
+			window.addEventListener('pointerdown', press, { capture: true, passive: true }); window.addEventListener('keydown', key);
+			window.__pscHeaderClose = () => { window.removeEventListener('pointerdown', press, { capture: true }); window.removeEventListener('keydown', key); };
+		});
+		await t.page.mouse.click((off ? off.x : 0) + at.text.x, (off ? off.y : 0) + at.text.y); await t.page.waitForTimeout(200);
+		await t.page.mouse.click((off ? off.x : 0) + at.shell.x, (off ? off.y : 0) + at.shell.y); await t.page.waitForTimeout(200);
+		const read = () => f.evaluate(() => { const d = document.querySelector('#pm-settings-root #settings-document'); return { top: d.scrollTop, room: d.scrollHeight - d.clientHeight - d.scrollTop, cold: d.querySelectorAll('[data-workspace-mounted="false"]').length, body: document.activeElement === document.body }; });
+		const before = await read();
+		await t.page.keyboard.press('End');
+		await t.page.waitForTimeout(900);
+		const after = await read();
+		const r = { before, after, ...(await f.evaluate(() => { window.__pscHeaderClose(); const { presses, key } = window.__pscHeader; return { presses, key }; })) };
+		t.log(`${surface} header End ${k}: ${JSON.stringify(r)}`);
+		runs.push(r);
+	}
+	for (const row of headerEndVerdict(runs)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+/* INTEG4 fix 4 (R155 M1): the card or the close button is removed by the click that entered the chapter, so the pressed
+   node is disconnected (o55fsPressed null after renderApp) and focus falls to the body: the shared owner rule reads the
+   key's owner as 'unknown'. The take-over declined it (!== 'doc'), but FO-248P's note armed on 'other' alone, so a pending
+   120 px wheel over #settings-document was landed as End's: the document went to the bottom, 19,179 px (19,214 in the
+   sandbox) in Code & Tools and 5,235 px in AI & Providers, 38 of 45 trials on the RTX 3090, the Quadro P1000 and the Mac,
+   and 5 of 5 for the Details close, where main moves only the wheel's 120 px. The 1-token control (the note reading the
+   same 'doc'-only rule) kept the wheel's distance in 45 of 45 + 5 of 5. */
+export const R155_CARD = { card: [['code', 0], ['code', 0], ['code', 4], ['ai', 0], ['ai', 0], ['ai', 4]], details: [['code', 0], ['code', 0], ['code', 4]], notch: 120 };
+export function chapterCardEndVerdict(list, mode = 'card') {
+	const runs = Array.isArray(list) ? list : [];
+	const ran = (r) => !!r && r.pressedGone === true && r.focusBody === true && r.cold > 0 && r.room > 600 &&
+		r.wheel && r.wheel.trusted && r.wheel.inDoc && r.key && r.key.trusted && r.key.focus === 'BODY' &&
+		r.key.at >= r.wheel.at && r.key.at - r.wheel.at < 1000;
+	const kept = (r) => ran(r) && r.afterTop - r.beforeTop >= R155_CARD.notch - 2 && r.afterTop - r.beforeTop <= R155_CARD.notch + 5;
+	const line = (r) => r ? `${r.domain}@${r.delay} ms: document ${r.beforeTop} -> ${r.afterTop} px (room ${r.room}), pressed node gone ${!!r.pressedGone}, focus ${r.key ? r.key.focus : '?'}` : 'no reading';
+	return [
+		{ name: mode === 'details' ? 'every trial closed a setting\'s About/Details side sheet (the close button removed by its own click), then a trusted wheel over the document outside the side sheet, then End, with unmounted pages and room ahead' : 'every trial was a trusted click on a Settings Home chapter card (the card removed by its own click), then a trusted wheel over the document outside any roster, then End, with unmounted pages and room ahead', ok: runs.length > 0 && runs.every(ran), detail: runs.filter((r) => !ran(r)).map(line).join('; ') || `${runs.length} trials` },
+		{ name: 'the document moved only the wheel\'s distance (main\'s behaviour; R155 M1)', ok: runs.length > 0 && runs.every(kept), detail: runs.map(line).join('; ') || 'no trial' }
+	];
+}
+export async function chapterCardEndRoute(t, surface, mode = 'card') {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface), runs = [];
+	const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
+	for (const [domain, delay] of mode === 'details' ? R155_CARD.details : R155_CARD.card) {
+		await a152Chapter(t, f, 'general', 700);
+		if (mode === 'details') await a152Chapter(t, f, domain, 700);
+		let clicked;
+		if (mode === 'details') {
+			/* a setting's About button of the first view opens the side sheet, whose Close button removes itself on its click */
+			const about = await f.evaluate(() => {
+				const d = document.querySelector('#pm-settings-root #settings-document'), b = d.getBoundingClientRect();
+				const btn = [...d.querySelectorAll('button.o55-about')].find((e) => { const r = e.getBoundingClientRect(); return r.width > 4 && r.top > b.top + 8 && r.bottom < b.bottom - 8; });
+				if (!btn) return null;
+				const r = btn.getBoundingClientRect();
+				return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			});
+			if (!about) { t.log(`${surface} details End ${domain}: no About button in the first view`); runs.push(null); continue; }
+			await t.page.mouse.click((off ? off.x : 0) + about.x, (off ? off.y : 0) + about.y); await t.page.waitForTimeout(500);
+			clicked = await f.evaluate(() => {
+				const btn = [...document.querySelectorAll('#pm-settings-root button[data-action="close-details"]')].find((e) => e.getClientRects().length);
+				if (!btn) return null;
+				window.__pscCardGone = btn;
+				const r = btn.getBoundingClientRect();
+				return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			});
+			if (!clicked) { t.log(`${surface} details End ${domain}: no close-details button`); runs.push(null); continue; }
+		} else {
+			/* back to Settings Home, then the chapter card itself (its click replaces the home page, so the card goes) */
+			await f.locator('#pm-settings-root .side-link[data-action="home"]').first().click();
+			await f.waitForFunction(() => !!document.querySelector('#pm-settings-root .domain-card[data-domain="code"]'), null, { timeout: 5000 }).catch(() => {});
+			await t.page.waitForTimeout(500);
+			clicked = await f.evaluate((dom) => {
+				const el = document.querySelector(`#pm-settings-root .domain-card[data-domain="${dom}"]`);
+				if (!el) return null;
+				el.scrollIntoView({ block: 'center', behavior: 'instant' });
+				window.__pscCardGone = el;
+				const r = el.getBoundingClientRect();
+				return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+			}, domain);
+			if (!clicked) { t.log(`${surface} card End ${domain}: no chapter card`); runs.push(null); continue; }
+		}
+		await t.page.mouse.click((off ? off.x : 0) + clicked.x, (off ? off.y : 0) + clicked.y);
+		await f.waitForFunction((dom) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === dom, domain, { timeout: 5000 }).catch(() => {});
+		await t.page.waitForTimeout(600);
+		const pre = await f.evaluate(() => {
+			const d = document.querySelector('#pm-settings-root #settings-document'), b = d.getBoundingClientRect();
+			const R = window.__pscCard = { wheel: null, key: null };
+			const watch = (e) => { if (!e.isTrusted || (e.type === 'keydown' && e.key !== 'End')) return; const x = { at: e.timeStamp, trusted: e.isTrusted, inDoc: d.contains(e.target), focus: document.activeElement.tagName }; if (e.type === 'wheel') R.wheel = R.wheel || x; else R.key = R.key || x; };
+			const opt = { capture: true, passive: true };
+			window.addEventListener('wheel', watch, opt); window.addEventListener('keydown', watch, opt);
+			R.close = () => { window.removeEventListener('wheel', watch, opt); window.removeEventListener('keydown', watch, opt); const { close, ...o } = R; return { ...o, afterTop: Math.round(d.scrollTop) }; };
+			return {
+				pressedGone: !window.__pscCardGone?.isConnected,
+				focusBody: document.activeElement === document.body,
+				beforeTop: Math.round(d.scrollTop),
+				room: Math.round(d.scrollHeight - d.clientHeight - d.scrollTop),
+				cold: d.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="false"]').length,
+				pt: { x: b.left + b.width * 0.65, y: b.top + b.height * 0.55 },
+			};
+		});
+		await t.page.mouse.move((off ? off.x : 0) + pre.pt.x, (off ? off.y : 0) + pre.pt.y);
+		await t.page.mouse.wheel(0, R155_CARD.notch);
+		if (delay) await t.page.waitForTimeout(delay);
+		await t.page.keyboard.press('End');
+		await t.page.waitForTimeout(1300);
+		const r = { domain, delay, mode, ...pre, ...(await f.evaluate(() => window.__pscCard.close())) };
+		t.log(`${surface} ${mode} card End: ${JSON.stringify(r)}`);
+		runs.push(r);
+	}
+	for (const row of chapterCardEndVerdict(runs, mode)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+/* A152 M4: alternating General and Code & Tools from the rail must let each replaced chapter document go. Each visit's
+   page body is held by a WeakRef; after two collections, a body still alive but disconnected is a retained old root.
+   Main retains none; A152: integration kept 47 roots (95,058 elements, +86 MiB) after 48 visits. */
+export const A152_LIFETIME = { visits: 24, maxRoots: 2 };
+export function lifetimeVerdict(r) {
+	const ran = !!r && r.visits === A152_LIFETIME.visits && r.current >= 1 && r.gc === true;
+	return [
+		{ name: `${A152_LIFETIME.visits} chapter visits from the rail, each body held weakly, two collections after`, ok: ran, detail: JSON.stringify(r) },
+		{ name: `replaced chapter documents are released: at most ${A152_LIFETIME.maxRoots} disconnected old chapter roots survive collection (main 0; A152 M4)`, ok: ran && r.oldRoots <= A152_LIFETIME.maxRoots, detail: r ? `${r.oldRoots} old roots, ${r.oldElements} elements, ${r.detached} detached bodies alive` : 'no reading' }
+	];
+}
+export async function chapterLifetimeRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const f = await a152Settings(t, surface);
+	await a152Chapter(t, f, 'general');
+	/* the frame's own session when it runs out of process (the sandbox), so the collection reaches its heap */
+	const c = await t.page.context().newCDPSession(f === t.page.mainFrame() ? t.page : f).catch(() => t.page.context().newCDPSession(t.page));
+	let r = null;
+	try {
+		await f.evaluate(() => { window.__pscVisited = []; });
+		for (let i = 1; i <= A152_LIFETIME.visits; i++) {
+			await a152Chapter(t, f, i % 2 ? 'code' : 'general');
+			await f.evaluate(() => { const b = document.querySelector('#pm-settings-root #workspace-stage [data-continuous-workspace-body]'); if (b) window.__pscVisited.push(new WeakRef(b)); });
+		}
+		await t.page.waitForTimeout(1500);
+		const gc = await c.send('HeapProfiler.collectGarbage').then(() => c.send('HeapProfiler.collectGarbage')).then(() => true, () => false);
+		r = { gc, ...(await f.evaluate(() => {
+			let current = 0, detached = 0; const roots = new Set();
+			for (const w of window.__pscVisited) { const el = w.deref(); if (el && el.isConnected) current++; else if (el) { detached++; roots.add(el.getRootNode()); } }
+			let elements = 0; for (const x of roots) elements += x.querySelectorAll ? x.querySelectorAll('*').length : 0;
+			return { visits: window.__pscVisited.length, current, detached, oldRoots: roots.size, oldElements: elements };
+		})) };
+	} finally { await c.detach().catch(() => {}); }
+	t.log(`${surface} chapter lifetime: ${JSON.stringify(r)}`);
+	for (const row of lifetimeVerdict(r)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+}
+for (const surface of ['normal', 'sandbox']) {
+	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame (${surface})`] = (t) => flingRoute(t, surface, 'terminal');
+	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
+	tests[`R93 #4 a single long wheel to the bottom of a fresh Code & Tools paints its last page (${surface})`] = (t) => flingRoute(t, surface, 'wheel-bottom');
+	/* FO-250: the same two routes with the document scrolling on the compositor, as it always does on macOS (FLING_COMPOSITE) */
+	tests[`R93 #4 a fast wheel into lower Code fills visible lists before the frame, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'terminal', {composite:true});
+	tests[`R93 #4 a single long wheel to the bottom of a fresh Code & Tools paints its last page, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'wheel-bottom', {composite:true});
+	/* FO-250 round 2 (R149 M1): the long-wheel jump leaves a contained roster's wheel to the browser */
+	tests[`R93 #4 a long wheel over a roster at its end leaves the document still (${surface})`] = (t) => rosterWheelRoute(t, surface);
+	/* INTEG4 fix 1 (A152 M1-M4): the four real input sequences A152 found; red on 90286cf58f (page a61bcce0) */
+	tests[`R93 #4 a long wheel over a roster filtered to one row or none leaves the document still (${surface})`] = (t) => filteredRosterRoute(t, surface);
+	tests[`R93 #4 End on a focused roster row during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface);
+	/* INTEG4 fix 2 (R153 M1): the same after a press on the roster's background (focus on the body) */
+	tests[`R93 #4 End after a press on the roster background during a document wheel scrolls the roster, not the document (${surface})`] = (t) => focusedEndRoute(t, surface, 'background');
+	/* INTEG4 fix 3 (R154 M1): Settings text press, then an app-header press outside Settings, then End */
+	tests[`R93 #4 End after a press in the app header outside Settings leaves the document still (${surface})`] = (t) => headerEndRoute(t, surface);
+	/* INTEG4 fix 4 (R155 M1): a Settings Home chapter card, then a Details side sheet's Close button: each removes the
+	   pressed node on its own click, which leaves the key's owner 'unknown' with focus on the body */
+	tests[`R93 #4 End after a Settings Home chapter card during a document wheel leaves the document at the wheel's distance (${surface})`] = (t) => chapterCardEndRoute(t, surface);
+	tests[`R93 #4 End after closing a setting's Details sheet during a document wheel leaves the document at the wheel's distance (${surface})`] = (t) => chapterCardEndRoute(t, surface, 'details');
+	tests[`R93 #4 a wheel up as End reaches the bottom holds (${surface})`] = (t) => reverseAfterEndRoute(t, surface);
+	tests[`R93 #4 chapter switches release the replaced chapter documents (${surface})`] = (t) => chapterLifetimeRoute(t, surface);
+	/* FO-245 round 5 (option C) reverted the End/Home key listener, so End smooth-scrolled through unmounted pages again,
+	   as on main, and the two End fling routes waited for FO-248. FO-248P (2026-11-28): the document's own End scroll is
+	   completed in one step at its first tick (46-first-screen.js, no key intercepted), so both are registered again. Red on
+	   main 131f9e02 and on FO-245 r6 a9d3fd43 (13-26 blank frames per cell), green on FO-248P. */
+	tests[`R93 #4 End from a fresh Code & Tools paints its last page (${surface})`] = (t) => flingRoute(t, surface, 'end');
+	tests[`R93 #4 End after a text click from a fresh Code & Tools paints its last page (${surface})`] = (t) => flingRoute(t, surface, 'end-text');
+	/* FO-248P: Home back up across the pages End left unmounted (FLING_ROUTES.home) */
+	tests[`R93 #4 Home after End from a fresh Code & Tools paints its first page (${surface})`] = (t) => flingRoute(t, surface, 'home');
+	/* FO-251: the same three with the document scrolling on the compositor (FLING_COMPOSITE), as it always does on macOS:
+	   there Chrome's keyboard End / Home is a compositor animation an instant scrollTo cannot cancel, so FO-248P's one-step
+	   landing alone blanks (GTX 1070 Ti forced to composite: 18 of 18 cells); FO-251's take-over cancels the key first */
+	tests[`R93 #4 End from a fresh Code & Tools paints its last page, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'end', {composite:true});
+	tests[`R93 #4 End after a text click from a fresh Code & Tools paints its last page, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'end-text', {composite:true});
+	tests[`R93 #4 Home after End from a fresh Code & Tools paints its first page, composited scrolling (${surface})`] = (t) => flingRoute(t, surface, 'home', {composite:true});
+	/* FO-248P (R143 medium): a held PageDown mounts the pages it reaches before their frame (pgdnRoute) */
+	tests[`R93 #4 a held PageDown down a fresh Code & Tools never shows a page placeholder (${surface})`] = (t) => pgdnRoute(t, surface);
+	/* FO-245 round 4 (R143 medium 2) and round 5 (R144): guards that main's widget End/Home behaviour is back. Main is
+	   the reference; the roster and picker guards are red on r4 (0f771f44a3), the tab guard on r3 (2df46917b3), whose
+	   listeners overrode the widget; all three are green on main. */
+	tests[`R93 #4 End on a focused tab keeps the tab's behaviour (${surface})`] = (t) => tabEndRoute(t, surface);
+	tests[`R93 #4 End on the AI & Providers roster scrolls the roster (${surface})`] = (t) => rosterEndRoute(t, surface);
+	tests[`R93 #4 Home on the General wallpaper picker keeps the document still (${surface})`] = (t) => wpkHomeRoute(t, surface);
+	/* FO-245 round 6 (R145 medium): the document's own End lands at the end, as on main; red on the round 5 revert
+	   (010495410f), whose scroll-event mount grew the document under Chrome's End animation */
+	tests[`R93 #4 End from a fresh Code & Tools lands at the end (${surface})`] = (t) => endLandRoute(t, surface);
 }
 for (const surface of ['normal', 'sandbox']) {
 	tests[`R93 #3 cross-chapter search does not fill the chapter being discarded (${surface})`] = async (t) => {
@@ -943,10 +2130,10 @@ for (const surface of ['normal', 'sandbox']) {
 		}));
 		await t.check(`${surface}: motion sources match app=${appReduced}, system=${systemReduced}`,
 			sources.app === appReduced && sources.system === systemReduced && (!appReduced || sources.attribute), JSON.stringify(sources));
-		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light').split(',')) {
+		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light,glass-dark,glass-light').split(',')) {
 			await setLookBySetting(t, f, look);
 			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
-			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced);
+			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced, look.startsWith('glass'));
 		}
 	};
 }

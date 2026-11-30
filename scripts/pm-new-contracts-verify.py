@@ -342,6 +342,19 @@ def select_definition(schema: dict[str, Any], case: dict[str, Any], value: Any, 
     return scored[0][2], {"$ref": f"#/$defs/{scored[0][2]}"}
 
 
+def select_negative_definition(
+    schema: dict[str, Any],
+    case: dict[str, Any],
+    value: Any,
+    selected_by_name: dict[str, str],
+) -> tuple[str, dict[str, Any]]:
+    if "definition" not in case and "schema_ref" not in case:
+        base_name = case.get("base_valid", case.get("left_valid"))
+        if base_name in selected_by_name:
+            case = {**case, "definition": selected_by_name[base_name]}
+    return select_definition(schema, case, value, require_valid=False)
+
+
 def validator_for(
     schema: dict[str, Any],
     selected: dict[str, Any],
@@ -1849,12 +1862,7 @@ def main() -> int:
             try:
                 is_git_pair = (schema_rel, fixture_rel) == ("Plans/git_adapter_command_contracts.schema.json", "Plans/git_adapter_command_contract_fixtures.json")
                 value = git_apply_case(positive_by_name[case["base_valid"]], case) if is_git_pair else materialize_invalid(case, positive_by_name)
-                selector_case = dict(case)
-                if "definition" not in selector_case and "schema_ref" not in selector_case:
-                    base_name = selector_case.get("base_valid", selector_case.get("left_valid"))
-                    if base_name in selected_by_name:
-                        selector_case["definition"] = selected_by_name[base_name]
-                definition_name, selected = select_definition(schema, selector_case, value, require_valid=False)
+                definition_name, selected = select_negative_definition(schema, case, value, selected_by_name)
                 accepted = validator_for(schema, selected, schema_registry).is_valid(value)
                 semantic_rule = case.get("semantic_rule")
                 if is_git_pair and case.get("rejection_layer") == "semantic":

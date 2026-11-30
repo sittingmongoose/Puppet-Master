@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "about": "settings-min-text: baseline entries a later, approved item removes from Settings on purpose. The recording in settings-min-text.lines.json was taken from main and holds FO-254's retired rows, so without this list the head fails 'every baseline row has its head row' for rows FO-254 is right to remove. Each entry is one baseline entry exactly as the baseline stores it (the state the cell records it in, and the row key tag|words as LINES builds it), with the setting id it belongs to and its reason; every entry is reviewed and explicit, never a pattern. A listed entry is skipped by the row comparison, the entry must be gone from its own state, and one still drawn in that state fails; a listed entry whose state no cell records is reported as not exercised. The state is part of the key on purpose: a 'Basic Dark' button in another state (a look picker, a manager tab) is a different entry and is not excused. --set retired=<json>|none names another file or turns the list off (the bite: without it FO-254's page fails the row comparison, 3 rows a cell and 6 in the 740 px cells, as it does before this list exists).",
+ "entries": [
+  {
+   "context": "General › App & Input",
+   "row": "span|Manage your themes",
+   "id": "general.visual.manage-custom-themes",
+   "why": "FO-254 (DL-2607: Jared, 2026-11-27) retires custom themes: the theme folder and the create, import and export actions go, so the App & Input row 'Manage your themes' (the o55 label is 'Your own themes') is drawn nowhere. o55/placement.d/60-app-input.json lists general.visual.manage-custom-themes in retire_ids. Recorded in this state on main 552c657b88 as one 10.5 px line in every look, in a 107-115 px box."
+  },
+  {
+   "context": "General › App & Input",
+   "row": "button|Basic Dark",
+   "id": "general.visual.custom-theme-base",
+   "why": "FO-254 (DL-2607: Jared, 2026-11-27) retires custom themes with the row above: a custom theme has no starting point left to pick. o55/placement.d/60-app-input.json lists general.visual.custom-theme-base in retire_ids. On main 552c657b88 this is the first of its two choice buttons, the 'Basic Dark' half of 'Custom Theme Starting Point' (settings-home-row-inset.retired-rows.json records that drawer row's 2 lines), one 10.5 px line in every look in a 54-63 px box."
+  },
+  {
+   "context": "General › App & Input",
+   "row": "button|Basic Light",
+   "id": "general.visual.custom-theme-base",
+   "why": "FO-254 (DL-2607: Jared, 2026-11-27) retires custom themes: the second choice button of general.visual.custom-theme-base, 'Basic Light', goes with the starting point it sets. o55/placement.d/60-app-input.json lists general.visual.custom-theme-base in retire_ids. Recorded on main 552c657b88 as one 10.5 px line in every look, in a 54-69 px box."
+  },
+  {
+   "context": "General Appearance, desktop  › App & Input",
+   "row": "span|Manage your themes",
+   "id": "general.visual.manage-custom-themes",
+   "why": "The same row as the 'General › App & Input' entry, in the state name the 740, 1280 and 1920 px cells record: there the chapter link's own words are cut to 28 characters ('General Appearance, desktop ' plus the arrow), and the walk names the state from those words. At 860 px the rail shows the short name instead, so those cells record 'General › App & Input' and are covered by that entry. A separate entry because the key is the state the baseline stores, not a pattern over it. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.manage-custom-themes; o55/placement.d/60-app-input.json lists it in retire_ids."
+  },
+  {
+   "context": "General Appearance, desktop  › App & Input",
+   "row": "button|Basic Dark",
+   "id": "general.visual.custom-theme-base",
+   "why": "The same button as the 'General › App & Input' entry, in the 28-character state name the 740, 1280 and 1920 px cells record. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
+  },
+  {
+   "context": "General Appearance, desktop  › App & Input",
+   "row": "button|Basic Light",
+   "id": "general.visual.custom-theme-base",
+   "why": "The same button as the 'General › App & Input' entry, in the 28-character state name the 740, 1280 and 1920 px cells record. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
+  },
+  {
+   "context": "home",
+   "row": "span|Manage your themes",
+   "id": "general.visual.manage-custom-themes",
+   "why": "The same row again, in the state the 740 px cells record as 'home': there the walk's home visit measures the whole workspace stage, which still holds the App & Input block it was on, so the row is recorded under 'home' too. Scoped to 'home' so the entry cannot excuse it anywhere else. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.manage-custom-themes; o55/placement.d/60-app-input.json lists it in retire_ids."
+  },
+  {
+   "context": "home",
+   "row": "button|Basic Dark",
+   "id": "general.visual.custom-theme-base",
+   "why": "The same button, recorded under 'home' by the 740 px cells' stage-wide home visit (At 740 the panel also has a home control, so the walk's home state measures the stage and the App & Input block inside it). FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
+  },
+  {
+   "context": "home",
+   "row": "button|Basic Light",
+   "id": "general.visual.custom-theme-base",
+   "why": "The same button, recorded under 'home' by the 740 px cells' stage-wide home visit. FO-254 (DL-2607: Jared, 2026-11-27) retires general.visual.custom-theme-base; o55/placement.d/60-app-input.json lists it in retire_ids."
+  }
+ ]
+}

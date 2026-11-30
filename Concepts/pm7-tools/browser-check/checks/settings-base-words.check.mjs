@@ -69,6 +69,46 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check(`Models: hovering "${want.label}" shows its label and what a press does`, !!tag && tag.includes(want.label) && tag.includes(detail) && !/Change this setting/.test(tag), `tag "${tag}"`);
 	};
 
+	// FO-134 (row 681): the walk above stopped at every value control the *list* draws. AI › Web Search ›
+	//   "If the model fails › Edit" draws its own rows through the same row renderer, and the base-page walk never
+	//   reached it: its switches were unnamed by their rows and nothing said so. Open that editor and hold it to the
+	//   same rule: the panel's own words, and every switch named by the row it sits on.
+	tests[`FO-134 the AI fallback editor names its own rows (${surface})`] = async (t) => {
+		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+		const f = await settings(t, surface);
+		await go(t, f, 'ai', 'providers');
+		await f.evaluate(() => { const b = document.querySelector('[data-action="jump-workspace"][data-workspace="web"]'); if (b) b.click(); });
+		await t.settle();
+		const opened = await f.evaluate(() => { const b = [...document.querySelectorAll('[data-action]')].find((e) => e.getClientRects().length && /web-fallbacks/.test(e.dataset.action)); if (!b) return false; b.click(); return true; });
+		if (!await t.check('AI › Web Search: “If the model fails” has Edit, and it opens', !!opened)) return;
+		const got = await f.waitForFunction(() => {
+			const vis = (e) => e.getClientRects().length > 0;
+			const panels = [...document.querySelectorAll('.pm51-panel')].filter(vis);
+			const p = panels[panels.length - 1];
+			if (!p || !p.textContent.includes('backup AI models')) return false;
+			const heads = [...p.querySelectorAll('.pm51-panel-title, .pm51-ps-title')].map((x) => x.textContent.replace(/\s+/g, ' ').trim());
+			const rows = [...p.querySelectorAll('.pm51-row, .setting-row')].filter(vis).map((row) => {
+				const lab = row.querySelector('.pm51-row-label, .setting-label');
+				const sw = row.querySelector('[role="switch"]');
+				const btns = [...row.querySelectorAll('button')].filter(vis);
+				return { own: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '', name: sw ? (sw.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : '', unnamed: btns.filter((b) => !(b.getAttribute('aria-label') || b.textContent).trim()).length };
+			});
+			const fields = [...p.querySelectorAll('.pm51-field')].filter(vis).map((x) => {
+				const lab = x.querySelector('.pm51-field-label'), ctl = x.querySelector('select, [aria-label]');
+				return { label: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '', name: ctl ? (ctl.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : '' };
+			});
+			return { heads, rows, fields, retired: /Change this setting/.test(p.textContent) };
+		}, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
+		const heads = (got && got.heads) || [];
+		await t.check('If the model fails: the editor says what it is, and its two lists', ['If the model fails', 'Tried in this order', 'Add another'].every((x) => heads.includes(x)), heads.join(' | ') || 'no editor');
+		const rows = (got && got.rows) || [];
+		const unnamed = rows.filter((r) => !r.name || r.name !== r.own);
+		await t.check(`If the model fails: ${rows.length} drawn controls are named by their row's label`, rows.length >= 2 && unnamed.length === 0, unnamed.slice(0, 4).map((r) => `"${r.name}" vs "${r.own}"`).join('; ') || `${rows.length} rows`);
+		await t.check('If the model fails: nothing reads “Change this setting”', !!got && !got.retired, got ? String(got.retired) : 'no editor');
+		const field = ((got && got.fields) || []).find((x) => x.label === 'Service and model') || { name: '' };
+		await t.check('If the model fails: “Service and model” names its picker “Add a backup model”', field.name === 'Add a backup model', `"${field.name}"`);
+	};
+
 	tests[`FO-135 no rail project line (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 		for (const size of [[1920, 1080], [860, 900]]) {

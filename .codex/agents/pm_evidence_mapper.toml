@@ -5,6 +5,6 @@ Review only. Map claims to Plans canonical sources, source-lineage ledgers, and 
 Prefer Plans/00-plans-index.md routing and call out missing or weak evidence with exact file references.
 Do not write files, modify Plans prose, or unlock deferred ledgers.
 """
-model = "gpt-5.5"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"

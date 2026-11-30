@@ -37,13 +37,23 @@ export default (ctx) => {
 		else if (fs.existsSync(new URL(url))) ctx.log(`page ${url}`);
 		else throw new Error(`no built page at ${page}; build it (python3 Concepts/onboarding/opus-5.5/tools/build.py --out <path>) and pass --set page=<path>`);
 	} else ctx.log(`page ${url}`);
+	const blobOrigin = new URL(url).origin;
 	let cb = 0;
 	// One viewport for the run's config and for every check that does not ask for a size itself.
 	const defaultViewport = { width: 1920, height: 1080 };
 	// Set true when this test has asked for a size (t.viewport, page.setViewportSize, or t.newContext({viewport})).
 	// Reset at each test; the default page's setViewportSize is wrapped once.
 	let viewportChosen = false;
-	let sizeWrapped = false;
+	// A size set on any page this test opened counts as a size the check asked for (SOL-KITLEAK2-K3). Only the default
+	// page's setter was wrapped, so a size set on a page from t.newContext was thrown away by the next open's reset to
+	// the config viewport. Tracked once per page, whatever page or context it came from.
+	const trackSize = (pg) => {
+		if (!pg || pg.__pmSizeTracked) return pg;
+		pg.__pmSizeTracked = true;
+		const setSize = pg.setViewportSize.bind(pg);
+		pg.setViewportSize = async (size) => { viewportChosen = true; return setSize(size); };
+		return pg;
+	};
 	// True until this test's first t.app.open(): only that open resets the saved look and the viewport. Later
 	// opens in the same test keep both, so a reopen/reload stand-in still sees what the check saved.
 	let firstOpen = true;
@@ -123,7 +133,7 @@ export default (ctx) => {
 		pageUrl: url,
 		viewport: defaultViewport,
 		consoleErrors: { fail: true, allow: [] },
-		failedRequests: { fail: false },
+		failedRequests: { fail: true },
 		// Silent by default (Jared, 2026-11-10: test runs on his PC played the onboarding sounds). Every frame of every
 		// context, sandboxed ones included, routes live Web Audio output (not offline renders) through a gain of 0 just before the speakers and
 		// mutes media elements (a JS play() at the call, a native autoplay start at its play event). The audio engine itself still runs: contexts, unlock, logs, taps and analysers
@@ -139,15 +149,35 @@ export default (ctx) => {
 			viewportChosen = false;
 			firstOpen = true;
 			t.run.media = null;
-			await t.page.emulateMedia({ reducedMotion: null, colorScheme: null }).catch(() => {});
+			// Every media the boundary clears, forced colours included (SOL-KITLEAK2-K2): a test that asked for High
+			// Contrast left it on for the next one, which then read a page painted for it.
+			await t.page.emulateMedia({ reducedMotion: null, colorScheme: null, forcedColors: null }).catch(() => {});
 			const orig = t.viewport.bind(t);
 			t.viewport = async (w, h) => { viewportChosen = true; return orig(w, h); };
 			const newContext = t.newContext.bind(t);
-			t.newContext = async (opts = {}) => { if (opts && 'viewport' in opts) viewportChosen = true; return newContext(opts); };
-			if (!sizeWrapped) {
-				sizeWrapped = true;
-				const setSize = t.page.setViewportSize.bind(t.page);
-				t.page.setViewportSize = async (size) => { viewportChosen = true; return setSize(size); };
+			t.newContext = async (opts = {}) => {
+				if (opts && 'viewport' in opts) viewportChosen = true;
+				const made = await newContext(opts);
+				trackSize(made && made.page);
+				return made;
+			};
+			trackSize(t.page);
+		},
+		afterEach: async (t) => {
+			if (![
+				'retro-stage-fit › pip clear of the stage words every look normal',
+				'retro-stage-fit › awake motion over props normal',
+			].includes(t.test.name)) return;
+			// Glass creates temporary ring/spec image URLs. The fresh opens in this
+			// matrix can abandon a load when the page resizes or navigates away.
+			const blobImageUrl = new RegExp(
+				'^blob:' + blobOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+				'/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+			);
+			const blobRequests = t.run.events.failedRequests.slice(t.requestStart).filter(({ url }) => blobImageUrl.test(url));
+			if (blobRequests.length && blobRequests.every((r) =>
+				r.resourceType === 'image' && r.navigationRequest === false && r.error === 'net::ERR_ABORTED')) {
+				await t.noFailedRequests('requests (Glass image abort allowance)', { allow: [blobImageUrl], internal: true });
 			}
 		},
 		helpers: {
