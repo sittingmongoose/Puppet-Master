@@ -1621,7 +1621,10 @@
      opening drawn slower than about 48 fps); it is everyone's now, so nothing is measured. The app is not seen from the
      click's first frame on, under the click's full dim (covered by the page's own ground in that frame, hidden from
      the next: #o55-open-cover, round 3), and comes back unchanged as the window starts to close, under
-     the full scrim, before the window leaves: it is only not drawn (visibility), so its layout, scroll and state stay.
+     the full scrim, before the window leaves: it is only not drawn (opacity 0 on each held part, 10-window.css), so its
+     layout, scroll and state stay. Giving it back restyles the held parts alone, so the close's first frame costs what
+     main's does (FO-253 close, 2026-11-30: as visibility, which is inherited, it restyled the whole app in that frame,
+     and the exit waited 70-365 ms for it; kit check onboarding-close-cost).
      Checks only: O55.solid.set(false) shows the dimmed live app again (glass-frost-resize measures the frost over it);
      set(null) is the default, hidden. */
   const SOLID_DEFAULT = true;
@@ -1715,7 +1718,8 @@
       }
       /* The first frame paints the cover and the scrim, and restyles nothing of the app: it answers the click as fast
          as a plain dim does (the frame callback here only waits for that frame to be the one on screen). The next
-         frame hides the app under the cover, the whole app's restyle in a frame of its own; the one after builds the
+         frame hides the app under the cover, in a frame of its own (the whole app's restyle while the hide was visibility;
+         the held parts' alone since FO-253 close); the one after builds the
          window, whose mount takes the cover away: the app is hidden by then, and the window's own scrim has taken the
          dim over. */
       O55.motion.real.raf(() => {

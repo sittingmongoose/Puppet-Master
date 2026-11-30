@@ -29,12 +29,20 @@ html[data-o55-open] #pm-hover-tag-root { display: none !important; }
 html[data-o55-open][data-o55-nier-parts] body > [data-o55-held] :is(.o55-spin, .thread-working-pulse, .pml-nier, t7.t7.t7:not(*)) { animation-play-state: paused !important; }
 /* the solid backdrop (60-ui-core.js, FO-253): on every computer and in every look the app is not drawn at all while
    the window is open; the scrim lies over the page's own ground. (It was only for a computer that could not composite
-   the app beneath at full rate until Jared's call on 2026-11-28.) */
-html[data-o55-solid] body > [data-o55-held] { visibility: hidden !important; }
-/* the 5.6 Pro chat's hosts start from visibility: visible (pm7-port/css/01-reset.css resets the inherited text
-   properties on every .pm56-host), so its body-level effects layer (#pm56Fx, a full-screen box in the chat's canvas
-   colour) showed through the hidden app: they are hidden with it (FO-253) */
-html[data-o55-solid] body > [data-o55-held] .pm56-host { visibility: hidden !important; }
+   the app beneath at full rate until Jared's call on 2026-11-28.)
+   Each held part is hidden by opacity 0, not by visibility (FO-253 close, 2026-11-30). Visibility is inherited: giving it
+   back restyled the whole app (about 23,900 nodes, 4,600 to 7,100 of them in full: the ones with a transition, an
+   animation or a pseudo-element) in the close's first frame, 71-166 ms on the RTX 3090 and 193-365 ms on the GTX 1070 Ti
+   where main's takes 7-15 and 18-27 ms, past PM_START_ON_SHOWN's 40 ms hold, so the window's exit and Retro's Pip waited
+   (neon-recheck-chatrun F1). Opacity is not inherited: the switch restyles the held parts alone, both ways. A part at
+   opacity 0 is not painted at all, so the app is still not drawn, and nothing inside it can show through: a descendant
+   can set visibility back to visible (the 5.6 Pro chat's .pm56-host did, and its full-screen effects layer showed through,
+   FO-253 round 1), never its ancestor's opacity. The held parts carry no opacity transition, so the app is back at once.
+   The open is unchanged: the cover still answers the click and the hide still has a frame of its own.
+   The two :not(#...) give the rule two ids' weight: a look's own !important opacity on a part of the app outranked it
+   (Glass's `html[data-theme^="glass"] #pixelGrid { opacity: .055 !important }` drew the full-screen pixel grid under
+   the dim; kit check onboarding-app-hidden (1)), as in the loop hold above. */
+html[data-o55-solid] body > [data-o55-held]:not(#o55-held-a):not(#o55-held-b) { opacity: 0 !important; }
 .o55-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--background) 74%, transparent); }
 /* The click paints this dim before the window is built (the open used to stay undimmed through that work).
    The flash is one empty element, so the click frame can paint it; the real scrim replaces it on the next
@@ -47,7 +55,8 @@ html[data-o55-solid] body > [data-o55-held] .pm56-host { visibility: hidden !imp
    and NieR, light and dark (0.00 % of them differ by more than 8 levels), and Glass Dark/Light change by
    at most the difference between this mix and Glass's own scrim when the window takes the dim over. */
 /* The cover of the click's first frame (FO-253 round 3, 60-ui-core.js open): the app is covered there, and
-   hidden only in the next frame. Hiding it restyles the whole app (about 23,900 nodes), and with that in the
+   hidden only in the next frame. Hiding it restyled the whole app (about 23,900 nodes, while the hide was
+   visibility; the held parts alone since FO-253 close, above), and with that in the
    same frame as the first dim (round 2) the click's first answer came 150-233 ms after the press on a cold
    open (2026-11-29, GTX 1070 Ti, Glass Dark; main 50 ms). The cover is one element, so the first frame
    stays as cheap as main's; the window is built in the frame after the hide. It paints what the body paints,
