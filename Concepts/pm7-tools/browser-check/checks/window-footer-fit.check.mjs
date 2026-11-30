@@ -41,6 +41,11 @@
 // freshAt=<w,...> opens only at those widths, skipping the sweep and Back route (for a film: with --record --set film=1).
 // Both surfaces (--set sandbox picks one). Headless, or --record with --set looks=<one> --set screens=c-ready for a film
 // of the sweep (the window's size stays, the page is held in a frame; each width and open is marked).
+// FKITREAD-20261130-FIX-FIRST: close() hides the root only in finish(), 400-1,200 ms after the close, and the pane keeps the
+// last screen's footer the whole time. A close that has not finished when a reader runs -- a loaded host, a stalled exit --
+// leaves that footer to be read as this open's own. READ, NATURAL and NEED now read a closed window as no footer (the same
+// guard BUSY and FRAME carry), the close is asked for again once before the open, and an open that still could not close
+// fails by name instead of being measured through the leftover.
 //   browser-check run Concepts/pm7-tools/browser-check/checks/window-footer-fit.check.mjs --set page=<build>
 const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-light`, `${f}-dark`]);
 const on = (mode, fn) => (t) => (t.app.surfaces().includes(mode) ? fn(t, mode) : t.check(`not run: --set sandbox picks the other surface than ${mode}`, true));
@@ -51,7 +56,8 @@ const READ = () => {
 	const LINES = (rs) => { let n = 0, end = -Infinity; for (const q of rs.filter((x) => x.width > 0).sort((a, b) => a.top - b.top)) { if ((q.top + q.bottom) / 2 > end) { n++; end = q.bottom; } else end = Math.max(end, q.bottom); } return n; };
 	const root = document.getElementById('pm-o55-onboarding'), win = root && root.querySelector('.o55-win');
 	const layer = root && root.querySelector('.o55-layer:not(.o55-out)'), foot = layer && layer.querySelector('.o55-foot');
-	if (!foot || !win) return { none: true };
+	/* (a closed window is not a footer to read: the pane keeps the last screen's footer while the root is hidden) */
+	if (!foot || !win || root.hidden) return { none: true };
 	const w = win.getBoundingClientRect(), v = [Math.max(w.left, 0), Math.max(w.top, 0), Math.min(w.right, innerWidth), Math.min(w.bottom, innerHeight)];
 	const ctl = [...foot.querySelectorAll('button, a[href], [role="button"]')].filter((b) => b.getClientRects().length && b.getBoundingClientRect().width > 0 && getComputedStyle(b).visibility !== 'hidden');
 	/* NieR's key prompts (Q7): each shown whole, inside the row's box, or wrapped out of it whole (FO-100) */
@@ -94,8 +100,9 @@ const READ = () => {
 // the footer's own width when nothing has to shrink: its padding, its controls and the gaps between them (the grow spacer
 // excluded)
 const NATURAL = () => {
+	const root = document.getElementById('pm-o55-onboarding');
 	const layer = document.querySelector('#pm-o55-onboarding .o55-layer:not(.o55-out)'), foot = layer && layer.querySelector('.o55-foot');
-	if (!foot) return 0;
+	if (!foot || !root || root.hidden) return 0;
 	const cs = getComputedStyle(foot), kids = [...foot.children].filter((k) => !k.classList.contains('o55-footgrow') && k.getClientRects().length);
 	const gap = parseFloat(cs.columnGap) || 0;
 	return Math.round(parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0) + gap * Math.max(0, kids.length - 1));
@@ -104,8 +111,9 @@ const NATURAL = () => {
 // Q4: the footer's one-line width with Back's word (full) and with its chevron alone (chevron): a copy of the footer,
 // hidden, at max-content, in the same layer so the same rules reach it, without NieR's key prompts; gone in the same task
 const NEED = () => {
+	const root = document.getElementById('pm-o55-onboarding');
 	const layer = document.querySelector('#pm-o55-onboarding .o55-pane > .o55-layer:not(.o55-out)'), foot = layer && layer.querySelector(':scope > .o55-foot');
-	if (!foot) return null;
+	if (!foot || !root || root.hidden) return null;
 	const one = (fit) => {
 		const c = foot.cloneNode(true);
 		c.removeAttribute('data-o55-fit'); if (fit) c.setAttribute('data-o55-fit', fit);
@@ -206,9 +214,18 @@ function q4(w, r) {
 }
 // Q4-2: the window closed, set to w x 900, then opened fresh on `screen` with motion as asked; its frames, and the footer
 // once settled
-async function openAt(t, f, screen, w, motion) {
+// close the window and wait for it to be gone: hidden, and the product no longer open. The exit runs 532-1,062 ms on the
+// hosts recorded in the header, so a loaded one can run past 6 s; the close is asked for again once. false means the
+// window never closed, so no footer on screen is this open's (READ/NATURAL/NEED read a closed window as no footer)
+async function closeWindow(f) {
+	const gone = () => f.waitForFunction(() => !window.O55.S.open && document.getElementById('pm-o55-onboarding').hidden, null, { timeout: 6000 }).then(() => true).catch(() => false);
 	await f.evaluate(() => window.O55.ui.close && window.O55.ui.close());
-	await f.waitForFunction(() => !window.O55.S.open && document.getElementById('pm-o55-onboarding').hidden, null, { timeout: 6000 }).catch(() => {});
+	if (await gone()) return true;
+	await f.evaluate(() => window.O55.ui.close && window.O55.ui.close());
+	return gone();
+}
+async function openAt(t, f, screen, w, motion) {
+	const closed = await closeWindow(f);
 	await t.emulate({ reducedMotion: motion });
 	await t.viewport(w, 900); await frames(f, 3);
 	await t.mark(`open ${screen} ${w} ${motion}`);
@@ -216,11 +233,11 @@ async function openAt(t, f, screen, w, motion) {
 	await settle(f);
 	const now = await f.evaluate(() => window.O55.S.sess.screen), r = await f.evaluate(READ), look = await f.evaluate(LOOK);
 	if (!r.none) r.need = await f.evaluate(NEED);
-	return { w, motion, route: 'fresh', rec, r, now, look };
+	return { w, motion, route: 'fresh', rec, r, now, look, closed };
 }
 // ...and reached by Back: opened fresh on `screen` at w, on to the next screen by its Create a new Project, then Back
 async function backAt(t, f, screen, w) {
-	await openAt(t, f, screen, w, 'no-preference');
+	const opened = await openAt(t, f, screen, w, 'no-preference');
 	const went = await f.evaluate(() => { const b = document.querySelector('#pm-o55-onboarding .o55-pane > .o55-layer:not(.o55-out) [data-o55-do="createNew"]'); if (b) b.click(); return !!b; });
 	await f.waitForFunction((s) => window.O55.S.sess.screen !== s, screen, { timeout: 5000 }).catch(() => {});
 	await settle(f);
@@ -230,7 +247,7 @@ async function backAt(t, f, screen, w) {
 	await settle(f);
 	const now = await f.evaluate(() => window.O55.S.sess.screen), r = await f.evaluate(READ), look = await f.evaluate(LOOK);
 	if (!r.none) r.need = await f.evaluate(NEED);
-	return { w, motion: 'no-preference', route: `back from ${via}`, went, rec, r, now, look };
+	return { w, motion: 'no-preference', route: `back from ${via}`, went, rec, r, now, look, closed: opened.closed };
 }
 // what an open got wrong: a painted frame of its entrance unlike the footer it settles on, or with Back's word beside a
 // wrapped label; the settled footer by Q4's rules; and, where the sweep read this width, another footer than the resize
@@ -238,6 +255,7 @@ function judgeOpen(look, screen, o, ref) {
 	const out = [], vis = o.rec.frames.filter((x) => !x.held), at = { w: o.w, motion: o.motion, route: o.route };
 	if (o.now !== screen) return [{ ...at, why: `ended on ${o.now}` }];
 	if (o.look !== look) return [{ ...at, why: `opened in ${o.look}` }];
+	if (o.closed === false) return [{ ...at, why: 'the window never closed in two tries, so no footer on screen is this open\'s' }];
 	if (o.r.none) return [{ ...at, why: 'no footer once settled' }];
 	if (o.rec.timeout) out.push({ ...at, why: 'the entrance did not settle in 8 s', busy: o.rec.timeout });
 	if (!vis.length) out.push({ ...at, why: 'no painted frame read', frames: o.rec.frames.length });
