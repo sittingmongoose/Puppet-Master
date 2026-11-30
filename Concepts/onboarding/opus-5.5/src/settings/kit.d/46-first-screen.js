@@ -17,7 +17,8 @@
    A scroll that lands on sections content-visibility still skips shows them before its frame is drawn (FO-245), so a
    fast wheel never shows the page's ground where rows are; the arrival's first frame still skips every far section.
    A wheel of half a view or more is scrolled by the main thread, so a composited scroller (macOS) cannot draw its
-   destination before the frame that shows and paints it (FO-250).
+   destination before the frame that shows and paints it (FO-250), and so is every tick of a flick of smaller ones from
+   its first tick on, while a blank is possible there (R149 H1).
    A wheel scroll that lands on a page of the chapter still unmounted mounts it before its frame (FO-245 r3, gated on a
    recent wheel in r6), and so does a PageDown, PageUp, Space or arrow key's scroll, one view ahead (FO-248P); the scroll
    bar, jump links and scripts mount exactly as before, through the observer. While pages are unmounted, the browser's own
@@ -28,6 +29,7 @@ const O55FS_ATTR = 'data-o55-fill';
 const o55fs = {
   seq: 0,            // renderApp calls
   seen: -1,          // the render whose first section decided the budget
+  arrived: 0,        // when the chapter last arrived (FO-250's flick gate reads it)
   ws: null,          // the page whose later sections may be shells
   budget: 0, used: 0, target: null, afterTarget: false,
   pending: new Map(),  // section id -> { section, workspace, index }
@@ -64,6 +66,7 @@ renderSettingsSection = function (section, workspace, index) {
     o55fs.seen = o55fs.seq;
     if (o55cMode === 'arrival' && !state.home) {
       o55fsReset();
+      o55fs.arrived = performance.now();
       const sc = root.querySelector('#settings-document');
       o55fs.ws = state.workspace;
       o55fs.budget = 2 * ((sc && sc.clientHeight) || window.innerHeight || 900);
@@ -554,10 +557,13 @@ root.addEventListener('scroll', e => {
    scroll the main thread makes reaches the screen only with the frame that paints it. The document already sends
    every wheel to the main thread first (the horizontal-strip wheel, passive: false), so this adds no wait; it runs
    after that listener (on window, bubbling) and leaves alone what it handled, zoom, horizontal and line or page
-   wheels, wheels the browser no longer lets a page cancel (the rest of a trackpad gesture), a scroller inside the
-   document that can still take the wheel or contains its overscroll, and a document already at that end. It acts only
-   on one wheel event of that size: a fast spin of a real wheel reaches the page as a small cancelable first tick and
-   larger steps it cannot cancel, which still go to the compositor (R149 H1, open). */
+   wheels, wheels the browser no longer lets a page cancel, a scroller inside the document that can still take the
+   wheel or contains its overscroll, and a document already at that end.
+   R149 H1 (this draft): a fast spin of a real wheel, or a trackpad's two-finger scroll, reaches the page as a small
+   cancelable first tick and 3 to 9 larger ones it cannot cancel, none of them half a view, so no event of that size
+   ever reaches the jump. Chrome keeps a sequence's later ticks cancelable only while its first one was cancelled, so
+   where a blank is possible the first small tick is taken too, and then every tick of that gesture is scrolled here,
+   one instant step each, until the sequence ends. A wheel over a chapter with nothing cold is still the browser's. */
 const O55FS_JUMP = 0.5;   /* of the document's view */
 /* R149 M1: a scroller inside the document with overscroll containment (the AI & Providers and Memory rosters) keeps a
    wheel at its end too: the browser never hands it on to the document, so neither does this. */
@@ -573,14 +579,53 @@ function o55fsInnerTakes(target, sc, dy) {
   }
   return false;
 }
+/* R149 H1: a flick is a sequence of ticks too small for the jump above. Chrome marks only its FIRST tick cancelable
+   once that tick is not prevented (FO250H1: one cancelable event per sequence, every later tick cancelable = false,
+   the compositor already scrolling it), so a page that leaves the first small tick alone can never cancel the rest of
+   the flick and the compositor draws positions the main thread has not shown or filled. Cancelling that first tick is
+   what keeps the rest of the sequence cancelable, so where a blank is possible the first small tick is taken too and
+   the sequence is then the page's until it ends. It ends with a tick the other way, or O55FS_SEQ_MS without one (read
+   when the next tick arrives, so nothing runs at rest); the gate is read once, at a sequence's first tick. */
+const O55FS_SEQ_MS = 200;     /* a sequence's ticks arrive 8-100 ms apart; none for this long ends it */
+const O55FS_ARRIVE_MS = 900;  /* an arrival's first frame paints what it filled; a flick this soon can cross the rest */
+let o55fsSeq = null;          /* { at, dir }: the sequence this page scrolls, and its last tick's way */
+/* does this tick belong to the sequence the page owns? It is kept alive (and read for its direction) here */
+function o55fsSeqLive(dy) {
+  const s = o55fsSeq;
+  if (!s) return false;
+  const now = performance.now();
+  if (now - s.at > O55FS_SEQ_MS || (dy > 0) !== (s.dir > 0)) { o55fsSeq = null; return false; }
+  s.at = now; s.dir = dy;
+  return true;
+}
+/* is a blank possible under a flick from here? While the chapter still holds a shell whose rows are not built, a page
+   not mounted yet, a section content-visibility skips within one view of the view (either way), or just after an
+   arrival. A wheel over a chapter with nothing cold passes every test and stays the browser's own. */
+function o55fsBlankAhead(sc) {
+  if (o55fs.pending.size || o55fsCold(sc) || performance.now() - o55fs.arrived <= O55FS_ARRIVE_MS) return true;
+  if (!o55fsSkipped.size) return false;
+  const view = sc.getBoundingClientRect(), ahead = sc.clientHeight;
+  for (const s of o55fsSkipped) {
+    if (!s.isConnected) { o55fsSkipped.delete(s); continue; }
+    if (!sc.contains(s) || s.closest('details:not([open])')) continue;
+    const b = s.getBoundingClientRect();
+    if (b.height && b.bottom > view.top - ahead && b.top < view.bottom + ahead) return true;
+  }
+  return false;
+}
 window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
-  if (!sc || !(e.target instanceof Node) || !sc.contains(e.target) || Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP) return;
+  if (!sc || !(e.target instanceof Node) || !sc.contains(e.target)) return;
+  /* the jump, a tick of a flick this page already scrolls, or a first small tick where a blank is possible (R149 H1) */
+  const jump = Math.abs(e.deltaY) >= sc.clientHeight * O55FS_JUMP, held = o55fsSeqLive(e.deltaY);
+  if (!jump && !held && !o55fsBlankAhead(sc)) return;
   const top = sc.scrollTop, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
   if (Math.abs(to - top) < 1 || o55fsInnerTakes(e.target, sc, e.deltaY)) return;
   e.preventDefault();
   sc.scrollTo({ top: to, behavior: 'instant' });
+  /* a flick's first tick; its later ones are taken by o55fsSeqLive until the sequence ends */
+  if (!jump) o55fsSeq = { at: performance.now(), dir: e.deltaY };
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class
    in place beneath its inert app; modal dialogs can cover Settings without changing either (R97 P1). */

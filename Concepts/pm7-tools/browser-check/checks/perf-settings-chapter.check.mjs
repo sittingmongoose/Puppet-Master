@@ -24,6 +24,7 @@
 // `--set settle=<ms>` waits after each look change (default 4000).
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
@@ -1659,19 +1660,22 @@ export function flickCrossing(ticks, view) {
 	return -1;
 }
 /* the flick recorder, run in the page (exported for the selftest's route pins). Passive, so the page's own wheel
-   listener still decides prevention; the final defaultPrevented of a tick is read after its dispatch. */
+   listener still decides prevention; the page's final defaultPrevented of a tick is read when the recorder stops, after
+   the whole dispatch (FO-250 r2: a microtask checkpoint runs after each listener, so a read in this capture-phase
+   listener's microtask would come before the page's own bubble listener on window and would always be false). */
 export function armWheelFlick() {
 	window.__pscFlick?.stop?.();
 	const doc = document.querySelector('#pm-settings-root #settings-document');
 	const R = window.__pscFlick = { ticks: [], view: doc ? Math.round(doc.clientHeight) : 0, start: doc ? Math.round(doc.scrollTop) : -1 };
+	const events = [];
 	const onWheel = (e) => {
 		if (!e.isTrusted) return;
-		const row = { dy: Math.round(e.deltaY), dx: Math.round(e.deltaX), mode: e.deltaMode, cancelable: e.cancelable, over: !!doc && e.target instanceof Node && doc.contains(e.target), now: +performance.now().toFixed(1), ts: +e.timeStamp.toFixed(1), prevented: null };
+		const row = { dy: Math.round(e.deltaY), dx: Math.round(e.deltaX), mode: e.deltaMode, cancelable: e.cancelable, over: !!doc && e.target instanceof Node && doc.contains(e.target), now: +performance.now().toFixed(1), ts: +e.timeStamp.toFixed(1), epoch: +(performance.timeOrigin + e.timeStamp).toFixed(1), prevented: null };
+		events.push(e);
 		R.ticks.push(row);
-		queueMicrotask(() => { row.prevented = e.defaultPrevented; });
 	};
 	window.addEventListener('wheel', onWheel, { capture: true, passive: true });
-	R.stop = () => { window.removeEventListener('wheel', onWheel, { capture: true, passive: true }); if (!R.view && doc) { R.view = Math.round(doc.clientHeight); R.start = Math.round(doc.scrollTop); } };
+	R.stop = () => { window.removeEventListener('wheel', onWheel, { capture: true, passive: true }); R.ticks.forEach((row, i) => { row.prevented = events[i].defaultPrevented; }); if (!R.view && doc) { R.view = Math.round(doc.clientHeight); R.start = Math.round(doc.scrollTop); } };
 }
 /* Rows per flick (exported for tools/settings-chapter.selftest.mjs). Judged: the route delivered a flick of its driver's
    shape (FLICK_SHAPES), inside the document, and the tick that crosses half a view was cancelable. A crossing tick that
@@ -1702,6 +1706,51 @@ export function wheelFlickVerdict(flicks, { window } = {}) {
 	if (!list.length) rows.push({ name: 'a flick of wheel ticks was driven over a long Settings chapter', ok: false, detail: 'no flick reading' });
 	return rows;
 }
+/* FO-250 r2 (this draft; exported for tools/settings-chapter.selftest.mjs): the route above says a flick COULD be acted
+   on; these two rows say the page did. A cancelable crossing tick the page leaves alone is still the hole FO-250 is
+   about, and a page can cancel the rest of a sequence only while the first tick of it was cancelled (FO250H1), so the
+   second row reads every tick after the first: on main they arrive cancelable = false. Logged already by the first
+   judge; judged here: the crossing tick's own defaultPrevented, and the rest of the sequence's cancelable flag and
+   defaultPrevented. */
+export function flickActedVerdict(flicks) {
+	const list = (Array.isArray(flicks) ? flicks : []).filter(Boolean), rows = [];
+	for (const r of list) {
+		const ticks = Array.isArray(r.ticks) ? r.ticks : [], view = r.view || 0, k = flickCrossing(ticks, view), c = k >= 0 ? ticks[k] : null, rest = ticks.slice(1);
+		const say = (x) => `${Math.round(x.dy)} px${x.cancelable ? '' : ' NOT cancelable'}${x.prevented ? ', cancelled' : ', not cancelled'}`;
+		rows.push({
+			name: `${r.label}: the page cancelled the tick that crosses half a view`,
+			ok: !!c && c.cancelable === true && c.prevented === true,
+			detail: c ? `tick ${k + 1} of ${ticks.length} (${say(c)}); prevented [${ticks.map((x) => x.prevented ? 'P' : '-').join(',')}]` : `no tick crossed half of the ${view} px view: [${ticks.map((x) => Math.round(x.dy)).join(',')}]`
+		});
+		rows.push({
+			name: `${r.label}: every tick after the first was still cancelable, and cancelled too (the sequence the page owns)`,
+			ok: rest.length > 0 && rest.every((x) => x.cancelable === true && x.prevented === true),
+			detail: rest.length ? `${rest.length} tick(s) after the first: ${rest.map(say).join('; ')}` : 'no tick after the first one'
+		});
+	}
+	if (!list.length) rows.push({ name: 'a flick of wheel ticks was driven over a long Settings chapter', ok: false, detail: 'no flick reading' });
+	return rows;
+}
+/* FO-250 r2: the flick judged on the compositor's own frames, with the blank detection the fling rows already use
+   (filmFling + flingFilm, FLING_FILM): a flick can be cancelable in every tick and still draw a position the main
+   thread has not painted, so prevention alone is not the acceptance. Same conditions as the fling's row, from the
+   flick's first tick: the film must be read (a settled view with two banded rows), the settled view must differ from
+   the view before the flick, no capture gap may be larger than three medians, and no frame between them may lose its
+   detail. */
+export function flickFilmVerdict(readings) {
+	const list = (Array.isArray(readings) ? readings : []).filter(Boolean), rows = [];
+	const shown = (x) => x ? `frame ${x.i} at ${x.dt} ms [${x.bands.join(', ')}]` : 'none';
+	for (const r of list) {
+		const f = r.px && r.px.settled ? r.px : { frames: r.px ? r.px.frames : 0, bad: [], unread: true };
+		rows.push({
+			name: `${r.label}: no blank or unfilled frame from the flick's first tick through the settle (screencast pixels)`,
+			ok: f.frames > 0 && f.judgedQuarters >= 2 && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
+			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no first tick time, view or document box)` : `${f.frames} frames (${f.after} after the first tick, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from the first tick${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}`
+		});
+	}
+	if (!list.length) rows.push({ name: 'a flick of wheel ticks was filmed over a long Settings chapter', ok: false, detail: 'no flick reading' });
+	return rows;
+}
 /* send one flick: a CDP scroll gesture (a trackpad-style sequence, the only path whose later ticks are uncancelable) or
    Playwright's own wheels, one at a time, which are always cancelable. Returns what was sent. */
 async function flickSend(t, cdp, box, ticks, driver, view) {
@@ -1715,29 +1764,67 @@ async function flickSend(t, cdp, box, ticks, driver, view) {
 	return { shape: 'gesture', sent: [`one gesture, ${total} px in about ${FLICK.gesture.ms} ms`] };
 }
 /* One route over a fresh, long Code & Tools (exported for the selftest's live pins). --set flicks= (2),
-   --set flickDriver=gesture|wheel. */
+   --set flickDriver=gesture|wheel, --set flickFilm=0 to skip the screencast. FO-250 r2 films every flick with the fling
+   rows' own recorder (filmFling + flingFilm, FLING_FILM): the crossing tick's cancelable flag says the page could act,
+   the film says whether the compositor drew a position the main thread had not painted. */
 export async function wheelFlickRoute(t, surface, opts = {}) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 	const driver = opts.driver || t.args.flickDriver || FLICK.driver, count = Number(opts.flicks || t.args.flicks || FLICK.flicks);
+	const filmed = !(opts.film === false || t.args.flickFilm === '0');
 	const f = await guardPage(t, surface, 'general', 'code');
+	/* --set flickComposite=1: the fling rows' composited route (FLING_COMPOSITE), so a host that scrolls the document
+	   by repainting can be judged on the compositor's own path too: FO-250's blank is that path's, and on the Mac the
+	   style changes nothing */
+	if (opts.composite || t.args.flickComposite === '1') {
+		await f.addStyleTag({ content: FLING_COMPOSITE });
+		await t.page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+		const wc = await f.evaluate(() => { const d = document.querySelector('#pm-settings-root #settings-document'); return d ? getComputedStyle(d).willChange : 'no document'; });
+		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
+	}
 	const box = await f.locator('#settings-document').boundingBox().catch(() => null);
 	const seen = await f.evaluate(() => { const d = document.querySelector('#pm-settings-root #settings-document'); return d ? { view: Math.round(d.clientHeight), top: Math.round(d.scrollTop), range: Math.round(d.scrollHeight - d.clientHeight) } : null; });
 	if (!box || !seen || seen.range < seen.view * 2) { await t.check(`${surface}: a long Settings chapter is in view to flick over`, false, box ? JSON.stringify(seen) : 'no document box'); return; }
-	const ticks = flickTicks(seen.view), cdp = driver === 'wheel' ? null : await t.page.context().newCDPSession(t.page), readings = [];
+	const ticks = flickTicks(seen.view), cdp = await t.page.context().newCDPSession(t.page), readings = [];
+	const view = t.page.viewportSize() || await t.page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
 	try {
 		for (let k = 0; k < count; k++) {
 			await f.evaluate(armWheelFlick);
+			let film = null;
+			if (filmed) {
+				/* the fling rows' capture-fidelity marker: a Web Animations opacity tick the page's reduced-motion rules
+				   cannot stop, so the screencast's encoder keeps delivering frames for the whole flick */
+				await t.page.evaluate(() => { const d = document.createElement('div'); d.id = 'psc-vsync-marker'; d.setAttribute('aria-hidden', 'true'); Object.assign(d.style, { position: 'fixed', right: '0', top: '0', width: '2px', height: '2px', background: 'currentColor', willChange: 'opacity', pointerEvents: 'none', zIndex: '2147483647' }); document.documentElement.appendChild(d); d.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 1000, iterations: Infinity, direction: 'alternate' }); });
+				film = await filmFling(cdp);
+				await t.page.waitForFunction(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+			}
 			await t.page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5);
 			const sent = await flickSend(t, cdp, box, ticks, driver, seen.view).catch((e) => { t.log(`${surface} flick ${k + 1} ${driver}: ${String(e.message).split('\n')[0]}`); return { shape: driver, sent: [], failed: e.message }; });
 			await t.page.waitForTimeout(FLICK.settle);
 			const r = await f.evaluate(() => { const R = window.__pscFlick, d = document.querySelector('#pm-settings-root #settings-document'); R.stop(); return { ticks: R.ticks, view: R.view, start: R.start, top: d ? Math.round(d.scrollTop) : -1 }; });
-			readings.push({ label: `${surface} flick ${k + 1} (${sent.shape})`, shape: sent.shape, ...r });
+			const frames = film ? await film.stop() : [];
+			if (filmed) await t.page.evaluate(() => document.getElementById('psc-vsync-marker')?.remove()).catch(() => {});
+			/* the film is judged from the flick's own first tick on the capture clock (the recorder's epoch) */
+			const px = frames.length && r.ticks[0] ? flingFilm(frames, { box, view, wheel: r.ticks[0].epoch, commit: r.ticks[0].epoch }) : null;
+			/* --set flickFrames=<dir>: the film's own frames, named by their time from the first tick, so a blank the
+			   judge names can be looked at */
+			const framesDir = t.args.flickFrames;
+			if (framesDir && frames.length) {
+				mkdirSync(framesDir, { recursive: true });
+				const at = r.ticks[0] ? r.ticks[0].epoch : frames[0].wall;
+				for (const fr of frames) writeFileSync(`${framesDir}/flick${k + 1}-${String(Math.round(fr.wall - at)).padStart(6, '0')}ms.png`, fr.png);
+			}
+			readings.push({ label: `${surface} flick ${k + 1} (${sent.shape})`, shape: sent.shape, ...r, px });
 			t.log(`${surface} flick ${k + 1} ${sent.shape}: sent ${JSON.stringify(sent.sent)}; ${r.ticks.length} tick(s) over a ${r.view} px view, document ${r.start} -> ${r.top} px; ${r.ticks.map((x) => `${Math.round(x.dy)}/${x.cancelable ? 'C' : 'u'}${x.prevented ? 'P' : ''}@${Math.round(x.now - (r.ticks[0] ? r.ticks[0].now : x.now))}`).join(' ')}`);
+			if (px) t.log(`${surface} flick ${k + 1} film: ${px.frames} frames, document box ${[box.x, box.y, box.width, box.height].map(Math.round).join(',')}, bands rect ${px.rect ? [px.rect.x0, px.rect.y0, px.rect.x1, px.rect.y1].join(',') : '?'}, first destination ${px.dest ? `frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad ? ' BLANK' : ''}` : 'none'}, ${px.bad ? px.bad.length : '?'} blank or unfilled from the first tick, ${px.unwitnessed ?? '?'} estimated unwitnessed capture intervals; timeline (ms from the first tick): ${px.timeline || 'none'}`);
+			else if (filmed) t.log(`${surface} flick ${k + 1} film: ${frames.length} screencast frame(s), none judged (${r.ticks[0] ? 'no readable frame' : 'no wheel tick reached the page'})`);
 			await f.evaluate(() => document.querySelector('#pm-settings-root #settings-document')?.scrollTo({ top: 0, behavior: 'instant' }));
 			await t.page.waitForTimeout(300);
 		}
 	} finally { await cdp?.detach().catch(() => {}); }
 	for (const row of wheelFlickVerdict(readings)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+	for (const row of flickActedVerdict(readings)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+	if (filmed) for (const row of flickFilmVerdict(readings)) await t.check(`${surface}: ${row.name}`, row.ok, row.detail);
+	else t.log(`${surface}: the flick's film is off (--set flickFilm=0): blank frames are not judged`);
 }
 /* INTEG4 fix 1 (A152, exported for tools/settings-chapter.selftest.mjs): four rows from A152's real input sequences. */
 async function a152Settings(t, surface) {
