@@ -127,7 +127,17 @@ SECRET_VALUE_RE = re.compile(r"(?:sk-[A-Za-z0-9]{8,}|-----BEGIN [A-Z ]*PRIVATE K
 
 
 def rel(path: Path) -> str:
-    return path.resolve().relative_to(ROOT).as_posix()
+    """The path as a repository path, or as an absolute path when it lies outside the repository.
+
+    `run --output` accepts any path, and the receipt is written before the summary line is printed.
+    A relative_to(ROOT) that raised for an output outside the repository therefore crashed the run
+    after its receipt was already on disk (EA-HARNESS-OUTPUT-OUTSIDE-REPO).
+    """
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return resolved.as_posix()
 
 
 def read_json(path: Path) -> Any:

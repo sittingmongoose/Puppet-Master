@@ -330,5 +330,19 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         )
 
 
+class Pnc019HarnessOutputPathTests(unittest.TestCase):
+    """EA-HARNESS-OUTPUT-OUTSIDE-REPO: an --output outside the repository is reported, not a crash."""
+
+    def test_repository_path_is_unchanged(self) -> None:
+        self.assertEqual(pm_harness.rel(ROOT / "Plans/Planning_Contract.md"), "Plans/Planning_Contract.md")
+        self.assertEqual(pm_harness.rel(Path("Plans/Planning_Contract.md")), "Plans/Planning_Contract.md")
+
+    def test_output_outside_the_repository_is_its_absolute_path(self) -> None:
+        outside = Path(tempfile.gettempdir()) / "outside-receipt.json"
+        self.assertEqual(pm_harness.rel(outside), outside.resolve().as_posix())
+        relative_outside = Path("..") / f"{ROOT.name}-outside-receipt.json"
+        self.assertEqual(pm_harness.rel(relative_outside), (ROOT.parent / relative_outside.name).resolve().as_posix())
+
+
 if __name__ == "__main__":
     unittest.main()
