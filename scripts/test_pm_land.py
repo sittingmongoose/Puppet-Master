@@ -4284,6 +4284,24 @@ class ConceptsLandingTests(unittest.TestCase):
             land.publish_main(self.shared, self.base, self.head, receipt=self.path)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
+    def test_light_publication_refuses_a_holder_that_expired_during_the_receipt_checks(self):
+        """B2: the receipt's witness and preflight run before the first push, so the hold is read at each push."""
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        real = land.verify_witness
+
+        def witness_then_age(*args, **kwargs):
+            result = real(*args, **kwargs)
+            age_holder(self.held)
+            return result
+
+        with patch.object(land, "ssh", side_effect=self.local_verify), \
+                patch.object(land, "verify_witness", side_effect=witness_then_age):
+            with self.assertRaisesRegex(land.Refusal, "hold ended before main is pushed to"):
+                land.publish_main(self.shared, self.base, self.head, receipt=self.path)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
     def test_failed_shard_check_also_blocks_light_mode(self):
         self.topic("Concepts/page.html")
         self.assertEqual(self.concept_receipt(shard=1)["exit_code"], 2)
@@ -4396,6 +4414,15 @@ class ConceptsLandingTests(unittest.TestCase):
             land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2)
 
 
+def age_holder(held, minutes=100):
+    """Make the holder's latest time old enough to fail the 90-minute rule, as a stopped holder's would be."""
+    when = time.time() - minutes * 60
+    moment = land.iso(datetime.fromtimestamp(when, timezone.utc))
+    (held / "holder.txt").write_text(f"agent: fixture\ntime: {moment}\n", encoding="utf-8")
+    for path in (held / "holder.txt", held):
+        os.utime(path, (when, when))
+
+
 class LandingLockTests(unittest.TestCase):
     """`verify` and `publish` run only while the landing lock is held.
 
@@ -4473,6 +4500,77 @@ class LandingLockTests(unittest.TestCase):
             code, errors = self.rollback_check("a" * 40, "b" * 40)
         self.assertEqual(code, 3)
         self.assertIn("verify --rollback-check runs only while the landing lock is held", errors)
+
+    def witness_then(self, action):
+        """The fixture's witness, then `action`: a lock that changes while the check runs."""
+        def witness(*args, **kwargs):
+            result = self.local_verify(*args, **kwargs)
+            action()
+            return result
+        return witness
+
+    def test_verify_refuses_a_lock_that_vanishes_during_the_witness(self):
+        """B1: a lock released while the witness runs is not a hold to print `PUBLISH_LEASE` under.
+
+        Review SOL62HIGH r1: the entry guard was the only read, so this printed `PUBLISH_LEASE` and exited 0 with
+        the lock free.
+        """
+        self.make_record(1)
+        output = io.StringIO()
+        with patch.object(land, "ssh",
+                          side_effect=self.witness_then(lambda: self.held.rename(self.root / "held-released"))), \
+                redirect_stdout(output):
+            with self.assertRaisesRegex(land.Refusal, "hold ended before the lease is printed.*cannot be read"):
+                land.verify_receipt(self.path)
+        self.assertNotIn("PUBLISH_LEASE", output.getvalue())
+
+    def test_verify_rereads_the_single_landing_admission_after_the_witness(self):
+        """B1: the admission is judged again after the witness, not only against the holder read before it."""
+        self.make_record(1)
+
+        def two_batches():
+            (self.held / "holder.txt").write_text(
+                f"agent: fixture\nbatch-start: {self.base}\nbatch-start: {'f' * 40}\ntime: {land.iso()}\n",
+                encoding="utf-8")
+
+        with patch.object(land, "ssh", side_effect=self.witness_then(two_batches)):
+            with self.assertRaisesRegex(land.Refusal, "names two batch-starts"):
+                land.verify_receipt(self.path)
+
+    def test_verify_refuses_a_holder_that_expires_during_the_witness(self):
+        """B2: a hold that crosses the 90 minutes while the witness runs refuses, as it would at entry."""
+        self.make_record(1)
+        output = io.StringIO()
+        with patch.object(land, "ssh", side_effect=self.witness_then(lambda: age_holder(self.held))), \
+                redirect_stdout(output):
+            with self.assertRaisesRegex(land.Refusal,
+                                        "hold ended before the lease is printed.*nothing written for 100 min"):
+                land.verify_receipt(self.path)
+        self.assertNotIn("PUBLISH_LEASE", output.getvalue())
+
+    def test_rollback_check_refuses_a_holder_that_expires_during_the_path_check(self):
+        """B2: the scans read the whole tree; a hold that ended under them does not cover the reset."""
+        self.put(self.shared, "tracked.txt", "rollback target\n")
+        self.git(self.shared, "commit", "-am", "rollback target")
+        target = land.revision(self.shared, "HEAD")
+        self.put(self.shared, "tracked.txt", "rollback candidate\n")
+        self.git(self.shared, "commit", "-am", "rollback candidate")
+        candidate = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "update-ref", land.ORIGIN_MAIN, target)
+        self.assertEqual(self.rollback_check(candidate, target), (0, ""))
+        real = land.tracklist
+
+        def tracklist_then_age(root, rev):
+            names = real(root, rev)
+            age_holder(self.held)
+            return names
+
+        with patch.object(land, "tracklist", side_effect=tracklist_then_age):
+            code, errors = self.rollback_check(candidate, target)
+        self.assertEqual(code, 3)
+        self.assertIn("the landing lock's hold ended before the rollback is reported safe", errors)
+        self.assertIn("nothing written for 100 min", errors)
+        self.assertEqual(land.revision(self.shared, "HEAD"), candidate)
 
 
 class PublishAllTargetsTests(unittest.TestCase):
@@ -4789,6 +4887,77 @@ class PublishAllTargetsTests(unittest.TestCase):
                 land.publish_main(self.shared, self.base, self.head)
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
+
+    def test_publish_rereads_the_hold_before_each_push_target(self):
+        """B2: a hold that ends after the first target is not a hold to push the second one under."""
+        nas = self.two_push_urls()
+        real, pushes = land.git, []
+
+        def git_then_age(root, *args, **kwargs):
+            result = real(root, *args, **kwargs)
+            if args and args[0] == "push":
+                pushes.append(args)
+                if len(pushes) == 1:
+                    age_holder(self.held)
+            return result
+
+        errors = io.StringIO()
+        with patch.object(land, "git", side_effect=git_then_age), redirect_stderr(errors):
+            self.assertEqual(land.main(["publish", "--repo", str(self.shared), "--lease", self.base,
+                                        "--commit", self.head]), 3)
+
+        report = errors.getvalue()
+        self.assertIn("the landing lock's hold ended before main is pushed to", report)
+        self.assertIn("nothing written for 100 min", report)
+        self.assertEqual(self.tip(self.origin), self.head)
+        self.assertEqual(self.tip(nas), self.base)
+        self.assertIn(f"Published {self.head} to remote origin ({self.origin}): main verified", report)
+
+    def test_partial_publish_retries_with_the_original_lease_and_prints_the_command(self):
+        """B3: a fresh verify refuses once a target took the commit, so the retry keeps the first lease."""
+        nas = self.two_push_urls()
+        rejected = self.bare("rejected.git", self.base)
+        self.git(self.shared, "remote", "add", "rejecting", str(rejected))
+        hook = self.put(rejected, "hooks/pre-receive", "#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.git(rejected, "config", "core.hooksPath", str(hook.parent))
+        errors = io.StringIO()
+
+        with redirect_stderr(errors):
+            self.assertEqual(land.main(["publish", "--repo", str(self.shared), "--lease", self.base,
+                                        "--commit", self.head]), 3)
+
+        report = errors.getvalue()
+        self.assertIn(f"--lease {self.base} --commit {self.head}", report)
+        self.assertIn("rerun publish with the same arguments", report)
+        self.assertEqual(self.tip(self.origin), self.head)
+        # Fetching now makes a fresh `verify` of this receipt refuse: the primary moved to the candidate.
+        self.git(self.shared, "fetch", "origin")
+        with self.assertRaisesRegex(land.Refusal, "shared origin/main differs from the receipt base"):
+            land.verify_receipt(self.path)
+        # The printed retry, with the original lease and commit under the same hold, finishes the publication.
+        hook.unlink()
+        self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        for bare in (self.origin, nas, rejected):
+            self.assertEqual(self.tip(bare), self.head)
+
+
+class LandingReadmeTests(unittest.TestCase):
+    """The procedure must match the tool: review SOL62HIGH r1, B3."""
+
+    def test_retry_after_a_partial_publication_keeps_the_original_lease(self):
+        readme = (Path(__file__).resolve().parents[1] / "reports/landing-checks/README.md").read_text(
+            encoding="utf-8")
+        step8 = readme.split("8. Publish the exact checked commit", 1)[1].split(
+            "9. Complete the Plans follow-up", 1)[0]
+        # The paragraph wraps, so compare its sentences with their line breaks folded away.
+        prose = " ".join(step8.split())
+        self.assertIn("retried with the same arguments under the same hold", prose)
+        self.assertIn("Never retry it with a fresh fetch and `verify`", prose)
+        self.assertNotIn("retried with the lease `verify` prints after a fresh fetch", prose)
+        helper = readme.split("publish_checked() {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn('if test -z "${PM_LAND_PUBLISH_LEASE:-}"; then', helper)
+        self.assertEqual(helper.count("verify_checked || return"), 1)
 
 
 if __name__ == "__main__":
