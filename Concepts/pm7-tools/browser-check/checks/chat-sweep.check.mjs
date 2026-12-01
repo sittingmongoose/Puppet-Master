@@ -2,14 +2,14 @@ import {installActivityInputProbe} from '../helpers/activity-paint.mjs';
 import {beginActivityFrameClock} from '../helpers/activity-frame-clock.mjs';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {pageHref} from '../helpers/page-path.mjs';
 
 // Stream F SW regressions. Uses actual controls and the public fixture APIs.
 export const tests = {
  'SW01 first click in short window': async t => {
   await t.viewport(1024,504);
   await t.emulate({reducedMotion:'no-preference'});
-  const url=t.args.page?(/^https?:/.test(t.args.page)?t.args.page:pathToFileURL(t.args.page).href):new URL('../../../PMConcept7.html',import.meta.url).href;
+  const url=pageHref(t.args.page,new URL('../../../PMConcept7.html',import.meta.url).href);
   const visitUrl=visit=>{
    const target=new URL(url);
    target.searchParams.set('o55','off');

@@ -27,6 +27,14 @@ export function paintedLookHeld(name, got) {
 	return family === 'nier' ? !!(got.nier && String(got.theme || '').endsWith('-' + mode)) : !got.nier && got.theme === name;
 }
 
+export function appOpenUrl(pageUrl, { onboarding = false, query = '', stamp = Date.now(), count = 1 } = {}) {
+	const hashAt = String(pageUrl).indexOf('#');
+	const base = hashAt < 0 ? String(pageUrl) : String(pageUrl).slice(0, hashAt);
+	const hash = hashAt < 0 ? '' : String(pageUrl).slice(hashAt);
+	const sep = base.includes('?') ? '&' : '?';
+	return `${base}${sep}cb=${stamp}-${count}${onboarding ? '' : '&o55=off'}${query ? '&' + query : ''}${hash}`;
+}
+
 export default (ctx) => {
 	const page = ctx.args.page || path.resolve(ctx.configDir, '..', '..', 'PMConcept7.html');
 	// One parse (helpers/page-path.mjs): a URL scheme has 2+ letters; "C:\..." is a Windows path and becomes its
@@ -201,8 +209,7 @@ export default (ctx) => {
 					if (!viewportChosen) await t.viewport(defaultViewport.width, defaultViewport.height);
 					await armFresh(t);
 				}
-				const sep = url.includes('?') ? '&' : '?';
-				const u = `${url}${sep}cb=${Date.now()}-${++cb}${onboarding ? '' : '&o55=off'}${query ? '&' + query : ''}`;
+				const u = appOpenUrl(url, { onboarding, query, stamp: Date.now(), count: ++cb });
 				if (sandbox === true || sandboxArg === true) await t.openInSandbox(u, { settleMs });
 				else await t.goto(u, { settleMs });
 				await t.until('page ready', () => document.documentElement.getAttribute('data-pmr-ready') === '1' && !!window.PM_THEME, null, { timeout: 60000, hard: true });

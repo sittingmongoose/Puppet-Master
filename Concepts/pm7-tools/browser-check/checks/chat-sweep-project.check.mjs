@@ -1,4 +1,5 @@
-import {pathToFileURL,fileURLToPath} from 'node:url';
+import {fileURLToPath} from 'node:url';
+import {pageHref} from '../helpers/page-path.mjs';
 import {LOOKS} from '../browser-check.config.mjs';
 import {onboardingApp} from '../helpers/onboarding-fields.mjs';
 export const tests={
@@ -30,7 +31,7 @@ export const tests={
      '?' made a malformed URL and the frame never booted (KITB12-SW35-QUERY). Building the query with URL.searchParams
      keeps the parameters that are there and puts o55 before any fragment: appending '&o55=off' to a URL that carries
      '#demo' put the switch inside the fragment, so the page ran with onboarding on (PM7KIT-SW35-FRAGMENT-URL) */
-  const url=/^https?:/i.test(arg)?(()=>{const u=new URL(arg);u.searchParams.set('o55','off');return u.href;})():pathToFileURL(arg).href+'?o55=off';
+  const url=(()=>{const u=new URL(pageHref(arg));u.searchParams.set('o55','off');return u.href;})();
   let f;if(t.app.sandboxed(false)) f=await t.openInSandbox(url);else{await t.page.goto(url);f=t.page.mainFrame();}
   await f.waitForFunction(()=>window.__PM56_BOOT_OK);
   /* o55 has to be a parameter of its own: with a second '?' it became part of the previous value and the page ran with
