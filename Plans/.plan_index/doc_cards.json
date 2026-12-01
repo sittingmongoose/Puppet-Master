@@ -25319,7 +25319,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-01T22:14:49Z",
+  "generated_at_utc": "2026-12-01T22:18:22Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

@@ -10545,6 +10545,26 @@
         }
       ],
       "list_sha256": "20242e8191cbb05027d302c858fdcc134dd279ff61f2e05b32cd341fdb695176"
+    },
+    {
+      "approval_id": "dac-approval-002",
+      "approver": "Jared",
+      "approval_ref": "card TS-K4-LIST-3, answered on the Status tab 2026-12-01T18:41:50.400Z (signed answer /mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--TS-K4-LIST-3.json, sha256 3799e0df0f33cc0338596611b3f19237785df9e40ac0ee0b50daddd82aa83438)",
+      "approval_words": "A (Approve it again)",
+      "approved_at_utc": "2026-12-01T18:41:50Z",
+      "base_commit": "6b02fc38bdb33ef02f14aceec6f80284090a0593",
+      "plan_unit_ids": [
+        "MS-105"
+      ],
+      "plan_unit_ids_sha256": "30d695704322cb1d0eb3b2ff449d0bf049f9730500453377e3e01146a0591e1e",
+      "unit_hashes": [
+        {
+          "plan_unit_id": "MS-105",
+          "canonical_text_sha256": "b560f1752cf92d3ad75ec54412bc0665c103dea3f894c2204bc1914a92f0a306",
+          "acceptance_criteria_sha256": "e8ba0c9dcb9ca75c94f114792c7bd4d89637cc952ad2ff75ca07a05085b64a66"
+        }
+      ],
+      "list_sha256": "f27f4db632ba06be6fbd5158a3efb5e49f7b8783228929d2541ec7efaf9a5abe"
     }
   ],
   "items": [
@@ -34694,7 +34714,7 @@
       "artifact": "Plans/Models_System.md",
       "plan_unit_id": "MS-105",
       "span": "acceptance_criteria",
-      "canonical_text_sha256": "8a0626aef96fc366ecefa0e448d04b229765e21117b6e0bb3b77444abf1d5eb1",
+      "canonical_text_sha256": "b560f1752cf92d3ad75ec54412bc0665c103dea3f894c2204bc1914a92f0a306",
       "acceptance_criteria_sha256": "e8ba0c9dcb9ca75c94f114792c7bd4d89637cc952ad2ff75ca07a05085b64a66",
       "reason": "criteria deferred to WorkNode creation",
       "risk": "Criteria written at WorkNode creation are checked by PWIZ-110 and PWIZ-111 but are written after approval rather than before it; risk sort: not risky (/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-sort-20261129/final/risk-sort-v2.jsonl#MS-105).",
@@ -34706,17 +34726,14 @@
       "downstream_disposition": "WorkNodeRequest drafted blocked under Plans/Plan_To_Node_Compilation.md#PNC-039",
       "reopen_condition": "WorkNodeRequest creation",
       "evidence_refs": [
-        "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-sort-20261129/final/deferral-sort-v2.json sha256 694297dae4086b64",
+        "card TS-K4-LIST-3",
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/ts-k4-sort-20261129/final/risk-sort-v2.jsonl#MS-105",
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#MS-105"
       ],
-      "approval_id": "dac-approval-001",
-      "state": "lapsed",
+      "approval_id": "dac-approval-002",
+      "state": "approved",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#MS-105",
-      "lapse": {
-        "reason": "unit_changed",
-        "ref": "thinspec-fix follow-up branch fix/thin-spec-followup-20261129 (617544c788) edits MS-105's canonical_text and acceptance_criteria after the approval; criteria still placeholders, so it needs a new approval"
-      },
+      "lapse": null,
       "closure": null,
       "criteria_added": null
     },
