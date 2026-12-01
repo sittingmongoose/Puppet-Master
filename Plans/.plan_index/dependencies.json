@@ -395,6 +395,7 @@
     "DL-254",
     "DL-255",
     "DL-256",
+    "DL-2605",
     "DL-280",
     "DL-281",
     "DL-282",
@@ -165425,7 +165426,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-01T22:21:44Z",
+  "generated_at_utc": "2026-12-01T22:30:18Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -219091,6 +219092,23 @@
         "heading_level": 3,
         "heading_line": 63619,
         "line": 63621,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "decision_record",
+      "gui_related": false,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2605",
+      "reasoning_tier": "standard",
+      "risk_class": "governance_record",
+      "source_location": {
+        "heading": "DL-2605 - Wizard gaps: Jared approves 1,594 deferred acceptance criteria by name and ends the review loop",
+        "heading_level": 3,
+        "heading_line": 63764,
+        "line": 63766,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -329283,7 +329301,7 @@
     "depends_on_edge_count": 27918,
     "downstream_blocked_node_count": 0,
     "edge_count": 31156,
-    "node_count": 9638,
+    "node_count": 9639,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0

@@ -7061,10 +7061,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 770,
+        "False": 771,
         "True": 239
       },
-      "heading_count": 1249,
+      "heading_count": 1250,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7155,6 +7155,7 @@
         "Plans/concern_created_contracts/concern_created_operation.schema.json",
         "Plans/concern_created_contracts/concern_record.schema.json",
         "Plans/coordination_event_admission.json",
+        "Plans/deferred_acceptance_criteria_registry.json",
         "Plans/event_family_registry.json",
         "Plans/event_family_registry.schema.json",
         "Plans/event_record.schema.json",
@@ -7213,9 +7214,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 63762,
+      "line_count": 63808,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1009,
+      "plan_unit_count": 1010,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8225,7 +8226,8 @@
         "DL-2602",
         "DL-2603",
         "DL-2604",
-        "DL-696"
+        "DL-696",
+        "DL-2605"
       ],
       "reasoning_tiers": [
         "high",
@@ -8327,6 +8329,7 @@
         "goal_run_lifecycle_event_disposition_drift",
         "governance_integrity",
         "governance_label_copy_drift",
+        "governance_record",
         "governance_role_conflation",
         "graph_governance_semantics_drift",
         "graph_patch_lineage_loss",
@@ -8434,15 +8437,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "e2e8789bb740e9526c633cb971a1addf6ff4aed0eae5dd6505598037253f5d17",
+      "sha256": "4b43d89305c9499eeea5636d4e87b8d0b182c228087bc0ed44b53294a151269d",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1009
+        "accepted": 1010
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 893,
+        "decision": 894,
         "decision_record": 24,
         "requirement": 91
       },
@@ -8501,6 +8504,7 @@
         "python3 scripts/pm-command-payload-defs-check.py --json",
         "python3 scripts/pm-command-payload-defs-check.py --self-test",
         "python3 scripts/pm-concern-created-contracts-check.py",
+        "python3 scripts/pm-deferred-criteria-check.py",
         "python3 scripts/pm-ea-admission-writer.py verify",
         "python3 scripts/pm-ea-postfix-check.py",
         "python3 scripts/pm-ea-postfix-correction-check.py",
@@ -17791,7 +17795,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "5bce5558012c3db63725cea1164efe9210e447abb76e4383a227ec85fb57b0f8",
+      "sha256": "7b80bc5e3af6ee5d56ca94c2139a65987cc60946d970a8c83f3c827b92c6511b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25319,7 +25323,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-01T22:21:45Z",
+  "generated_at_utc": "2026-12-01T22:30:18Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25327,13 +25331,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5689,
+      "False": 5690,
       "True": 3949
     },
-    "plan_unit_count": 9638,
+    "plan_unit_count": 9639,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9358,
+      "accepted": 9359,
       "draft": 47,
       "retired": 205,
       "superseded": 28
@@ -25367,7 +25371,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 916,
+      "decision": 917,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,

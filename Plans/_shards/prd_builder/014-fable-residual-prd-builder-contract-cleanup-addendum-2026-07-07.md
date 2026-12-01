@@ -4,7 +4,7 @@ Source: `Plans/PRD_Builder.md`
 
 Source lines: L1431-L1545
 
-Source SHA256: `5bce5558012c3db63725cea1164efe9210e447abb76e4383a227ec85fb57b0f8`
+Source SHA256: `7b80bc5e3af6ee5d56ca94c2139a65987cc60946d970a8c83f3c827b92c6511b`
 
 ---
 
@@ -41,8 +41,8 @@ canonical_text: >-
   claim gives the field at field_path, of the type the PRD declares for that field when it declares one); source_refs[]
   list of ref, every source of every competing claim; confidence_scores[] list of number or null with the same length
   and order as competing_values[], entry i being the confidence the extraction result of claim i recorded, a number
-  from 0 to 1 inclusive where higher means more confident (the scale of the collaboration vote confidence in
-  Plans/collaboration_event_payloads.schema.json, which CV-315's corroboration confidence is to share), or null
+  from 0 to 1 inclusive where higher means more confident (the shared scale CV-315 fixes for corroboration
+  confidence in Plans/Contracts_V0.md, which the collaboration vote confidence also uses), or null
   for a claim no extraction produced (a user answer, a user correction or a decision); detected_at_ms integer
   (milliseconds since the Unix epoch); resolution_state enum resolved_by_user, resolved_by_source_authority,
   resolved_by_user_correction, resolved_by_confidence or blocked_requires_user_decision; selected_claim_refs[] list of

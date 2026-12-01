@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L63762
+Source lines: L28747-L63808
 
-Source SHA256: `e2e8789bb740e9526c633cb971a1addf6ff4aed0eae5dd6505598037253f5d17`
+Source SHA256: `4b43d89305c9499eeea5636d4e87b8d0b182c228087bc0ed44b53294a151269d`
 
 ---
 
@@ -35023,4 +35023,50 @@ negative_constraints:
 - A named row is never recorded as proven or credited at certification.
 - Each Goal-five depth-cell PASS on this entry is a named partial resting on the list, never a claim of full coverage.
 - No other row, family, criterion or seal condition is relaxed; no admission, registry change, producer adoption, native execution claim, readiness clearance or governance seal.
+```
+
+### DL-2605 - Wizard gaps: Jared approves 1,594 deferred acceptance criteria by name and ends the review loop
+
+```yaml
+plan_unit_id: DL-2605
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  Jared answered five cards from the wizard-gaps thread (Planning Wizard plan fixes for TS-GAPS B and the TS-K4 C rule).
+
+  TS-K4-LIST-2 ("Approve these 1,755 plan items to get checks at build time?") and WG-RECHECK ("May one more cheap review check the final-review fixes?"): on 2026-11-30 at 04:24Z, in the opus-typed-decisions chat, Jared wrote "A on all three", relayed by pm-mail 1130042657-fbc1 (opus-typed-decisions). TS-K4-LIST-2 = A approves by name the list with sha256 20242e8191cbb05027d302c858fdcc134dd279ff61f2e05b32cd341fdb695176 (1,755 units with canonical_text and acceptance_criteria hashes at commit 9ef9e97f33db7854a4787e34a33193622207db42; /mnt/Cursor/share/puppet-master/2026-11-29-wizard-gaps/TS-K4-LIST-approval-list.json). Plans/deferred_acceptance_criteria_registry.json records that approval as dac-approval-001 with his words. 1,594 of the listed units are approved items: 107 left the list when thinspec-fix's recall re-check moved them to risky before items were built, ISI-003 and SCS-023 already had real acceptance criteria, and 53 approved items lapsed with reason found_risky when second-opinion reads flagged them (thinspec-fix risky-added-v3.jsonl); every unit that left gets real criteria in the plans instead. WG-RECHECK = A allowed one cheap Neon recheck past the review cap of three cheap rounds and one Astra max.
+
+  WG-RECHECK-2 ("The recheck found two more problems, now fixed: check again?"): A, "One more cheap recheck", answered 2026-11-30T18:39:46.486Z on the Status tab; signed file /mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--WG-RECHECK-2.json (SHA-256 9210846860e3d0bd4210831ecf8539d2fe470ee3e8bdc63ed1d69c85d31ebf61; cardSeq 73, cardSha256 3f732d74d82bdfb19c25bd546c75966544b20a957561ed2a0019c357c94aeec6).
+
+  WG-RECHECK-3 ("How should the Planning Wizard fixes finish reviewing?"): B, "Land now, no more review", answered 2026-11-30T21:07:42.884Z on the Status tab; signed file /mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--WG-RECHECK-3.json (SHA-256 c88119a502585c7b636cf667bf4bd7c980c324dfc642ce9563d74913421786e1; cardSeq 104, cardSha256 bfece1bc78d075ba117c8ce913f865815a63b57062e8751473bdd8a8b6600657). The branch lands after its second recheck's findings were fixed, with no further review; the open medium and low findings of the DeepSeek second-opinion reads go to a follow-up branch.
+
+  TS-K4-LIST-3 ("Approve one changed item again: model-selection reason record?"): A, "Approve it again", answered 2026-12-01T18:41:50.400Z on the Status tab; signed file /mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--TS-K4-LIST-3.json (SHA-256 3799e0df0f33cc0338596611b3f19237785df9e40ac0ee0b50daddd82aa83438). MS-105 had lapsed when the thin-spec follow-up reworded it; dac-approval-002 approves it again with its current hashes (list sha256 f27f4db632ba06be6fbd5158a3efb5e49f7b8783228929d2541ec7efaf9a5abe), so 1,594 items stay approved.
+
+  This entry grants no admission, registry change beyond the deferral registry, native execution claim, readiness clearance or governance seal.
+gui_related: false
+gui_classification_reason: Records card answers about plan review and deferred acceptance criteria; no visual presentation changes.
+depends_on: []
+unblocks: []
+acceptance_criteria:
+- "Plans/deferred_acceptance_criteria_registry.json holds two approvals, dac-approval-001 (list sha256 20242e8191cbb05027d302c858fdcc134dd279ff61f2e05b32cd341fdb695176) and dac-approval-002 (MS-105) carry Jared's words, and scripts/pm-deferred-criteria-check.py passes on it."
+validation_surfaces:
+- python3 scripts/pm-deferred-criteria-check.py
+risk_class: governance_record
+reasoning_tier: standard
+context_scope: decision_record
+implementation_surfaces: [Plans/Decision_Log.md, Plans/deferred_acceptance_criteria_registry.json]
+node_compile_hint: {mode: decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+- "pm-mail 1130042657-fbc1 (opus-typed-decisions relays Jared's 'A on all three', 2026-11-30 04:24Z)"
+- "/mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--WG-RECHECK-2.json"
+- "/mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--WG-RECHECK-3.json"
+- "/mnt/Cursor/agent-reports/v1/answers/vm.wizard-gaps--TS-K4-LIST-3.json"
+preserved_exact_tokens:
+- "A on all three"
+- "Land now, no more review"
+- "Approve it again"
+negative_constraints:
+- Do not treat this entry as a governance seal or a readiness clearance.
+owner_hints: [Plans/Decision_Log.md, Plans/Planning_Wizard.md]
 ```
