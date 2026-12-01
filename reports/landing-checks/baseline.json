@@ -686,6 +686,16 @@
    "fingerprints": [
     "271f85538f3e"
    ],
+   "path": "scripts/pm-pnc019-certification-harness.py",
+   "subcheck": "spec_lock"
+  },
+  {
+   "check": "audit-governance",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
    "path": "scripts/pm_pnc019_currentness.py",
    "subcheck": "spec_lock"
   },
@@ -1225,13 +1235,23 @@
    "fingerprints": [
     "271f85538f3e"
    ],
+   "path": "scripts/pm-pnc019-certification-harness.py",
+   "subcheck": "verify_spec_lock"
+  },
+  {
+   "check": "run-gates",
+   "count": 1,
+   "error": "stale_hash",
+   "fingerprints": [
+    "271f85538f3e"
+   ],
    "path": "scripts/pm_pnc019_currentness.py",
    "subcheck": "verify_spec_lock"
   }
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 7151,
+   "failure_total": 7152,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
@@ -1254,8 +1274,8 @@
      "sampled": 100
     },
     "spec_lock": {
-     "reported": 28,
-     "sampled": 28
+     "reported": 29,
+     "sampled": 29
     }
    }
   },
@@ -1270,7 +1290,7 @@
    }
   },
   "run-gates": {
-   "failure_total": 7151,
+   "failure_total": 7152,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
@@ -1293,13 +1313,13 @@
      "sampled": 50
     },
     "verify_spec_lock": {
-     "reported": 28,
-     "sampled": 28
+     "reported": 29,
+     "sampled": 29
     }
    }
   }
  },
- "commit": "50eb4a7f9ac8f15ce2f0816460eeae133168405d",
+ "commit": "efdd38ca7cd64a1951ced8217b54de7b9c624635",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -15611,11 +15631,11 @@
  "max_fingerprints_per_bucket": 200,
  "readiness_audit_inputs": {
   "files": {
-   "Plans/.audits/event-authority-2026-08-13-currentness/CURRENT_EVENT_SOURCE_INVENTORY.json": "5558ed24e1c95fb37bd61a221fa21cffa1fa19472eb11c8d157abbaac9304b24",
-   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json": "9eaf50e6b3d6387345bdee26fbdeb15d6b74f32073693b4670e914628a8e56b6",
+   "Plans/.audits/event-authority-2026-08-13-currentness/CURRENT_EVENT_SOURCE_INVENTORY.json": "75aa40e31a2db8636ca0b53a72b9d740a08dd6aeee5702ce3b4f6c08929a6b43",
+   "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json": "0802d21b6f95f2f26e84571ff8385e745af69e5910c1d435c7b8d73791bc2dfb",
    "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_OCCURRENCES.jsonl": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
    "Plans/.audits/event-authority-2026-08-13-currentness/README.md": "78a0926ffdb1d55bb8bfc9754af83d772a846bbcd20580bda89c144960f92fee",
-   "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "06e31888c0e5f0f5865021c3e2713dcf4d4419161b113d26eed8fe6ecaa5d40c",
+   "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "45f165a0e378b04f40dc25ca1d69ba411bf3837dd921b4c9db8976d169f97611",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/EXPECTED_252_EVENT_TYPES.tsv": "d59142bc9ceef3f8c2d2257b7a6fbe9307ddae236720a0ac5a8c62afc7c5f541",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json": "fc212fc26784ba0dec1094705b811663fb7a92f38289af0d20503a7f0247af5e",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/QUARANTINED_EVENT_DISPOSITIONS.jsonl": "e77c83e1861c4b02739d7609c7c4fe066a6fe4f901a8e61511c698e0bb949294",
@@ -15626,13 +15646,13 @@
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_e.jsonl": "52ad46cafed54f333ab144b7297ca2e188353adf38a3ee4488099e76f8acba2a",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_f.jsonl": "24585545a7234db0972ca58da2b8557416bab7ef74b75afbf318f6bfdb1c93d1",
    "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/source_groups/group_g.jsonl": "5e1f709cbf5a4f1bd19cec24d12b033cac79d4e0ce0e194d8babb13bdc0499db",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/CLOSURE_EVIDENCE.json": "9862b21310096840ffc3bc3a6018e24d0cb56c568e49008e5164a01570ba2cfe",
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/CLOSURE_EVIDENCE.json": "19eae69d017675e18ee313b498e51d19af529c2664aa55090ef8ccf777932808",
    "Plans/.audits/event-authority-2026-08-13-currentness/closure/EA27_EA29_CONTINUITY_RECEIPT.json": "3a1386d8b5820b5045707dd82f658e01ac95ab72189da24635a77fbef1f568be",
-   "Plans/.audits/event-authority-2026-08-13-currentness/closure/FROZEN_CHECK_RECEIPT.json": "9320fb0afb8e1770fba0a56b8021b577efd8adfaf19c29d757c358eb723a77bd"
+   "Plans/.audits/event-authority-2026-08-13-currentness/closure/FROZEN_CHECK_RECEIPT.json": "bb3df6b580471f972ad011a25e4205baf181379c4e7233423c2eab2360e7cae8"
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-11-30T15:33:31Z",
+ "recorded_at_utc": "2026-12-01T02:45:05Z",
  "run_dir": "Plans/.plan_migration/pds-20261130-001-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
