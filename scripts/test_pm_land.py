@@ -5176,6 +5176,25 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertIn("runs only under the hold its lease came from", errors)
         self.assertEqual(land.revision(self.shared, "HEAD"), candidate)
 
+    def test_rollback_check_refuses_a_new_directory_with_the_same_holder_text(self):
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        real = land.tracklist
+        holder_text = (self.held / "holder.txt").read_text(encoding="utf-8")
+        original_inode = self.held.stat().st_ino
+
+        def tracklist_then_replace(root, rev):
+            names = real(root, rev)
+            if self.held.stat().st_ino == original_inode:
+                self.held.rename(self.root / "previous-held")
+                self.write_holder(holder_text)
+            return names
+
+        with patch.object(land, "tracklist", side_effect=tracklist_then_replace):
+            code, errors = self.rollback_check(self.head, self.base)
+        self.assertNotEqual(self.held.stat().st_ino, original_inode)
+        self.assertEqual(code, 3)
+        self.assertIn("runs only under the hold its lease came from", errors)
+
 
 class LandingHelperTests(unittest.TestCase):
     """The README's shell helper drives the reviewed tool: review SOL62HIGH r2, B4.
