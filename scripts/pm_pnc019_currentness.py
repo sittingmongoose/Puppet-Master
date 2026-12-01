@@ -1452,6 +1452,33 @@ def _landed_ledger_paths(root: Path) -> list[str]:
     return paths
 
 
+def _stale_pin(relative: str, pin: dict[str, Any], observed: str) -> ClosureInputError:
+    """A stale-pin refusal that also carries the pin's stored SHA-256 and the bytes the source has now.
+
+    `_closure_token_ledger` files one `..._token_ledger_stale` entry per refusal and keeps the first 20, so a
+    report cannot say what the rest were. These two values, with the refusal's text, are what a later replay
+    of the same check has to read to prove it read the same refusals; see
+    `token_ledger_stale_evidence_sha256`.
+    """
+    error = ClosureInputError(f"stale pin: {relative}")
+    error.pin_sha256, error.observed_sha256 = pin.get("sha256"), observed
+    return error
+
+
+def token_ledger_stale_evidence_sha256(evidence: list[Any]) -> str:
+    """The digest of a complete list of stale-pin refusals.
+
+    `evidence` holds one `[text, pin_sha256, observed_sha256]` list per refusal, in the order the check read
+    them: the refusal's text names the source, the pin's stored SHA-256 is the bytes the ledger expected, and
+    the observed one is what the file has now. A caller that reruns the check recomputes this digest and
+    compares it with the one the reporting run filed, so a rerun over inputs that moved in between cannot
+    excuse a row the reporting run made for other refusals.
+    """
+    payload = json.dumps([[str(row[0]), row[1], row[2]] for row in evidence],
+                         separators=(",", ":"), ensure_ascii=False)
+    return _sha256_bytes(payload.encode("utf-8"))
+
+
 def _pin_value(root: Path, pin: dict[str, Any], cache: dict[str, Any]) -> Any:
     """The JSON value a source-row pin names, read from the live file; ClosureInputError if it is not there."""
     relative = _safe_relative(pin.get("path"))
@@ -1461,7 +1488,7 @@ def _pin_value(root: Path, pin: dict[str, Any], cache: dict[str, Any]) -> Any:
         cache[relative] = (_sha256_bytes(raw), doc)
     file_sha, doc = cache[relative]
     if pin.get("sha256") != file_sha:
-        raise ClosureInputError(f"stale pin: {relative}")
+        raise _stale_pin(relative, pin, file_sha)
     pointer = pin.get("json_pointer")
     if not isinstance(pointer, str) or not pointer.startswith("/"):
         raise ClosureInputError(f"pin without a JSON pointer: {relative}")
@@ -1492,7 +1519,7 @@ def _window_pin_ok(root: Path, token: str, pin: dict[str, Any], cache: dict[str,
     except (ClosureInputError, OSError):
         return False
     if pin.get("sha256") != file_sha:
-        raise ClosureInputError(f"stale pin: {relative}")
+        raise _stale_pin(relative, pin, file_sha)
     start, end = pin.get("window_start_line"), pin.get("window_end_line")
     if type(start) is not int or type(end) is not int or not 1 <= start <= end <= len(lines):
         return False
@@ -1537,6 +1564,7 @@ def _closure_token_ledger(
     unknown: list[dict[str, Any]] = []
     bad_sources: list[dict[str, Any]] = []
     stale: list[dict[str, Any]] = []
+    stale_evidence: list[list[Any]] = []
     registry_mismatch: list[str] = []
     for row in rows:
         if (
@@ -1621,6 +1649,7 @@ def _closure_token_ledger(
                         problem = "the context rule does not match the token's census classification"
             except ClosureInputError as exc:
                 stale.append({"exact_token": token, "detail": str(exc)})
+                stale_evidence.append([str(exc), getattr(exc, "pin_sha256", None), getattr(exc, "observed_sha256", None)])
                 continue
         if problem is not None:
             bad_sources.append({"exact_token": token, "disposition": disposition, "detail": problem})
@@ -1637,7 +1666,8 @@ def _closure_token_ledger(
     if registry_mismatch:
         failures.append({"error": "event_authority_closure_token_registry_mismatch", "count": len(registry_mismatch), "sample": sorted(registry_mismatch)[:20]})
     if stale:
-        failures.append({"error": "event_authority_closure_token_ledger_stale", "count": len(stale), "sample": stale[:20]})
+        failures.append({"error": "event_authority_closure_token_ledger_stale", "count": len(stale), "sample": stale[:20],
+                         "evidence_sha256": token_ledger_stale_evidence_sha256(stale_evidence)})
     if bad_sources:
         failures.append({"error": "event_authority_closure_token_source_invalid", "count": len(bad_sources), "sample": bad_sources[:20]})
     counts: dict[str, int] = {}
