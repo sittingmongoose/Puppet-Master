@@ -196,3 +196,31 @@ const overlap = fixture({ ...range, ...chainSites }, chain);
 overlap.run('__swt.arm(); awaitShow(2000); checkShownNow();');
 assert.match(restChurn(overlap.run('__swt.read()')), /2 timers were pending at once/);
 console.log('PASS row 13 rejects redundant cancellation and overlapping timers while accepting a queued-check clear');
+
+/* PM7KIT-GLASS-ROW9-TIMER-START: row 9's wake sample starts at the same open mark as the hide, reports the first
+   frame that saw the lens out, and holds nothing for the close to wait on. The arm-then-read it replaced started its
+   clock after the hide assertion and reported the read's own time (+787 where a sampler armed at the mark saw +571 on
+   the reviewed page), and its 6,000 ms window ran before the close. */
+{
+	const marked = fixture({ ...range, ...sites });
+	marked.run('__gsw.lens = { isConnected: true, style: { opacity: "1" } };');
+	marked.run('__gsw.arm("unseen", 1500); __gsw.armWake(6000); __gsw.mark();');
+	await marked.advance(96);                       // the lens stays shown to +196
+	marked.run('__gsw.lens.style.opacity = "0";');  // out from the next frame, +212
+	await marked.advance(400);                      // the driver reads at +496, after the hide assertion
+	const seen = marked.run('__gsw.stopWake()');
+	assert.equal(seen.ok, true, 'the wake is the lens out');
+	assert.equal(seen.ms, 112, 'the first frame that saw it out (+212 from a mark at +100), not the +496 the read is taken at');
+	assert.equal(seen.out, true, 'and it is still out when the close reads');
+	await marked.advance(200);
+	assert.equal(marked.run('__gsw.tWake'), 112, 'the sampler has stopped: no frame after the read moves it');
+	const never = fixture({ ...range, ...sites });
+	never.run('__gsw.lens = { isConnected: true, style: { opacity: "1" } };');
+	never.run('__gsw.arm("unseen", 1500); __gsw.armWake(6000); __gsw.mark();');
+	await never.advance(700);
+	const late = never.run('__gsw.stopWake()');
+	assert.equal(late.ok, false, 'a lens that never goes out is not a wake');
+	assert.equal(late.ms, 700, 'the close reads where it stands instead of spending the 6,000 ms window');
+	assert.equal(never.run('__gsw.wakeOn'), false, 'the sampler stopped: the close does not wait on it');
+	console.log('PASS row 9 wake: sampled from the open mark, reported at the first frame that saw the lens out, and read at the close');
+}
