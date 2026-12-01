@@ -30,11 +30,11 @@
     },
     {
       "path": "scripts/pm_goal_test_storage.py",
-      "sha256": "389457a3132d0a2bd172c526b63e1f5e8dcec88843b40c66e16970935c995c13"
+      "sha256": "449439f2e00085eb79a7b35db21c708e1e15afaef3cd294babf7ac993903f7c4"
     },
     {
       "path": "scripts/pm_goal_test_owner_adapters.py",
-      "sha256": "707094ca7bdb7054fd5938c9f6cd462b6e47faf7dad9c76e7c19aedfbd586314"
+      "sha256": "0ea31016376595cafc4051250fbefa732664d2050786f0a58fc48efd734ebcb6"
     },
     {
       "path": "scripts/pm_goal_test_source.py",
