@@ -30,6 +30,33 @@ test('an unknown look name is refused', () => {
 	assert.throws(() => flingLooks({ looks: 'nope' }), /unknown look name.*nope/);
 });
 
+test('a value that names no look is refused instead of running the fallback', () => {
+	for (const bad of ['', ',', '   ', ' , ', 'basic-dark,,glass-dark', 'basic-dark,']) {
+		assert.throws(() => lookFilter({ looks: bad }, { fallback: ['basic-dark'] }), /names no look/, `--set looks=${JSON.stringify(bad)}`);
+	}
+	assert.throws(() => lookFilter({ fitLooks: ',' }, { fallback: ['basic-dark'], legacy: ['fitLooks'] }), /names no look/);
+	assert.throws(() => flingLooks({ flingLooks: ' ' }), /names no look/);
+	// leaving the knob out is the one way to ask for a check's own looks
+	assert.deepEqual(lookFilter({}, { fallback: ['basic-dark'] }), ['basic-dark']);
+	assert.deepEqual(flingLooks({}), FLING_LOOKS);
+});
+
+test('every knob that is set is validated, not only the one that wins', () => {
+	assert.throws(() => lookFilter({ looks: 'basic-dark', fitLooks: 'nope' }, { fallback: ['basic-dark'], legacy: ['fitLooks'] }), /unknown look name.*nope/);
+	assert.throws(() => flingLooks({ looks: 'basic-dark', flingLooks: 'nope' }), /unknown look name.*nope/);
+	assert.throws(() => moreLooks({ looks: 'basic-dark', moreLooks: 'nope' }), /unknown look name.*nope/);
+	assert.deepEqual(lookFilter({ looks: 'basic-dark', fitLooks: 'glass-dark' }, { legacy: ['fitLooks'] }), ['basic-dark'], 'a valid alias does not win');
+});
+
+test('all is recognised after trimming, and a name repeated runs once', () => {
+	assert.equal(lookFilter({ looks: ' all ' }).length, 10);
+	assert.equal(lookFilter({ looks: 'all' }).length, 10);
+	assert.deepEqual(lookFilter({ looks: ' basic-dark , glass-dark ' }), ['basic-dark', 'glass-dark']);
+	assert.deepEqual(lookFilter({ looks: 'basic-dark,basic-dark' }), ['basic-dark']);
+	assert.deepEqual(flingLooks({ looks: 'glass-light,glass-light,glass-light' }), ['glass-light']);
+	assert.throws(() => lookFilter({ looks: 'basic-dark,all' }), /takes all on its own/);
+});
+
 
 test('both kit checks wire the canonical filter in', () => {
 	const minText = readFileSync(new URL('../checks/settings-min-text.check.mjs', import.meta.url), 'utf8');
