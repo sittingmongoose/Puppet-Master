@@ -669,6 +669,10 @@ async function restoredFocusRow(t, f, surface, dir) {
 export const clipEndInRects = (cssEnd, scale) => cssEnd * (Number.isFinite(scale) && scale > 0 ? scale : 1);
 /* Rows whose offsets from the box's own top leave the clip box: both are rect pixels. The box's top is inclusive. */
 export const clippedRows = (rows, end) => rows.filter((r) => r.top < -1 || r.bottom > end + 1);
+/* The page's scale is a ratio of two reads (544.578125 / 544.578), so at 100% it is 1.0000002: print it only when it is
+   visibly off 1, or every unchanged cell says "app scale 1" and a real UI Scale looks like the normal case. Nothing is
+   judged on it. Exported for tools/settings-chapter.selftest.mjs. */
+export const scaleNote = (scale) => (Math.abs(scale - 1) > 1e-3 ? `app scale ${Math.round(scale * 1000) / 1000}` : '');
 const ARM_MORE = () => {
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
 	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), attempts: [] };
@@ -812,7 +816,7 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		   rects with the scale the page read off the body, then filters. */
 		const end = clipEndInRects(r.nativeEnd ?? r.endpoint ?? r.natural, r.scale);
 		const clipped = clippedRows(r.rowOffsets || [], end);
-		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}${r.scale === 1 ? '' : ` (app scale ${Math.round(r.scale * 1000) / 1000})`}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}${r.nativeEnd != null ? ` (native: ${Math.round(r.nativeEnd * 100) / 100} px tall)` : ''}, at rest ${tall(r.rest)}, the box judged ${Math.round(end * 100) / 100} px in the rows' rects, clipped ${JSON.stringify(clipped)}`);
+		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}${scaleNote(r.scale) ? ` (${scaleNote(r.scale)})` : ''}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}${r.nativeEnd != null ? ` (native: ${Math.round(r.nativeEnd * 100) / 100} px tall)` : ''}, at rest ${tall(r.rest)}, the box judged ${Math.round(end * 100) / 100} px in the rows' rects, clipped ${JSON.stringify(clipped)}`);
 		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, !!r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify({ opening: r.n, tried, pendingClick: r.pendingClick, closedClick: r.closedClick }));
 		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify({ opening: r.n, pendingBeforeDefault: r.pendingBeforeDefault }));
 		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify({ opening: r.n, done: r.done, cancelled: r.cancelled, pendingEnd: r.pendingEnd, rows: r.rows }));
@@ -831,7 +835,7 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
 		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
 		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && clipped.length === 0,
-			JSON.stringify(clipped) + (r.done ? '' : '; opening did not finish') + `; the box judged ${r.nativeEnd != null ? `the body's native height, ${Math.round(r.nativeEnd * 100) / 100} px` : `the opening's endpoint ${r.endpoint ?? 'none'}`} (natural ${r.natural} px)${r.scale === 1 ? '' : `, drawn at app scale ${Math.round(r.scale * 1000) / 1000}: ${Math.round(end * 100) / 100} px in the rows' rects`}`);
+			JSON.stringify(clipped) + (r.done ? '' : '; opening did not finish') + `; the box judged ${r.nativeEnd != null ? `the body's native height, ${Math.round(r.nativeEnd * 100) / 100} px` : `the opening's endpoint ${r.endpoint ?? 'none'}`} (natural ${r.natural} px)${scaleNote(r.scale) ? `, drawn at ${scaleNote(r.scale)}: ${Math.round(end * 100) / 100} px in the rows' rects` : ''}`);
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
 // PM7PERF-SETCHAPTER-SELECTALL-MAC-KEY-REMOTE: Playwright resolves ControlOrMeta on the DRIVER's platform, so a
