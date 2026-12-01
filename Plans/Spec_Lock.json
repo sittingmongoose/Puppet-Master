@@ -3,7 +3,7 @@
     "files": [
       {
         "path": "Plans/00-plans-index.md",
-        "sha256": "5e4e5febe9d2185e9303ae0d97e3c05bcc7be9a6b2f2df3220c6e579933947d9"
+        "sha256": "4835c6ce019653686b40073a9131a0ee96cd2f21af0f8df7f07b312535726446"
       },
       {
         "path": "Plans/acceptance_manifest.schema.json",
@@ -19,7 +19,7 @@
       },
       {
         "path": "Plans/Automated_Testing_System.md",
-        "sha256": "a14faaeeff125d0ccc2775d3f1bcc4372b8ff689a01b632bcd508e52a2e5d14e"
+        "sha256": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514"
       },
       {
         "path": "Plans/Bootstrap_Planning_Migration.md",
@@ -39,7 +39,7 @@
       },
       {
         "path": "Plans/Contracts_V0.md",
-        "sha256": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f"
+        "sha256": "8739726276ab1980f995281db4a4467a42e4308a5bad7c4af725b78053d81c85"
       },
       {
         "path": "Plans/Crosswalk.md",
@@ -55,7 +55,7 @@
       },
       {
         "path": "Plans/DRY_Rules.md",
-        "sha256": "ec31e72135a20b97f0cf6eb893d2b7ddfedd51dcbc640599df316eb2a454ab3e"
+        "sha256": "193ec4e4be174ed616d752a7772ac46ae739f451217df8f2ee945ee04ae73b86"
       },
       {
         "path": "Plans/evidence.schema.json",
@@ -67,7 +67,7 @@
       },
       {
         "path": "Plans/Executor_Protocol.md",
-        "sha256": "abd395ea9120a1e020240c663816cd390aac571f804a4ff6b97accb2b456ddf3"
+        "sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c"
       },
       {
         "path": "Plans/GitHub_API_Auth_and_Flows.md",
@@ -79,7 +79,7 @@
       },
       {
         "path": "Plans/Goal_Runtime_System.md",
-        "sha256": "7c5f108f750b470546632e08a20b98563509857f0d7d18a2b6cefeea28aec347"
+        "sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47"
       },
       {
         "path": "Plans/gui_automation_manifest.schema.json",
@@ -87,15 +87,15 @@
       },
       {
         "path": "Plans/interview-subagent-integration.md",
-        "sha256": "8226743db705a889683a4d00fce308fa29e13002f3f70345455e8249c35fffa4"
+        "sha256": "810e2cb3b16993f5add2acb295d309834c2aba3cc0ce222ca184e06d9ecaf7ed"
       },
       {
         "path": "Plans/Media_Generation_and_Capabilities.md",
-        "sha256": "847fc414c8756dcf511b1cdd79bca4551a6915978b6dccf524d46258f128e492"
+        "sha256": "59866e6dec8c7d4ecf7e2ec6a8bef3b056fd55803ee6c8d5ba7e4e1ea4413904"
       },
       {
         "path": "Plans/orchestrator-subagent-integration.md",
-        "sha256": "fa6173a2d85cbb5e63635c4044e792a2db27ab19a1a592fb0ed47d0649fc2dd1"
+        "sha256": "97b1d391be028a118aa9ee837749dc861f7f51b6c37f2de93f71048ddf325371"
       },
       {
         "path": "Plans/Plan_Document_System.md",
@@ -111,7 +111,7 @@
       },
       {
         "path": "Plans/Plan_To_Node_Compilation.md",
-        "sha256": "8653f4ad3a16bad2a4463952a45387f6d3d2af85eeebfcc8cd71a72df95e25d1"
+        "sha256": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf"
       },
       {
         "path": "Plans/Planning_Ledger_System.md",
@@ -155,7 +155,7 @@
       },
       {
         "path": "Plans/UI_Command_Catalog.md",
-        "sha256": "41c8e1cbfe830c3f357d6befa4fd268af9e8f1bc8ee03fb6492f45433d61ecb1"
+        "sha256": "9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d"
       },
       {
         "path": "Plans/Wiring_Matrix.schema.json",
@@ -163,7 +163,7 @@
       },
       {
         "path": "scripts/pm-plans-verify.py",
-        "sha256": "ef4baa850819ddc8c57b20265956e2ef4b71c94d00607232e13405074a82ece1"
+        "sha256": "7feabce2063f5ee6a44bfea3c2f77e2c9952605661df7f3e04274d810fb5e23e"
       },
       {
         "path": "scripts/pm-shard-plans.py",
@@ -171,15 +171,15 @@
       },
       {
         "path": "Plans/PRD_Builder.md",
-        "sha256": "d666b56022640a91a61dcab56c87364d47710c7f09e2dde2a7744d395c6dc2f2"
+        "sha256": "15424a6217552bf9161fe6b8d8dd2c27c65dcad8c58d87a20091ee290a0e2813"
       },
       {
         "path": "Plans/Planning_Wizard.md",
-        "sha256": "9c406a902f6078fb761662c6534c8afb7877b338ac7a94bc77637b92c64d8574"
+        "sha256": "2d22ebca8047c4b25ec50bb9d7c4a4b4aea049f226e2ad5836a6c86257533846"
       },
       {
         "path": "Plans/prd_planning_runtime_contracts.json",
-        "sha256": "aff5df3d4efef8b82f24b3d86d1231b5b17f2ab9d4b5298447f07fe511c40e49"
+        "sha256": "3ceaab16ce59b5f67e2c401dfcbe79fc6cc192ff4ded06a23848609450e255c3"
       },
       {
         "path": "Plans/prd_planning_runtime_contracts.schema.json",
@@ -191,11 +191,11 @@
       },
       {
         "path": "Plans/FinalGUISpec.md",
-        "sha256": "50e00d67a61f15d8c93c7d8953f478927de33ec39de9e98ddf8df47e97f610d1"
+        "sha256": "7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180"
       },
       {
         "path": "Plans/Models_System.md",
-        "sha256": "2450820e22840f1cea0189821d2b80ceedad9d92513f96b75d38c7647161aaf0"
+        "sha256": "c4e0c6fb1ec69e4f5db3fb393db554fab570c6b49f5153d770afe9f052e413d1"
       },
       {
         "path": "Plans/Multi-Account.md",
@@ -203,11 +203,11 @@
       },
       {
         "path": "Plans/assistant-chat-design.md",
-        "sha256": "d6a0adb2d473eee030abd7e011b477a4066eeb8754c44d9f942999781fcdb608"
+        "sha256": "20c96bdb26c9ac5f88361328754920e6154f7f8cce5011645b7f670a9fa2e7c3"
       },
       {
         "path": "Plans/Wiring_Matrix.md",
-        "sha256": "b7ed4b1c3437a68b97a5ec79bce60e0c2d172b0d1c6821dffad8113ff6f382e2"
+        "sha256": "4b986f0a014ca1916348e5d2ed7cf5f5ddd3a0f018c2b2f8354558f1d1c73d61"
       },
       {
         "path": "Plans/Release_Supply_Chain.md",
@@ -215,11 +215,11 @@
       },
       {
         "path": "scripts/pm-implementation-readiness.py",
-        "sha256": "be199772b9201e911a005d1556f6e1f242499a8c61a9ae66050f8a4e12d809cb"
+        "sha256": "69446c442ef83e64513bebfb353ec119ff8034d0770003747280a42798f392a4"
       },
       {
         "path": "scripts/pm-plan-index.py",
-        "sha256": "bc0f70bf7bde290d1bfa07a4ac9f309f8d9fc7e885b3a0be9f65608ede7402e6"
+        "sha256": "5c8f9c3c691e439ec8cf9fc8d07660ec80ca514a84a1d0385e7c89e896d1f59f"
       },
       {
         "path": "Plans/.implementation_readiness/readiness_blockers.jsonl",
@@ -231,7 +231,7 @@
       },
       {
         "path": "Plans/.implementation_readiness/buildability_gate_report.json",
-        "sha256": "b75d3d39f9845f939e9329fddbf4699e0edc27673fd37ecb93baa5c6c4ef66d3"
+        "sha256": "38e5399cb59fd7908789ac0baf2ae6eee77915e78bdb34d60b50aa2b63141aa4"
       },
       {
         "path": "Plans/event_record.schema.json",
@@ -243,11 +243,11 @@
       },
       {
         "path": "Plans/storage_value_registry.json",
-        "sha256": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed"
+        "sha256": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940"
       },
       {
         "path": "scripts/pm-audit-closure.py",
-        "sha256": "43bf12b62390de053e4a1f7c5fbbcabb113790ff9a64428b2202a2ee8228f768"
+        "sha256": "9668fc60569eff27199d6382a2464fe91bb98fc2ea62233832e570f4ed7b97b4"
       },
       {
         "path": "Plans/.implementation_readiness/non_executable_closure_evidence.schema.json",
@@ -263,11 +263,11 @@
       },
       {
         "path": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-        "sha256": "585827e76b2a53b74061b39e40b0734a27356cf225963da94b0e5d1020d0cc8c"
+        "sha256": "9a492b185b0a2de3f2cbfd1ec5ab42b54ddc374e50bd124b60266a0ae9f3d7a0"
       },
       {
         "path": "scripts/pm-pnc019-certification-harness.py",
-        "sha256": "b8af598c932d95ef1132c663163602215cd2a3804e6efb87d17eebeeda2cd78d"
+        "sha256": "0106909d0aa894a29da3cccb6d3e0d083240ce4f3f946a1667480c0a08d6ae17"
       },
       {
         "path": "Plans/web_agent_policy_fixtures.json",
@@ -331,23 +331,23 @@
       },
       {
         "path": "scripts/pm_pnc019_currentness.py",
-        "sha256": "72ce21e80077d418c2e9e5703f5f8391eb4be04c6ffbb317a4261d795b5fa713"
+        "sha256": "3e328d1d028d96f914ea773f8a426e4144a4138e1b1b3852b9257c8d84dba625"
       },
       {
         "path": "Plans/usage-feature.md",
-        "sha256": "360ee72cf6d6f5d0f1af9d7d19e0b02650903fb7f48ad3ccba901491031f557d"
+        "sha256": "31cedcd26482d640ef21956acc3ef9fff212022a00ae13c144d992bdeae275ae"
       },
       {
         "path": "Plans/Widget_System.md",
-        "sha256": "ee7020e9012ae96dae030d4199408291d8f3386233eb9e2e6577ce4fa64f740e"
+        "sha256": "7d291dba46b53f3751c546e112b3eb7af72dcca28e9f6c0e742ca1adfbfa6d18"
       },
       {
         "path": "Plans/storage-plan.md",
-        "sha256": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a"
+        "sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888"
       },
       {
         "path": "Plans/Commands_System.md",
-        "sha256": "967f23cf3fa0b7747ebae49b3c8636472572e8f842698d6f75c0de31f0348f7b"
+        "sha256": "61d56fe56fdab83a1298add2cc321e8a9992bfe6ed9f0c94345e493e8775976d"
       },
       {
         "path": "Plans/UI_Wiring_Rules.md",

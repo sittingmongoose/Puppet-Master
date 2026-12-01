@@ -1,62 +1,22 @@
 {
   "approve_and_build_gate": {
     "command_id": "cmd.planning_wizard.approve_and_build",
-    "disabled": true,
+    "disabled": false,
     "disabled_reason_projection": "state.planning_wizard.final_review.approve_and_build.disabled_reason",
-    "disabled_reasons": [
-      {
-        "blocker_family": "runtime_lifecycle",
-        "blocker_ids": [
-          "IRB-005"
-        ],
-        "code": "buildability_blocked.runtime_lifecycle",
-        "message": "Approve And Build is disabled because implementation buildability requires runtime_lifecycle evidence in the exact owner docs listed here.",
-        "owner_docs": [
-          "Plans/Automated_Testing_System.md",
-          "Plans/Executor_Protocol.md",
-          "Plans/Goal_Runtime_System.md",
-          "Plans/Orchestrator_Page.md",
-          "Plans/Plan_To_Node_Compilation.md"
-        ]
-      },
-      {
-        "blocker_family": "clean_room_harness",
-        "blocker_ids": [
-          "IRB-011"
-        ],
-        "code": "buildability_blocked.clean_room_harness",
-        "message": "Approve And Build is disabled because implementation buildability requires clean_room_harness evidence in the exact owner docs listed here.",
-        "owner_docs": [
-          "Plans/Automated_Testing_System.md",
-          "Plans/Plan_To_Node_Compilation.md",
-          "Plans/Planning_Wizard.md",
-          "Plans/Progression_Gates.md"
-        ]
-      }
-    ],
-    "enabled": false,
-    "hard_disabled_reasons": [
-      {
-        "code": "hard_disabled.PNC-019",
-        "message": "PNC-019 blocks runtime buildability until executable lifecycle certification evidence exists.",
-        "owner_docs": [
-          "Plans/Plan_To_Node_Compilation.md"
-        ],
-        "plan_unit_id": "PNC-019",
-        "source": "Plans/.plan_index/node_readiness_report.json"
-      }
-    ],
+    "disabled_reasons": [],
+    "enabled": true,
+    "hard_disabled_reasons": [],
     "must_list_blocker_families": true,
     "must_list_exact_owner_docs": true
   },
-  "buildability_gate_passed": false,
+  "buildability_gate_passed": true,
   "buildability_pass_requirements": {
-    "no_hard_disabled_reasons": false,
-    "node_readiness_executable_lifecycle_certification_complete": false,
-    "open_blocker_count_zero": false,
+    "no_hard_disabled_reasons": true,
+    "node_readiness_executable_lifecycle_certification_complete": true,
+    "open_blocker_count_zero": true,
     "source_hashes_current": true
   },
-  "buildability_status": "blocked",
+  "buildability_status": "pass",
   "captured_plan_complete_buildable_ladder": [
     {
       "rule": "Captured source, ledger atoms, or preserved lineage are not plan-complete and are not buildable.",
@@ -108,17 +68,9 @@
     },
     {
       "blocker_family": "runtime_lifecycle",
-      "open_blocker_ids": [
-        "IRB-005"
-      ],
-      "owner_docs": [
-        "Plans/Automated_Testing_System.md",
-        "Plans/Executor_Protocol.md",
-        "Plans/Goal_Runtime_System.md",
-        "Plans/Orchestrator_Page.md",
-        "Plans/Plan_To_Node_Compilation.md"
-      ],
-      "status": "blocked"
+      "open_blocker_ids": [],
+      "owner_docs": [],
+      "status": "clear"
     },
     {
       "blocker_family": "provider_stream",
@@ -152,149 +104,32 @@
     },
     {
       "blocker_family": "clean_room_harness",
-      "open_blocker_ids": [
-        "IRB-011"
-      ],
-      "owner_docs": [
-        "Plans/Automated_Testing_System.md",
-        "Plans/Plan_To_Node_Compilation.md",
-        "Plans/Planning_Wizard.md",
-        "Plans/Progression_Gates.md"
-      ],
-      "status": "blocked"
+      "open_blocker_ids": [],
+      "owner_docs": [],
+      "status": "clear"
     }
   ],
-  "generated_at_utc": "2026-11-15T14:33:19Z",
+  "generated_at_utc": "2026-12-01T07:19:53Z",
   "node_readiness": {
     "available": true,
     "bootstrap_authority_ref": "PNC-022",
     "bootstrap_authorized": true,
     "build_order_available": true,
     "certification_harness_specified": true,
-    "executable_lifecycle_certification_complete": false,
-    "hard_disabled": true,
-    "hard_disabled_reason": "PNC-019 executable lifecycle certification is incomplete",
-    "ordinary_product_worknodes_allowed": false,
+    "executable_lifecycle_certification_complete": true,
+    "hard_disabled": false,
+    "hard_disabled_reason": null,
+    "ordinary_product_worknodes_allowed": true,
     "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-    "runtime_blocked_by_ref": "PNC-019",
-    "runtime_enabled": false,
+    "runtime_blocked_by_ref": null,
+    "runtime_enabled": true,
     "source": "Plans/.plan_index/node_readiness_report.json",
-    "status": "blocked_runtime_certification_incomplete",
-    "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary.",
+    "status": "ready_for_node_compile",
+    "status_reason": "Plans are indexed with required PlanUnit metadata and an accepted PlanCompile compiler contract; the PlanUnit index remains non-emitting and native runtime implementation must materialize artifacts only through the compiler, Executor intake, activation, and Goal Runtime certification contracts.",
     "true_cycle_component_count": 0
   },
-  "open_blocker_count": 2,
-  "remaining_open_blockers": [
-    {
-      "acceptance_to_close": [
-        "Plans/.plan_index/node_readiness_report.json no longer reports blocked_runtime_certification_incomplete.",
-        "PNC-019 executable_lifecycle_certification_complete is true with evidence refs.",
-        "No indexer, doc edit, or static fixture is used as substitute for executable lifecycle proof."
-      ],
-      "blocked_false_proofs": [
-        "static_clean_room_scenarios",
-        "json_parse_success",
-        "schema_validation",
-        "validator_pass"
-      ],
-      "blocked_surfaces": [
-        "PlanCompile runtime enablement",
-        "NodeSeed/WorkNode materialization",
-        "Executor activation",
-        "Orchestrator projection",
-        "Goal Runtime certification"
-      ],
-      "blocker_family": "runtime_lifecycle",
-      "blocker_id": "IRB-005",
-      "closure_evidence_refs": [
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json#/positive_cases",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json#/negative_cases",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json#/lifecycle_trace",
-        "Plans/.plan_index/node_readiness_report.json"
-      ],
-      "closure_scope": "reopened_until_current_pnc019_executable_lifecycle_certification",
-      "effective_reopen_reason": "pnc019_certification_not_current",
-      "notes": "The blocker registry preserves the historical closure row, but this generated currentness projection reopens it until the executable certification receipt passes with current source bindings and Event Authority evidence.",
-      "owner_docs": [
-        "Plans/Plan_To_Node_Compilation.md",
-        "Plans/Executor_Protocol.md",
-        "Plans/Goal_Runtime_System.md",
-        "Plans/Orchestrator_Page.md",
-        "Plans/Automated_Testing_System.md"
-      ],
-      "required_evidence": [
-        "Executable PNC-019 lifecycle harness result with positive and negative cases.",
-        "Recorded evidence for PlanApproved to PlanCompileRun to Executor intake to activation to queued entrypoint to Orchestrator projection.",
-        "Cancellation, restart, idempotency, testing, and negative-case rejection receipts linked to Goal Runtime certification."
-      ],
-      "schema_id": "pm.implementation_readiness.blocker.v1",
-      "severity": "hard_blocker",
-      "source_refs": [
-        "Plans/Plan_To_Node_Compilation.md#PNC-019",
-        "Plans/.plan_index/node_readiness_report.json",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.schema.json",
-        "scripts/pm-pnc019-certification-harness.py"
-      ],
-      "status": "open",
-      "summary": "IRB-005 runtime_lifecycle is effectively open because the governed PNC-019 certification receipt is not current."
-    },
-    {
-      "acceptance_to_close": [
-        "PNC-019 lifecycle harness passes and records evidence refs.",
-        "The buildability gate report shows buildability_gate_passed=true only after all other blocker families are closed.",
-        "Static scenario lists remain targets, not proof."
-      ],
-      "blocked_false_proofs": [
-        "static_clean_room_scenarios",
-        "contract_scenario_presence",
-        "semantic_closure"
-      ],
-      "blocked_surfaces": [
-        "PNC-019 certification",
-        "clean-room fixture execution",
-        "adversarial rejection",
-        "end-to-end buildability gate"
-      ],
-      "blocker_family": "clean_room_harness",
-      "blocker_id": "IRB-011",
-      "closure_evidence_refs": [
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json#/positive_cases",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json#/negative_cases",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json#/lifecycle_trace",
-        "Plans/.plan_index/node_readiness_report.json"
-      ],
-      "closure_scope": "reopened_until_current_pnc019_executable_lifecycle_certification",
-      "effective_reopen_reason": "pnc019_certification_not_current",
-      "notes": "The blocker registry preserves the historical closure row, but this generated currentness projection reopens it until the executable certification receipt passes with current source bindings and Event Authority evidence.",
-      "owner_docs": [
-        "Plans/Plan_To_Node_Compilation.md",
-        "Plans/Automated_Testing_System.md",
-        "Plans/Planning_Wizard.md",
-        "Plans/Progression_Gates.md"
-      ],
-      "required_evidence": [
-        "Executable clean-room harness report with positive lifecycle cases and all adversarial cases run.",
-        "Evidence that rejected cases fail for the expected reason and cannot still emit PlanApproved, PlanCompileRun, WorkNodeRequest, or activation receipts.",
-        "Harness receipts linked to PNC-019 and buildability_gate_report.json."
-      ],
-      "schema_id": "pm.implementation_readiness.blocker.v1",
-      "severity": "hard_blocker",
-      "source_refs": [
-        "Plans/Plan_To_Node_Compilation.md#PNC-019",
-        "Plans/prd_planning_runtime_contracts.json",
-        "scripts/pm-prd-planning-runtime-validate.py",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-        "Plans/.implementation_readiness/pnc019_certification_receipt.schema.json",
-        "scripts/pm-pnc019-certification-harness.py",
-        "Plans/.plan_index/node_readiness_report.json"
-      ],
-      "status": "open",
-      "summary": "IRB-011 clean_room_harness is effectively open because the governed PNC-019 certification receipt is not current."
-    }
-  ],
+  "open_blocker_count": 0,
+  "remaining_open_blockers": [],
   "required_proof_dimensions": [
     "concrete_schemas",
     "command_wiring",
@@ -311,46 +146,46 @@
   "source_hashes": {
     "Plans/.implementation_readiness/non_executable_closure_evidence.json": "75f093349681f59267347deef7ed0c9c8048ee0476406376ddc20965356a85ee",
     "Plans/.implementation_readiness/non_executable_closure_evidence.schema.json": "20aac6a406871a78ca9c191c999d64fd82b84f1aba3a722b05ae08df110e3428",
-    "Plans/.implementation_readiness/pnc019_certification_receipt.json": "585827e76b2a53b74061b39e40b0734a27356cf225963da94b0e5d1020d0cc8c",
+    "Plans/.implementation_readiness/pnc019_certification_receipt.json": "9a492b185b0a2de3f2cbfd1ec5ab42b54ddc374e50bd124b60266a0ae9f3d7a0",
     "Plans/.implementation_readiness/pnc019_certification_receipt.schema.json": "060eccb4993dd9185abdf8b567f893322fd2e0ef6dc2e1fa4c29268e6422ba62",
     "Plans/.implementation_readiness/readiness_blockers.jsonl": "a2c7ebc8b98fe8565a63ca974b1b32d694812b35bd4f5f8e739124e2cb36b3d4",
     "Plans/.implementation_readiness/readiness_matrix.json": "9e11e8eb128c1f6e53743bffac1fcee242be2bb43ae276ff61352c4316df7897",
-    "Plans/00-plans-index.md": "5e4e5febe9d2185e9303ae0d97e3c05bcc7be9a6b2f2df3220c6e579933947d9",
+    "Plans/00-plans-index.md": "4835c6ce019653686b40073a9131a0ee96cd2f21af0f8df7f07b312535726446",
     "Plans/CLI_Bridged_Providers.md": "6e1ee908148cdf8fd6065f6e3121064753df6d5c65f7f56ab901f82d2ab71157",
-    "Plans/Commands_System.md": "967f23cf3fa0b7747ebae49b3c8636472572e8f842698d6f75c0de31f0348f7b",
-    "Plans/Contracts_V0.md": "4623d6a821793daf4f7eaeeecbb64981e0a86fcd21d2f483f414d14bebe1982f",
-    "Plans/Executor_Protocol.md": "abd395ea9120a1e020240c663816cd390aac571f804a4ff6b97accb2b456ddf3",
-    "Plans/FinalGUISpec.md": "50e00d67a61f15d8c93c7d8953f478927de33ec39de9e98ddf8df47e97f610d1",
+    "Plans/Commands_System.md": "61d56fe56fdab83a1298add2cc321e8a9992bfe6ed9f0c94345e493e8775976d",
+    "Plans/Contracts_V0.md": "8739726276ab1980f995281db4a4467a42e4308a5bad7c4af725b78053d81c85",
+    "Plans/Executor_Protocol.md": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+    "Plans/FinalGUISpec.md": "7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180",
     "Plans/Multi-Account.md": "5428a3a6244d5d451d2b68857de5b7035b2d85ba353dd0f9f19a8a0c9c51240d",
-    "Plans/Orchestrator_Page.md": "7ac0440bbf7df272f65f2b98c2918ece20982eb6a28a55072e14aa430f410937",
-    "Plans/Permissions_System.md": "2cdd733d8301618bfe11517ee6fbe463e4ffc3481fda81aa4ba27f1bf120d357",
+    "Plans/Orchestrator_Page.md": "7598319bf5170ea8966fb3a01c995a29562d1f0814c7f2325b89f8fdb69e6e2a",
+    "Plans/Permissions_System.md": "aceb396b96062eb065e4e43da942f91bb19e6a531f747c88d51873aa83658c39",
     "Plans/Plan_Document_System.md": "8a187f223848c09f9d7ab145c5d2333b966abe1692c1070ebc44f94d6225c48d",
-    "Plans/Plan_To_Node_Compilation.md": "8653f4ad3a16bad2a4463952a45387f6d3d2af85eeebfcc8cd71a72df95e25d1",
-    "Plans/Planning_Wizard.md": "9c406a902f6078fb761662c6534c8afb7877b338ac7a94bc77637b92c64d8574",
+    "Plans/Plan_To_Node_Compilation.md": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf",
+    "Plans/Planning_Wizard.md": "2d22ebca8047c4b25ec50bb9d7c4a4b4aea049f226e2ad5836a6c86257533846",
     "Plans/Progression_Gates.md": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
-    "Plans/Prompt_Pipeline.md": "4a7ca3e5bf3a6205aea1933761797561e18df799a05cec0f560a0d01f9158174",
+    "Plans/Prompt_Pipeline.md": "3f3814d2fe82178ca57c0a8e6054c4b512a57c9e78c863054f142974f6ce6289",
     "Plans/Provider_OpenCode.md": "a25abc5983444a442ffc5e1046fd673b284538cb02e67a2acec042fe8ba926aa",
     "Plans/Provider_Stream_Mapping_External_Reference_A2A.md": "a068e282f37be95699a82dba71b64c812aa14b7cf4ce556c2f7ed110b9eb6906",
-    "Plans/UI_Command_Catalog.md": "41c8e1cbfe830c3f357d6befa4fd268af9e8f1bc8ee03fb6492f45433d61ecb1",
+    "Plans/UI_Command_Catalog.md": "9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d",
     "Plans/UI_Wiring_Rules.md": "ce6744fcba9d14aa1c2f0d384b23c3db1cb65e097e8af357f5a33e33375c6b09",
-    "Plans/Wiring_Matrix.production.json": "1a108366e5aed7f3f710b7c8c163e0b786bd908bf113764fa8310209d93b27b6",
-    "Plans/WorktreeGitImprovement.md": "ab3eeeeef09ddea12414c865b3d3b853617aa80fcac2a918c67408603f34a6e4",
-    "Plans/assistant-chat-design.md": "d6a0adb2d473eee030abd7e011b477a4066eeb8754c44d9f942999781fcdb608",
+    "Plans/Wiring_Matrix.production.json": "27bd1aa91e31734076b70aafca212b752a384fba13066baaf7e0b4ec3ecff7ee",
+    "Plans/WorktreeGitImprovement.md": "c2ddab928a242660ba6faa69d6e17ad63fd87a678f5114d0f0d903019c2a5798",
+    "Plans/assistant-chat-design.md": "20c96bdb26c9ac5f88361328754920e6154f7f8cce5011645b7f670a9fa2e7c3",
     "Plans/bootstrap/Codex_Prompts.md": "c383d5e0fff5a0bf784992fe56bbedd8d9912c0037ed55adc0b25b269a67bf9c",
-    "Plans/event_family_registry.json": "e1bcd4b70ee6cf0bc698a748cfee94d5f4035d70e73c2fbaec806bddc7422c0c",
-    "Plans/event_family_registry.schema.json": "1aa71531aadcd5898787fc893ea3558a9936569c119e76154d50e27a8b9608cc",
+    "Plans/event_family_registry.json": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+    "Plans/event_family_registry.schema.json": "6a24ffad08776bde30061d560f25100f8bc43439c797d25c83f1c9af04c57cbe",
     "Plans/event_record.schema.json": "bda87b247d841e058758136731734e515ae947f2261b5f90370015603d3bd353",
     "Plans/execution_unit_context.schema.json": "79b7296860794b3671eb7a1b94d17c6504bd76f796c5ea73a493cc64fa5142b9",
-    "Plans/orchestrator-subagent-integration.md": "fa6173a2d85cbb5e63635c4044e792a2db27ab19a1a592fb0ed47d0649fc2dd1",
-    "Plans/storage-plan.md": "955d7fb440299fd63a0735130db45cb7b4826067df3498d471d40ffcd2c3575a",
+    "Plans/orchestrator-subagent-integration.md": "97b1d391be028a118aa9ee837749dc861f7f51b6c37f2de93f71048ddf325371",
+    "Plans/storage-plan.md": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
     "Plans/storage_recovery_contracts.schema.json": "b00d0e8cbf50b322f9502cb7fadc65dc390390b2cbb917033a24fc373fa485cd",
-    "Plans/storage_value_registry.json": "68271aa87c1ec0e19fe4701795564ed9bc776b963a4a554b24f724e672c4a8ed",
+    "Plans/storage_value_registry.json": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
     "Plans/storage_value_registry.schema.json": "44247285353ed0909cf0b553a81f33a4e4c8760f80e88fb30512a25ae1de2eb6",
-    "scripts/pm-implementation-readiness.py": "be199772b9201e911a005d1556f6e1f242499a8c61a9ae66050f8a4e12d809cb",
-    "scripts/pm-plan-index.py": "bc0f70bf7bde290d1bfa07a4ac9f309f8d9fc7e885b3a0be9f65608ede7402e6",
-    "scripts/pm-plans-verify.py": "ef4baa850819ddc8c57b20265956e2ef4b71c94d00607232e13405074a82ece1",
-    "scripts/pm-pnc019-certification-harness.py": "b8af598c932d95ef1132c663163602215cd2a3804e6efb87d17eebeeda2cd78d",
-    "tests/fixtures/event_record/legacy_normalization/golden/event_envelope_v1_to_event_record_v2.json": "f18508ab658e75b2c6d96ddbc5bd38a5e914082411bab9e33502a4d5308d5bda"
+    "scripts/pm-implementation-readiness.py": "69446c442ef83e64513bebfb353ec119ff8034d0770003747280a42798f392a4",
+    "scripts/pm-plan-index.py": "5c8f9c3c691e439ec8cf9fc8d07660ec80ca514a84a1d0385e7c89e896d1f59f",
+    "scripts/pm-plans-verify.py": "7feabce2063f5ee6a44bfea3c2f77e2c9952605661df7f3e04274d810fb5e23e",
+    "scripts/pm-pnc019-certification-harness.py": "0106909d0aa894a29da3cccb6d3e0d083240ce4f3f946a1667480c0a08d6ae17",
+    "tests/fixtures/event_record/legacy_normalization/golden/event_envelope_v1_to_event_record_v2.json": "108ab9e83370550681ca2e56575294cb39e32ebf7de6ce1675457c9919c0e78a"
   },
   "validation_status_semantics": "The validator passes when this report is current and truthful; buildability_gate_passed is the product gate used by Planning Wizard."
 }
