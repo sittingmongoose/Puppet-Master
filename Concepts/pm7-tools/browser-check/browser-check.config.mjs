@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pageHref } from './helpers/page-path.mjs';
+import { wrapKnownProductIssueRecords } from './helpers/known-product-issues.mjs';
 
 export const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-dark`, `${f}-light`]);
 export const WIDTHS = [860, 1024, 1280, 1390, 1920];
@@ -145,6 +146,7 @@ export default (ctx) => {
 		// t.emulate persists run-wide and is re-applied after every navigation, and a leaked Reduced Motion
 		// removes the onboarding transition's hold (screen-change-hold). A check requests its own motion itself.
 		beforeEach: async (t) => {
+			wrapKnownProductIssueRecords(t);
 			await silence(t.context);
 			viewportChosen = false;
 			firstOpen = true;
