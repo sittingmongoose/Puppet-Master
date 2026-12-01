@@ -181,10 +181,11 @@ export default (ctx) => {
 			}
 		},
 		helpers: {
-			// Whether this check runs in the sandbox: the switch when it is given, else the check's own default
-			sandboxed(t, own = false) { return sandboxArg === null ? own : sandboxArg; },
-			// The surfaces a check that covers both runs: both unless the switch picks one
-			surfaces() { return sandboxArg === null ? ['normal', 'sandbox'] : sandboxArg ? ['sandbox'] : ['normal']; },
+			// Whether this check runs in the sandbox: browser-check's own --sandbox always means yes (its t.goto
+			// already opens T3's preview frame); otherwise the kit switch when given, else the check's own default
+			sandboxed(t, own = false) { return !!(t && t.sandboxed) || (sandboxArg === null ? own : sandboxArg); },
+			// The surfaces a check that covers both runs: both unless the runner or the switch picks one
+			surfaces(t) { return t && t.sandboxed ? ['sandbox'] : sandboxArg === null ? ['normal', 'sandbox'] : sandboxArg ? ['sandbox'] : ['normal']; },
 			// Load the page fresh: cache-buster, onboarding off unless asked, settled. In the sandbox when the switch says so,
 			// or when the check asks (sandbox: true, its own sandbox case; sandbox: false, its normal-page case, which the
 			// switch at 1 also puts in the sandbox). Returns the frame the app is in, which t.root (what t.until, t.css and the

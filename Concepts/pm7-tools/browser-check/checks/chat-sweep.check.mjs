@@ -56,8 +56,8 @@ export const tests = {
      was exempted there: a saved Friendly Dark, NieR or Retro Light first load "matched" a Basic Dark bootstrap. The frame
      now opens empty and takes the attribute before its first app load, so both loads run under the same flags with the
      same storage context, and the comparison below is judged on both surfaces. */
-  // ASTRA62MAX-pm7kitmax2: the runner's own --sandbox (t.sandboxed) selects the surface too, not only the kit's --set sandbox
-  const sandbox=Boolean(t.sandboxed)||t.app.sandboxed(false);
+  // ASTRA62MAX-pm7kitmax2: the runner's own --sandbox selects the surface through t.app.sandboxed too, not only the kit's --set sandbox
+  const sandbox=t.app.sandboxed(false);
   const sandboxFlags='allow-scripts allow-forms allow-popups allow-downloads';
   const [f]=await t.openSideBySide([{url:sandbox?'about:blank':visitUrl('initial'),width:1024,height:480}],{height:480,settleMs:0});
   if(sandbox){
