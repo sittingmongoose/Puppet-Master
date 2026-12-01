@@ -3388,13 +3388,15 @@ def batch_chain(shared: Path, start: str, rows: Sequence[dict[str, str]],
     return git(shared, "rev-list", f"{last}..{main}").stdout.split(), None
 
 
-def require_open_batch(shared: Path, start: str, main: str) -> list[dict[str, str]]:
+def require_open_batch(shared: Path, start: str, main: str,
+                       holder: Optional[dict[str, Any]] = None) -> list[dict[str, str]]:
     """A batch member's base is accepted only while holder.txt still opens that batch and lists every landing since.
 
     Returns the validated rows. Review R7-B1: the caller hands these to `require_batch_judgment`, so nothing reads
     `holder.txt` a second time and judges a different batch from the one this accepted.
     """
-    holder = holder_verdict(LOCK_DIR)
+    if holder is None:
+        holder = holder_verdict(LOCK_DIR)
     if not holder["held"]:
         raise Refusal(f"no open batch: {LOCK_DIR / 'held/holder.txt'} cannot be read, and a member's receipt is verified "
                       "against its batch-start only inside the batch")
@@ -3428,14 +3430,16 @@ def batch_close_outside(changed: Sequence[str]) -> list[str]:
                   if name != BASELINE_FILE and not name.startswith(CLOSE_PATHS))
 
 
-def require_batch_close(shared: Path, pinned: str, head: str) -> str:
+def require_batch_close(shared: Path, pinned: str, head: str,
+                        holder: Optional[dict[str, Any]] = None) -> str:
     """The open batch's closing follow-up, bound to its last landing, or a refusal.
 
     Review OPUS A1: the ordinary `verify` must not be a way past the batch judgment, so the one landing the rule
     needs after a batch's last member has its own route: `holder.txt` must still open the batch, `origin/main` must
     be its last `batch-landing` row, and the commit may change only the plan-migration snapshot and the baseline.
     """
-    holder = holder_verdict(LOCK_DIR)
+    if holder is None:
+        holder = holder_verdict(LOCK_DIR)
     if not holder["held"]:
         raise Refusal("--batch-close closes an open batch, and the landing lock is free: there is no batch to close")
     fields = holder["fields"]
@@ -3618,8 +3622,8 @@ def require_single_landing(pinned: str, holder: Optional[dict[str, Any]] = None)
     return start
 
 
-def require_verified_batch_member(shared, start, pinned, head, record):
-    rows = require_open_batch(shared, start, pinned)
+def require_verified_batch_member(shared, start, pinned, head, record, holder=None):
+    rows = require_open_batch(shared, start, pinned, holder)
     if record["exit_code"] not in (0, 1):
         raise Refusal(f"the receipt records landing checker exit {record['exit_code']}: a batch member may only "
                       "stay on exit 0 or 1, so this landing is judged by its report, not as a batch member")
@@ -3668,16 +3672,15 @@ def verify_concepts_publication(root, lease, head, receipt):
 
 
 def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
-    # G1-1: the single-landing route is the one the docs say runs under the lock, and it is the route nothing
-    # refused. A member (`--batch-start`) and a close (`--batch-close`) read the holder in their own judgment,
-    # which refuses a free lock with the sentence that names what is missing; the ordinary route has none, so it
-    # asks for the lock here, before the witness runs, and says who to be rather than what moved.
-    entry_hold: Optional[dict[str, Any]] = None
-    if batch_start is None and not batch_close:
-        # B5: the hold this check starts under is the hold the lease is issued to. The witness and the preflight
-        # take minutes, and a lander who takes the lock in them leaves a live, fresh hold that the later reads
-        # would otherwise accept as the one this landing runs under.
-        entry_hold = hold_identity(LOCK_DIR, require_held_lock(LOCK_DIR, "verify"))
+    # Every route issues a lease under the hold that started it. A takeover may preserve the batch rows,
+    # so a valid batch binding alone cannot identify the lander whose verification is running.
+    route = "verify"
+    if batch_close:
+        route = "verify --batch-close"
+    elif batch_start is not None:
+        route = "verify --batch-start"
+    entry = require_held_lock(LOCK_DIR, route)
+    entry_hold = hold_identity(LOCK_DIR, entry)
     path, folder, raw, record = read_landing_receipt(path)
     host = record["host"]
     head = sha(record["head"] if commit is None else commit, "target commit")
@@ -3694,14 +3697,13 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     if batch_close and record.get("kind") == CONCEPTS_ONLY:
         raise Refusal("a batch closing follow-up requires a full landing receipt")
     closing = None
-    expected_hold: Optional[dict[str, Any]] = None
     if batch_start is None:
         if pinned != checked_base:
             raise Refusal(f"shared origin/main differs from the receipt base {checked_base}; fetch and check again")
         if batch_close:
-            closing = require_batch_close(SHARED, pinned, head)
+            closing = require_batch_close(SHARED, pinned, head, entry)
         else:
-            require_single_landing(pinned)
+            require_single_landing(pinned, entry)
     else:
         # Batch mode: the receipt's base is the batch-start, which is behind main once the first member pushed.
         # The rule's own record must still open exactly that batch, and every commit main has landed since it
@@ -3710,7 +3712,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         if checked_base != checked_batch:
             raise Refusal(f"a batch member's receipt base is {checked_base}, but --batch-start is {checked_batch}. Inside "
                           "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
-        require_verified_batch_member(SHARED, checked_batch, pinned, head, record)
+        require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry)
     if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
         raise Refusal("shared checkout must be on main")
     shared_head = revision(SHARED, "HEAD^{commit}")
@@ -3736,41 +3738,27 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         raise Refusal(f"published topic {ref} changed from checked commit {head} to {tips[ref]}")
     publication_preflight(SHARED, checked_base, head, record["ignored_inputs"])
     require_record_bytes(path, raw, record, batch_start is not None or record.get("kind") == CONCEPTS_ONLY)
+    moved = full_main(SHARED)
+    if moved != pinned:
+        raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
+    holder = require_hold_at(LOCK_DIR, route, "the lease is printed")
+    if batch_start is not None or batch_close:
+        # Use the same holder snapshot for the identity and the batch binding.
+        require_lease_hold(LOCK_DIR, holder, entry_hold, f"{route} before the lease is issued")
     if batch_start is not None:
-        # The preflight scans the whole tree; neither origin/main nor the rule's record may move while it runs.
-        moved = full_main(SHARED)
-        if moved != pinned:
-            raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
-        require_verified_batch_member(SHARED, checked_base, pinned, head, record)
-        say(f"Verified {head} against batch-start {checked_base} on {host}. Landing checker exit {record['exit_code']}.")
+        require_verified_batch_member(SHARED, checked_base, pinned, head, record, holder)
+        against = f"batch-start {checked_base} on {host}"
+    elif batch_close:
+        closing = require_batch_close(SHARED, pinned, head, holder)
+        against = f"{checked_base} on {host} as the closing follow-up of the batch at {closing}"
     else:
-        moved = full_main(SHARED)
-        if moved != pinned:
-            raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
-        if closing is not None:
-            # The preflight scans the whole tree, so the holder is read once more after it, as a batch member's is.
-            closing = require_batch_close(SHARED, pinned, head)
-            say(f"Verified {head} against {checked_base} on {host} as the closing follow-up of the batch at {closing}. "
-                f"Landing checker exit {record['exit_code']}.")
-        else:
-            # B1 and B2: the witness and the preflight above take minutes. The lease is what the lander fast-forwards
-            # and publishes on, so the hold and the ordinary admission are read again here, at the moment it is
-            # printed, and a lock that vanished or crossed the 90 minutes during the check refuses instead.
-            holder = require_hold_at(LOCK_DIR, "verify", "the lease is printed")
-            require_single_landing(pinned, holder)
-            # B5: the admission above reads the hold that was just validated, so a lock removed between the two
-            # reads passes it unseen, and one replaced under the witness reads as the only hold there is. This read
-            # is the one the lease record is written from, and it must be the hold the check started under: the
-            # record names it, and `publish` refuses anything else, even a live one.
-            holder = require_same_hold_at(LOCK_DIR, "verify", "the lease is issued",
-                                          entry_hold or hold_identity(LOCK_DIR, holder))
-            expected_hold = hold_identity(LOCK_DIR, holder)
-            say(f"Verified {head} against {checked_base} on {host}. Landing checker exit {record['exit_code']}.")
-    if expected_hold is None:
-        # The batch routes judge the holder in `require_open_batch`/`require_batch_close`; the lease they print is
-        # recorded under the hold read here, the same record `publish` compares against.
-        expected_hold = hold_identity(LOCK_DIR, require_hold_at(LOCK_DIR, "verify", "the lease is issued"))
-    record_publish_lease(LOCK_DIR, pinned, head, expected_hold)
+        require_single_landing(pinned, holder)
+        against = f"{checked_base} on {host}"
+    # The batch judgment itself can take time. Recheck the hold after admission and record the matching entry
+    # identity, with no separate read that could bind this verification to a successor.
+    require_same_hold_at(LOCK_DIR, route, "the lease is issued", entry_hold)
+    record_publish_lease(LOCK_DIR, pinned, head, entry_hold)
+    say(f"Verified {head} against {against}. Landing checker exit {record['exit_code']}.")
     say(f"PUBLISH_LEASE={pinned}")
     if record.get("kind") == CONCEPTS_ONLY:
         say(f"Pass --receipt {shlex.quote(str(path))} to publish this Concepts-only landing.")

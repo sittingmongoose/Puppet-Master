@@ -3775,7 +3775,7 @@ class BatchVerifyTests(unittest.TestCase):
     def test_a_closed_or_missing_batch_is_refused(self):
         member1, head = self.history()
         self.receipt(head)
-        with self.assertRaisesRegex(land.Refusal, "no open batch"):
+        with self.assertRaisesRegex(land.Refusal, "verify --batch-start runs only while the landing lock is held"):
             self.verify()
 
     def test_a_moving_name_instead_of_a_full_sha_is_refused(self):
@@ -3972,7 +3972,7 @@ class BatchVerifyTests(unittest.TestCase):
         self.receipt(head, base=member1)
         with patch.object(land, "LOCK_DIR", self.root / "free-lock"), \
                 patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")):
-            with self.assertRaisesRegex(land.Refusal, "there is no batch to close"):
+            with self.assertRaisesRegex(land.Refusal, "verify --batch-close runs only while the landing lock is held"):
                 land.verify_receipt(self.path, None, None, None, True)
 
     def test_a_closing_follow_up_must_change_something(self):
@@ -4005,6 +4005,81 @@ class BatchVerifyTests(unittest.TestCase):
         with patch.object(land, "LOCK_DIR", self.lock), patch.object(land, "ssh", side_effect=cleared):
             with self.assertRaisesRegex(land.Refusal, "names no batch-start"):
                 land.verify_receipt(self.path, None, None, None, True)
+
+    def test_batch_verify_refuses_takeover_during_the_witness(self):
+        member1, member_head = self.history()
+        row = self.row("fix/a", member1)
+        for closing in (False, True):
+            with self.subTest(closing=closing):
+                self.holder(self.base, [row])
+                head = self.follow_up(member1) if closing else member_head
+                if not closing:
+                    self.receipt(head)
+                held = self.lock / "held"
+
+                def take_over(*_args, **_kwargs):
+                    held.rename(self.root / f"previous-held-{closing}")
+                    self.holder(self.base, [row])
+                    path = held / "holder.txt"
+                    path.write_text(path.read_text().replace("agent: fixture", "agent: next-lander"))
+                    return subprocess.CompletedProcess([], 0, "", "")
+
+                output = io.StringIO()
+                args = ["verify", "--receipt", str(self.path)]
+                args += ["--batch-close"] if closing else ["--batch-start", self.base]
+                with (patch.object(land, "LOCK_DIR", self.lock),
+                      patch.object(land, "ssh", side_effect=take_over),
+                      redirect_stdout(output), redirect_stderr(io.StringIO())):
+                    code = land.main(args)
+                self.assertEqual(code, 3)
+                self.assertNotIn("PUBLISH_LEASE=", output.getvalue())
+                self.assertFalse(land.lease_record_path(member1, head).exists())
+
+    def test_batch_verify_refuses_takeover_after_the_final_batch_read(self):
+        member1, head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        self.receipt(head)
+        check_batch = land.require_open_batch
+        reads = []
+
+        def check_then_take_over(*args, **kwargs):
+            rows = check_batch(*args, **kwargs)
+            reads.append(rows)
+            if len(reads) == 3:
+                (self.lock / "held").rename(self.root / "previous-held")
+                self.holder(text=f"agent: outsider\nbranch: fix/unrelated\ntime: {land.iso()}\n")
+            return rows
+
+        output = io.StringIO()
+        with (patch.object(land, "LOCK_DIR", self.lock),
+              patch.object(land, "require_open_batch", side_effect=check_then_take_over),
+              patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")),
+              redirect_stdout(output), redirect_stderr(io.StringIO())):
+            code = land.main(["verify", "--batch-start", self.base, "--receipt", str(self.path)])
+        self.assertEqual(len(reads), 3)
+        self.assertEqual(code, 3)
+        self.assertNotIn("PUBLISH_LEASE=", output.getvalue())
+        self.assertFalse(land.lease_record_path(member1, head).exists())
+
+    def test_batch_close_refuses_an_expired_hold_before_the_witness(self):
+        member1, _head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        head = self.follow_up(member1)
+        held = self.lock / "held"
+        path = held / "holder.txt"
+        when = land.now_utc() - timedelta(minutes=95)
+        text = path.read_text()
+        path.write_text(text.replace(next(line for line in text.splitlines() if line.startswith("time:")),
+                                     f"time: {land.iso(when)}"))
+        for item in (path, held):
+            os.utime(item, (when.timestamp(), when.timestamp()))
+        with (patch.object(land, "LOCK_DIR", self.lock),
+              patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")) as witness,
+              redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO())):
+            code = land.main(["verify", "--batch-close", "--receipt", str(self.path)])
+        self.assertEqual(code, 3)
+        self.assertEqual(witness.call_count, 0)
+        self.assertFalse(land.lease_record_path(member1, head).exists())
 
     def test_batch_close_reports_the_final_reread_batch_start(self):
         """R9-N2: verify --batch-close preserves require_batch_close's returned start on re-reads."""

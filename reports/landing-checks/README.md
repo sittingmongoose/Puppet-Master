@@ -69,25 +69,23 @@ the landing judgment.
 read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
 `--rollback-check`), and `publish` asks the same question before it pushes `main`. A lock directory
 without `held/`, or a holder that is missing, empty or unreadable, is exit 3 naming the `mkdir`
-that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder. On the ordinary
-route and in `publish` the 90-minute fence is enforced too: a `holder.txt` whose latest time is
-over 90 minutes old is refused as "the 90-minute rule: nothing written for N min", because step 1
-lets the next lander clear and retake such a hold. (`--batch-start` applies the same clock as one
-of the batch's four limits, and `--batch-close` reads the holder for its own binding.) Entry is not
-the last read: the witness and the publication preflight take minutes, so `verify` reads the same
-three questions again — `held/` exists, `holder.txt` reads, and its latest time is inside the 90
-minutes — immediately before it prints `PUBLISH_LEASE`, together with the ordinary route's
-single-landing admission; `--rollback-check` reads them again immediately before it reports the
+that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder. Every route refuses a hold at entry
+when `holder.txt` is over 90 minutes old, because step 1 lets the next lander clear and retake it.
+`--batch-close` can still close a batch past the two-hour batch limit under a live hold. After entry,
+`verify` checks the hold again because the witness and the publication preflight take minutes.
+It reads the same three questions — `held/` exists, `holder.txt` reads, and its latest time is inside the 90
+minutes — immediately before it prints `PUBLISH_LEASE`, together with the route's
+landing admission; `--rollback-check` reads them again immediately before it reports the
 paths safe; and `publish` reads them again immediately before **each** push target. Those later
 reads ask for the same hold, not merely a live one: the holder's own `agent:`, `branch:` and
 `commit:` lines and the `held/` directory the hold was created as are what they compare against the
 hold the lease came from. A hold that is released, re-created or taken over by another lander
 during a check is exit 3 there — "the landing lock's hold ended before …" when `held/` or its
 record is gone, "runs only under the hold its lease came from …" when the lock names someone else —
-and so is a hold whose latest time runs past the 90 minutes while the check runs. A batch member
-and a batch close re-read the holder in their own batch binding instead, which refuses a
-`batch-start:` or `batch-landing:` line that is not that batch's. Never a lease or a push, and a
-target that a failing `publish` already pushed is still read back and reported. The
+and so is a hold whose latest time runs past the 90 minutes while the check runs. Batch members
+and closing follow-ups also bind their lease to the hold present at entry. They use that
+hold's record to validate `batch-start:` and the `batch-landing:` rows before issuing the lease.
+A refusal issues no lease or push. A failing `publish` still reads back and reports any target it already pushed. The
 fast-forward and the worktree removal are still the lander's own steps; the tool enforces the hold
 where it can, and the rest of step 1 below is the procedure's rule.
 
