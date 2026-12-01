@@ -39,14 +39,14 @@
       "worktree_id": null
     },
     "approved_plan_pack": {
-      "acceptance_unit_index_hash": "sha256:6dccfcf163e1f4cff2c6edc9fee9dc81e20d1053efcaee23e94c13293eeb4485",
+      "acceptance_unit_index_hash": "sha256:d6b90d11e0d689669fe38342b5bed65d33f8082dc6ccca4bcccb7bc7ead79d22",
       "approved_plan_pack_id": "app-pnc019-0001",
       "created_at_utc": "2026-07-06T00:00:00Z",
       "created_by_actor_ref": "actor:pnc019-certifier",
       "final_audit_closure_hash": "sha256:final-audit-pnc019",
       "pack_hash": "sha256:04d7fdbe74084dad0e309e7b0b76255b4123fd928e90b5b2f03b585210760eb4",
       "pack_version": 1,
-      "plan_unit_index_hash": "sha256:68895ff03ad551886d8d05662db9875b46730784f0630aaa62f0d234b66990c0",
+      "plan_unit_index_hash": "sha256:53cea68716f910b8233fbec481a331983e68fb0ff75411d537bff18f4aa468aa",
       "planning_run_id": "planning-run-pnc019",
       "planning_run_revision": 7,
       "project_context_snapshot_hash": "sha256:project-context-pnc019",
@@ -238,12 +238,13 @@
       "requested_account_ref": "account:certification-harness",
       "run_id": "pcr-pnc019-0001",
       "schema_id": "pm.event.v0",
-      "schema_version": "1.0.0",
+      "schema_version": "2.0.0",
+      "scope_kind": "project",
       "sequence_id": 1,
       "thread_id": "thread-pnc019"
     },
     "plan_compile_run": {
-      "acceptance_unit_index_hash": "sha256:6dccfcf163e1f4cff2c6edc9fee9dc81e20d1053efcaee23e94c13293eeb4485",
+      "acceptance_unit_index_hash": "sha256:d6b90d11e0d689669fe38342b5bed65d33f8082dc6ccca4bcccb7bc7ead79d22",
       "approved_plan_pack_id": "app-pnc019-0001",
       "artifacts": [
         "Plans/.implementation_readiness/pnc019_certification_receipt.json"
@@ -276,10 +277,10 @@
       "schema_id": "pm.storage_value.plan_compile_run.v1",
       "schema_version": "1.0.0",
       "source_hashes": {
-        "acceptance_units": "sha256:6dccfcf163e1f4cff2c6edc9fee9dc81e20d1053efcaee23e94c13293eeb4485",
-        "plan_units": "sha256:68895ff03ad551886d8d05662db9875b46730784f0630aaa62f0d234b66990c0"
+        "acceptance_units": "sha256:d6b90d11e0d689669fe38342b5bed65d33f8082dc6ccca4bcccb7bc7ead79d22",
+        "plan_units": "sha256:53cea68716f910b8233fbec481a331983e68fb0ff75411d537bff18f4aa468aa"
       },
-      "source_plan_index_hash": "sha256:68895ff03ad551886d8d05662db9875b46730784f0630aaa62f0d234b66990c0",
+      "source_plan_index_hash": "sha256:53cea68716f910b8233fbec481a331983e68fb0ff75411d537bff18f4aa468aa",
       "status": "ready_for_bootstrap_validation",
       "updated_at_utc": "2026-07-06T00:00:00Z"
     },
@@ -565,7 +566,20 @@
     },
     {
       "case_id": "invalid_event_record",
-      "details": {},
+      "details": {
+        "checks": {
+          "application_scope_project_id_rejected": true,
+          "event_type_pattern_rejected": true,
+          "missing_scope_kind_rejected": true,
+          "project_scope_null_project_id_rejected": true,
+          "redaction_profile_closed_enum_rejected": true,
+          "replay_policy_closed_enum_rejected": true,
+          "scope_kind_closed_enum_rejected": true,
+          "v1_compatibility_reader_accepts_frozen_shape": true,
+          "v1_shape_rejected_by_current_writer": true,
+          "valid_application_scope_accepted": true
+        }
+      },
       "emitted_forbidden_artifact_counts": {
         "activation_receipts": 0,
         "plan_approved_events": 0,
@@ -1012,20 +1026,25 @@
     "ordinary_product_worknodes_allowed_by_harness": false
   },
   "source_hashes": {
-    "Plans/Automated_Testing_System.md": "0b4f3de3038366fd021ea32775313d8e728f279f7873af2436dd119ed603b467",
-    "Plans/Executor_Protocol.md": "e28b0932c2d8936cabe844b9a025a7e0e9ab81eaa6cb4990ed97d38baccb17c8",
-    "Plans/Goal_Runtime_System.md": "93074bc367a76d2b977006d394c063fd7ce21bd1bdcae4138bd6944bebb72785",
-    "Plans/Orchestrator_Page.md": "0c6d1ada4d9b06aad07ece508a27891ce1095685fb890b946181a1f5b3be97f7",
-    "Plans/Plan_To_Node_Compilation.md": "196e062d4fb5dd38b28bbed93d6370e3c9205a29169533116b28d46d2c3cc8e2",
-    "Plans/Planning_Wizard.md": "fee6e23abff2aafb251f978165fdf014bcfe9a9beba3d805857ddf4212000ec0",
-    "Plans/Progression_Gates.md": "8f884b510c35f1f7bceb11f6f55804f46405d0a8b5c37870a464e2adf399fb33",
-    "Plans/event_record.schema.json": "ef5cff5b64eccf95726947654e4ee56913824987245f54aa289b4b2f237e5c6d",
-    "Plans/execution_unit_context.schema.json": "95f1b6cfe5d5df747c972f8544acfeb131fca5d404b38844c3c32adaea498b25",
-    "Plans/storage_value_registry.json": "bf8cf1ceb33f175e144a44699996c0f981eda8a6cb6e05503ec281b9d6dc77dc",
-    "Plans/storage_value_registry.schema.json": "1b3e76591e97de119c9f73bd7ae4d23c01cb07ab3251bbb90b9de27bbabc0e4a",
-    "scripts/pm-pnc019-certification-harness.py": "e142c492db8742a65707295b1e5f6611189dad8a0ac9f4c4099434a6dd3d6896",
-    "Plans/event_family_registry.json": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
-    "Plans/event_payloads/workspace_layout_changed_v2.schema.json": "a611ee3d41f275e7dfd349021a3d41de866849f97f0108396bf0685c41431b1a"
+    "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json": "45f165a0e378b04f40dc25ca1d69ba411bf3837dd921b4c9db8976d169f97611",
+    "Plans/Automated_Testing_System.md": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
+    "Plans/Executor_Protocol.md": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+    "Plans/Goal_Runtime_System.md": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47",
+    "Plans/Orchestrator_Page.md": "7598319bf5170ea8966fb3a01c995a29562d1f0814c7f2325b89f8fdb69e6e2a",
+    "Plans/Plan_To_Node_Compilation.md": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf",
+    "Plans/Planning_Wizard.md": "2d22ebca8047c4b25ec50bb9d7c4a4b4aea049f226e2ad5836a6c86257533846",
+    "Plans/Progression_Gates.md": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
+    "Plans/UI_Command_Catalog.md": "9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d",
+    "Plans/UI_Wiring_Rules.md": "ce6744fcba9d14aa1c2f0d384b23c3db1cb65e097e8af357f5a33e33375c6b09",
+    "Plans/Wiring_Matrix.production.json": "27bd1aa91e31734076b70aafca212b752a384fba13066baaf7e0b4ec3ecff7ee",
+    "Plans/event_family_registry.json": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30",
+    "Plans/event_record.schema.json": "bda87b247d841e058758136731734e515ae947f2261b5f90370015603d3bd353",
+    "Plans/execution_unit_context.schema.json": "79b7296860794b3671eb7a1b94d17c6504bd76f796c5ea73a493cc64fa5142b9",
+    "Plans/storage_recovery_contracts.schema.json": "b00d0e8cbf50b322f9502cb7fadc65dc390390b2cbb917033a24fc373fa485cd",
+    "Plans/storage_value_registry.json": "a986372ae10c0c595b80299cb2aaec0b97ec58d7d959b003da87a7afb1501940",
+    "Plans/storage_value_registry.schema.json": "44247285353ed0909cf0b553a81f33a4e4c8760f80e88fb30512a25ae1de2eb6",
+    "scripts/pm-pnc019-certification-harness.py": "0106909d0aa894a29da3cccb6d3e0d083240ce4f3f946a1667480c0a08d6ae17",
+    "scripts/pm_pnc019_currentness.py": "3e328d1d028d96f914ea773f8a426e4144a4138e1b1b3852b9257c8d84dba625"
   },
   "status": "pass",
   "storage_validation_summary": {
@@ -1113,7 +1132,7 @@
       {
         "family_id": "goal_receipt",
         "label": "fresh_run.goal_receipt",
-        "schema_ref": "Plans/storage_value_registry.json#/families/goal_receipt/value_schema",
+        "schema_ref": "Plans/goal_certification_custody.schema.json",
         "status": "pass"
       },
       {
