@@ -79,8 +79,10 @@ landing admission; `--rollback-check` reads them again immediately before it rep
 paths safe; and `publish` reads them again immediately before **each** push target. Each check
 compares the hold's identity with the one captured at entry or recorded in the lease. The identity
 includes the holder's key-value and free-text lines, plus the `held/` directory's device, inode
-and birth time where the filesystem supplies it. Recording a renewal timestamp, batch landing
-or first-push time preserves the identity. A released or taken-over hold is refused when its
+and birth time where the filesystem supplies it. A renewal preserves the identity when it updates
+a clock field (`time:`, `utc:`, `updated:`, `renewed:`, `timestamp:`, or `heartbeat:`) or a timestamp
+in free text in common UTC formats such as ISO 8601 and `date -u` output. Recording a batch landing
+or first-push time also preserves the identity. A released or taken-over hold is refused when its
 identity changes. On filesystems without birth time, an identical holder record and a reused
 directory inode can appear as the same hold. A missing, unreadable or expired hold exits 3.
 Batch members

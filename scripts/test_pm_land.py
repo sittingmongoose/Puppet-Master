@@ -5073,6 +5073,114 @@ class LandingHoldIdentityTests(unittest.TestCase):
     tip = PublishAllTargetsTests.tip
     two_push_urls = PublishAllTargetsTests.two_push_urls
 
+    UTC_RENEWALS = (
+        ("Python ISO with microseconds", "2026-12-01T19:00:00.123456+00:00", "2026-12-01T19:25:00.654321+00:00"),
+        ("date -u -Iseconds", "2026-12-01T19:00:00+00:00", "2026-12-01T19:25:00+00:00"),
+        ("date -u", "Tue Dec  1 19:00:00 UTC 2026", "Tue Dec  1 19:25:00 UTC 2026"),
+        ("explicit UTC", "2026-12-01 19:00:00 UTC", "2026-12-01 19:25:00 UTC"),
+        ("JavaScript ISO", "2026-12-01T19:00:00.123Z", "2026-12-01T19:25:00.456Z"),
+        ("ISO with a note", "2026-12-01T19:00:00Z (initial)", "2026-12-01T19:25:00Z (renewed)"),
+    )
+
+    def timed_holder(self, timestamp):
+        return f"agent: fixture\nbranch: {self.branch}\ntime: {timestamp}\n"
+
+    def renew_holder(self, text):
+        self.put(self.held, "holder.tmp", text).replace(self.held / "holder.txt")
+
+    def test_verify_accepts_common_utc_renewals_during_the_witness(self):
+        for label, before, after in self.UTC_RENEWALS:
+            with self.subTest(format=label):
+                self.write_holder(self.timed_holder(before))
+
+                def witness_then_renew(host, *args, **kwargs):
+                    result = self.local_verify(host, *args, **kwargs)
+                    self.renew_holder(self.timed_holder(after))
+                    return result
+
+                output, errors = io.StringIO(), io.StringIO()
+                with (patch.object(land, "ssh", side_effect=witness_then_renew),
+                      redirect_stdout(output), redirect_stderr(errors)):
+                    code = land.main(["verify", "--receipt", str(self.path), "--commit", self.head,
+                                      "--base", self.base])
+                self.assertEqual(code, 0, errors.getvalue())
+                self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
+
+    def test_partial_publish_retry_accepts_common_utc_renewals(self):
+        nas = self.two_push_urls()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        publish_args = ["publish", "--repo", str(self.shared), "--lease", self.base, "--commit", self.head]
+        hook = nas / "hooks/pre-receive"
+        self.git(nas, "config", "core.hooksPath", str(hook.parent))
+
+        for label, before, after in self.UTC_RENEWALS:
+            with self.subTest(format=label):
+                for remote in (self.origin, nas):
+                    self.git(remote, "update-ref", land.MAIN_REF, self.base)
+                self.git(self.shared, "fetch", "origin")
+                self.put(nas, "hooks/pre-receive", "#!/bin/sh\nexit 1\n").chmod(0o755)
+                self.write_holder(self.timed_holder(before))
+                self.issue_lease()
+
+                errors = io.StringIO()
+                with redirect_stderr(errors):
+                    self.assertEqual(land.main(publish_args), 3)
+                self.assertIn("rerun publish with the same arguments", errors.getvalue())
+                self.assertEqual((self.tip(self.origin), self.tip(nas)), (self.head, self.base))
+                self.git(self.shared, "fetch", "origin")
+                with self.assertRaisesRegex(land.Refusal, "shared origin/main differs from the receipt base"):
+                    self.verify()
+
+                hook.unlink()
+                self.renew_holder(self.timed_holder(after))
+                errors = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(errors):
+                    code = land.main(publish_args)
+                self.assertEqual(code, 0, errors.getvalue())
+                self.assertEqual((self.tip(self.origin), self.tip(nas)), (self.head, self.head))
+
+    def test_rollback_check_accepts_common_utc_renewals_during_the_path_check(self):
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        tracklist = land.tracklist
+        for label, before, after in self.UTC_RENEWALS:
+            with self.subTest(format=label):
+                self.write_holder(self.timed_holder(before))
+
+                def tracklist_then_renew(root, rev):
+                    names = tracklist(root, rev)
+                    self.renew_holder(self.timed_holder(after))
+                    return names
+
+                with patch.object(land, "tracklist", side_effect=tracklist_then_renew), redirect_stdout(io.StringIO()):
+                    code, errors = self.rollback_check(self.head, self.base)
+                self.assertEqual(code, 0, errors)
+
+    def test_holder_identity_prefers_explicit_clock_keys_and_preserves_other_fields(self):
+        old, new = self.UTC_RENEWALS[-1][1:]
+        for key in ("time", "utc", "updated", "renewed", "timestamp", "heartbeat"):
+            with self.subTest(key=key):
+                self.assertEqual(land.holder_identity_lines(f"agent: alice\n{key}: {old}\n"),
+                                 land.holder_identity_lines(f"agent: alice\n{key}: {new}\n"))
+
+        for before, after in (
+            ("alice: 2026-12-01T19:00:00Z", "bob: 2026-12-01T19:25:00Z"),
+            ("agent: alice\nagent: alice", "agent: alice\nagent: bob"),
+            ("pid-start: 2026-12-01T19:00:00Z", "pid-start: 2026-12-01T19:25:00+00:00"),
+        ):
+            with self.subTest(before=before):
+                self.assertNotEqual(land.holder_identity_lines(before), land.holder_identity_lines(after))
+
+    def test_holder_identity_preserves_free_text_around_a_utc_renewal(self):
+        extra_formats = (
+            ("explicit UTC without seconds", "2026-12-01 19:00 UTC", "2026-12-01 19:25 UTC"),
+            ("ISO with a compact offset", "2026-12-01T19:00:00+0000", "2026-12-01T19:25:00+0000"),
+        )
+        for label, before, after in self.UTC_RENEWALS[:-1] + extra_formats:
+            with self.subTest(format=label):
+                self.assertEqual(land.holder_identity_lines(f"alice fix/topic {before}\n"), ["alice fix/topic"])
+                self.assertEqual(land.holder_identity_lines(f"alice fix/topic {after}\n"), ["alice fix/topic"])
+                self.assertEqual(land.holder_identity_lines(f"{after}\n"), [])
+
     def takeover(self, agent="next-lander", branch="fix/next"):
         """The next lander clears the hold and takes it, as step 1 lets them after 90 minutes."""
         shutil.move(str(self.held), str(self.root / f"released-hold-{agent}"))
@@ -5158,6 +5266,9 @@ class LandingHoldIdentityTests(unittest.TestCase):
             ("lander: alice\ntopic: fix/alice", "lander: bob\ntopic: fix/bob"),
             ("alice fix/alice", "bob fix/bob"),
             ("tool: pm-land\nhost: fixture\npid: 1001", "tool: pm-land\nhost: fixture\npid: 2002"),
+            ("agent: alice\nagent: alice", "agent: alice\nagent: bob"),
+            ("pid-start: 2026-12-01T19:00:00Z", "pid-start: 2026-12-01T19:25:00+00:00"),
+            ("alice: 2026-12-01T19:00:00Z", "bob: 2026-12-01T19:25:00Z"),
         )
         for before, after in formats:
             with self.subTest(before=before):
