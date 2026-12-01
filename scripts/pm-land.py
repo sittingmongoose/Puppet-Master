@@ -2498,6 +2498,15 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
 
 HOLDER_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$")
 HOLDER_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
+HOLDER_CLOCK_KEYS = frozenset({"time", "utc", "updated", "renewed", "timestamp", "heartbeat"})
+HOLDER_RENEWAL_TIMESTAMP = re.compile(
+    r"\b(?:"
+    r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]00:?00)"
+    r"|\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? UTC"
+    r"|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
+    r" +\d{1,2} \d{2}:\d{2}:\d{2} UTC \d{4}"
+    r")\b"
+)
 
 
 def parse_holder(text: str) -> dict[str, Any]:
@@ -2696,13 +2705,12 @@ def holder_identity_lines(text: str) -> list[str]:
         match = HOLDER_LINE.match(line)
         if match:
             key, value = match.group(1).lower(), match.group(2)
-            if key in ("batch-landing", "batch-first-push"):
-                continue
-            if key not in ("agent", "branch", "commit", "batch-start", "pid-start") and parse_iso(value):
+            # Only clock fields can change on renewal, even if another field looks like a clock.
+            if key in HOLDER_CLOCK_KEYS or key in ("batch-landing", "batch-first-push"):
                 continue
             lines.append(f"{key}: {value}")
         else:
-            stable_text = HOLDER_TIMESTAMP.sub("", line).strip()
+            stable_text = HOLDER_RENEWAL_TIMESTAMP.sub("", line).strip()
             if stable_text:
                 lines.append(stable_text)
     return lines
