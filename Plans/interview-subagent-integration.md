@@ -27,7 +27,7 @@ Interview-phase launches share the runtime identity packet with Orchestrator whi
 - Shared runtime packets preserve requested/effective runtime identity, requested/effective account identity, `execution_role`, `operational_identity`, and the launched child-run reference without relabeling the interview actor as a graph node or worktree lane.
 
 ### Question system alignment
-- Interview clarification and questionnaire flows consume the shared `question` / `/questionnaire` contract and the `QuestionItem` item shape instead of defining an interview-local prompt schema. Interview consumers preserve the shared QuestionItem fields, with per-question display text in `label` and `prompt` and no separate `question` field.
+- Interview clarification and questionnaire flows consume the shared `question` / `/questionnaire` contract and the `QuestionItem` item shape instead of defining an interview-local prompt schema. Interview consumers preserve `question_id`, `question`, `options[]`, `required`, `multi_select`, `allow_freeform`, and `default_values`, and they keep per-question display text in `question` while reserving `prompt` for envelope or header copy.
 - Required interview questions gate submit through the shared question-card flow. Draft, pause, resume, and submitted outcomes use PM-managed `draft_value`, response, and validation state rather than interview-only status names.
 
 ### Runtime identity visibility
@@ -305,7 +305,7 @@ negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
-- Plans/Decision_Policy.md#DP-066 and Plans/Project_Output_Artifacts.md are the SSOTs for phase planning and output artifacts; Plans/chain-wizard-flexibility.md retired from active product canon and stays lineage only (DL-330).
+- Plans/chain-wizard-flexibility.md and Plans/Project_Output_Artifacts.md remain SSOTs for phase planning and output artifacts.
 owner_hints:
 - Plans/interview-subagent-integration.md
 split_recommendation_reason: The source span contains multiple separable interview integration concerns; repeated source lineage preserves exact source provenance without inventing subspans.
@@ -418,7 +418,7 @@ plan_unit_id: ISI-009
 unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
-canonical_text: Interview clarification and questionnaire flows consume the shared question/questionnaire contract and `QuestionItem` shape, preserving `question_id`, `label`, `prompt`, `description`, `response_kind`, `required`, `multi_select`, `allow_freeform`, `placeholder`, `options`, `default_values`, `draft_value` and `validation_state`, with per-question display text in `label` and `prompt` and no separate `question` field.
+canonical_text: Interview clarification and questionnaire flows consume the shared question/questionnaire contract and QuestionItem shape, preserving question_id, question, options, required, multi_select, allow_freeform, default_values, and per-question display text in question while reserving prompt for envelope or header copy.
 gui_related: false
 gui_classification_reason: This unit defines interview runtime, handoff, contract, or governance semantics rather than GUI presentation.
 split_recommended: true

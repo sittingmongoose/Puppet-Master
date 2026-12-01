@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L32350-L33006
+Source lines: L32349-L33005
 
-Source SHA256: `a89676ad456032b440985114db86a241d23047d55c3e849f8286c128937f62a4`
+Source SHA256: `045c89b6b329636ec10667dc463a1651a45df5515d652920902f284d780ca56e`
 
 ---
 
@@ -43,7 +43,7 @@ unblocks: []
 acceptance_criteria:
 - "Page tabs, side-panel occupant tabs, and bottom-panel tabs render on one non-wrapping row that scrolls horizontally on overflow with ellipsized labels; when the PMConcept7 title-bar page overflow picker is present, every hidden page remains reachable, the picker stays above and owns hit testing across its full painted rectangle, the ancestor edge-fade mask is disabled only for its opening/open/closing lifecycle, and no click falls through to an underlying page control."
 - "Tabs in these systems shrink no narrower than 56px and grow no wider than 180px."
-- "Editor strips use F3-633's +N control and its searchable list: the F3-421 editor-only \"+N more\" chip and its picker are superseded, and no strip scrolls sideways."
+- "Editor tabs keep the F3-421 +N more overflow chip and do not adopt the scroll-and-ellipsis recipe."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"

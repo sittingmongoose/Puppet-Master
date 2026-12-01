@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L16931-L18236
 
-Source SHA256: `afce8f4f7cb0040ebe133ef6e5540ca4db177354fe20590d30d8df039f972373`
+Source SHA256: `cdbb74c5d67c0590ee9fd263f1286915ef8bde0f8b090770be9c221e35e5505d`
 
 ---
 
@@ -1069,8 +1069,8 @@ canonical_text: 'DL-126 and DL-136 add two command rows, each a domain_action wi
   targets one finished assistant reply by message_id and writes exactly one extra, simpler reply, only when
   the user asks; it is refused while that reply is still streaming and never changes, re-sends or replaces
   the reply it explains. Its producer is message_chrome. cmd.runtime.automation_pause.set (Scheduling_and_Quota_Resume,
-  AutomationPauseSetRequest to AutomationPauseSetResult, handlers::scheduling::automation_pause_set) carries an explicit Project or application/Server target (SQR-018, SQR-020)
-  and paused true or false. For a Project target, setting it true latches a manual stop at project scope by advancing the
+  AutomationPauseSetRequest to AutomationPauseSetResult, handlers::scheduling::automation_pause_set) is project-scoped
+  and carries paused true or false. Setting it true latches a manual stop at project scope by advancing the
   user_stop_epoch the way Manual Stop does, so every scheduled send and scheduled build in the project stays
   stopped. Setting it false is the only way to clear the pause, and only a user does it. No automatic mechanism
   clears or bypasses it. Its producer is schedule_manager. Both start handler_unavailable, and their controls

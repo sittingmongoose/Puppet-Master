@@ -2178,7 +2178,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileManager.md
 canonical_text: >-
-  Editor persistence stores scroll/cursor state, max tabs, session view state, recent files, lazy-load restore behavior, persisted tab cap, dirty-buffer exit prompts, and recover-unsaved availability using redb-backed per-project/session keys without persisting full buffer content; open tab order and the active tab live in the v2 Home layout record (Plans/storage-plan.md#SP-330), and the redb `tabs.{project_id}` and `active_tab.{project_id}` keys are retired.
+  Editor persistence stores open tab order, active tab index, scroll/cursor state, max tabs, session view state, layout/recent files, lazy-load restore behavior, persisted tab cap, dirty-buffer exit prompts, and recover-unsaved availability using redb-backed per-project/session keys without persisting full buffer content.
   Amended 2026-10-09 (DL-180): open tab order, the active tab, pinned and preview state and the panel layout (split groups, the active group and collapse) live in the v2 Home layout record, the only Home layout authority (Plans/storage-plan.md#SP-330), and the redb `tabs.{project_id}` and `active_tab.{project_id}` keys and the editor layout entry are superseded by it; buffers, per-tab scroll and cursor view state, session view state, recent files, lazy-load restore, the max-tabs and persisted-tab caps, the dirty-buffer exit prompt and recover-unsaved stay this unit's, and a tab they name is the panel's editor tab (Plans/FinalGUISpec.md#F3-635).
 gui_related: true
 gui_classification_reason: This unit defines persisted editor tab, cursor, and layout state visible across sessions.
@@ -4713,7 +4713,7 @@ unblocks: []
 acceptance_criteria:
   - Per-node badges are limited to the text letters M, A, D, ?, and C; no emoji glyphs.
   - Badge and rollup colors come from per-theme tokens and meet AA text contrast on light themes.
-  - Collapsed-folder rollup uses strongest-descendant precedence C > D > M > A > ? with a plain "N changed" number, not a chip.
+  - Collapsed-folder rollup uses strongest-descendant precedence C > D > M > A > ? with an optional N-changed chip.
   - The selection accent is never used as a git-status decoration color.
   - FileManager renders projected Source Control state and never computes git state locally.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.

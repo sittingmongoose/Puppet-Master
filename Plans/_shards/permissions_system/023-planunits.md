@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1292-L7860
+Source lines: L1292-L7859
 
-Source SHA256: `76cbab5ae6829ff10d475cfc98eeb8c33fb730f49b8c380744a7c388f93591a3`
+Source SHA256: `637199734b2e8fda9565aaa52e4a0f133f488ed20884473fb67136bbab875464`
 
 ---
 
@@ -3241,7 +3241,7 @@ plan_unit_id: PS-058
 unit_type: constraint
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "The resolved active-session permission set may be persisted to redb config:v1 under tool_permissions only as a compatibility projection; the durable rule homes are the settings-home Everywhere writer, the Computer home at its execution Server/Host owner, the Project permissions TOML, and the Persona/profile home at its existing owner, and the global user-config TOML stays a read-only projection."
+canonical_text: "The resolved active-session permission set may be persisted to redb config:v1 under tool_permissions only as a compatibility projection; TOML files remain the durable source of truth."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, compatibility, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -3279,7 +3279,6 @@ negative_constraints:
 preserved_contractrefs:
 - "ContractRef: ContractName:Plans/Tools.md"
 compatibility_only_notes:
-- "Global user-config TOML files are read-only projections."
 - "The redb key is a compatibility projection for the existing config schema."
 stale_retired_dispositions: []
 owner_hints:

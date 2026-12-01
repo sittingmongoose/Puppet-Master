@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1298-L1326
+Source lines: L1297-L1325
 
-Source SHA256: `70f7e4a77a7c2265e6b34f0857eb584a58db229fa586c70d5df7be69c7704d10`
+Source SHA256: `b41f5ae9ad22b9e8c68632b928805399d50e16d8fb619561ff80a936e1f2f5a9`
 
 ---
 
@@ -17,7 +17,7 @@ ContractRef: ContractName:Plans/Prompt_Pipeline.md, ContractName:Plans/storage-p
 
 Child effort resolution order:
 1. explicit child effort request
-2. child task preference (a Persona supplies no effort source under DL-476)
+2. child Persona or task preference
 3. weak parent hint
 4. target-surface default
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L1034-L1228
+Source lines: L1034-L1229
 
-Source SHA256: `51b52f7664bd7c353725181c17ae01daebebe121d389a2e8ce8199a5448165d0`
+Source SHA256: `79bb8150dae732fc3f557fa5cfb7fc5af401ab0b2b519654e142d0d2f7639fde`
 
 ---
 
@@ -21,7 +21,8 @@ status: accepted
 owner_doc: Plans/Planning_Ledger_System.md
 canonical_text: >-
   Native Ledger Service is an in-process API boundary over the ledger storage plan, not an implied network daemon.
-  Its default persistence is the seglog EventRecord stream, with redb/search projections as rebuildable derived views and EventRecord/seglog-backed projections where available; JSONL or JSON appear only as `pm export` output on request and stay canonical only for the bootstrap ledger under Plans/ledgers/v2/ (DL-270, SP-339). Markdown files remain derived views. The service exposes append_event,
+  Its default persistence is the governed ledger directory plus EventRecord/seglog-backed projections when available;
+  redb indexes are projections, and markdown/export files are derived views. The service exposes append_event,
   commit_turn, recover_turn, snapshot_state, import_package, and export_package request/response shapes with CAS,
   idempotency, source_ref, actor_ref, and validation receipt fields.
 gui_related: false

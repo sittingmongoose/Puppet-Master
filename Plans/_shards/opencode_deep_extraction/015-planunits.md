@@ -4,7 +4,7 @@ Source: `Plans/OpenCode_Deep_Extraction.md`
 
 Source lines: L786-L4595
 
-Source SHA256: `32640b5c9cae38eabd84447a9f28d0c1cb8b0606df47b069702854f136d87031`
+Source SHA256: `f1e61125d0fea62ee6dc85a0c67a875c0e6feff6f42ffafa1ca0b9eb18e48b7c`
 
 ---
 
@@ -3089,7 +3089,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Deep_Extraction.md
 canonical_text: >-
-  Puppet Master approvals follow PS-041: deny, once, for session and always, where for session is ephemeral under approval_scope_key and always is a durable revocable owner record at an explicit This project, This computer or Everywhere scope, together with the Rust wildcard engine or library and reject-all cascade behavior for pending permissions.
+  Puppet Master permission deltas preserve session-scoped always approvals as default, no cross-session persistence, a Rust wildcard engine or library, and reject-all cascade behavior for pending permissions.
 gui_related: false
 gui_classification_reason: This split unit covers backend permission storage and matching behavior.
 split_recommended: true
@@ -3333,7 +3333,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Deep_Extraction.md
 canonical_text: >-
-  Puppet Master plugin deltas preserve the OpenCode JavaScript/TypeScript plugin baseline as reference, require a PM Rust plugin API choice, support the hook subset defined in Plugins_System, implement auth providers natively, and take plugin tool overrides from config.plugins.allow_tool_override (PLUG-030, PLUG-031) rather than a plugin-local `override_builtin: true`.
+  Puppet Master plugin deltas preserve the OpenCode JavaScript/TypeScript plugin baseline as reference, require a PM Rust plugin API choice, support the hook subset defined in Plugins_System, implement auth providers natively, and require override_builtin: true for plugin tool overrides.
 gui_related: false
 gui_classification_reason: The unit records plugin/runtime behavior, not GUI behavior.
 split_recommended: false

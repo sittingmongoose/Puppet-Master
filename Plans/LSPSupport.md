@@ -6260,7 +6260,7 @@ plan_unit_id: LSPS-096
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot and stored as a typed evidence record in the evidence store (SP-339, SP-345), cited from the gate report. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced from the gate report; the snapshots directory location is retired.
+canonical_text: Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot and stored under the planned LSP snapshots evidence location or embedded in gate report artifacts. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced from the gate report; the snapshots directory location is retired.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false

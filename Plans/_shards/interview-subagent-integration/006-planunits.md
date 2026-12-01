@@ -4,7 +4,7 @@ Source: `Plans/interview-subagent-integration.md`
 
 Source lines: L62-L984
 
-Source SHA256: `3d394ba5667c8cb603357e8f84bb1a0e309c8592ccb841bf5ea57438d62dcdb5`
+Source SHA256: `057ff6745b574f78d3803c5086e6d3be54319e5d85d907310bba703baf6c25ec`
 
 ---
 
@@ -254,7 +254,7 @@ negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
-- Plans/Decision_Policy.md#DP-066 and Plans/Project_Output_Artifacts.md are the SSOTs for phase planning and output artifacts; Plans/chain-wizard-flexibility.md retired from active product canon and stays lineage only (DL-330).
+- Plans/chain-wizard-flexibility.md and Plans/Project_Output_Artifacts.md remain SSOTs for phase planning and output artifacts.
 owner_hints:
 - Plans/interview-subagent-integration.md
 split_recommendation_reason: The source span contains multiple separable interview integration concerns; repeated source lineage preserves exact source provenance without inventing subspans.
@@ -367,7 +367,7 @@ plan_unit_id: ISI-009
 unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
-canonical_text: Interview clarification and questionnaire flows consume the shared question/questionnaire contract and `QuestionItem` shape, preserving `question_id`, `label`, `prompt`, `description`, `response_kind`, `required`, `multi_select`, `allow_freeform`, `placeholder`, `options`, `default_values`, `draft_value` and `validation_state`, with per-question display text in `label` and `prompt` and no separate `question` field.
+canonical_text: Interview clarification and questionnaire flows consume the shared question/questionnaire contract and QuestionItem shape, preserving question_id, question, options, required, multi_select, allow_freeform, default_values, and per-question display text in question while reserving prompt for envelope or header copy.
 gui_related: false
 gui_classification_reason: This unit defines interview runtime, handoff, contract, or governance semantics rather than GUI presentation.
 split_recommended: true

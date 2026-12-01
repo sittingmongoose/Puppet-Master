@@ -724,7 +724,7 @@ Each topic below lists 1-5 specific points where Puppet Master's implementation 
 ContractRef: ContractName:Plans/Skills_System.md, ContractName:Plans/MiscPlan.md, ContractName:Plans/Provider_OpenCode.md
 ### 9G. Plugins
 1. **Plugin runtime**: OpenCode plugins are JavaScript/TypeScript modules loaded via `import()`. Puppet Master's Rust backend must define its own plugin API (WASM, dynamic libraries, subprocess-based, or scripting language bindings).
-2. **Hook interface**: The `Hooks` interface has ~15 named hooks. Puppet Master supports only the hook subset defined in `Plans/Plugins_System.md §4`; a hook outside that subset is unknown and fails plugin install validation before activation (PLUG-064).
+2. **Hook interface**: The `Hooks` interface has ~15 named hooks. Puppet Master supports the hook subset defined in `Plans/Plugins_System.md §4`; unsupported hooks are silently ignored at registration.
 3. **Built-in plugins**: OpenCode bundles auth plugins (Codex, Copilot, GitLab). Puppet Master implements auth providers natively (not via plugins), per `Plans/rewrite-tie-in-memo.md`.
 4. **Tool precedence**: Plugin tools overriding built-ins is by design in OpenCode. Puppet Master disallows plugin tools overriding built-in tools by default; override requires explicit `override_builtin: true` (consistent with `Plans/Commands_System.md` override policy).
 
@@ -3864,7 +3864,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Deep_Extraction.md
 canonical_text: >-
-  Puppet Master approvals follow PS-041: deny, once, for session and always, where for session is ephemeral under approval_scope_key and always is a durable revocable owner record at an explicit This project, This computer or Everywhere scope, together with the Rust wildcard engine or library and reject-all cascade behavior for pending permissions.
+  Puppet Master permission deltas preserve session-scoped always approvals as default, no cross-session persistence, a Rust wildcard engine or library, and reject-all cascade behavior for pending permissions.
 gui_related: false
 gui_classification_reason: This split unit covers backend permission storage and matching behavior.
 split_recommended: true
@@ -4108,7 +4108,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Deep_Extraction.md
 canonical_text: >-
-  Puppet Master plugin deltas preserve the OpenCode JavaScript/TypeScript plugin baseline as reference, require a PM Rust plugin API choice, support the hook subset defined in Plugins_System, implement auth providers natively, and take plugin tool overrides from config.plugins.allow_tool_override (PLUG-030, PLUG-031) rather than a plugin-local `override_builtin: true`.
+  Puppet Master plugin deltas preserve the OpenCode JavaScript/TypeScript plugin baseline as reference, require a PM Rust plugin API choice, support the hook subset defined in Plugins_System, implement auth providers natively, and require override_builtin: true for plugin tool overrides.
 gui_related: false
 gui_classification_reason: The unit records plugin/runtime behavior, not GUI behavior.
 split_recommended: false

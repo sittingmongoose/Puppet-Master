@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L33840-L34545
+Source lines: L33839-L34544
 
-Source SHA256: `a89676ad456032b440985114db86a241d23047d55c3e849f8286c128937f62a4`
+Source SHA256: `045c89b6b329636ec10667dc463a1651a45df5515d652920902f284d780ca56e`
 
 ---
 
@@ -480,7 +480,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The canonical side-panel slot is left-hand under F3-481, which closes this carried-deviation record and leaves it as lineage only; the concept family's left rail is the canonical shell. Historical placement record: The Cozy Shelves concept family mounts the panel rail on the left edge; the canonical
+  The Cozy Shelves concept family mounts the panel rail on the left edge; the canonical
   shell slot for side-panel occupants remains the right-hand side panel until a dedicated
   placement decision is taken. This is recorded as an explicitly carried deviation:
   concept artifacts may continue to render a left rail without spec force, wiring-row
@@ -492,8 +492,8 @@ split_recommended: false
 depends_on: [F3-035]
 unblocks: []
 acceptance_criteria:
-- "The canonical side-panel slot is left-hand under F3-481, which closes this carried-deviation record and leaves it as lineage only; the concept family's left rail is the canonical shell."
-- "Historical placement condition: wiring-row ui_location strings are unchanged until a dedicated placement decision lands."
+- "The canonical side-panel slot remains right-hand; the concept family's left rail is a carried deviation with no spec force."
+- "Wiring-row ui_location strings are unchanged until a dedicated placement decision lands."
 - "No unit cites the concept family as authority for a left-mounted shell."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -518,7 +518,7 @@ compatibility_only_notes:
 - "Slint portability: placement is a layout-slot decision over opaque precomputed surfaces; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."
 stale_retired_dispositions: []
 owner_boundary_notes:
-- "F3-035 owns the structural-zone model. F3-481 resolved the former right-hand placement recorded here."
+- "F3-035 owns the structural-zone model including the right-hand side-panel slot; this unit records the deviation and its resolution condition only."
 owner_hints:
 - "Plans/FinalGUISpec.md"
 ```

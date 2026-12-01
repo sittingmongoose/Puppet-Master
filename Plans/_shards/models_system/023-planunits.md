@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1402-L7594
+Source lines: L1401-L7591
 
-Source SHA256: `70f7e4a77a7c2265e6b34f0857eb584a58db229fa586c70d5df7be69c7704d10`
+Source SHA256: `b41f5ae9ad22b9e8c68632b928805399d50e16d8fb619561ff80a936e1f2f5a9`
 
 ---
 
@@ -4230,10 +4230,9 @@ plan_unit_id: MS-076
 unit_type: provider_surface_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
+canonical_text: Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
   that resolve through requested/effective runtime, model, effort, account, and capability disclosure while OpenCode remains
   implementation-reference evidence.
-  MiniMax Coding Plan is the former-name/search alias for MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or backend execution
   semantics rather than direct GUI presentation.
@@ -4587,7 +4586,7 @@ preserved_exact_tokens:
 - minimax_coding_plan
 - https://platform.minimaxi.com/docs/coding-plan/intro
 negative_constraints:
-- Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
+- Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
   SDK adapters.
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -5491,8 +5490,7 @@ preserved_exact_tokens:
 - remapped effort values
 - explicit runtime surface requests do not silently fallback
 negative_constraints: []
-compatibility_only_notes:
-- "The former child Persona or task preference rung now admits only the child task preference (DL-476)."
+compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/Models_System.md remains the provider/model owner while referenced docs consume the preserved contract.

@@ -65,7 +65,7 @@ Worktree and branch context preserves base-branch, `Plans/WorktreeGitImprovement
 
 Concern state rows preserve `/user`, `/governance`, active, resolved, dismissed, and acknowledged as canonical state and ownership context.
 
-ownership-signaling supports noise-control and supersede behavior without collapsing `resolution_kind` values: `fixed`, `accepted_risk`, `superseded`, `merged`, `split`, `invalidated`, `obsoleted_by_patch`, and `obsoleted_by_recovery` stay separate resolution kinds, and acknowledge, dismiss and resolve stay separate concern actions.
+ownership-signaling supports noise-control and supersede behavior without collapsing resolution_kind values: merge, split, dismiss, resolve, and acknowledge remain separate action families.
 
 Recovery patch decisions preserve `/recovery/patch`, compensating_action_only, strong, supersede, accepted_risk, none, light, merge, split, active, reopen, resolve, dismiss, reopened, and acknowledge outcomes.
 

@@ -4,7 +4,7 @@ Source: `Plans/FileSafe.md`
 
 Source lines: L2951-L13450
 
-Source SHA256: `e5e060a845cad6c8d68c953d39c56311faccc7c8ecd871a0932146b2c9695175`
+Source SHA256: `a6385e6809932bb1f2976acfaff2f8bbbb0fe5b5d56ae8afdbe5245c8eda315a`
 
 ---
 
@@ -7636,7 +7636,7 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Assistant Chat shows a persistent warning chip when YOLO is enabled and FileSafe guards are active, renders blocked
-  commands as inline approval cards that show their state with a tinted surface and a text label and offer actions to approve once or approve and add to list,
+  commands as inline approval cards with orange border and actions to approve once or approve and add to list,
   auto-dismisses after 60 seconds, logs blocked commands, and shows terminal blocked output in red with the FileSafe
   prefix.
   Amended 2026-10-09 (DL-181, DL-184): the terminal's blocked line is shown for a command an agent sent that FileSafe

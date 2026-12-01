@@ -9859,8 +9859,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Rust-side ThemeVariant applies all theme tokens to the Slint AppWindow at runtime for all ten built-in
-  variants (Basic Dark, Basic Light, Friendly Dark, Friendly Light, Glass Dark, Glass Light, Retro Dark,
-  Retro Light, NieR Dark and NieR Light), including disabling retro effects for non-Retro variants and applying the glass composition tokens
+  variants (FriendlyDark, FriendlyLight, GlassDark, GlassLight, RetroDark, RetroLight, BasicLight, and
+  BasicDark), including disabling retro effects for non-Retro variants and applying the glass composition tokens
   only for the Glass variants. In auto presentation mode the Rust runtime resolves the active variant via the OS
   appearance signal (prefers-color-scheme) and re-applies the resolved variant tokens live when it changes.
   Amended Q22, Jared 2026-10-30 (DL-257): the fifth NieR family supersedes independent-override wording;
@@ -9901,8 +9901,7 @@ preserved_exact_tokens:
 - "auto presentation mode"
 - "prefers-color-scheme"
 negative_constraints: []
-compatibility_only_notes:
-- "The Rust names RetroDark, RetroLight, BasicLight and BasicDark denote the corresponding Retro and Basic variants."
+compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -17425,7 +17424,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: |-
-  The former project-wide `editor_state:v1:{project_id}` key is superseded by the per-file and workspace keys. GUI shell persistence includes `layout:v1`, `widget_layout:v1:dashboard`, `activity_bar_order:v1`, `theme:v1`, `editor_state.v1:{project_id}:{file_path_hash}`, `editor_workspace_state.v1:{project_id}`, `filetree_state:v1:{project_id}`, `search_panel_state.v1:{project_id}`, `project_state:v1:{project_id}`, `gha_panel_state.v1:{project_id}`, and `artifact_panel_state.v1:{project_id}` with their debounce/write frequencies and owner ContractRefs. Appearance is resolved through SSYS-002/059; compatibility theme:v1 is not an independent authority. Layout is exact-context UI state under SP-330/349, rather than an ordinary layered preference. Existing explicit appearance values and saved layouts are preserved; copy is detached from its source Project. Amended 2026-10-09 (DL-180): the Home layout persists in `home_workspace_layout.v2:{project_id}:{workspace_tab_id}`, the only Home layout authority (SP-330); `layout:v1` loses its Home part (center splits, the bottom runtime-panel height, terminal section split ratios), which becomes a read-only migration input converted on first read and never reset, and keeps only side-panel and detached-window geometry; each dashboard board keeps `widget_layout:v1:dashboard:<board_id>` (WS-030). Amended 2026-10-10 (DL-186): each dashboard board keeps its contents per project in `widget_layout:v1:<project_id>:<board_id>`, and the person's dashboard presets live in `widget_presets:v1` (WS-030); `widget_layout:v1:dashboard` is no board's key and nothing writes it now, so its write frequency is lineage (Plans/Widget_System.md#WS-009). For an admitted No project context, use CV-365 application scope and SP-349’s Server-owned app sibling, showing the work Computer and exact thread/root when relevant. Keep the existing Project edition; no empty Project interpolation, active-Project fallback or ambient cross-Project retrieval. Actual Project-native operations still require their real target. F3-671/672/674 own the corresponding visible app controls and exact returns.
+  GUI shell persistence includes `layout:v1`, `widget_layout:v1:dashboard`, `activity_bar_order:v1`, `theme:v1`, `editor_state:v1:{project_id}`, `filetree_state:v1:{project_id}`, `search_panel_state.v1:{project_id}`, `project_state:v1:{project_id}`, `gha_panel_state.v1:{project_id}`, and `artifact_panel_state.v1:{project_id}` with their debounce/write frequencies and owner ContractRefs. Appearance is resolved through SSYS-002/059; compatibility theme:v1 is not an independent authority. Layout is exact-context UI state under SP-330/349, rather than an ordinary layered preference. Existing explicit appearance values and saved layouts are preserved; copy is detached from its source Project. Amended 2026-10-09 (DL-180): the Home layout persists in `home_workspace_layout.v2:{project_id}:{workspace_tab_id}`, the only Home layout authority (SP-330); `layout:v1` loses its Home part (center splits, the bottom runtime-panel height, terminal section split ratios), which becomes a read-only migration input converted on first read and never reset, and keeps only side-panel and detached-window geometry; each dashboard board keeps `widget_layout:v1:dashboard:<board_id>` (WS-030). Amended 2026-10-10 (DL-186): each dashboard board keeps its contents per project in `widget_layout:v1:<project_id>:<board_id>`, and the person's dashboard presets live in `widget_presets:v1` (WS-030); `widget_layout:v1:dashboard` is no board's key and nothing writes it now, so its write frequency is lineage (Plans/Widget_System.md#WS-009). For an admitted No project context, use CV-365 application scope and SP-349’s Server-owned app sibling, showing the work Computer and exact thread/root when relevant. Keep the existing Project edition; no empty Project interpolation, active-Project fallback or ambient cross-Project retrieval. Actual Project-native operations still require their real target. F3-671/672/674 own the corresponding visible app controls and exact returns.
 gui_related: true
 gui_classification_reason: >-
   This unit defines GUI shell, layout, editor, search, project, GitHub Actions, and artifact
@@ -32382,7 +32381,7 @@ unblocks: []
 acceptance_criteria:
 - "Page tabs, side-panel occupant tabs, and bottom-panel tabs render on one non-wrapping row that scrolls horizontally on overflow with ellipsized labels; when the PMConcept7 title-bar page overflow picker is present, every hidden page remains reachable, the picker stays above and owns hit testing across its full painted rectangle, the ancestor edge-fade mask is disabled only for its opening/open/closing lifecycle, and no click falls through to an underlying page control."
 - "Tabs in these systems shrink no narrower than 56px and grow no wider than 180px."
-- "Editor strips use F3-633's +N control and its searchable list: the F3-421 editor-only \"+N more\" chip and its picker are superseded, and no strip scrolls sideways."
+- "Editor tabs keep the F3-421 +N more overflow chip and do not adopt the scroll-and-ellipsis recipe."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -34309,7 +34308,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The canonical side-panel slot is left-hand under F3-481, which closes this carried-deviation record and leaves it as lineage only; the concept family's left rail is the canonical shell. Historical placement record: The Cozy Shelves concept family mounts the panel rail on the left edge; the canonical
+  The Cozy Shelves concept family mounts the panel rail on the left edge; the canonical
   shell slot for side-panel occupants remains the right-hand side panel until a dedicated
   placement decision is taken. This is recorded as an explicitly carried deviation:
   concept artifacts may continue to render a left rail without spec force, wiring-row
@@ -34321,8 +34320,8 @@ split_recommended: false
 depends_on: [F3-035]
 unblocks: []
 acceptance_criteria:
-- "The canonical side-panel slot is left-hand under F3-481, which closes this carried-deviation record and leaves it as lineage only; the concept family's left rail is the canonical shell."
-- "Historical placement condition: wiring-row ui_location strings are unchanged until a dedicated placement decision lands."
+- "The canonical side-panel slot remains right-hand; the concept family's left rail is a carried deviation with no spec force."
+- "Wiring-row ui_location strings are unchanged until a dedicated placement decision lands."
 - "No unit cites the concept family as authority for a left-mounted shell."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -34347,7 +34346,7 @@ compatibility_only_notes:
 - "Slint portability: placement is a layout-slot decision over opaque precomputed surfaces; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."
 stale_retired_dispositions: []
 owner_boundary_notes:
-- "F3-035 owns the structural-zone model. F3-481 resolved the former right-hand placement recorded here."
+- "F3-035 owns the structural-zone model including the right-hand side-panel slot; this unit records the deviation and its resolution condition only."
 owner_hints:
 - "Plans/FinalGUISpec.md"
 ```

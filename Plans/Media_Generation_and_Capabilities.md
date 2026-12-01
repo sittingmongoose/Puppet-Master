@@ -6754,10 +6754,10 @@ Repairs row `sfk-471e24039fccbc4a5c93be12`.
 
 Repairs row `sfk-a8643ebdc180e70129845574`.
 
-- Generated media persistence writes each output's payload bytes to the append-only payload store first and acknowledges the seglog result record only after provider output, metadata, and receipt are all durable (SP-337, SP-336).
-- On persistence failure after partial provider output, PM emits `media.artifact_cleanup_required` with `artifact_id`, `route_id`, `uri` (its `artifact://` payload ref), `cleanup_reason_code`, and `created_at_utc`.
+- Generated media persistence writes to `artifact.tmp:{artifact_id}` first and promotes to the final artifact path only after provider output, metadata, and receipt are all durable.
+- On persistence failure after partial provider output, PM emits `media.artifact_cleanup_required` with `artifact_id`, `route_id`, `partial_path`, `cleanup_reason_code`, and `created_at_utc`.
 - Cleanup reason codes are `provider_stream_interrupted`, `metadata_write_failed`, `receipt_write_failed`, `quota_write_failed`, and `user_cancelled_after_partial`.
-- The UI must show "Cleanup required" only until the partial payload is deleted or quarantined with an explicit operator action.
+- The UI must show "Cleanup required" only until the temp artifact is deleted, quarantined, or promoted with an explicit operator action.
 
 ### Cursor Image Generation Support-State Rule
 

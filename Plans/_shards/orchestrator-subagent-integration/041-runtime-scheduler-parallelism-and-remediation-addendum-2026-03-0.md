@@ -4,7 +4,7 @@ Source: `Plans/orchestrator-subagent-integration.md`
 
 Source lines: L6400-L6542
 
-Source SHA256: `944e2b9bde09549adcaf7452b4b789293b172acbb46580944daf3fc792f6c37e`
+Source SHA256: `5ed3ceb4c2a3d14b7208a159b5d79c608517dde78b2a33787102b77ae6b7aa21`
 
 ---
 
@@ -121,7 +121,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Decisio
 | `blocked_reason_code` | `filesafe_blocked` | no | none | no | no | blocked with approve-once / allowlist CTA when allowed |
 | `blocked_reason_code` | `external_side_effect_blocked` | no | none | no | no | blocked; preserve local work |
 | `failure_class` | `auth_expired` | refresh once, then no | immediate after refresh | no | no | block pending re-auth if refresh cannot recover |
-| `failure_class` | `storage_io` | no executor-level retry; adapter retries follow `storage_io_class` (`interrupted` at most three immediate, `transient_busy` one after 250 ms, every other class none) | none | no | no | hard fail once the adapter budget is exhausted |
+| `failure_class` | `storage_io` | no | none | no | no | hard fail |
 | `failure_class` | `graph_integrity` | no | none | no | no | hard fail |
 | `blocked_reason_code` | `replan_required` | no | none | no | no | blocked until patch applied |
 

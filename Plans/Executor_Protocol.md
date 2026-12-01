@@ -2021,7 +2021,7 @@ plan_unit_id: EP-021
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: The baseline deterministic loop evaluates readiness over queued nodes, selects ready nodes in the scheduler addendum's canonical score order (scheduler_lane, manual_priority, transitive_unblock_count, ready_since_utc, then lexicographically smaller node_id as the final tiebreak) as capacity permits, dispatches Builder then Verifier, applies auto-marking, and repeats. The scheduler addendum supersedes the earlier lexical selection rule.
+canonical_text: The baseline deterministic loop evaluates readiness over queued nodes, selects the smallest lexical node_id, dispatches Builder then Verifier, applies auto-marking, and repeats; later scheduler addendum rules supersede this wording where they conflict.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -2652,7 +2652,7 @@ plan_unit_id: EP-033
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: If the same tool_name, serialized_args_hash, and error_message triple is observed twice consecutively at the same nesting level, Executor emits kill.identical_failure (stop.identical_failure is not a persisted event and is only its alias, DL-039) and terminates the run immediately.
+canonical_text: If the same tool_name, serialized_args_hash, and error_message triple is observed twice consecutively at the same nesting level, Executor emits stop.identical_failure and terminates the run immediately.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false

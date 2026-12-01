@@ -4,7 +4,7 @@ Source: `Plans/Wiring_Matrix.md`
 
 Source lines: L3644-L4495
 
-Source SHA256: `8d37fd0533b3a8d6e949f543352d026651f8d5480d3bf9412dfdae735c56d07f`
+Source SHA256: `e5e44d11ded093e0174745900ebea57ac50fd884f990143c230926919b1f5b8d`
 
 ---
 
@@ -352,7 +352,7 @@ acceptance_criteria:
     from the rail into a panel, splitting by dragging a tab to a panel edge (or the tab menu's Split right
     or Split down) and adding a widget to the dashboard tab (amended 2026-10-10, DL-186
   : Upcoming resets added to the Home dashboard, then moved or resized there); no step asks the learner to
-    move or dock the chat. Planning retains about half of meaningful actions and dwell, accepts a genuine
+    move or dock the chat. Planning retains at least half of meaningful actions and dwell, accepts a genuine
     edited answer, changes only the dependent consequence, and leaves unsure choices unresolved.
 - ELI5 is at the top beside Pause and Skip; `ui.guided_tour.toggle_eli5` changes the shared general.interaction.mode
   preference and never rewrites the Teacher example answer. The same-answer ELI5 checkpoint is never satisfied

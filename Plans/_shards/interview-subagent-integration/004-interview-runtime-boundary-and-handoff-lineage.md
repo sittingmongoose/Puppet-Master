@@ -4,7 +4,7 @@ Source: `Plans/interview-subagent-integration.md`
 
 Source lines: L20-L54
 
-Source SHA256: `3d394ba5667c8cb603357e8f84bb1a0e309c8592ccb841bf5ea57438d62dcdb5`
+Source SHA256: `057ff6745b574f78d3803c5086e6d3be54319e5d85d907310bba703baf6c25ec`
 
 ---
 
@@ -18,7 +18,7 @@ Interview-phase launches share the runtime identity packet with Orchestrator whi
 - Shared runtime packets preserve requested/effective runtime identity, requested/effective account identity, `execution_role`, `operational_identity`, and the launched child-run reference without relabeling the interview actor as a graph node or worktree lane.
 
 ### Question system alignment
-- Interview clarification and questionnaire flows consume the shared `question` / `/questionnaire` contract and the `QuestionItem` item shape instead of defining an interview-local prompt schema. Interview consumers preserve the shared QuestionItem fields, with per-question display text in `label` and `prompt` and no separate `question` field.
+- Interview clarification and questionnaire flows consume the shared `question` / `/questionnaire` contract and the `QuestionItem` item shape instead of defining an interview-local prompt schema. Interview consumers preserve `question_id`, `question`, `options[]`, `required`, `multi_select`, `allow_freeform`, and `default_values`, and they keep per-question display text in `question` while reserving `prompt` for envelope or header copy.
 - Required interview questions gate submit through the shared question-card flow. Draft, pause, resume, and submitted outcomes use PM-managed `draft_value`, response, and validation state rather than interview-only status names.
 
 ### Runtime identity visibility

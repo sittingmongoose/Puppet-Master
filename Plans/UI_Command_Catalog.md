@@ -17989,8 +17989,8 @@ canonical_text: 'DL-126 and DL-136 add two command rows, each a domain_action wi
   targets one finished assistant reply by message_id and writes exactly one extra, simpler reply, only when
   the user asks; it is refused while that reply is still streaming and never changes, re-sends or replaces
   the reply it explains. Its producer is message_chrome. cmd.runtime.automation_pause.set (Scheduling_and_Quota_Resume,
-  AutomationPauseSetRequest to AutomationPauseSetResult, handlers::scheduling::automation_pause_set) carries an explicit Project or application/Server target (SQR-018, SQR-020)
-  and paused true or false. For a Project target, setting it true latches a manual stop at project scope by advancing the
+  AutomationPauseSetRequest to AutomationPauseSetResult, handlers::scheduling::automation_pause_set) is project-scoped
+  and carries paused true or false. Setting it true latches a manual stop at project scope by advancing the
   user_stop_epoch the way Manual Stop does, so every scheduled send and scheduled build in the project stays
   stopped. Setting it false is the only way to clear the pause, and only a user does it. No automatic mechanism
   clears or bypasses it. Its producer is schedule_manager. Both start handler_unavailable, and their controls

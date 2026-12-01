@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-01T17:38:53Z",
+  "generated_at_utc": "2026-12-01T22:22:03Z",
   "index_path": "Plans/_shards/filemanager/00-index.md",
-  "index_sha256": "b770b5494e18f84c06a4dca76a3d4807deba1370406ed1c3958f7bde2238cad1",
+  "index_sha256": "ca574b311f078ce71038a06a3ccca6875e939bab3d07af11a2c4e8c1ffda82b7",
   "manifest_path": "Plans/_shards/filemanager/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/filemanager/001-preamble.md",
-      "sha256": "1e116cba7d9945b952d0182818158854e5b7dd2667b7ae9c3777cd0f67197f32",
+      "sha256": "b7b019feed71abbb8b17e65db6b2583402a8902ce4be5981bf456eeaef291c18",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/filemanager/002-change-summary.md",
-      "sha256": "51af42bb8a053fe3061cf869a51f3ceb946cea8e639b7b27221989cd4cd39349",
+      "sha256": "e526b1ec3754737dd5fc56e3ec2d2de127fc977f7382169ad4408d82ae2cb581",
       "shard_id": "002",
       "source_line_end": 18,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "Summary",
       "path": "Plans/_shards/filemanager/003-summary.md",
-      "sha256": "35f9b489dfd0f1df6e8b3761e432ea54cb9ac89994a069d7a725c68964fd9107",
+      "sha256": "8027796a58664eaf77ea2e1643e753c50fdb02c823134580d4aff7ab944417e8",
       "shard_id": "003",
       "source_line_end": 120,
       "source_line_start": 20,
@@ -35,7 +35,7 @@
     {
       "heading": "Table of Contents",
       "path": "Plans/_shards/filemanager/004-table-of-contents.md",
-      "sha256": "02d9efb917b702e295807e64b6deceffd772bdf2d992d117a6fc81022e0cebee",
+      "sha256": "6d65f7fe288a233674660c4437d4c74f6f3ba74e0c51260cd5d7bdb5a522ca49",
       "shard_id": "004",
       "source_line_end": 151,
       "source_line_start": 122,
@@ -44,7 +44,7 @@
     {
       "heading": "1. File Manager panel",
       "path": "Plans/_shards/filemanager/005-1.-file-manager-panel.md",
-      "sha256": "8c3dc5c0a713ca3b398c51e0b330bcf1343b88b61f0f8f891a0dbd33027103e1",
+      "sha256": "90d431b14dbf36ef4a5bbe4a954748b27596e7f77dbd4bc5f26737599e301590",
       "shard_id": "005",
       "source_line_end": 246,
       "source_line_start": 153,
@@ -53,7 +53,7 @@
     {
       "heading": "2. In-app IDE-style editor (MVP)",
       "path": "Plans/_shards/filemanager/006-2.-in-app-ide-style-editor-mvp.md",
-      "sha256": "c21b2c862173e5805cbce3b38463d2d396d136f4513b2a1e40fe6c3e2bcc2341",
+      "sha256": "e20c8943d001c83de8e12f9e4267d681f8cc1203ebd7ae2c4b8b5e8a0ccac005",
       "shard_id": "006",
       "source_line_end": 406,
       "source_line_start": 248,
@@ -62,7 +62,7 @@
     {
       "heading": "3. @ mention in chat",
       "path": "Plans/_shards/filemanager/007-3.-mention-in-chat.md",
-      "sha256": "e79c16e7b703476714d4d931b37ffcc2e94fa0fe6f57e2d28a550b206e369f56",
+      "sha256": "3783e96eab8f8149357f0dfc9e91254a6e94b04d855877f2103ea427afdb16dd",
       "shard_id": "007",
       "source_line_end": 418,
       "source_line_start": 408,
@@ -71,7 +71,7 @@
     {
       "heading": "4. Integration: File Manager, editor, and chat",
       "path": "Plans/_shards/filemanager/008-4.-integration-file-manager-editor-and-chat.md",
-      "sha256": "b3db22e18764284cd92140605dee63bb58b0161f10a33e29fe5feeb8329e9d68",
+      "sha256": "8ed8c62012ed66a36d4cfc31d3fd71173afa0eaa484145dea4ce0ee6372719e5",
       "shard_id": "008",
       "source_line_end": 460,
       "source_line_start": 419,
@@ -80,7 +80,7 @@
     {
       "heading": "5. Open targets and chooser behavior",
       "path": "Plans/_shards/filemanager/009-5.-open-targets-and-chooser-behavior.md",
-      "sha256": "f5b59c769f88f5ad868c23136c731b71eda36b5b37d8e624fc8ac9588ca4dd49",
+      "sha256": "67d1b8518032e8572112dfee297f319fed8d7c6befd89421e591cee78d38a737",
       "shard_id": "009",
       "source_line_end": 464,
       "source_line_start": 462,
@@ -89,7 +89,7 @@
     {
       "heading": "6. Preview subjects and rendered document modes",
       "path": "Plans/_shards/filemanager/010-6.-preview-subjects-and-rendered-document-modes.md",
-      "sha256": "0bd9bd9a9f6c7dbb1e98ef27e296fd0454ef005875d19401aef9a2a806433b68",
+      "sha256": "46e7b203534cca01162f9a7ece6386c77ee5f1c461a6e6c732a3b588b2220821",
       "shard_id": "010",
       "source_line_end": 468,
       "source_line_start": 466,
@@ -98,7 +98,7 @@
     {
       "heading": "7. Browser and terminal handoff boundaries",
       "path": "Plans/_shards/filemanager/011-7.-browser-and-terminal-handoff-boundaries.md",
-      "sha256": "2bebf82e8bd26ef7aa2326f1c2c0ea254d509329ba9b918b74075c602d51e909",
+      "sha256": "ae264f64e2091c23cbbb2b95fca6dadcf22ba91809ec7312280b14c6f4d725a0",
       "shard_id": "011",
       "source_line_end": 477,
       "source_line_start": 470,
@@ -107,7 +107,7 @@
     {
       "heading": "8. Image viewer and HTML preview",
       "path": "Plans/_shards/filemanager/012-8.-image-viewer-and-html-preview.md",
-      "sha256": "54486d41cc378cd40efeabda24297928344ca8e50fa4333024f139c6782d8d57",
+      "sha256": "0d504bc77dc57d6c74c5bf0c379f71611e3d4d6704cb562ec3a788d2ba9734c9",
       "shard_id": "012",
       "source_line_end": 489,
       "source_line_start": 479,
@@ -116,7 +116,7 @@
     {
       "heading": "9. Tabs: Editor, Terminal, Browser",
       "path": "Plans/_shards/filemanager/013-9.-tabs-editor-terminal-browser.md",
-      "sha256": "222de1d873965aaa34c1994bf6c7fced28e868219d4c90f5b63eebac82a239c0",
+      "sha256": "92af2ec7056aee4d00dca12004e957c8c002b32f47b84659ef9038e6f045a782",
       "shard_id": "013",
       "source_line_end": 500,
       "source_line_start": 491,
@@ -125,7 +125,7 @@
     {
       "heading": "10. Editor navigation and semantic affordances",
       "path": "Plans/_shards/filemanager/014-10.-editor-navigation-and-semantic-affordances.md",
-      "sha256": "52dc8a76d5ed42de819fad626b456e298fea6be184d95f0549513c4157e0bfa1",
+      "sha256": "d86076519b1841c26a53d080f97b087ea46541dd5d1c802112e132d4767d2fd3",
       "shard_id": "014",
       "source_line_end": 526,
       "source_line_start": 502,
@@ -134,7 +134,7 @@
     {
       "heading": "11. File tree actions, local filter, and chat handoff",
       "path": "Plans/_shards/filemanager/015-11.-file-tree-actions-local-filter-and-chat-handoff.md",
-      "sha256": "bee9fea4f8f4a6892be1c5c377dabff446b6a32bd15fba5e7991fb582983cbca",
+      "sha256": "651613da82a0a67a4103af9155ece3124c2e61cedd1efe18ab99082a2f0cb249",
       "shard_id": "015",
       "source_line_end": 577,
       "source_line_start": 528,
@@ -143,7 +143,7 @@
     {
       "heading": "12. Source Control handoff, compare, and review",
       "path": "Plans/_shards/filemanager/016-12.-source-control-handoff-compare-and-review.md",
-      "sha256": "d25dcbb585cc155619f14b0a560f7c2a1a0d9f141935a325552fecde4c664380",
+      "sha256": "a5c9adf742218182e03478277f4e9230d00fbac1f3ff0b5ed6e965c8e937f071",
       "shard_id": "016",
       "source_line_end": 613,
       "source_line_start": 579,
@@ -152,7 +152,7 @@
     {
       "heading": "13. Preview refresh and hot reload controls",
       "path": "Plans/_shards/filemanager/017-13.-preview-refresh-and-hot-reload-controls.md",
-      "sha256": "daf326cdb2d576b587884d2eac9d692c7f3efb2563b651dfa3fdd9158cc5c569",
+      "sha256": "300b4416df868f82863269ba3218d7edb8666cc6dabb2f69eef18a4e231c3342",
       "shard_id": "017",
       "source_line_end": 617,
       "source_line_start": 615,
@@ -161,7 +161,7 @@
     {
       "heading": "14. Rendering, browser preview, and detached preview compatibility",
       "path": "Plans/_shards/filemanager/018-14.-rendering-browser-preview-and-detached-preview-compatibility.md",
-      "sha256": "518750fb298b6e7df3d44e5e78de72a7432c7d562d06a872599f43262d272684",
+      "sha256": "d96bb89dd035bbb747de3e5cce24c939d4e31b29aab781eb7709c2deceffab34",
       "shard_id": "018",
       "source_line_end": 625,
       "source_line_start": 619,
@@ -170,7 +170,7 @@
     {
       "heading": "Runtime Artifact Open-by-Identity Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/filemanager/019-runtime-artifact-open-by-identity-consolidation-addendum-2026-03.md",
-      "sha256": "ec2412a29186711179b5608b4a0ac200498a5a7d6cc39999c5ff1bc3db018f2d",
+      "sha256": "89e50472f5af1b7bb76058cfbd63ae02e151e8f011c70efef2f6ea26c7af11ea",
       "shard_id": "019",
       "source_line_end": 633,
       "source_line_start": 627,
@@ -179,7 +179,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/filemanager/020-owner-consumer-map.md",
-      "sha256": "b2a41e9e603b2d39d0eb17be34a1935f4b9be6c4bf77ffe8c07eadd8ddb81857",
+      "sha256": "c920f2a61119dfee15f215d83cbd4116c446a5ad2820021c41c0685a96a38836",
       "shard_id": "020",
       "source_line_end": 639,
       "source_line_start": 635,
@@ -188,7 +188,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/filemanager/021-planunits.md",
-      "sha256": "89acd3fdb2edbfa5f88b08c48346b53b015f1823dcdea9981a6a9be516f2bac0",
+      "sha256": "aa61b55260ca28442c09fe88c1c84042e16ca9fa619d8badb77e568e3efe4084",
       "shard_id": "021",
       "source_line_end": 4336,
       "source_line_start": 641,
@@ -197,7 +197,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/filemanager/022-migration-coverage.md",
-      "sha256": "3a77953e7d8b0d27919ad6890f850063396c15f51f7be2aad8bd036a64e642c9",
+      "sha256": "1914b81192751d87487cb626f934529808d888c7b2424ead1cc420635576bb08",
       "shard_id": "022",
       "source_line_end": 4347,
       "source_line_start": 4337,
@@ -206,7 +206,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/filemanager/023-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "1911db9c6391b8e30ca6558ccc89c853a3a8f38dc0db22061ad3073e93cdcfe3",
+      "sha256": "43b172e67700437fb1d03100351c964c0a1b1d41c59515a784b4417728dd63d8",
       "shard_id": "023",
       "source_line_end": 4393,
       "source_line_start": 4349,
@@ -215,7 +215,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/filemanager/024-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "e6086e54d0c2dfdb4446834f71ff015eb15559738248f20aa230325e6c87b1f8",
+      "sha256": "91a611691df725728ede100dcd4b40cab1b2b2b3a143f918884a6b3c03fde23b",
       "shard_id": "024",
       "source_line_end": 4566,
       "source_line_start": 4395,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/filemanager/025-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "164fb37316773c52320104f77e007e0ec260fe75f750444fc6ca25192f7a1b6e",
+      "sha256": "cc3aa2ab4da6d1322e2f5c90353f0c8be94b9bd512b219c7ec5e2d5823047570",
       "shard_id": "025",
       "source_line_end": 4610,
       "source_line_start": 4568,
@@ -233,7 +233,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/filemanager/026-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "0f9a90664d75da9f213bfa172c66a0341ce0a7f688dc5b48e2fcaee46c3446a5",
+      "sha256": "2266c6a8eef6b7f3f8690091087b2711f2d85256d12a166c34ab70c0423e14c6",
       "shard_id": "026",
       "source_line_end": 4629,
       "source_line_start": 4612,
@@ -242,7 +242,7 @@
     {
       "heading": "PMConcept6 Shell Sweep Addendum - 2026-07-16",
       "path": "Plans/_shards/filemanager/027-pmconcept6-shell-sweep-addendum-2026-07-16.md",
-      "sha256": "37023cd147b251dcba0d8b6fc7e01eb73c774dc55b72efa934d09739403707fb",
+      "sha256": "779f0e88e00ae156d4d9df16289240a1f241108755ba9ca7fdc15ac0e5f84f7c",
       "shard_id": "027",
       "source_line_end": 4682,
       "source_line_start": 4631,
@@ -251,7 +251,7 @@
     {
       "heading": "Cozy Shelves Panel Reconciliation Addendum - 2026-07-27",
       "path": "Plans/_shards/filemanager/028-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md",
-      "sha256": "47fac6041a3a809c6bc8ec82e3d698a52fc23489b6a8ba4f80e64ae1d66afedf",
+      "sha256": "e37878a0c87f57bb7cb2a2aeb2a81cb4c9c1faa62f4589fecccb8c1ccaaeb025",
       "shard_id": "028",
       "source_line_end": 4943,
       "source_line_start": 4684,
@@ -260,7 +260,7 @@
     {
       "heading": "PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28",
       "path": "Plans/_shards/filemanager/029-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md",
-      "sha256": "2f71ddc83f76a69823f3c1c1708d37222cad0c631560cd4efd89a994e2b35691",
+      "sha256": "76ccc8419f0a6a82bee6235036faa52e675cab6db86d6798d0114f5a57e0e28e",
       "shard_id": "029",
       "source_line_end": 5003,
       "source_line_start": 4945,
@@ -269,7 +269,7 @@
     {
       "heading": "PMConcept7 Home Workspace reconciliation \u2014 2026-08-04",
       "path": "Plans/_shards/filemanager/030-pmconcept7-home-workspace-reconciliation-2026-08-04.md",
-      "sha256": "7b7c2a2f24d565a65d1879f698c486499ee3262f7c73a2fee383db5be898b23b",
+      "sha256": "b6ace80f31b01c9400a982ec9d684143bc8e8889f24e015f43d1a3c7dd74dc9c",
       "shard_id": "030",
       "source_line_end": 5100,
       "source_line_start": 5005,
@@ -278,7 +278,7 @@
     {
       "heading": "Backup v2 File consumer addendum - 2026-09-01",
       "path": "Plans/_shards/filemanager/031-backup-v2-file-consumer-addendum-2026-09-01.md",
-      "sha256": "9202ff2b34e56b060c3bed94d9b5308590d78681539d6ab10cc39a7f844654be",
+      "sha256": "b1d920086b91f69f3d6f8b9a431f9583ded921f325f066771be4d96734fb1b0b",
       "shard_id": "031",
       "source_line_end": 5150,
       "source_line_start": 5102,
@@ -287,7 +287,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Folder Attachments Through The Shared Command (2026-09-03)",
       "path": "Plans/_shards/filemanager/032-additive-correction-v4-folder-attachments-through-the-shared-com.md",
-      "sha256": "73932e721c75084e7283187877e0fd6c149ea61123a2669d69136e708d4860be",
+      "sha256": "9d764ef5f11ed4c105a79460839c94b4fee0190652ea1227fb66417bea5b2c9c",
       "shard_id": "032",
       "source_line_end": 5254,
       "source_line_start": 5152,
@@ -296,7 +296,7 @@
     {
       "heading": "Jujutsu D5 Owner Requirements (2026-09-11)",
       "path": "Plans/_shards/filemanager/033-jujutsu-d5-owner-requirements-2026-09-11.md",
-      "sha256": "246c68069d78ec6c3db20a314562bdeb1ddd1654631c689eff692a975d5ceed3",
+      "sha256": "ea24b373161e1d0485a28b196a8c97867177fd6a76b9ecbb164462f4fb1951f3",
       "shard_id": "033",
       "source_line_end": 5375,
       "source_line_start": 5256,
@@ -305,7 +305,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 Opening Files From The File Tree Into Panels (2026-10-09)",
       "path": "Plans/_shards/filemanager/034-dl-180-to-dl-185-opening-files-from-the-file-tree-into-panels-20.md",
-      "sha256": "ab57fd343a20460456a759576aea5ec7def51feaddd133ac87c3f6ec9628baec",
+      "sha256": "5006af24e993b17413266477323f232e803b995842ccfe01fd1416a20cf98787",
       "shard_id": "034",
       "source_line_end": 7581,
       "source_line_start": 5377,
@@ -314,7 +314,7 @@
     {
       "heading": "Markdown Preview Chunking, Automatic Inert Option, And Path Disambiguation Addendum (2026-11-23, DL-2601)",
       "path": "Plans/_shards/filemanager/035-markdown-preview-chunking-automatic-inert-option-and-path-disamb.md",
-      "sha256": "93c173104f4d06d524b35ae99acfcd1e6e62153b94ae5bc77469ce0b6bc00832",
+      "sha256": "c03f11f77c493aaaab56995dad22667345baf886731736cf50abafe0d9342f96",
       "shard_id": "035",
       "source_line_end": 7676,
       "source_line_start": 7583,
@@ -324,6 +324,6 @@
   "source": {
     "line_count": 7676,
     "path": "Plans/FileManager.md",
-    "sha256": "ffe62c1d577f0b786fecf13ed306056d9d549985326a68f9f0ec89b9f02ad514"
+    "sha256": "9576388bc00f8b58fca0acdc088e96e8f2596b9da82992b8b680e5aabd90e405"
   }
 }

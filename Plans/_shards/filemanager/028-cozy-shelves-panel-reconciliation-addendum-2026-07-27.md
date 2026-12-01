@@ -4,7 +4,7 @@ Source: `Plans/FileManager.md`
 
 Source lines: L4684-L4943
 
-Source SHA256: `ffe62c1d577f0b786fecf13ed306056d9d549985326a68f9f0ec89b9f02ad514`
+Source SHA256: `9576388bc00f8b58fca0acdc088e96e8f2596b9da82992b8b680e5aabd90e405`
 
 ---
 
@@ -40,7 +40,7 @@ unblocks: []
 acceptance_criteria:
   - Per-node badges are limited to the text letters M, A, D, ?, and C; no emoji glyphs.
   - Badge and rollup colors come from per-theme tokens and meet AA text contrast on light themes.
-  - Collapsed-folder rollup uses strongest-descendant precedence C > D > M > A > ? with a plain "N changed" number, not a chip.
+  - Collapsed-folder rollup uses strongest-descendant precedence C > D > M > A > ? with an optional N-changed chip.
   - The selection accent is never used as a git-status decoration color.
   - FileManager renders projected Source Control state and never computes git state locally.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.

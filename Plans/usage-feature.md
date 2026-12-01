@@ -603,7 +603,7 @@ Rules:
 - `billing_cycle` means quota pressure is tied to the plan or billing period rather than a short cooldown.
 - `session_only` means PM has authoritative session/tool stats from the local runtime but no durable provider quota window.
 - `unknown` means the UI may show inferred/estimated usage only if it labels the evidence source and avoids pretending to know reset semantics.
-- `MiniMax M Plan` (formerly `MiniMax Coding Plan`, a search alias under DL-259) is modeled as `MiniMax` direct-provider usage metadata with a fixed 5-hour window plus explicit remains endpoint from official docs. The Usage view must preserve that provider-specific `fixed_reset` evidence instead of flattening it into a generic 5h column.
+- `MiniMax Coding Plan` is modeled as `MiniMax` direct-provider usage metadata with a fixed 5-hour window plus explicit remains endpoint from official docs. The Usage view must preserve that provider-specific `fixed_reset` evidence instead of flattening it into a generic 5h column.
 
 ContractRef: ContractName:Plans/Multi-Account.md, ContractName:Plans/Models_System.md, ContractName:Plans/storage-plan.md
 

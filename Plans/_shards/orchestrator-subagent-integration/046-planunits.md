@@ -2,9 +2,9 @@
 
 Source: `Plans/orchestrator-subagent-integration.md`
 
-Source lines: L6628-L31391
+Source lines: L6628-L31392
 
-Source SHA256: `944e2b9bde09549adcaf7452b4b789293b172acbb46580944daf3fc792f6c37e`
+Source SHA256: `5ed3ceb4c2a3d14b7208a159b5d79c608517dde78b2a33787102b77ae6b7aa21`
 
 ---
 
@@ -18458,7 +18458,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: >-
-  Preserve the `AgentCommunicator` example using `message_board_file`, `AgentCoordinator`, and `.puppet-master/state/agent-messages.json` as source-lineage example code only: no state file is written (SP-339, DL-270), and crew-board coordination is read through pm export and the in-app record inspector (OSI-245).
+  Preserve the `AgentCommunicator` example using `message_board_file`, `AgentCoordinator`, and `.puppet-master/state/agent-messages.json`,
+  with load/save behavior analogous to coordination state locking as source-lineage example code, not as canonical persistence.
 gui_related: false
 gui_classification_reason: This unit covers backend placement and storage-path examples rather than GUI presentation.
 split_recommended: false
