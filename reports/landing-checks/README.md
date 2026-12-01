@@ -76,13 +76,14 @@ when `holder.txt` is over 90 minutes old, because step 1 lets the next lander cl
 It reads the same three questions — `held/` exists, `holder.txt` reads, and its latest time is inside the 90
 minutes — immediately before it prints `PUBLISH_LEASE`, together with the route's
 landing admission; `--rollback-check` reads them again immediately before it reports the
-paths safe; and `publish` reads them again immediately before **each** push target. Those later
-reads ask for the same hold, not merely a live one: the holder's own `agent:`, `branch:` and
-`commit:` lines and the `held/` directory the hold was created as are what they compare against the
-hold the lease came from. A hold that is released, re-created or taken over by another lander
-during a check is exit 3 there — "the landing lock's hold ended before …" when `held/` or its
-record is gone, "runs only under the hold its lease came from …" when the lock names someone else —
-and so is a hold whose latest time runs past the 90 minutes while the check runs. Batch members
+paths safe; and `publish` reads them again immediately before **each** push target. Each check
+compares the hold's identity with the one captured at entry or recorded in the lease. The identity
+includes the holder's key-value and free-text lines, plus the `held/` directory's device, inode
+and birth time where the filesystem supplies it. Recording a renewal timestamp, batch landing
+or first-push time preserves the identity. A released or taken-over hold is refused when its
+identity changes. On filesystems without birth time, an identical holder record and a reused
+directory inode can appear as the same hold. A missing, unreadable or expired hold exits 3.
+Batch members
 and closing follow-ups also bind their lease to the hold present at entry. They use that
 hold's record to validate `batch-start:` and the `batch-landing:` rows before issuing the lease.
 A refusal issues no lease or push. A failing `publish` still reads back and reports any target it already pushed. The
@@ -981,9 +982,8 @@ batch to still be open, `origin/main` to be its last `batch-landing` row, and th
 snapshot and the baseline. In every route, `verify` reads `origin/main` once and prints `PUBLISH_LEASE=<that tip>`;
 `publish_checked` verifies again immediately before it pushes, as step 7 says, and hands the `PUBLISH_LEASE` that
 verification printed to `pm-land.py publish`, which leases every push target on it, never on a reread of
-`origin/main`, and refuses when the ref or the candidate moved after verification. The hold is part of that
-refusal: `verify` records who holds the lock when it prints the lease, and `publish` refuses a lock that has
-become someone else's or been released and retaken since, even a live one. A retry after a partial publication is
+`origin/main`, and refuses when the ref or the candidate moved after verification. The lease also binds to the hold
+that started verification. `publish` compares its identity before pushing each target. A retry after a partial publication is
 the command `publish` printed — the original lease, `$PM_LAND_COMMIT` and, for a Concepts-only landing, the same
 `--receipt` — because a fresh `verify` refuses once a target has taken the commit; `publish_checked` is not the
 retry. For a Concepts-only landing, set `PM_LAND_CONCEPTS_ONLY=1`: `publish_checked` then passes `--receipt`, which

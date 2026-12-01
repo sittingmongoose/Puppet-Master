@@ -2497,6 +2497,7 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
 
 
 HOLDER_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$")
+HOLDER_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 
 
 def parse_holder(text: str) -> dict[str, Any]:
@@ -2560,7 +2561,7 @@ def holder_rule_age(lock_dir: Path, text: Optional[str]) -> float:
             latest = max(latest, path.stat().st_mtime)
         except OSError:
             pass
-    for found in re.findall(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", text or ""):
+    for found in HOLDER_TIMESTAMP.findall(text or ""):
         moment = parse_iso(found)
         if moment is not None and moment.timestamp() <= now + 300:
             latest = max(latest, moment.timestamp())
@@ -2638,6 +2639,7 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
     guard the rule names was a convention the lander kept alone on the route a single landing takes. A lock
     directory that is missing, or a `held/` whose holder cannot be read, is the same refusal as a free one.
     """
+    creation = hold_creation(lock_dir)
     holder = holder_verdict(lock_dir)
     if not holder["held"]:
         raise Refusal(f"{route} runs only while the landing lock is held: {lock_dir / 'held' / 'holder.txt'} "
@@ -2652,6 +2654,10 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
                       f"{lock_dir / 'held'}. Renew holder.txt atomically if you are the holder (a temp file in "
                       "held/ renamed over it, never `>`); otherwise the rule lets you read it and clear `held/` "
                       "when its latest time is over 90 minutes old, then take the lock and rerun")
+    if not creation or hold_creation(lock_dir) != creation:
+        raise Refusal(f"{route}: the landing lock directory changed or could not be read while reading holder.txt; "
+                      "confirm who holds it and rerun")
+    holder["creation"] = creation
     return holder
 
 
@@ -2672,36 +2678,51 @@ def require_hold_at(lock_dir: Path, route: str, boundary: str) -> dict[str, Any]
         raise Refusal(f"the landing lock's hold ended before {boundary}: {refusal}") from None
 
 
-def hold_creation(lock_dir: Path) -> str:
-    """The `held/` directory the hold was created as: the one thing a takeover cannot keep.
+def hold_creation(lock_dir: Path) -> Optional[str]:
+    """Read the device, inode and birth time of held/ in one stat.
 
-    A renewal writes a temp file in `held/` and renames it over `holder.txt`, as the rule says, so neither the
-    directory nor the fields in it move; releasing the lock and taking it again, by the same lander or another,
-    creates a new directory. Its device and inode number are what `stat` gives that a Linux filesystem keeps.
+    The birth time, when the filesystem supplies it, distinguishes a new directory even if the inode was
+    recycled. A holder.txt renewal changes the directory's modification time but leaves its birth time alone.
     """
-    try:
-        found = (lock_dir / "held").stat()
-    except OSError:
-        return ""
-    return f"{found.st_dev}:{found.st_ino}"
+    result = command(["stat", "--printf", "%d:%i:%w", "--", str(lock_dir / "held")],
+                     env={**os.environ, "TZ": "UTC0"}, check=False)
+    return result.stdout if result.returncode == 0 else None
+
+
+def holder_identity_lines(text: str) -> list[str]:
+    """Include alternate field names and free-text identity used by hand holders."""
+    lines = []
+    for line in text.splitlines():
+        match = HOLDER_LINE.match(line)
+        if match:
+            key, value = match.group(1).lower(), match.group(2)
+            if key in ("batch-landing", "batch-first-push"):
+                continue
+            if key not in ("agent", "branch", "commit", "batch-start", "pid-start") and parse_iso(value):
+                continue
+            lines.append(f"{key}: {value}")
+        else:
+            stable_text = HOLDER_TIMESTAMP.sub("", line).strip()
+            if stable_text:
+                lines.append(stable_text)
+    return lines
 
 
 def hold_identity(lock_dir: Path, holder: dict[str, Any]) -> dict[str, Any]:
-    """Who holds the lock, in a form the rule's atomic renewal of `holder.txt` does not change.
-
-    The holder's own `agent:`, `branch:` and `commit:` lines, the `batch-start:` it keeps across a handoff, and
-    the `held/` directory itself. The time line is left out on purpose: a holder rewrites it every 25 minutes and
-    a takeover would be invisible.
-    """
-    fields = holder.get("fields") or {}
+    """Identify a hold across atomic renewal and additions to the batch record."""
+    fields = holder["fields"]
+    creation = holder.get("creation")
+    if not creation:
+        raise Refusal(f"cannot identify the landing lock directory at {lock_dir / 'held'}")
     identity = {
         "agent": str(fields.get("agent", "")),
         "branch": str(fields.get("branch", "")),
         "commit": str(fields.get("commit", "")),
         "batch": str(fields.get("batch-start", "")),
-        "held": hold_creation(lock_dir),
+        "held": creation,
     }
-    identity["digest"] = hashlib.sha256(json.dumps(identity, sort_keys=True).encode("utf-8")).hexdigest()
+    bound = {**identity, "lines": holder_identity_lines(holder["text"])}
+    identity["digest"] = hashlib.sha256(json.dumps(bound, sort_keys=True).encode("utf-8")).hexdigest()
     return identity
 
 
