@@ -72,7 +72,12 @@ import { lookFilter } from '../helpers/look-filter.mjs';
 const SIZES = [[740, 900], [860, 900], [1280, 500]];
 const FIT_LOOKS = ['basic-dark', 'retro-light', 'nier-dark'];
 /* FO-159 round 2's line matrix: every look, and the fourth size the 1920 desktop paints at. */
-const LINE_SIZES = [[740, 900], [860, 900], [1280, 500], [1920, 1080]];
+export const LINE_SIZES = [[740, 900], [860, 900], [1280, 500], [1920, 1080]];
+/* PM7KIT-LOOK-KNOB-NAMES: whether the cells this run compares are the whole matrix. The retired-entry judgment leans
+   on it (a full matrix must prove every listed entry; a narrowed one only the entries its own cells record), so it is
+   decided from the resolved looks and sizes -- never from which knob was typed: a run that names all ten looks and
+   takes the default widths is the full matrix however it asked for it. Exported for tools/settings-min-text.selftest.mjs. */
+export const fullLineMatrix = (looks, sizes) => LINE_SIZES.every(([w, h]) => sizes.some(([sw, sh]) => sw === w && sh === h)) && LOOKS.every((l) => looks.includes(l));
 
 /* Baseline entries a later, approved item removes on purpose (settings-min-text.retired.json, beside this check):
    each one is a state the baseline records and the row key it stores there, with its setting id and reason. The
@@ -984,9 +989,10 @@ for (const surface of ['normal', 'sandbox']) {
 			diffs.filter((d) => d.why === 'baseline row with no head match').slice(0, 8).map((d) => `${d.id} ${d.where} ${d.expected}`).join(' | '));
 		/* A listed entry no cell holds compares nothing, so a typo in a context or a row key would silently excuse
 		   nothing at all: a full matrix holds every entry, so every entry must have been taken off somewhere; a
-		   narrowed run (--set looks/fitLooks/widths) is held to the entries its own cells record. */
-		const narrowed = !!(t.args.looks || t.args.fitLooks || t.args.widths);
-		const heldHere = narrowed ? [...listedRetired.values()].filter((e) => listedHeld.has(e.key)) : [...listedRetired.values()];
+		   narrowed run is held to the entries its own cells record. PM7KIT-LOOK-KNOB-NAMES: what narrows a run is the
+		   matrix it compares, not a knob typed on the command line -- `--set looks=all` at the default widths is the
+		   full matrix and must judge every entry, exactly as the same run with no knob does. */
+		const heldHere = fullLineMatrix(looks, sizes) ? [...listedRetired.values()] : [...listedRetired.values()].filter((e) => listedHeld.has(e.key));
 		const notExercised = heldHere.filter((e) => !exercisedRetired.has(e.key));
 		if (listedRetired.size) await t.check(`${surface}: every listed retired entry in this run's cells was exercised (${heldHere.length - notExercised.length}/${heldHere.length})`,
 			notExercised.length === 0,
