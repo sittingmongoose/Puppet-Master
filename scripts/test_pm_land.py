@@ -5153,6 +5153,61 @@ class LandingHoldIdentityTests(unittest.TestCase):
                 land.verify_receipt(self.path)
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
 
+    def test_verify_refuses_same_inode_takeover_in_alternate_holder_formats(self):
+        formats = (
+            ("lander: alice\ntopic: fix/alice", "lander: bob\ntopic: fix/bob"),
+            ("alice fix/alice", "bob fix/bob"),
+            ("tool: pm-land\nhost: fixture\npid: 1001", "tool: pm-land\nhost: fixture\npid: 2002"),
+        )
+        for before, after in formats:
+            with self.subTest(before=before):
+                self.write_holder(f"{before}\ntime: {land.iso()}\n")
+
+                def witness_then_retake(host, *args, **kwargs):
+                    result = self.local_verify(host, *args, **kwargs)
+                    shutil.rmtree(self.held)
+                    self.write_holder(f"{after}\ntime: {land.iso()}\n")
+                    return result
+
+                output = io.StringIO()
+                # Force identical directory metadata so these formats are covered even on filesystems that
+                # do not reuse the inode immediately or that report a new birth time.
+                with (patch.object(land, "hold_creation", return_value="same-directory-metadata"),
+                      patch.object(land, "ssh", side_effect=witness_then_retake), redirect_stdout(output)):
+                    with self.assertRaisesRegex(land.Refusal, "runs only under the hold its lease came from"):
+                        land.verify_receipt(self.path)
+                self.assertNotIn("PUBLISH_LEASE=", output.getvalue())
+                self.assertFalse(land.lease_record_path(self.base, self.head).exists())
+
+    def test_verify_refuses_a_real_release_and_retake_with_identical_holder_text(self):
+        text = f"lander: alice\ntopic: fix/alice\ntime: {land.iso()}\n"
+        self.write_holder(text)
+
+        def witness_then_retake(host, *args, **kwargs):
+            result = self.local_verify(host, *args, **kwargs)
+            shutil.rmtree(self.held)
+            self.write_holder(text)
+            return result
+
+        output = io.StringIO()
+        with patch.object(land, "ssh", side_effect=witness_then_retake), redirect_stdout(output):
+            with self.assertRaisesRegex(land.Refusal, "runs only under the hold its lease came from"):
+                land.verify_receipt(self.path)
+        self.assertNotIn("PUBLISH_LEASE=", output.getvalue())
+
+    def test_holder_identity_survives_timestamp_renewal_and_batch_bookkeeping(self):
+        fields = f"lander: alice\ntopic: fix/alice\nbatch-start: {self.base}\n"
+        then = land.now_utc() - timedelta(minutes=25)
+        self.write_holder(fields + f"{land.iso(then)}\nupdated: {land.iso(then)}\n")
+        entry = land.require_held_lock(land.LOCK_DIR, "verify")
+        renewed = self.held / "renewed"
+        renewed.write_text(fields + f"{land.iso()}\nupdated: {land.iso()}\n"
+                           f"batch-first-push: {land.iso()}\n"
+                           f"batch-landing: fix/a {self.head} {self.path}\n", encoding="utf-8")
+        os.replace(renewed, self.held / "holder.txt")
+        current = land.require_held_lock(land.LOCK_DIR, "verify")
+        self.assertEqual(land.hold_identity(land.LOCK_DIR, entry), land.hold_identity(land.LOCK_DIR, current))
+
     def test_rollback_check_refuses_a_hold_replaced_during_the_path_check(self):
         """The rollback scans read the whole tree; a takeover under them is not the hold that started them."""
         self.put(self.shared, "tracked.txt", "rollback target\n")
