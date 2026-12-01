@@ -983,7 +983,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'Before Approve And Build, active first-party Plans and the ApprovedPlanPack contain zero unresolved stubs, TODOs, TBDs, FIXMEs used as deferred work, placeholders, empty required sections, fake acceptance criteria, mock production behavior, or deferred implementation details. A context-aware incomplete-content validator runs at Planning Wizard approval, Plan Compile certification, and WorkNode completion (Goal completion carries no check, DL-478) across active Plans, compile artifacts, first-party code, tests, generated outputs, and delivery artifacts. Historical quotations, compatibility notes, vendor or third-party sources, generated lockfiles, and rules that mention TODO or stub terminology are not false positives, while empty functions, panic or unimplemented paths, placeholder returns, fake tests, and implement-later prose are blockers. The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason,
-  risk, approver, downstream disposition, expiration or reopen condition, and evidence; broad permission to leave TODOs is invalid. Planning is compile-ready only when all required topics are Ready or explicitly excluded, ledgers are synchronized, topic plans compiled and audited, invalidations resolved, final integration and final audit completed, testing requirements captured, project context current, source lineage complete, zero-incomplete gate passed, and immutable ApprovedPlanPack can be created. Implementation readiness requires behavior, actors and identity, data and state transitions, edge and failure cases, permissions, currentness and idempotency, UI commands and states where applicable, adapters and side effects, validation surfaces, acceptance evidence, dependencies, and handoff contracts. Every material plan and compile claim must trace to an Approved PRD Pack, user planning answer, accepted Planning Amendment, repository fact, reference artifact,
+  risk, approver, downstream disposition, expiration or reopen condition, and evidence; broad permission to leave TODOs is invalid. A requirement whose acceptance criteria the user deferred to WorkNode creation is such an item only as PWIZ-112 states, and a WorkNodeRequest drafted from it stays blocked until its criteria are written and checked (Plans/Plan_To_Node_Compilation.md#PNC-039). Planning is compile-ready only when all required topics are Ready or explicitly excluded, ledgers are synchronized, topic plans compiled and audited, invalidations resolved, final integration and final audit completed, testing requirements captured, project context current, source lineage complete, zero-incomplete gate passed, and immutable ApprovedPlanPack can be created. Implementation readiness requires behavior, actors and identity, data and state transitions, edge and failure cases, permissions, currentness and idempotency, UI commands and states where applicable, adapters and side effects, validation surfaces, acceptance evidence, dependencies, and handoff contracts. Every material plan and compile claim must trace to an Approved PRD Pack, user planning answer, accepted Planning Amendment, repository fact, reference artifact,
   explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable user preference conflicts may block for user decision.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
@@ -4995,7 +4995,10 @@ canonical_text: >-
   apply to overlapping cases, or that they are incompatible, the pair goes to the Auditor instead of failing the check. These code-found findings are part of PWIZ-028's deterministic checks and must pass; a code-found finding passes as deferred only when its declaration carries an explicit gap marker (provenance gap with a
   gap_note), and it then reaches PNC-038 as a recorded gap. A gap marker documents the deferral for the completeness
   check only and carries no approval authority: PWIZ-012's zero-incomplete gate still governs approval of any required
-  detail left unresolved. The
+  detail left unresolved. A requirement without acceptance criteria whose criteria the user deferred to WorkNode
+  creation keeps that finding, carried by its PWIZ-112 user_approved_incomplete_item, and a WorkNodeRequest drafted
+  from it stays blocked under Plans/Plan_To_Node_Compilation.md#PNC-039 until the item closes (PWIZ-112), after its
+  criteria are written, pass this check and have their tests bound. The
   PWIZ-006 Auditor agent, which may run on the same model as the topic, checks the rest, including names that drift
   and prose that contradicts itself. Its findings carry finding_level and repair_required like any review finding and
   go through PWIZ-028's one bounded repair round and affected-rows re-review. A non-blocking finding that remains
@@ -5013,7 +5016,7 @@ canonical_text: >-
 gui_related: false
 gui_classification_reason: Backend planning check; its findings reach the user only through existing plain decision cards.
 depends_on: [DL-512, PWIZ-006, PWIZ-007, PWIZ-011, PWIZ-012, PWIZ-028]
-unblocks: [PWIZ-111, PNC-038]
+unblocks: [PWIZ-111, PWIZ-112, PNC-038, PNC-039]
 acceptance_criteria:
   - "The check runs over the topic's contracts before the topic becomes Ready and over every contract at final integration, and records each finding with its contract, kind, PWIZ-012 gap class, finding_level and outcome."
   - "Fields without types in structured declarations, unresolved pointers, and one identifier (one named contract, type, enumeration, event, command or state, or one field path of one contract, including a field declared the same as another by reference or pointer) declared with incompatible types or enumeration members for overlapping cases are found by code without a model call, and must pass as PWIZ-028 deterministic checks; same-named fields of distinct contracts are left to the Auditor as possible drift; a lawful conditional pair, such as a terminal route's null target beside a continuing route's stage name, passes, a genuine same-scope conflict fails, and uncertain overlap, or established overlap with unresolved type or enumeration-member compatibility, goes to the Auditor."
@@ -5168,3 +5171,91 @@ owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md, Plans
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-512, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-006, ContractName:Plans/Planning_Wizard.md#PWIZ-007, ContractName:Plans/Planning_Wizard.md#PWIZ-011, ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-028, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038
+
+### PWIZ-112 - Acceptance Criteria Deferred To WorkNode Creation
+
+Jared chose on 2026-11-29 (card TS-K4, answer C, "Risky ones now, the rest at build time") that a requirement whose only
+acceptance criteria are placeholders gets real criteria in the plans before approval when it is risky, and at WorkNode
+creation otherwise, under one rule and a list he approves by name.
+
+```yaml
+plan_unit_id: PWIZ-112
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Planning_Wizard.md
+canonical_text: >-
+  A PlanUnit of any unit_type whose only acceptance criteria are placeholders, such as the plan migration's
+  boilerplate families (the unit is addressable through fine-grained PlanUnits; lineage, exact tokens and owner
+  boundaries stay traceable; the covered source span stays lossless; no WorkNodes or NodeSeeds are created), has
+  PWIZ-110's completeness finding of a requirement without acceptance criteria, and this unit calls it a requirement. A
+  risky requirement, one with any of PWIZ-111's four risk properties, gets real criteria before approval. For a
+  requirement that is not risky, the user may defer its criteria to WorkNode creation, and only by approving that
+  requirement by name: each deferred requirement has exactly one user_approved_incomplete_item (PWIZ-012), generated
+  only while its current acceptance_criteria are still the placeholder-only criteria its completeness finding recorded,
+  with gap class defer_to_worknode_system. The item carries every field PWIZ-012 names: the exact artifact and span
+  (the owner document, the plan_unit_id, its acceptance_criteria as the span, and the SHA-256 of the unit's
+  acceptance_criteria and of its canonical_text); the reason, criteria deferred to WorkNode creation; the risk, which
+  is that criteria written at WorkNode creation are checked by PWIZ-110 and PWIZ-111 but are written after approval
+  rather than before it, together with the unit's risk-sort result; the approver and the approval the item comes
+  from (the item names its approval, which records the approver and the decision); the downstream disposition, which is that a WorkNodeRequest drafted from the unit stays blocked under
+  Plans/Plan_To_Node_Compilation.md#PNC-039; the reopen condition, WorkNodeRequest creation; and the evidence (the
+  approved list's SHA-256, the unit's risk-sort record and its completeness finding). An approval binds one immutable
+  list: the base commit it was taken at and, for every unit it names, the unit id and both hashes as of that base, with
+  the list's SHA-256, and the decision that approves it must show that SHA-256; a decision that does not show it, such
+  as an answer about deferral in general, approves nothing. Broad permission is invalid: an approval of a category, a
+  count, a pattern or the remainder of a set approves nothing, an item names exactly one unit, a unit that is not on
+  an approved list stays incomplete under PWIZ-012, and an item is approved only when its current hashes equal the
+  ones its approval lists. An item's state is proposed until an approval names it, then approved. When the PNC-039
+  successor version adds the unit's criteria, the item moves to criteria_added, recording that version and the unit's
+  new acceptance_criteria hash, and it still defers the unit. An item defers its unit while its state is approved or criteria_added: the unit
+  stays covered by that one user_approved_incomplete_item under PWIZ-012 and its WorkNodeRequest stays blocked under
+  PNC-039. It
+  becomes closed, its only terminal state, from
+  criteria_added when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
+  their tests are bound under PNC-039, or, from approved, for criteria written in the plan before compilation, when that plan edit's
+  criteria pass those checks; the closure records the version that added the criteria, the check results and, under
+  PNC-039, the test-binding receipt. It becomes lapsed, from approved or criteria_added, when the unit's
+  canonical_text or acceptance_criteria change in any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse
+  recording which; a lapsed item returns to approved only through a new approval that names it with the unit's
+  current hashes. A lapsed or proposed item defers nothing, so its unit is incomplete under PWIZ-012. A gap marker, a
+  recorded open question, a risk-sort result or a decision card's option text carries no approval authority
+  (PWIZ-110); only an approved item does. Before a topic becomes Ready, the PWIZ-006 audit closes the completeness
+  finding with a closure row that names the current approved item, which carries the open obligation to PNC-039;
+  final integration and certification recheck that the item is still approved, and a lapsed item reopens the
+  finding. This repository's own Plans keep their deferral list as Plans/deferred_acceptance_criteria_registry.json,
+  typed by Plans/deferred_acceptance_criteria_registry.schema.json, with each approval recorded beside the items it
+  names.
+gui_related: false
+gui_classification_reason: Backend planning gate; the user approves the deferral list through a plain decision card.
+depends_on: [PWIZ-012, PWIZ-110, PWIZ-111]
+unblocks: [PNC-039]
+acceptance_criteria:
+  - "Every approved item names exactly one unit, carries every PWIZ-012 field with the reason criteria deferred to WorkNode creation, the reopen condition WorkNodeRequest creation and gap class defer_to_worknode_system, and records hashes that match both its unit's current canonical_text and acceptance_criteria and the ones its approval lists; an approved or criteria_added item whose unit changed other than by the successor version's criteria or closure, or that PWIZ-111 later finds risky, is lapsed, and a lapsed or proposed item defers nothing."
+  - "An approval lists its base commit, each unit id with both hashes and the list's SHA-256, and a decision that does not show that SHA-256 approves nothing; an item closes only when its unit's real criteria passed PWIZ-110 (and PWIZ-111 where it applies) and, under PNC-039, their tests are bound, the closure recording the version, the check results and the binding receipt; the topic audit closes the completeness finding only by naming a current approved item, and final integration and certification recheck it."
+  - "A requirement whose only acceptance criteria are placeholders passes PWIZ-012's zero-incomplete gate only through a current approved item; an approval of a category, count, pattern or remainder, a gap marker, a recorded open question, a risk-sort result or a card's option text approves nothing."
+  - "No requirement with any of PWIZ-111's four risk properties is on a deferral list, an item is generated only while its unit's acceptance_criteria are still the placeholder-only ones its completeness finding recorded, and an approval records its approver and the decision it came from."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-deferred-criteria-check.py
+risk_class: spec_gap_escape
+reasoning_tier: high
+context_scope: planning_spec_checks
+implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md, Plans/deferred_acceptance_criteria_registry.json, Plans/deferred_acceptance_criteria_registry.schema.json, scripts/pm-deferred-criteria-check.py]
+node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Jared, card TS-K4, 2026-11-29 19:40Z: C, Risky ones now, the rest at build time (/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/card-ts-k4.json)"
+  - "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md (kind 4, a requirement without a way to check it)"
+preserved_exact_tokens:
+  - "user_approved_incomplete_item"
+  - "criteria deferred to WorkNode creation"
+  - "WorkNodeRequest creation"
+  - "defer_to_worknode_system"
+  - "Broad permission is invalid"
+negative_constraints:
+  - Do not defer the criteria of a risky requirement.
+  - Do not treat an approval of a category, count, pattern or remainder, a gap marker or a card's option text as the approval of an item.
+  - Do not let a lapsed or proposed item keep its unit deferred.
+owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-039

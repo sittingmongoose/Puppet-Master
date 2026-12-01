@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-25T14:26:03Z",
+  "generated_at_utc": "2026-12-01T22:13:56Z",
   "index_path": "Plans/_shards/planning_wizard/00-index.md",
-  "index_sha256": "a351230bc7302ed39e799202a0e7806b11655146a40cbfbe8e17193cd34840fe",
+  "index_sha256": "0b2bc9ab02f106abd184cd0887006f653c529e58854dea3082b0aaa432d268f3",
   "manifest_path": "Plans/_shards/planning_wizard/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/planning_wizard/001-preamble.md",
-      "sha256": "c071326e05646d3b97e562493b152b631a8a88703ae67a3e48afe34b4db950de",
+      "sha256": "9c84cbe2760d4164541fb5a1fead5dfc5c3e76ee1b6936f9c92024ab605c52d7",
       "shard_id": "001",
       "source_line_end": 5,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/planning_wizard/002-0.-scope.md",
-      "sha256": "6ad01d969a33a2cf0ea489f4b7d4aae8202807434c79748f3ec52e0a5d17f9df",
+      "sha256": "f9528b10121d68a66bde32dce07bedc7ca67ea91caf55a646ee9da4688f1ff0d",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Ownership And Consumers",
       "path": "Plans/_shards/planning_wizard/003-1.-ownership-and-consumers.md",
-      "sha256": "10927d575f6cc6767f884078c19d23f990d9f4b889eba450725acf948cd7f091",
+      "sha256": "3ec49098c27686358c2f85fef68e45647d4874bf7f70f1d45b43336905d0873a",
       "shard_id": "003",
       "source_line_end": 16,
       "source_line_start": 12,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Canonical PlanUnits",
       "path": "Plans/_shards/planning_wizard/004-2.-canonical-planunits.md",
-      "sha256": "70a966b66ca232ae029ff522b15eaa6093924f41038d725d0bc959d86c0f0b0b",
+      "sha256": "812c4bac8ae9222f6f36de21d6ce40bdcddfc3d44adb3fffcf2b5013a77dad9b",
       "shard_id": "004",
       "source_line_end": 97,
       "source_line_start": 19,
@@ -44,7 +44,7 @@
     {
       "heading": "GUI approval and Plan Compile launch repair addendum (2026-07-02)",
       "path": "Plans/_shards/planning_wizard/005-gui-approval-and-plan-compile-launch-repair-addendum-2026-07-02.md",
-      "sha256": "c59eda0915111d5782846636e3788feeb5152a19b8207857f162d5b7f63d0a31",
+      "sha256": "c222f8a6b3ed97079adc29aeb7195d70f9b9455e31c87447de612a409a11a5a4",
       "shard_id": "005",
       "source_line_end": 1155,
       "source_line_start": 99,
@@ -53,7 +53,7 @@
     {
       "heading": "Assistant redesign: BSD, Wonderer and Grill Me in the Planning Wizard start flow (2026-09-03)",
       "path": "Plans/_shards/planning_wizard/006-assistant-redesign-bsd-wonderer-and-grill-me-in-the-planning-wiz.md",
-      "sha256": "7ff206cf8a6df3583bb63f4fd7ce55bcc29ad1a8ecb2773af1cf5236b1b7f704",
+      "sha256": "9f0f79daa03e985dc47c89de80ac3642e5f746564114ec755be09d650f59f7db",
       "shard_id": "006",
       "source_line_end": 1242,
       "source_line_start": 1159,
@@ -62,7 +62,7 @@
     {
       "heading": "3. Contracts, Schemas, Events, Or Data Shapes",
       "path": "Plans/_shards/planning_wizard/007-3.-contracts-schemas-events-or-data-shapes.md",
-      "sha256": "999b829cfc8cbd10fcc626f687f14916f3d57ae0d8a33336386faea78fa2702a",
+      "sha256": "3f7147e7d3ba0548410f62b7398739948a3ca43997bb1397df1bdfc1cf00ade9",
       "shard_id": "007",
       "source_line_end": 1246,
       "source_line_start": 1244,
@@ -71,7 +71,7 @@
     {
       "heading": "4. Integration Surfaces",
       "path": "Plans/_shards/planning_wizard/008-4.-integration-surfaces.md",
-      "sha256": "dcccc5a6b024a9e20c3ee91dea6177517d1df1d4770cc01a2e2fd8ac01e4b91d",
+      "sha256": "b52129bdb41518e437ca9162590f96dab60ac5472efd7ed5387e574c36a7515c",
       "shard_id": "008",
       "source_line_end": 1251,
       "source_line_start": 1249,
@@ -80,7 +80,7 @@
     {
       "heading": "5. Validation And Acceptance",
       "path": "Plans/_shards/planning_wizard/009-5.-validation-and-acceptance.md",
-      "sha256": "8071641852a5a8fa088a5ff7e905cabba3ea293d2b827bc31f20bb367cafde2d",
+      "sha256": "47e2f78d0b3a73028311e5dbf3614b6d68824c80be7bcd22a853d6a6973bd6c4",
       "shard_id": "009",
       "source_line_end": 1256,
       "source_line_start": 1254,
@@ -89,7 +89,7 @@
     {
       "heading": "6. Plan-To-Node Readiness",
       "path": "Plans/_shards/planning_wizard/010-6.-plan-to-node-readiness.md",
-      "sha256": "716f566afba0902ff81768d1453b2cf74cb87a9d0caa05a5e6fb339254c3951a",
+      "sha256": "01005b978af8dd63618b1d022080637a5f689f986c8d1acce7e4427ed4bf7c82",
       "shard_id": "010",
       "source_line_end": 1263,
       "source_line_start": 1259,
@@ -98,7 +98,7 @@
     {
       "heading": "7. Deferred, Retired, Compatibility, And Non-Goals",
       "path": "Plans/_shards/planning_wizard/011-7.-deferred-retired-compatibility-and-non-goals.md",
-      "sha256": "3bcfab7a59a1e066fbb82ae215e60aca051ed0a466e14c145797228c098013c4",
+      "sha256": "a07eaefa9709efa314d3763c99fe5dd81c7b5874aa7728d6b15103af4c840293",
       "shard_id": "011",
       "source_line_end": 1268,
       "source_line_start": 1266,
@@ -107,7 +107,7 @@
     {
       "heading": "8. Source Lineage And Governance",
       "path": "Plans/_shards/planning_wizard/012-8.-source-lineage-and-governance.md",
-      "sha256": "2f80bc7ad9c177d2a308724bc71f11d770a92acfaefee1b907a9e66a1129d726",
+      "sha256": "de2f3488f713defede176b18a6363ddc5668c750096fb1f153a7e0bf11114884",
       "shard_id": "012",
       "source_line_end": 1273,
       "source_line_start": 1271,
@@ -116,7 +116,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/planning_wizard/013-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "73fd4fb80949bd2f3f1414f2df405ef9fbec0e6ccee46230b2c27b22d28e4208",
+      "sha256": "bb058d9516f25dceab19bc9d5ad1d7d6e1797d056027b3dd85d201306b102c1d",
       "shard_id": "013",
       "source_line_end": 1320,
       "source_line_start": 1275,
@@ -125,7 +125,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/planning_wizard/014-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "dd3a2aa58a25d4f034ae26f1003e901d14332adecbee5b165a66838399845b2d",
+      "sha256": "b3b08f32c03ba9a9a4c8535fc3319a02a3d1691f5c87556733c55fbaddce15f0",
       "shard_id": "014",
       "source_line_end": 1473,
       "source_line_start": 1323,
@@ -134,7 +134,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260701-001-feature-intake",
       "path": "Plans/_shards/planning_wizard/015-ledger-compile-addendum-pldg-20260701-001-feature-intake.md",
-      "sha256": "1da3f40f1240944e7f9c777719c08aa67e4341b86de5d1f3cfc751abf9cb26c0",
+      "sha256": "aa581c0b71e3e6c24c404263a65e47156ec8b7ab2f1c14933cb021d30f6dcb3c",
       "shard_id": "015",
       "source_line_end": 1563,
       "source_line_start": 1475,
@@ -143,7 +143,7 @@
     {
       "heading": "Implementation Readiness Gate Addendum - 2026-07-05",
       "path": "Plans/_shards/planning_wizard/016-implementation-readiness-gate-addendum-2026-07-05.md",
-      "sha256": "7f402018124a6e1a360d966edc19c3db1fa450b9f170b6e88784748824faaf2c",
+      "sha256": "936bb7d785e88ccadf5810c9e0f6e7b37ab80a8e12820a71cf5732925ca1094c",
       "shard_id": "016",
       "source_line_end": 1637,
       "source_line_start": 1565,
@@ -152,7 +152,7 @@
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/planning_wizard/017-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "418e54f8dd00f242b3cffa52d25c0cc56dd7bf21d3a6272bedee05acf5e68183",
+      "sha256": "2746eae08852e21d86bb8c5bbf64d22ea0bbb24c4da799936a76e5e95a929a13",
       "shard_id": "017",
       "source_line_end": 1644,
       "source_line_start": 1638,
@@ -161,7 +161,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/planning_wizard/018-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "a09b8bcedc0f00e7f2022df1973bbe916551a5a250d55a3806b444707974d74e",
+      "sha256": "8517fc3f5a96d31a4d83e1f649461977a58844902cac8aefac92f462d49624cb",
       "shard_id": "018",
       "source_line_end": 1655,
       "source_line_start": 1646,
@@ -170,7 +170,7 @@
     {
       "heading": "PMConcept6 Concept Promotion Addendum - 2026-07-11",
       "path": "Plans/_shards/planning_wizard/019-pmconcept6-concept-promotion-addendum-2026-07-11.md",
-      "sha256": "88522e0c1e8218ce3585838566e7d459af6129ed82139e0c24ef939a8ca2e077",
+      "sha256": "fa8be99f43e170271e72100ac37a64168bf38ce5c743ea273167978a86cbfbf6",
       "shard_id": "019",
       "source_line_end": 1712,
       "source_line_start": 1657,
@@ -179,7 +179,7 @@
     {
       "heading": "PMConcept6 Shell Sweep Addendum - 2026-07-16",
       "path": "Plans/_shards/planning_wizard/020-pmconcept6-shell-sweep-addendum-2026-07-16.md",
-      "sha256": "58de3d8fc4cd5f8aa59515ae0ba31347df3b59653df111c7bea3813157099a96",
+      "sha256": "f18fd4afa01f5367847e0c791fac2841f43f381e9ed0448f21582bcd2fec0aa3",
       "shard_id": "020",
       "source_line_end": 1770,
       "source_line_start": 1714,
@@ -188,7 +188,7 @@
     {
       "heading": "PMConcept7 Concept Promotion Addendum - 2026-07-23",
       "path": "Plans/_shards/planning_wizard/021-pmconcept7-concept-promotion-addendum-2026-07-23.md",
-      "sha256": "8a32eda756553de51eb9fa1c904961e7df27ed10ea8c1078616f74cf72845bd8",
+      "sha256": "2ffdb45527d871fdce2ed4d856572370bfc97b49f99a00c9d73fc0a25ceeb00d",
       "shard_id": "021",
       "source_line_end": 1774,
       "source_line_start": 1772,
@@ -197,7 +197,7 @@
     {
       "heading": "Named Plan consumer scope (2026-09-27)",
       "path": "Plans/_shards/planning_wizard/022-named-plan-consumer-scope-2026-09-27.md",
-      "sha256": "a91582ae7ea8dd43bf8b8b41558f10d9c26e5390b98379eb3351d775a2c68d34",
+      "sha256": "800aaca7919de5ac08ebd03b5b1cf3aff3c32462c967f15b55da5d1f5e527a77",
       "shard_id": "022",
       "source_line_end": 1780,
       "source_line_start": 1776,
@@ -206,7 +206,7 @@
     {
       "heading": "Product Onboarding and Guided Tour owner addendum (reconciled 2026-09-10)",
       "path": "Plans/_shards/planning_wizard/023-product-onboarding-and-guided-tour-owner-addendum-reconciled-202.md",
-      "sha256": "2efa17e49f8588d6099074c8aac0de2d10777ca31bd2d423cccca75207ff9ace",
+      "sha256": "899c59d5bde5046f89e0637aed453cfa34c10cb5a21dc03c7eb0b7fe8da3e0d4",
       "shard_id": "023",
       "source_line_end": 2579,
       "source_line_start": 1782,
@@ -215,7 +215,7 @@
     {
       "heading": "Product Onboarding route-and-review correction addendum - 2026-09-01",
       "path": "Plans/_shards/planning_wizard/024-product-onboarding-route-and-review-correction-addendum-2026-09-.md",
-      "sha256": "14b0508abfaf6a36b2859a32bd853f7781041df6dac2abb167c08998d070bbc2",
+      "sha256": "2b6c35351b1bfb399dfde0f09232d52dc91fcbb14d63a7226ae9d6b58b0275cf",
       "shard_id": "024",
       "source_line_end": 2893,
       "source_line_start": 2581,
@@ -224,7 +224,7 @@
     {
       "heading": "Forge/Backup/tsnet Product Onboarding consumer addendum - 2026-09-01",
       "path": "Plans/_shards/planning_wizard/025-forge-backup-tsnet-product-onboarding-consumer-addendum-2026-09-.md",
-      "sha256": "31144c75f0d1d52c67d03d6cf9caea5d7048d2b8ad41bf715f0310847e27600c",
+      "sha256": "c4932ba5ae44e339b900e012f2773fa1cc50a0446a96e0df09ee2a896b0551e6",
       "shard_id": "025",
       "source_line_end": 3313,
       "source_line_start": 2894,
@@ -233,7 +233,7 @@
     {
       "heading": "Notebook Topic Research Addendum (2026-09-05)",
       "path": "Plans/_shards/planning_wizard/026-notebook-topic-research-addendum-2026-09-05.md",
-      "sha256": "05ad4d0a77d7c5aeb7f0d20b8a826d9e0ec5a1029747cf1a022844d1c51c6a92",
+      "sha256": "1b8ef3fcd086ccd64907818ce524c12a0db65b2cf7a27726744fe49e3b4b8b76",
       "shard_id": "026",
       "source_line_end": 3348,
       "source_line_start": 3315,
@@ -242,7 +242,7 @@
     {
       "heading": "DL-036 research and audit decision review in planning - 2026-09-09",
       "path": "Plans/_shards/planning_wizard/027-dl-036-research-and-audit-decision-review-in-planning-2026-09-09.md",
-      "sha256": "2a0d1c1d7149c4d98beaf243a6136fcbb223d94d593e3a15b65ecd85686f37c2",
+      "sha256": "a0f8d64ea305c2bc687615fdcabe4b8abafb59b8497e8eef1f0588da52792cec",
       "shard_id": "027",
       "source_line_end": 3439,
       "source_line_start": 3351,
@@ -251,7 +251,7 @@
     {
       "heading": "Bounded Seal Acceptance Addendum - 2026-09-17",
       "path": "Plans/_shards/planning_wizard/028-bounded-seal-acceptance-addendum-2026-09-17.md",
-      "sha256": "5ab7dd1495363a4d058960317223e9e307b85f04b79be19ba46ed7820562b64d",
+      "sha256": "a24c9d17274a7fd9098b90d99e7e94d768ea4edc159bdcd7403d31f82c174a7d",
       "shard_id": "028",
       "source_line_end": 3557,
       "source_line_start": 3441,
@@ -260,7 +260,7 @@
     {
       "heading": "Files reached through another Puppet Master addendum - 2026-09-25",
       "path": "Plans/_shards/planning_wizard/029-files-reached-through-another-puppet-master-addendum-2026-09-25.md",
-      "sha256": "a7dbfabe914b435f147593ccdc30b027bc422eeab7b55fdb949311e078595c85",
+      "sha256": "7ef1a58c7925b4a5a4a3731d05d8b9552dc3f4b6b4b7b4d9e2431a236de920d3",
       "shard_id": "029",
       "source_line_end": 3681,
       "source_line_start": 3559,
@@ -269,7 +269,7 @@
     {
       "heading": "DL-180 \u2014 The Tour's Workspace Chapter Teaches Panels (2026-10-09)",
       "path": "Plans/_shards/planning_wizard/030-dl-180-the-tour-s-workspace-chapter-teaches-panels-2026-10-09.md",
-      "sha256": "a4781e41679ee76620cea9cc897ea42d14e2ae777ad00231f160500819187496",
+      "sha256": "47e741cce0df6bb1d954c4b7ccf5c8c5102011000e718db65c8426bce22b7403",
       "shard_id": "030",
       "source_line_end": 3924,
       "source_line_start": 3683,
@@ -278,7 +278,7 @@
     {
       "heading": "Projects refresh accepted owner addendum (2026-11-03)",
       "path": "Plans/_shards/planning_wizard/031-projects-refresh-accepted-owner-addendum-2026-11-03.md",
-      "sha256": "11dac241ad3dfdea54506985e931545e893a910851cd88c1350cd415b20051c9",
+      "sha256": "d509427ac068158f3a1e16d5351baa1f0ec9f3659ac2551232f443cfed94599f",
       "shard_id": "031",
       "source_line_end": 4058,
       "source_line_start": 3927,
@@ -287,7 +287,7 @@
     {
       "heading": "Wizard status and blocked lifecycle owner addendum (DL-330, 2026-11-05)",
       "path": "Plans/_shards/planning_wizard/032-wizard-status-and-blocked-lifecycle-owner-addendum-dl-330-2026-1.md",
-      "sha256": "bf7b4ec38a753ab2908fe856ef4516a85317fcb4adb7b97dda4962c2daca1021",
+      "sha256": "57d4b1b24691be46549f6c3ddddaf7084c7525f42e58c3ba19b5af3e5aca47f6",
       "shard_id": "032",
       "source_line_end": 4149,
       "source_line_start": 4060,
@@ -296,7 +296,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/planning_wizard/033-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "af916e7a88c0de26818906d490fd1d3b8323638e837426468c9686a7e08b8d43",
+      "sha256": "eed61ff09c6ffae566b621fe8e193c60ff5cceea3cf3b4355c4b274deec24c84",
       "shard_id": "033",
       "source_line_end": 4957,
       "source_line_start": 4151,
@@ -305,16 +305,16 @@
     {
       "heading": "Spec completeness and referee checks addendum (DL-512, 2026-11-25)",
       "path": "Plans/_shards/planning_wizard/034-spec-completeness-and-referee-checks-addendum-dl-512-2026-11-25.md",
-      "sha256": "cc39397d7427aa1c94336e8c2f1422d1de99366dadda9a94dbb64f6be7cbcd93",
+      "sha256": "992595ec8dee66a6af76b2c9cf7d480c7f9e7ccbd35304b9fb4119f13421648e",
       "shard_id": "034",
-      "source_line_end": 5170,
+      "source_line_end": 5261,
       "source_line_start": 4959,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 5170,
+    "line_count": 5261,
     "path": "Plans/Planning_Wizard.md",
-    "sha256": "2d22ebca8047c4b25ec50bb9d7c4a4b4aea049f226e2ad5836a6c86257533846"
+    "sha256": "8f45281f9af3177cdc79bdee3b3acb78f0f25da33568b72086744e6a1b484ec2"
   }
 }
