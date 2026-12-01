@@ -34,6 +34,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import sys
 import uuid
 import weakref
 
@@ -405,37 +406,49 @@ class MethodRecorder:
 
 # ------------------------------------------------------------------ owners
 
-# CPython caps int-to-str at 4,300 digits (sys.get_int_max_str_digits), so json.dumps raises
-# ValueError on a custody integer longer than that before any schema decision is taken. The
-# digits are produced by chunked division below the cap instead, and the exact path is taken
-# only when a tree actually carries such an integer: every other tree keeps json.dumps' bytes.
-_INT_CAP_BITS = 12000
-_INT_CHUNK = 10 ** 1000
+# CPython caps int-to-str (sys.get_int_max_str_digits: 4,300 digits by default, and as low as 640
+# when -X int_max_str_digits / PYTHONINTMAXSTRDIGITS says so), so json.dumps raises ValueError on
+# a custody integer past that cap before any schema decision is taken. The digits are produced by
+# chunked division inside the process's own cap instead, and the exact path is taken only when a
+# tree actually carries such an integer: every other tree keeps json.dumps' bytes. The cap is read,
+# never changed, and every chunk stays under 640 -- the lowest cap CPython accepts -- so the
+# fallback works under any supported setting.
+_INT_CHUNK_DIGITS = 500
+_INT_CHUNK = 10 ** _INT_CHUNK_DIGITS
+_INT_CHUNK_FIELD = '%0' + str(_INT_CHUNK_DIGITS) + 'd'
+_INT_CAP_BITS = {}
 
 
-def _int_digits(value):
-    """The decimal digits of an int, exact, computed below CPython's int-to-str cap."""
-    if value.bit_length() <= _INT_CAP_BITS:
+def _int_cap_bits(cap):
+    """The bit length above which an int no longer fits ``cap`` decimal digits."""
+    if cap not in _INT_CAP_BITS:
+        _INT_CAP_BITS[cap] = (10 ** cap).bit_length() - 1
+    return _INT_CAP_BITS[cap]
+
+
+def _int_digits(value, cap):
+    """The decimal digits of an int, exact, computed inside the process's int-to-str cap."""
+    if not cap or value.bit_length() <= _int_cap_bits(cap):
         return str(value)
     chunks, rest = [], abs(value)
     while rest:
         rest, low = divmod(rest, _INT_CHUNK)
         chunks.append(low)
-    digits = str(chunks.pop()) + ''.join(str(chunk).rjust(1000, '0') for chunk in reversed(chunks))
+    digits = str(chunks.pop()) + ''.join(_INT_CHUNK_FIELD % chunk for chunk in reversed(chunks))
     return '-' + digits if value < 0 else digits
 
 
-def _over_int_cap(value):
+def _over_int_cap(value, cap):
     if type(value) is int:
-        return value.bit_length() > _INT_CAP_BITS
+        return bool(cap) and value.bit_length() > _int_cap_bits(cap)
     if type(value) is dict:
-        return any(_over_int_cap(k) or _over_int_cap(v) for k, v in value.items())
+        return any(_over_int_cap(k, cap) or _over_int_cap(v, cap) for k, v in value.items())
     if type(value) is list:
-        return any(_over_int_cap(item) for item in value)
+        return any(_over_int_cap(item, cap) for item in value)
     return False
 
 
-def _exact_int_json(value):
+def _exact_int_json(value, cap):
     """exact_json_digits' encoder, reached only for a tree that carries an over-cap integer."""
     if value is None:
         return 'null'
@@ -444,21 +457,22 @@ def _exact_int_json(value):
     if value is False:
         return 'false'
     if type(value) is int:
-        return _int_digits(value)
+        return _int_digits(value, cap)
     if type(value) is str:
         return json.dumps(value, ensure_ascii=False)
     if type(value) is list:
-        return '[' + ','.join(_exact_int_json(item) for item in value) + ']'
+        return '[' + ','.join(_exact_int_json(item, cap) for item in value) + ']'
     if type(value) is dict:
-        return '{' + ','.join(json.dumps(k, ensure_ascii=False) + ':' + _exact_int_json(v)
+        return '{' + ','.join(json.dumps(k, ensure_ascii=False) + ':' + _exact_int_json(v, cap)
                               for k, v in sorted(value.items())) + '}'
     raise AdapterRefusal('exact_json/type')
 
 
 def exact_json_digits(value):
-    """Compact sorted-key JSON with exact integers, whatever their digit count."""
-    if _over_int_cap(value):
-        return _exact_int_json(value)
+    """Compact sorted-key JSON with exact integers, whatever the process's digit cap is."""
+    cap = sys.get_int_max_str_digits()
+    if _over_int_cap(value, cap):
+        return _exact_int_json(value, cap)
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True, allow_nan=False)
 
 
