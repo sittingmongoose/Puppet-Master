@@ -36,6 +36,12 @@ export function isListForm(name, own) {
 	return name.startsWith(own + ': ') && name.endsWith('. Edit');
 }
 
+export function modelPickerLabel(accessibleName, label) {
+	const named = trim(accessibleName), base = trim(label);
+	if (!base) return named;
+	return named === base || named.startsWith(base + ': ') ? base : named;
+}
+
 // Is this a name for what the control does, given the row it sits in and the page's other rows?
 export function isPurposeName(name, own, otherRowLabels = []) {
 	const n = trim(name);

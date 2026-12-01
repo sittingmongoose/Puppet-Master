@@ -13,7 +13,7 @@
 //   This project", never "on this server" or "Only this project".
 // Each test runs on the surfaces asked for (normal and T3's sandbox unless --set sandbox= picks one).
 
-import { namingVerdict } from '../helpers/settings-row-naming.mjs';
+import { namingVerdict, modelPickerLabel } from '../helpers/settings-row-naming.mjs';
 
 // Playwright writes the name as a JSON string in the YAML node key.
 function snapshotName(snapshot) {
@@ -79,16 +79,16 @@ for (const surface of ['normal', 'sandbox']) {
 				if (id === 'ai.models.requested-effective-inspector' && el.dataset.action === 'run-setting-action') {
 					actionName = 'See what actually ran';
 				}
-				return [{ index, rowIndex: rowIndexes.get(row), id, own, group, nested, actionName, modelPicker: el.matches('.o55-msel-trigger') }];
+				return [{ index, rowIndex: rowIndexes.get(row), id, own, group, nested, actionName, modelPicker: el.matches('.o55-msel-trigger'), pickerLabel: el.dataset.o55Label || '' }];
 			});
 		});
 		const names = [];
-		for (const { index, modelPicker, ...row } of candidates) {
+		for (const { index, modelPicker, pickerLabel, ...row } of candidates) {
 			const snapshot = await controls.nth(index).ariaSnapshot();
 			if (!snapshot) continue;
 			const accessibleName = snapshotName(snapshot);
-			// The model picker adds the selected value to its name. Judge the label portion.
-			const named = modelPicker ? accessibleName.split(': ', 1)[0] : accessibleName;
+			// The model picker adds the selected value to its name. Judge the label portion, whole nickname included.
+			const named = modelPicker ? modelPickerLabel(accessibleName, pickerLabel) : accessibleName;
 			names.push({ ...row, named, accessibleName });
 		}
 		const labels = names.map((x) => x.own).filter(Boolean);

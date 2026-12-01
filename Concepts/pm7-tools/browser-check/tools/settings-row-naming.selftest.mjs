@@ -4,7 +4,7 @@
 // PM7 lead ruled on (BASEWORDS-COMPOSITE, PM7KIT-681-PURPOSE-NAMED-PICKER).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { namingVerdict, isPurposeName, isListForm } from '../helpers/settings-row-naming.mjs';
+import { namingVerdict, isPurposeName, isListForm, modelPickerLabel } from '../helpers/settings-row-naming.mjs';
 
 const OTHER = ['Theme', 'Everyday model', 'Service tried first', 'Randomness', 'Service and model'];
 
@@ -27,6 +27,24 @@ test('the composite Model nicknames editor passes: its group carries the row lab
 		assert.equal(v.ok, true, `${named}: ${v.why}`);
 		assert.match(v.why, /purpose-named inside its group “Model nicknames”/);
 	}
+});
+
+test('PM7KIT-NICKNAME-COLON-DUPES: two distinct colon nicknames stay whole and pass; two identical ones still fail', () => {
+	const one = modelPickerLabel('Model for “proof: one”: Claude Sonnet 4.6, Model default', 'Model for “proof: one”');
+	const two = modelPickerLabel('Model for “proof: two”: Claude Sonnet 4.6, Model default', 'Model for “proof: two”');
+	assert.equal(one, 'Model for “proof: one”');
+	assert.equal(two, 'Model for “proof: two”');
+	assert.notEqual(one, two);
+	const base = { id: 'setting-ai.models.model-alias', own: 'Model nicknames', group: 'Model nicknames', nested: '' };
+	const distinct = ['Model the new nickname means', 'New nickname', one, two];
+	for (const named of [one, two]) {
+		const v = namingVerdict({ ...base, named, names: distinct }, OTHER);
+		assert.equal(v.ok, true, `${named}: ${v.why}`);
+	}
+	const duplicated = ['Model the new nickname means', 'New nickname', one, one];
+	const dupe = namingVerdict({ ...base, named: one, names: duplicated }, OTHER);
+	assert.equal(dupe.ok, false, 'two identical colon nicknames are still duplicates');
+	assert.match(dupe.why, /more than one control/);
 });
 
 test('a picker inside a labelled field passes even when neither the row nor the field label is on it', () => {
