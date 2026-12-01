@@ -4,7 +4,7 @@ Source: `Plans/Planning_Wizard.md`
 
 Source lines: L4959-L5261
 
-Source SHA256: `8f45281f9af3177cdc79bdee3b3acb78f0f25da33568b72086744e6a1b484ec2`
+Source SHA256: `67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7`
 
 ---
 
@@ -264,7 +264,7 @@ canonical_text: >-
   PNC-039. It
   becomes closed, its only terminal state, from
   criteria_added when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
-  their tests are bound under PNC-039, or, from approved, for criteria written in the plan before compilation, when that plan edit's
+  their tests are bound under PNC-039 in every WorkNodeRequest drafted from the unit, or, from approved, for criteria written in the plan before compilation, when that plan edit's
   criteria pass those checks; the closure records the version that added the criteria, the check results and, under
   PNC-039, the test-binding receipt. It becomes lapsed, from approved or criteria_added, when the unit's
   canonical_text or acceptance_criteria change in any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse

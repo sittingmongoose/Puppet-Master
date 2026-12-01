@@ -5212,7 +5212,7 @@ canonical_text: >-
   PNC-039. It
   becomes closed, its only terminal state, from
   criteria_added when its unit's real criteria have passed PWIZ-110, and PWIZ-111 where it applies, and
-  their tests are bound under PNC-039, or, from approved, for criteria written in the plan before compilation, when that plan edit's
+  their tests are bound under PNC-039 in every WorkNodeRequest drafted from the unit, or, from approved, for criteria written in the plan before compilation, when that plan edit's
   criteria pass those checks; the closure records the version that added the criteria, the check results and, under
   PNC-039, the test-binding receipt. It becomes lapsed, from approved or criteria_added, when the unit's
   canonical_text or acceptance_criteria change in any other way, or when PWIZ-111 finds the unit risky at a topic's Ready check or at final integration, the lapse

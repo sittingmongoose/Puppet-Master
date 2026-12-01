@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L2185-L2592
+Source lines: L2185-L2593
 
-Source SHA256: `50663b28a7e04d13a1cb35df9bf3a0f6f3acd8b988ef25a56f1387b1a87d7d2b`
+Source SHA256: `bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e`
 
 ---
 
@@ -361,8 +361,9 @@ canonical_text: >-
   its WorkGraph construction, as PNC-038 requires, and PNC-038 has bound their tests: each new rule's required tests are
   listed in the request's test_binding (generated_test_ids or reused_test_ids). A request whose four conditions are all
   met before its compile is certified leaves blocked before certification; only one still missing a condition is
-  certified as deferral-blocked. The item closes only then,
-  recording the successor version, the check results and the binding receipt, and not when the criteria are added: a
+  certified as deferral-blocked. The item closes only when every WorkNodeRequest drafted from its requirement, a split
+  into several requests included, has bound those tests, recording the successor version, the check results and each
+  request's binding receipt; until then every such request stays blocked under it, and not when the criteria are added: a
   request redrafted from the successor version, including after a restart, stays blocked under the item, now
   criteria_added (PWIZ-112), until that binding succeeds. When all four hold, the request moves from blocked to
   intake_pending; while any is missing it stays blocked. The placeholder criteria stay in the unit, never count as its
@@ -391,7 +392,7 @@ gui_classification_reason: Defines how compile artifacts gate WorkNode requests;
 depends_on: [PWIZ-112, PWIZ-110, PWIZ-111, PNC-013, PNC-015, PNC-038]
 unblocks: []
 acceptance_criteria:
-  - "A WorkNodeRequest whose source units include a requirement with a current approved deferral item is drafted with status blocked naming the item, is not accepted by Executor intake and materializes no WorkNodeRecord until its criteria are written from the canonical_text, pass PWIZ-110 (and PWIZ-111 when a risk property applies), are added by a successor ApprovedPlanPack version with its own approval receipt (issued without a new user approval only when its diff adds criteria to deferred units and nothing else), and have their tests bound by PNC-038; the item closes only at that binding, and a request redrafted from the successor version, after a restart included, stays blocked until it."
+  - "A WorkNodeRequest whose source units include a requirement with a current approved deferral item is drafted with status blocked naming the item, is not accepted by Executor intake and materializes no WorkNodeRecord until its criteria are written from the canonical_text, pass PWIZ-110 (and PWIZ-111 when a risk property applies), are added by a successor ApprovedPlanPack version with its own approval receipt (issued without a new user approval only when its diff adds criteria to deferred units and nothing else), and have their tests bound by PNC-038; the item closes only when every request drafted from its requirement has bound its tests, and a request redrafted from the successor version, after a restart included, stays blocked until it."
   - "The placeholder criteria never count as acceptance criteria, the criteria are written before any implementation attempt of the request, and an Activation Decision cannot accept a scope that includes a blocked request or a request that depends on one."
   - "A request drafted from a placeholder-only requirement without a current approved item fails compile certification closed with a finding naming the requirement; while blocked and before the successor version adds its criteria, a deferred requirement adds no acceptance_criteria and only its placeholder acceptance units to source_acceptance_unit_ids, binding no test, and every other source unit keeps its own."
 validation_surfaces:
