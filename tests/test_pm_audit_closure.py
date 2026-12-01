@@ -35,6 +35,48 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8")
 
 
+class PmAuditClosureCommittedReplayTests(unittest.TestCase):
+    def test_reviewed_registry_copies_cannot_replay(self) -> None:
+        registry = pm_audit_closure.DEFAULT_REGISTRY
+        original = registry.read_bytes().splitlines(keepends=True)
+        owner_records = "Plans/.audits/closure-reaudit-20261104/reaudit_records-final-pass-s2-owner.jsonl"
+        cases = (
+            ("Astra last member copy", 1825, ((1854, 1825, None),), None),
+            ("shared review across records files", 1782, ((1788, 1782, owner_records),), None),
+            ("crossed copies from disjoint appends", 1789, ((1792, 1825, None), (1854, 1789, None)), None),
+            ("delete then copy after shifted member", 1825, ((1854, 1825, None),), 1853),
+            ("first member copy", 1825, ((1804, 1825, None),), None),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            edited = Path(temp) / registry.name
+            open_path = Path.open
+
+            def read_edited_registry(path: Path, *args: Any, **kwargs: Any) -> Any:
+                # Overlay only the live registry; Git history and committed reviews are real.
+                return open_path(edited if path == registry else path, *args, **kwargs)
+
+            for name, replay, replacements, removed in cases:
+                with self.subTest(name=name):
+                    lines = original.copy()
+                    if removed is not None:
+                        del lines[removed - 1]
+                        lines.append(b"")
+                    for destination, source, records in replacements:
+                        copied = json.loads(original[source - 1])
+                        copied["closure_id"] = f"review-copy-of-{source}-at-{destination}"
+                        if records is not None:
+                            copied["reaudit"]["record"] = records
+                        lines[destination - 1] = (json.dumps(copied, sort_keys=True, ensure_ascii=False) + "\n").encode()
+                    edited.write_bytes(b"".join(lines))
+                    member = json.loads(original[replay - 1])
+                    args = argparse.Namespace(registry=str(registry), records=member["reaudit"]["record"],
+                                              only=member["supersedes"]["closure_id"], dry_run=True)
+                    with patch.object(Path, "open", read_edited_registry), contextlib.redirect_stdout(io.StringIO()) as out:
+                        code = pm_audit_closure.cmd_reaudit_append(args)
+                    report = json.loads(out.getvalue())
+                    self.assertEqual((code, report.get("already_appended")), (1, 0), report)
+
+
 def test_owner_answer_signature_matches_the_committed_ed25519_key() -> None:
     import pytest
 
@@ -991,14 +1033,16 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
     STAMP = "2001-02-03T04:05:06Z"
     STAMP_DATE = "@981173106 +0000"  # the same instant, for GIT_AUTHOR_DATE
 
-    def prepare_same_file_records(self, *, date_selector: bool = False) -> list[dict]:
-        """Audit members a, b and c reviewed in one committed records file, added at STAMP: a and b pin
-        the audit's row set (with date_selector, the rows created at STAMP), c depends on a proof only."""
+    def prepare_same_file_records(self, *, date_selector: bool = False, proof_only: bool = False,
+                                  members: str = "abc") -> list[dict]:
+        """Review fixture members in one records file added at STAMP. Unless proof_only is set,
+        the first two pin a row set of the audit (or of the rows created at STAMP).
+        A proof-only records file pins Python definitions outside the registry."""
         m = pm_audit_closure
         originals = [
             m._self_test_registry_row(**{**self.target, "closure_id": name, "detail_keys": [name],
                                          **({"created_at": self.STAMP} if name != "c" else {})})
-            for name in ("a", "b", "c")
+            for name in members
         ]
         if date_selector:
             self.anchor = self.registry_ref + "#jsonlset=created_at=" + self.STAMP
@@ -1008,14 +1052,159 @@ class PmAuditClosureSelfAnchorTests(unittest.TestCase):
             self.audit_dir = audit_dir.parent / f"receipts-{line}"
             self.audit_dir.mkdir()
             self.target, self.records = row, self.audit_dir / "record.jsonl"
-            proof = self.proof_anchor()
-            self.prepare_record(line=line, anchor=self.anchor if line < 3 else proof)
+            if proof_only:
+                path = self.audit_dir / "proof.py"
+                path.write_text(f"def reviewed_definition():\n    return {row['closure_reason']!r}\n", encoding="utf-8")
+                proof = m.rel(path) + "#pydef=reviewed_definition"
+            else:
+                proof = self.proof_anchor()
+            self.prepare_record(line=line, anchor=self.anchor if line < 3 and not proof_only else proof)
             records.append(json.loads(self.records.read_bytes()))
         self.audit_dir, self.records = audit_dir, audit_dir / "all.jsonl"
         write_jsonl(self.records, records)
         with patch.dict(os.environ, {"GIT_AUTHOR_DATE": self.STAMP_DATE}):
             self.commit("one records file with three reviews")
         return records
+
+    def test_non_pinning_append_copies_cannot_replay(self) -> None:
+        self.prepare_same_file_records(proof_only=True)
+        records_copy = self.records.with_name("all-copy.jsonl")
+        records_copy.write_bytes(self.records.read_bytes())
+        self.commit("commit another copy of the reviews")
+        code, report = self.append()
+        self.assertEqual((code, report["appended"]), (0, 3), report)
+        initial = self.commit("append all three proof-only reviews")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        copied = dict(rows[3], closure_id="copy-of-first-successor")
+        via_copy = dict(copied, reaudit=dict(copied["reaudit"], record=pm_audit_closure.rel(records_copy)))
+        plain = pm_audit_closure._self_test_registry_row(closure_id="plain-replacement", detail_keys=["plain"])
+        first_copy = dict(rows[4], closure_id="copy-of-second-successor")
+        cases = {
+            "same-file first replacement": ([*rows[:3], first_copy, *rows[4:]], None),
+            "same-file last replacement": ([*rows[:5], copied], None),
+            "alternate-file replacement": ([*rows[:5], via_copy], None),
+            "two same-file replacements": ([*rows[:4], copied, dict(copied, closure_id="second-copy")], None),
+            "two mixed-file replacements": ([*rows[:4], copied, dict(via_copy, closure_id="other-copy")], None),
+            "delete middle and append copy": ([*rows[:4], rows[5], copied], None),
+            "plain replacement and append copy": ([*rows[:5], plain, copied], None),
+            "delete last and shift committed copy": ([*rows[:5], copied], [*rows, copied]),
+        }
+        original_records = self.records
+        for name, (edited, intermediate) in cases.items():
+            for committed in (False, True):
+                with self.subTest(name=name, committed=committed):
+                    self.git("reset", "-q", "--hard", initial)
+                    if intermediate is not None:
+                        write_jsonl(self.registry, intermediate)
+                        self.commit("add a copy at the end")
+                    write_jsonl(self.registry, edited)
+                    if committed:
+                        self.commit("edit committed registry")
+                    for self.records in (original_records, records_copy):
+                        selected = "b" if name == "same-file first replacement" else "a"
+                        code, report = self.append(dry_run=True, only=selected)
+                        self.assertEqual((code, report.get("already_appended")), (1, 0), report)
+
+    def test_crossed_non_pinning_appends_cannot_replay(self) -> None:
+        records = self.prepare_same_file_records(proof_only=True, members="abcd")
+        first = self.records.with_name("app-a.jsonl")
+        second = self.records.with_name("app-b.jsonl")
+        write_jsonl(first, records[:2])
+        write_jsonl(second, records[2:])
+        self.commit("commit disjoint records files")
+        for self.records in (first, second):
+            code, report = self.append()
+            self.assertEqual((code, report["appended"]), (0, 2), report)
+            self.commit("append records for one file")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        rows[5] = dict(rows[6], closure_id="copy-from-second-append")
+        rows[7] = dict(rows[4], closure_id="copy-from-first-append")
+        write_jsonl(self.registry, rows)
+        for committed in (False, True):
+            with self.subTest(committed=committed):
+                if committed:
+                    self.commit("cross copies between two appends")
+                self.records = first
+                code, report = self.append(dry_run=True, only="a")
+                self.assertEqual((code, report.get("already_appended")), (1, 0), report)
+
+    def test_non_pinning_append_reports_renamed_member_with_or_without_original_record_path(self) -> None:
+        m = pm_audit_closure
+        self.prepare_same_file_records(proof_only=True)
+        alternate = self.records.with_name("all-copy.jsonl")
+        alternate.write_bytes(self.records.read_bytes())
+        self.commit("commit another copy of the reviews")
+        code, report = self.append()
+        self.assertEqual((code, report["appended"]), (0, 3), report)
+        initial = self.commit("append all three reviews")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        for binding in ("original", "one repointed", "all repointed", "all removed"):
+            with self.subTest(binding=binding):
+                self.git("reset", "-q", "--hard", initial)
+                edited = copy.deepcopy(rows)
+                if binding == "all removed":
+                    for row in edited[3:]:
+                        del row["reaudit"], row["supersedes"]
+                    expected = {}
+                else:
+                    expected = {"1": 4, "2": 5}
+                    repointed = {"all repointed": edited[3:], "one repointed": edited[5:]}.get(binding, [])
+                    for row in repointed:
+                        row["reaudit"]["record"] = m.rel(alternate)
+                    write_jsonl(self.registry, edited)
+                    self.assertEqual(m.validate_registry_with_history(self.registry)["errors"], [])
+                edited[5]["closure_id"] += "-renamed"
+                write_jsonl(self.registry, edited)
+                self.commit("rewrite committed append identities")
+                validation = m.validate_registry_with_history(self.registry)
+                self.assertTrue(any(e.startswith(f"{self.registry_ref}:6: ") and "the registry no longer holds it" in e
+                                    for e in validation["errors"]), validation)
+                self.assertEqual(validation["superseded_by"], expected, validation)
+                if binding != "all removed":
+                    code, report = self.append(dry_run=True, only="c")
+                    self.assertEqual((code, report.get("already_appended")), (1, 0), report)
+
+    def test_non_pinning_single_member_deletion_is_a_registry_error(self) -> None:
+        m = pm_audit_closure
+        self.prepare_same_file_records(proof_only=True)
+        for member in ("a,b", "c"):
+            code, report = self.append(only=member)
+            self.assertEqual(code, 0, report)
+            self.commit(f"append proof-only review selection {member}")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        write_jsonl(self.registry, rows[:-1])
+        for committed in (False, True):
+            with self.subTest(committed=committed):
+                if committed:
+                    self.commit("delete the only member of an append")
+                validation = m.validate_registry_with_history(self.registry)
+                self.assertTrue(any(e.startswith(f"{self.registry_ref}: the append")
+                                    and rows[-1]["closure_id"] in e and "the registry no longer holds it" in e
+                                    for e in validation["errors"]), validation)
+                self.assertEqual(validation["superseded_by"], {"1": 4, "2": 5}, validation)
+
+    def test_non_pinning_deletion_keeps_a_shifted_member(self) -> None:
+        m = pm_audit_closure
+        self.prepare_same_file_records(proof_only=True)
+        code, report = self.append()
+        self.assertEqual((code, report["appended"]), (0, 3), report)
+        self.commit("append definition-pinning reviews")
+        rows = [json.loads(line) for line in self.registry.read_bytes().splitlines()]
+        write_jsonl(self.registry, [*rows[:4], rows[5]])
+        self.commit("delete the middle member")
+
+        validation = m.validate_registry_with_history(self.registry)
+        self.assertEqual(validation["superseded_by"], {"1": 4, "3": 5}, validation)
+        self.assertEqual(len(validation["errors"]), 1, validation)
+        self.assertTrue(validation["errors"][0].startswith(f"{self.registry_ref}: the append"), validation)
+        self.assertIn(rows[4]["closure_id"], validation["errors"][0])
+        argv = ["pm-audit-closure.py", "validate", "--registry", str(self.registry)]
+        with patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()) as output:
+            code = m.run()
+        report = json.loads(output.getvalue())
+        self.assertEqual((code, report["status"]), (1, "fail"), report)
+        self.assertEqual(report["registry"], validation)
+        self.assertEqual(report["errors"], validation["errors"])
 
     def hash_report(self) -> tuple[int, dict]:
         with contextlib.redirect_stdout(io.StringIO()) as output:

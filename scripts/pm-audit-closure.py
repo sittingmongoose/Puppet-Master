@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import sys
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -926,6 +927,7 @@ def registry_row_resolver(
     first committed it (T308), for every re-audit row, never from the presence of the marker. A
     missing, extra or different marker is a structural error, and the row's pins then cover the
     whole set, the row included."""
+    _check_registry_replacement(row, resolver, registry_ref)
     hashes = row.get("hashes") if isinstance(row.get("hashes"), dict) else {}
     marker = hashes.get("registry_self_anchor")
     batch = hashes.get(REGISTRY_BATCH_ANCHOR)
@@ -5501,6 +5503,104 @@ def _introduced_registry_rows(root: Path, registry_ref: str, base: str) -> dict[
     return _REGISTRY_INTRODUCED_ROWS[(str(root), registry_ref, base)]
 
 
+# The pinned validator delegates row checks to registry_row_resolver. Supply the history
+# for this validation, without changing the meaning of checks on historical snapshots.
+_REGISTRY_REPLACEMENTS: ContextVar[tuple[str, dict[int, list[str]]] | None] = ContextVar(
+    "_REGISTRY_REPLACEMENTS", default=None,
+)
+
+
+def _check_registry_replacement(row: dict[str, Any], resolver: AnchorResolver, registry_ref: str | None) -> None:
+    active = _REGISTRY_REPLACEMENTS.get()
+    if active is None or active[0] != registry_ref:
+        return
+    while isinstance(resolver, _RegistryAnchorResolver):
+        resolver = resolver.source
+    if isinstance(resolver, CommitResolver):
+        return
+    problems = active[1].get(row.get("_line_no"))
+    if problems:
+        raise AnchorError("; ".join(problems))
+
+
+@contextlib.contextmanager
+def _registry_history(registry_path: Path) -> Any:
+    registry_ref = rel(registry_path)
+    errors: list[str] = []
+    # The validator itself reports any JSONL parse errors.
+    rows = read_jsonl(registry_path, [], required=False)
+    replaced = _vanished_registry_rows(ROOT, registry_ref, {row["_line_no"]: row for row in rows}, errors)
+    token = _REGISTRY_REPLACEMENTS.set((registry_ref, replaced))
+    try:
+        yield errors
+    finally:
+        _REGISTRY_REPLACEMENTS.reset(token)
+
+
+def validate_registry_with_history(registry_path: Path) -> dict[str, Any]:
+    """Validate current registry rows and check the committed append history for missing members."""
+    with _registry_history(registry_path) as errors:
+        report = validate_registry(registry_path)
+    report["errors"][:0] = errors
+    return report
+
+
+def _cmd_validate_with_registry_history(args: argparse.Namespace) -> int:
+    """Add registry-wide history errors to the normal validate command's JSON result."""
+    import io  # noqa: PLC0415
+
+    with validation_cache(), _registry_history(repo_path(args.registry)) as errors:
+        if not errors:
+            return cmd_validate(args)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            cmd_validate(args)
+    report = json.loads(output.getvalue())
+    report["registry"]["errors"][:0] = errors
+    report["errors"][:0] = errors
+    report["status"] = "fail"
+    print(json.dumps(report, indent=2, sort_keys=True))
+    return 1
+
+
+def _vanished_registry_rows(
+    root: Path, registry_ref: str, rows_by_line: dict[int, dict[str, Any]], errors: list[str],
+) -> dict[int, list[str]]:
+    """Report missing historical identities even when no live row names their records file."""
+    if Path(registry_ref).is_absolute():
+        return {}  # a registry outside this repository has no local history
+    found = _git_bytes(root, "rev-parse", "--verify", "-q", "HEAD^{commit}")
+    if not found:
+        return {}  # a new registry can have no history yet
+    head = found.decode().strip()
+    try:
+        introductions = _registry_introductions(root, registry_ref, head)
+        introduced = _introduced_registry_rows(root, registry_ref, head)
+    except AnchorError as exc:
+        errors.append(f"{registry_ref}: {exc}")
+        return {}
+    live = {_reaudit_row_identity(row) for row in rows_by_line.values()}
+    replaced: dict[int, list[str]] = {}
+    for identity in sorted(introduced.keys() - live):
+        # Use the same append selection as the batch rebuild. The row standing at that
+        # position may bind another file, or have no re-audit binding at all.
+        original = introduced[identity]
+        origin = _row_append_commit(root, introductions, original)
+        assert origin is not None
+        commit, position = origin
+        record_ref = original["reaudit"].get("record")
+        message = (f"the append of commit {commit[:12]} added {identity[0]} to the registry from {record_ref}, "
+                   "and the registry no longer holds it")
+        occupant = rows_by_line.get(position)
+        if occupant is not None:
+            occupant_origin = _row_append_commit(root, introductions, occupant)
+            if occupant_origin is None or occupant_origin[1] == position:
+                replaced.setdefault(position, []).append(message)
+                continue
+        # An empty position or a known row shifted into it indicates deletion.
+        errors.append(f"{registry_ref}: {message} (original line {position})")
+    return replaced
+
+
 def _is_git_ancestor(root: Path, older: str, newer: str) -> bool:
     key = (str(root), older, newer)
     if key not in _GIT_ANCESTRY:
@@ -5869,11 +5969,14 @@ def _reaudit_append(args: argparse.Namespace) -> int:
     only = {item for item in (args.only or "").split(",") if item}
     resolver = AnchorResolver()
     rows_by_line = {row["_line_no"]: row for row in rows}
-    appended = {
-        (str((row.get("reaudit") or {}).get("record_sha256")), (row.get("supersedes") or {}).get("line")): row["_line_no"]
-        for row in rows if isinstance(row.get("reaudit"), dict)
-    }
-    accepted_report = validate_registry(registry_path) if appended else {}
+    appended: dict[tuple[str, int], list[int]] = {}
+    for row in rows:
+        reaudit, supersedes = row.get("reaudit"), row.get("supersedes")
+        if isinstance(reaudit, dict) and isinstance(supersedes, dict):
+            target = supersedes.get("line")
+            if _is_int(target):
+                appended.setdefault((str(reaudit.get("record_sha256")), target), []).append(row["_line_no"])
+    accepted_report = validate_registry_with_history(registry_path) if appended else {}
     accepted = accepted_report.get("superseded_by", {})
     # A live appended row whose split receipt validate reports a structural error on is not accepted (T283).
     split_errors = set(accepted_report.get("split_error_lines", []))
@@ -5898,9 +6001,13 @@ def _reaudit_append(args: argparse.Namespace) -> int:
         except AnchorError as exc:
             errors.append(f"{closure_id}: record is not plain JSON: {exc}")
             continue
-        existing = appended.get((record_digest, record.get("line")))
-        if existing is not None:
-            if accepted.get(str(record.get("line"))) != existing:
+        matches = appended.get((record_digest, record["line"]))
+        if matches:
+            existing = matches[0]
+            if len(matches) > 1:
+                errors.append(f"{closure_id}: more than one earlier append binds this record (lines {matches}); "
+                              "fix them before appending more")
+            elif accepted.get(str(record["line"])) != existing:
                 errors.append(f"{closure_id}: an earlier append of this record (line {existing}) does not validate; fix it before appending more")
             elif existing in split_errors:
                 errors.append(f"{closure_id}: an earlier append of this record (line {existing}) has a split receipt error; "
@@ -8657,7 +8764,17 @@ def run() -> int:
         if name in SUBCOMMAND_DESCRIPTIONS:
             kwargs.setdefault("description", SUBCOMMAND_DESCRIPTIONS[name])
             kwargs.setdefault("formatter_class", argparse.RawDescriptionHelpFormatter)
-        return add_parser(action, name, **kwargs)
+        parser = add_parser(action, name, **kwargs)
+        if name == "validate":
+            set_defaults = parser.set_defaults
+
+            def with_registry_history(**defaults: Any) -> None:
+                if defaults.get("func") is cmd_validate:
+                    defaults["func"] = _cmd_validate_with_registry_history
+                set_defaults(**defaults)
+
+            parser.set_defaults = with_registry_history  # type: ignore[method-assign]
+        return parser
 
     argparse._SubParsersAction.add_parser = described  # type: ignore[method-assign]
     try:
