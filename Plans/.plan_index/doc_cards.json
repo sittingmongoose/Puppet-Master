@@ -12727,7 +12727,7 @@
         "Plans/interview-subagent-integration.md",
         "future Interview prompt routes"
       ],
-      "line_count": 1108,
+      "line_count": 1110,
       "path": "Plans/interview-subagent-integration.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -12760,7 +12760,7 @@
         "interview_runtime_drift",
         "migration_lineage"
       ],
-      "sha256": "bb7f27e81540cf48e51c5d25e8c4d825ee1f8efa849bea323c48c0100eaf5ad5",
+      "sha256": "489c0b7afc2ecda9f68741da009c63d7cf8b1e132a283bdebf9fc56abdb5be28",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -17225,7 +17225,7 @@
         "scripts/pm-prd-planning-runtime-validate.py",
         "tests/test_pm_audit_closure.py"
       ],
-      "line_count": 1896,
+      "line_count": 1899,
       "path": "Plans/Planning_Ledger_System.md",
       "plan_unit_count": 27,
       "plan_unit_ids": [
@@ -17286,7 +17286,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "02f1adec150e12f4005c1f2920e336dcab9c4be1fb4721ea3fccf42400aa4c71",
+      "sha256": "e67de2b84259fc7daf1f928cebae849251512cf2ee854eb6e85ca16663ebf694",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17755,7 +17755,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2145,
+      "line_count": 2148,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17791,7 +17791,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "07327fc4657c469b747eef651c29a52220f2f31786b2ad6b51f97ae7c3dc0a64",
+      "sha256": "7185bbcbafdf717b88923aa737113405f27abf20e35aee9841361f5f4cae6886",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25319,7 +25319,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-01T17:30:53Z",
+  "generated_at_utc": "2026-12-01T17:49:11Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

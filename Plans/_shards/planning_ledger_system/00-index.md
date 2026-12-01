@@ -1,27 +1,27 @@
 # Shard Index: Plans/Planning_Ledger_System.md
 
-Generated: 2026-12-01T17:29:58Z
+Generated: 2026-12-01T17:48:05Z
 
-Source SHA256: `02f1adec150e12f4005c1f2920e336dcab9c4be1fb4721ea3fccf42400aa4c71`
+Source SHA256: `e67de2b84259fc7daf1f928cebae849251512cf2ee854eb6e85ca16663ebf694`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L3 `5ecc86910bc16dd193d372df554398c38dd91584bb4776ffe864e44c3c996d1d`
-- [002 - 0. Scope](002-0.-scope.md) L5-L11 `b7bd0c8456c1f10d39513c9f427994ac004bd4e4401ecfaa8a2abdb361e0e717`
-- [003 - 1. Architecture Summary](003-1.-architecture-summary.md) L13-L25 `5c2cf5dd19fe31ab3636e17360afb3308aadf0215bbbdaa2df7ddd7fa2492b3f`
-- [004 - 2. PlanUnits](004-2.-planunits.md) L27-L419 `136f3614c3c629fca3269ada9da8d9992a024076e4978baeb2472837988c7f0a`
-- [005 - Ledger Compile Addendum - pldg-20260616-002](005-ledger-compile-addendum-pldg-20260616-002.md) L421-L511 `186d7838244b71f009179ab44cf77baf240e196f022ead9dfb4b9dcfe80bec6c`
-- [006 - Semantic Audit Closure Addendum - 2026-06-17](006-semantic-audit-closure-addendum-2026-06-17.md) L513-L673 `6a5f132978a3e3aff422ab6bd3ae001e0b5db16ee7dd3df074f41c22c7709a22`
-- [007 - 3. Compilation Coverage](007-3.-compilation-coverage.md) L675-L699 `82bf36aacc4c331360d5d902f4f06a0d2e01e0158d27c4ebf2a33bda992894ea`
-- [008 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](008-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L701-L758 `c995afa716a1fcdb1eb9461ec9d5453fdb4bc73d054cebf0b3ae4f7a57af2be1`
-- [009 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](009-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L761-L957 `69b4c200de97e9ca780eb55105f2695e048aee839af2763e7104fe2a21fe9d7e`
-- [010 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](010-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L959-L1032 `64ec462e2cdf280feef54d0df0880a61c21fba088c95aaf8e2f0ee207592e28e`
-- [011 - FABLE Residual Planning Ledger Service Cleanup Addendum - 2026-07-07](011-fable-residual-planning-ledger-service-cleanup-addendum-2026-07-.md) L1034-L1300 `de83b64842f299d0a3119a58fd0241dd2c94c5465273ccffcbe65778058751ae`
-- [012 - 4. Assistant Deep Plan Ledger Profile](012-4.-assistant-deep-plan-ledger-profile.md) L1302-L1450 `90ae95ac17690363ebff794fafc9f655eeb3a789ad954d31da9617489ac6568c`
-- [013 - Additive Correction v4 — One Question Registry Per Run (2026-09-03)](013-additive-correction-v4-one-question-registry-per-run-2026-09-03.md) L1452-L1469 `551f4dc85b111f8525134eb7fa73b21fbc3a5fa4f7908d741254f99a2a79efe7`
-- [014 - Working Notebook Boundary Addendum (2026-09-05)](014-working-notebook-boundary-addendum-2026-09-05.md) L1471-L1505 `779778991c9cc800cf67e298cfadbbe14e90b98d1766ab3719d4f94c54451967`
-- [015 - External Research Landing Boundary Addendum (2026-09-17)](015-external-research-landing-boundary-addendum-2026-09-17.md) L1507-L1610 `f13b209f2c80214ead9a4febfbeed1de1bfc18fa55743ec5fa837fbbcf3075f6`
-- [016 - Closure Re-Audit And Anchor-Scoped Evidence Addendum (2026-11-04)](016-closure-re-audit-and-anchor-scoped-evidence-addendum-2026-11-04.md) L1612-L1686 `bd256c919211de536ebe5cc522990b02323b1f15450b71109fa3bb5434938849`
-- [017 - Legacy Audit Format Rule And Supplemental Closure Addendum (2026-11-05)](017-legacy-audit-format-rule-and-supplemental-closure-addendum-2026-.md) L1688-L1896 `6c70f0458b659b8483882e103e6d523fec93e7d2d353f376716cf953d81ecc88`
+- [001 - Preamble](001-preamble.md) L1-L3 `bae3dec1a43e5ce0d1f736ef246eb0939aaa04fa6715d0e33370049266918a5c`
+- [002 - 0. Scope](002-0.-scope.md) L5-L11 `bd55e85c3f69533e5e57aeee275b91d06afd8261d7c0ef1d0b4dea90b1e9b24e`
+- [003 - 1. Architecture Summary](003-1.-architecture-summary.md) L13-L25 `a6038bb06d79ac1ea88105fd79f951515edc1f4141c8a4f1990b8b4c0b7ad7b9`
+- [004 - 2. PlanUnits](004-2.-planunits.md) L27-L419 `1159fec983b9d4d3541bef9ecc8e266779165bf3b5e3c0e36463892f53b4b634`
+- [005 - Ledger Compile Addendum - pldg-20260616-002](005-ledger-compile-addendum-pldg-20260616-002.md) L421-L511 `db69fb047615785e4e276b8ede1c8031102c31a422efce1f7cef6405f2b022b8`
+- [006 - Semantic Audit Closure Addendum - 2026-06-17](006-semantic-audit-closure-addendum-2026-06-17.md) L513-L673 `0c2b1497673fea66a9dbca7cb4ecd6e865089d8b42f82dd2210607e786a0d68b`
+- [007 - 3. Compilation Coverage](007-3.-compilation-coverage.md) L675-L699 `14bf2b83130780a25da92770a22e0d9c18377ef8bd5feeaad2fd9bb92682d812`
+- [008 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](008-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L701-L758 `158330acb84bad5f8d6fd15f18869e9b249ecf3bf2543b8433a3df22260bc8c7`
+- [009 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](009-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L761-L957 `3def121287b00e7b7dfe6f9dc38f065d3dc858f128ba30846330ec79e2df5763`
+- [010 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](010-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L959-L1032 `8150b44fc03dbf8725e223182a525a084d601b6a820f09684ecfd99e840f835a`
+- [011 - FABLE Residual Planning Ledger Service Cleanup Addendum - 2026-07-07](011-fable-residual-planning-ledger-service-cleanup-addendum-2026-07-.md) L1034-L1303 `adb540bc83ef6e7edda3938639c50a1610f0ff20eb307a0916c36d3d439336a4`
+- [012 - 4. Assistant Deep Plan Ledger Profile](012-4.-assistant-deep-plan-ledger-profile.md) L1305-L1453 `2af5982f6bd3f4fec55e5f6f63db0a8560da5c7511d2d4bf8973989ff32543df`
+- [013 - Additive Correction v4 — One Question Registry Per Run (2026-09-03)](013-additive-correction-v4-one-question-registry-per-run-2026-09-03.md) L1455-L1472 `3f9f0954e1e64f02e580cc14ce93831aeb8a1c64a9b476c03177d24ee0a065c8`
+- [014 - Working Notebook Boundary Addendum (2026-09-05)](014-working-notebook-boundary-addendum-2026-09-05.md) L1474-L1508 `01492ffeca3c9f556554b822e691be9af96767bd57f87213c196fcd751661c89`
+- [015 - External Research Landing Boundary Addendum (2026-09-17)](015-external-research-landing-boundary-addendum-2026-09-17.md) L1510-L1613 `17da92346be583c766c480e790a7d61fa5ba973a94e98f6c209cfcd9ab30ec6e`
+- [016 - Closure Re-Audit And Anchor-Scoped Evidence Addendum (2026-11-04)](016-closure-re-audit-and-anchor-scoped-evidence-addendum-2026-11-04.md) L1615-L1689 `4dbd83929d93b8a52607d7b2e14541bcd25e0d44e15ccf36cf51be15e53730c4`
+- [017 - Legacy Audit Format Rule And Supplemental Closure Addendum (2026-11-05)](017-legacy-audit-format-rule-and-supplemental-closure-addendum-2026-.md) L1691-L1899 `7df3051017a42c87cf35b6b5b3e6e38a2f64e2f86c602604190e84c8d5c97111`

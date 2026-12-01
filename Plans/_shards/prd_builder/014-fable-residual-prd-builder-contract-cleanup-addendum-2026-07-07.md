@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1431-L1546
+Source lines: L1431-L1549
 
-Source SHA256: `07327fc4657c469b747eef651c29a52220f2f31786b2ad6b51f97ae7c3dc0a64`
+Source SHA256: `7185bbcbafdf717b88923aa737113405f27abf20e35aee9841361f5f4cae6886`
 
 ---
 
@@ -56,7 +56,8 @@ canonical_text: >-
   ConflictRecord resolution states and triggers. When the controller's reduction records the conflict (the
   reduction_receipt conflict_refs), and again whenever competing_values[] changes (except under a standing user
   resolution, below) or the conflict is reopened through
-  the resolve command's reopen_conflict route, the tie-break steps after explicit user resolution run in order over the
+  the resolve command's reopen_conflict route (Plans/prd_planning_runtime_contracts.json ui_command_contracts), the
+  tie-break steps after explicit user resolution run in order over the
   claims: higher-authority source_ref, then latest accepted user correction, then higher confidence (compared only when
   every remaining claim has a score). Each step keeps the claims it ranks highest, and a step that ranks no claim above
   another keeps them all; the first step after which every kept claim carries one value selects the kept claims and
@@ -74,6 +75,8 @@ canonical_text: >-
   through cmd.prd_builder.answer.upsert; the resolve command's claims_present guard means at least one unwithdrawn claim. No state is terminal: a reopen, or a
   change to competing_values[] outside a standing user resolution, replaces the current resolution, which stays in its
   receipt.
+  The resolve command's idempotency key fields are conflict_id and resolution_hash (Plans/prd_planning_runtime_contracts.json
+  ui_command_contracts).
   The ConflictRecord resolution_state blocked_requires_user_decision is a blocking conflict for approval.
   PLS-012 uses the same token in its planning-governance closure_status vocabulary. An Approved PRD Pack freezes the
   records it holds, an edit making a new draft.
