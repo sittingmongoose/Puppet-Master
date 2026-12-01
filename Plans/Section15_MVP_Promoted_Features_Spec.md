@@ -4805,7 +4805,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Section15_MVP_Promoted_Features_Spec.md
 canonical_text: >-
-  Terminal restore UI discloses missing transcript backing before transcript-specific review/copy/search and uses exact labels live-restored, /disconnected/review-only, /history/context, and /ephemeral for restored or degraded states.
+  Terminal restore UI discloses missing transcript backing before transcript-specific review/copy/search and uses exact labels live-restored, /disconnected/review-only, /history/context, and /ephemeral for restored or degraded scrollback, where /disconnected/review-only names an earlier session's restored scrollback rather than a state the tab stays in.
   Amended 2026-10-09 (DL-181): in a terminal tab, /disconnected/review-only names the restored scrollback of an
   earlier session that did not survive, not a state the tab stays in. A new session starts below that scrollback on
   its own (SMPFS-180), so the tab is live again; Restart and rerun stay the actions for a session that ended while

@@ -134,7 +134,7 @@ depends_on: [NPLAN-001]
 unblocks: []
 acceptance_criteria:
   - All six exact IDs validate through one owner-DRY request/result/error/availability family with conditional identity, currentness, revision, confirmation, and child-preservation requirements.
-  - Exact commands fail with command_not_registered until central catalog adoption.
+  - Exact commands fail with command_not_registered until central catalog adoption and then report handler_unavailable from their production-intent rows until a native handler exists (UCC-158, UIW-019).
   - Switching Plans restores view state and never pauses/cancels owner work.
   - Migration splits distinct lineage clusters and quarantines ambiguous or cross-Project refs.
 validation_surfaces: [Plans/named_plan_system_contracts.schema.json, Plans/named_plan_system_contract_fixtures.json, lifecycle and migration fixtures]

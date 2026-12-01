@@ -1199,7 +1199,7 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 }
 ```
 
-`stop_reason_code` values consumed by permission-adjacent blocked receipts are `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, and `indeterminate_remote_outcome`. `blocked_reason_code` values are `approval_required`, `policy_denied`, `preflight_failed`, `state_changed`, `domain_sensitive_action`, `secret_required`, `network_forbidden`, `external_side_effect`, and `operation_in_progress`. `budget_kind` values are `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, and `cost`.
+`stop_reason_code` values consumed by permission-adjacent blocked receipts are `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, and `indeterminate_remote_outcome`. `blocked_reason_code` values are the canonical Contracts_V0 family (CV-248): `permission_denied`, `auth_required`, `user_declined`, `headless_ask_denied`, `filesafe_blocked`, `external_side_effect_blocked`, `network_blocked_by_policy`, `host_unreachable`, `host_untrusted`, `replan_required`, `waiting_approval`, `clarification_blocked`, `worktree_conflict`, `dirty_worktree`, `plugin_hook_blocked`, `validation_blocked`, and `remediation_ceiling_exceeded`; this document exposes those values and owns none of them. `budget_kind` values are `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, and `cost`.
 
 **Rules:**
 1. The snapshot is created before `attempt.started` becomes durable; when a run has no narrower attempt record yet, the effective permission snapshot is frozen before run start becomes durable.
@@ -4522,7 +4522,7 @@ plan_unit_id: PS-058
 unit_type: constraint
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "The resolved active-session permission set may be persisted to redb config:v1 under tool_permissions only as a compatibility projection; TOML files remain the durable source of truth."
+canonical_text: "The resolved active-session permission set may be persisted to redb config:v1 under tool_permissions only as a compatibility projection; the durable rule homes are the settings-home Everywhere writer, the Computer home at its execution Server/Host owner, the Project permissions TOML, and the Persona/profile home at its existing owner, and the global user-config TOML stays a read-only projection."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, compatibility, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -9375,7 +9375,7 @@ Each domain decision records approval_scope_key, permission_snapshot_id, target_
 Repairs row `sfk-ea6603b7ef92e31beeee32b4`.
 
 - `stop_reason_code` values: `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, `indeterminate_remote_outcome`.
-- `blocked_reason_code` values: `approval_required`, `policy_denied`, `preflight_failed`, `state_changed`, `domain_sensitive_action`, `secret_required`, `network_forbidden`, `external_side_effect`, `operation_in_progress`.
+- `blocked_reason_code` values are the canonical Contracts_V0 family (CV-248): `permission_denied`, `auth_required`, `user_declined`, `headless_ask_denied`, `filesafe_blocked`, `external_side_effect_blocked`, `network_blocked_by_policy`, `host_unreachable`, `host_untrusted`, `replan_required`, `waiting_approval`, `clarification_blocked`, `worktree_conflict`, `dirty_worktree`, `plugin_hook_blocked`, `validation_blocked`, and `remediation_ceiling_exceeded`; this document exposes those values and owns none of them.
 - `budget_kind` values: `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, `cost`.
 - `attention_required_reason_code` values: `target_selection_required`, `scope_confirmation_required`, `credential_required`, `policy_owner_required`, `manual_review_required`.
 - Transitions: `approval_required -> approved_once|approved_for_session|approved_always|denied`; `permission_snapshot_stale -> refresh_required`; `indeterminate_remote_outcome -> manual_review_required`; `budget_exhausted -> blocked` unless the owner policy grants a bounded extension.

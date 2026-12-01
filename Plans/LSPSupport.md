@@ -667,20 +667,20 @@ Canonical user/state names are `Starting`, `Initializing`, `Ready`, `RestartBack
 
 The `/supervision` boundary is `LspSupervisor` plus `DocumentStore`: `/document-pane` surfaces, editor tabs, chat virtual documents, restore/reload, and `/revert` all consume the same authoritative buffer and pending-sync state. LSP never reads a second document authority for an open file, and `didSave` is emitted only after the shared document store records a successful save for the current version.
 
-States: `stopped → starting → initializing → ready → degraded → stopping → crashed`
+States: `Stopped → Starting → Initializing → Ready → Degraded → ShuttingDown → Stopped`, with `RestartBackoff` between an unexpected crash and the restart; a crash is a reason on `RestartBackoff` or `Stopped`, never a state of its own.
 
 | From | To | Trigger | Action |
 |---|---|---|---|
-| stopped | starting | file opened matching server's language | spawn server process |
-| starting | initializing | process started, stdio connected | send `initialize` request |
-| initializing | ready | `initialized` notification received | enable capabilities |
-| ready | degraded | server error / timeout / partial failure | reduce capabilities, show warning |
-| degraded | ready | server recovers / error clears | restore full capabilities |
-| ready | stopping | last file of language closed / user request | send `shutdown` + `exit` |
-| stopping | stopped | server process exits | cleanup resources |
-| any | crashed | server process dies unexpectedly | log error, attempt restart |
-| crashed | starting | auto-restart (max 3 attempts, backoff 2s/4s/8s) | respawn |
-| crashed | stopped | restart limit exceeded | show error, require manual restart |
+| Stopped | Starting | file opened matching server's language | spawn server process |
+| Starting | Initializing | process started, stdio connected | send `initialize` request |
+| Initializing | Ready | `initialized` notification received | enable capabilities |
+| Ready | Degraded | server error / timeout / partial failure | reduce capabilities, show warning |
+| Degraded | Ready | server recovers / error clears | restore full capabilities |
+| Ready | ShuttingDown | last file of language closed / user request | send `shutdown` + `exit` |
+| ShuttingDown | Stopped | server process exits | cleanup resources |
+| any | RestartBackoff | server process dies unexpectedly | log error, attempt restart |
+| RestartBackoff | Starting | auto-restart (max 3 attempts, backoff 2s/4s/8s) | respawn |
+| RestartBackoff | Stopped | restart limit exceeded | show error, require manual restart |
 
 Resource limits:
 - max memory per server is configurable, default `512MB`
@@ -3637,7 +3637,7 @@ plan_unit_id: LSPS-047
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: The LSP lifecycle uses canonical user/state names and lower-level state transitions from stopped through ready, degraded, stopping, crashed, and restart, with resource limits for server memory and request CPU time.
+canonical_text: The LSP lifecycle uses canonical user/state names and lower-level state transitions through Starting, Initializing, Ready, Degraded, ShuttingDown, Stopped and RestartBackoff, with a crash recorded as a reason, with resource limits for server memory and request CPU time.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, routing, or implementation constraints rather than direct GUI presentation.
 split_recommended: true
@@ -6260,7 +6260,7 @@ plan_unit_id: LSPS-096
 unit_type: requirement
 status: accepted
 owner_doc: Plans/LSPSupport.md
-canonical_text: Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot and stored under the planned LSP snapshots evidence location or embedded in gate report artifacts. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced from the gate report; the snapshots directory location is retired.
+canonical_text: Whenever the LSP gate runs, pass or fail, it captures and attaches an LSP diagnostics snapshot as evidence, referenced as lsp_snapshot and stored as a typed evidence record in the evidence store (SP-339, SP-345), cited from the gate report. Amended 2026-10-31 (DL-270) - the snapshot is a typed evidence record in the evidence store (SP-339, SP-345), referenced from the gate report; the snapshots directory location is retired.
 gui_related: false
 gui_classification_reason: The unit defines LSP runtime, protocol, registry, verification, evidence, or implementation constraints rather than direct GUI presentation.
 split_recommended: false

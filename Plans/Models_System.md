@@ -1303,7 +1303,7 @@ ContractRef: ContractName:Plans/Prompt_Pipeline.md, ContractName:Plans/storage-p
 
 Child effort resolution order:
 1. explicit child effort request
-2. child Persona or task preference
+2. child task preference (a Persona supplies no effort source under DL-476)
 3. weak parent hint
 4. target-surface default
 
@@ -1693,7 +1693,7 @@ plan_unit_id: MS-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Provider/model concerns use active, acknowledged, resolved, dismissed, resolution_kind, and accepted_risk.
+canonical_text: Provider/model concerns use the four lifecycle states active, acknowledged, resolved and dismissed, with concern resolution_kind values fixed, accepted_risk, superseded, merged, split, invalidated, obsoleted_by_patch and obsoleted_by_recovery (CV-063).
   Consumers may disclose proceed, block, retry, and confirmation semantics but do not own selection policy.
 gui_related: true
 gui_classification_reason: The unit includes user confirmation and concern disclosure behavior that can surface in GUI flows.

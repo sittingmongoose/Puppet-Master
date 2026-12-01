@@ -537,7 +537,7 @@ plan_unit_id: HITL-004
 unit_type: requirement
 status: accepted
 owner_doc: Plans/human-in-the-loop.md
-canonical_text: The canonical HITL contract remains a blocked-runtime overlay with run_id, node_id, blocked_sequence, optional attempt_id, blocked_reason_code, ordered allowed_action_ids, approval_scope_key, optional detail_ref, and optional approver_identity; blocked_sequence is the canonical approval anchor and action_available rows derive from the same blocked-runtime action set.
+canonical_text: The canonical HITL contract remains a blocked-runtime overlay with run_id, node_id, blocked_sequence, optional attempt_id, concern_reason, ordered allowed_action_ids, approval_scope_key, optional detail_ref, and optional approver_identity; blocked_sequence is the canonical approval anchor and action_available rows derive from the same blocked-runtime action set.
 gui_related: false
 gui_classification_reason: This unit defines runtime request fields and identity semantics rather than GUI presentation.
 split_recommended: false
@@ -2169,7 +2169,7 @@ plan_unit_id: HITL-032
 unit_type: requirement
 status: accepted
 owner_doc: Plans/human-in-the-loop.md
-canonical_text: Waiting for approval is a blocked state with blocked_reason_code=waiting_approval; approval resolution emits node.prerequisite_resolved and wakes scheduling in the same cycle, valid safe points default to Retry from safe point for mutation-capable attempts, Start fresh attempt is the explicit alternative when no valid safe point exists or policy forbids restore, and Skip remains a separate graph policy action that never masquerades as success.
+canonical_text: Waiting for approval is a blocked state with concern_reason=waiting_approval; approval resolution emits node.prerequisite_resolved and wakes scheduling in the same cycle, valid safe points default to Retry from safe point for mutation-capable attempts, Start fresh attempt is the explicit alternative when no valid safe point exists or policy forbids restore, and Skip remains a separate graph policy action that never masquerades as success.
 gui_related: true
 gui_classification_reason: This unit defines visible rerun affordances and event semantics after approval resolution.
 split_recommended: false

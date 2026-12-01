@@ -309,7 +309,7 @@ ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/storage-plan
 ##### Resource disposal and health monitoring
 
 Runtime teardown is an owned lifecycle contract, not best-effort cleanup:
-- PM closes DB handles, MCP sessions, terminal shells, temporary files, and owned subprocess groups in a deterministic teardown order
+- PM closes DB handles, MCP sessions, the terminal shells the run owns that no terminal tab shows, temporary files, and owned subprocess groups in a deterministic teardown order; a terminal shown as a tab, whether a human or an agent opened it, is never closed by run teardown, and a `detach: true` bash process survives it
 - a failed teardown step emits a structured diagnostic; PM MUST NOT silently reuse poisoned process state or abandoned shell/session state
 - helper restarts mint new helper/runtime identity for the restarted process instead of pretending continuity through a crashed or leaked subprocess
 

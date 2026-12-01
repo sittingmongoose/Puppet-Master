@@ -5926,8 +5926,8 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe emits a structured event for every block or approved override into the canonical
-  seglog EventRecord stream; filesafe-events.jsonl is only a derived projector or diagnostic
-  mirror and not an authoritative append log.
+  seglog EventRecord stream; filesafe-events.jsonl is a retired name (DL-270, SP-339) whose derived projector or diagnostic
+  mirror role is lineage only; it is not an authoritative append log.
 gui_related: false
 gui_classification_reason: >-
   This unit defines canonical event-stream authority.
@@ -8957,9 +8957,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  The BashGuard event logging helper logs blocked commands through EventLogger by building a
-  FileSafeEvent with bash_guard_block event type, a 40-character command preview, matched
-  pattern, optional agent, timestamp, and asynchronous log_filesafe_event call.
+  The BashGuard logging helper is lineage only: live blocked-command logging emits `filesafe.command_denied` through the event-stream owners F2-055 to F2-057, with the command preview taken as `chars().take(100)` as section 11.5 shows, not `bash_guard_block` and a 40-character preview. The lineage example includes the matched pattern, optional agent, timestamp, and asynchronous log_filesafe_event call.
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend blocked-command logging helper behavior.
@@ -9992,7 +9990,7 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner guard runtime rules initialize guards in BaseRunner::new, share guards through Arc,
   log errors through existing logging infrastructure into the canonical event stream, treat
-  filesafe-events.jsonl as a derived mirror only, and fail closed with
+  filesafe-events.jsonl as a retired name whose derived mirror only status is lineage, never written (DL-270), and fail closed with
   GuardError::SymlinkResolution on canonicalize errors without unresolved-path fallback.
 gui_related: false
 gui_classification_reason: >-
@@ -10578,7 +10576,7 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Assistant Chat shows a persistent warning chip when YOLO is enabled and FileSafe guards are active, renders blocked
-  commands as inline approval cards with orange border and actions to approve once or approve and add to list,
+  commands as inline approval cards that show their state with a tinted surface and a text label and offer actions to approve once or approve and add to list,
   auto-dismisses after 60 seconds, logs blocked commands, and shows terminal blocked output in red with the FileSafe
   prefix.
   Amended 2026-10-09 (DL-181, DL-184): the terminal's blocked line is shown for a command an agent sent that FileSafe
@@ -10885,9 +10883,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe history is canonical in seglog; snapshots, dashboards, diagnostic mirrors, and
-  filesafe-events.jsonl are derived or rebuildable projections and must not become a competing
-  owner store.
+  FileSafe history is canonical in seglog; snapshots, dashboards and diagnostic mirrors are derived or rebuildable projections and must
+  not become a competing owner store; filesafe-events.jsonl is a retired name (DL-270) and no
+  longer a derived projection.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual

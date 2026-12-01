@@ -2212,6 +2212,7 @@ preserved_exact_tokens:
 negative_constraints:
 - Gemini media routing must not collapse into stale key-backed, mixed-account, or key-exception-only shorthand.
 compatibility_only_notes:
+- "The preserved tokens `gemini_cli`, `Gemini CLI OAuth` and the key-backed shorthand stay source-lineage display tokens only and are never routing rungs, because section 2.4 and AC-MED13A retire Gemini CLI media routes."
 - Legacy shorthand for non-Cursor Gemini media is obsolete; current routing is provider/model generated_media_routes[].
 stale_retired_dispositions:
 - Stale-canon cleanup retires key-backed, mixed-account, key-exception-only, and Gemini-default media wording.
@@ -4972,6 +4973,7 @@ preserved_exact_tokens:
 - BACKEND_UNSUPPORTED
 negative_constraints: []
 compatibility_only_notes:
+- "`image MUST remain enabled via Cursor-native generation` is source-lineage only: Cursor generated-media output stays disabled or capability-gated until Cursor's own generated-media route is verified, as MGAC-069 and MGAC-070 require."
 - The old "Cursor with valid Gemini API key and/or OAuth account" criterion is retired source-lineage.
 stale_retired_dispositions:
 - Gemini credentials no longer enable Cursor-native image generation.
@@ -6752,10 +6754,10 @@ Repairs row `sfk-471e24039fccbc4a5c93be12`.
 
 Repairs row `sfk-a8643ebdc180e70129845574`.
 
-- Generated media persistence writes to `artifact.tmp:{artifact_id}` first and promotes to the final artifact path only after provider output, metadata, and receipt are all durable.
-- On persistence failure after partial provider output, PM emits `media.artifact_cleanup_required` with `artifact_id`, `route_id`, `partial_path`, `cleanup_reason_code`, and `created_at_utc`.
+- Generated media persistence writes each output's payload bytes to the append-only payload store first and acknowledges the seglog result record only after provider output, metadata, and receipt are all durable (SP-337, SP-336).
+- On persistence failure after partial provider output, PM emits `media.artifact_cleanup_required` with `artifact_id`, `route_id`, `uri` (its `artifact://` payload ref), `cleanup_reason_code`, and `created_at_utc`.
 - Cleanup reason codes are `provider_stream_interrupted`, `metadata_write_failed`, `receipt_write_failed`, `quota_write_failed`, and `user_cancelled_after_partial`.
-- The UI must show "Cleanup required" only until the temp artifact is deleted, quarantined, or promoted with an explicit operator action.
+- The UI must show "Cleanup required" only until the partial payload is deleted or quarantined with an explicit operator action.
 
 ### Cursor Image Generation Support-State Rule
 

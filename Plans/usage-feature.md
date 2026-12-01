@@ -603,7 +603,7 @@ Rules:
 - `billing_cycle` means quota pressure is tied to the plan or billing period rather than a short cooldown.
 - `session_only` means PM has authoritative session/tool stats from the local runtime but no durable provider quota window.
 - `unknown` means the UI may show inferred/estimated usage only if it labels the evidence source and avoids pretending to know reset semantics.
-- `MiniMax Coding Plan` is modeled as `MiniMax` direct-provider usage metadata with a fixed 5-hour window plus explicit remains endpoint from official docs. The Usage view must preserve that provider-specific `fixed_reset` evidence instead of flattening it into a generic 5h column.
+- `MiniMax M Plan` (formerly `MiniMax Coding Plan`, a search alias under DL-259) is modeled as `MiniMax` direct-provider usage metadata with a fixed 5-hour window plus explicit remains endpoint from official docs. The Usage view must preserve that provider-specific `fixed_reset` evidence instead of flattening it into a generic 5h column.
 
 ContractRef: ContractName:Plans/Multi-Account.md, ContractName:Plans/Models_System.md, ContractName:Plans/storage-plan.md
 
@@ -1206,8 +1206,7 @@ negative_constraints:
 - Usage consumes Executor_Protocol blocked/runtime recovery ownership outcomes without inventing a separate authority.
 preserved_contractrefs: []
 compatibility_only_notes: []
-stale_retired_dispositions:
-- 'Usage freshness is a user-trust requirement: stale values must be visibly marked with `Last updated` and an explicit `Refresh` action.'
+stale_retired_dispositions: []
 owner_hints:
 - Plans/usage-feature.md
 ```
@@ -2354,7 +2353,7 @@ plan_unit_id: UF-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/usage-feature.md
-canonical_text: Usage backend inputs follow a hierarchy of canonical usage projections and redb rollups over seglog first, supported provider/runtime outputs second, and compatibility mirrors such as usage.jsonl or retired side files only as noncanonical migration/debug inputs. Amended 2026-10-31 (DL-270), usage.jsonl is retired (SP-339); only a one-time legacy import reads it, and it is not a debug input. Retired side files stay noncanonical migration inputs.
+canonical_text: Usage backend inputs follow a hierarchy of canonical usage projections and redb rollups over seglog first, supported provider/runtime outputs second, and compatibility mirrors stay noncanonical migration inputs only. Amended 2026-10-31 (DL-270), usage.jsonl is retired (SP-339); only a one-time legacy import reads it, and it is not a debug input. Retired side files stay noncanonical migration inputs.
 gui_related: false
 gui_classification_reason: The unit preserves backend storage/input hierarchy and source attribution rather than visual presentation.
 split_recommended: true
@@ -7630,7 +7629,7 @@ status: accepted
 owner_doc: Plans/usage-feature.md
 canonical_text: >-
   DL-270, Jared's card 7 note and his follow-up answer. The Usage page and every usage widget read redb rollups
-  that update as each usage.event lands: totals, windows and charts never scan raw events, and the Ledger's list
+  that update as each usage.event lands: page and widget totals, windows and charts never scan raw events; the analytics scan writes, rebuilds and backfills derived rollups from the Parquet archive and unsealed seglog tail (SP-341), and the Ledger's list
   pages through usage records by index. Detailed usage records follow the existing Keep usage history for setting,
   ai.usage.usage-retention (30 days, 90 days by default, 180 days, 1 year or unlimited), in the event log and in
   SP-341's Parquet archive alike, where SQL can query them. Daily usage totals per account, provider and model,

@@ -1090,7 +1090,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Three prior models are superseded. BrainStorm as a hidden routed overlay migrates into a brainstorm
+  Four prior models are superseded: BrainStorm as a hidden routed overlay, Multi-Pass Review, Crew as an On/Off switch, and Grill Me as a participant (DL-218, MIG-021). BrainStorm as a hidden routed overlay migrates into a brainstorm
   CollaborativeRun with a synthesized definition and recoverable participants, marking the remainder
   unrecoverable in the receipt and fabricating no proposal, vote, or dissent. The retirement of Multi-Pass
   Review is reversed: legacy fixed Pass 1/2/3 structures migrate to a review run with three reviewer

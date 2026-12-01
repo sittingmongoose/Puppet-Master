@@ -8863,8 +8863,7 @@ canonical_text: 'D8–D13, G5–G7/G10. UCC-210 declares cmd.work.stop, cmd.work
   ui.work_quit.* (select/cancel), ui.project_switcher.* (open/close), ui.settings.pip_editor.* (open/close/replay),
   plus ui.work_quit.open to draft the quit dialog. They write no durable/runtime state, carry return focus/scope
   and release timers/subscriptions/copies. cmd.work.clear_finished is a navigation_wrapper with view-local
-  hiding, not record deletion. All settings hosts use preview/apply. No Home panel-tab command or panel shortcut
-  in this build. ProcessFacts and command request/result/error fixtures are static contracts; new input/completion
+  hiding, not record deletion. All settings hosts use preview/apply. Home panel tabs are the DL-180 to DL-183 family: cmd.panel_tab.open, close, rename, move, keep, pin, unpin and reopen_closed as command rows, with ui.panel_tab.activate as view state (CS-100, UCC-200), and no second panel-tab command or shortcut exists. ProcessFacts and command request/result/error fixtures are static contracts; new input/completion
   event candidates remain non-emitting until Event Authority. B2: ui.project_switcher.all_projects is the typed
   local action that focuses the existing Projects page route tab_id projects. It never misuses cmd.panel.switch,
   which is only a rail side-panel shell action. D10/D13/G4: Requests carry explicit scope_kind under the existing

@@ -82,7 +82,7 @@ acceptance_criteria:
   - Lineage refs remain available for navigation and audit without producing grouping.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: cross_source_or_cross_thread_todo_grouping
 reasoning_tier: standard
 context_scope: todo_runtime_list_scope
@@ -128,7 +128,7 @@ acceptance_criteria:
   - A parent or dependency cycle is rejected with a typed error.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: unbounded_todo_leaf_or_cyclic_graph
 reasoning_tier: standard
 context_scope: todo_runtime_hierarchy
@@ -170,7 +170,7 @@ acceptance_criteria:
   - A parent cannot complete while a child is unfinished.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: single_current_item_assumption
 reasoning_tier: high
 context_scope: todo_runtime_concurrency
@@ -214,7 +214,7 @@ acceptance_criteria:
   - blocked always names its owner condition.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: verification_status_reintroduced
 reasoning_tier: high
 context_scope: todo_runtime_status_enum
@@ -268,7 +268,7 @@ acceptance_criteria:
   - Every accepted change validates against the current graph.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: whole_list_model_authority
 reasoning_tier: high
 context_scope: todo_runtime_controller
@@ -313,7 +313,7 @@ acceptance_criteria:
   - Five item changes emit five separate status events.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: unreceipted_or_bulk_completion
 reasoning_tier: high
 context_scope: todo_runtime_transitions
@@ -356,7 +356,7 @@ acceptance_criteria:
   - Concurrent in-progress items are individually visible.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
   - node tests/activity-detail-verify.mjs
 risk_class: done_section_or_transcript_todo_card
 reasoning_tier: standard
@@ -401,7 +401,7 @@ acceptance_criteria:
   - A constrained adapter is disclosed as constrained, never as full control.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: provider_native_todo_authority_transfer
 reasoning_tier: high
 context_scope: todo_runtime_provider_reconciliation

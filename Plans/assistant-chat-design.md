@@ -5556,7 +5556,7 @@ plan_unit_id: ACD-037
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: The PT budget matrix is the deterministic first-implementation ceiling/default baseline, including Plan budgets 2, 4, and 6, Deep Plan budgets 4, 6, and 8, web-research rules, and primary or official source preference for platform-capability research.
+canonical_text: The PT budget matrix is the deterministic first-implementation ceiling/default baseline over the six strategies, including Plan ceilings Quick 3, Standard 6 and Thorough 8, Deep Plan ceilings Thorough 10, Exhaustive 15 and BrainStorm 20, the 25-question Grill Me extension, the web-research rules, and primary or official source preference for platform-capability research (Assistant_Plan_Runtime.md QMAX-001..004).
 gui_related: false
 gui_classification_reason: Budget ceilings and research-source posture are planning workflow constraints, not GUI implementation.
 depends_on: [ACD-035, ACD-036]

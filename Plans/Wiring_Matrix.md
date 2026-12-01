@@ -1333,7 +1333,7 @@ plan_unit_id: WM-012
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: 'Blocked/unblocked wiring rows cover `node.blocked`, `node.unblocked`, `wizard.blocked`, and `wizard.unblocked` with legacy aliases `run.node_blocked` and `run.node_unblocked`, producing blocked projections for Run Graph, assistant chat, dashboard counts, and storage.'
+canonical_text: "Blocked/unblocked wiring rows cover `node.blocked`, `node.unblocked`, `wizard.blocked`, and `wizard.unblocked` with legacy aliases `run.node_blocked` and `run.node_unblocked`, producing blocked projections for Run Graph, assistant chat, dashboard counts, and storage, where `wizard.blocked` holds no blocked state of its own and is read through CV-233's route_target plus blocked/remediation identity."
 gui_related: true
 gui_classification_reason: 'The unit routes blocked/unblocked events to visible Run Graph, chat, and dashboard consumers.'
 split_recommended: false
@@ -3985,7 +3985,7 @@ acceptance_criteria:
     from the rail into a panel, splitting by dragging a tab to a panel edge (or the tab menu's Split right
     or Split down) and adding a widget to the dashboard tab (amended 2026-10-10, DL-186
   : Upcoming resets added to the Home dashboard, then moved or resized there); no step asks the learner to
-    move or dock the chat. Planning retains at least half of meaningful actions and dwell, accepts a genuine
+    move or dock the chat. Planning retains about half of meaningful actions and dwell, accepts a genuine
     edited answer, changes only the dependent consequence, and leaves unsure choices unresolved.
 - ELI5 is at the top beside Pause and Skip; `ui.guided_tour.toggle_eli5` changes the shared general.interaction.mode
   preference and never rewrites the Teacher example answer. The same-answer ELI5 checkpoint is never satisfied

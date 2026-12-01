@@ -1625,7 +1625,7 @@ classification. `questions_remaining == 0` on its own never disables Build.
 ```text
 pm.assistant_plan.question_budget_projection.v1
   workflow_id                the planning run this counter belongs to
-  strategy                   quick|standard|thorough|deep_thorough|deep_exhaustive|brainstorm
+  strategy                   quick|standard|thorough|deep_thorough|deep_exhaustive|deep_brainstorm
   base_limit                 3|6|8|10|15|20 from Settings
   grill_me_enabled           boolean
   grill_me_extension         25 from Settings

@@ -349,13 +349,13 @@ Acceptance criteria:
 Provider/A2A stream normalization MUST preserve canonical wake reasons and attempt continuity.
 
 ### Required mappings
-- completion -> `wake_reason = node_completed` or `verification_completed` as applicable
+- completion -> `wake_reason = verification_completed` as applicable
 - approval/input resolution -> `wake_reason = approval_resolved` or `clarification_resolved`
 - auth recovery -> `wake_reason = auth_recovered`
 - startup recovery -> `wake_reason = startup_recovered`
 - watchdog defensive recheck -> `wake_reason = watchdog_recheck` only as a non-primary defensive wake; correctness still comes from event-driven prerequisite, auth, startup, and remediation wakes.
 - backoff expiry -> `wake_reason = backoff_expired`
-- remediation completion -> `wake_reason = remediation_completed`
+- remediation completion -> `wake_reason = remediation_resolved`
 - replan application -> `wake_reason = replan_applied`
 
 ### Continuity rule

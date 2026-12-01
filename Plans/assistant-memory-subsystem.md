@@ -3428,11 +3428,7 @@ unit_type: command_contract
 status: accepted
 owner_doc: Plans/assistant-memory-subsystem.md
 canonical_text: >-
-  Typed payload definitions (DL-333) for the twelve cmd.chat.memory.* commands that
-  UI_Command_Catalog UCC-084 and UCC-085 register and UCC-230 routes to this doc: the Gist Review
-  actions verify, edit, pin, discard, toggle_auto_save_unverified and preview_capsule, and the
-  maintenance commands rebuild_lexical_index, rebuild_semantic_index, verification_sweep,
-  dedup_sweep, summarize_monthly and prune_archive. The definitions block below gives each command
+  Typed payload definitions (DL-333, DL-475) for the fourteen cmd.chat.memory.* commands that UI_Command_Catalog UCC-084 and UCC-085 register and UCC-230 routes to this doc: the Gist Review actions verify, edit, pin, discard, toggle_auto_save_unverified and preview_capsule, the DL-475 add and delete, and the maintenance commands rebuild_lexical_index, rebuild_semantic_index, verification_sweep, dedup_sweep, summarize_monthly and prune_archive. The definitions block below gives each command
   its args, owner request and owner result in pm.command_payload_definitions.v1, with error and
   disabled-reason codes narrowed from the overlay's closed sets. DL-402 binds monthly summary and
   prune archive to archive-only: a memory is deleted only when the user deletes it, originals keep

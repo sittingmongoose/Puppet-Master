@@ -984,7 +984,7 @@ preserved_exact_tokens:
   - "compiler contract"
 negative_constraints:
   - Do not let Run Graph decide dispatch or completion authority.
-  - Do not hide failed verification cycles or repair markers.
+  - "RETIRED BY DL-478: the failed-verification-cycle and repair-marker constraint is retained as source lineage only and creates no live obligation."
 owner_hints:
   - Plans/Run_Graph_View.md
   - Plans/Orchestrator_Page.md

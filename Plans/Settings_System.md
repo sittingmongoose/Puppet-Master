@@ -2384,7 +2384,7 @@ ContractRef: ContractName:Plans/settings_system_contracts.schema.json, ContractN
 
 Minimum production coverage includes:
 
-- Draft 2020-12 meta-schema validation, fixture-pack validation, every positive record, every negative rejection, exact five-command/five-route-action registries, exact 38-manager census, three named visible-state projections, and exact 80-token command-disposition census;
+- Draft 2020-12 meta-schema validation, fixture-pack validation, every positive record, every negative rejection, exact five-command/six-route-action registries, exact 38-manager census, three named visible-state projections, and exact 80-token command-disposition census;
 - inventory/schema census: unique live IDs counted from `Plans/settings_inventory.json`, 12 categories, no demo `value`, `status`, or `src` fields;
 - exact wide and responsive host geometry at and around 1180, 960, 720, and 320 pixels;
 - level isolation, resolved first paint, saved/copy own-value precedence, pre-claim ephemeral Basic Dark, zero-Project shared/device writes, and exact missing-Project-target rejection;

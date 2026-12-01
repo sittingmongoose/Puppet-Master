@@ -61,7 +61,7 @@ Generic API key, HTTP auth, OAuth 2.0, OpenID Connect, and mTLS mechanisms are t
 
 ### OAuth device-code flow contract
 
-The `github_api` realm uses GitHub OAuth device flow only for constrained local/headless contexts. The app must have device flow enabled before PM presents this route.
+The `github_api` realm uses the GitHub OAuth device code flow as its default auth flow, in ordinary desktop sign-in as well as constrained local/headless contexts. The app must have device flow enabled before PM presents this route.
 
 Device-code steps:
 1. Start auth with `POST https://github.com/login/device/code`, passing `client_id` and requested space-delimited `scope`.

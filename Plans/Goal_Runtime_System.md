@@ -28,7 +28,7 @@ Goal Runtime owns:
 - the rule that one model response ending is not Goal completion;
 - the rule that a manual Stop, Pause, or Cancel defeats every automatic continuation and resume path until the user explicitly resumes;
 - the authority split between direct user editing and agent-proposed replacement;
-- the six `cmd.chat.goal.*` command contracts in section 8 and the `goal.*` event family in section 10.
+- the six `cmd.chat.goal.*` mutation command contracts plus the navigation-only `cmd.chat.goal.open_editor` command in section 8, and the `goal.*` event family in section 10.
 
 Goal Runtime does not own:
 

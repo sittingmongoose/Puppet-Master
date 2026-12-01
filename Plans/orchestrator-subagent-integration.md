@@ -6441,20 +6441,7 @@ This packet does not introduce a file-lease system.
 
 The orchestrator is the primary consumer of event-driven wakeups.
 
-Required `wake_reason` values consumed by Orchestrator:
-- `node_finished`
-- `prerequisite_resolved`
-- `verification_finished`
-- `approval_resolved`
-- `clarification_resolved`
-- `remediation_finished`
-- `backoff_expired`
-- `capacity_changed`
-- `restore_recovery_finished`
-- `replan_patch_applied`
-- `auth_recovered`
-- `startup_recovered`
-- `watchdog_recheck`
+Required `wake_reason` values consumed by Orchestrator, from the closed canonical set: `prerequisite_resolved`, `approval_resolved`, `clarification_resolved`, `auth_recovered`, `startup_recovered`, `backoff_expired`, `verification_completed`, `remediation_resolved`, `safe_point_restored`, `capacity_available`, `replan_applied`, and `watchdog_recheck`.
 
 Required cascade rule:
 - direct dependents of newly completed nodes are reevaluated immediately
@@ -6523,7 +6510,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Decisio
 | `blocked_reason_code` | `filesafe_blocked` | no | none | no | no | blocked with approve-once / allowlist CTA when allowed |
 | `blocked_reason_code` | `external_side_effect_blocked` | no | none | no | no | blocked; preserve local work |
 | `failure_class` | `auth_expired` | refresh once, then no | immediate after refresh | no | no | block pending re-auth if refresh cannot recover |
-| `failure_class` | `storage_io` | no | none | no | no | hard fail |
+| `failure_class` | `storage_io` | no executor-level retry; adapter retries follow `storage_io_class` (`interrupted` at most three immediate, `transient_busy` one after 250 ms, every other class none) | none | no | no | hard fail once the adapter budget is exhausted |
 | `failure_class` | `graph_integrity` | no | none | no | no | hard fail |
 | `blocked_reason_code` | `replan_required` | no | none | no | no | blocked until patch applied |
 
@@ -9146,7 +9133,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: >-
-  Single-subagent execution builds the invocation, marks the agent operation active, executes through the platform runner with the selected subagent, extracts file operations from output, updates coordination files, and returns SubagentOutput.
+  Single-subagent execution builds the invocation, marks the agent operation active, executes through the platform runner with the selected subagent, extracts file operations from output, emits the canonical seglog/redb coordination records (OSI-271), and returns SubagentOutput, writing no active-agents.json or .puppet-master/state/*.json coordination file (SP-339, DL-270).
 gui_related: false
 gui_classification_reason: This unit covers backend invocation and coordination updates, not GUI behavior.
 split_recommended: false
@@ -25088,8 +25075,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: >-
-  Preserve the `AgentCommunicator` example using `message_board_file`, `AgentCoordinator`, and `.puppet-master/state/agent-messages.json`,
-  with load/save behavior analogous to coordination state locking as source-lineage example code, not as canonical persistence.
+  Preserve the `AgentCommunicator` example using `message_board_file`, `AgentCoordinator`, and `.puppet-master/state/agent-messages.json` as source-lineage example code only: no state file is written (SP-339, DL-270), and crew-board coordination is read through pm export and the in-app record inspector (OSI-245).
 gui_related: false
 gui_classification_reason: This unit covers backend placement and storage-path examples rather than GUI presentation.
 split_recommended: false

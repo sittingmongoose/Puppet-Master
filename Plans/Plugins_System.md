@@ -332,7 +332,7 @@ All hooks return one of the following actions:
 |--------|---------|
 | `Continue` | Proceed with the pipeline unchanged. |
 | `Continue(modified)` | Proceed with the modified payload. The next hook in the chain receives the modified version. |
-| `Block(reason)` | Abort the pipeline. Only applicable to `tool.execute.before`. The reason is returned to the agent as an error. |
+| `Block(reason)` | Abort the pipeline. Only applicable to the execution-flow hooks `pre_tool_invoke`, `pre_attempt_start` and `pre_node_dispatch`. The reason is returned to the agent as an error. |
 | `Allow` | Auto-approve (only for `permission.ask`). |
 | `Deny(reason)` | Auto-deny (only for `permission.ask`). |
 | `InjectContext(items)` | Append context items (only for `session.compacting`). |
@@ -2735,7 +2735,7 @@ plan_unit_id: PLUG-041
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; no plugin.* EventRecord identity is currently admitted, and any future Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
+canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; the plugin.* identities registered by DL-2352 (plugin.loaded), DL-2353 (plugin.permission.override) and DL-2354 (plugin.tool.collision) are admitted families whose producers still require owner adoption, and any further Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
