@@ -5,16 +5,16 @@
   "canonical_plan_docs_modified": false,
   "conversion_performed": false,
   "coverage_disposition_type_counts": {
-    "already_standardized_existing_planunits": 16499
+    "already_standardized_existing_planunits": 16501
   },
-  "coverage_rows": 16499,
+  "coverage_rows": 16501,
   "coverage_status_counts": {
-    "already_standardized_existing_planunits": 16499
+    "already_standardized_existing_planunits": 16501
   },
   "doc_count": 96,
   "docs_still_source_preserving_count": 0,
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-01T04:30:09Z",
+  "generated_at_utc": "2026-12-01T18:55:47Z",
   "governance_seal_required": true,
   "historical_artifacts_modified": false,
   "implementation_files_created": false,
@@ -31,11 +31,11 @@
     "No new conversion, product implementation, runtime verification, readiness, or production certification is claimed."
   ],
   "pilot_status": "pass",
-  "plans_manifest_sha256": "ee3c343d2d5baf352cc6075c447d47417062b784c6a4e973643f7f1e9a0a4824",
+  "plans_manifest_sha256": "55a34fa6def34fcdbc434fddac3d33b21babb76a744d4d7f5ffd18332745e0fa",
   "pre_conversion_preserved_in_place_rows": 0,
   "production_build_tasks_created": false,
   "residual_source_preserving_plan_units": [],
-  "run_id": "pds-20261201-001-current-planunit-snapshot",
+  "run_id": "pds-20261201-003-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.current_snapshot_final_summary.v1",
   "shard_check_status": "not_asserted_by_snapshot",
   "snapshot_mode": "current_planunit_state_snapshot",
@@ -47,7 +47,7 @@
   "status": "COMPLETE",
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261130-001-current-planunit-snapshot"
+    "pds-20261201-002-current-planunit-snapshot"
   ],
   "unique_live_plan_unit_count": 9636,
   "vague_pre_conversion_rows": 0
