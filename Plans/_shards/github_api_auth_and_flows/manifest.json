@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-13T00:34:44Z",
+  "generated_at_utc": "2026-12-01T17:38:53Z",
   "index_path": "Plans/_shards/github_api_auth_and_flows/00-index.md",
-  "index_sha256": "d4dcd5cb383047b5c3f106230dc01a251142f7f7e7965a035b4f3fa63ae0b32d",
+  "index_sha256": "eeef29e9ae3edacb436ebe9fc4c4f5870774d82595f5e6138fd856cb20a6d69f",
   "manifest_path": "Plans/_shards/github_api_auth_and_flows/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/github_api_auth_and_flows/001-preamble.md",
-      "sha256": "efea56ea1c5fa270fc4525ef429dfee0c33890e45a4bdea46abb7057ba07fbd2",
+      "sha256": "d1038e4252ecdc06b1dc9dd4ab6ed7cbf7c49b083c840cf91b79e6016e3372f7",
       "shard_id": "001",
       "source_line_end": 39,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/github_api_auth_and_flows/002-change-summary.md",
-      "sha256": "8192ffa6a45e5cf55e61f7f2b236db189d71d323dd154eecdf5cc414914ef0b9",
+      "sha256": "8c0f9e1367886fdfa89dd541d96bce3bf695c3a581ec7f1c5d3ccd980a55b751",
       "shard_id": "002",
       "source_line_end": 45,
       "source_line_start": 41,
@@ -26,7 +26,7 @@
     {
       "heading": "Purpose",
       "path": "Plans/_shards/github_api_auth_and_flows/003-purpose.md",
-      "sha256": "174c455cccf29f89545733d57d0ec861253abdd1b22968c403a3fc74c7ff558e",
+      "sha256": "2a95ae512173c02d4dbeee6827fb04523f2312ce43305fb23b1886c1c6592c03",
       "shard_id": "003",
       "source_line_end": 107,
       "source_line_start": 47,
@@ -35,7 +35,7 @@
     {
       "heading": "Canonical data-shape reconciliation",
       "path": "Plans/_shards/github_api_auth_and_flows/004-canonical-data-shape-reconciliation.md",
-      "sha256": "d953e15f4d7f09b50cf6533d0c38d5ac4a897234abfffe41d85ddbf64b4c7d60",
+      "sha256": "145d96b55a277828c099d334ba4f7912a09da31010aa78e3a3a33655e6792126",
       "shard_id": "004",
       "source_line_end": 150,
       "source_line_start": 109,
@@ -44,7 +44,7 @@
     {
       "heading": "Browser/debug auth handoff and session shaping",
       "path": "Plans/_shards/github_api_auth_and_flows/005-browser-debug-auth-handoff-and-session-shaping.md",
-      "sha256": "a4c2e38f21da1c618a92340de68e34a1aade26b8c259aec27ea66f8ba2ad4c5f",
+      "sha256": "f4a3cfa1b8714160a9b562542e11a65172e75874e5618c5bba7fc2617a791690",
       "shard_id": "005",
       "source_line_end": 154,
       "source_line_start": 152,
@@ -53,7 +53,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/github_api_auth_and_flows/006-owner-consumer-map.md",
-      "sha256": "0bbe9959e28f3884abedf831d9afbdee05e9ed791519f8faa1c6bcf94ffd22db",
+      "sha256": "6a96ded8b4568fb9fe1a78dc99497d241637790731ebc39eaa4307b74cd510d8",
       "shard_id": "006",
       "source_line_end": 160,
       "source_line_start": 156,
@@ -62,7 +62,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/github_api_auth_and_flows/007-planunits.md",
-      "sha256": "fd8a5038cff59991764100c0ae987f11d7e09ab86b589e0c9a72865ad99647b1",
+      "sha256": "9f62a01217bf977a04d5f43eee9797f7a2a3301aa16d3762443878691cdf6eda",
       "shard_id": "007",
       "source_line_end": 821,
       "source_line_start": 162,
@@ -71,7 +71,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/github_api_auth_and_flows/008-migration-coverage.md",
-      "sha256": "3d8ddc841e6f0ee4618c1292bfb3854f46703f025f296b5fdbbf2521b2b1fc4b",
+      "sha256": "1fcfef1f959f5540272cbd80453aec38b65333e92944bb5d8a998e49559531ca",
       "shard_id": "008",
       "source_line_end": 833,
       "source_line_start": 823,
@@ -80,7 +80,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/github_api_auth_and_flows/009-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "36c817d8cea34af0696e5fd6c8913ccd383afc50630a5ca58d3b7ec38be99f7d",
+      "sha256": "8ff9f8948e97cbabf5faca8531808148947699ccdeb36166032dfe433497cb83",
       "shard_id": "009",
       "source_line_end": 898,
       "source_line_start": 836,
@@ -89,7 +89,7 @@
     {
       "heading": "FABLE Residual GitHub Auth Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/github_api_auth_and_flows/010-fable-residual-github-auth-cleanup-addendum-2026-07-07.md",
-      "sha256": "bca8f586671749f23c309e01d9af611b294d3ae2beba1ac4ccaa39b75a84fa72",
+      "sha256": "1882606c17c12d25a8deae0184025439124a506277de3457208733f7c25be58a",
       "shard_id": "010",
       "source_line_end": 968,
       "source_line_start": 900,
@@ -98,7 +98,7 @@
     {
       "heading": "Post-Integration Shared Authentication Consumer Addendum - 2026-09-01",
       "path": "Plans/_shards/github_api_auth_and_flows/011-post-integration-shared-authentication-consumer-addendum-2026-09.md",
-      "sha256": "1e88617c8fa2ad5ab0cb72c5b47c30a2595e90592ac0626a802a33446f8adfa7",
+      "sha256": "54a37e6605d932f608525ba495ae76736879888a50d296c59104836f51ae4ac5",
       "shard_id": "011",
       "source_line_end": 1018,
       "source_line_start": 970,
@@ -107,7 +107,7 @@
     {
       "heading": "Connection Draft, Scoped Profile, And Source-Orchestration Depth Repair - 2026-09-02",
       "path": "Plans/_shards/github_api_auth_and_flows/012-connection-draft-scoped-profile-and-source-orchestration-depth-r.md",
-      "sha256": "1f71f09efaa4c8c828ff497e601cac17ed82f29057899e851ae9e7e20cba2b93",
+      "sha256": "61bb3af9351449a121af0cf5abe853cc9168ea4a98a0b48a0b40ac9ca530ae4c",
       "shard_id": "012",
       "source_line_end": 1310,
       "source_line_start": 1020,
@@ -117,6 +117,6 @@
   "source": {
     "line_count": 1310,
     "path": "Plans/GitHub_API_Auth_and_Flows.md",
-    "sha256": "fd52a7262fec3af2cb9c01bc9c9e37eb643c4a1d146bd05617d04107cdd8c5e5"
+    "sha256": "63e58669b1cbef335463763524e6ce1bf8126d0676b7d14b8ef6fc917e12e583"
   }
 }

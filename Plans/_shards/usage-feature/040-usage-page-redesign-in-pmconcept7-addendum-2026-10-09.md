@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L7378-L7685
 
-Source SHA256: `31cedcd26482d640ef21956acc3ef9fff212022a00ae13c144d992bdeae275ae`
+Source SHA256: `224e13a182163b6689d19902b825c06b210b46d797a2e5335a81dfdf75be2db0`
 
 ---
 
@@ -263,7 +263,7 @@ status: accepted
 owner_doc: Plans/usage-feature.md
 canonical_text: >-
   DL-270, Jared's card 7 note and his follow-up answer. The Usage page and every usage widget read redb rollups
-  that update as each usage.event lands: totals, windows and charts never scan raw events, and the Ledger's list
+  that update as each usage.event lands: page and widget totals, windows and charts never scan raw events; the analytics scan writes, rebuilds and backfills derived rollups from the Parquet archive and unsealed seglog tail (SP-341), and the Ledger's list
   pages through usage records by index. Detailed usage records follow the existing Keep usage history for setting,
   ai.usage.usage-retention (30 days, 90 days by default, 180 days, 1 year or unlimited), in the event log and in
   SP-341's Parquet archive alike, where SQL can query them. Daily usage totals per account, provider and model,

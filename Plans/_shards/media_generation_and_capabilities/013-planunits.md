@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1174-L6261
+Source lines: L1174-L6263
 
-Source SHA256: `59866e6dec8c7d4ecf7e2ec6a8bef3b056fd55803ee6c8d5ba7e4e1ea4413904`
+Source SHA256: `673b3c4973bf896f8a54edfb3b40e2741aaeec22d4a020cc72559e60b9e39a53`
 
 ---
 
@@ -1049,6 +1049,7 @@ preserved_exact_tokens:
 negative_constraints:
 - Gemini media routing must not collapse into stale key-backed, mixed-account, or key-exception-only shorthand.
 compatibility_only_notes:
+- "The preserved tokens `gemini_cli`, `Gemini CLI OAuth` and the key-backed shorthand stay source-lineage display tokens only and are never routing rungs, because section 2.4 and AC-MED13A retire Gemini CLI media routes."
 - Legacy shorthand for non-Cursor Gemini media is obsolete; current routing is provider/model generated_media_routes[].
 stale_retired_dispositions:
 - Stale-canon cleanup retires key-backed, mixed-account, key-exception-only, and Gemini-default media wording.
@@ -3809,6 +3810,7 @@ preserved_exact_tokens:
 - BACKEND_UNSUPPORTED
 negative_constraints: []
 compatibility_only_notes:
+- "`image MUST remain enabled via Cursor-native generation` is source-lineage only: Cursor generated-media output stays disabled or capability-gated until Cursor's own generated-media route is verified, as MGAC-069 and MGAC-070 require."
 - The old "Cursor with valid Gemini API key and/or OAuth account" criterion is retired source-lineage.
 stale_retired_dispositions:
 - Gemini credentials no longer enable Cursor-native image generation.

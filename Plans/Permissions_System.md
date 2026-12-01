@@ -4560,6 +4560,7 @@ negative_constraints:
 preserved_contractrefs:
 - "ContractRef: ContractName:Plans/Tools.md"
 compatibility_only_notes:
+- "Global user-config TOML files are read-only projections."
 - "The redb key is a compatibility projection for the existing config schema."
 stale_retired_dispositions: []
 owner_hints:

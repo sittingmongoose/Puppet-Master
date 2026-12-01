@@ -4,7 +4,7 @@ Source: `Plans/WorktreeGitImprovement.md`
 
 Source lines: L940-L4932
 
-Source SHA256: `c2ddab928a242660ba6faa69d6e17ad63fd87a678f5114d0f0d903019c2a5798`
+Source SHA256: `6def31cb19758c17417cf6e42a998911f10a3536a161bb4c21784ec239951e4a`
 
 ---
 
@@ -2201,7 +2201,7 @@ plan_unit_id: W-041
 unit_type: requirement
 status: accepted
 owner_doc: Plans/WorktreeGitImprovement.md
-canonical_text: "Phase 2 worktree implementation covers active_worktrees state, create/list/existence/merge behavior, conflict recording, state-file persistence, gitignore coverage, Doctor checks, and path-safety enforcement."
+canonical_text: "Phase 2 worktree implementation covers active_worktrees state, create/list/existence/merge behavior, conflict recording, gitignore coverage, Doctor checks, and path-safety enforcement, and it writes no JSON state file: conflict state is the typed worktree_conflict_state.v1 row (W-050, SP-339, DL-270 card 5)."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, storage, governance, command, or implementation policy rather than visual presentation."
 split_recommended: false

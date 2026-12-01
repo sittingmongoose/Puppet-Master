@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L9323-L9381
+Source lines: L9324-L9382
 
-Source SHA256: `aceb396b96062eb065e4e43da942f91bb19e6a531f747c88d51873aa83658c39`
+Source SHA256: `76cbab5ae6829ff10d475cfc98eeb8c33fb730f49b8c380744a7c388f93591a3`
 
 ---
 
@@ -63,7 +63,7 @@ Each domain decision records approval_scope_key, permission_snapshot_id, target_
 Repairs row `sfk-ea6603b7ef92e31beeee32b4`.
 
 - `stop_reason_code` values: `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, `indeterminate_remote_outcome`.
-- `blocked_reason_code` values: `approval_required`, `policy_denied`, `preflight_failed`, `state_changed`, `domain_sensitive_action`, `secret_required`, `network_forbidden`, `external_side_effect`, `operation_in_progress`.
+- `blocked_reason_code` values are the canonical Contracts_V0 family (CV-248): `permission_denied`, `auth_required`, `user_declined`, `headless_ask_denied`, `filesafe_blocked`, `external_side_effect_blocked`, `network_blocked_by_policy`, `host_unreachable`, `host_untrusted`, `replan_required`, `waiting_approval`, `clarification_blocked`, `worktree_conflict`, `dirty_worktree`, `plugin_hook_blocked`, `validation_blocked`, and `remediation_ceiling_exceeded`; this document exposes those values and owns none of them.
 - `budget_kind` values: `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, `cost`.
 - `attention_required_reason_code` values: `target_selection_required`, `scope_confirmation_required`, `credential_required`, `policy_owner_required`, `manual_review_required`.
 - Transitions: `approval_required -> approved_once|approved_for_session|approved_always|denied`; `permission_snapshot_stale -> refresh_required`; `indeterminate_remote_outcome -> manual_review_required`; `budget_exhausted -> blocked` unless the owner policy grants a bounded extension.

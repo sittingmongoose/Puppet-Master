@@ -4,7 +4,7 @@ Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
 Source lines: L1056-L8896
 
-Source SHA256: `99353ac63ed50aff8d14e4b7787cf016aa84695c424599552c60c0da79f20d67`
+Source SHA256: `d785fae0db513b174d37d597d3ea935b725a39f7cfa3786e97cc3d893ead4ef6`
 
 ---
 
@@ -3760,7 +3760,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Section15_MVP_Promoted_Features_Spec.md
 canonical_text: >-
-  Terminal restore UI discloses missing transcript backing before transcript-specific review/copy/search and uses exact labels live-restored, /disconnected/review-only, /history/context, and /ephemeral for restored or degraded states.
+  Terminal restore UI discloses missing transcript backing before transcript-specific review/copy/search and uses exact labels live-restored, /disconnected/review-only, /history/context, and /ephemeral for restored or degraded scrollback, where /disconnected/review-only names an earlier session's restored scrollback rather than a state the tab stays in.
   Amended 2026-10-09 (DL-181): in a terminal tab, /disconnected/review-only names the restored scrollback of an
   earlier session that did not survive, not a state the tab stays in. A new session starts below that scrollback on
   its own (SMPFS-180), so the tab is live again; Restart and rerun stay the actions for a session that ended while

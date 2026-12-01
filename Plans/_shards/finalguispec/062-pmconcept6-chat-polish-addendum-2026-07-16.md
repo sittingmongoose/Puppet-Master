@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L30152-L30329
+Source lines: L30153-L30330
 
-Source SHA256: `7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180`
+Source SHA256: `a89676ad456032b440985114db86a241d23047d55c3e849f8286c128937f62a4`
 
 ---
 
@@ -43,10 +43,10 @@ split_recommended: false
 depends_on: [F3-131, F3-189, F3-420, DL-184]
 unblocks: []
 acceptance_criteria:
-- "The footer pill floats centered over the stream, sized to its content with no fixed side gutters, in both the docked panel and the floating window; the stream is visible around and beneath the pill, with no opaque band or full-width strip."
-- "The bottom content inset tracks measured footer height through the shared chat layout owner (footer height plus bottom offset plus 8px clearance) inside the scrollport, and stream content may scroll beneath the pill."
-- "The jump-to-latest control renders above the footer pill at a higher z-order, appears only when scrolled more than 24px away from the bottom, and returns the stream to the latest message."
-- "Pinned-to-bottom reserve changes re-scroll so the newest content stays visible above the pill; stream children do not flex-shrink."
+- "The footer floats centered over the stream as a content-sized rectangle with the look's inner radius, sized to its content with no fixed side gutters, in both the docked panel and the floating window; the stream is visible around and beneath the footer, with no opaque band or full-width strip."
+- "The bottom content inset tracks measured footer height through the shared chat layout owner (footer height plus bottom offset plus 8px clearance) inside the scrollport, and stream content may scroll beneath the footer."
+- "The jump-to-latest control renders above the footer at a higher z-order, appears only when scrolled more than 24px away from the bottom, and returns the stream to the latest message."
+- "Pinned-to-bottom reserve changes re-scroll so the newest content stays visible above the footer; stream children do not flex-shrink."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 - "The footer has no capsule shape in any look (amended 2026-10-09, DL-184; F3-648)."
 validation_surfaces:

@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L927-L5071
 
-Source SHA256: `31cedcd26482d640ef21956acc3ef9fff212022a00ae13c144d992bdeae275ae`
+Source SHA256: `224e13a182163b6689d19902b825c06b210b46d797a2e5335a81dfdf75be2db0`
 
 ---
 
@@ -257,6 +257,7 @@ depends_on:
 - PNC-001
 unblocks: []
 acceptance_criteria:
+- "UF-043 owns the live Last updated and Refresh freshness rule."
 - UF-006 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
@@ -290,8 +291,7 @@ negative_constraints:
 - Usage consumes Executor_Protocol blocked/runtime recovery ownership outcomes without inventing a separate authority.
 preserved_contractrefs: []
 compatibility_only_notes: []
-stale_retired_dispositions:
-- 'Usage freshness is a user-trust requirement: stale values must be visibly marked with `Last updated` and an explicit `Refresh` action.'
+stale_retired_dispositions: []
 owner_hints:
 - Plans/usage-feature.md
 ```
@@ -1438,7 +1438,7 @@ plan_unit_id: UF-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/usage-feature.md
-canonical_text: Usage backend inputs follow a hierarchy of canonical usage projections and redb rollups over seglog first, supported provider/runtime outputs second, and compatibility mirrors such as usage.jsonl or retired side files only as noncanonical migration/debug inputs. Amended 2026-10-31 (DL-270), usage.jsonl is retired (SP-339); only a one-time legacy import reads it, and it is not a debug input. Retired side files stay noncanonical migration inputs.
+canonical_text: Usage backend inputs follow a hierarchy of canonical usage projections and redb rollups over seglog first, supported provider/runtime outputs second, and compatibility mirrors stay noncanonical migration inputs only. Amended 2026-10-31 (DL-270), usage.jsonl is retired (SP-339); only a one-time legacy import reads it, and it is not a debug input. Retired side files stay noncanonical migration inputs.
 gui_related: false
 gui_classification_reason: The unit preserves backend storage/input hierarchy and source attribution rather than visual presentation.
 split_recommended: true

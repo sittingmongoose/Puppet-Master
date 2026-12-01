@@ -1,30 +1,30 @@
 # Shard Index: Plans/Run_Graph_View.md
 
-Generated: 2026-11-13T15:35:54Z
+Generated: 2026-12-01T17:38:53Z
 
-Source SHA256: `2e313dd145a70c97b08265328941a91390451c105bd0c8ab01c57a7d5deded18`
+Source SHA256: `ac0612976ad9f5e7396bab59719036a37e154a38a92e4f04aa81154a0c29d2bb`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `b4cbb6ec92abe9f491a53acabbf1e5579c9dc90262124108a2f089630744cd90`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L11 `4224f187c08a5c66cba8ae9aeed82d1e30879ffdc57c9bdba36e0c547e8a8b17`
-- [003 - 1. Scope and canonical role](003-1.-scope-and-canonical-role.md) L14-L94 `1ec5bcc5ac9bb48112c4c0652d5c8270a3622ac9d87e51bc469c58029358a31b`
-- [004 - 2. Layout](004-2.-layout.md) L97-L110 `f4340513ed5c9f075522294e94975f943ff0c94d5d644e933a77c40eb0239562`
-- [005 - 3. Node detail inspector](005-3.-node-detail-inspector.md) L112-L123 `856b882c91507b19f7b675963d34568e141510369db905188173f5f8f9d2b1e6`
-- [006 - 4. Data model and identity](006-4.-data-model-and-identity.md) L125-L133 `bb044876c6d6b81f81e61957838b91c12ef9cb3518781eaccc518bcabc8a39ca`
-- [007 - Owner / Consumer Map](007-owner-consumer-map.md) L135-L139 `4b8b110b52f0c3eb3950b5708129eba8e1f95bf573c89a224e8af5434ce234f5`
-- [008 - PlanUnits](008-planunits.md) L141-L199 `31b460319579f7592ab1ab240a43d61c3b3d0f18f5a41dea2384f13405041bd7`
-- [009 - Known-37 recovery-unavailable graph actions - 2026-07-18](009-known-37-recovery-unavailable-graph-actions-2026-07-18.md) L201-L205 `6ecb298387da1d33d05f1979f292dd546a0b5c1ffb3dd9c0571832b353824aec`
-- [010 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](010-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L207-L856 `34ce47809aa5ce576b275973d98dca7306060e031c39e5e46fd39ead01e9b1ed`
-- [011 - Migration Coverage](011-migration-coverage.md) L858-L871 `05a08bffe5512319dec90b669a4580d0b28509113fbbb88cc75901a51ac4c4a3`
-- [012 - Ledger Compile Addendum - pldg-20260614-002](012-ledger-compile-addendum-pldg-20260614-002.md) L873-L915 `f8a1a409e776183709218dba9492fb7da9f1e0f6efd971bf830e973e4faae8b6`
-- [013 - Ledger Compile Addendum - pldg-20260616-002](013-ledger-compile-addendum-pldg-20260616-002.md) L917-L997 `b47b2f556c38a5e48b137313014842518324116634d1a05196041ca969fc98d7`
-- [014 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](014-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L999-L1048 `f90422deb40c521bee700aefd5b64cc9402c71f5e7df09cafa9c5995e8d482c2`
-- [015 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](015-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L1051-L1102 `72c86a2ac446717e8b9b5d6c945d135a7342a9fe5a2ff7332bda4a72b4b576f2`
-- [016 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](016-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1104-L1110 `ec896b738b41a1df59eccc61f0b53089c502717d464fb368ef873cd2955e4c5e`
-- [017 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](017-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1111-L1117 `5507cf6d35b231b7716a4939022a463c9b078ef720677039776a84bec5e3d667`
-- [018 - Usage GUI Propagation Addendum - 2026-07-09](018-usage-gui-propagation-addendum-2026-07-09.md) L1119-L1176 `a01582ee232730186bfa9a6457f4ebed378d002b7bcd179ee45df20396680786`
-- [019 - PMConcept6 Shell Sweep Addendum - 2026-07-16](019-pmconcept6-shell-sweep-addendum-2026-07-16.md) L1178-L1304 `769a224ccb1b159e3a405bac5589a1d40dacaa99634fded4ae99bc0eeaab2c91`
-- [020 - Run-start evidence consumer binding - 2026-09-11](020-run-start-evidence-consumer-binding-2026-09-11.md) L1306-L1369 `675d259548eabda1470ae97f70c1d12ef5cf8468dc9e70731121189ac95a418c`
+- [001 - Preamble](001-preamble.md) L1-L1 `9451edf973ded405d5fac9f23206172a2e7505e966ea052e7ccd88e7533df069`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L11 `410df7fbac82eb56149e76b491abedb863a5d316203c31ef4be71c6cb0c2436c`
+- [003 - 1. Scope and canonical role](003-1.-scope-and-canonical-role.md) L14-L94 `97707b977313792b387691c2725e0355ab0fdfb4869c4f2ea9d4e9c9d2416fe0`
+- [004 - 2. Layout](004-2.-layout.md) L97-L110 `794117ddf4a735f328382a16fccfd991760b2c2b1623b807e1f7ce2e9dfea2c2`
+- [005 - 3. Node detail inspector](005-3.-node-detail-inspector.md) L112-L123 `89cf6b9f39cf3f19a9ba53b9b8d7483fb82fc0e20e70b4f146616fdde67e52dc`
+- [006 - 4. Data model and identity](006-4.-data-model-and-identity.md) L125-L133 `50118827eb83cc1245adfe1898f18c8ef3d3ee23c579cbb5a9161e78c95bfe26`
+- [007 - Owner / Consumer Map](007-owner-consumer-map.md) L135-L139 `c02adc009d73ac42482884b4688844347124415709e67ad2ca6d3bd69f735239`
+- [008 - PlanUnits](008-planunits.md) L141-L199 `d7ec06758d4eef9ee85dcbf8d9730555aad1ca6d5c0b69838c76a2f789d114da`
+- [009 - Known-37 recovery-unavailable graph actions - 2026-07-18](009-known-37-recovery-unavailable-graph-actions-2026-07-18.md) L201-L205 `13930d9c6850ff83ab2444778e8d96dcdd5783fff46fb6a3d25a0d4dd9d75840`
+- [010 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](010-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L207-L856 `339982731e7d1f6dfae50940b1a9b5d5f8a7890c393766faf2825ac9be1d5ff2`
+- [011 - Migration Coverage](011-migration-coverage.md) L858-L871 `174b668844e1dbeb484a6bc8a2cf64eac3156c4b807fa76e8f860b159bf0df50`
+- [012 - Ledger Compile Addendum - pldg-20260614-002](012-ledger-compile-addendum-pldg-20260614-002.md) L873-L915 `33d46e18382967fee961ac02454de3ccef49387146b7df3b7b4aafd513ac31cd`
+- [013 - Ledger Compile Addendum - pldg-20260616-002](013-ledger-compile-addendum-pldg-20260616-002.md) L917-L997 `10e18b97faec5f947db98e027eb8c30504884960d8dbfc56d13d5ebd939e38e9`
+- [014 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](014-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L999-L1048 `b43090f600a285eaec4c206ebf3c300c73a416676d61b156385fa2372a785394`
+- [015 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](015-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L1051-L1102 `437dc9e82a7691840b349340415b6e19a1ac2e45dc71264e5a77d4359a2480c6`
+- [016 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](016-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1104-L1110 `f971963b5c6b948bb1bef5e71a55568c9979354c4bf878c03d856a695215fa31`
+- [017 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](017-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1111-L1117 `40c5cb59ba92dd37a6292366c1a1c48010f95c020cb08c853e479cd4e4e3256f`
+- [018 - Usage GUI Propagation Addendum - 2026-07-09](018-usage-gui-propagation-addendum-2026-07-09.md) L1119-L1176 `e11ee084cd1170281162ec733b9fa2fd6a88c2cee50e48487ba2cd17bef8fe61`
+- [019 - PMConcept6 Shell Sweep Addendum - 2026-07-16](019-pmconcept6-shell-sweep-addendum-2026-07-16.md) L1178-L1304 `99ce6d22a6e573e0ba2d31c9c14f5a81899ab5aea080dc2785530361a7cbb33a`
+- [020 - Run-start evidence consumer binding - 2026-09-11](020-run-start-evidence-consumer-binding-2026-09-11.md) L1306-L1369 `8e6b4d3861c11c2138b561e68988b7dc8f2d6951cb068ab9e36bd22537a8606a`

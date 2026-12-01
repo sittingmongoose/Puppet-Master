@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L16931-L18236
 
-Source SHA256: `9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d`
+Source SHA256: `afce8f4f7cb0040ebe133ef6e5540ca4db177354fe20590d30d8df039f972373`
 
 ---
 
@@ -499,7 +499,7 @@ Every row below preserves historical command/surface vocabulary only. None produ
 | The ELI5 dot by the message box | Command, revised, `cmd.chat.eli5.set` with on or off. It is the one-click switch for this chat (UCC-175). | `composer` |
 | "Explain this reply simply" on a finished reply | New, `cmd.chat.eli5.explain_reply` (UCC-174). It writes one extra reply, and it is disabled while that reply is still streaming. | `message_chrome` |
 
-**New chat defaults and titles (7)**
+**New chat defaults and titles (8)**
 
 | Control | Disposition | Surfaces |
 |---|---|---|
@@ -1069,8 +1069,8 @@ canonical_text: 'DL-126 and DL-136 add two command rows, each a domain_action wi
   targets one finished assistant reply by message_id and writes exactly one extra, simpler reply, only when
   the user asks; it is refused while that reply is still streaming and never changes, re-sends or replaces
   the reply it explains. Its producer is message_chrome. cmd.runtime.automation_pause.set (Scheduling_and_Quota_Resume,
-  AutomationPauseSetRequest to AutomationPauseSetResult, handlers::scheduling::automation_pause_set) is project-scoped
-  and carries paused true or false. Setting it true latches a manual stop at project scope by advancing the
+  AutomationPauseSetRequest to AutomationPauseSetResult, handlers::scheduling::automation_pause_set) carries an explicit Project or application/Server target (SQR-018, SQR-020)
+  and paused true or false. For a Project target, setting it true latches a manual stop at project scope by advancing the
   user_stop_epoch the way Manual Stop does, so every scheduled send and scheduled build in the project stays
   stopped. Setting it false is the only way to clear the pause, and only a user does it. No automatic mechanism
   clears or bypasses it. Its producer is schedule_manager. Both start handler_unavailable, and their controls

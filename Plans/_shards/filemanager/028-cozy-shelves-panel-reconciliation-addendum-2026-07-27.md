@@ -2,9 +2,9 @@
 
 Source: `Plans/FileManager.md`
 
-Source lines: L4685-L4944
+Source lines: L4684-L4943
 
-Source SHA256: `0227a8fdd55ae734d38fb530cf21e00428a7dd4f36e95e3b04cb6bca10314d69`
+Source SHA256: `ffe62c1d577f0b786fecf13ed306056d9d549985326a68f9f0ec89b9f02ad514`
 
 ---
 
@@ -40,7 +40,7 @@ unblocks: []
 acceptance_criteria:
   - Per-node badges are limited to the text letters M, A, D, ?, and C; no emoji glyphs.
   - Badge and rollup colors come from per-theme tokens and meet AA text contrast on light themes.
-  - Collapsed-folder rollup uses strongest-descendant precedence C > D > M > A > ? with an optional N-changed chip.
+  - Collapsed-folder rollup uses strongest-descendant precedence C > D > M > A > ? with a plain "N changed" number, not a chip.
   - The selection accent is never used as a git-status decoration color.
   - FileManager renders projected Source Control state and never computes git state locally.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
@@ -139,7 +139,7 @@ gui_classification_reason: Selection chips, ops-tray progress, cancel/retry cont
 depends_on: [F-068, F-069]
 unblocks: []
 acceptance_criteria:
-  - The selection basket persists across scroll/filter changes and is disclosed by a visible N-selected chip.
+  - The selection basket persists across scroll/filter changes and is disclosed by a plain "N selected" count with its word, not a chip.
   - Range-select is limited to visible rows; hidden rows never join the basket implicitly.
   - The ops tray shows per-op and aggregate progress with cancel and retry-failed controls.
   - Terminal operations refresh affected directories; the basket clears on success and retains the failed subset for retry.

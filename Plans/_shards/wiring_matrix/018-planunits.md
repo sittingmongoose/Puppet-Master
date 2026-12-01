@@ -4,7 +4,7 @@ Source: `Plans/Wiring_Matrix.md`
 
 Source lines: L651-L3072
 
-Source SHA256: `4b986f0a014ca1916348e5d2ed7cf5f5ddd3a0f018c2b2f8354558f1d1c73d61`
+Source SHA256: `8d37fd0533b3a8d6e949f543352d026651f8d5480d3bf9412dfdae735c56d07f`
 
 ---
 
@@ -693,7 +693,7 @@ plan_unit_id: WM-012
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: 'Blocked/unblocked wiring rows cover `node.blocked`, `node.unblocked`, `wizard.blocked`, and `wizard.unblocked` with legacy aliases `run.node_blocked` and `run.node_unblocked`, producing blocked projections for Run Graph, assistant chat, dashboard counts, and storage.'
+canonical_text: "Blocked/unblocked wiring rows cover `node.blocked`, `node.unblocked`, `wizard.blocked`, and `wizard.unblocked` with legacy aliases `run.node_blocked` and `run.node_unblocked`, producing blocked projections for Run Graph, assistant chat, dashboard counts, and storage, where `wizard.blocked` holds no blocked state of its own and is read through CV-233's route_target plus blocked/remediation identity."
 gui_related: true
 gui_classification_reason: 'The unit routes blocked/unblocked events to visible Run Graph, chat, and dashboard consumers.'
 split_recommended: false

@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L294-L540
+Source lines: L294-L541
 
-Source SHA256: `c4e0c6fb1ec69e4f5db3fb393db554fab570c6b49f5153d770afe9f052e413d1`
+Source SHA256: `70f7e4a77a7c2265e6b34f0857eb584a58db229fa586c70d5df7be69c7704d10`
 
 ---
 
@@ -71,7 +71,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Direct coding-plan providers are first-class Provider -> models routes in PM. Kimi For Coding, MiniMax Coding Plan global, Z.AI/Zhipu coding-plan routes, GitHub Copilot direct hosted API, Alibaba/Qwen Coding Plan global and CN rows, and other OpenCode/Models.dev coding-plan families must be represented as separate provider entries with route-specific base URLs, credential/profile requirements, model ids, media support, support-state, and verification-state. Rows without local end-to-end prompt proof remain disabled, capability-gated, unverified, or separate-profile rather than purchase blockers.
+  Direct coding-plan providers are first-class Provider -> models routes in PM. Kimi For Coding, MiniMax M Plan global, Z.AI/Zhipu coding-plan routes, GitHub Copilot direct hosted API, Alibaba/Qwen Coding Plan global and CN rows, and other OpenCode/Models.dev coding-plan families must be represented as separate provider entries with route-specific base URLs, credential/profile requirements, model ids, media support, support-state, and verification-state. Rows without local end-to-end prompt proof remain disabled, capability-gated, unverified, or separate-profile rather than purchase blockers.
+  MiniMax Coding Plan is the former-name/search alias for MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: Backend model/provider catalog and provider-route metadata rather than visual presentation.
 depends_on: [MS-113]

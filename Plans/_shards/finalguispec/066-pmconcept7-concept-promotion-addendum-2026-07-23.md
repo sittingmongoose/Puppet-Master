@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L33007-L33838
+Source lines: L33008-L33838
 
-Source SHA256: `7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180`
+Source SHA256: `a89676ad456032b440985114db86a241d23047d55c3e849f8286c128937f62a4`
 
 ---
 
@@ -640,8 +640,7 @@ split_recommended: false
 depends_on: [DL-184]
 unblocks: []
 acceptance_criteria:
-- "Friendly pill fields and pill controls pad inline by roughly half the control height (12-14px at default sizes) so glyphs clear the rounded ends."
-- "Focus glow renders unclipped on friendly pill chrome with overflow visible."
+- "Friendly fields and controls take the look's rounded rectangle and pad inline by roughly half the control height (12-14px at default sizes) so glyphs clear the corners, and their focus glow renders unclipped with overflow visible."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"

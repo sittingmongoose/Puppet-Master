@@ -4108,7 +4108,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/OpenCode_Deep_Extraction.md
 canonical_text: >-
-  Puppet Master plugin deltas preserve the OpenCode JavaScript/TypeScript plugin baseline as reference, require a PM Rust plugin API choice, support the hook subset defined in Plugins_System, implement auth providers natively, and take plugin tool overrides from config.plugins.allow_tool_override (PLUG-030, PLUG-031) rather than a plugin-local override_builtin.
+  Puppet Master plugin deltas preserve the OpenCode JavaScript/TypeScript plugin baseline as reference, require a PM Rust plugin API choice, support the hook subset defined in Plugins_System, implement auth providers natively, and take plugin tool overrides from config.plugins.allow_tool_override (PLUG-030, PLUG-031) rather than a plugin-local `override_builtin: true`.
 gui_related: false
 gui_classification_reason: The unit records plugin/runtime behavior, not GUI behavior.
 split_recommended: false

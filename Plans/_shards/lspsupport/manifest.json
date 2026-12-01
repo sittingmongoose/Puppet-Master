@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-26T04:09:02Z",
+  "generated_at_utc": "2026-12-01T17:38:53Z",
   "index_path": "Plans/_shards/lspsupport/00-index.md",
-  "index_sha256": "c395e7a4d7e04f92b632e4f43681c8aecae00d69914a013a582c838383eb07f3",
+  "index_sha256": "f9bcd168b2b7371c7c802b3c6e0eff0b63132708e1b661623253ddc04e25111b",
   "manifest_path": "Plans/_shards/lspsupport/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/lspsupport/001-preamble.md",
-      "sha256": "c2468ba8f98d3e62c6b84881a39e50252a394c15413bcdd3b7396e787e654eb5",
+      "sha256": "3f8322507e41bf8322eeea5480bb61cb616b6949d336a02352ca0be4cbbdb2d8",
       "shard_id": "001",
       "source_line_end": 18,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "1. Purpose",
       "path": "Plans/_shards/lspsupport/002-1.-purpose.md",
-      "sha256": "ccf568e51e8bf22ec15f54b4100fdeefb125701c561aa09083c05208f6f493c7",
+      "sha256": "0ddf7f5a1b29e08b88d44dbefd22e44a0d925bdb46195d2a3f03c3d348396140",
       "shard_id": "002",
       "source_line_end": 70,
       "source_line_start": 20,
@@ -26,7 +26,7 @@
     {
       "heading": "2. LSP Basics (Reference)",
       "path": "Plans/_shards/lspsupport/003-2.-lsp-basics-reference.md",
-      "sha256": "970d3ab2bb78a5f975319b9e848b7246a91b3acd729b7d6cfe7d4b66ee5d9b2d",
+      "sha256": "c3a4314f2ad6329f074d6b2629b4d54475135ed49b9132647209e6d225a3783e",
       "shard_id": "003",
       "source_line_end": 87,
       "source_line_start": 72,
@@ -35,7 +35,7 @@
     {
       "heading": "3. How OpenCode Does It (Reference for Rewrite)",
       "path": "Plans/_shards/lspsupport/004-3.-how-opencode-does-it-reference-for-rewrite.md",
-      "sha256": "2028e91acf9735e3f5922b5d7c99b9c5a8d67133523103e68bae362bf95499b9",
+      "sha256": "a01f2b442904e2ff2c1fcd16c6b2832aba558c172f445c9dc2348a536ecebe5a",
       "shard_id": "004",
       "source_line_end": 275,
       "source_line_start": 89,
@@ -44,7 +44,7 @@
     {
       "heading": "4. Rust Stack (Client Side)",
       "path": "Plans/_shards/lspsupport/005-4.-rust-stack-client-side.md",
-      "sha256": "9bd6efd930fd9720804e96d0ffdfd36fa939bce9e7382fc553ad50ceb43a1f5c",
+      "sha256": "876acb3d21773d2f3e6841cd53f05c5a002add679cd4288117806fcd870210de",
       "shard_id": "005",
       "source_line_end": 290,
       "source_line_start": 277,
@@ -53,7 +53,7 @@
     {
       "heading": "5. Integration with Our Editor (FileManager / Rewrite)",
       "path": "Plans/_shards/lspsupport/006-5.-integration-with-our-editor-filemanager-rewrite.md",
-      "sha256": "c1d457de719a638cab7cc1848da686e055cca53e7c225fdce658911ef6b21fbe",
+      "sha256": "7a5a42a1084d5d63fee2fe2a449571efeadd55b525d3992256d7b8ff05e25551",
       "shard_id": "006",
       "source_line_end": 367,
       "source_line_start": 292,
@@ -62,7 +62,7 @@
     {
       "heading": "6. Scope and Phasing",
       "path": "Plans/_shards/lspsupport/007-6.-scope-and-phasing.md",
-      "sha256": "0aa3f6672c7a4755189e093fd31cdb36b0dd3260b5acb893e6a03fd425935764",
+      "sha256": "16b5d2d71301ac87c8cf35570c1ae7431aedb92ebc5e630896b477423abf66cb",
       "shard_id": "007",
       "source_line_end": 375,
       "source_line_start": 369,
@@ -71,7 +71,7 @@
     {
       "heading": "7. Resolved design decisions and implementation constraints",
       "path": "Plans/_shards/lspsupport/008-7.-resolved-design-decisions-and-implementation-constraints.md",
-      "sha256": "75d9224ff9467503a6936c9accd041b6bed67e47e33ed565b8872bd189b0ef97",
+      "sha256": "65478d2fb33a970bf07d6f0279c96f5499ab12311720bad4ff2674d07e90380f",
       "shard_id": "008",
       "source_line_end": 398,
       "source_line_start": 377,
@@ -80,7 +80,7 @@
     {
       "heading": "8. Potential issues and mitigations",
       "path": "Plans/_shards/lspsupport/009-8.-potential-issues-and-mitigations.md",
-      "sha256": "558b97c204c6bf8db22eb876d4aca048e503717e2f972590832729873ac70585",
+      "sha256": "37a7b279effe315ce9efea8102e202a80207f13aa4922c6b14903790fd634b88",
       "shard_id": "009",
       "source_line_end": 416,
       "source_line_start": 400,
@@ -89,7 +89,7 @@
     {
       "heading": "9. MVP LSP features (summary)",
       "path": "Plans/_shards/lspsupport/010-9.-mvp-lsp-features-summary.md",
-      "sha256": "c46989beb8ba019b0cce83bd3f5d6c020b5aabbe631e8816a33a38ffcdd3a0c0",
+      "sha256": "00e8aaabe03f329f3410b60dbb44bf642cfbeea5ebb7d026a248249187ed3db4",
       "shard_id": "010",
       "source_line_end": 451,
       "source_line_start": 418,
@@ -98,7 +98,7 @@
     {
       "heading": "10. Transport alternatives and bridge pattern",
       "path": "Plans/_shards/lspsupport/011-10.-transport-alternatives-and-bridge-pattern.md",
-      "sha256": "ba5eb54c46750de7fd4f645b7c99ed3da6a50ab6010aaf2c7dbcf400cb0a13eb",
+      "sha256": "70af6d54a96eae0e2cfb99129ee7c7b10a1ee14f803762945ff358b804109a5d",
       "shard_id": "011",
       "source_line_end": 468,
       "source_line_start": 452,
@@ -107,7 +107,7 @@
     {
       "heading": "11. References",
       "path": "Plans/_shards/lspsupport/012-11.-references.md",
-      "sha256": "852d76c4a41383939bf7104d1e1e3d3df375d0b95144c339a41849beaaf08c71",
+      "sha256": "a7faf11c06ccf9ca2c8ee42d0a02f229bcf949b96f9f1af1b29721e07d60e6b9",
       "shard_id": "012",
       "source_line_end": 487,
       "source_line_start": 470,
@@ -116,7 +116,7 @@
     {
       "heading": "12. Implementation checklist (when phased in)",
       "path": "Plans/_shards/lspsupport/013-12.-implementation-checklist-when-phased-in.md",
-      "sha256": "01d2827bbae364566ac72c5ff2fe4ef9fd87387f9ac8bb206a6a8b244e5c412d",
+      "sha256": "1138bb8cf44267a0349457791aed5d0ca25280dc23a86b3c0f22504799fe1084",
       "shard_id": "013",
       "source_line_end": 546,
       "source_line_start": 489,
@@ -125,7 +125,7 @@
     {
       "heading": "13. GUI requirements and cross-references",
       "path": "Plans/_shards/lspsupport/014-13.-gui-requirements-and-cross-references.md",
-      "sha256": "53e2e11fe9b49eec214a4fd6a4418bc12f1c6e6f968f057f074752e10dba48c5",
+      "sha256": "aba896b42dbe5caf0ea9c14c5fb474d43465e3444f3bb65098822104d35a5c4a",
       "shard_id": "014",
       "source_line_end": 571,
       "source_line_start": 548,
@@ -134,7 +134,7 @@
     {
       "heading": "14. Technical implementation (implementation guide source)",
       "path": "Plans/_shards/lspsupport/015-14.-technical-implementation-implementation-guide-source.md",
-      "sha256": "b136a001edd2828833f6a4fb8edf92e376c19a331732b7fb4c0d0b3637d6b10c",
+      "sha256": "c0b5aa14ccc14cfaa2a6de3cccccdb8e1fa2e034ad9bab0f8f47c53e03dbbb7d",
       "shard_id": "015",
       "source_line_end": 790,
       "source_line_start": 573,
@@ -143,7 +143,7 @@
     {
       "heading": "15. Implementation phases and acceptance criteria",
       "path": "Plans/_shards/lspsupport/016-15.-implementation-phases-and-acceptance-criteria.md",
-      "sha256": "e8d429dbc856111986e42cbb0f361f38290b489c41b96e467fe61677fe3bc111",
+      "sha256": "720668d2695d1d5334f67d59d0848b92c3ade75d7f53f5981e307d67b28ee50f",
       "shard_id": "016",
       "source_line_end": 809,
       "source_line_start": 792,
@@ -152,7 +152,7 @@
     {
       "heading": "16. Open points and decisions for implementer",
       "path": "Plans/_shards/lspsupport/017-16.-open-points-and-decisions-for-implementer.md",
-      "sha256": "c65cacc339ffbd76cecdb75108a4f392bd3c0174c3a6e5d7967e65cb311d3e8f",
+      "sha256": "7efbf77d094eb6ff1cdb125310c52319d89365abf18c80904ee89e07e55e4d8a",
       "shard_id": "017",
       "source_line_end": 861,
       "source_line_start": 811,
@@ -161,7 +161,7 @@
     {
       "heading": "Appendix: Implementation plan checklist (single ordered list for implementers)",
       "path": "Plans/_shards/lspsupport/018-appendix-implementation-plan-checklist-single-ordered-list-for-i.md",
-      "sha256": "3c035372fbad91651eb8eeb4c64402f135b33173b1cf3130e70f7d8789b810c3",
+      "sha256": "3adf51dcdd365355e23c2d370601fa27979e62bfb2fc5145e723e6edae3ce95d",
       "shard_id": "018",
       "source_line_end": 917,
       "source_line_start": 862,
@@ -170,7 +170,7 @@
     {
       "heading": "17. LSP verification gate, evidence, subagent selection (implementation spec)",
       "path": "Plans/_shards/lspsupport/019-17.-lsp-verification-gate-evidence-subagent-selection-implementa.md",
-      "sha256": "00f185362b8289d632499e029f77f2242f12da40b5db1765a80f9be93e915334",
+      "sha256": "f2c225c590a726adcde3585f91a2a4d814c7a3f80ec18581bde707607e71ae1a",
       "shard_id": "019",
       "source_line_end": 1086,
       "source_line_start": 919,
@@ -179,7 +179,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/lspsupport/020-owner-consumer-map.md",
-      "sha256": "d6df8252e550ef49b7bda6f36a68f7d231a8cf8a146ce2b86e11afba0ea7d362",
+      "sha256": "50cdb4571d9653f7bdde89c141cf068c8fbc7659206f7cec316d321a1410a437",
       "shard_id": "020",
       "source_line_end": 1092,
       "source_line_start": 1088,
@@ -188,7 +188,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/lspsupport/021-planunits.md",
-      "sha256": "44f3be9af63ecd7d0fb4d6c2169d6a1f022ddcd9a7139af8db8e1490c0a92a14",
+      "sha256": "f66d73bd6adc32aaa3f5ac39ea03524758b458c7801427f080643dfd22672e2e",
       "shard_id": "021",
       "source_line_end": 7038,
       "source_line_start": 1094,
@@ -197,7 +197,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/lspsupport/022-migration-coverage.md",
-      "sha256": "151043f251db1cd585712000e0c558bfa2a226abca07adb283118e02f7ff2b95",
+      "sha256": "be621213d499b0fbda272e1cda0614a162921b7bc887da69077bd392c895f9c6",
       "shard_id": "022",
       "source_line_end": 7049,
       "source_line_start": 7039,
@@ -206,7 +206,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/lspsupport/023-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "7f62575dfec0236dc64c5500683ce3179d04eb791ca05a544baa32c9d13524bc",
+      "sha256": "5bc70e8580c336b4324c619bef36e38bff2acf06ca730f8150f259cae1eee776",
       "shard_id": "023",
       "source_line_end": 7059,
       "source_line_start": 7051,
@@ -215,7 +215,7 @@
     {
       "heading": "Remaining Runtime Integration Addendum - LSP Write Transaction - 2026-08-13",
       "path": "Plans/_shards/lspsupport/024-remaining-runtime-integration-addendum-lsp-write-transaction-202.md",
-      "sha256": "0834588d9cd15527faa7911a23d1072464c16ccf1ac5f88618625ae711868a25",
+      "sha256": "7c3e0730a927b779589c566157c96112f0bc8360896e04f2d970f9f12b3c3873",
       "shard_id": "024",
       "source_line_end": 7310,
       "source_line_start": 7061,
@@ -225,6 +225,6 @@
   "source": {
     "line_count": 7310,
     "path": "Plans/LSPSupport.md",
-    "sha256": "9ee0be1ab7c3613eb1faac3ea42499d9852a3bf52fa4cbddc1a3b610edf6b39f"
+    "sha256": "bb9ce8674d2763c5cf8dffa217cdf799b1aab4476d8924e790c9473bc3dd366a"
   }
 }

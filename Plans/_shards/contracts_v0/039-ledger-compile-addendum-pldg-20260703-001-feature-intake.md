@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L24927-L25499
 
-Source SHA256: `8739726276ab1980f995281db4a4467a42e4308a5bad7c4af725b78053d81c85`
+Source SHA256: `2ecc82afbfdc3e11b906ea00b29d22d007501136f62707257de5742437d76fc6`
 
 ---
 
@@ -334,7 +334,7 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  Contracts_V0 names the stable active-agent coordination EventRecord families consumed by Orchestrator and storage: `coordination.agent_registered`, `coordination.agent_status_updated`, `coordination.agent_operation_updated`, `coordination.agent_file_ownership_updated`, `coordination.agent_unregistered`, `coordination.agent_crashed`, `coordination.agent_aborted`, and `coordination.debug_mirror_exported`. These events feed redb coordination projections; `active-agents.json`, `agent-messages.json`, and `.puppet-master/state/*.json` paths are retired as live files (SP-339, amended 2026-10-31, DL-270), JSON state exists only as on-request `pm export` output, and neither it nor any export can drive scheduling, execution admission, conflict prevention, prompt injection, unregister, crash, abort, receipt, or validation decisions. Application Crew coordination gains only CV-366’s separately selected app payload/projection/reader/checkpoint graph and SP-351 keys. The existing Project families and exact source resources remain unchanged; debug export is non-authoritative and no second board or JSON mirror appears.
+  Contracts_V0 names the stable active-agent coordination EventRecord families consumed by Orchestrator and storage: `coordination.agent_registered`, `coordination.agent_status_updated`, `coordination.agent_operation_updated`, `coordination.agent_file_ownership_updated`, `coordination.agent_unregistered`, `coordination.agent_crashed`, and `coordination.agent_aborted`. `coordination.debug_mirror_exported` is retired (DL-270, SP-339): nothing emits it and it has no producer, storage port or reader binding. These events feed redb coordination projections; `active-agents.json`, `agent-messages.json`, and `.puppet-master/state/*.json` paths are retired as live files (SP-339, amended 2026-10-31, DL-270), JSON state exists only as on-request `pm export` output, and neither it nor any export can drive scheduling, execution admission, conflict prevention, prompt injection, unregister, crash, abort, receipt, or validation decisions. Application Crew coordination gains only CV-366’s separately selected app payload/projection/reader/checkpoint graph and SP-351 keys. The existing Project families and exact source resources remain unchanged; debug export is non-authoritative and no second board or JSON mirror appears.
 gui_related: false
 gui_classification_reason: This unit defines runtime event contracts and storage authority, not GUI presentation.
 depends_on: [CV-309, SP-230, SP-232, OSI-432]

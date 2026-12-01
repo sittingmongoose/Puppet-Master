@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L278-L1245
 
-Source SHA256: `7c52aa35b4fb3b308c17b6cf275e1f2f81fab5151885cf7a52d3ae688fdbe180`
+Source SHA256: `a89676ad456032b440985114db86a241d23047d55c3e849f8286c128937f62a4`
 
 ---
 
@@ -614,8 +614,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The 28 by 28 Home more-options trigger immediately left of Theme opens one compact body-portaled four-row popup
-  (amended 2026-08-13): Open Panel, Open Browser in Panel, divider, Collapse Bottom Terminal, and Reset Layout; the
+  The 28 by 28 Home more-options trigger immediately left of Theme opens one compact body-portaled popup that holds, in order, the named layouts, the chat's rows, Save this layout, Restore home layout and Run Onboarding Again.
+  Historical menu (amended 2026-08-13): Open Panel, Open Browser in Panel, divider, Collapse Bottom Terminal, and Reset Layout; the
   first two rows expose Panel 1 through Panel 4 side flyouts, Reset Layout dispatches cmd.workspace_layout.reset as a
   dual surface with the Settings Startup & Recovery row, and all other Home actions live at their owner surfaces.
   Amended 2026-08-13 (tweak wave) - the Collapse row is a toggle: it relabels at runtime to Expand Bottom Terminal while

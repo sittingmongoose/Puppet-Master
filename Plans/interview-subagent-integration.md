@@ -216,7 +216,7 @@ plan_unit_id: ISI-005
 unit_type: requirement
 status: accepted
 owner_doc: Plans/interview-subagent-integration.md
-canonical_text: The requirements-quality-reviewer persona belongs to the Quality Review category, uses deterministic two-trigger invocation order, a two-iteration autofill loop cap, and the Autofill-First Rule, and its quality report is generated after Contract Unification and its verdict gates any orchestrator run, plan-node execution or Start Run (DP-066, Decision_Policy section 6.4).
+canonical_text: The requirements-quality-reviewer persona belongs to the Quality Review category, uses deterministic two-trigger invocation order, a two-iteration autofill loop cap, and the Autofill-First Rule, and its quality report is generated after the Contract Unification Pass and its verdict gates any orchestrator run, plan-node execution or Start Run (DP-066, Decision_Policy section 6.4).
 gui_related: false
 gui_classification_reason: This unit defines interview runtime, handoff, contract, or governance semantics rather than GUI presentation.
 split_recommended: true

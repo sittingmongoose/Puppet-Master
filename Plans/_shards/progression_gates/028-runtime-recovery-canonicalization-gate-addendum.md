@@ -4,7 +4,7 @@ Source: `Plans/Progression_Gates.md`
 
 Source lines: L675-L685
 
-Source SHA256: `72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855`
+Source SHA256: `9b7db2ddf5600b5c64dce7e20baef4ec1f2f3d9f4703d6487ddd02a2ee721af8`
 
 ---
 

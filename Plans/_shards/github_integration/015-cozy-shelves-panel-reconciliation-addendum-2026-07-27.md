@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_Integration.md`
 
-Source lines: L2228-L2642
+Source lines: L2228-L2643
 
-Source SHA256: `519547dabae0f94bb05309b14807c737a5fb5212974a1423a2070923635993e2`
+Source SHA256: `95a4a8a80cf20b6f23989293153f4878e639d97f1971d53a3a5c96d7a588a1e6`
 
 ---
 
@@ -157,10 +157,11 @@ canonical_text: >-
   codes actions_workflow_disabled, actions_rate_limited, actions_runner_unavailable, and
   actions_observation_stale are absorbed into the canonical enum with their table severity and retryability.
   GI-017 codes with no table counterpart remain canonical unchanged: actions_no_github_remote,
-  actions_auth_expired, actions_missing_scope_runtime, actions_missing_scope_admin,
-  actions_workflow_not_dispatchable, actions_missing_secret, actions_missing_variable,
-  actions_missing_environment, actions_environment_review_required, actions_environment_wait_timer,
-  actions_dispatch_input_invalid, and actions_workflow_file_invalid. The canonical enum is this union; alias
+  actions_missing_scope_runtime, actions_missing_scope_admin, actions_workflow_not_dispatchable,
+  actions_missing_secret, actions_missing_variable, actions_missing_environment,
+  actions_environment_review_required, actions_environment_wait_timer, actions_dispatch_input_invalid,
+  and actions_workflow_file_invalid. actions_auth_expired already carries its own row among the seven
+  rows above the extension and is not one of them. The canonical enum is this union; alias
   names may appear in stored or inbound payloads and must normalize to canonical names before presentation.
   This amends GI-017 by supersession note only - GI-017's text and preserved tokens are untouched, and the
   hosted Git governance policy-specific reasons remain a distinct family and are not collapsed into

@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L6120-L6542
+Source lines: L6120-L6540
 
-Source SHA256: `8f62da9268c032d934f7e238b1b140250602c1791391670a904a2227e9af600d`
+Source SHA256: `ca943c48adf6eb4bf9858facd6c884d27a2973871decdc5cd68f0617b735a97f`
 
 ---
 
@@ -314,9 +314,7 @@ owner_doc: Plans/Containers_Registry_and_Unraid.md
 canonical_text: >-
   Per user decision 2026-07-27, the Docker Manager side panel presents six stable subview tabs -
   Containers, Images, Compose, Registries, Build / Bake, and Publish / Unraid - each with a
-  distinct glyph (including a Compose glyph distinct from Containers), icon-only presentation at
-  narrow widths, abbreviated mid-width labels (for example Build, Publish), and full labels when
-  width allows, fitting the rail width envelope owned by FinalGUISpec (240px min / 480px max /
+  distinct glyph (including a Compose glyph distinct from Containers), icon-only presentation at narrow widths and full labels elsewhere, with the strip fitting by measurement as FinalGUISpec F3-620 says (every full label when all fit, otherwise the active tab's full label with glyphs for the others, otherwise glyphs only), and each tab keeping its full label as its accessible name and hover tag, fitting the rail width envelope owned by FinalGUISpec (240px min / 480px max /
   280px default; 220px is test-only adversarial). The conditional Kubernetes subview keeps its
   section 2C detection and visibility canon and does not become a seventh permanent tab. Container
   rows, per-service compose rows, image rows, registry rows, and scenario rows consume the shared

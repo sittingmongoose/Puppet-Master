@@ -8957,7 +8957,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  The BashGuard logging helper is lineage only: live blocked-command logging emits `filesafe.command_denied` through the event-stream owners F2-055 to F2-057, with the command preview taken as `chars().take(100)` as section 11.5 shows, not `bash_guard_block` and a 40-character preview. The lineage example includes the matched pattern, optional agent, timestamp, and asynchronous log_filesafe_event call.
+  The BashGuard logging helper (EventLogger and FileSafeEvent) is lineage only: live blocked-command logging emits `filesafe.command_denied` through the event-stream owners F2-055 to F2-057, with the command preview taken as `chars().take(100)` as section 11.5 shows, not `bash_guard_block` and a 40-character preview. The lineage example includes the matched pattern, optional agent, timestamp, and asynchronous log_filesafe_event call.
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend blocked-command logging helper behavior.

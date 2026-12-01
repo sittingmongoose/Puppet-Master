@@ -4,7 +4,7 @@ Source: `Plans/GitHub_API_Auth_and_Flows.md`
 
 Source lines: L47-L107
 
-Source SHA256: `fd52a7262fec3af2cb9c01bc9c9e37eb643c4a1d146bd05617d04107cdd8c5e5`
+Source SHA256: `63e58669b1cbef335463763524e6ce1bf8126d0676b7d14b8ef6fc917e12e583`
 
 ---
 
@@ -25,7 +25,7 @@ Generic API key, HTTP auth, OAuth 2.0, OpenID Connect, and mTLS mechanisms are t
 
 ### OAuth device-code flow contract
 
-The `github_api` realm uses GitHub OAuth device flow only for constrained local/headless contexts. The app must have device flow enabled before PM presents this route.
+The `github_api` realm uses the GitHub OAuth device code flow as its default auth flow, in ordinary desktop sign-in as well as constrained local/headless contexts. The app must have device flow enabled before PM presents this route.
 
 Device-code steps:
 1. Start auth with `POST https://github.com/login/device/code`, passing `client_id` and requested space-delimited `scope`.

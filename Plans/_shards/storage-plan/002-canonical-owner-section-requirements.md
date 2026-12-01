@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L4-L169
 
-Source SHA256: `0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888`
+Source SHA256: `8461ae82df635e18f1f32884113f5f96c625b76e981cf02c1fdb9f1bc1e6be0f`
 
 ---
 
@@ -147,7 +147,7 @@ Concern, annotation, blocked, wizard, and remediation lifecycles are family-spec
 
 Direct-record actionability is storage-backed rather than projection-inferred. `action-capable` direct records include promotion record, graph patch record + state transition report, recovery/restore record, and concern record for acknowledge/dismiss style actions. Any direct record view that allows action must display currentness, generation match, superseded yes/no, and actionable yes/no before surfacing mutation controls; `/dismiss` remains concern lifecycle action vocabulary and `/restore` remains recovery lineage vocabulary.
 
-Blocked and recovery actionability stays keyed to canonical runtime identity. `blocked_projection` is keyed by `run_id`, `node_id`, and `blocked_sequence`; `allowed_action_ids` and `allowed_action_ids[]` identify permitted direct actions; `attempt_record` carries scheduler/safe-point/remediation/runtime identity fields for `/safe-point/remediation/runtime` so recovery context can reopen without inferring identity from live UI state.
+Blocked and recovery actionability stays keyed to canonical runtime identity. `blocked_projection` is keyed by `project_id` and `node_id` as `blocked_projection.v1:{project_id}:{node_id}`, and run-scoped or sequence-keyed variants are migration-read aliases only; `allowed_action_ids` and `allowed_action_ids[]` identify permitted direct actions; `attempt_record` carries scheduler/safe-point/remediation/runtime identity fields for `/safe-point/remediation/runtime` so recovery context can reopen without inferring identity from live UI state.
 
 Storage keeps the orchestration source stack explicit: `event/source-of-truth` (`/source-of-truth`) aspects live in seglog, `projected/current-state/read-optimized` (`/current-state/read-optimized`) aspects live in redb, and `/inspection` export views are JSON/JSONL (`/JSONL`) only when the user requests them from UI surfaces such as Orchestrator. Loose JSON files are never the canonical source for these artifacts.
 

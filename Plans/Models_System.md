@@ -354,7 +354,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Direct coding-plan providers are first-class Provider -> models routes in PM. Kimi For Coding, MiniMax Coding Plan global, Z.AI/Zhipu coding-plan routes, GitHub Copilot direct hosted API, Alibaba/Qwen Coding Plan global and CN rows, and other OpenCode/Models.dev coding-plan families must be represented as separate provider entries with route-specific base URLs, credential/profile requirements, model ids, media support, support-state, and verification-state. Rows without local end-to-end prompt proof remain disabled, capability-gated, unverified, or separate-profile rather than purchase blockers.
+  Direct coding-plan providers are first-class Provider -> models routes in PM. Kimi For Coding, MiniMax M Plan global, Z.AI/Zhipu coding-plan routes, GitHub Copilot direct hosted API, Alibaba/Qwen Coding Plan global and CN rows, and other OpenCode/Models.dev coding-plan families must be represented as separate provider entries with route-specific base URLs, credential/profile requirements, model ids, media support, support-state, and verification-state. Rows without local end-to-end prompt proof remain disabled, capability-gated, unverified, or separate-profile rather than purchase blockers.
+  MiniMax Coding Plan is the former-name/search alias for MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: Backend model/provider catalog and provider-route metadata rather than visual presentation.
 depends_on: [MS-113]
@@ -982,10 +983,10 @@ The technical build and page defaults keep their existing owners. A command or P
 
 ### 10.3A Direct coding-plan provider surfaces
 
-`Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` are direct-provider architectural surfaces in PM's provider/model selection model.
+`Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` are direct-provider architectural surfaces in PM's provider/model selection model.
 
 Rules:
-- direct-provider architectural direction for `Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` is strong enough to model now by using OpenCode as the implementation reference while confirmatory post-build verification remains pending
+- direct-provider architectural direction for `Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` is strong enough to model now by using OpenCode as the implementation reference while confirmatory post-build verification remains pending
 - these are coding-plan-branded products, so PM must preserve the product label such as `Alibaba Coding Plan` as a selectable/runtime-facing surface instead of collapsing it into an unbranded vendor family
 - if the same provider family offers both coding-plan and pay-as-you-go products, GUI recommendation and picker surfaces must keep both products visible as separate selectable/runtime-facing account or provider entries rather than smoothing them into one vendor label
 - each surface still resolves through requested/effective runtime, model, effort, account, and capability disclosure rather than through a loose vendor-family `platform` label
@@ -1065,11 +1066,11 @@ Provider-family transforms, provider-specific API-shape mismatch handling, and A
 - for Antigravity CLI and other active provider-side routers, PM should prefer explicit model selection, disable or constrain provider-side routing where feasible, tolerate/observe any remaining internal routing, and surface any `/observe` state rather than allowing silent provider-side model changes without requested/effective model disclosure. Gemini CLI router wording is retired/source-lineage only.
 
 Direct coding-plan provider identities:
-- `Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` are user-visible provider names in the same direct-provider `/runtime` bucket as `GitHub Copilot`, `Codex`, and `Gemini`; they are not CLI-bridged surfaces merely because they use provider SDK adapters.
+- `Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` are user-visible provider names in the same direct-provider `/runtime` bucket as `GitHub Copilot`, `Codex`, and `Gemini`; they are not CLI-bridged surfaces merely because they use provider SDK adapters.
 - `MiniMax` direct coding-plan entries `minimax-coding-plan` and `minimax-cn-coding-plan` use env `MINIMAX_API_KEY` and AI SDK (`ai-sdk`) npm/provider transport `@ai-sdk/anthropic` through the `/anthropic` adapter family.
 - `Z.AI`/Zhipu direct coding-plan entry `zhipuai-coding-plan` uses env `ZHIPU_API_KEY` and AI SDK (`ai-sdk`) npm/provider transport `@ai-sdk/openai-compatible` through the `/openai-compatible` adapter family.
 - The Z.AI base API is `https://api.z.ai/api/coding/paas/v4`; historical source spelling `//api.z.ai/api/coding/paas/v4` normalizes to that HTTPS URL. Z.AI Coding Plan also has a coding-plan-specific endpoint and plan-dependent quota/reset behavior, so `/reset` timing and quota displays must be treated as provider-plan facts rather than generic OpenAI-compatible defaults.
-- Provider-family mappings include `zai_coding_plan` / `zai-coding-plan` -> `direct_api` family `zai`, `gemini_direct` -> family `gemini`, `alibaba_coding_plan` -> `direct_api` family `alibaba`, and `minimax_coding_plan` -> `direct_api` family `minimax`; MiniMax Coding Plan source docs include `https://platform.minimaxi.com/docs/coding-plan/intro`.
+- Provider-family mappings include `zai_coding_plan` / `zai-coding-plan` -> `direct_api` family `zai`, `gemini_direct` -> family `gemini`, `alibaba_coding_plan` -> `direct_api` family `alibaba`, and `minimax_coding_plan` -> `direct_api` family `minimax`; MiniMax M Plan source docs include `https://platform.minimaxi.com/docs/coding-plan/intro`.
 
 Examples:
 - `reasoning_effort` may be supported by a provider transport but unavailable for the selected model.
@@ -5620,9 +5621,10 @@ plan_unit_id: MS-076
 unit_type: provider_surface_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
+canonical_text: Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
   that resolve through requested/effective runtime, model, effort, account, and capability disclosure while OpenCode remains
   implementation-reference evidence.
+  MiniMax Coding Plan is the former-name/search alias for MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or backend execution
   semantics rather than direct GUI presentation.
@@ -5976,7 +5978,7 @@ preserved_exact_tokens:
 - minimax_coding_plan
 - https://platform.minimaxi.com/docs/coding-plan/intro
 negative_constraints:
-- Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
+- Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
   SDK adapters.
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -6880,7 +6882,8 @@ preserved_exact_tokens:
 - remapped effort values
 - explicit runtime surface requests do not silently fallback
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The former child Persona or task preference rung now admits only the child task preference (DL-476)."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/Models_System.md remains the provider/model owner while referenced docs consume the preserved contract.

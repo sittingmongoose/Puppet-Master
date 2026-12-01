@@ -2,9 +2,9 @@
 
 Source: `Plans/orchestrator-subagent-integration.md`
 
-Source lines: L6641-L31405
+Source lines: L6628-L31391
 
-Source SHA256: `97b1d391be028a118aa9ee837749dc861f7f51b6c37f2de93f71048ddf325371`
+Source SHA256: `944e2b9bde09549adcaf7452b4b789293b172acbb46580944daf3fc792f6c37e`
 
 ---
 
@@ -2516,7 +2516,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: >-
-  Single-subagent execution builds the invocation, marks the agent operation active, executes through the platform runner with the selected subagent, extracts file operations from output, updates coordination files, and returns SubagentOutput.
+  Single-subagent execution builds the invocation, marks the agent operation active, executes through the platform runner with the selected subagent, extracts file operations from output, emits the canonical seglog/redb coordination records (OSI-271), and returns SubagentOutput, writing no active-agents.json or .puppet-master/state/*.json coordination file (SP-339, DL-270).
 gui_related: false
 gui_classification_reason: This unit covers backend invocation and coordination updates, not GUI behavior.
 split_recommended: false
@@ -18458,8 +18458,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: >-
-  Preserve the `AgentCommunicator` example using `message_board_file`, `AgentCoordinator`, and `.puppet-master/state/agent-messages.json`,
-  with load/save behavior analogous to coordination state locking as source-lineage example code, not as canonical persistence.
+  Preserve the `AgentCommunicator` example using `message_board_file`, `AgentCoordinator`, and `.puppet-master/state/agent-messages.json` as source-lineage example code only: no state file is written (SP-339, DL-270), and crew-board coordination is read through pm export and the in-app record inspector (OSI-245).
 gui_related: false
 gui_classification_reason: This unit covers backend placement and storage-path examples rather than GUI presentation.
 split_recommended: false

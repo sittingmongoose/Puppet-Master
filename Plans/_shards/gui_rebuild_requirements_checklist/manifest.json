@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-26T02:04:51Z",
+  "generated_at_utc": "2026-12-01T17:38:53Z",
   "index_path": "Plans/_shards/gui_rebuild_requirements_checklist/00-index.md",
-  "index_sha256": "7268296f97956494ca78210c8e405cfb8247e6ca3a1260697d292a16bee58d58",
+  "index_sha256": "982b18f36ad8e55f39b7ea4c65647becd85d3b358d9d93bc7f9746dc3dc93be2",
   "manifest_path": "Plans/_shards/gui_rebuild_requirements_checklist/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/001-preamble.md",
-      "sha256": "bf2dc0cbbbf6b13e1e8daa1a98279754c566765db1cfda5e463c58b0e1b7783e",
+      "sha256": "43a3e98ac835fcfb955752911ad2261f25bb659f93b46176eeb747d0b8dfc0ac",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/002-canonical-owner-section-requirements.md",
-      "sha256": "b1b7e7feaa1d9da5ece15f350cb3d2449813ad887d137f5ee5d35fd7fddf4ef2",
+      "sha256": "d08bcf2dc0bb18281dcb85e3136d2a093656373e9d526df0599f8614c868fd8b",
       "shard_id": "002",
       "source_line_end": 18,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Purpose",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/003-purpose.md",
-      "sha256": "918c7dc2dd9b64c4aa4a283c765fddedbb2ffa7c10336a0436451873eba33696",
+      "sha256": "446942fc15843fddf48f868b0e903ade4e6f6123b0874a8a020345c6fde98ccc",
       "shard_id": "003",
       "source_line_end": 22,
       "source_line_start": 20,
@@ -35,7 +35,7 @@
     {
       "heading": "Concern lifecycle verification checklist",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/004-concern-lifecycle-verification-checklist.md",
-      "sha256": "6daf28950088d54cbe85188f39fe990b108ad4164d1fae84f30277a2ec137de0",
+      "sha256": "aa52b462ae333ef927b7436d47eafac7486f1670b87e096c34b1185be3f8eef5",
       "shard_id": "004",
       "source_line_end": 56,
       "source_line_start": 24,
@@ -44,7 +44,7 @@
     {
       "heading": "Verification Table",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/005-verification-table.md",
-      "sha256": "fff0686560a98882a19b9b09515a05e530943864486880bd9bc11cb617d2802e",
+      "sha256": "12892762a90f1682a99f211c606ef8aa26fe94daf78ed2e0fd503b1748e70f5c",
       "shard_id": "005",
       "source_line_end": 76,
       "source_line_start": 58,
@@ -53,7 +53,7 @@
     {
       "heading": "Command Catalog Coverage Check",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/006-command-catalog-coverage-check.md",
-      "sha256": "65cd9cbfa55296b02ce3fac36696ad6006688d5165a93a0153ae4cc1200b42bf",
+      "sha256": "8b36a97d028f3c11bed418d9652475d4e429ec9d525672f84789752491b81a54",
       "shard_id": "006",
       "source_line_end": 94,
       "source_line_start": 78,
@@ -62,7 +62,7 @@
     {
       "heading": "Completion Criteria",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/007-completion-criteria.md",
-      "sha256": "8de98456d901c1cdd88dbc099ea7422a8c9bc4ed2c782a60f221be39acc7a6f3",
+      "sha256": "a3e1f860dacdb3c02102d4c2f8b16334a19314fe4ea8fcaf9ead8185688cbd10",
       "shard_id": "007",
       "source_line_end": 102,
       "source_line_start": 96,
@@ -71,7 +71,7 @@
     {
       "heading": "2026-03-07 addendum \u2014 DockerHub / Unraid GUI requirements",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/008-2026-03-07-addendum-dockerhub-unraid-gui-requirements.md",
-      "sha256": "e5ce9c14f18c6a10a23ab860cd22378fcde43fcfac639ad4a229a85f1a62a946",
+      "sha256": "6da2bf738e44ae9e20311c911a7c2fa62d0a2c72b1df38b3b31adedd6b94f0fd",
       "shard_id": "008",
       "source_line_end": 123,
       "source_line_start": 104,
@@ -80,7 +80,7 @@
     {
       "heading": "Derived evidence regeneration",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/009-derived-evidence-regeneration.md",
-      "sha256": "5538e961701362ed8df00e81010d12c7fa383230378305abe356f027c2452bfa",
+      "sha256": "077b5d888d0367d28a83ca22bc065dbfe795407c6e458083c5d05e056944107c",
       "shard_id": "009",
       "source_line_end": 127,
       "source_line_start": 125,
@@ -89,7 +89,7 @@
     {
       "heading": "2026-03-09 addendum \u2014 Artifacts panel and Usage/Ledger linkage",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/010-2026-03-09-addendum-artifacts-panel-and-usage-ledger-linkage.md",
-      "sha256": "eda2b1743a9c457d128fd7bf367b3591d37812ba1a1c3f2cb6a0ae5f8143dd13",
+      "sha256": "413fe86959175f3bfbe5e5d63f3f903072049a57657fa6bcaa60d6c6b455412a",
       "shard_id": "010",
       "source_line_end": 134,
       "source_line_start": 129,
@@ -98,7 +98,7 @@
     {
       "heading": "Concern lifecycle verification checklist",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/011-concern-lifecycle-verification-checklist.md",
-      "sha256": "5c92b1e44635f3a2808852d4438a4901cad3915c1cf115a13455b6b6ea3a0985",
+      "sha256": "1685bf2c7c56da1ab5b8b5ee9e0d127d38f0227c7dd523cf6f2641adc74852a2",
       "shard_id": "011",
       "source_line_end": 176,
       "source_line_start": 136,
@@ -107,7 +107,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/012-owner-consumer-map.md",
-      "sha256": "d0823bf0a68ee068ed66e1737aeee425268ef5aaae5469e1534d4706f2b34b57",
+      "sha256": "d8cfb04371b5102ef49ff58ccf33fe02f5e4cf23690604c3314ec9cda65d45e8",
       "shard_id": "012",
       "source_line_end": 182,
       "source_line_start": 178,
@@ -116,7 +116,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/013-planunits.md",
-      "sha256": "bef16ddb81eb8d4bcda83133970d9d95ca4874c4085041c836de17730a90963e",
+      "sha256": "8b1cba1dbbf3b245823f584a4e07faac3823f1c776165eba5bae174c3a6e839b",
       "shard_id": "013",
       "source_line_end": 1789,
       "source_line_start": 184,
@@ -125,7 +125,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/014-migration-coverage.md",
-      "sha256": "1bb3bb3472a260288bac073d8eb4e642fde1208ebdec99645ea5fa532c05fed3",
+      "sha256": "d4679567c2ad0b7439dc7ffa54c1668c75d591e3267d852043f8082324c71945",
       "shard_id": "014",
       "source_line_end": 1801,
       "source_line_start": 1791,
@@ -134,7 +134,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/015-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "da78f602ea2a46ed55f1dc222a8c2ef2e62358a8769dde02f859eeff258baee9",
+      "sha256": "3844278e1c48662f43585abf4db32207887de09fcc043abf787920a07b3d6a04",
       "shard_id": "015",
       "source_line_end": 1915,
       "source_line_start": 1803,
@@ -143,7 +143,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/016-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "52269e62a2a6f00d274e25ab00ae21bbd504e68dbcebe5f6fd8ef6326234ac3f",
+      "sha256": "1176271650e074aa9cd48c65997d488440c67e738e89704fbcb134d402db6f8d",
       "shard_id": "016",
       "source_line_end": 1922,
       "source_line_start": 1917,
@@ -152,7 +152,7 @@
     {
       "heading": "PMConcept7 Home Workspace checklist \u2014 2026-08-04",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/017-pmconcept7-home-workspace-checklist-2026-08-04.md",
-      "sha256": "403636d8c6e9c3bfc7941fab4e0422f01b7564f72381357022dafecdf97acd7d",
+      "sha256": "6def9d933554fa105ff75e15ff6b9383f4c66be3c940cfcb07733f052157e49e",
       "shard_id": "017",
       "source_line_end": 2037,
       "source_line_start": 1924,
@@ -161,7 +161,7 @@
     {
       "heading": "Shared Runtime GUI Projection Verification Addendum - 2026-08-13",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/018-shared-runtime-gui-projection-verification-addendum-2026-08-13.md",
-      "sha256": "ad825db08d096b6e6b6e740ec753fa59a04483cd71ee4907e29eac4287ed5cb8",
+      "sha256": "6c2d5f91643b03ab25490f6d7ddea3d65e6b8f0c84d3466d8404f3f92c3a096f",
       "shard_id": "018",
       "source_line_end": 2108,
       "source_line_start": 2039,
@@ -170,7 +170,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 Universal Panels And Terminal Tab Checklist (2026-10-09)",
       "path": "Plans/_shards/gui_rebuild_requirements_checklist/019-dl-180-to-dl-185-universal-panels-and-terminal-tab-checklist-202.md",
-      "sha256": "0b528175c5e8eb8c2bdd7a53a7131c6bfe95c3cbbcede9910bb4eab2bb67499e",
+      "sha256": "209e6ac4cc3153173ff3cbc11ef330f72929641f9c6bee9ba39352614557e652",
       "shard_id": "019",
       "source_line_end": 2298,
       "source_line_start": 2110,
@@ -180,6 +180,6 @@
   "source": {
     "line_count": 2298,
     "path": "Plans/GUI_Rebuild_Requirements_Checklist.md",
-    "sha256": "ef77d6a5fd1af588de375741a0a531c1d20b3510cab95821e02447a18a3a0f40"
+    "sha256": "1f6932f2bc787bcdf0633fd845e4bfe0a57fbe671aa137f3f1b9e2df95a66547"
   }
 }

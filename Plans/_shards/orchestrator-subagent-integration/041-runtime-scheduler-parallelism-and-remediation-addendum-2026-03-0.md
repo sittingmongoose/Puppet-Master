@@ -2,9 +2,9 @@
 
 Source: `Plans/orchestrator-subagent-integration.md`
 
-Source lines: L6400-L6555
+Source lines: L6400-L6542
 
-Source SHA256: `97b1d391be028a118aa9ee837749dc861f7f51b6c37f2de93f71048ddf325371`
+Source SHA256: `944e2b9bde09549adcaf7452b4b789293b172acbb46580944daf3fc792f6c37e`
 
 ---
 
@@ -52,20 +52,7 @@ This packet does not introduce a file-lease system.
 
 The orchestrator is the primary consumer of event-driven wakeups.
 
-Required `wake_reason` values consumed by Orchestrator:
-- `node_finished`
-- `prerequisite_resolved`
-- `verification_finished`
-- `approval_resolved`
-- `clarification_resolved`
-- `remediation_finished`
-- `backoff_expired`
-- `capacity_changed`
-- `restore_recovery_finished`
-- `replan_patch_applied`
-- `auth_recovered`
-- `startup_recovered`
-- `watchdog_recheck`
+Required `wake_reason` values consumed by Orchestrator, from the closed canonical set: `prerequisite_resolved`, `approval_resolved`, `clarification_resolved`, `auth_recovered`, `startup_recovered`, `backoff_expired`, `verification_completed`, `remediation_resolved`, `safe_point_restored`, `capacity_available`, `replan_applied`, and `watchdog_recheck`.
 
 Required cascade rule:
 - direct dependents of newly completed nodes are reevaluated immediately
@@ -134,7 +121,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Decisio
 | `blocked_reason_code` | `filesafe_blocked` | no | none | no | no | blocked with approve-once / allowlist CTA when allowed |
 | `blocked_reason_code` | `external_side_effect_blocked` | no | none | no | no | blocked; preserve local work |
 | `failure_class` | `auth_expired` | refresh once, then no | immediate after refresh | no | no | block pending re-auth if refresh cannot recover |
-| `failure_class` | `storage_io` | no | none | no | no | hard fail |
+| `failure_class` | `storage_io` | no executor-level retry; adapter retries follow `storage_io_class` (`interrupted` at most three immediate, `transient_busy` one after 250 ms, every other class none) | none | no | no | hard fail once the adapter budget is exhausted |
 | `failure_class` | `graph_integrity` | no | none | no | no | hard fail |
 | `blocked_reason_code` | `replan_required` | no | none | no | no | blocked until patch applied |
 

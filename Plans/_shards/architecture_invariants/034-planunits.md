@@ -4,7 +4,7 @@ Source: `Plans/Architecture_Invariants.md`
 
 Source lines: L445-L4532
 
-Source SHA256: `d48461a5189f0540f72edec82e53ffffd9a421fcdd39f7ec884aa1a81e22e254`
+Source SHA256: `757d5463a00f64ee62f02abb095fd25da8df4cded561947bfbfa3a56a3a1232e`
 
 ---
 
@@ -3015,7 +3015,7 @@ status: accepted
 owner_doc: Plans/Architecture_Invariants.md
 canonical_text: Debug/investigation flows MUST record typed budget exhaustion instead of collapsing every stop into generic
   failed, failed_cleanup, attention_required, failure, or blocked state; lifecycle records may carry budget_kind?, and retry,
-  resume, and cleanup surfaces preserve the exact budget_kind? that tripped.
+  resume, and cleanup surfaces preserve that exact budget_kind? when it is present and never fabricate one.
 gui_related: false
 gui_classification_reason: This unit covers investigation lifecycle state semantics and budget accounting, not GUI behavior.
 split_recommended: false

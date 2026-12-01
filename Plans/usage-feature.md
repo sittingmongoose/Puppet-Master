@@ -1173,6 +1173,7 @@ depends_on:
 - PNC-001
 unblocks: []
 acceptance_criteria:
+- "UF-043 owns the live Last updated and Refresh freshness rule."
 - UF-006 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.

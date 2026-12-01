@@ -4,7 +4,7 @@ Source: `Plans/Run_Graph_View.md`
 
 Source lines: L917-L997
 
-Source SHA256: `2e313dd145a70c97b08265328941a91390451c105bd0c8ab01c57a7d5deded18`
+Source SHA256: `ac0612976ad9f5e7396bab59719036a37e154a38a92e4f04aa81154a0c29d2bb`
 
 ---
 
@@ -78,7 +78,7 @@ preserved_exact_tokens:
   - "compiler contract"
 negative_constraints:
   - Do not let Run Graph decide dispatch or completion authority.
-  - Do not hide failed verification cycles or repair markers.
+  - "RETIRED BY DL-478: the failed-verification-cycle and repair-marker constraint is retained as source lineage only and creates no live obligation."
 owner_hints:
   - Plans/Run_Graph_View.md
   - Plans/Orchestrator_Page.md
