@@ -15,6 +15,15 @@
 
 import { namingVerdict, modelPickerLabel } from '../helpers/settings-row-naming.mjs';
 
+// The value controls a row's slot draws, whatever the row: both walks below read their accessible names through it, so
+// a control a page renders as a button, a picker, a switch or a role-named div is judged the same in either editor
+// (PM7KIT-MAXFIX-NEXTDOOR 4: the fallback editor's repeated Move up / Move down / Remove buttons were left unchecked
+// because only its switch was read).
+const VALUE_CONTROL_SELECTOR =
+	'button, select, input:not([type=hidden]), textarea, a[href], [contenteditable=true], ' +
+	'[role=button], [role=checkbox], [role=combobox], [role=link], [role=listbox], [role=radio], ' +
+	'[role=slider], [role=spinbutton], [role=switch], [role=textbox]';
+
 // Playwright writes the name as a JSON string in the YAML node key.
 function snapshotName(snapshot) {
 	const line = snapshot.split('\n', 1)[0].slice(2);
@@ -53,10 +62,7 @@ for (const surface of ['normal', 'sandbox']) {
 		if (!await t.check('Models: More options is open', await more.evaluate((summary) => summary.parentElement.open))) return;
 		await t.settle();
 
-		const controls = models.locator('.setting-row:visible > .setting-control').locator(
-			'button, select, input:not([type=hidden]), textarea, a[href], [contenteditable=true], ' +
-			'[role=button], [role=checkbox], [role=combobox], [role=link], [role=listbox], [role=radio], ' +
-			'[role=slider], [role=spinbutton], [role=switch], [role=textbox]');
+		const controls = models.locator('.setting-row:visible > .setting-control').locator(VALUE_CONTROL_SELECTOR);
 		const candidates = await controls.evaluateAll((elements) => {
 			const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 			const stated = (el) => clean(el.getAttribute('aria-label') ||
@@ -122,7 +128,8 @@ for (const surface of ['normal', 'sandbox']) {
 	// FO-134 (row 681): the walk above stopped at every value control the *list* draws. AI › Web Search ›
 	//   "If the model fails › Edit" draws its own rows through the same row renderer, and the base-page walk never
 	//   reached it: its switches were unnamed by their rows and nothing said so. Open that editor and hold it to the
-	//   same rule: the panel's own words, and every switch named by the row it sits on.
+	//   same rule: the panel's own words, and every control its rows draw named by its row or its purpose -- the
+	//   three actions every one of its rows carries (Move up, Move down, Remove) included, not the switch alone (PM7KIT-MAXFIX-NEXTDOOR 4).
 	tests[`FO-134 the AI fallback editor names its own rows (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 		const f = await settings(t, surface);
@@ -137,23 +144,65 @@ for (const surface of ['normal', 'sandbox']) {
 			const p = panels[panels.length - 1];
 			if (!p || !p.textContent.includes('backup AI models')) return false;
 			const heads = [...p.querySelectorAll('.pm51-panel-title, .pm51-ps-title')].map((x) => x.textContent.replace(/\s+/g, ' ').trim());
-			const rows = [...p.querySelectorAll('.pm51-row, .setting-row')].filter(vis).map((row) => {
-				const lab = row.querySelector('.pm51-row-label, .setting-label');
-				const sw = row.querySelector('[role="switch"]');
-				const btns = [...row.querySelectorAll('button')].filter(vis);
-				return { own: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '', name: sw ? (sw.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : '', unnamed: btns.filter((b) => !(b.getAttribute('aria-label') || b.textContent).trim()).length };
-			});
+			const rowCount = [...p.querySelectorAll('.pm51-row, .setting-row')].filter(vis).length;
 			const fields = [...p.querySelectorAll('.pm51-field')].filter(vis).map((x) => {
 				const lab = x.querySelector('.pm51-field-label'), ctl = x.querySelector('select, [aria-label]');
 				return { label: lab ? lab.textContent.replace(/\s+/g, ' ').trim() : '', name: ctl ? (ctl.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim() : '' };
 			});
-			return { heads, rows, fields, retired: /Change this setting/.test(p.textContent) };
+			return { heads, rowCount, fields, retired: /Change this setting/.test(p.textContent) };
 		}, null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => null);
 		const heads = (got && got.heads) || [];
 		await t.check('If the model fails: the editor says what it is, and its two lists', ['If the model fails', 'Tried in this order', 'Add another'].every((x) => heads.includes(x)), heads.join(' | ') || 'no editor');
-		const rows = (got && got.rows) || [];
-		const unnamed = rows.filter((r) => !r.name || r.name !== r.own);
-		await t.check(`If the model fails: ${rows.length} drawn controls are named by their row's label`, rows.length >= 2 && unnamed.length === 0, unnamed.slice(0, 4).map((r) => `"${r.name}" vs "${r.own}"`).join('; ') || `${rows.length} rows`);
+		const rowCount = (got && got.rowCount) || 0;
+		/* PM7KIT-MAXFIX-NEXTDOOR (4): this read used to take each row's switch `aria-label` and count buttons with no
+		   text at all, so the panel's repeated Move up / Move down / Remove buttons -- which carry text and are drawn
+		   three times over -- went unjudged. Every value control a row's slot draws is now read the way the Models
+		   rows are: the browser's own accessible name (ariaSnapshot), judged by helpers/settings-row-naming.mjs with
+		   the row's own label and the panel's other row labels, and a known action's name expected on the control
+		   that runs it. An empty name, a generic one, another row's label or the inventory's still fails. */
+		const panel = f.locator('.pm51-panel:visible').filter({ hasText: 'backup AI models' }).last();
+		const controls = panel.locator('.pm51-row:visible > .pm51-row-control, .setting-row:visible > .setting-control').locator(VALUE_CONTROL_SELECTOR);
+		const candidates = await controls.evaluateAll((elements) => {
+			const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+			const stated = (el) => clean(el.getAttribute('aria-label') ||
+				el.querySelector(':scope > .pm51-field-label, :scope > legend')?.textContent);
+			const rowIndexes = new Map();
+			return elements.flatMap((el, index) => {
+				if (!el.getClientRects().length || el.closest('[aria-hidden=true], [inert]')) return [];
+				const row = el.closest('.pm51-row, .setting-row'), box = el.closest('.pm51-row-control, .setting-control');
+				if (!row || !box || box.parentElement !== row) return [];
+				if (!rowIndexes.has(row)) rowIndexes.set(row, rowIndexes.size);
+				const label = row.querySelector(':scope > .pm51-row-copy .pm51-row-label, :scope > .setting-copy .setting-label');
+				const own = clean(label && label.textContent);
+				const id = row.dataset.row || own || `row ${rowIndexes.get(row) + 1}`;
+				const group = [...box.querySelectorAll('[role=list], [role=group], [role=region], fieldset')]
+					.some((g) => g.getClientRects().length && stated(g) === own) ? own : '';
+				const field = el.parentElement.closest('.pm51-field, fieldset, [role=group]');
+				const nested = field && box.contains(field) ? stated(field) : '';
+				let actionName = '';
+				if (el.dataset.action === 'pm51-web-fb-move') actionName = el.dataset.dir === '-1' ? 'Move up' : el.dataset.dir === '1' ? 'Move down' : '';
+				if (el.dataset.action === 'pm51-web-fb-remove') actionName = 'Remove';
+				return [{ index, rowIndex: rowIndexes.get(row), id, own, group, nested, actionName, action: el.dataset.action || '', kind: el.getAttribute('role') || el.tagName.toLowerCase() }];
+			});
+		});
+		const read = [];
+		for (const { index, ...row } of candidates) {
+			const snapshot = await controls.nth(index).ariaSnapshot().catch(() => '');
+			if (!snapshot) continue;
+			read.push({ ...row, named: snapshotName(snapshot) });
+		}
+		const labels = read.map((x) => x.own).filter(Boolean);
+		const namesByRow = Map.groupBy(read, (x) => x.rowIndex);
+		const judged = read.map((x) => ({
+			...x,
+			verdict: namingVerdict({ ...x, names: namesByRow.get(x.rowIndex).map((control) => control.named) },
+				labels.filter((l) => l !== x.own)),
+		}));
+		const off = judged.filter((x) => !x.verdict.ok);
+		await t.check(`If the model fails: ${read.length} drawn controls are named by their row or purpose`,
+			rowCount >= 2 && read.length >= rowCount * 4 && off.length === 0,
+			off.slice(0, 6).map((x) => `${x.id} ${x.kind}${x.action ? ` ${x.action}` : ''}: "${x.named}" vs "${x.own}" (${x.verdict.why})`).join('; ')
+				|| `${read.length} controls on ${rowCount} rows${read.length < rowCount * 4 ? `; the ${rowCount} rows draw ${read.length}, not three actions and a switch each` : ''}`);
 		await t.check('If the model fails: nothing reads “Change this setting”', !!got && !got.retired, got ? String(got.retired) : 'no editor');
 		const field = ((got && got.fields) || []).find((x) => x.label === 'Service and model') || { name: '' };
 		/* 681: the raw read above takes the first `select, [aria-label]` in the field, which is the hidden native select
