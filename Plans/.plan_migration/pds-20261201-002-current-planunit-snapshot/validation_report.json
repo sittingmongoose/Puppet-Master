@@ -15,8 +15,8 @@
     "unique_live_plan_unit_count": 9636
   },
   "failures": [],
-  "generated_at_utc": "2026-11-30T13:57:36Z",
-  "run_id": "pds-20261130-001-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-01T11:38:39Z",
+  "run_id": "pds-20261201-002-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.validation_report.v1",
   "status": "pass",
   "warnings": []
