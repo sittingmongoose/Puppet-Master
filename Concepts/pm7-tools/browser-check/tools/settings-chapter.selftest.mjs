@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1418,4 +1418,36 @@ const modeSpread = (img, rect) => {
 	assert.ok(live(route, /for \(const row of chapterCardEndVerdict\(runs, mode\)\) await t\.check\(/), 'and it judges with its mode');
 	assert.ok(live(route, /window\.__pscCard\.close\(\)/) && route.includes('afterTop: Math.round(d.scrollTop)'), 'the reading is taken after the key, from the document itself');
 	console.log('PASS R154/R155 rows: the app-header verdict, and the Settings Home chapter card and Details-close rows that keep only the wheel\'s distance (a round trip to the top or the bottom fails as R155 M1 did), live on both surfaces');
+}
+
+/* PM7KIT-R92P1-SCALE-COORDS: the opening's clip box is read in the body's own CSS pixels and the rows as viewport
+   rects, so the box is converted into the rows' pixels before either is compared. The samples below are the numbers
+   the row itself printed: the unchanged page at 120% (where the direct comparison flagged two rows that fit), and the
+   review's 460 px cap control at 100% and at 80% (where it passed 63 px of clipping). */
+{
+	const big = [
+		{ id: 'setting-general.interaction.scope-labels', top: 660.59375, bottom: 786.96875 },
+		{ id: 'setting-general.interaction.rediscoverability', top: 786.96875, bottom: 893.46875 },
+	];
+	// unchanged page at 120%: a 751.38 px body drawn 901.65625 px tall
+	assert.equal(clippedRows(big, 751.38).map((r) => r.id).join(), 'setting-general.interaction.scope-labels,setting-general.interaction.rediscoverability', 'the direct comparison flagged both rows that fit');
+	assert.equal(clippedRows(big, 751.38 * 1.2).length, 0, 'both are inside the same box in their own pixels: 893.47 px down a 901.66 px box');
+	// the 460 px cap at 100%: the same two rows, and both really are past it
+	const capped = [
+		{ id: 'setting-general.interaction.scope-labels', top: 403.3125, bottom: 478.640625 },
+		{ id: 'setting-general.interaction.rediscoverability', top: 478.640625, bottom: 537.578125 },
+	];
+	assert.equal(clippedRows(capped, 460).length, 2, 'the control still fails on the two rows the 100% run named');
+	assert.equal(clippedRows(capped, 460 * 1).length, 2, 'a scale of 1 changes nothing');
+	// the same cap with the page drawn at 80%: a 368 px box with the same 63.33 px of rows past it
+	const shrunk = capped.map((r) => ({ id: r.id, top: r.top * 0.8, bottom: r.bottom * 0.8 }));
+	assert.equal(clippedRows(shrunk, 460).length, 0, 'the direct comparison passed 63.33 px of clipping at 80%');
+	assert.equal(clippedRows(shrunk, 460 * 0.8).length, 2, 'the box in the rows\' own pixels catches both, 63.33 px past 368');
+	// the conversion itself: a CSS-px box times the body's scale, 1 for a scale it cannot read
+	assert.equal(clipEndInRects(751.38, 1.2), 751.38 * 1.2, 'the 120% body: 751.38 px drawn 901.66 px tall');
+	assert.equal(clipEndInRects(460, 0.8), 368, 'the 460 px cap drawn at 80%: a 368 px box');
+	assert.equal(clipEndInRects(460, 1), 460, 'and a scale of 1 leaves it alone');
+	assert.equal(clipEndInRects(460, NaN), 460, 'an unread scale is 1, never NaN');
+	assert.equal(clipEndInRects(460, 0), 460, 'and so is a zero');
+	console.log('PASS R92 P1 clipping: the opening\'s clip box and its rows are compared in one coordinate system at 80%, 100% and 120%');
 }
