@@ -17,7 +17,7 @@
 //
 // Navigation saves immediately, as on main (C3 retired by the owner, 2026-11-18). Save counts are logged, and the
 // Project-switch/restore-all guards retain the correctness checks.
-// Looks: Basic Dark, Friendly Light, Retro Dark, Glass Dark, NieR Light by default (`--set looks=`, `all` for ten), each
+// Looks: Basic Dark, Friendly Light, Retro Dark, Glass Dark, NieR Light by default (`--set looks=a,b`, or `all` for ten), each
 // set through Settings' Theme rows and guarded as painted (helpers/settings-look.mjs). Switches: General, AI & Providers
 // and Code & Tools, both ways (`--set seq=a:b,...`). Both surfaces (`--set sandbox=0` and `1`). `--set motion=reduce`
 // runs under Reduced Motion. `--set appReduce=1` exercises the app preference; combine with `motion=reduce` to cover both sources in More options.
@@ -1083,6 +1083,13 @@ for (const surface of ['normal','sandbox']) {
    the old `--set flingLooks=` name still works. */
 export const FLING_LOOKS = ['basic-dark', 'nier-light', 'glass-dark', 'glass-light'];
 export const flingLooks = (arg) => lookFilter(arg && typeof arg === 'object' ? arg : { flingLooks: arg }, { fallback: FLING_LOOKS, legacy: ['flingLooks'], all: ALL });
+/* PM7KIT-LOOK-KNOB-NAMES: R92 P1's More options row ran its own list, so `--set looks=` never bounded it: it ran all
+   four looks whatever was asked, and an unknown name was never refused. Its own four are Basic Dark, NieR Light and
+   both Glass looks (Glass is in them because a 4 px snap from the Glass card border adopting a frame late is only
+   visible there, KIT-1); the row now takes the shared filter, with its old `--set moreLooks=` name, so a name no look
+   has is refused instead of filtering to nothing. */
+export const MORE_LOOKS = ['basic-dark', 'nier-light', 'glass-dark', 'glass-light'];
+export const moreLooks = (args) => lookFilter(args, { fallback: MORE_LOOKS, legacy: ['moreLooks'], all: ALL });
 /* FO-245 round 4 (R143 medium 2, exported for tools/settings-chapter.selftest.mjs): End on a focused tab of a fresh
    AI & Providers belongs to the tab list, as on main: the last tab is selected and focused, still in view, and the
    document does not move. Round 3's End/Home listener ran in the capture phase before the tab list and jumped the
@@ -2161,7 +2168,7 @@ for (const surface of ['normal', 'sandbox']) {
 		}));
 		await t.check(`${surface}: motion sources match app=${appReduced}, system=${systemReduced}`,
 			sources.app === appReduced && sources.system === systemReduced && (!appReduced || sources.attribute), JSON.stringify(sources));
-		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light,glass-dark,glass-light').split(',')) {
+		for (const look of moreLooks(t.args)) {
 			await setLookBySetting(t, f, look);
 			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
 			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced, look.startsWith('glass'));

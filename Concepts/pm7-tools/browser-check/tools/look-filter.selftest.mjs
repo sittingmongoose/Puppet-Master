@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lookFilter } from '../helpers/look-filter.mjs';
-import { flingLooks, FLING_LOOKS } from '../checks/perf-settings-chapter.check.mjs';
+import { flingLooks, FLING_LOOKS, moreLooks, MORE_LOOKS } from '../checks/perf-settings-chapter.check.mjs';
 
 test('canonical looks bounds the shared filter and the perf fling filter', () => {
 	assert.deepEqual(lookFilter({ looks: 'basic-dark' }, { fallback: ['basic-dark', 'glass-dark'] }), ['basic-dark']);
@@ -38,4 +38,23 @@ test('both kit checks wire the canonical filter in', () => {
 	const perf = readFileSync(new URL('../checks/perf-settings-chapter.check.mjs', import.meta.url), 'utf8');
 	assert.match(perf, /flingLooks\(t\.args\)/);
 	assert.match(perf, /lookFilter\(t\.args, \{ fallback: LOOKS, all: ALL \}\)/);
+	/* the R92 P1 More options row read its own list until PM7KIT-LOOK-KNOB-NAMES, so `--set looks=` never bounded it */
+	assert.match(perf, /moreLooks\(t\.args\)/);
+	assert.doesNotMatch(perf, /moreLooks \|\|/, 'the row reads its own default list instead of the filter');
+});
+
+test('the More options row takes the shared filter, its own name still working', () => {
+	assert.deepEqual(moreLooks({}), MORE_LOOKS);
+	assert.deepEqual(moreLooks({ looks: 'glass-dark' }), ['glass-dark']);
+	assert.deepEqual(moreLooks({ moreLooks: 'glass-light' }), ['glass-light']);
+	assert.deepEqual(moreLooks({ looks: 'basic-dark', moreLooks: 'glass-light' }), ['basic-dark'], 'the canonical name wins');
+	assert.throws(() => moreLooks({ moreLooks: 'nope' }), /unknown look name.*nope/);
+	assert.throws(() => moreLooks({ looks: 'nope' }), /unknown look name.*nope/);
+});
+
+test('no check splits a look knob itself, where a bad name would go unvalidated', () => {
+	for (const name of ['perf-settings-chapter', 'settings-min-text']) {
+		const src = readFileSync(new URL(`../checks/${name}.check.mjs`, import.meta.url), 'utf8');
+		assert.doesNotMatch(src, /t\.args\.[A-Za-z]*[Ll]ooks[^;\n]*\.split\(/, `${name} splits a look knob its own way`);
+	}
 });
