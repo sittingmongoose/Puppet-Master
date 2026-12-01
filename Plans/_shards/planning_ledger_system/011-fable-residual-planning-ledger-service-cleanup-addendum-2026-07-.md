@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L1034-L1298
+Source lines: L1034-L1300
 
-Source SHA256: `b0eb18414c30824233d747a72f6db6025786219e609bfbe150130eea0e648cba`
+Source SHA256: `02f1adec150e12f4005c1f2920e336dcab9c4be1fb4721ea3fccf42400aa4c71`
 
 ---
 
@@ -21,10 +21,12 @@ status: accepted
 owner_doc: Plans/Planning_Ledger_System.md
 canonical_text: >-
   Native Ledger Service is an in-process API boundary over the ledger storage plan, not an implied network daemon.
-  Its default persistence is the governed ledger directory plus EventRecord/seglog-backed projections when available;
-  redb indexes are projections, and markdown/export files are derived views. The service exposes append_event,
+  Its canonical source memory is the seglog EventRecord stream (SP-339); the governed ledger directory is the
+  bootstrap incarnation (PLS-002). Redb indexes, Markdown and exports are derived views. The service exposes append_event,
   commit_turn, recover_turn, snapshot_state, import_package, and export_package request/response shapes with CAS,
   idempotency, source_ref, actor_ref, and validation receipt fields.
+  Plans/prd_planning_runtime_contracts.json native_ledger_service defines the compact_ledger operation fields in its
+  compact_ledger row and the package metadata fields for import_package and export_package in its import_export row.
   Field types of the request and response fields the acceptance criteria name: ledger_id is a non-empty string (only
   bootstrap ledgers use the pldg- id form of Plans/ledgers/v2/schemas/ledger_core.schema.json ledger_id); event_id,
   turn_id,
@@ -65,8 +67,8 @@ unblocks: []
 acceptance_criteria:
   - append_event requires ledger_id, event_id, idempotency_key, event_type, payload, source_ref?, actor_ref, parent_event_ids[], and expected_projection_version?.
   - commit_turn requires ledger_id, turn_id, accepted_atom_ids[], rejected_atom_ids[], open_item_updates[], expected_current_version, and emits committed_projection_version plus validation_receipt_ref.
-  - recover_turn returns last_committed_turn_id, unapplied_event_ids[], projection_version, conflict_records[], and recommended_replay_start_event_id.
-  - import_package rejects path traversal, absolute paths, symlink escape, package-size overflow, expanded-size overflow, and ledger id/name collision unless explicit replace or keep-both policy is recorded.
+  - recover_turn requires ledger_id and turn_id and returns last_committed_turn_id, unapplied_event_ids[], projection_version, conflict_records[], and recommended_replay_start_event_id. Recovery is idempotent and records repairs in a ledger_recovery_receipt (Plans/prd_planning_runtime_contracts.json native_ledger_service recover_turn).
+  - import_package rejects path traversal, absolute paths, symlink escape, package-size overflow, expanded-size overflow, and ledger id/name collision unless explicit replace or keep-both policy is recorded. It validates hash_manifest before imported state is visible (Plans/prd_planning_runtime_contracts.json native_ledger_service import_export).
   - Storage bindings name the seglog EventRecord stream as the canonical source memory of the Native Ledger Service and mark redb/search/projection/export surfaces as rebuildable derived views. Amended 2026-10-31 (DL-270): per SP-339 the service keeps no always-on JSONL mirror or JSON state files; JSONL or JSON appear only as pm export output on request. JSONL/JSON files remain canonical only for the bootstrap ledger under Plans/ledgers/v2/.
   - append_event accepts only an event_type of the Native Ledger Service record kinds table with a payload that matches that type's closed payload schema, and refuses any other request with invalid_request before key resolution, writing nothing; ledger_opened is the first record of a newly created native ledger and is refused on a ledger that already has an event, while an imported bootstrap ledger starts with its bootstrap_event_imported events and import_package never synthesizes a ledger_opened (a new write that breaks this is refused with invalid_request after key resolution), and compact_ledger, export_package and import_package append no event of their own.
   - commit_turn refuses with invalid_request, writing nothing, a malformed open_item_updates[] item before key resolution and, on a new write after it, an item (item_kind, record_id, record_revision, change) whose record is not upserted in the same turn at that revision, so an exact replay returns its original result; recover_turn returns each disagreement it finds as a RecoveryConflict whose repair_action is the one its conflict_kind fixes, and the thread stays ledger_sync_blocked while any remains.
@@ -123,9 +125,9 @@ OpenItemUpdate, the item of `commit_turn` `open_item_updates[]`. Every field is 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `item_kind` | enum `question`, `blocker` or `conflict` | Question and blocker records (PLS-006, PLS-009) and PRD conflict records (PRDB-007, PRDB-011). |
-| `record_id` | non-empty string | The open item's record. |
+| `record_id` | non-empty string | The open item's record identity. For `item_kind: conflict`, this is the ConflictRecord's `conflict_id` (PRDB-011). |
 | `record_revision` | non-negative integer | That record's revision after this turn's upsert. |
-| `change` | enum `opened`, `updated`, `deferred`, `resolved` or `reopened` | What the turn did to the open item: `deferred` only for a question the turn defers; for a conflict, `opened` when it is first recorded and while its `resolution_state` stays `blocked_requires_user_decision`, `resolved` when it becomes a `resolved_by_*` state, `reopened` when a reopen reruns its tie-break, and `updated` when its claims change under a standing resolution. |
+| `change` | enum `opened`, `updated`, `deferred`, `resolved` or `reopened` | What the turn did to the open item: `deferred` only for a question the turn defers; for a conflict, `opened` when it is first recorded, `resolved` when it becomes a `resolved_by_*` state, `reopened` when a reopen reruns its tie-break, and `updated` when its claims change while it stays blocked or under a standing resolution. |
 
 RecoveryConflict, the item of `recover_turn` `conflict_records[]`: one disagreement among the append log, records, projections and handoff state, which must all agree before `ledger_sync_blocked` clears (PLS-015). Every field is required, and each `conflict_kind` fixes its `repair_action` and which comparison fields are null.
 

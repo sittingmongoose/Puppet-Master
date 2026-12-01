@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-01T00:15:05Z",
+  "generated_at_utc": "2026-12-01T17:33:26Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -24827,8 +24827,8 @@
         "source_location": {
           "heading": "ISI-010 - Required Question Submit And Draft State",
           "heading_level": 3,
-          "heading_line": 496,
-          "line": 498,
+          "heading_line": 497,
+          "line": 499,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -24838,8 +24838,8 @@
         "source_location": {
           "heading": "ISI-011 - Runtime Identity Visibility",
           "heading_level": 3,
-          "heading_line": 550,
-          "line": 552,
+          "heading_line": 551,
+          "line": 553,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -30492,8 +30492,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1165,
-          "line": 1167,
+          "heading_line": 1167,
+          "line": 1169,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -31372,8 +31372,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1606,
-          "line": 1608,
+          "heading_line": 1607,
+          "line": 1609,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31394,8 +31394,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1667,
-          "line": 1669,
+          "heading_line": 1668,
+          "line": 1670,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -47989,7 +47989,7 @@
       {
         "actual": null,
         "error": "pnc019_source_hash_stale",
-        "expected": "06e31888c0e5f0f5865021c3e2713dcf4d4419161b113d26eed8fe6ecaa5d40c",
+        "expected": "45f165a0e378b04f40dc25ca1d69ba411bf3837dd921b4c9db8976d169f97611",
         "source_path": "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json"
       },
       {
@@ -48161,9 +48161,19 @@
         "source_path": "Plans/usage-feature.md"
       },
       {
+        "duplicates": [],
+        "error": "event_authority_closure_source_set_mismatch",
+        "extra": [],
+        "omitted": [
+          "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
+          "Plans/Spec_Lock.json"
+        ],
+        "reclassed": []
+      },
+      {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "e66da773a5ed20dd30d75e4b9b8c3a03f3ba4e497aa58b772ddbc2a7f57f5bee"
+        "recomputed_sha256": "90168827780af1dbe29d04eb193a880ba3c57a4f7bf65bf373172a598219c003"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

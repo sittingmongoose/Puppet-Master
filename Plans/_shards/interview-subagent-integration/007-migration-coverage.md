@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L1015-L1025
+Source lines: L1016-L1026
 
-Source SHA256: `4ea0225b26eeb68b7a58d27ce15a3fe180445ff7b2658d8f152da1e32be95416`
+Source SHA256: `bb7f27e81540cf48e51c5d25e8c4d825ee1f8efa849bea323c48c0100eaf5ad5`
 
 ---
 
