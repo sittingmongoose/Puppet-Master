@@ -47,7 +47,8 @@ class PmAuditClosureCommittedReplayTests(unittest.TestCase):
             ("delete then copy after shifted member", 1825, ((1854, 1825, None),), 1853),
             ("first member copy", 1825, ((1804, 1825, None),), None),
         )
-        with tempfile.TemporaryDirectory() as temp:
+        # HEAD is fixed while the read-only cases overlay different working registry bytes.
+        with tempfile.TemporaryDirectory() as temp, pm_audit_closure.validation_cache():
             edited = Path(temp) / registry.name
             open_path = Path.open
 

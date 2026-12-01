@@ -7241,6 +7241,10 @@ def cmd_self_test(args: argparse.Namespace) -> int:
             cmd_refresh_hashes(argparse.Namespace(registry=str(registry), dry_run=True))
         check("refresh_dry_run_reads_anchor_scope", json.loads(out.getvalue()).get("touched_rows") == 0, out.getvalue()[:300])
 
+        # These append scenarios start with their own history. Earlier validation scenarios
+        # commit synthetic successors at the lines the append scenarios reuse.
+        validation_registry = registry
+        registry = registry.with_name("_migration_fixture_registry.jsonl")
         # The migration validates before writing, is idempotent, and holds back moved anchors.
         def run_append(**kwargs: Any) -> tuple[int, dict[str, Any]]:
             ns = argparse.Namespace(registry=str(registry), records=str(records_path), only="", dry_run=False)
@@ -7366,6 +7370,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
               report["errors"])
 
         # T283: a replay does not count an appended split row that validate reports a split error on.
+        registry = registry.with_name("_split_replay_fixture_registry.jsonl")
         packet = audit_dir / "reviews" / f"fixture-currentness-{counter[0] + 1}.jsonl"
         append_with(mutate=bind_split_for_currentness)
         write_registry([legacy_row()])
@@ -7382,6 +7387,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
         check("reaudit_append_replay_reports_live_split_error", code != 0 and replay["already_appended"] == 0
               and has(replay, "has a split receipt error"), replay)
 
+        registry = validation_registry
         # T284: a split-only row set of this registry excludes the appended row itself.
         registry_set = rel(registry) + "#jsonlset=audit_ids=audit-fixture"
 
@@ -7531,6 +7537,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
         check("reaudit_append_unwritable_registry_fails_cleanly", (os.geteuid() == 0) or (code_real != 0 and real_ro["status"] == "fail"
               and any("cannot lock" in e for e in real_ro["errors"]) and registry.read_bytes() == before_ro), real_ro)
         # Two concurrent CLI appends of the same record: one appends, the other skips it as done.
+        registry = registry.with_name("_concurrent_append_fixture_registry.jsonl")
         append_with()
         write_registry([legacy_row()])
         shutil.copyfile(Path(__file__).resolve(), tmp / "scripts" / "pm-audit-closure.py")
@@ -7558,6 +7565,7 @@ def cmd_self_test(args: argparse.Namespace) -> int:
             refresh_code = cmd_refresh_hashes(argparse.Namespace(registry=str(registry), dry_run=False))
         check("refresh_hashes_refuses_to_write", refresh_code != 0 and registry.read_bytes() == (json.dumps(legacy_row(), sort_keys=True) + "\n").encode())
 
+        registry = validation_registry
         # Legacy format rule (DL-334, PLS-026): pre-July format and schema-evolution errors of the
         # frozen June directories only.
         saved_pin = LEGACY_INVENTORY_SHA256
