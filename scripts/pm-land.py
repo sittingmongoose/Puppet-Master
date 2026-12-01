@@ -867,7 +867,7 @@ def verify_rollback(candidate, target):
     """Protect local files before a hand lander resets to the fetched primary tip."""
     # The rollback is part of the landing the lock covers (README step 8: "under the lock"), and a free lock is
     # the same refusal here as in the receipt route: G1-1 read the single-landing route as the hole.
-    entry = require_held_lock(LOCK_DIR, "verify --rollback-check")
+    entry_hold = hold_identity(LOCK_DIR, require_held_lock(LOCK_DIR, "verify --rollback-check"))
     candidate = sha(candidate, "unpublished candidate")
     target = sha(target, "fetched rollback target")
     root = SHARED
@@ -902,7 +902,7 @@ def verify_rollback(candidate, target):
     # B2: the tracked-file and collision scans above read the whole tree; the hold that covered them must still be
     # the hold that covers the reset the lander runs after this returns.
     require_same_hold_at(LOCK_DIR, "verify --rollback-check", "the rollback is reported safe",
-                         hold_identity(LOCK_DIR, entry))
+                         entry_hold)
     say(f"Verified rollback paths from {candidate} to {target}.")
     return 0
 
