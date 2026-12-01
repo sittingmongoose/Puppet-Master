@@ -261,7 +261,7 @@ const modeSpread = (img, rect) => {
 			assert.ok(live(String(tests[name]), /pgdnRoute\(t, surface\)/), 'it runs pgdnRoute');
 		}
 		const psrc = String(pgdnRoute);
-		for (const [re, msg] of [[/for \(const look of flingLooks\(t\.args\.flingLooks\)\) \{/, 'every fling look'], [/\.domain-link\[data-domain="general"\]'\)\.first\(\)\.click\(\);[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*psc-vsync-marker[^\n]*\n\t*await f\.locator\('#pm-settings-root \.domain-link\[data-domain="code"\]'\)\.first\(\)\.click\(\);/, 'each attempt enters Code & Tools fresh from General with the marker running'],
+		for (const [re, msg] of [[/for \(const look of flingLooks\(t\.args\)\) \{/, 'every fling look'], [/\.domain-link\[data-domain="general"\]'\)\.first\(\)\.click\(\);[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*psc-vsync-marker[^\n]*\n\t*await f\.locator\('#pm-settings-root \.domain-link\[data-domain="code"\]'\)\.first\(\)\.click\(\);/, 'each attempt enters Code & Tools fresh from General with the marker running'],
 			[/if\(at\)\{await t\.page\.mouse\.click\(\(off\?off\.x:0\)\+at\.x,\(off\?off\.y:0\)\+at\.y\);/, 'a trusted click on plain text'], [/R\.key=e=>\{if\(e\.key!=='PageDown'\|\|!e\.isTrusted\)return;/, 'only trusted PageDowns are counted'],
 			[/film = await filmFling\(client\);/, 'the screencast'], [/const p=Math\.round\(100\*c\/v\.height\);if\(p>=10\)R\.cold\.push\(/, 'the DOM reading of unmounted pages in view at each animation frame'], [/for \(let q = 0; q < PGDN\.keys; q\+\+\) \{ await t\.page\.keyboard\.press\('PageDown'\); await t\.page\.waitForTimeout\(PGDN\.gap\); \}/, 'the hold'],
 			[/const px = pgdnFilm\(frames, \{ box, view: t\.page\.viewportSize\(\), key: r && r\.at \}\);/, 'the frames read on the key\'s clock'], [/if \(!a\.retry\) break;/, 'the retry'],
@@ -622,7 +622,9 @@ const modeSpread = (img, rect) => {
 	for (const look of ['basic-dark', 'nier-light', 'glass-dark', 'glass-light']) assert.ok(FLING_LOOKS.includes(look), `${look} is a fling look`);
 	assert.deepEqual(flingLooks(undefined), FLING_LOOKS, 'the default fling looks');
 	assert.equal(flingLooks('all').length, 10, '--set flingLooks=all runs all ten');
-	assert.deepEqual(flingLooks('glass-light,nope'), ['glass-light'], 'a named list keeps only real looks');
+	assert.deepEqual(flingLooks('glass-light'), ['glass-light'], 'a named list keeps the named look');
+	assert.deepEqual(flingLooks({ looks: 'basic-dark', flingLooks: 'glass-light' }), ['basic-dark'], 'canonical --set looks bounds the fling looks too');
+	assert.throws(() => flingLooks('glass-light,nope'), /unknown look name.*nope/, 'an unknown look name is refused');
 	assert.ok(live(String(flingRoute), /await runFlingLook\(t, f, look, surface, route, hooks\)/), 'the live runner judges each look with the exercised function');
 	// INTEG4 (FO-248K + FO-250): FO-250's composite-style check runs from the exercised attempt, right after its General click
 	assert.ok(live(String(runFlingLook), /waitForTimeout\(700\);\n\t\tif \(hooks\.afterGeneral\) await hooks\.afterGeneral\(\);\n\t\tconst box = /), 'the attempt runs the route hook after General');

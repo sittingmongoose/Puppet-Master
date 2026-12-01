@@ -26,6 +26,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
+import { lookFilter } from '../helpers/look-filter.mjs';
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const ALL = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
@@ -1055,10 +1056,10 @@ for (const surface of ['normal','sandbox']) {
 	};
 }
 /* FO-245 round 3: the looks every fling route runs in. Glass Dark and Glass Light are in by default (A245 high finding 2:
-   their wallpaper passed the round 1 reading with no row on screen); `--set flingLooks=all` runs all ten looks,
-   `--set flingLooks=a,b` any of them. */
+   their wallpaper passed the round 1 reading with no row on screen); `--set looks=all` runs all ten looks, `--set looks=a,b` any of them;
+   the old `--set flingLooks=` name still works. */
 export const FLING_LOOKS = ['basic-dark', 'nier-light', 'glass-dark', 'glass-light'];
-export const flingLooks = (arg) => !arg ? FLING_LOOKS.slice() : String(arg) === 'all' ? ALL.slice() : String(arg).split(',').map((s) => s.trim()).filter((l) => ALL.includes(l));
+export const flingLooks = (arg) => lookFilter(arg && typeof arg === 'object' ? arg : { flingLooks: arg }, { fallback: FLING_LOOKS, legacy: ['flingLooks'], all: ALL });
 /* FO-245 round 4 (R143 medium 2, exported for tools/settings-chapter.selftest.mjs): End on a focused tab of a fresh
    AI & Providers belongs to the tab list, as on main: the last tab is selected and focused, still in view, and the
    document does not move. Round 3's End/Home listener ran in the capture phase before the tab list and jumped the
@@ -1506,7 +1507,7 @@ export async function pgdnRoute(t, surface) {
 	const f = await t.app.open({sandbox:surface === 'sandbox'});
 	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
 	const holds = [], per = Number(t.args.pgdnHolds || PGDN.holds);
-	for (const look of flingLooks(t.args.flingLooks)) {
+	for (const look of flingLooks(t.args)) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
 		for (let n = 1; n <= per; n++) {
@@ -1571,7 +1572,7 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		composited = true;
 		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
 	}};
-	for (const look of flingLooks(t.args.flingLooks)) {
+	for (const look of flingLooks(t.args)) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
 		await runFlingLook(t, f, look, surface, route, hooks);
@@ -2191,8 +2192,7 @@ for (const surface of ['normal', 'sandbox']) {
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-196 a Settings chapter switch leaves what can wait until the new chapter is on screen (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
-		const want = String(t.args.looks || LOOKS.join(','));
-		const looks = want === 'all' ? ALL : want.split(',').map((s) => s.trim()).filter(Boolean);
+		const looks = lookFilter(t.args, { fallback: LOOKS, all: ALL });
 		const seq = String(t.args.seq || SEQ).split(',').map((p) => p.split(':'));
 		await t.viewport(1920, 1080);
 		await muteSound(t.page);

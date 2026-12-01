@@ -67,6 +67,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LOOKS } from '../browser-check.config.mjs';
 import { appInputState } from '../helpers/settings-states.mjs';
+import { lookFilter } from '../helpers/look-filter.mjs';
 
 const SIZES = [[740, 900], [860, 900], [1280, 500]];
 const FIT_LOOKS = ['basic-dark', 'retro-light', 'nier-dark'];
@@ -588,7 +589,7 @@ export const tests = {};
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-159 Settings text is 11 px or more (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
-		const looks = String(t.args.looks || LOOKS.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
+		const looks = lookFilter(t.args, { fallback: LOOKS });
 		const want = (part) => !t.args.only || String(t.args.only).split(',').map((s) => s.trim()).includes(part);
 		const list = !!t.args.list;
 		const f = await openSettings(t, surface);
@@ -666,7 +667,7 @@ for (const surface of ['normal', 'sandbox']) {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 		const want = (part) => !t.args.only || String(t.args.only).split(',').map((s) => s.trim()).includes(part);
 		if (!want('cut')) { await t.check(`${surface} cut not asked for`, true); return; }
-		const looks = String(t.args.fitLooks || FIT_LOOKS.join(',')).split(',');
+		const looks = lookFilter(t.args, { fallback: FIT_LOOKS, legacy: ['fitLooks'] });
 		const sizes = String(t.args.widths || '').split(',').filter(Boolean).length
 			? String(t.args.widths).split(',').map((s) => s.split('x').map(Number)).filter(([w, h]) => w && h)
 			: SIZES;
@@ -775,7 +776,7 @@ for (const surface of ['normal', 'sandbox']) {
 			t.log(`line baseline ${baselinePath}; key map ${mapPath || 'none'} (${renamed} state keys renamed, ${retiredStates.size} retired); supplement ${suppPath || 'none'} (${supplemented} states); retired list ${retPath || 'none'} (${listedRetired.size} entries)`);
 			await t.check(`${surface}: the key map and supplement apply cleanly`, mapErrors.length === 0, mapErrors.slice(0, 4).join(' | ') || `${renamed} renamed, ${supplemented} supplemented`);
 		}
-		const looks = String(t.args.fitLooks || LOOKS.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
+		const looks = lookFilter(t.args, { fallback: LOOKS, legacy: ['fitLooks'] });
 		const sizes = String(t.args.widths || '').split(',').filter(Boolean).length
 			? String(t.args.widths).split(',').map((s) => s.split('x').map(Number)).filter(([w, h]) => w && h)
 			: LINE_SIZES;
@@ -983,8 +984,8 @@ for (const surface of ['normal', 'sandbox']) {
 			diffs.filter((d) => d.why === 'baseline row with no head match').slice(0, 8).map((d) => `${d.id} ${d.where} ${d.expected}`).join(' | '));
 		/* A listed entry no cell holds compares nothing, so a typo in a context or a row key would silently excuse
 		   nothing at all: a full matrix holds every entry, so every entry must have been taken off somewhere; a
-		   narrowed run (--set fitLooks/widths) is held to the entries its own cells record. */
-		const narrowed = !!(t.args.fitLooks || t.args.widths);
+		   narrowed run (--set looks/fitLooks/widths) is held to the entries its own cells record. */
+		const narrowed = !!(t.args.looks || t.args.fitLooks || t.args.widths);
 		const heldHere = narrowed ? [...listedRetired.values()].filter((e) => listedHeld.has(e.key)) : [...listedRetired.values()];
 		const notExercised = heldHere.filter((e) => !exercisedRetired.has(e.key));
 		if (listedRetired.size) await t.check(`${surface}: every listed retired entry in this run's cells was exercised (${heldHere.length - notExercised.length}/${heldHere.length})`,
