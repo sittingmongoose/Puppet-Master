@@ -390,6 +390,17 @@ class EventAuthorityEditionStaleness(EventAuthorityEditionFixture):
         code, out, report = self.not_reproduced()
         self.assert_why(report, out, "does not reproduce the row")
 
+    def test_a_row_this_tree_cannot_bind_says_to_re_run_the_validator(self):
+        """A row filed before the evidence existed: not silently blocked, not silently excused (ruling 1201014809)."""
+        code, out, report = self.not_reproduced()
+        self.assertEqual(code, 2, out)
+        summary = report["event_authority_edition_staleness"]
+        self.assertEqual(summary["unbound"], sorted(summary["not_excused"]))
+        self.assertIn("re-run the readiness validator", summary["unbound_advice"])
+        self.assertTrue(all(why.startswith("unbound refusal evidence: ") for why in summary["not_excused"].values()))
+        self.assertIn("neither judged nor excused them", out)
+        self.assertIn("re-run the readiness validator", out)
+
     # 3. Another Event Authority kind still blocks.
 
     def test_another_event_authority_kind_on_a_branch_changed_source_still_blocks(self):

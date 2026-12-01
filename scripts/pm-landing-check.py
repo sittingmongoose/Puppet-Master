@@ -1029,6 +1029,11 @@ EA_EDITION_STALENESS_ERRORS = frozenset({
 EA_TOKEN_LEDGER_STALE = "event_authority_closure_token_ledger_stale"
 EA_STALE_PIN_RE = re.compile(r"stale pin: (?P<path>[^\n]+)")
 EA_EDITION_STALENESS = "event_authority_edition"
+# A row the checker cannot bind to a refusal list it read is neither judged nor excused: the report says so and
+# says to file a fresh one (tools-lead ruling 1201014809: a fresh validator run at landing time is acceptable).
+EA_UNBOUND_PREFIX = "unbound refusal evidence: "
+EA_UNBOUND_ADVICE = ("re-run the readiness validator (pm-plans-verify.py validate-implementation-readiness) so a "
+                     "fresh run files a row this check can bind")
 
 
 @contextmanager
@@ -1138,11 +1143,16 @@ class EventAuthorityEdition:
         self._ledger: tuple[list[tuple[str, Any]], dict[str, Any] | None, str | None] | None = None
         self._moved: dict[str, str | None] = {}
         self._inputs: dict[str, str | None] | None = None
+        self._bind_reason: str | None = None
         self._last_evidence: dict[str, Any] | None = None
 
     def begin(self) -> None:
-        """Bind the files this check reads, as they are before any check runs."""
-        self._inputs = self.run_inputs()
+        """Bind the files this check reads, as they are before any check runs; a target without the helper binds nothing."""
+        try:
+            self._inputs = self.run_inputs()
+        except Exception as exc:  # noqa: BLE001 - nothing to bind is a reason on the rows, never a crash.
+            self._inputs = None
+            self._bind_reason = f"{type(exc).__name__}: {exc}"
 
     def run_inputs(self) -> dict[str, str | None]:
         """Every file the token check reads, hashed; None records one that is not there.
@@ -1386,24 +1396,27 @@ class EventAuthorityEdition:
         """Decide one token-ledger row from the complete refusal list this checker reads, not from its 20."""
         self._last_evidence = None
         if self._inputs is None:
-            return ("the run's Event Authority inputs were not bound before the checks ran, so a refusal list "
-                    "read now cannot say what the readiness run read")
+            detail = f" ({self._bind_reason})" if self._bind_reason else ""
+            return (f"{EA_UNBOUND_PREFIX}this run could not bind the files the token check reads{detail}, so "
+                    f"nothing says the row's refusals are the ones readiness read; {EA_UNBOUND_ADVICE}")
         moved = self.inputs_changed()
         if moved:
-            shown = ", ".join(path if len(moved) <= 3 else path for path in moved[:3])
+            shown = ", ".join(moved[:3])
             more = f" and {len(moved) - 3} more" if len(moved) > 3 else ""
-            return (f"{len(moved)} of the files this check reads changed while the checks ran ({shown}{more}), so "
-                    f"a refusal list read now is not the one the readiness run read")
+            return (f"{EA_UNBOUND_PREFIX}{len(moved)} of the files the token check reads changed while the checks "
+                    f"ran ({shown}{more}), so a refusal list read now is not the one readiness read; "
+                    f"{EA_UNBOUND_ADVICE}")
         refused, row, reason = self.ledger()
         if reason:
-            return reason
+            return f"{EA_UNBOUND_PREFIX}{reason}; {EA_UNBOUND_ADVICE}"
         h = self.helper()
         entries = [pin_refusal_evidence(h, self.root, detail, pin) for detail, pin in refused]
         count = raw.get("count")
         if type(count) is not int or count != row["count"] or raw.get("sample") != row["sample"]:
-            return "the token check rerun on this tree does not reproduce the row"
+            return (f"{EA_UNBOUND_PREFIX}this tree does not reproduce the row: it filed {raw.get('count')!r} "
+                    f"refusals with its 20 printed entries, this tree has {len(entries)}; {EA_UNBOUND_ADVICE}")
         if len(entries) != count:
-            return f"the rerun recorded {len(entries)} refusals for a row of {count}"
+            return f"{EA_UNBOUND_PREFIX}the rerun recorded {len(entries)} refusals for a row of {count}; {EA_UNBOUND_ADVICE}"
         stored = self.inventory()
         if isinstance(stored, str):
             return stored
@@ -3444,6 +3457,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                     "on_branch": sum(1 for item in on_branch if item.get("staleness") == EA_EDITION_STALENESS),
                     "not_excused": ea_not_excused,
                     "evidence": ea_evidence,
+                    # A row filed before the evidence existed is named here, with what to do about it: neither
+                    # silently blocking nor silently excused (tools-lead ruling 1201014809).
+                    "unbound": sorted(key for key, why in ea_not_excused.items()
+                                      if why.startswith(EA_UNBOUND_PREFIX)),
+                    "unbound_advice": EA_UNBOUND_ADVICE,
                 },
                 "resolved_buckets": resolved,
                 "subcheck_totals": totals,
@@ -3589,6 +3607,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             print(f"  of which not Event Authority edition staleness, so judged as before: {len(ea_not_excused)}")
             for key, why in list(ea_not_excused.items())[:20]:
                 print(f"      {escape_newlines(key)}: {escape_newlines(why)}")
+            unbound = [(key, why) for key, why in ea_not_excused.items() if why.startswith(EA_UNBOUND_PREFIX)]
+            if unbound:
+                print(f"  of which {len(unbound)} filed before the evidence this check binds, so this run neither "
+                      f"judged nor excused them: {EA_UNBOUND_ADVICE}")
         pre_on_branch = sum(1 for item in on_branch
                             if item.get("standing") and item["standing"] != UNKNOWN_PRE_EXISTING)
         if pre_on_branch:
