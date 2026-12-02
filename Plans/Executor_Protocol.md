@@ -13046,7 +13046,9 @@ canonical_text: >-
   PWIZ-117's capability blocker or exact approved verification exception. Before this loop uses the compiler's
   check-entry companion, that contract must carry the planned not-run disposition and reason under the same
   acceptance-item identity. For each runnable item, write the
-  requirement-derived check through the real surface before building the change. For behaviour that
+  requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
+  change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
+  acceptance. For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names. On a new surface,
   first prove the driver from ATS-402 reaches the intended target under PWIZ-117. The check has to distinguish
   missing behaviour from a target that could not start or be reached. For behaviour that must stay the same, show
@@ -13055,7 +13057,7 @@ canonical_text: >-
   After building, run the same check and verify both the telling result and the second look that only the promised
   behaviour can satisfy. A second look can use a fresh session, close and reopen, or an independent read through
   another surface. Follow ATS-003: drive a UI through real controls, write through a back end's API and read saved
-  state back, observe a CLI's exit status, output and file effects, and exercise a library through its consumer
+  state back or check a result it does not save through that API, observe a CLI's exit status, output and file effects, and exercise a library through its consumer
   contracts. Internal checks can add proof. A code-only check or a stand-in cannot prove user-visible work.
 
   Run ATS-403's bug-fix route inside this loop. Keep the before and after proof with the tested builds under
@@ -13112,19 +13114,25 @@ canonical_text: >-
   The Executor applies the feature layout that Plans/Plan_To_Node_Compilation.md binds wherever the plan applies
   PWIZ-118. It keeps each feature
   in one folder and registers it through the product's framework. Use reserved file names for discovery only when
-  that framework supplies no registration route, so adding a feature needs no central list in that case. Keep the
+  that framework supplies no registration route, so adding a feature needs no central list in that case. There, a
+  missing piece or a name used twice fails the build with a message. Keep the
   walls around the parts that must stay fast. Give each piece of saved or shared state one writer. Put types both
   sides need in a shared place both sides may import. Forbid imports straight across a wall, including re-exports
-  and types. Run the plan's heavy work away from the part that draws. Mark hot paths in their file names and keep
-  strict compiler and type settings on. Run PG-062's comment check under the project's effective rule. For existing
+  and types. Run the plan's heavy work away from the part that draws. Mark hot paths in their file names, run the
+  plan's check that bans the slow things the language lets it catch there, and keep strict compiler and type
+  settings on. Run PG-062's comment check under the project's effective rule. For existing
   projects this layout applies to new and touched features. Move old code only in its own task with a failing
   example that shows why. Where the plan declines the layout, add no walls or layout machinery.
+  Each unit works in the place it names under PWIZ-118: its feature folder where the layout applies, otherwise the
+  existing directory or files it changes, with no new folders. Cross a wall only where the plan records that
+  decision and its reason.
 
   Apply the effective comment rule recorded under PWIZ-121 from SSYS-078. Put what a comment would say into a name,
   a type, a test or a check. Send lint suppressions through PWIZ-119 and PG-062. Leave comments that predate the
   work alone unless the work order asks for cleanup.
 
-  Apply PWIZ-121's document rule. Create documents the user asks for and files the plan or a named step asks for.
+  Apply PWIZ-121's document rule. Add only the documents the unit names: feature-map entries and driver files
+  under PWIZ-117, and documents the user asks for as part of the product, which are created.
   Leave the plan documents in Puppet Master's storage under POA-002. A user-requested plan export is an explicit
   deliverable and goes where the user asks.
 gui_related: false

@@ -4518,18 +4518,24 @@ canonical_text: >-
   identity. Record the action timing and, for motion, the requested and effective cadence and the delivered
   frame range under TCME-002. Link each derived frame to its raw capture and exact source span under
   TCME-003. Preserve the applicable scenario coverage and capture health under TCME-007. Reject a visual
-  claim with the wrong target or capture window, dropped frames, or a trace with no pixels.
+  claim with the wrong target or capture window, dropped frames, or a trace with no pixels. Screen evidence counts
+  only when the film, its frame sheets and the passing assertions come from one capture at the tested commit, with
+  its effective cadence confirmed at the rate the recording recipe requires (PWIZ-124). A target that cannot film at
+  that rate follows PWIZ-117's missing-capability decision instead of counting a slower film. Never drive or film
+  inside a view the product keeps outside automation on purpose; film the handoff into it and the return from it.
 
   Keep raw evidence and derived frames as separate artifacts. The TestRunReceipt links captured originals
-  and derived sheets to the same exact tested commit for ATS-404.
+  and derived sheets to the same exact tested commit for ATS-404, or for a project not under Git to the fixed
+  identity of the tested source and build that ATS-404 names.
 gui_related: true
 gui_classification_reason: Defines visual and motion proof for a user's changed surface.
-depends_on: [ATS-403, TCME-001, TCME-002, TCME-003, TCME-005, TCME-007, ATS-035]
+depends_on: [ATS-403, TCME-001, TCME-002, TCME-003, TCME-005, TCME-007, ATS-035, PWIZ-117, PWIZ-124]
 unblocks: []
 acceptance_criteria:
   - "Capture a visual or motion claim on the chosen build. The receipt and capture provenance identify its commit, target, raw media, action timing, cadence for motion and the raw spans behind derived frames."
   - "Submit a capture from the wrong window, a capture with dropped frames and a trace with no pixels in separate visual proof cases. Each case fails the visual claim with its evidence gap recorded."
   - "Open a TestRunReceipt with a raw capture and a derived frame sheet. Both artifact references resolve to the same exact tested commit, and the sheet traces back to the original frames."
+  - "Submit a film and frame sheets from one capture with passing assertions from another run of the same commit. The visual claim fails because its evidence does not come from a single capture."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: motion_evidence_gap_or_false_certification
@@ -4557,4 +4563,4 @@ negative_constraints:
 owner_hints: [Plans/Test_Capture_and_Motion_Evidence.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-001, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-002, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-003, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-005, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-007, ContractName:Plans/Automated_Testing_System.md#ATS-035
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-001, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-002, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-003, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-005, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-007, ContractName:Plans/Automated_Testing_System.md#ATS-035, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124
