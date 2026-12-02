@@ -2693,15 +2693,40 @@ def require_hold_at(lock_dir: Path, route: str, boundary: str) -> dict[str, Any]
         raise Refusal(f"the landing lock's hold ended before {boundary}: {refusal}") from None
 
 
+def hold_birth_token(info: Any) -> Optional[str]:
+    """The directory's birth time in nanoseconds, from what the platform's own stat reports, or None."""
+    exact = getattr(info, "st_birthtime_ns", None)
+    if exact is not None:
+        return str(int(exact))
+    seconds = getattr(info, "st_birthtime", None)
+    if seconds is not None:
+        return str(int(round(float(seconds) * 1_000_000_000)))
+    return None
+
+
 def hold_creation(lock_dir: Path) -> Optional[str]:
-    """Read the device, inode and birth time of held/ in one stat.
+    """Read the device, inode and birth time of held/, without needing a GNU `stat`.
 
     The birth time, when the filesystem supplies it, distinguishes a new directory even if the inode was
     recycled. A holder.txt renewal changes the directory's modification time but leaves its birth time alone.
+
+    `os.stat` answers the device and inode everywhere and the birth time itself on a Mac, where the system
+    `stat` is BSD's and rejects the `--printf` this used to need: an untouched holder read as unreadable there
+    and ordinary `verify` exited 3 (review ASTRA62MAX, native Mac verification regressed). A platform whose
+    `os.stat` reports no birth time falls back to the GNU route, and a filesystem that has no birth time to
+    give reads as unknown, as `%w`'s `-` always did.
     """
-    result = command(["stat", "--printf", "%d:%i:%w", "--", str(lock_dir / "held")],
-                     env={**os.environ, "TZ": "UTC0"}, check=False)
-    return result.stdout if result.returncode == 0 else None
+    held = lock_dir / "held"
+    try:
+        info = os.stat(held)
+    except OSError:
+        return None
+    birth = hold_birth_token(info)
+    if birth is None:
+        result = command(["stat", "--printf", "%w", "--", str(held)],
+                         env={**os.environ, "TZ": "UTC0"}, check=False)
+        birth = result.stdout.strip() if result.returncode == 0 and result.stdout.strip() else "unknown"
+    return f"{info.st_dev}:{info.st_ino}:{birth}"
 
 
 def holder_identity_lines(text: str) -> list[str]:

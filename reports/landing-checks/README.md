@@ -78,8 +78,8 @@ minutes — immediately before it prints `PUBLISH_LEASE`, together with the rout
 landing admission; `--rollback-check` reads them again immediately before it reports the
 paths safe; and `publish` reads them again immediately before **each** push target. Each check
 compares the hold's identity with the one captured at entry or recorded in the lease. The identity
-includes the `held/` directory's device, inode and birth time where the filesystem supplies it, and the
-holder's lines. A holder that
+includes the `held/` directory's device, inode and birth time where the filesystem supplies it, read
+with the host's own `stat` (a Mac's, never a GNU `--printf`), and the holder's lines. A holder that
 names its owner (`agent:` and/or `branch:`) is identified by its keyed lines alone: a renewal
 preserves the identity when it updates a clock field (`time:`, `utc:`, `updated:`, `renewed:`,
 `timestamp:`, or `heartbeat:`), the reseal holder's `phase:` milestone, or adds a batch landing or

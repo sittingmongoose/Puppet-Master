@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 from unittest.mock import patch
 
@@ -5275,6 +5276,29 @@ class LandingHoldIdentityTests(unittest.TestCase):
         os.replace(renewed, self.held / "holder.txt")
         current = land.require_held_lock(land.LOCK_DIR, "verify")
         self.assertEqual(land.hold_identity(land.LOCK_DIR, entry), land.hold_identity(land.LOCK_DIR, current))
+
+    def test_hold_birth_token_prefers_the_platform_s_own_birth_time(self):
+        self.assertEqual(land.hold_birth_token(types.SimpleNamespace(st_birthtime_ns=1764698400123456789)),
+                         "1764698400123456789")
+        self.assertEqual(land.hold_birth_token(types.SimpleNamespace(st_birthtime=1764698400.0)),
+                         "1764698400000000000")
+        self.assertIsNone(land.hold_birth_token(types.SimpleNamespace()))
+
+    def test_hold_creation_reads_the_device_and_inode_without_running_stat(self):
+        """Review ASTRA62MAX, native Mac verification regressed: a Mac's `stat` has no `--printf` to give."""
+        info = types.SimpleNamespace(st_dev=66, st_ino=12345, st_birthtime_ns=1764698400123456789)
+        with patch.object(land.os, "stat", return_value=info), patch.object(land, "command") as gnu:
+            self.assertEqual(land.hold_creation(land.LOCK_DIR), "66:12345:1764698400123456789")
+        gnu.assert_not_called()
+
+    def test_hold_creation_reads_the_same_directory_with_a_stat_that_has_no_printf(self):
+        """An untouched holder read through a refused `stat --printf` is still the same hold, never unreadable."""
+        refused = subprocess.CompletedProcess(["stat"], 1, "", "stat: illegal option -- -\n")
+        with patch.object(land, "command", return_value=refused):
+            before = land.hold_creation(land.LOCK_DIR)
+            self.assertIsNotNone(before)
+            self.renew_holder("agent: fixture\nbranch: fix/topic\nutc: 2026-12-01T19:00:00Z\n")
+            self.assertEqual(before, land.hold_creation(land.LOCK_DIR))
 
     def test_verify_accepts_common_utc_renewals_during_the_witness(self):
         for label, before, after in self.UTC_RENEWALS:
