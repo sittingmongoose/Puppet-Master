@@ -4,7 +4,7 @@ Source: `Plans/Provider_OpenCode.md`
 
 Source lines: L761-L3451
 
-Source SHA256: `a25abc5983444a442ffc5e1046fd673b284538cb02e67a2acec042fe8ba926aa`
+Source SHA256: `015e36e456f098370852cfd47cfd699a4995f6094644d59340c81e6b51d80b82`
 
 ---
 
@@ -878,10 +878,10 @@ preserved_exact_tokens:
   - "rate_limited"
   - "provider_outage_or_network"
   - "hard_exhaustion_failover"
-  - "rate_limit_failover"
   - "auth_failure_failover"
-  - "provider_outage_failover"
-  - "transport_failure_failover"
+  - "workspace_deactivated_failover"
+  - "model_unsupported_failover"
+  - "provider_unhealthy_failover"
 negative_constraints:
   - "Upstream rate-limit/outage errors must not expand the auth state enum."
 preserved_contractrefs:
@@ -1232,7 +1232,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Provider_OpenCode.md
 canonical_text: >-
-  OpenCode-discovered tools from GET /provider and session tool lists report through capabilities.get with category provider_tool and the shared enabled/disabled_reason/setup_hint shape so agents and users can inspect OpenCode tools through capability introspection.
+  OpenCode-discovered tools from GET /provider and session tool lists report through capabilities.get with category provider_tool and the shared caller-scoped enabled_on_instance/usable_now/blocked_reason/disabled_reason/setup_hint shape so agents and users can inspect OpenCode tools through capability introspection.
 gui_related: false
 gui_classification_reason: This unit defines provider-tool capability reporting rather than visual presentation.
 split_recommended: false

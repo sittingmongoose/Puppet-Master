@@ -2,13 +2,15 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L54710-L54766
+Source lines: L54816-L54874
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
 
 ---
 
 ## CV-1550 — `assistant_plan.schedule_invalidated` closed payload and identity (newly authored, no admission)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1550
@@ -18,7 +20,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: Exactly assistant_plan.schedule_invalidated@1.0.0 uses Plans/event_payloads/w3h/assistant_plan_schedule_invalidated.schema.json#/$defs/payload
   under APR-1550; this is prepared payload materialization only. Original EventRecord/CV-317 envelope and CV-339
   full-value receipt recipes remain authoritative. The exact selected app edition, if any, has its own application.v1
-  payload identity; no Project codec is relaxed. Registry membership remains absent.
+  payload identity; no Project codec is relaxed. Registry membership was absent at preparation.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -28,7 +30,7 @@ depends_on:
 - APR-1550
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-560 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

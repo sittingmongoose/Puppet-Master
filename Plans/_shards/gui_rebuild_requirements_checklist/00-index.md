@@ -1,29 +1,29 @@
 # Shard Index: Plans/GUI_Rebuild_Requirements_Checklist.md
 
-Generated: 2026-11-28T03:16:28Z
+Generated: 2026-12-02T13:47:55Z
 
-Source SHA256: `fa54d28deacb313c7c1ca7c169f563d3e988a23831677867022cb7a8ebbb4b33`
+Source SHA256: `c5cbe8156103042beb232325aaa887e56da344e710d9cee2cbfc950ecee88599`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `634f3c476c4738c190f146883921d6bf283699dc917a38f1fb0f993265cfcf05`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L18 `bd70233f44807642bd79e4af67cb88c04077f99eb630dae2f7e53c137d957b68`
-- [003 - Purpose](003-purpose.md) L20-L22 `8b3029f46b47051c74a869f1168bf08a1d94eb66bba9051ebb8f1af6bb24f104`
-- [004 - Concern lifecycle verification checklist](004-concern-lifecycle-verification-checklist.md) L24-L56 `e340012ce1931e04a3299989d8b969195976f9217e168c455b1fea3394fb33dd`
-- [005 - Verification Table](005-verification-table.md) L58-L76 `2ac8664fced2d9b49f574662472892759d2873a30bd2fcf1c80dfec4f36adbed`
-- [006 - Command Catalog Coverage Check](006-command-catalog-coverage-check.md) L78-L94 `ba8b95bef65431d7d34943a90b032db5c2aa45260cc80886d7c3a9d839462660`
-- [007 - Completion Criteria](007-completion-criteria.md) L96-L102 `5cdc3284e7603e4acf1dff38496bd51c9f248e569195ef277e7dfad4a0498e8a`
-- [008 - 2026-03-07 addendum — DockerHub / Unraid GUI requirements](008-2026-03-07-addendum-dockerhub-unraid-gui-requirements.md) L104-L123 `89a36b18cca29a177355d3341918c3cdff537854a29c9e0ebccbc942dd44fcb9`
-- [009 - Derived evidence regeneration](009-derived-evidence-regeneration.md) L125-L127 `d59d1db1846131b06cb85bee042099b1befff0be68b64028c5377d30d60deeef`
-- [010 - 2026-03-09 addendum — Artifacts panel and Usage/Ledger linkage](010-2026-03-09-addendum-artifacts-panel-and-usage-ledger-linkage.md) L129-L134 `fff4cd6d6433a620cdb4157d64ac7564152690f885c750f4f07ad5c7eeb69be5`
-- [011 - Concern lifecycle verification checklist](011-concern-lifecycle-verification-checklist.md) L136-L176 `3888faec81e8899339091a55efaa5c2d05939c9bcf0b1d8e57612b8a795e2a7b`
-- [012 - Owner / Consumer Map](012-owner-consumer-map.md) L178-L182 `1ddd25a066b137f208e3133404cf149022a6038551a7f13f21263f502926f05c`
-- [013 - PlanUnits](013-planunits.md) L184-L1789 `18053dde7b947c024c3c2d8d7e2eefedca8c3e76e5eba2cf97e7536e9677a3c9`
-- [014 - Migration Coverage](014-migration-coverage.md) L1791-L1801 `4113a77b711952e7e923dd6fa1083f8c6554c216157b0695d5fbb62426fe75be`
-- [015 - Ledger Compile Addendum - pldg-20260614-001](015-ledger-compile-addendum-pldg-20260614-001.md) L1803-L1915 `e64b225467ea5ab5ba5f18008e61aae2a42dcc9b5740910a8c1c4e2232c8eee8`
-- [016 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](016-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1917-L1922 `30df54ac1ae5fd4add8e1d751662a9dcbb8a4902ebe8e3e621747852b1907a4f`
-- [017 - PMConcept7 Home Workspace checklist — 2026-08-04](017-pmconcept7-home-workspace-checklist-2026-08-04.md) L1924-L2037 `2fae7a11fd9588963e5b5da0a9a85533b6da878ebcdee1c97f27b6f73d1682f6`
-- [018 - Shared Runtime GUI Projection Verification Addendum - 2026-08-13](018-shared-runtime-gui-projection-verification-addendum-2026-08-13.md) L2039-L2108 `19a059bff44915d745617d7afc2b367637c50bad9f8e440414ab02f2247cac6a`
-- [019 - DL-180 to DL-185 — Universal Panels And Terminal Tab Checklist (2026-10-09)](019-dl-180-to-dl-185-universal-panels-and-terminal-tab-checklist-202.md) L2110-L2298 `314fd295856934c94c99b7ac85bda7e3cbf0d92460baedc442e1ed5cfc41ef8d`
+- [001 - Preamble](001-preamble.md) L1-L1 `4c9b5f742fa296590c388ab8a062f21c08a6abe92d45d2aa42b45baee9fb5e93`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L18 `5f2f33bf180f2688543697a3630a415377db37a8cd0ff05efbefdd12e9d9d373`
+- [003 - Purpose](003-purpose.md) L20-L22 `87e62505a47fc3c2f09be23023bc514934ada1d9a2e06c92bf8e32ddd6b54de1`
+- [004 - Concern lifecycle verification checklist](004-concern-lifecycle-verification-checklist.md) L24-L56 `7695f9b787376a07dbf2bebaa7f314afcda4360b3cd24374cf9f1585dec05b70`
+- [005 - Verification Table](005-verification-table.md) L58-L76 `7c891de1df3f0ac1fc7c39e25b9c1d17136ab6729039162a1c601b2773254080`
+- [006 - Command Catalog Coverage Check](006-command-catalog-coverage-check.md) L78-L93 `a8445471bf2dd927ec58d709d07d4156a8ea8560f0776657ca8408755d572213`
+- [007 - Completion Criteria](007-completion-criteria.md) L95-L101 `1f8ece21a1b826d9f42568e241ba6ca446e74c2a5fde85a72770273b39380b12`
+- [008 - 2026-03-07 addendum — DockerHub / Unraid GUI requirements](008-2026-03-07-addendum-dockerhub-unraid-gui-requirements.md) L103-L122 `d7885137077da0e8a6612b1b324ea94fa67acf7faea40ca64d224da880b85f8c`
+- [009 - Derived evidence regeneration](009-derived-evidence-regeneration.md) L124-L126 `415b5e3b26c4aa900a72525d4330e4c6fc9417570b4414e152c45406c63544f1`
+- [010 - 2026-03-09 addendum — Artifacts panel and Usage/Ledger linkage](010-2026-03-09-addendum-artifacts-panel-and-usage-ledger-linkage.md) L128-L133 `2525d76d24128c1e81df043cd3284a477f46585b2b8e5d528a2f019e7d24c5d2`
+- [011 - Concern lifecycle verification checklist](011-concern-lifecycle-verification-checklist.md) L135-L175 `595cfe67c103ff506117ed2f756eed29428a96f1b5b653d5eb33840eeaf5564e`
+- [012 - Owner / Consumer Map](012-owner-consumer-map.md) L177-L181 `de56f010d93de2e41ae3a82de9135c472daedccdc1743e25423be6e3fb938849`
+- [013 - PlanUnits](013-planunits.md) L183-L1788 `809a6e3bdaf2e7120cc772137f8dd9e38fbccb3d225f21df190bcf747c07c5ed`
+- [014 - Migration Coverage](014-migration-coverage.md) L1790-L1800 `dfc028eaeeca8aee08d9c48624b7328a63f1ff83c4dde4f5dcac82db762cb8c0`
+- [015 - Ledger Compile Addendum - pldg-20260614-001](015-ledger-compile-addendum-pldg-20260614-001.md) L1802-L1914 `a877e9c8b5f851803902bb9a7199ca636991a9623df8b877b3acb19f4c3a72db`
+- [016 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](016-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1916-L1921 `8f2d9ebe589df1b931526f6710f2eb34e06de8543fa3b55e0a250994c5573389`
+- [017 - PMConcept7 Home Workspace checklist — 2026-08-04](017-pmconcept7-home-workspace-checklist-2026-08-04.md) L1923-L2036 `f0ecdd1c618004920c7355d9dcf4599aff81652034b8f7d2deaa768b0901a7ec`
+- [018 - Shared Runtime GUI Projection Verification Addendum - 2026-08-13](018-shared-runtime-gui-projection-verification-addendum-2026-08-13.md) L2038-L2107 `25156e7f9308f101287a2e7081fd6d042e16343b48506299f7c0844db6317d2c`
+- [019 - DL-180 to DL-185 — Universal Panels And Terminal Tab Checklist (2026-10-09)](019-dl-180-to-dl-185-universal-panels-and-terminal-tab-checklist-202.md) L2109-L2297 `7b442fe7b049da449e0cfa80f625aefc6a0aff7e7950c56e4af0a7efc8f754bc`

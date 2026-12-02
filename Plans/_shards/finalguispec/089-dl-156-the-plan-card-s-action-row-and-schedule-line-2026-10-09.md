@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L43722-L43862
+Source lines: L43728-L43868
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
 
 ---
 
@@ -23,7 +23,7 @@ canonical_text: >-
   The transcript Plan card reads, top to bottom: its kicker (Plan, the version and strategy), the title and a summary
   of at most two lines, then one hairline that opens the card's status zone. The zone holds the schedule line when
   the Plan has a scheduled build (F3-607), the step count with the Plan's status in words ("6 steps · Ready"), and
-  the action row. The action row is Build, Revise only while the Plan is Ready, and Open plan, which opens the
+  the action row. The action row carries the eligible card actions their owner names (`Plans/Assistant_Plan_Runtime.md` section 7.1; F3-533), with Build the row's one primary control, and `Open plan` opens the
   version the card shows (cmd.chat.plan.open_version, DL-157). It sits on the card's
   content edge with the card's own padding below it: no tinted band, no inset of its own and no second hairline.
   Every place a Plan shows actions uses one action row (DR-047): the transcript card, the editor's sticky footer and
@@ -45,7 +45,7 @@ split_recommended: false
 depends_on: [DL-156, DR-047, F3-566, F3-597, F3-589]
 unblocks: [F3-607]
 acceptance_criteria:
-  - "Build, Revise, Open plan and every other control in a Plan action row have the same height and type size in all ten themes."
+  - "Build, Revise, Open plan and every other eligible control in a Plan action row have the same height and type size in all ten themes."
   - "Open plan on the card, on a Build-started or Plan-revised receipt and on a build schedule's row opens the version that surface names through cmd.chat.plan.open_version, never Plan Details (DL-157)."
   - "The transcript card's action row starts on the card's content edge with no tinted band, and one hairline separates the summary from the status zone."
   - "Building…, Completed and Canceled render at full contrast while disabled."

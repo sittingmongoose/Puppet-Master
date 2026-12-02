@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L29590-L33499
+Source lines: L29594-L33507
 
-Source SHA256: `59d99ac9545762201c7e6e25f5e14b7c4b1fd593370ef33de8c002bb0578a361`
+Source SHA256: `efad74e5ec9c5da6a75ad78134b3f1b9c2d03ba5b1527d9def574e8cfce76238`
 
 ---
 
@@ -601,21 +601,21 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (assistant-chat-design.md:3383); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
+          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (assistant-chat-design.md:3518); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
         branch_name:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name branch_name? is canon (W.11, assistant-chat-design.md:3383); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name branch_name? is canon (W.11, assistant-chat-design.md:3518); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         base_ref:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name base_ref? is canon (W.11, assistant-chat-design.md:3383); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
+          gap_note: "The name base_ref? is canon (W.11, assistant-chat-design.md:3518); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -642,7 +642,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3384); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3519); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -669,7 +669,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3385); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3520); overlay UCC-056..UCC-060 required identity thread_id (always)"
         confirmation_ref:
           type: ref
           required: false
@@ -702,28 +702,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (assistant-chat-design.md:3386); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (assistant-chat-design.md:3521); overlay UCC-056..UCC-060 required identity thread_id (always)"
         strategy:
           type: enum
           values: [squash, merge, rebase]
           required: false
           default: squash
           provenance: canon
-          source: "W.11 strategy? (assistant-chat-design.md:3386); values squash|merge|rebase in the W.8.7 structured action (assistant-chat-design.md:3280); W.8.1 merge dialog Strategy Squash / Merge / Rebase with default Squash (assistant-chat-design.md:3183)"
+          source: "W.11 strategy? (assistant-chat-design.md:3521); values squash|merge|rebase in the W.8.7 structured action (assistant-chat-design.md:3415); W.8.1 merge dialog Strategy Squash / Merge / Rebase with default Squash (assistant-chat-design.md:3318)"
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3386; W.8.7 :3280 types it string); W.8.1 (:3184) says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3521; W.8.7 :3415 types it string); W.8.1 (:3319) says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
         message:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 4096}
           provenance: gap
-          gap_note: "The name message? is W.11's (assistant-chat-design.md:3386); W.8.7 (:3280) names the same field commit_message, a canon conflict this definition does not settle (W.11 is the command parameter table, kept here). W.8.1 (:3185) auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
+          gap_note: "The name message? is W.11's (assistant-chat-design.md:3521) and W.8.7's (:3415); W.8.1 (:3320) auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -750,28 +750,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (assistant-chat-design.md:3387); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (assistant-chat-design.md:3522); overlay UCC-056..UCC-060 required identity thread_id (always)"
         title:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name title? is canon (W.11, assistant-chat-design.md:3387); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name title? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         body:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 65536}
           provenance: gap
-          gap_note: "The name body? is canon (W.11, assistant-chat-design.md:3387); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
+          gap_note: "The name body? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3387); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -789,7 +789,7 @@ command_payload_definitions:
           gap_note: "The 2.6.1 row (UI_Command_Catalog.md:770) states no command_kind. PR opens the PR creation flow for the bound branch (W.8.6), an owner interaction with the forge."
         - key: aliases
           choice: [cmd.chat.worktree.*, cmd.chat.worktree.create_pr]
-          gap_note: "CV-160 lets cmd.chat.worktree.create_pr route to the canonical assistant worktree commands (Contracts_V0.md:1889, :11253) but names none of the six as its target. It is recorded here because this is the six's Create PR command (UI_Command_Catalog.md:770; Contracts_V0.md:1886). The other CV-160 alias, cmd.chat.worktree.open_files, is recorded on cmd.git.worktree.open, through which the catalog routes Open Files (UI_Command_Catalog.md:773)."
+          gap_note: "CV-160 lets cmd.chat.worktree.create_pr route to the canonical assistant worktree commands (Contracts_V0.md:1889, :11253) and names this command, cmd.chat.worktree.pr, as its target. It is recorded here because this is the six's Create PR command (UI_Command_Catalog.md:770; Contracts_V0.md:1886). The other CV-160 alias, cmd.chat.worktree.open_files, is recorded on cmd.git.worktree.open, through which the catalog routes Open Files (UI_Command_Catalog.md:773)."
         - key: disabled_reason_codes
           choice: [blocked_state_required, not_configured, unsupported, permission_required]
           gap_note: "Canon names no disabled code. projectHasGitHubRemote false (UI_Command_Catalog.md:770) is read as not_configured; activeThreadHasWorktree visibility and !activeThreadHasActiveRun && !worktreeDetachedHead enablement as blocked states; the CV-159 admission states as for create (Contracts_V0.md:11194), not the older Git-only base clause (UI_Command_Catalog.md:762)."
@@ -803,7 +803,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3388); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3523); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -3547,6 +3547,8 @@ owner_hints:
 
 Newly authored owner contract for `chat.response_stop_requested` 1.0.0 under DL-045, DL-406 and DL-427, prepared without admission. DL-406 is read on origin/plans/ea-cards1-answers-20261104; DL-427 is read on origin/plans/ea-cards2-answers-20261105. Jared's deck-2 answer is exactly "i approve all of it"; option A of item 3.a supplies this authority. This applies the answer; it is not a review repair. The existing cmd.chat.stop handler is the sole producer. Resolve its original thread and optional run/assistant-turn selector to the actual active assistant_turn_id and that reply's exact model/tool/subagent work and leases under the authenticated original Server, Computer and WorkflowScopeV2. Freeze those original targets and operation_id in the durable accepted intent, not focus or a later work-list display. ACD-470's displayed stopped state, outbox delivery acknowledgements and ObservableWork projections do not prove cancellation. ACD-471 remains: composer Stop holds this reply's queue and does not stop independent background processes.
 
+Current membership (2026-11-18) — chat.response_stop_requested@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
+
 Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name. Validate current permission, actual target ownership, writer admission, complete schema/source custody and authoritative dedupe before beginning. Persist the original intent and exact request body (SP-337 if needed), append this one request-history entry and recover/read back its first receipt before delivering cancellation to those frozen leases. Freeze the original cancellation start/deadline in the existing pending-operation custody before delivery; retries and restart never start a new three-second grace period. Wait up to cancel_grace_ms = 3000 for those exact targets. Verified stopping of all targets within that grace produces cancelled; unresolved work at its deadline produces timeout, never an inferred successful cancellation. Save and read back the immutable ACD-628 outcome on the actual assistant turn before queued messages may proceed. A separate user Send, Send now, Edit or Remove under ACD-471 must still release the queue; saving an outcome never advances it automatically. Missing original request, target evidence, receipt, deadline or saved-result custody holds the queue and reconciles original evidence; it never recaptures a different turn or reruns model/tool/subagent work.
 
 For this family only, freeze operation_id from the original accepted Stop command, unchanged on retry. The identity tuple is ["chat.response_stop_requested", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]. RFC 8785 UTF-8 canonical JSON and SHA-256 produce event_id = "evt_dch_" plus the lowercase digest. Project keys are "dch:" plus that digest. Application keys adopt CV-366 exactly: "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)); no optional effect component. CV-365 requires project~ plus unpadded base64url of exact UTF-8 project_id, checked by reversible exact decoding and encoding; application uses app and null Project fields. Storage's lifetime tuple is (scope_partition,event_type,idempotency_key). Same key and producer-semantic body returns the original result/first receipt with no second request, new cancellation operation or changed targets; a semantic or event-ID conflict refuses, and missing authoritative dedupe is dedupe_unavailable with zero new effect. Payload/reader/persistence bindings are CV-647 and SP-627. The seventeen ACD-610–626 contracts are unchanged. No current write is admitted by this unit.
@@ -3569,6 +3571,8 @@ canonical_text: '### ACD-627 — chat.response_stop_requested — request author
   ACD-470''s displayed stopped state, outbox delivery acknowledgements and ObservableWork projections do not prove
   cancellation. ACD-471 remains: composer Stop holds this reply''s queue and does not stop independent background
   processes.
+
+  Current membership (2026-11-18) — chat.response_stop_requested@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
 
 
   Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name. Validate current permission, actual target

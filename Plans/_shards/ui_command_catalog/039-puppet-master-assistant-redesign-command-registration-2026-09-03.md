@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L15731-L16058
+Source lines: L15734-L16061
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
 
 ---
 
@@ -26,7 +26,7 @@ Goal V2 is one text-only objective plus durable host continuation. `cmd.chat.goa
 | `cmd.chat.goal.update` | Update Goal | Applies a user-approved objective revision from the Goal Activity Detail editor, or an agent proposal that the user has already approved. | `goal_present && expected_goal_revision_current && (user_authored_edit || approval_granted)` | `domain_action` | `Plans/Goal_Runtime_System.md` | `GoalUpdateRequestV2` → `GoalUpdateResultV2` | `handlers::goal_runtime::goal_update` |
 | `cmd.chat.goal.propose_update` | Propose Goal Update | Lets the agent runtime request an objective change; it opens the existing approval dialog and never mutates the Goal by itself. | `goal_present && agent_runtime_active && approval_surface_available` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalUpdateProposalRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/ApprovalRequestScopeV2` | `handlers::goal_runtime::goal_propose_update` |
 | `cmd.chat.goal.pause` | Pause Goal | Pauses host continuation for the Goal without discarding the objective, revision history, or workflow-owned state. | `goal_present && goal_status == active` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlResultScopeV2` | `handlers::goal_runtime::goal_pause` |
-| `cmd.chat.goal.resume` | Resume Goal | Resumes host continuation after a user pause; it is refused when a manual stop is the reason the Goal is not running. | `goal_present && goal_status == paused && !manual_stop_latched` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlResultScopeV2` | `handlers::goal_runtime::goal_resume` |
+| `cmd.chat.goal.resume` | Resume Goal | Resumes host continuation after a user pause, or from `blocked` once the owner condition named by `blocked_reason_ref` has cleared; it is refused with `manual_stop_latched` while a manual stop is the reason the Goal is not running and with `blocked_condition_unresolved` while that condition has not cleared. | `goal_present && goal_status in {paused, blocked} && !manual_stop_latched` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlResultScopeV2` | `handlers::goal_runtime::goal_resume` |
 | `cmd.chat.goal.cancel` | Cancel Goal | Ends the Goal permanently, records the terminal reason, and leaves workflow-owned records under their own owners. | `goal_present && goal_status in {active, paused, blocked}` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalCancelRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalCancelResultScopeV2` | `handlers::goal_runtime::goal_cancel` |
 
 Source surfaces for this family: `agent_runtime`, `approved_agent_proposal`, `goal_activity`, `goal_activity_editor`, `goal_control`, `goal_hover`, `natural_language`, `slash`, `wand`. Every named surface must read the same owner availability and the same exact disabled reason; a surface that cannot read it renders the control disabled rather than optimistic.

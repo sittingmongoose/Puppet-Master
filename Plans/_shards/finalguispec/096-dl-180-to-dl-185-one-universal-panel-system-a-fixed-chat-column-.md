@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L45192-L47250
+Source lines: L45198-L47256
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
 
 ---
 
@@ -1165,7 +1165,7 @@ canonical_text: >-
   edge strip that opens it again, unless the user turned on "Keep the chat open in narrow windows" (F3-637).
   Each step undoes itself only when C has come back 48 px past its threshold, so a window near a boundary never
   flickers. None of these states is ever saved: widening the window or opening it again shows the saved layout.
-  Measured with the default rail and chat: at a 1920 px window the rail is 240, the chat 600 and C 1041; at 1680
+  Measured with the default rail and chat (measured figures, not limits: F3-637's default-width clamp, amended 2026-10-29 by DL-254, governs the current default, and the 960 figures are the superseded 960-budget examples it names): at a 1920 px window the rail is 240, the chat 600 and C 1041; at 1680
   the chat is 441 and C 960; at 1470 the rail is folded, the chat 473 and C 960; at 1440 the chat is 443; at
   1280 the chat is 400 and C 847; at 1024 the centre is one panel column with C 567; at 900 the chat is its edge
   strip and C 811. Everything inside a tab responds to its own tab body, never to the window (F3-635): a

@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2928-L2983
+Source lines: L2928-L2985
 
-Source SHA256: `c0612e614d29708112199b0e15fd591cd025153453f7ae6ad101cc2f16f861a4`
+Source SHA256: `7521676366390d791b93c8b8bde16cf67803d8dc95cdb3a6508e58e15513abd5`
 
 ---
 
@@ -23,7 +23,7 @@ Required rule:
 
 When FileSafe allows user recovery, runtime/UI surfaces must expose exact options.
 - Per DL-430, a FileSafe block saves only its dedicated FileSafe refusal entry and never emits `tool.denied`; general tool-denial history is reserved for policy or user refusals. The tool view shows the FileSafe reason and ordered allowed recovery actions using the normalized `filesafe_blocked` outcome taxonomy. The block is distinct from execution failure and is never retried automatically.
-- Blocked-state payloads use `blocked_reason_code`, ordered `allowed_action_ids[]`, `blocked_sequence`, `preserved-local-work`, prerequisite metadata, and `detail_ref?`; deprecated field names such as `allowed_actions[]` and `blocked_reason` must not appear in new canonical schemas.
+- Blocked-state payloads use `blocked_reason_code`, ordered `allowed_action_ids[]`, `blocked_sequence`, `preserved_local_work`, `requires_safe_point_restore?`, prerequisite metadata, `failure_class?`, `timeout_class?`, `wait_state_class?` and `detail_ref?`; the optional class fields appear only when the block's origin or known wait justifies them, and deprecated field names such as `allowed_actions[]` and `blocked_reason` must not appear in new canonical schemas.
 - Graph-local `Retry/Replan/Reopen/Approve/Deny` and `/Replan/Reopen/Approve/Deny` labels normalize to canonical `cmd.runtime` / `cmd.runtime.*` recovery commands before display or persistence.
 - `/interview` and `/remediation` flows use the shared `failure_class`, `blocked_reason_code`, and `allowed_action_ids[]` taxonomy; wizard/interview blocked-state is persistent runtime state, not thread-local conversational metadata.
 - Durable FileSafe event families include switch outcomes such as `threshold_preemptive_switch` and `no eligible backup` instead of relying only on notification copy.
@@ -44,13 +44,15 @@ If recovery is not allowed for the specific guard, the runtime must say so expli
 
 FileSafe event payloads must remain rich enough for both analytics and runtime recovery surfaces.
 
-Minimum fields:
+Minimum fields are the fields the registered payload rows in Plans/Contracts_V0.md name (DL-2301, DL-2305, DL-2306). For the two denial types `filesafe.command_denied` and `filesafe.path_denied` the minimum is:
 - `guard_type`
-- `pattern_id` or pattern name
-- `timestamp`
-- `command_or_path_summary`
-- `recovery_allowed`
-- `allowed_action_ids[]`
+- `denial_code`
+- `command_preview`, or `path_preview` with `path_kind`
+- `normalized_command_identity`, or `operation` for a path
+- `pattern_matched?` naming the pattern that matched, when a command's pattern matched
+- `project_id`, `run_id?` and `worktree_id?`
+- `ts`
+- `allowed_action_ids[]?` naming the permitted recovery actions when the guard allows recovery
 
 ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md
 ### 4. Safe-point interaction

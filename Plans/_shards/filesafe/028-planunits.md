@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L3048-L13644
+Source lines: L3053-L13656
 
-Source SHA256: `c0612e614d29708112199b0e15fd591cd025153453f7ae6ad101cc2f16f861a4`
+Source SHA256: `7521676366390d791b93c8b8bde16cf67803d8dc95cdb3a6508e58e15513abd5`
 
 ---
 
@@ -7401,15 +7401,15 @@ preserved_exact_tokens:
 - "Default: false (no plan yet)"
 - "Research may need to read `.env`"
 - "Security filter should be more permissive"
-- "interview_"
+- "DRY:FN:is_interview_operation"
 negative_constraints:
 - "No stored setting relaxes the security filter for an interview; each sensitive read needs its own SensitiveReadApproval naming the file and the reason, and that approval expires."
 - "A SensitiveReadApproval supplies no command authority and never stands in for the destructive-command override in verification, which still needs its scoped operator override or an exact F2-213 action (FileSafe section 11.4)."
 compatibility_only_notes:
-- "The starts_with(\"interview_\") helper is source-lineage compatibility only against F2-113 fixed PUPPET_MASTER_OPERATION_TYPE value interview."
+- "The prefix-form helper is source-lineage compatibility only against F2-113's fixed PUPPET_MASTER_OPERATION_TYPE value interview; the live body tests equality on `interview`."
 - "The tokens allow_sensitive_file_read, Default: true for research and Security filter should be more permissive are retired lineage since 2026-12-01 (CEN1, DL-2608); the per-read approval replaces them and the token list needs the owner's migration note. InterviewFileSafeConfig remains live for strict_file_guard."
 stale_retired_dispositions:
-- "starts_with(\"interview_\") is stale/compatibility helper wording and must not replace the fixed interview operation value."
+- "The prefix form is stale/compatibility helper wording, retired from section 15.3 in favour of the fixed interview operation value."
 owner_boundary_notes: []
 owner_hints:
 - "Plans/FileSafe.md"
@@ -9562,7 +9562,8 @@ preserved_exact_tokens:
 - "Dashboard FileSafe status card"
 negative_constraints:
 - "This sequence is planning guidance only and must not become an executable build queue."
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The tokens orange border and \"YOLO active -- FileSafe guards still apply\" are retired lineage since 2026-10-09 (DL-184, F2-135); the card's tinted surface and text label, the actions and the blocked prefix stand, and the chip carries its [!] mark and full stop as F2-135 freezes them."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -9733,8 +9734,9 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe blocked-state payloads use canonical blocked fields including blocked_reason_code,
-  ordered allowed_action_ids, blocked_sequence, preserved-local-work, prerequisites, and
-  detail_ref, while deprecated allowed_actions and blocked_reason fields must not appear.
+  ordered allowed_action_ids, blocked_sequence, preserved_local_work, requires_safe_point_restore,
+  prerequisites, failure_class, timeout_class and wait_state_class where the block justifies them,
+  and detail_ref, while deprecated allowed_actions and blocked_reason fields must not appear.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -9764,7 +9766,7 @@ preserved_exact_tokens:
 - "blocked_reason_code"
 - "allowed_action_ids[]"
 - "blocked_sequence"
-- "preserved-local-work"
+- "preserved_local_work"
 - "prerequisite metadata"
 - "detail_ref?"
 - "allowed_actions[]"
@@ -9946,9 +9948,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe event payloads must remain rich enough for analytics and recovery surfaces with
-  guard_type, pattern_id or pattern name, timestamp, command_or_path_summary, recovery_allowed,
-  and allowed_action_ids.
+  FileSafe event payloads must remain rich enough for analytics and recovery surfaces with the
+  registered payload fields: guard_type, denial_code, command_preview or path_preview with
+  path_kind, normalized_command_identity or operation, pattern_matched naming the pattern that
+  matched when one did, project_id, run_id?, worktree_id?, ts, and allowed_action_ids[]? when the
+  guard allows recovery.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -9983,7 +9987,8 @@ preserved_exact_tokens:
 - "recovery_allowed"
 - "allowed_action_ids[]"
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The tokens pattern_id, pattern name, timestamp, command_or_path_summary and recovery_allowed are retired from this minimum-field list since DL-2301, DL-2305 and DL-2306 registered the payload rows, where `ts` is the registered time field; guard_type and allowed_action_ids[] stand, and section 6's FileSafeEvent field `timestamp` (F2-056) is unchanged."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md"
@@ -10246,8 +10251,10 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe blocked payloads must use the canonical blocked payload fields blocked_reason_code =
-  filesafe_blocked, allowed_action_ids, preserved_local_work, requires_safe_point_restore, and
-  detail_ref.
+  filesafe_blocked, allowed_action_ids, blocked_sequence, preserved_local_work,
+  requires_safe_point_restore, prerequisite metadata, and detail_ref, plus optional
+  failure_class, timeout_class and wait_state_class where the block's origin or known wait
+  justifies them.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime blocked-state, recovery, persistence, or migration behavior rather

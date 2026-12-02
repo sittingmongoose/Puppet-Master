@@ -4,7 +4,7 @@ Source: `Plans/MCP_Integration.md`
 
 Source lines: L281-L2024
 
-Source SHA256: `2bb875b2721403c33269941a460ae1811636cf3b21b24368687209ea626b76a5`
+Source SHA256: `21ac2dcfa6756352a854bc45493b533a5d8ff61d6d5d478213692a7a94627cd9`
 
 ---
 
@@ -183,7 +183,7 @@ plan_unit_id: MI-005
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MCP_Integration.md
-canonical_text: Requested and effective MCP availability remain distinct with requested states authenticated, expired, and not_authenticated and effective states connected, disabled, needs_auth, needs_client_registration, and failed.
+canonical_text: Requested and effective MCP availability remain distinct with requested states authenticated, expired, and not_authenticated and effective states working, not_configured, needs_auth, untrusted_folder, unhealthy, unsupported, and external_not_managed.
 gui_related: false
 gui_classification_reason: The unit defines MCP runtime, identity, config, auth, provider, storage, or ownership behavior rather than direct GUI presentation.
 split_recommended: true

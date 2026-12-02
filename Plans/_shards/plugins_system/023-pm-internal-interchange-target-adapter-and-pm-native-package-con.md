@@ -4,7 +4,7 @@ Source: `Plans/Plugins_System.md`
 
 Source lines: L4253-L4456
 
-Source SHA256: `c9c77a2b5d3531059adf081aaeecfe204e15fcc1e9d62630d4c7ca31fd15350f`
+Source SHA256: `c654d07d429be12fd4a91f4853829b5b7b980ea317364319d4a07313e8f05c15`
 
 ---
 
@@ -57,7 +57,7 @@ The plugin owner owns the following exact semantic commands, now centrally regis
 
 Central identity and production-intent wiring do not make a command executable. No native Plugins lifecycle handler is admitted, so every exact command remains unavailable with `handler_unavailable` and no GUI control may claim an effect. The Plugins owner defines command request/result semantics in `pm.plugin.command_contracts.v1` and package/conformance/migration/update-diff/receipt relations in `pm.plugins.package_contracts.v1`: exact package/plugin identity, Project and Host/Environment where applicable, expected package/manifest/permission/topology generations, idempotency, confirmation/approval refs, `ObservableWork` ref, result/receipt/error, and stale-generation behavior.
 
-No new `agent_plugin.*` EventRecord family is admitted here. New lifecycle effects use `event_effect_policy = receipt_only_no_eventrecord_pending_event_authority`. The eight historical `plugin.*` hook/log identifiers (`plugin.loaded`, `plugin.load_failed`, `plugin.hook.invoked`, `plugin.hook.error`, `plugin.hook.blocked`, `plugin.permission.override`, `plugin.tool.registered`, and `plugin.tool.collision`) are individual Event Authority candidates only: the live registry contains no `plugin.*` row, so they are non-emitting until separately admitted with closed payload schemas, producers, scope, redaction, retention, and consumers. This current addendum supersedes every earlier unqualified statement that those names are already ledger events or registrations. A prose token, schema enum, or GUI copy is not Event Authority.
+No new `agent_plugin.*` EventRecord family is admitted here. New lifecycle effects use `event_effect_policy = receipt_only_no_eventrecord_pending_event_authority`. The eight historical `plugin.*` hook/log identifiers (`plugin.loaded`, `plugin.load_failed`, `plugin.hook.invoked`, `plugin.hook.error`, `plugin.hook.blocked`, `plugin.permission.override`, `plugin.tool.registered`, and `plugin.tool.collision`) are individual registered Event Authority families at revision 1.0.0 (admission merge 2 of PNC-019): the live registry holds one row for each, with closed payload schemas, scope, redaction, retention and consumers, and no producer is adopted, so they stay non-emitting. This current addendum supersedes every earlier unqualified statement that those names are already ledger events or registrations. A prose token, schema enum, or GUI copy is not Event Authority.
 
 Each registered production-intent control must still prove its native route, visible role/name, one exact command dispatch, typed request/result/error, state selector and disabled reason, Permissions/FileSafe/provenance checks, receipt persistence, idempotency/CAS/generation fencing, `ObservableWork`, route/focus/return context, keyboard/focus/accessibility, restart/reconnect/rollback, and redacted Details/Logs before enablement. Schema aliases preserve the same contract identity and do not receive a second handler or wiring row.
 
@@ -167,7 +167,7 @@ acceptance_criteria:
   - All twelve exact cmd.agent_plugin IDs map to one schema family, CS-071/UCC-149 central identities, and twelve WM-048 production-intent rows without acquiring a native handler from those static records.
   - A registered ID without a native owner route is unavailable and cannot produce an effect through GUI, palette, natural language, or automation.
   - The current fixture phase returns all twelve exact IDs with `outcome=rejected`, `effect_state=none`, `state_changed=false`, `state=unavailable`, and `disabled_reason=handler_unavailable` until a native route exists.
-  - Effects remain receipt-only pending Event Authority; all eight historical plugin.* producer names are non-emitting candidates because no plugin.* family is currently registered.
+  - Effects remain receipt-only pending Event Authority; all eight historical plugin.* producer names are non-emitting because no plugin.* producer is adopted, though all eight families are registered at revision 1.0.0 (DL-2348..DL-2355).
   - Update, reload, review, and rollback records bind the fully typed PluginUpdateDiff plus component, permission/provenance, generation, approval, prior-generation-retention, and rollback proof.
 validation_surfaces: [Plans/plugin_contract_fixtures.json, Plans/plugin_package_contract_fixtures.json, CS-071, UCC-149, WM-048, current handler-unavailable results, update-diff binding negatives, and future native receipts]
 risk_class: plugin_command_or_event_phantom_closure

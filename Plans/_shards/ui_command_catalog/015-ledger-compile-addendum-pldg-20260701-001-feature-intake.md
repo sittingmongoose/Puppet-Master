@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L8090-L8501
+Source lines: L8091-L8502
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
 
 ---
 

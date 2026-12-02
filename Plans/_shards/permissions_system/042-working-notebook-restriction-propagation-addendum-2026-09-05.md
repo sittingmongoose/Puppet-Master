@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L9951-L10034
+Source lines: L9957-L10041
 
-Source SHA256: `d292118f6468d1ea4bd9c411c4fe4039c10ec2fe73533f3f3d270a6f9909aa9e`
+Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
 
 ---
 
@@ -24,8 +24,9 @@ canonical_text: 'Source restrictions propagate to all derived context surfaces (
   Denied existence is not leaked through error differentials, counts, or titles, and blind-phase material
   stays inaccessible across direct read, search, import, capsule, and shared-note routes until the workflow
   owner releases it. DL-475: Crews, reviews and the chat assistant''s other helpers may read the current
-  Project''s notes and the same user''s personal Every project notes, read-only under current actor/source/phase
-  permissions. No helper-owned memory, other-Project access or private app-thread access follows. Summaries
+  Project''s notes and the same user''s personal notes at Memory''s Every project level (AMS-026), read-only
+  under current actor/source/phase permissions. That Every project level is Memory''s, not a notebook
+  scope. No helper-owned memory, other-Project access or private app-thread access follows. Summaries
   and handoffs inherit restrictions; paraphrase cannot widen them. Existing source-off/privacy choices
   migrate to equivalent or stricter read restrictions before any read. Removing Memory source switches
   never restores access; unknown migrations stay denied until explicit owner resolution.'

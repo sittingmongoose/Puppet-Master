@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2837-L15688
 
-Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
+Source SHA256: `8e1486fb68c6c779ebd083a64dea750bcd8efbe0781aacfa9366ecb46b3c0d01`
 
 ---
 
@@ -4242,7 +4242,7 @@ plan_unit_id: SP-073
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Source Control accordion state and worktree_filter persist per project with enum values All, Threads, Orchestrator, and Manual, defaulting to All and remaining additive to thread/worktree binding keys.
+canonical_text: Source Control accordion state and worktree_filter persist per project with enum values All, Threads, Orchestrator, Agents, and Manual, defaulting to All and remaining additive to thread/worktree binding keys.
 gui_related: true
 gui_classification_reason: This unit preserves visible Source Control accordion and Worktrees filter state.
 split_recommended: false
@@ -9211,7 +9211,7 @@ preserved_exact_tokens:
 - ask/plan mode
 - Deep Plan edits
 negative_constraints:
-- chat.plan_todo_updated must have an explicit owner-contract definition for durable normalized TODO mutation.
+- chat.plan_todo_updated keeps its readable historical identity under DL-042 and must not be revived as the definition or writer for durable normalized TODO mutation.
 - todoread must not survive as a source_surface mutation source.
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/assistant-chat-design.md#8.1 Canonical planning model, ContractName:Plans/storage-plan.md#4.3 Plan and TODO state, ContractName:Plans/Contracts_V0.md#1.1 Assistant worktree seglog events'

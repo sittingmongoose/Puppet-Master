@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1292-L7859
+Source lines: L1298-L7865
 
-Source SHA256: `d292118f6468d1ea4bd9c411c4fe4039c10ec2fe73533f3f3d270a6f9909aa9e`
+Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
 
 ---
 
@@ -5644,7 +5644,7 @@ plan_unit_id: PS-100
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permission snapshots preserve blocked-episode identity and scoped approval dimensions together, including blocked_sequence, execution_entity_id, lane_id, package_id, account_id, and ordered allowed_action_ids[] carry-through."
+canonical_text: "Permission snapshots preserve blocked-episode identity and scoped approval dimensions together: the canonical anchor is run_id, node_id, blocked_sequence and optional attempt_id?, carried with the scoped approval dimensions execution_entity_id, lane_id, package_id and account_id, and with ordered allowed_action_ids[] carry-through."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false

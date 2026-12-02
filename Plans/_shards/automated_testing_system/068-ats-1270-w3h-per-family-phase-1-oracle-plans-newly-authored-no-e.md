@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L14969-L15088
+Source lines: L14973-L15092
 
-Source SHA256: `170c817cc33e4e87d862b83baba75f66d7441c2e833506c9fef661707d330dd9`
+Source SHA256: `1aedca61d7be8d6d2d783f7023be662a96fe8ff8c5ba5a964114f42a79bbc31b`
 
 ---
 
@@ -28,7 +28,7 @@ depends_on:
 - SP-286
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under its own admitting Plans/Decision_Log.md entry and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

@@ -2,13 +2,15 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L76570-L76638
+Source lines: L76774-L76844
 
-Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
+Source SHA256: `8e1486fb68c6c779ebd083a64dea750bcd8efbe0781aacfa9366ecb46b3c0d01`
 
 ---
 
 ## SP-1572 — `scheduled_dispatch.failed` publication, retention and reader (newly authored, no admission)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: SP-1572
@@ -29,7 +31,7 @@ depends_on:
 - CV-1572
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-642 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

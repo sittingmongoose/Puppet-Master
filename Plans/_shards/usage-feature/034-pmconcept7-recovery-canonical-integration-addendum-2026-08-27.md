@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L6508-L6647
 
-Source SHA256: `954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b`
+Source SHA256: `3fa45ec1c1ad3b6ddd143def2e19c64e9d46c3d6eb9e14d486120762cc2637a1`
 
 ---
 
@@ -43,7 +43,7 @@ canonical_text: >-
   exactly 4, 6, and 8, the replaced page's count), and all thirteen rooms remain reachable at every
   supported physical viewport width by scrolling the rail of rooms, which keeps no overflow surface
   (amended 2026-10-17, DL-228; it read: even when the secondary rail collapses into an overflow surface).
-  Active room, scope, date range, disclosure level, the expanded-room rail state, and the Live / Paused
+  Active room, scope, date range, disclosure level, and the Live / Paused
   choice (UF-107) are local view projections unless an existing canonical command owner explicitly
   requires a command; changing them does not justify a new command family. Usage refresh and object-backed
   Usage/Ledger drill-through continue through their existing authorities. A PMConcept7 Ledger attempt row
@@ -83,7 +83,7 @@ acceptance_criteria:
   - All thirteen named rooms are addressable in the Usage workspace at every supported physical viewport width by scrolling the rail of rooms (amended 2026-10-17, DL-228: no overflow surface), and each renders its room-specific card catalog at the current disclosure level (amended 2026-10-17, DL-230, a Usage widget is a card; earlier panel catalog).
   - The only user-facing disclosure labels are At a glance, Detailed, and Diagnostics; Essen, Std, Adv, essentials, standard, and advanced are not disclosure labels.
   - Switching disclosure materially changes mounted card types or content facts, Source authority mounts 7/8/9 cards for At a glance/Detailed/Diagnostics (amended 2026-10-17, DL-228; earlier 4/6/8; DL-230, earlier panels), a room whose cards are all At a glance (Attention, Prompt cache, Signals) changes content facts rather than the mounted set, and no disclosure switch deletes an existing widget instance or stored layout.
-  - Active room, scope, date range, disclosure, expanded-room rail state, and the Live / Paused choice remain local projection actions unless an existing owner requires otherwise; no duplicate command family is introduced, Usage refresh retains its authority, and a PMConcept7 Ledger attempt row dispatches cmd.nav.open_usage_subject as a usage_attempt/attempt_id object route without OpenSubject while retaining usage_event_ref as correlation; event-primary callers retain usage_event/usage_event_ref, and aggregate provider, account, and panel cards open local inspectors without a route command, command receipt, or domain event.
+  - Active room, scope, date range, disclosure, and the Live / Paused choice remain local projection actions unless an existing owner requires otherwise; no duplicate command family is introduced, Usage refresh retains its authority, and a PMConcept7 Ledger attempt row dispatches cmd.nav.open_usage_subject as a usage_attempt/attempt_id object route without OpenSubject while retaining usage_event_ref as correlation; event-primary callers retain usage_event/usage_event_ref, and aggregate provider, account, and panel cards open local inspectors without a route command, command receipt, or domain event.
   - In the Accounts room, "Use this account" dispatches cmd.account.select_profile only where supports_manual_set_active is true, and a provider's Auto-switch toggle and switch level (scope=provider) and each account's own switch level (scope=account, D43 2026-10-10) dispatch cmd.settings.transaction.preview then cmd.settings.transaction.apply on the Settings rows, show the same value Settings shows, and keep no Usage copy; opening a card or its Details still dispatches no command.
   - Provider setup absence renders the exact `Provider Setup Required` state with explicit `Host/Environment` and preserved operation and continuation identity; its CTA reuses `cmd.settings.open` with `target_type=setting` and `setting_id=ai.accounts.provider-connections`, mints no new setup command, keeps installation and authentication separate, performs no automatic acquisition or silent reroute, and leaves UF-090, UF-092, and CBP-028 as the underlying policy owners.
 validation_surfaces:

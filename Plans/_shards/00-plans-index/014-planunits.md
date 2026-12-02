@@ -4,7 +4,7 @@ Source: `Plans/00-plans-index.md`
 
 Source lines: L1080-L4624
 
-Source SHA256: `4835c6ce019653686b40073a9131a0ee96cd2f21af0f8df7f07b312535726446`
+Source SHA256: `f6413c9350a8e68ca6ec6b4d84ff3e2dda7c9cc38873f81e98fca6924136470e`
 
 ---
 
@@ -2086,7 +2086,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/00-plans-index.md
 canonical_text: 'The 2026-03-12 source control, GitHub Actions, and Docker Manager addendum preserves the owner split: Plans/GitHub_Integration.md
-  owns Git-first Source Control and GitHub Actions, Plans/WorktreeGitImprovement.md owns worktree correctness and runtime
+  owns Git-first Source Control and the GitHub automation binding under Actions & Pipelines, Plans/WorktreeGitImprovement.md owns worktree correctness and runtime
   alignment, Plans/Containers_Registry_and_Unraid.md owns Docker Manager, Plans/newtools.md owns Docker/Actions doctor and
   result minima, and Contracts, storage, Permissions, and usage are anti-drift companions.'
 gui_related: false
@@ -2141,8 +2141,8 @@ plan_unit_id: 0PI-040
 unit_type: requirement
 status: accepted
 owner_doc: Plans/00-plans-index.md
-canonical_text: The source control, GitHub Actions, and Docker Manager restart-pass owner map preserves FinalGUISpec ownership
-  of activity-bar and side-panel vocabulary, Source Control, GitHub Actions, Docker Manager, cross-surface deep links, blocked-state
+canonical_text: The source control, Actions & Pipelines, and Docker Manager restart-pass owner map preserves FinalGUISpec ownership
+  of activity-bar and side-panel vocabulary, Source Control, Actions & Pipelines, Docker Manager, cross-surface deep links, blocked-state
   presentation, mirror/owner attention behavior, GitHub Actions Current Branch / Workflows / Settings, secrets, variables,
   /environments, rerun/cancel/pin, workflow authoring help, Docker Manager operational subviews, /auth/Unraid, Publish / Unraid,
   Kubernetes placement, Orchestrator receipts, and deep links into owner surfaces.

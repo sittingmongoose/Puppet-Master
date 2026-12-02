@@ -4,7 +4,7 @@ Source: `Plans/MiscPlan.md`
 
 Source lines: L1383-L6369
 
-Source SHA256: `476dc3df9dfe588e60bb3f4b154844c7245c6a20922b529b8fd50a6825fb6d32`
+Source SHA256: `a01b259727c7f39a04449b5d4f83370732fba271284ce65330d797c0b836c79e`
 
 ---
 
@@ -1164,7 +1164,7 @@ depends_on:
 - M-019
 unblocks: []
 acceptance_criteria:
-- Config remains an 8-tab surface unless Advanced becomes too crowded enough to justify the documented ninth-tab fallback.
+- Config is not a tabbed surface; live Settings follows FinalGUISpec §7.4.4's search-first model with no visible tab bar, and the legacy `8-tab` Config list is retired compatibility/source-lineage only.
 - The recommended placement is Advanced -> Workspace / Cleanup with cleanup/evidence toggles and optional worktree cleanup controls.
 - The UI uses existing widgets from docs/gui-widget-catalog.md and runs catalog checks after widget changes.
 - GUI controls map into CleanupConfig and evidence retention config through the shared run-config build path.
@@ -1206,9 +1206,9 @@ preserved_exact_tokens:
 - scripts/check-widget-reuse.sh
 negative_constraints:
 - Do not create a cleanup-only config file.
-- Do not create a cleanup-only tab unless the documented Advanced-crowding fallback is intentionally selected.
+- Do not create a cleanup-only Settings surface; cleanup and evidence controls live in the Advanced settings category.
 compatibility_only_notes:
-- The documented ninth tab is a fallback, not the preferred canonical placement.
+- The documented ninth tab is retired with the tabbed Config view and is not a placement option under FinalGUISpec §7.4.4.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/MiscPlan.md owns cleanup UX requirements; FinalGUISpec and UI catalog docs own final widget implementation conventions.

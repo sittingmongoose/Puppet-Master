@@ -4,7 +4,7 @@ Source: `Plans/Progression_Gates.md`
 
 Source lines: L185-L219
 
-Source SHA256: `72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855`
+Source SHA256: `d9f2a60d1270f4e0024aa5cb1a7a4986df70211fa588595a73491c7c295faf1c`
 
 ---
 
@@ -17,7 +17,7 @@ ContractRef: Primitive:Gate, ContractName:Plans/Executor_Protocol.md, ContractNa
 ### `package_complete_gate`
 
 Pass condition:
-- all nodes in the package are in a terminal resolved state: `completed`, `skipped`, or `failed` with remediation recorded
+- all nodes in the package are in a terminal resolved state: `status` `done`, `status` `failed` with remediation recorded, or a skip recorded as `resolution` `skipped` on `node.prerequisite_resolved`
 - the gate prevents the package from reporting completion until every constituent node is resolved
 
 ContractRef: Primitive:Gate, ContractName:Plans/Executor_Protocol.md, ContractName:Plans/human-in-the-loop.md

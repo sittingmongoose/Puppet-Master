@@ -4,7 +4,7 @@ Source: `Plans/External_Research.md`
 
 Source lines: L1-L5
 
-Source SHA256: `923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70`
+Source SHA256: `7f673ef38397f19faf108d1b7712c3993d1aab68d4a78d867c3da0bf60f035d5`
 
 ---
 

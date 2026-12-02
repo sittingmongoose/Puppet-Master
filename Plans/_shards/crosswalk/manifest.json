@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T18:11:07Z",
+  "generated_at_utc": "2026-12-02T13:47:55Z",
   "index_path": "Plans/_shards/crosswalk/00-index.md",
-  "index_sha256": "516286804e35dcec3835c7775a8cb0867fe8c9505f5a39cea0e5487205bbcb9c",
+  "index_sha256": "da12b9e6d78c3d5d909788848fb3da4af4dd5f5c616786f0b7b24c09d00d3264",
   "manifest_path": "Plans/_shards/crosswalk/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/crosswalk/001-preamble.md",
-      "sha256": "a51c49fe294b16bc1a17f47fa2364592c2859ac1e73b505e8daeb492f6d2de45",
+      "sha256": "0e3a261cfa16b2e8b70aa43b73906170b092bdc758a975ba801a5a202d5aa66d",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/crosswalk/002-canonical-owner-section-requirements.md",
-      "sha256": "f29ceb14da7d02f0a6fb201afe85fb264a9f170f34240832d0966fa48b934710",
+      "sha256": "bfb437eae7db6720f0e1838dd7c6550604333864b218fffa875ef9554d6a84da",
       "shard_id": "002",
       "source_line_end": 23,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/crosswalk/003-0.-scope.md",
-      "sha256": "15b9f6281dc1a9d78936c068913bd10a439aa189dfb407cbd0adf380d2903d9d",
+      "sha256": "03800ead1f787db91e905af9ca21c598fe9d21d708669e75026a72ba68fa155c",
       "shard_id": "003",
       "source_line_end": 31,
       "source_line_start": 25,
@@ -35,7 +35,7 @@
     {
       "heading": "1. Precedence (anti-drift)",
       "path": "Plans/_shards/crosswalk/004-1.-precedence-anti-drift.md",
-      "sha256": "be935221b13f993f7fc620c7cc278292eeb86adb99da69d377c47655f77ab417",
+      "sha256": "4fa5ade3246a9f1539adb30785c8694868f1789c865dd93a4a97834a0d04c84e",
       "shard_id": "004",
       "source_line_end": 50,
       "source_line_start": 33,
@@ -44,7 +44,7 @@
     {
       "heading": "2. Primitive index (definitions are DRY)",
       "path": "Plans/_shards/crosswalk/005-2.-primitive-index-definitions-are-dry.md",
-      "sha256": "b920ed8d74f0be5bd2380d6904b5a4467146918c3f8ed3d85ffd043745e4b497",
+      "sha256": "ff969db6c62f00be38f27c4f57c852fd8d8c1c217af3a24b8921fea18d1bb288",
       "shard_id": "005",
       "source_line_end": 384,
       "source_line_start": 52,
@@ -53,7 +53,7 @@
     {
       "heading": "References",
       "path": "Plans/_shards/crosswalk/006-references.md",
-      "sha256": "dcec062f2b57a5e6aea8e53d294eab17fae300f4ab0ac95987fd9a77e7875c4b",
+      "sha256": "dab330924dcf0657f47e52789761a11881d253cd2d73e81e30c4ca058f1b6cd6",
       "shard_id": "006",
       "source_line_end": 459,
       "source_line_start": 386,
@@ -62,7 +62,7 @@
     {
       "heading": "Recovery Terminology Canonical Alignment (2026-03-08)",
       "path": "Plans/_shards/crosswalk/007-recovery-terminology-canonical-alignment-2026-03-08.md",
-      "sha256": "d26496c3a8a28df5a950bf9141ae4bd0da56a60b0fc2a4bcdd2a74008ccf16f6",
+      "sha256": "1ec56e3026fd86734f66bd4429a9e516893f645228dab15dbe52a354d562c6ff",
       "shard_id": "007",
       "source_line_end": 472,
       "source_line_start": 461,
@@ -71,7 +71,7 @@
     {
       "heading": "Runtime Scheduler / Recovery Ownership and Precedence",
       "path": "Plans/_shards/crosswalk/008-runtime-scheduler-recovery-ownership-and-precedence.md",
-      "sha256": "b93d1e280116c5dbfb3595347a3ce2d65406f7268f16da271d17037dae9c3e1a",
+      "sha256": "0888ea5b10d1cb66961e8d0b2af4ad8b107498c01eb45542d9f509f36abb44a4",
       "shard_id": "008",
       "source_line_end": 490,
       "source_line_start": 473,
@@ -80,7 +80,7 @@
     {
       "heading": "Source Control, Actions & Pipelines, and Docker Manager Ownership Addendum (2026-03-12; scoped supersession 2026-09-01)",
       "path": "Plans/_shards/crosswalk/009-source-control-actions-pipelines-and-docker-manager-ownership-ad.md",
-      "sha256": "fbf80e4c2a7363958cad6c9e8453de8fa888982d36548564b15c62d597524fb6",
+      "sha256": "44024ecae411a7f9bcd9d1a63351f6515f469ddb09b1f2a9f988f22b41b5099d",
       "shard_id": "009",
       "source_line_end": 560,
       "source_line_start": 492,
@@ -89,7 +89,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/crosswalk/010-owner-consumer-map.md",
-      "sha256": "f5bdd5daa9f58dbd205385689b95671bbaf8a1b47fb349ec365021c91e3bc5ad",
+      "sha256": "934988c48720cc054513db789aa8daac086b42e40d21cce5f2181a6487191cc1",
       "shard_id": "010",
       "source_line_end": 566,
       "source_line_start": 562,
@@ -98,7 +98,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/crosswalk/011-planunits.md",
-      "sha256": "fcef40caf08e9402ddc71fc74ae16c10fcf8ad880ef4ca689838cfda971d0a04",
+      "sha256": "37e27fbaeb66da9b5e13a21b2c4561c485f24bf98af30d9ef10f48160558e5ef",
       "shard_id": "011",
       "source_line_end": 3238,
       "source_line_start": 568,
@@ -107,7 +107,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/crosswalk/012-migration-coverage.md",
-      "sha256": "61170562be9aa4f34cb13c675e452432a129344645e264128cc46d0a3d981a73",
+      "sha256": "781b002b08df466c26c5116645977e9e514084fa8d456468d141b047a38e20f3",
       "shard_id": "012",
       "source_line_end": 3250,
       "source_line_start": 3240,
@@ -116,7 +116,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/crosswalk/013-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "f9293f486188b62d52c6e718752bc0872d38e0509cbe0657459ff411bddf0ad9",
+      "sha256": "455920cb9ee70c02978547ec206c04922f3d084da8ba0ef80679ded91bf8b188",
       "shard_id": "013",
       "source_line_end": 3289,
       "source_line_start": 3252,
@@ -125,7 +125,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/crosswalk/014-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "cbc7bf797513cadb57b4048ab96be0088c82883be1fb2bc9f0f162ecfc0d4b18",
+      "sha256": "948c1f80209ae90c789b7126bc9b915917601f40fe4136a6ed4ba9af17842663",
       "shard_id": "014",
       "source_line_end": 3367,
       "source_line_start": 3292,
@@ -134,7 +134,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/crosswalk/015-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "8d3b500ad81caa6e347664e0be51ec2e69b4e1998608eed8beb019d2b9f8c77d",
+      "sha256": "691b44418ca0fd8742ab6f257612694abafe3771b0015f976bf38f8b18bf2f33",
       "shard_id": "015",
       "source_line_end": 3373,
       "source_line_start": 3369,
@@ -143,7 +143,7 @@
     {
       "heading": "Touch Closure Authority Addendum - 2026-09-01",
       "path": "Plans/_shards/crosswalk/016-touch-closure-authority-addendum-2026-09-01.md",
-      "sha256": "f73fa352ab9f4be8a058253269c8e53bfa682c4d80a761544b4304feea872f0c",
+      "sha256": "bab78ea3d9f433f61e571024a92e6d164ad73885fdf5bfd38ddbbfdd165fee62",
       "shard_id": "016",
       "source_line_end": 3436,
       "source_line_start": 3375,
@@ -152,7 +152,7 @@
     {
       "heading": "Forge/Backup/tsnet Owner And Route Reconciliation Addendum - 2026-09-01",
       "path": "Plans/_shards/crosswalk/017-forge-backup-tsnet-owner-and-route-reconciliation-addendum-2026-.md",
-      "sha256": "3097b69d3a1173c22b21765d5ce4e7c7a2fd142289042b6bb3fb8cd5e37aea4c",
+      "sha256": "0927f430f8bca82239757d4499e46cb00349b65d6d03d465e5594aba149f6848",
       "shard_id": "017",
       "source_line_end": 3512,
       "source_line_start": 3438,
@@ -161,7 +161,7 @@
     {
       "heading": "Puppet Master Assistant Redesign Ownership Routing - 2026-09-03",
       "path": "Plans/_shards/crosswalk/018-puppet-master-assistant-redesign-ownership-routing-2026-09-03.md",
-      "sha256": "f348629d2820c6233423152e9c0d511a2f2cad32791b1ba9e2c73e58bcafdcfb",
+      "sha256": "2ac9e5018bb585549aa0ffda3a5c918f3604077afb81220494098435a7c9c7a0",
       "shard_id": "018",
       "source_line_end": 3535,
       "source_line_start": 3514,
@@ -170,7 +170,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 Who Owns The Home Panels, Tabs And Terminal Now (2026-10-09)",
       "path": "Plans/_shards/crosswalk/019-dl-180-to-dl-185-who-owns-the-home-panels-tabs-and-terminal-now-.md",
-      "sha256": "09c24fbb88dcd0faa74c119534434ad27ddc42a303779bd66b60a80d15ecf36d",
+      "sha256": "9436ad37c2ac3d3e5b866113d2aa28c1b0bb7dfe00c77619b15ad81b7246cd1e",
       "shard_id": "019",
       "source_line_end": 3642,
       "source_line_start": 3537,
@@ -180,6 +180,6 @@
   "source": {
     "line_count": 3642,
     "path": "Plans/Crosswalk.md",
-    "sha256": "ea5c5a6b23ece0992f83140a6a680509aeb7dcb64be07c6e1c3365f82743245d"
+    "sha256": "69e2ba7749947562e0a04ea333731faace1773fdffdd025db0543d4290a02c15"
   }
 }

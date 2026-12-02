@@ -1,56 +1,56 @@
 # Shard Index: Plans/FileSafe.md
 
-Generated: 2026-12-02T12:00:46Z
+Generated: 2026-12-02T13:47:55Z
 
-Source SHA256: `c0612e614d29708112199b0e15fd591cd025153453f7ae6ad101cc2f16f861a4`
+Source SHA256: `7521676366390d791b93c8b8bde16cf67803d8dc95cdb3a6508e58e15513abd5`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L9 `735aeed8acb0b8ef7a686db7f2fbf243b9d55c216ad5bf18e62b61de9974e80c`
-- [002 - DRY Method Compliance](002-dry-method-compliance.md) L11-L21 `d8204f7180e458474ff192209001c2c51d6169883fc6c9a269f95eeea001697c`
-- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L23-L68 `616e299fb6c5d2f1629377205c953e3fe6dc6dd53326f78ce51a7faeabda7094`
-- [004 - Executive Summary](004-executive-summary.md) L70-L119 `51b55a7d2860225c93cbe1a685928b6f03d3b2620d5f48204e76cf3069181d6b`
-- [005 - Table of Contents](005-table-of-contents.md) L121-L132 `f295f5f1099025ab2ad726ad201f9ed85e16f0ed6ae8eee102a387a9d95ea751`
-- [006 - 1. Architecture Overview](006-1.-architecture-overview.md) L134-L183 `8d39c7d59c9a440e42822eb06926c611fa46065be27802b3b41040a9b166f1f5`
-- [007 - 2. Implementation Details](007-2.-implementation-details.md) L185-L761 `79b194572dc2964eaf4fff83a804355e54e582b20163fad8017e3aed4ad6e9c5`
-- [008 - 3. Integration with Platform Runner](008-3.-integration-with-platform-runner.md) L763-L957 `b3ba4389143f4aa808352d8068d2fed4a23a55e162699bb5d7c5c94b5b130639`
-- [009 - 4. Pattern File](009-4.-pattern-file.md) L959-L1085 `29dde7624689674b2c34b38e54fa06e40c2a8ae39ed748b33c60c0f974dac45a`
-- [010 - 5. Configuration Options](010-5.-configuration-options.md) L1087-L1145 `e078f8e97bf54e69726945bd0a14691de82171b9baa3e0106d23784d651b74a1`
-- [011 - 6. Event Logging](011-6.-event-logging.md) L1147-L1205 `4b60969e8a7fd7c4297afe7313606610a506afca80e0d1d1db8395224a9a7d18`
-- [012 - 7. Error Messages](012-7.-error-messages.md) L1206-L1229 `254a46fcb1ed8c41250fa5f9e51af8a3152ee231dae9b349184c51bdda1df746`
-- [013 - 8. Testing](013-8.-testing.md) L1231-L1366 `564c946d4f8c4905de70b872f426a51ffc04f5a1f7437c93e42b91fed8616dea`
-- [014 - 9. Implementation Checklist](014-9.-implementation-checklist.md) L1368-L1441 `8a22cb774bbced49d95af87a61e79ad925acd997f8bfba8328f38a2841dc3317`
-- [015 - 10. Relationship to Other Plans](015-10.-relationship-to-other-plans.md) L1442-L1469 `8bfd07c4d8d90160a333122149e62e8b73683e59994c91260b4de54e15bd1b63`
-- [016 - 10a. FileSafe and Assistant YOLO mode](016-10a.-filesafe-and-assistant-yolo-mode.md) L1471-L1481 `31a5eb4b807fccb8849aef2da2d718e2a099bb3f0b1579b8f3983b5a2d95f9f6`
-- [017 - 11. Additional FileSafe Features](017-11.-additional-filesafe-features.md) L1483-L2077 `95a2a8e40d981e4c419474c02c91042b831aac73a35dcef7191a2b3c95d7eb05`
-- [018 - 12. Gaps and Potential Issues](018-12.-gaps-and-potential-issues.md) L2079-L2156 `4d60b6f83bcb365a5027d61fa24c3df6acf4c92d65b5ba6715df92aec578bfe2`
-- [019 - 13. Enhancements](019-13.-enhancements.md) L2158-L2221 `fd30c07648e9e61b473069d04843ef8d193ec9c72980f5d82ae23a395241581e`
-- [020 - 14. Historical note on moved context-compilation canon](020-14.-historical-note-on-moved-context-compilation-canon.md) L2223-L2239 `5a6aff0230af7a3d91b819594f8c47fd10ace73feea76336496b93373e2f001f`
-- [021 - 15. System Integration Analysis](021-15.-system-integration-analysis.md) L2241-L2862 `0bd647242026fbeb013dd6c8c5fc83dbdba5c7144c6075720d0836030a7cb11d`
-- [022 - 16. References](022-16.-references.md) L2863-L2880 `76ab2dcf5372725851f7738b057ed1faddf538acc6264b5b9c470266aea8e6e8`
-- [023 - 17. Implementation Order and Dependencies](023-17.-implementation-order-and-dependencies.md) L2882-L2926 `768ecc3abc4c1edf57ed613224532fc2c9b88e2e67fc3f3631743a5757159401`
-- [024 - Runtime Blocked-State Integration Addendum (2026-03-08)](024-runtime-blocked-state-integration-addendum-2026-03-08.md) L2928-L2983 `f5d21c4490f2000dde3f479a06bda60dc220e5629874617544e17bb706f2be4e`
-- [025 - FileSafe Blocked Outcome Alignment Addendum (2026-03-09)](025-filesafe-blocked-outcome-alignment-addendum-2026-03-09.md) L2984-L2994 `5c91c182acf6b0199cb4ecf5c1f39e8129a8f2f43be82453a283b7566394c597`
-- [026 - FileSafe Runtime Blocked and Restore Override Consolidation Addendum (2026-03-09)](026-filesafe-runtime-blocked-and-restore-override-consolidation-adde.md) L2995-L3040 `90d79382abbfc6aff7cf81ab1aee535654aa773bfc807ea6304421d60cc87733`
-- [027 - Owner / Consumer Map](027-owner-consumer-map.md) L3042-L3046 `e9c55b048b6a1d895d710c857546ec5e14042b2f693e22fcad254cef5c01f64c`
-- [028 - PlanUnits](028-planunits.md) L3048-L13644 `91e36c6ae95e40d7c3f9659e3d1e5f09c42342046535ad99210354d83a635aa6`
-- [029 - Migration Coverage](029-migration-coverage.md) L13646-L13656 `855b43a1548c343734334f099447cd252dbe90360ceb95b2596a9334a721f6ff`
-- [030 - Ledger Compile Addendum - pldg-20260614-002](030-ledger-compile-addendum-pldg-20260614-002.md) L13658-L13732 `6c538e3dd817f652a48d9c99632efadc3e3bfc3204da536a9116322fa1aa9e69`
-- [031 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](031-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L13734-L13782 `3bcb30be24d02b7b9e2fbfbb2e0aab9a30aeeacd9f360847aa5cfa2844078a69`
-- [032 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](032-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L13785-L13898 `711e1380f5e505de80ecbf9709dd8ad2fbe16ab0945353a8674c65f26cf3ab4a`
-- [033 - Ledger Compile Addendum - pldg-20260622-001-fff](033-ledger-compile-addendum-pldg-20260622-001-fff.md) L13900-L13943 `f171c1b4127843fcc2dfe4953005c2ff82bef4681d5b26157b23cfb61b4dbd3b`
-- [034 - Ledger Compile Addendum - pldg-20260626-001-feature-name](034-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L13946-L14056 `5be719d32b8b61d3c610b485db660dec11eb0cc254412dcab448730383233205`
-- [035 - Ledger Compile Addendum - pldg-20260629-001-feature-name](035-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L14058-L14118 `308d6c5801c61060aefb02574c78c770212f7f9667de4a7c669a8e10ef42dde1`
-- [036 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](036-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L14120-L14207 `bbba1d7ecfa6bf2527b64173f7ea39994eee3b681e75cba8d506bb365f45e7f0`
-- [037 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](037-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L14209-L14616 `36aef3c1a120259f4505e27a13ea0629e99984f52eb0547a3937d41ec8fb7c43`
-- [038 - Case L Exact-Restore Repair Addendum - 2026-07-17](038-case-l-exact-restore-repair-addendum-2026-07-17.md) L14618-L14901 `c6678aed9c277232e6159c84ef11dc428bd6fafb35c97f706e6d5dc467c106a3`
-- [039 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](039-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L14903-L14967 `c28cd7154f4dc3d9fa43480b3e60b4a3345387246fd95ba3dd403464243ef9ce`
-- [040 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](040-fable-remaining-action-plan-repair-notes-2026-07-08.md) L14968-L14974 `9456864d39241be0b65b768cd9052165e101844c5f1482061ea41c53027d7d81`
-- [041 - Known-37 corruption evidence and recovery-unavailable owner completion](041-known-37-corruption-evidence-and-recovery-unavailable-owner-comp.md) L14977-L14987 `5a4a15d35df9ec1d073903b29e2a304f13e9300f4f7882bbc4d6df367530f07e`
-- [042 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](042-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L14989-L15173 `26cb54fa41f03bae0c3f4f096c1f5bfa85863a805bcc9e02ec4d9e9687b195d3`
-- [043 - Shared runtime immutable-dispatch binding (2026-08-13)](043-shared-runtime-immutable-dispatch-binding-2026-08-13.md) L15175-L15258 `ae6449cda3f87033c4a49f1997150e3de13b65c7e677ae8245103792c5d5824e`
-- [044 - Working Notebook Capture Redaction Addendum (2026-09-05)](044-working-notebook-capture-redaction-addendum-2026-09-05.md) L15260-L15295 `8b8926a3aa13053ed276e6bb0faff8e1fa752f69bbb2c8c0f0f5d3d6fc62fd7d`
-- [045 - Jujutsu D5 Owner Requirements (2026-09-11)](045-jujutsu-d5-owner-requirements-2026-09-11.md) L15297-L15434 `7977cd2e93aa96a21849bc03d50e96f35c161e44670fc12c83996b7f58fe94b0`
-- [046 - Restore-point created consumer boundary](046-restore-point-created-consumer-boundary.md) L15437-L15577 `053ebff701228292ba63805e201a5fe09035ccb3233bda243ca969504a0c05a2`
+- [001 - Preamble](001-preamble.md) L1-L9 `b8f841a7c3969e149464f26c9bfb562be1dbd56c4b887504dc51a103e2979f70`
+- [002 - DRY Method Compliance](002-dry-method-compliance.md) L11-L21 `49f280e8310699082d993cf7707a045125e5502e4ae18474f95898a64d1f934a`
+- [003 - Rewrite alignment (2026-02-21)](003-rewrite-alignment-2026-02-21.md) L23-L68 `2d71274c740f92f5edd2bebaccf9c2d0c471dc0ee18ee6d98baa1345cfc42b26`
+- [004 - Executive Summary](004-executive-summary.md) L70-L119 `224efd64909971cb54843e003e94616f05ad76e9a23baa339323f75ab197574d`
+- [005 - Table of Contents](005-table-of-contents.md) L121-L132 `ec7d28b05f95a081f0164d680b1ab6a99c28e2de4e54800b399fb07b742abb91`
+- [006 - 1. Architecture Overview](006-1.-architecture-overview.md) L134-L183 `dd1af98596d5f5f809333c766aabd66ac4669608f8e644bed3bf77e14661e31a`
+- [007 - 2. Implementation Details](007-2.-implementation-details.md) L185-L761 `7119e44eb404713591d4a9ba0992456b880f048bf64f03623a0ca901f6b0ec62`
+- [008 - 3. Integration with Platform Runner](008-3.-integration-with-platform-runner.md) L763-L957 `73ba616c031e1c6ae449100480f03f1276419862d5fededd3413290e1141e9a3`
+- [009 - 4. Pattern File](009-4.-pattern-file.md) L959-L1085 `d10ea17d8e04427dea7cb2024c3cf82da5c14cb3e9dbd6b20a84abe34ac3d90c`
+- [010 - 5. Configuration Options](010-5.-configuration-options.md) L1087-L1145 `8979e28bdb4d2f184b6d4dc56c1b2c157d3bb57a1b3d857a5ea64cdba34bfd7b`
+- [011 - 6. Event Logging](011-6.-event-logging.md) L1147-L1205 `dfd16dfd5e3e88756a460426f7b7fbe044cc8784b7e12ef8963f548a7a712e6e`
+- [012 - 7. Error Messages](012-7.-error-messages.md) L1206-L1229 `be4ee881688e3ad3fc4dd44987847229293b5e4c455cee31afd418aad8eeac31`
+- [013 - 8. Testing](013-8.-testing.md) L1231-L1366 `76cf31e322e1cb7b0a4ae7ee7d39e65da5fce335e574d781b01445c64f94dbe0`
+- [014 - 9. Implementation Checklist](014-9.-implementation-checklist.md) L1368-L1441 `b5ed3c8dd550e81da533f5a25de18553fdebc2b1f09d2a66d26a32033d752dca`
+- [015 - 10. Relationship to Other Plans](015-10.-relationship-to-other-plans.md) L1442-L1469 `19d5a447dbb0b4d5bb1e50af2cc2b07a157fcce65128e62128db71e859a1d42f`
+- [016 - 10a. FileSafe and Assistant YOLO mode](016-10a.-filesafe-and-assistant-yolo-mode.md) L1471-L1481 `bfd303ff3b1a880a70f1d639f9579d7cc91dce829224c7d6dbe116d41b727dd1`
+- [017 - 11. Additional FileSafe Features](017-11.-additional-filesafe-features.md) L1483-L2077 `84b5b54a5b96d1f93223ab107c7d93854017156e84cdc18048e66cd734fc9b14`
+- [018 - 12. Gaps and Potential Issues](018-12.-gaps-and-potential-issues.md) L2079-L2156 `4dd5f0a58852fb02573b525886d9ced9eb8b0703e6704e968c84b839161a6963`
+- [019 - 13. Enhancements](019-13.-enhancements.md) L2158-L2221 `8a9a374e90c1f914632238bd4c50150345a47370678e2cb241f698cb0835fbdc`
+- [020 - 14. Historical note on moved context-compilation canon](020-14.-historical-note-on-moved-context-compilation-canon.md) L2223-L2239 `22e061dc8754476c557b349d18e23ec6c682bf1c089b8283bfcfb29fce91bde3`
+- [021 - 15. System Integration Analysis](021-15.-system-integration-analysis.md) L2241-L2862 `fe1d2a8c0d013b6598c45460ac11ae319c03cd13d945796f61c0755e100f7074`
+- [022 - 16. References](022-16.-references.md) L2863-L2880 `5c75bc5c669a15b31be0cac4256672bd330d247f4e871178d09601dc0bfe647a`
+- [023 - 17. Implementation Order and Dependencies](023-17.-implementation-order-and-dependencies.md) L2882-L2926 `d11f5644c801ae43180434a044eb5efc865abeac49e1038e3128a7d8b506e009`
+- [024 - Runtime Blocked-State Integration Addendum (2026-03-08)](024-runtime-blocked-state-integration-addendum-2026-03-08.md) L2928-L2985 `b39f4bd40685845c13e1103491da7564518d57147f6f10b8d54ea476e039cf64`
+- [025 - FileSafe Blocked Outcome Alignment Addendum (2026-03-09)](025-filesafe-blocked-outcome-alignment-addendum-2026-03-09.md) L2986-L2996 `d86207319c5911d20682d1ec889e860abc5ce3390b69ba21f085da1778c1e191`
+- [026 - FileSafe Runtime Blocked and Restore Override Consolidation Addendum (2026-03-09)](026-filesafe-runtime-blocked-and-restore-override-consolidation-adde.md) L2997-L3045 `174c2284c0d2192a376bd6d42e906aab6ae74de1f480f7b784dca5a2922ead1a`
+- [027 - Owner / Consumer Map](027-owner-consumer-map.md) L3047-L3051 `90fbe0401f5ef40eb35c0eb2c90a275f09824df31fc2537fae6ab09274121097`
+- [028 - PlanUnits](028-planunits.md) L3053-L13656 `e6297a62b42ed44198b01e89706e1ac273f72b2487c8fb46d466380ad0735558`
+- [029 - Migration Coverage](029-migration-coverage.md) L13658-L13668 `04944f7db96a075a7edd7c27342476803e6d321659c6bed8d6512fd555269460`
+- [030 - Ledger Compile Addendum - pldg-20260614-002](030-ledger-compile-addendum-pldg-20260614-002.md) L13670-L13744 `301fe5a0c9c2a051f86a496a838ec66166c0f1130c7846a38e2af56e0b190fed`
+- [031 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](031-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L13746-L13794 `bd60cdb2c009d1d67d98b020a11140aa95153cf3605c3058c356a61ecfc7bc3b`
+- [032 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](032-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L13797-L13910 `64c54c6cb0dcacc0a089959753b6c9f82308b057314364f22e5d28676559e193`
+- [033 - Ledger Compile Addendum - pldg-20260622-001-fff](033-ledger-compile-addendum-pldg-20260622-001-fff.md) L13912-L13955 `8fa96a2e7375a8e763507c3e25dcc434ea6922817ec18db426f464dae4571454`
+- [034 - Ledger Compile Addendum - pldg-20260626-001-feature-name](034-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L13958-L14068 `f49383f11e3ea098e6d685497e6411593f0c6b4b99172c4d7281716c01899b77`
+- [035 - Ledger Compile Addendum - pldg-20260629-001-feature-name](035-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L14070-L14130 `d5aad08f1c1829ac11af234977826aac5468d29f8d2e7e69ea9055488475b7b9`
+- [036 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](036-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L14132-L14219 `69bcbe8fc0c3e10ff706b375e2fc9b13358905f1e6a68f858b021de135451c90`
+- [037 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](037-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L14221-L14628 `fc80decc29ce60d3b4a8344ab1d831c608920bc21aec2e4b923959ab9ca9f684`
+- [038 - Case L Exact-Restore Repair Addendum - 2026-07-17](038-case-l-exact-restore-repair-addendum-2026-07-17.md) L14630-L14913 `28cadbd8bf86e3012667d4af4a1023c680ddc097a620500e8c8a1345bb0dfb53`
+- [039 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](039-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L14915-L14979 `74f1dd86b6c6a1c959d9a130a07401048f7a76f9f6f7212753aa9174884b4425`
+- [040 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](040-fable-remaining-action-plan-repair-notes-2026-07-08.md) L14980-L14986 `af314ffc963c357ccf7f012bf339c1c694dd27c20c50a56b98c04108ef9691e3`
+- [041 - Known-37 corruption evidence and recovery-unavailable owner completion](041-known-37-corruption-evidence-and-recovery-unavailable-owner-comp.md) L14989-L14999 `fa18068ca054c6a4280b39323119626c73cbf5f29815b8db97fd9feba566aba7`
+- [042 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](042-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L15001-L15185 `b27b837133e46cd6c54b3b9bd8b09965b1fd46ea66ddaeabdd681c3cf6ca89a0`
+- [043 - Shared runtime immutable-dispatch binding (2026-08-13)](043-shared-runtime-immutable-dispatch-binding-2026-08-13.md) L15187-L15270 `6dc63f80447b53e9b1ae311d6c534b5233347a61f44f4182b49a1e9f4f5e5350`
+- [044 - Working Notebook Capture Redaction Addendum (2026-09-05)](044-working-notebook-capture-redaction-addendum-2026-09-05.md) L15272-L15307 `fd90290586c23b6f5cdca3634db9d64a74ad60bf3acb96054e6ad4013ef4c268`
+- [045 - Jujutsu D5 Owner Requirements (2026-09-11)](045-jujutsu-d5-owner-requirements-2026-09-11.md) L15309-L15446 `d90fbeba7f79aa89b96d008ec29bc8c5c6da0c2d8eed9d1f6c0364e0dea25ff4`
+- [046 - Restore-point created consumer boundary](046-restore-point-created-consumer-boundary.md) L15449-L15590 `ee5c60441f67d3d30f685cfabc570365c821526895ec120ae0d0b1dd05e5f2aa`

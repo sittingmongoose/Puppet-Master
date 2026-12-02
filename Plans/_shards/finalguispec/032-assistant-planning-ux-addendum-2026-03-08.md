@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L4510-L4619
+Source lines: L4511-L4620
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
 
 ---
 
@@ -17,14 +17,14 @@ Assistant Chat planning controls must expose both **Plan** and **Deep Plan** as 
 Required controls:
 - planning-mode selector entry for `Plan`
 - planning-mode selector entry for `Deep Plan`
-- `Plan Thoroughness (PT)` control visible when either planning overlay is active
+- plan strategy sidecar on each of the two planning entries (`Plan ▶`, `Deep Plan ▶`)
 
-PT control contract:
-- control type: segmented control, dropdown, or equivalent compact selector
-- canonical labels: `Light`, `Balanced`, `Comprehensive`
-- default selection: `Balanced`
-- Deep Plan and Plan share the same PT labels
-- tooltip/help copy must explain that Deep Plan is more intensive than Plan at the same PT
+Plan strategy contract:
+- control type: a submenu sidecar on the primary mode entry with fixed-width sprout rows, beside the persistent `Grill Me` check under Deep Plan (F3-531)
+- Plan strategies: `Quick`, `Standard` (default), `Thorough`
+- Deep Plan strategies: `Thorough` (default), `Exhaustive`, `BrainStorm`
+- selecting a strategy fixes it before the Plan is created; `Light`, `Balanced` and `Comprehensive` are retired labels and survive only as migration read aliases for the three regular strategies (`Plans/Assistant_Plan_Runtime.md` sections 3 and 7)
+- tooltip/help copy must explain that Deep Plan is more intensive than Plan at the same strategy
 
 ### 2. Plan vs Deep Plan visible behavior
 
@@ -50,7 +50,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/PRD
 - inline chat updates are milestone-style, not a competing tracker
 - TODO statuses support at least `pending`, `in_progress`, `completed`, `blocked`, and `skipped`
 - the same TODO identity must survive single-agent, subagent, and crew execution
-- plan state transitions (`draft`, `approved`, `executing`, `completed`, `blocked`, `superseded`) must remain visible and restorable
+- plan state changes must remain visible and restorable: the one Plan card control reads `Build`, `Building…`, `Completed` or `Canceled` with no fifth label, `control_state` is `build` or `building` while a Plan is current, and `superseded` is not a state, label or relationship (APR-005, APR-007)
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Permissions_System.md, ContractName:Plans/storage-plan.md
 
@@ -113,7 +113,7 @@ If a project is already active, the wizard should open on the preloaded feature/
 ### 7. Acceptance criteria
 
 - Assistant Chat visibly exposes both Plan and Deep Plan.
-- PT is shown for both planning overlays using the canonical labels `Light`, `Balanced`, and `Comprehensive`.
+- Strategy is shown for both planning overlays: `Quick`, `Standard` and `Thorough` under Plan, `Thorough`, `Exhaustive` and `BrainStorm` under Deep Plan.
 - Deep Plan documents open in a preview-capable editor/document surface and support durable annotations plus targeted revision.
 - When the wizard is recommended, the user sees an explicit CTA and can decline without leaving chat.
 - Accepting the CTA opens the Planning Wizard intake/interview flow with visible imported context.

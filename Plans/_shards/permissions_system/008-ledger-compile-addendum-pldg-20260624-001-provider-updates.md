@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L313-L452
 
-Source SHA256: `d292118f6468d1ea4bd9c411c4fe4039c10ec2fe73533f3f3d270a6f9909aa9e`
+Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
 
 ---
 
@@ -81,7 +81,7 @@ An **external directory allowlist** defines paths that are pre-approved for exte
 Allowlist entries support wildcard syntax (§3.1). Example:
 
 ```toml
-[external_directory]
+[guards.external_directory]
 allowlist = [
   "~/.cargo/**",
   "/usr/local/include/**",

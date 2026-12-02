@@ -4,7 +4,7 @@ Source: `Plans/Containers_Registry_and_Unraid.md`
 
 Source lines: L36-L244
 
-Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
+Source SHA256: `67ea8e7f35a131984b847b451f4d488c6899cf5041de9cc95b18e35e1e27eca8`
 
 ---
 
@@ -55,7 +55,7 @@ The existing `Containers & Registry` settings area remains the primary configura
   - template repository setup flow (create-new or select-existing)
   - auto-push toggle (default: disabled)
   - one-click push action surfaced nearby even when auto-push is off
-  - template repo status row (configured / missing / dirty / committed / ready-to-push)
+  - template repo status row (labels from the canonical template-repo status chain: unknown / clean / dirty / committed / ready_to_push / pushed, plus the failure labels conflict, auth_required and remote_rejected)
 
 - **Docker Manager visibility controls**
   - setting named exactly `Hide Docker Manager when not used in Project.`

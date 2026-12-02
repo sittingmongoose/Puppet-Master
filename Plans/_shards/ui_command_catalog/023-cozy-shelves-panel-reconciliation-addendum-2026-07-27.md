@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L12724-L13673
+Source lines: L12727-L13676
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
 
 ---
 
@@ -918,7 +918,7 @@ canonical_text: >-
   bare-focus context is recorded as an alias mapping for markup migration only; the cmd.terminal.open catalog
   row itself stays a live, distinct row and the two rows never collapse into one normalized target, per the
   existing non-collapse rule.
-  Amended 2026-10-09 (DL-180): the word panel in cmd.panel.* stays the rail's side panels and the chat; home panels are named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and never join this vocabulary, and undock and redock are the chat's Pop out and Dock back (UCC-203).
+  Amended 2026-10-09 (DL-180): the word panel in cmd.panel.* stays the rail's side panels and the chat; home panels are named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and never join this vocabulary; from the home layout undock and redock are the chat's Pop out and Dock back (UCC-203), and the rail's own side panels keep cmd.panel.undock and cmd.panel.redock for their own windows (F3-060, F3-527).
 gui_related: true
 gui_classification_reason: Fixes user-visible panel switching, undock naming, and terminal focus dispatch for the rail shell.
 depends_on: [UCC-014, UCC-108, DL-180]

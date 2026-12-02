@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L31396-L32306
+Source lines: L31402-L32312
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
 
 ---
 
@@ -37,7 +37,7 @@ split_recommended: false
 depends_on: [F3-109, F3-441]
 unblocks: []
 acceptance_criteria:
-- "The Settings home renders one search box, category chips with attention dots, per-category bloom modals, and the Fix These, Recents, and Suggested shelves; no tab bar or two-level sidebar renders."
+- "Superseded (`Plans/Settings_System.md#SSYS-001`): the Fix These, Recents and Suggested shelves, the category-chip bloom and the no-visible-tab home are retired as the visible Settings architecture; the Settings owner's shell and information architecture hold instead (`Plans/Settings_System.md#SSYS-003`, K3 Tome Tabs geometry)."
 - "The former 19-tab registry table is preserved as owner-routing and search/migration lineage and every owner mapping in it remains resolvable."
 - "Every setting, including hidden or unsupported items, remains searchable and command-addressable and shows unavailable or unsupported state instead of disappearing silently."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."

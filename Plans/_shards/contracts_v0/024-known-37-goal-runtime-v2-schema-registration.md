@@ -2,34 +2,34 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L8753-L22722
+Source lines: L8759-L22733
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
 
 ---
 
 ## Known-37 Goal Runtime v2 schema registration
 
-The following 21 project-scoped payload roots are authoritative Goal/GoalRun validation schemas; current emission follows each exact event owner disposition. `goal.child_status_changed` (GRS-060/CV-334), `goal.degraded` (GRS-061/CV-335), and `goal.scheduled` (GRS-062/CV-336) are historical-only and admit no current writes under their individual owner rulings. The independent exact-family rulings for `goal.progressed` (GRS-069/CV-343), `goal.replanned` (GRS-070/CV-344), `goal.stopped` (GRS-071/CV-345), and `goal.verification_decided` (GRS-072/CV-346) likewise prohibit their current writes and preserve original historical interpretation. Except for active `goal.created` v3 under CV-341/GRS-066, active `goal.updated` v3 under CV-342/GRS-068, and active `goal.cancelled` v3 under CV-347/GRS-073, each family revision remains `2.0.0`. Each entire prior v2 resource remains authoritative retained decoding: `#/$defs/legacy_v2_reader` for created/updated and `#/legacy_v2_reader` for cancelled. Its old payload minima and joins apply to that whole resource only. These three active rows use family revision `3.0.0`. The registry selects each active root `#`, every root is closed and self-contained, and its schema ID is byte-equal across the file `$id`, event-family `payload_schema_id`, and `payload_schema_ref.schema_id`. The EventRecord remains Contracts-owned `2.0.0`; outer/inner project, account, actor, correlation, causation, run, and optional thread joins must agree. `GoalRunStarted` is the sole admitted alias for `goal_run.started`; `BuildStarted` and all other aliases are rejected. Legacy v1 input is reader/upgrader-only and cannot be a new write.
+The following 21 project-scoped payload roots are authoritative Goal/GoalRun validation schemas; current emission follows each exact event owner disposition. `goal.child_status_changed` (GRS-060/CV-334), `goal.degraded` (GRS-061/CV-335), and `goal.scheduled` (GRS-062/CV-336) are historical-only and admit no current writes under their individual owner rulings. The independent exact-family rulings for `goal.progressed` (GRS-069/CV-343), `goal.replanned` (GRS-070/CV-344), `goal.stopped` (GRS-071/CV-345), and `goal.verification_decided` (GRS-072/CV-346) likewise prohibit their current writes and preserve original historical interpretation. Each family holds the family revision and exact schema ID its own row binds in `Plans/event_family_registry.json`; a family whose row still selects a v2 payload remains `2.0.0`. Each entire prior v2 resource remains authoritative retained decoding: `#/$defs/legacy_v2_reader` for created/updated and `#/legacy_v2_reader` for cancelled. Its old payload minima and joins apply to that whole resource only. A row that selects a v3 payload uses family revision `3.0.0`. The registry selects each active root `#`, every root is closed and self-contained, and its schema ID is byte-equal across the file `$id`, event-family `payload_schema_id`, and `payload_schema_ref.schema_id`. The EventRecord remains Contracts-owned `2.0.0`; outer/inner project, account, actor, correlation, causation, run, and optional thread joins must agree. `GoalRunStarted` is the sole admitted alias for `goal_run.started`; `BuildStarted` and all other aliases are rejected. Legacy v1 input is reader/upgrader-only and cannot be a new write.
 
 | Event type | Current root | Exact schema ID |
 |---|---|---|
-| `goal.blocked` | `Plans/event_payloads/goal_runtime/goal_blocked.schema.json#` | `pm.goal_runtime_event.goal_blocked.schema.v2` |
+| `goal.blocked` | `Plans/event_payloads/goal_runtime/goal_blocked.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_blocked.schema.json#`) | `pm.goal_runtime_event.goal_blocked.schema.v3` |
 | `goal.cancelled` | `Plans/event_payloads/goal_runtime/goal_cancelled.schema.json#` | `pm.goal_runtime_event.goal_cancelled.schema.v3` |
 | `goal.child_status_changed` | `Plans/event_payloads/goal_runtime/goal_child_status_changed.schema.json#` | `pm.goal_runtime_event.goal_child_status_changed.schema.v2` |
-| `goal.completed` | `Plans/event_payloads/goal_runtime/goal_completed.schema.json#` | `pm.goal_runtime_event.goal_completed.schema.v2` |
+| `goal.completed` | `Plans/event_payloads/goal_runtime/goal_completed.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_completed.schema.json#`) | `pm.goal_runtime_event.goal_completed.schema.v3` |
 | `goal.created` | `Plans/event_payloads/goal_runtime/goal_created.schema.json#` | `pm.goal_runtime_event.goal_created.schema.v3` |
 | `goal.degraded` | `Plans/event_payloads/goal_runtime/goal_degraded.schema.json#` | `pm.goal_runtime_event.goal_degraded.schema.v2` |
 | `goal.evidence_captured` | `Plans/event_payloads/goal_runtime/goal_evidence_captured.schema.json#` | `pm.goal_runtime_event.goal_evidence_captured.schema.v2` |
 | `goal.progressed` | `Plans/event_payloads/goal_runtime/goal_progressed.schema.json#` | `pm.goal_runtime_event.goal_progressed.schema.v2` |
 | `goal.receipt_recorded` | `Plans/event_payloads/goal_runtime/goal_receipt_recorded.schema.json#` | `pm.goal_runtime_event.goal_receipt_recorded.schema.v2` |
 | `goal.replanned` | `Plans/event_payloads/goal_runtime/goal_replanned.schema.json#` | `pm.goal_runtime_event.goal_replanned.schema.v2` |
-| `goal_run.blocked` | `Plans/event_payloads/goal_runtime/goal_run_blocked.schema.json#` | `pm.goal_runtime_event.goal_run_blocked.schema.v2` |
-| `goal_run.cancelled` | `Plans/event_payloads/goal_runtime/goal_run_cancelled.schema.json#` | `pm.goal_runtime_event.goal_run_cancelled.schema.v2` |
-| `goal_run.certified` | `Plans/event_payloads/goal_runtime/goal_run_certified.schema.json#` | `pm.goal_runtime_event.goal_run_certified.schema.v2` |
-| `goal_run.replanned` | `Plans/event_payloads/goal_runtime/goal_run_replanned.schema.json#` | `pm.goal_runtime_event.goal_run_replanned.schema.v2` |
-| `goal_run.started` | `Plans/event_payloads/goal_runtime/goal_run_started.schema.json#` | `pm.goal_runtime_event.goal_run_started.schema.v2` |
-| `goal_run.stopped` | `Plans/event_payloads/goal_runtime/goal_run_stopped.schema.json#` | `pm.goal_runtime_event.goal_run_stopped.schema.v2` |
+| `goal_run.blocked` | `Plans/executor_cancellation_contracts/schemas/goal-run-blocked.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_blocked.schema.json#`) | `pm.goal_runtime_event.goal_run_blocked.schema.v3` |
+| `goal_run.cancelled` | `Plans/executor_cancellation_contracts/schemas/goal-run-cancelled.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_cancelled.schema.json#`) | `pm.goal_runtime_event.goal_run_cancelled.schema.v3` |
+| `goal_run.certified` | `Plans/workflow_standard_source_contracts/schemas/goal-run-certified.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_certified.schema.json#`) | `pm.goal_runtime_event.goal_run_certified.schema.v3` |
+| `goal_run.replanned` | `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_replanned.schema.json#`) | `pm.goal_runtime_event.goal_run_replanned.schema.v3` |
+| `goal_run.started` | `Plans/executor_cancellation_contracts/schemas/goal-run-started.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_started.schema.json#`) | `pm.goal_runtime_event.goal_run_started.schema.v3` |
+| `goal_run.stopped` | `Plans/executor_cancellation_contracts/schemas/goal-run-stopped.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_stopped.schema.json#`) | `pm.goal_runtime_event.goal_run_stopped.schema.v3` |
 | `goal.scheduled` | `Plans/event_payloads/goal_runtime/goal_scheduled.schema.json#` | `pm.goal_runtime_event.goal_scheduled.schema.v2` |
 | `goal.stopped` | `Plans/event_payloads/goal_runtime/goal_stopped.schema.json#` | `pm.goal_runtime_event.goal_stopped.schema.v2` |
 | `goal.tool_check_recorded` | `Plans/event_payloads/goal_runtime/goal_tool_check_recorded.schema.json#` | `pm.goal_runtime_event.goal_tool_check_recorded.schema.v2` |
@@ -432,9 +432,9 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Gemini account resolution uses the same requested-vs-effective identity
-  contract and supports multiple API-key accounts and multiple OAuth accounts
-  simultaneously; OAuth-backed Gemini entries may require project-context and
-  /project quota resolution beyond token presence.
+  contract and supports multiple API-key accounts simultaneously; OAuth accounts
+  belong only to routes that verify Google OAuth (the Antigravity CLI lane) and
+  may require project-context and /project quota resolution beyond token presence.
 gui_related: false
 gui_classification_reason: This unit defines provider/account resolution semantics rather than visible presentation.
 split_recommended: false
@@ -442,8 +442,8 @@ depends_on: [CV-013, CV-014]
 unblocks: [CV-018]
 acceptance_criteria:
   - Gemini uses the shared requested-vs-effective identity contract.
-  - Gemini can support multiple API-key accounts and multiple OAuth accounts simultaneously.
-  - OAuth-backed Gemini entries may require project-context and /project quota resolution beyond token presence.
+  - Gemini Direct can support multiple API-key accounts simultaneously, and OAuth accounts exist only on routes that verify Google OAuth.
+  - OAuth-backed Antigravity CLI entries may require project-context and /project quota resolution beyond token presence.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -4882,9 +4882,9 @@ depends_on: [CV-101]
 unblocks: [CV-108, CV-109, CV-110]
 acceptance_criteria:
   - Allowed flow states draft, incomplete, ready_to_submit, submitted, and paused are preserved.
-  - Runtime state transitions from pending to active and from active to answered, submitted, dismissed, or expired are preserved.
+  - Runtime state transitions from pending to active and from active to answered, submitted, dismissed, or timed_out are preserved.
   - UI lifecycle mapping from runtime state to draft, incomplete, ready_to_submit, submitted, and paused is preserved.
-  - answered, submitted, dismissed, and expired remain terminal or explicitly restorable according to the owning surface.
+  - answered, submitted, dismissed, and timed_out remain terminal or explicitly restorable according to the owning surface.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -4910,7 +4910,7 @@ preserved_exact_tokens:
   - "`active`"
   - "`answered`"
   - "`dismissed`"
-  - "`expired`"
+  - "`timed_out`"
 owner_hints:
   - Plans/Contracts_V0.md
 ```
@@ -5963,7 +5963,7 @@ unblocks: [CV-129, CV-137]
 acceptance_criteria:
   - credential_state closes to missing, present, expired, invalid, revoked.
   - configuration_state closes to ready, needs_configuration, validation_required.
-  - availability_state closes to eligible, cooldown, hard_blocked, disabled.
+  - availability_state closes to eligible, eligible_pending_recheck, cooldown, hard_blocked, disabled.
   - Provider-level chips are derived from lower-level account-state dimensions.
   - Provider jargon such as needs_project maps to user-facing needs_configuration where the missing setup is broader than a project id.
 validation_surfaces:
@@ -7564,16 +7564,16 @@ unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  Compatibility aliases for assistant worktree commands may route to the
-  canonical assistant worktree command IDs, but they are not replacements for
-  the canonical six command IDs.
+  Compatibility aliases for assistant worktree commands normalize through the canonical command IDs, their targets
+  being cmd.chat.worktree.pr for cmd.chat.worktree.create_pr and the project-scope cmd.git.worktree.open for
+  cmd.chat.worktree.open_files (DL-341), but they are not replacements for the canonical six command IDs.
 gui_related: false
 gui_classification_reason: This unit defines command alias compatibility.
 split_recommended: true
 depends_on: [CV-159]
 unblocks: []
 acceptance_criteria:
-  - "cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree commands."
+  - "cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree commands. For cmd.chat.worktree.create_pr the target is cmd.chat.worktree.pr, the six's Create PR command; for cmd.chat.worktree.open_files it is the project-scope cmd.git.worktree.open that UCC-058 routes Open Files through (DL-341). Neither alias is a replacement for the canonical six command IDs."
   - "cmd.chat.worktree.bind_existing does not route: it is retired as a non-alias (DL-335; UCC-058 forbids exposing it)."
   - "Aliases normalize through canonical command IDs."
   - "Aliases are not replacements for the canonical six command IDs."
@@ -7597,7 +7597,7 @@ preserved_exact_tokens:
   - "`cmd.chat.worktree.create_pr`"
   - "`alias_of_command_id`"
 compatibility_only_notes:
-  - "Compatibility aliases may route to canonical assistant worktree commands."
+  - "Compatibility aliases may route to canonical assistant worktree commands, except that cmd.chat.worktree.open_files takes the project-scope cmd.git.worktree.open target UCC-058 names (DL-341)."
 stale_retired_dispositions:
   - "Amended 2026-11-05 (DL-335): cmd.chat.worktree.bind_existing is retired as a non-alias and is no longer listed as a compatibility alias; it has no primary handler, production-wiring row or dispatch alias."
 negative_constraints:
@@ -9705,10 +9705,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  Gemini usage and account wording keeps OAuth bucket semantics distinct from
+  Google-lane usage and account wording keeps OAuth bucket semantics distinct from
   API-key semantics; provider-settings and auth UI expose OAuth login,
   re-auth/logout, status, what each mode unlocks, which bucket each mode uses,
-  and precedence when both are present.
+  and precedence when both are present on routes that verify Google OAuth; the
+  Gemini Direct row is API-key-only and exposes no OAuth surface.
 gui_related: true
 gui_classification_reason: This unit defines provider-settings and auth UI copy/surfaces.
 split_recommended: false
@@ -10352,10 +10353,12 @@ unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  scheduler.pass owns canonical wake_reason values including prerequisite,
-  approval, clarification, auth, startup, backoff, verification, remediation,
-  startup_recovered, and watchdog_recheck; run.scheduler_analysis is a
-  deprecated legacy alias accepted only during migration.
+  scheduler.pass owns canonical wake_reason values, closed to prerequisite_resolved,
+  approval_resolved, clarification_resolved, auth_recovered, startup_recovered,
+  backoff_expired, verification_completed, remediation_resolved, safe_point_restored,
+  capacity_available, replan_applied, and watchdog_recheck;
+  run.scheduler_analysis is a deprecated legacy alias accepted only during
+  migration.
 gui_related: false
 gui_classification_reason: This unit defines scheduler event compatibility rather than visual presentation.
 split_recommended: false
@@ -10414,7 +10417,7 @@ unblocks: []
 acceptance_criteria:
   - "scheduler_pass_id is the canonical identity and analysis_id is a legacy alias."
   - "selected_nodes entries include node_id, score_tuple, and lane."
-  - "non_selected_nodes entries include node_id and non_selected_reason."
+  - "non_selected_nodes entries include node_id and exclusion_reason_code."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -10437,7 +10440,7 @@ preserved_exact_tokens:
   - "`non_selected_nodes[]`"
   - "`score_tuple`"
   - "`lane`"
-  - "`non_selected_reason`"
+  - "`exclusion_reason_code`"
   - "ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
 owner_hints:
@@ -11411,7 +11414,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Runtime scheduler addendum fields preserve run_id, thread_id,
   replan_generation, wake_reason, available_slots, ready_nodes with score
-  breakdown terms, selected_nodes, non_selected with non_selected_reason, and
+  breakdown terms, selected_nodes, non_selected_nodes with exclusion_reason_code, and
   capacity summary.
 gui_related: false
 gui_classification_reason: This unit defines scheduler event payload fields.
@@ -11419,7 +11422,7 @@ split_recommended: false
 depends_on: [CV-215, CV-216]
 unblocks: [CV-238, CV-239]
 acceptance_criteria:
-  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, non_selected, non_selected_reason, and capacity summary."
+  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, non_selected_nodes, exclusion_reason_code, and capacity summary."
   - "Wake reason semantics remain aligned with Executor Protocol."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -11443,8 +11446,8 @@ preserved_exact_tokens:
   - "`available_slots`"
   - "`ready_nodes[]`"
   - "`selected_nodes[]`"
-  - "`non_selected[]`"
-  - "`non_selected_reason`"
+  - "`non_selected_nodes[]`"
+  - "`exclusion_reason_code`"
   - "capacity summary"
   - "ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing"
 negative_constraints: []
@@ -12068,7 +12071,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   allowed_action_id values include approve, decline, retry_now,
   resume_after_prerequisite, restore_safe_point_then_retry, start_fresh_attempt,
-  replan, skip_node, abort_run, and open_details; command shorthand /abort
+  replan, skip_node, abort_run, open_details, locate_and_verify_recovery, and abandon_recovery; command shorthand /abort
   resolves to abort_run or provider stream cancellation, while persisted payloads
   keep canonical action identity.
 gui_related: false
@@ -12105,6 +12108,8 @@ preserved_exact_tokens:
   - "`skip_node`"
   - "`abort_run`"
   - "`open_details`"
+  - "`locate_and_verify_recovery`"
+  - "`abandon_recovery`"
   - "`/abort`"
 negative_constraints:
   - "Persisted approval and blocked-state payloads must not store slash command shorthand as separate action identity."

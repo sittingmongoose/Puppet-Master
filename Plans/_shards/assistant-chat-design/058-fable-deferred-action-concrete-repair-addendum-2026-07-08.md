@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L24753-L24802
+Source lines: L24757-L24806
 
-Source SHA256: `59d99ac9545762201c7e6e25f5e14b7c4b1fd593370ef33de8c002bb0578a361`
+Source SHA256: `efad74e5ec9c5da6a75ad78134b3f1b9c2d03ba5b1527d9def574e8cfce76238`
 
 ---
 
@@ -16,7 +16,7 @@ This addendum is canonical chat/assistant GUI spec text for deferred non-runtime
 
 Repairs row `sfk-1809229e72ce853d4db0d8d8`.
 
-The PT budget matrix counts user-facing clarification questions, not research calls. `Light = 2`, `Balanced = 4`, and `Comprehensive = 6` are maximum question counts per planning turn. Research/tool calls are governed separately by the run budget and must not consume these question slots unless their result is converted into a user-facing question.
+The question budget counts user-facing clarification questions, not research calls. The base ceilings are the deterministic table values in section 8.3, one per strategy: `Quick` 3, `Standard` 6 and `Thorough` 8 under Plan, then `Deep Plan Thorough` 10, `Deep Plan Exhaustive` 15 and `Deep Plan BrainStorm` 20, plus the shared Grill Me extension of `25` when it is enabled (`Plans/Assistant_Plan_Runtime.md#QMAX-001..004`); the retired `Light`/`Balanced`/`Comprehensive` labels carry no budget of their own. Research and tool calls are governed separately by the run budget and must not consume these question slots unless their result is converted into a user-facing question.
 
 ### Subagent Question Unavailable And Debug Promotion Surfaces
 

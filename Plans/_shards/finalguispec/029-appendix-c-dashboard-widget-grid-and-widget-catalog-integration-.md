@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L4139-L4237
+Source lines: L4140-L4238
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
 
 ---
 
@@ -81,7 +81,7 @@ ContractRef: ContractName:Plans/Widget_System.md#4
 Two distinct catalogs now exist. To avoid confusion:
 
 - **Section 8 of this document** (FinalGUISpec Widget Catalog) = **atomic UI components**: StyledButton, StyledInput, StyledBadge, TreeView, CodeBlock, and other building-block primitives. These are reusable across all views and are NOT page widgets.
-- **Plans/Widget_System.md section 2** = **composed page widgets**: OrchestratorStatus, BudgetDonuts, NodeTree, LedgerTable, and other content panels built FROM atomic components. These are the widgets users can add/remove/move/resize on the Dashboard, Usage page, and Orchestrator `Progress` only.
+- **Plans/Widget_System.md section 2** = **composed page widgets** (hostability and data contracts; the 13-widget Progress catalog itself is section 4, `Catalog source and drill linkage`): OrchestratorStatus, BudgetDonuts, NodeTree, LedgerTable, and other content panels built FROM atomic components. These are the widgets users can add/remove/move/resize on the Dashboard, Usage page, and Orchestrator `Progress` only.
 
 The relationship: page widgets (Widget_System.md) are composed of atomic components (FinalGUISpec section 8).
 

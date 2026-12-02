@@ -4,7 +4,7 @@ Source: `Plans/Commands_System.md`
 
 Source lines: L788-L3547
 
-Source SHA256: `7dc4ae67795974dd220ea1b43f30268cc90919bcb0af4506c4614e3c34a2e189`
+Source SHA256: `d6eb224328002813c9f8e9720956cf3b57ed52aceb7d48fc91e3b64f3c5146a4`
 
 ---
 
@@ -394,7 +394,7 @@ acceptance_criteria:
   - Section15_MVP_Promoted_Features_Spec remains verification-only unless upstream reconciliation requires direct edits.
   - GATE-010 evaluates subject-open commands, wrappers, route-payload completeness, alias /deprecation, blocked-action admissibility, allowed_action_ids, and stale or /degraded projection revalidation.
   - Command definitions and UICommands declare live-run only, historical-safe, or record-only/export-only before palette, shortcut, or route dispatch.
-  - strong, hard_gate, non_reversible, and compensating_action_only actions preserve owner-defined confirmation, gating, preview, and blocked-action checks before dispatch.
+  - Actions whose confirmation level is strong or hard_gate, or whose reversibility class is non_reversible or compensating_action_only, preserve owner-defined confirmation, gating, preview, and blocked-action checks before dispatch.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -1440,7 +1440,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
-  The Commands settings screen is part of Settings > Rules & Commands, this
+  The Commands settings screen is the Commands & Shortcuts manager in Settings, this
   document is the SSOT for Commands GUI behavior, and the GUI shows whether each
   command is local/manual, catalog-installed, or catalog-installed with local
   override.
@@ -1452,7 +1452,7 @@ depends_on: [CS-026]
 unblocks: [CS-028, CS-029, CS-030, CS-040, CS-046, CS-049]
 acceptance_criteria:
   - GUI-COMMANDS remains the anchor for Commands GUI behavior.
-  - The Commands settings screen is part of the Rules & Commands tab in the unified Settings page.
+  - The Commands settings screen is the Commands & Shortcuts manager in the unified Settings page.
   - All GUI surfaces described in Commands_System.md remain normative.
   - FinalGUISpec references this section as the SSOT for Commands GUI behavior.
   - The GUI shows whether a command is local/manual, catalog-installed, or catalog-installed with local override.
@@ -1473,7 +1473,7 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Commands_System-S0037
 preserved_exact_tokens:
   - "GUI-COMMANDS"
-  - "Rules & Commands"
+  - "Commands & Shortcuts"
   - "local/manual"
   - "catalog-installed"
   - "catalog-installed with local override"
@@ -1492,7 +1492,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
-  Settings > Rules & Commands includes a Commands section with a top reach
+  Settings > Commands & Shortcuts includes a Commands section with a top reach
   selector labelled Every project for library commands from ~/.config/puppet-master/commands/
   and This project for commands from <project_root>/.puppet-master/commands/ when a
   project is active.
@@ -1502,7 +1502,7 @@ split_recommended: false
 depends_on: [CS-012, CS-027]
 unblocks: [CS-029, CS-046]
 acceptance_criteria:
-  - The Commands section within Settings > Rules & Commands provides a top-level reach selector using Every project and This project.
+  - The Commands section within Settings > Commands & Shortcuts provides a top-level reach selector using Every project and This project.
   - Every project manages library commands in ~/.config/puppet-master/commands/.
   - This project is visible when a project is active and manages commands in <project_root>/.puppet-master/commands/.
 validation_surfaces:
@@ -1520,7 +1520,7 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Commands_System-S0038
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Commands_System-S0039
 preserved_exact_tokens:
-  - "Settings > Rules & Commands"
+  - "Settings > Commands & Shortcuts"
   - "Every project"
   - "This project"
   - "~/.config/puppet-master/commands/"
@@ -1539,7 +1539,7 @@ status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
   The Commands GUI lists resolved project and global commands in a table with
-  name, scope, description, Persona, Mode, Model, and Subtask columns, shows
+  name, scope, description, Persona, Mode, and Subtask columns, shows
   project-local badges and /x- prefixes, and sorts alphabetically with
   project-local overrides before matching global commands.
 gui_related: true
@@ -1550,10 +1550,10 @@ unblocks: [CS-046]
 acceptance_criteria:
   - The table lists all resolved project and global commands.
   - Project-local commands are indicated with a badge.
-  - Columns include Name, Scope, Description, Persona, Mode, Model, and Subtask.
+  - Columns include Name, Scope, Description, Persona, Mode, and Subtask.
   - Name is bold with /x- prefix shown.
   - Description is truncated to one line.
-  - Persona, Mode, and Model show unset inherited states as specified.
+  - Persona and Mode show unset inherited states as specified.
   - Subtask true is indicated with a checkbox icon.
   - The table sorts alphabetically by name with project-local entries before global entries when names match.
 validation_surfaces:
@@ -1574,7 +1574,7 @@ preserved_exact_tokens:
   - "Scope"
   - "Persona"
   - "Mode"
-  - "Model"
+
   - "Subtask"
   - "inherit"
 negative_constraints: []

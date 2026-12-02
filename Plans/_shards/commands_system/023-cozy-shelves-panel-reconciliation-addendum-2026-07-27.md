@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L4380-L4565
+Source lines: L4380-L4567
 
-Source SHA256: `7dc4ae67795974dd220ea1b43f30268cc90919bcb0af4506c4614e3c34a2e189`
+Source SHA256: `d6eb224328002813c9f8e9720956cf3b57ed52aceb7d48fc91e3b64f3c5146a4`
 
 ---
 
@@ -85,9 +85,9 @@ owner_doc: Plans/Commands_System.md
 canonical_text: >-
   cmd.panel.switch remains a pure view-state command whose controlled destination vocabulary
   is the canonical panel-id inventory owned by Plans/FinalGUISpec.md Section 4.1: search,
-  chat, files, source_control, github_actions, docker_manager, testing, agents, artifacts,
+  chat, files, source_control, repository_automation, docker_manager, testing, agents, artifacts,
   and run_debug. Commands consume that inventory by reference and must not define, extend,
-  reorder, or fork it locally; an unknown destination refuses before dispatch. Panel
+  reorder, or fork it locally; `github_actions` is migration-read input that normalizes to `repository_automation` with a GitHub automation binding, and an unknown destination refuses before dispatch. Panel
   detachment is adjudicated as cmd.panel.undock with cmd.panel.redock as its inverse;
   detach (cmd.panel.detach) is a recorded compatibility alias of cmd.panel.undock, never a
   second handler or peer command.
@@ -148,8 +148,10 @@ canonical_text: >-
   cmd.git.discard_hunks, cmd.source_control.stash.drop, cmd.git.worktree.remove,
   cmd.docker.container.delete, cmd.docker.image.delete, cmd.docker.compose.scenario.delete,
   cmd.docker.cleanup.prune, cmd.search.replace_all, and cmd.testing.quarantine carry
-  owner-assigned destructive confirmation classes (strong, hard_gate, non_reversible, or
-  compensating_action_only as assigned by the catalog) and dispatch only through the shared
+  owner-assigned destructive confirmation classes (strong or hard_gate as assigned by the
+  catalog) together with a separately recorded reversibility class drawn from the owner's
+  `immediate_undo`, `compensating_action_only`, and `non_reversible` values, and dispatch only
+  through the shared
   confirm surface referenced by the unified expander contract. Commands never infers
   historical safety from a label; a panel command without a declared availability class
   refuses palette, shortcut, and route dispatch. Blocked panel commands surface the owner

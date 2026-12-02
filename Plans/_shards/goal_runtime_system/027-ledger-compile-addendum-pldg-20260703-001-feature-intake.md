@@ -2,9 +2,9 @@
 
 Source: `Plans/Goal_Runtime_System.md`
 
-Source lines: L4665-L5493
+Source lines: L4666-L5493
 
-Source SHA256: `459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47`
+Source SHA256: `c0dd8f1a5b75d9f3a60f83cc3c5e5e6d115f216e4d826304adf2799207fbec33`
 
 ---
 
@@ -723,8 +723,7 @@ acceptance_criteria:
     and the JCS value of every shared common `$defs` member equals its local copy in
     all 21 complete v2 resources, including the retained whole goal.created v2 resource.
   - >-
-    Exactly 21 registry rows remain; twenty retain their v2 bindings and exactly
-    goal.created selects active v3 under CV-341/GRS-066. The original v2 bindings
+    Exactly 21 registry rows remain, and each row holds the family revision and payload schema ID its own owner contract assigns in `Plans/event_family_registry.json`; this creation exception migrates only goal.created to active v3 under CV-341/GRS-066, and a row another owner has moved to an active v3 binding holds it under that owner's contract. The original v2 bindings
     retain family revision `2.0.0`, payload root pointer `#` within each whole
     resource and event payload pointer `#/$defs/event_payload`, the approved semantic identities and replay/redaction
     settings, and the sole admitted legacy alias `GoalRunStarted` only for

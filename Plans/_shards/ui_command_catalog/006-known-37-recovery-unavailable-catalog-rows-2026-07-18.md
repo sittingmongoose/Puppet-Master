@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L133-L1190
+Source lines: L133-L1191
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
 
 ---
 
@@ -640,7 +640,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Wir
 
 #### 2.6.1 Assistant worktree commands
 
-Six commands for assistant thread-level worktree operations. All share the base when-clause `activeThreadExists && projectIsGitRepo && !projectIsRemoteNonSSH`; each row adds its own visibility and enablement when-clause.
+Six commands for assistant thread-level worktree operations. All take admission from CV-159's backend-aware test rather than from a Git-only guard: an active thread bound to an actual Project/repository, with the backend-supported worktree/change/review capability, the current lease and permission (`activeThreadExists && actualProjectTarget && backendWorktreeReviewCapability && supportedRemoteTarget`, Plans/Contracts_V0.md §7.1); each row adds its own visibility and enablement when-clause. The older Git expression `activeThreadExists && projectIsGitRepo && !projectIsRemoteNonSSH` stays the original Git-reader guard token, never a universal capability test that excludes an admitted Jujutsu route.
 
 | Command ID | Slash command | Label | Description | Extra when-clause |
 |---|---|---|---|---|
@@ -661,6 +661,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Con
 - `activeThreadHasActiveRun`: active thread has a run in progress against the bound worktree
 - `projectIsGitRepo`: active project has a `.git` directory
 - `projectIsRemoteNonSSH`: project is remote-mode but not SSH-tunneled (worktrees unsupported)
+- `actualProjectTarget`, `backendWorktreeReviewCapability` and `supportedRemoteTarget`: the backend-aware admission terms of `Plans/Contracts_V0.md` section 7.1 and CV-159, defined there and not in this list; the six `cmd.chat.worktree.*` rows gate on them, and `projectIsGitRepo` is the original Git-reader guard only
 - `projectHasGitHubRemote`: project git config contains a `github.com` remote URL
 - `worktreeDirty`, `worktreeHasConflicts`, `worktreeDetachedHead`, and `mergeLockHeld`: projection-backed guards from the bound worktree and merge lock state
 

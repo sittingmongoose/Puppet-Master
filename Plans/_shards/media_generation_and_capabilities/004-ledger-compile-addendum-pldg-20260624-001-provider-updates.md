@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L93-L386
+Source lines: L99-L396
 
-Source SHA256: `d4fba5ec78d4c5931c807fff3537e04b4fbb78db57eae96814a825406998e4d5`
+Source SHA256: `6fd49439051388f1fcbd951fecb7e6bb502d5c16a855c50cb14dd3812689228b`
 
 ---
 
@@ -228,8 +228,12 @@ owner_hints: [Plans/Media_Generation_and_Capabilities.md, Plans/Models_System.md
 Each entry:
 - `id` (string, required): stable capability identifier.
 - `category` (string, required): `"media"` or `"provider_tool"`.
-- `enabled` (bool, required): whether the capability is currently usable.
-- `disabled_reason` (string | null, required): one of the canonical disabled-reason values (§1.3) when `enabled` is `false`; `null` when `enabled` is `true`.
+- `enabled_on_instance` (bool, required): whether the capability is enabled for the resolved provider entry and account on this instance; it does not state current usability.
+- `usable_now` (bool, required): whether the capability is usable for the invoking caller and runtime identity right now, computed from the caller-scoped inputs `MGAC-092` lists and never inferred from `enabled_on_instance` or from global provider enablement alone.
+- `disabled_reason` (string | null, required): one of the canonical disabled-reason values (section 1.3) when `usable_now` is `false`; `null` when `usable_now` is `true`.
+- `blocked_reason` (string | null, required): the same canonical disabled-reason value as `disabled_reason`, under the field name `Plans/Contracts_V0.md` CV-294 requires for the caller-scoped block; `null` when `usable_now` is `true`.
+- `caller_scope`, `execution_role`, and the identity disclosure level (required when the capability is visible but not currently usable): the evaluated caller and runtime identity `MGAC-092` requires in that state.
+- the remaining caller-scoped fields `Plans/Contracts_V0.md` CV-294 requires, where applicable: `provider_entry_id`, `account_profile_ref`, `model_id`, `media_route_id`, `permission_snapshot_id`, `redaction_profile`, `verification_state`, `artifact_refs`, and `source_confidence`.
 - `setup_hint` (string | null, optional): human-readable guidance for resolving the disabled state.
 
 ContractRef: ToolID:capabilities.get, ContractName:Plans/Contracts_V0.md
@@ -270,7 +274,7 @@ ContractRef: ToolID:capabilities.get, PolicyRule:Decision_Policy.md§2
 
 **Provider tool capabilities:**
 
-The `provider_tool` capability category is the umbrella bucket for all non-media tool capabilities exposed by Puppet Master, including registered provider-exposed tools (e.g., OpenCode tools) and existing internal tools (e.g., read/grep/write/task). Each is reported with the same `enabled` / `disabled_reason` / `setup_hint` shape. Tool IDs follow existing tool-registry conventions (`Plans/Tools.md`).
+The `provider_tool` capability category is the umbrella bucket for all non-media tool capabilities exposed by Puppet Master, including registered provider-exposed tools (e.g., OpenCode tools) and existing internal tools (e.g., read/grep/write/task). Each is reported with the same caller-scoped `enabled_on_instance` / `usable_now` / `blocked_reason` / `disabled_reason` / `setup_hint` shape. Tool IDs follow existing tool-registry conventions (`Plans/Tools.md`).
 
 ContractRef: ToolID:capabilities.get, ContractName:Plans/Tools.md
 

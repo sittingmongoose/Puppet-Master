@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L6911-L7351
+Source lines: L6914-L7354
 
-Source SHA256: `7dc4ae67795974dd220ea1b43f30268cc90919bcb0af4506c4614e3c34a2e189`
+Source SHA256: `d6eb224328002813c9f8e9720956cf3b57ed52aceb7d48fc91e3b64f3c5146a4`
 
 ---
 
@@ -65,7 +65,7 @@ is exactly this closed set and only this document may extend it.
 | # | Exact selected control | Typed owner action | Effect |
 |---|---|---|---|
 | F1 | `Create command` (New-command dialog commit; scope `project` or `global` from the dialog) | `commands.create` | Creates one command file; asserts the target is absent. |
-| F2 | Hero-sheet immediate fields: `Text`, `Arguments hint`, `One line`, `Scope`, `Persona`, `Mode`, `Model`, `Permissions profile`, `Enabled` | `commands.update` | Mutates one field of one command file; asserts exact current content. `Scope` moves the file across roots (target absent + source verified, atomic with rollback). |
+| F2 | Hero-sheet immediate fields: `Text`, `Arguments hint`, `One line`, `Scope`, `Persona`, `Mode`, `Permissions profile`, `Enabled` | `commands.update` | Mutates one field of one command file; asserts exact current content. `Scope` moves the file across roots (target absent + source verified, atomic with rollback). |
 | F3 | `Delete command` (hero sheet; danger confirmation modal naming the target) | `commands.delete` | Unlinks one command file; carries modal proof naming the target; resolution reveal follows §2.3. |
 | F4 | `Preview (dry run)` (hero-sheet primary) | `commands.preview` | No mutation. Sample-argument substitution only with inert file/shell placeholders (§6.2/CS-035). |
 | F5 | `Import commands` (file choice) | `commands.import_preview` | No mutation. Parses the picked file and binds a create/update/skip plan. |
@@ -82,7 +82,7 @@ changes nothing.
 
 ### Settings-transaction bindings (actual Settings-owned values only)
 
-These selected controls mutate Project-scoped Settings values, so they reuse the Settings-owned
+These selected controls mutate Settings values at the levels the inventory's layering object offers (Everywhere and optional Device for the screen and shortcut rows), so they reuse the Settings-owned
 `cmd.settings.transaction.preview` → `cmd.settings.transaction.apply` route (SSYS-009) instead of
 minting `commands.*` actions. The census binds control to exact setting ID; the transaction
 envelope, restore point, and result stay Settings-owned.
@@ -94,8 +94,8 @@ envelope, restore point, and result stay Settings-owned.
 | S3 | `Reset all shortcuts` (confirmation modal) | `extensions.commands.keyboard-shortcuts` | Preview + apply restoring defaults (`extensions.commands.reset-shortcuts` is the reset row). |
 | S4 | `Import` / `Export` for shortcuts | `extensions.commands.keyboard-shortcuts` | Import parses a picked backup, shows the merge/replace plan, then preview + apply; export collects the nonsecret delta + defaults (`extensions.commands.backup-shortcuts` is the backup row). No typed paths: the file comes from the OS picker as an opaque handle. |
 | S5 | `Show shortcut hints` | `extensions.commands.shortcut-hints` | Preview + apply the toggle. |
-| S6 | `Keyboard layout` | `extensions.commands.keyboard-layout` | Preview + apply the Project-scoped layout select; `Auto-detect` is a stored choice whose effective layout follows the system. The browser fixture applies it locally. |
-| S7 | `Show your commands in the command palette` | `extensions.commands.command-palette-visibility` | Preview + apply the Project-scoped toggle (`true` ↔ `on`, `false` ↔ `off`); it scopes user commands in the palette only, not UICommand registration or execution permission. |
+| S6 | `Keyboard layout` | `extensions.commands.keyboard-layout` | Preview + apply the Everywhere/Device layout select; no Project own write is offered for a screen row; `Auto-detect` is a stored choice whose effective layout follows the system. The browser fixture applies it locally. |
+| S7 | `Show your commands in the command palette` | `extensions.commands.command-palette-visibility` | Preview + apply the Everywhere/Device toggle; no Project own write is offered for a screen row (`true` ↔ `on`, `false` ↔ `off`); it scopes user commands in the palette only, not UICommand registration or execution permission. |
 | S8 | `When two actions share keys` (Warn me / Keep the older one / The newer one wins; added 2026-09-27) | `extensions.commands.conflict-handling` | Preview + apply the Project-scoped choice; `warn` is the default. |
 
 Per-binding-ID semantics stay with each action's owner: this census routes the manager control,

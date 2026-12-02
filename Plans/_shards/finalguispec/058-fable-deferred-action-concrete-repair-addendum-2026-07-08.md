@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L29684-L29760
+Source lines: L29690-L29766
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
 
 ---
 
@@ -20,11 +20,11 @@ All CTA cards share fields `card_id`, `card_kind`, `severity`, `title`, `body`, 
 
 | card_kind | Required primary action | Secondary actions | Required fields |
 | --- | --- | --- | --- |
-| `hitl_approval` | `cmd.runtime.approve` | `cmd.runtime.decline`, `cmd.runtime.view_details` | `approval_scope_key`, `permission_snapshot_id` |
+| `hitl_approval` | `cmd.runtime.approve` | `cmd.runtime.decline`, `cmd.runtime.open_attempt_details` | `approval_scope_key`, `permission_snapshot_id` |
 | `run_interrupted` | `cmd.run.resume` | `cmd.run.view_log`, `cmd.run.stop` | `run_id`, `interruption_reason_code` |
 | `rate_limit` | `cmd.provider.retry_after` | `cmd.provider.switch_route`, `cmd.usage.view_budget` | `provider_id`, `retry_after_ms` |
 | `warning` | `cmd.warning.acknowledge` | `cmd.warning.open_owner` | `warning_code`, `owner_doc_ref` |
-| `wizard_attention_required` | `cmd.planning_wizard.open_topic` | `cmd.planning_wizard.defer` | `planning_run_id`, `topic_card_id` |
+| `wizard_attention_required` | `cmd.planning_wizard.topic.open` | `cmd.planning_wizard.topic.defer` | `planning_run_id`, `topic_card_id` |
 
 CTA cards must never rely on generic "function identically" prose without the row-specific fields above.
 
@@ -41,7 +41,7 @@ The four Activity Bar groups are:
 
 PMConcept7 trim (2026-07-23): the former `work` group (Orchestrator, Run Graph, Planning Wizard) is removed in full, Notifications is removed from `communication`, and Settings and Usage are removed from `system`. The removed pages stay reachable through the title-bar page tabs, and the alerts affordance is the title-bar notification stack and count badge (F3-460, F3-461), not an activity-bar shortcut.
 
-`Ctrl+1..8` binds to the first eight visible side-panel items in group order after policy and feature availability filtering. Hidden or unsupported items remain command-palette addressable but do not consume a shortcut slot. The binding mechanics are unchanged by the PMConcept7 trim; the shortcuts simply resolve over the remaining visible items (F3-419 mechanics unchanged).
+`Ctrl+1..9` binds to the first nine visible side-panel items in group order after policy and feature availability filtering. Hidden or unsupported items remain command-palette addressable but do not consume a shortcut slot. The binding mechanics are unchanged by the PMConcept7 trim; the shortcuts simply resolve over the remaining visible items (F3-419 mechanics unchanged).
 
 ### Settings Registry And Numbering Supersession
 

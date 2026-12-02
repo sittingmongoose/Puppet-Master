@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L7868-L7981
+Source lines: L7872-L7987
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
 
 ---
 
@@ -70,6 +70,8 @@ Domain blocked-payload details for SCM, GitHub Actions, and Docker/Kubernetes ar
 - `skip_node`
 - `abort_run`
 - `open_details`
+- `locate_and_verify_recovery`
+- `abandon_recovery`
 
 Command shorthand `/abort` resolves to `abort_run` or the provider-specific stream cancellation action for an in-progress provider call; persisted approval and blocked-state payloads keep the canonical `allowed_action_id` rather than storing the slash command as a separate action identity.
 

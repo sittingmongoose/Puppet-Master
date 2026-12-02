@@ -2,9 +2,9 @@
 
 Source: `Plans/Tools.md`
 
-Source lines: L2627-L11166
+Source lines: L2627-L11168
 
-Source SHA256: `58637101325b896f503852e44db4f7d6f443a42a4bc06a6cd44c902d01e1b285`
+Source SHA256: `2647772c1b50ffaaa59f913296cab37cb7e653dff7764d595715a1097a49aa84`
 
 ---
 
@@ -4603,13 +4603,15 @@ owner_doc: Plans/Tools.md
 canonical_text: YOLO resolves ordinary tool prompting to allow. No pauses does not disable FileSafe.
   With accepted No guards, destructive commands, write-scope and sensitive-file guards neither ask nor block.
   Independent permissions, pre-write safe points, receipts, logs and mandatory DAE remain active.
+  Under both YOLO choices, accesses outside admitted working roots still use the external_directory allowlist
+  and default ask in Permissions_System section 3.3.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
 split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-- Ask prompts are suppressed for the session.
+- Tool-approval ask prompts are suppressed for the session; the `external_directory` guard keeps its owner default, including under YOLO.
 - Verify the guarded and accepted No guards outcomes in Run Modes AC-05.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

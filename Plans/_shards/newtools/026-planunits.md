@@ -4,7 +4,7 @@ Source: `Plans/newtools.md`
 
 Source lines: L1309-L8604
 
-Source SHA256: `ea2ceff9451617d178277325c7648ba747d18e31597ad54108f6e859c8adb7f4`
+Source SHA256: `7feb028de8e7cc88ba4c4a0119a0268e87d498119d1908795cbb4502c5ccbc53`
 
 ---
 
@@ -1587,7 +1587,7 @@ plan_unit_id: N2-036
 unit_type: requirement
 status: accepted
 owner_doc: Plans/newtools.md
-canonical_text: Settings guidance preserves authenticated/expired/not_authenticated, connected/disabled/needs_auth/needs_client_registration/failed, LoggedIn/LoggedOut/AuthExpired/AuthFailed, {server_slug}_{tool_name}, provider ID firecrawl, display Firecrawl, priority below Exa/Tavily and above DDG, and default disabled.
+canonical_text: Settings guidance preserves authenticated/expired/not_authenticated, working/not_configured/needs_auth/untrusted_folder/unhealthy/unsupported/external_not_managed, LoggedIn/LoggedOut/AuthExpired/AuthFailed, {server_slug}_{tool_name}, provider ID firecrawl, display Firecrawl, priority below Exa/Tavily and above DDG, and default disabled.
 gui_related: true
 gui_classification_reason: The unit covers GUI/user-visible testing, settings, or evidence behavior.
 split_recommended: false

@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1089-L1256
+Source lines: L1089-L1262
 
-Source SHA256: `d292118f6468d1ea4bd9c411c4fe4039c10ec2fe73533f3f3d270a6f9909aa9e`
+Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
 
 ---
 
@@ -121,7 +121,7 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 }
 ```
 
-`stop_reason_code` values consumed by permission-adjacent blocked receipts are `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, and `indeterminate_remote_outcome`. `blocked_reason_code` values are `approval_required`, `policy_denied`, `preflight_failed`, `state_changed`, `domain_sensitive_action`, `secret_required`, `network_forbidden`, `external_side_effect`, and `operation_in_progress`. `budget_kind` values are `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, and `cost`.
+`stop_reason_code` values consumed by permission-adjacent blocked receipts are `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, and `indeterminate_remote_outcome`. `blocked_reason_code` values are the canonical shared blocked-state codes owned by the Contracts_V0 canonical enum families, such as `waiting_approval`, `permission_denied`, `filesafe_blocked`, `network_blocked_by_policy`, `host_untrusted` and `external_side_effect_blocked`; this document defines no separate blocked_reason_code set. `budget_kind` values are the canonical `wall_time`, `model_tokens`, `cost`, `attempt_count`, `retry_count`, `tool_call_count`, `parallel_agent_count` and `context_window` values of the closed runtime enums.
 
 **Rules:**
 1. The snapshot is created before `attempt.started` becomes durable; when a run has no narrower attempt record yet, the effective permission snapshot is frozen before run start becomes durable.
@@ -140,7 +140,10 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage
 ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
 
 Required fields:
+- run_id
+- node_id
 - blocked_sequence
+- attempt_id
 - execution_entity_id
 - lane_id
 - package_id
@@ -148,7 +151,10 @@ Required fields:
 - allowed_action_ids
 
 Canonical terms and values:
+- run_id
+- node_id
 - blocked_sequence
+- attempt_id
 - execution_entity_id
 - lane_id
 - package_id

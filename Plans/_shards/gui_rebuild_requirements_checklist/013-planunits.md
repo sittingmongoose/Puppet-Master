@@ -2,9 +2,9 @@
 
 Source: `Plans/GUI_Rebuild_Requirements_Checklist.md`
 
-Source lines: L184-L1789
+Source lines: L183-L1788
 
-Source SHA256: `fa54d28deacb313c7c1ca7c169f563d3e988a23831677867022cb7a8ebbb4b33`
+Source SHA256: `c5cbe8156103042beb232325aaa887e56da344e710d9cee2cbfc950ecee88599`
 
 ---
 
@@ -954,7 +954,7 @@ plan_unit_id: GRRC-019
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: Orchestrator exposes Open in Source Control, Open in GitHub Actions, and Open in Docker Manager with preserved context, and cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger rather than feature-local cost views.
+canonical_text: Orchestrator exposes Open in Source Control, Open in Actions & Pipelines, and Open in Docker Manager with preserved context, and cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger rather than feature-local cost views. Open in GitHub Actions is migration-read input only and normalizes to repository_automation with an explicit GitHub AutomationBinding (Crosswalk C-042).
 gui_related: true
 gui_classification_reason: This unit defines visible Orchestrator pivot actions and Usage/Ledger navigation.
 split_recommended: true
@@ -1231,7 +1231,7 @@ plan_unit_id: GRRC-024
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The rebuilt GUI checklist verifies the Artifacts panel in view inventory and panel system, single side-panel slot toggling for Git, Docker, Source Control, Unraid, Artifacts, Chat, and Files with last-click wins behavior, and Usage/Ledger linkage from cost_usage artifacts through Show in Ledger and Show in Usage actions.
+canonical_text: The rebuilt GUI checklist verifies the Artifacts panel in view inventory and panel system, single side-panel slot toggling for Git, Docker, Source Control, Unraid, Artifacts, and Files with last-click wins behavior, while the Chat entry shows or hides the chat column instead (DL-187, D40), and Usage/Ledger linkage from cost_usage artifacts through Show in Ledger and Show in Usage actions.
 gui_related: true
 gui_classification_reason: This unit governs visible panel inventory, side-panel toggling, and user-facing Usage/Ledger actions.
 split_recommended: false

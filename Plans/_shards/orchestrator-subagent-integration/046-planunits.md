@@ -4,7 +4,7 @@ Source: `Plans/orchestrator-subagent-integration.md`
 
 Source lines: L6641-L31423
 
-Source SHA256: `da1b5e1a81f80f9ac9b4a154ad4369cbcd80b6f96a759b099ba808f97efb105b`
+Source SHA256: `6979dc5dc16721932d4f7f73afb71fd2d8220e071c35656480d7ccad45a92d0b`
 
 ---
 
@@ -24595,14 +24595,14 @@ source_lineage:
 preserved_exact_tokens:
 - canonical event names and identities
 - node.prerequisite_resolved
-- non_selected_reason = capacity_deferred
+- exclusion_reason_code = capacity_deferred
 - allowed_action_ids[]
 - completed local work
 - hidden retries
 - fallback loops
 - provider-local resubmission
 negative_constraints:
-- Treat shortage of slots as non_selected_reason = capacity_deferred, not as a blocked outcome.
+- Treat shortage of slots as exclusion_reason_code = capacity_deferred, not as a blocked outcome.
 - Do not hide retries, fallback loops, or provider-local resubmission inside orchestrator code paths.
 compatibility_only_notes: []
 stale_retired_dispositions: []

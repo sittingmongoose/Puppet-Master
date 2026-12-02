@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L224-L303
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
 
 ---
 
@@ -15,7 +15,7 @@ These requirements are canonical live specification text for this owner document
 
 ### Owner-first canonicalization order
 
-Contracts_V0 owns only stable cross-surface record envelopes, shared primitive names, and typed payload minima. Domain-specific docs own their behavior and may reference these contracts without copying them. When an owner-specific section and a consumer note disagree, the owner section wins; compatibility/source-lineage tokens remain traceable but do not create peer canon.
+Contracts_V0 owns only stable cross-surface record envelopes, shared primitive names, typed payload minima, and the non-persisted cross-surface boundaries listed in §0 (`EventEnvelopeV1`, the provider normalized stream boundary, `UICommand`, and the auth state/event contracts). Domain-specific docs own their behavior and may reference these contracts without copying them. When an owner-specific section and a consumer note disagree, the owner section wins; compatibility/source-lineage tokens remain traceable but do not create peer canon.
 
 ### Requested/effective account identity contract
 
@@ -24,7 +24,7 @@ Contracts_V0 owns only stable cross-surface record envelopes, shared primitive n
 - Account-bearing envelopes use `requested_account_id`, `requested_account_binding`, `requested_account_policy`, `effective_account_id`, `effective_provider_identity`, `execution_role`, and `operational_identity`. Provider-native labels such as login names or provider account ids are display/audit metadata and never replace the stable PM identity.
 ### Shared governance/runtime record envelope
 
-Shared governance/runtime records carry `record_id`, `record_kind`, `schema_version`, `created_at`, `updated_at`, `owner_ref`, `source_event_refs[]`, `subject_ref`, `status`, `visibility_level`, `redaction_profile`, and `evidence_refs[]`. Records may project into multiple UI or audit surfaces, but the persisted record remains one typed family.
+Shared governance/runtime records carry the required shared envelope fields `record_id`, `record_kind`, `project_id`, `scope_ref?`, `source_refs[]?`, `artifact_refs[]?`, `evidence_refs[]?`, `supersedes_record_id?`, `superseded_by_record_id?`, `status`, `created_at_utc`, and `updated_at_utc?`; `owner_ref`, `subject_ref`, `visibility_level`, `redaction_profile`, and `source_event_refs[]` are family-payload fields and do not replace any shared envelope field, and `schema_version` stays a base-record key as :626 has it.
 
 ### Concern record family definition
 
@@ -68,7 +68,7 @@ Runtime attribution uses `package_id`, `run_id`, `node_id`, `attempt_id`, `execu
 
 ### Approval scope key and approver identity
 
-`approval_scope_key` is a stable string composed as `scope_kind:scope_id:action_family:normalized_subject_hash`. The approver identity is stored as `approver_ref`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
+`approval_scope_key` is a stable string composed as `scope_kind:scope_id:action_family:normalized_subject_hash`. The approver identity is stored as `approver_identity`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
 
 ### Concern update heuristics
 

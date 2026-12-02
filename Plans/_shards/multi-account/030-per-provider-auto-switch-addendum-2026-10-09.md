@@ -2,9 +2,9 @@
 
 Source: `Plans/Multi-Account.md`
 
-Source lines: L5614-L5879
+Source lines: L5615-L5881
 
-Source SHA256: `91d711454bc3c5d272634cc602a65efca0d4a4421bf5832668042004ad3670c6`
+Source SHA256: `9396ab1df4152c655efffb9b059c6f9e9329042ef1626bb2070ee6fa783f220e`
 
 ---
 
@@ -22,9 +22,10 @@ owner_doc: Plans/Multi-Account.md
 canonical_text: >-
   Auto-switch between accounts is set per provider. ai.accounts.multi-account-switching, ai.accounts.hard-switch-level,
   ai.accounts.soft-warning-level and ai.accounts.cooldown-policy each carry a provider scope in addition to their
-  existing scopes, ai.accounts.cooldown-policy also carries the Everywhere, Computer and Project levels, and every
-  threshold resolves through one scope ladder, Default, Everywhere, Computer, optional Project, provider, account,
-  over the scopes its row has, the most specific scope with a set value winning; a provider without its own value
+  existing scopes; every one of the four carries the Everywhere, Computer and Project levels, and ai.accounts.cooldown-policy
+  gains them now because it was set per account only; every threshold resolves through one scope ladder, Default,
+  Everywhere, Computer, optional Project, provider, account, over the scopes its row has, the most specific scope with a
+  set value winning; a provider without its own value
   follows the resolved shared value (the Project own value where set, otherwise Computer, Everywhere, then Default),
   never the inventory default, and an account without its own value follows its provider's resolved value. An
   account's own switch level is ai.accounts.hard-switch-level at scope account (owner decision 2026-10-10, DL-174);

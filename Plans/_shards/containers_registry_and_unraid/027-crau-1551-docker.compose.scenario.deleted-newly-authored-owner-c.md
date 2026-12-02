@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L9893-L9958
+Source lines: L9892-L9957
 
-Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
+Source SHA256: `67ea8e7f35a131984b847b451f4d488c6899cf5041de9cc95b18e35e1e27eca8`
 
 ---
 
@@ -60,7 +60,7 @@ owner_hints:
 - Plans/Containers_Registry_and_Unraid.md
 ```
 
-1. **Membership/version.** `docker.compose.scenario.deleted@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `docker.compose.scenario.deleted@1.0.0` is an admitted family, event-family-docker-compose-scenario-deleted revision 1.0.0, appended by DL-572 in registry revision 2026-11-15.53 (99 families) with canonical row SHA-256 ffbb66b39492dcd4a38b67536df747715f9714e9fdee25da402441ef059e5e01, scope `project_only`, payload `pm.event_payload.docker_compose_scenario_deleted.v1` at `Plans/event_payloads/w3h/docker_compose_scenario_deleted.schema.json#/$defs/payload`, retention `RP-AUTHORITY-INDEFINITE@1.0.0` and admission record `reports/event-authority-20260911/admission-records/docker.compose.scenario.deleted.json`. All current paths stop returning `missing_event_registration` for this exact family/source edition; native writer adoption stays NOT_RUN until the producer is adopted, and siblings grant nothing.
 2. **Owner.** This unit owns the semantic fact: A validated cmd.docker.compose.scenario.delete removes the scenario from the exact Project’s current scenario list, retaining the original ID and source refs in history. Existing validation must succeed; deletion is not compose down and never claims containers stopped. Reuse CRAU-042, CRAU-093, CRAU-096; payload binding is CV-1551, persistence is SP-1551.
 3. **Producer.** Sole producer `ComposeScenarioController::deleted` calls `storage.w3h.docker_compose_scenario_deleted.append.v1@1.0.0`. Source is CRAU-096 original project-state scenario, resolved compose configuration, validation result and cmd.docker.compose.scenario.delete original result receipt. The source adapter methods `prepare_docker_compose_scenario_deleted`, `commit_docker_compose_scenario_deleted`, `resolve_docker_compose_scenario_deleted_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/docker_compose_scenario_deleted.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.

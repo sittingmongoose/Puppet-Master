@@ -4,7 +4,7 @@ Source: `Plans/Containers_Registry_and_Unraid.md`
 
 Source lines: L386-L528
 
-Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
+Source SHA256: `67ea8e7f35a131984b847b451f4d488c6899cf5041de9cc95b18e35e1e27eca8`
 
 ---
 
@@ -130,7 +130,7 @@ Canonical template source image selection:
 - Otherwise use the first tag emitted by the resolved tag-template list.
 - Otherwise fall back to the lexicographically smallest tag only for legacy results that lack ordering metadata.
 - If `docker_publish_result.digests[]` contains a manifest-list digest, that digest is the canonical `image_digest`; otherwise use the single pushed digest.
-- The generated application template MUST use `<Repository>` = `<namespace>/<repository>:<primary_publish_tag>`.
+- The generated application template MUST use `<Repository>` = `<namespace>/<repository>:<primary_publish_tag>`, where `<primary_publish_tag>` is the tag the selection order above resolved: the project's `primary_publish_tag` when it sets one, otherwise the first tag emitted by the resolved tag-template list, and for legacy results that lack ordering metadata the lexicographically smallest tag.
 
 | Variable | Resolution source | Format | Failure behavior |
 |---|---|---|---|

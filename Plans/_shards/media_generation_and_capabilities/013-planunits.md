@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1184-L6302
+Source lines: L1194-L6312
 
-Source SHA256: `d4fba5ec78d4c5931c807fff3537e04b4fbb78db57eae96814a825406998e4d5`
+Source SHA256: `6fd49439051388f1fcbd951fecb7e6bb502d5c16a855c50cb14dd3812689228b`
 
 ---
 
@@ -208,7 +208,7 @@ plan_unit_id: MGAC-005
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: The capabilities.get response is a capabilities array whose entries carry id, category, enabled, disabled_reason, and setup_hint fields, including media.image/media.video examples and route-specific NOT_CONFIGURED setup guidance.
+canonical_text: The capabilities.get response is a capabilities array whose entries carry id, category, enabled_on_instance, usable_now, blocked_reason, disabled_reason, and setup_hint fields, plus the remaining caller-scoped CV-294 fields where applicable, including media.image/media.video examples and route-specific NOT_CONFIGURED setup guidance.
 gui_related: true
 gui_classification_reason: The unit defines user-visible media, capability picker, GUI copy, artifact display, or interaction behavior.
 split_recommended: false
@@ -424,7 +424,7 @@ plan_unit_id: MGAC-009
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: The provider_tool category is the umbrella for all non-media Puppet Master tool capabilities, including registered provider-exposed tools and internal tools, reported with the same enabled, disabled_reason, and setup_hint shape using tool-registry conventions.
+canonical_text: The provider_tool category is the umbrella for all non-media Puppet Master tool capabilities, including registered provider-exposed tools and internal tools, reported with the same caller-scoped enabled_on_instance, usable_now, blocked_reason, disabled_reason, and setup_hint shape using tool-registry conventions.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: true
@@ -3638,7 +3638,7 @@ plan_unit_id: MGAC-067
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: AC-MED01 requires capabilities.get to return all media capabilities and registered provider-tool capabilities with enabled, disabled_reason, and setup_hint fields.
+canonical_text: AC-MED01 requires capabilities.get to return all media capabilities and registered provider-tool capabilities with enabled_on_instance, usable_now, blocked_reason, disabled_reason, and setup_hint fields.
 gui_related: false
 gui_classification_reason: The unit defines a testable acceptance criterion or contract assertion rather than direct GUI presentation.
 split_recommended: true

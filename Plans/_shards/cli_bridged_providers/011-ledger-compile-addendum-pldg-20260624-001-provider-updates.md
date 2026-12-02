@@ -4,7 +4,7 @@ Source: `Plans/CLI_Bridged_Providers.md`
 
 Source lines: L1411-L1620
 
-Source SHA256: `f93503728fbc0bcf917479cf97933d2858757949f2dd5f36f7e634efb7514a41`
+Source SHA256: `55cd63a113dc348d6cdc4e4af487f1da2aaeb9a1d342f53f16cc2641ec33e198`
 
 ---
 
@@ -178,7 +178,7 @@ plan_unit_id: CBP-022
 unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/CLI_Bridged_Providers.md
-canonical_text: 'Codex/OpenAI, GitHub Copilot direct hosted API, OpenCode server, Kimi For Coding, MiniMax Coding Plan,
+canonical_text: 'Codex/OpenAI, GitHub Copilot direct hosted API, OpenCode server, Kimi For Coding, MiniMax M Plan,
   and Z.AI/Zhipu coding-plan routes are not made active PM CLI-bridge requirements merely because local CLIs or OpenCode-routed
   probes exist. CLI probes may remain installation, optional-route, or source-lineage evidence, but direct-provider implementation
   readiness comes from the direct route''s authenticated end-to-end prompt output and route contract. DL-259 D4, Jared

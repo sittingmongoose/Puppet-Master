@@ -4,7 +4,7 @@ Source: `Plans/Plugins_System.md`
 
 Source lines: L4458-L4534
 
-Source SHA256: `c9c77a2b5d3531059adf081aaeecfe204e15fcc1e9d62630d4c7ca31fd15350f`
+Source SHA256: `c654d07d429be12fd4a91f4853829b5b7b980ea317364319d4a07313e8f05c15`
 
 ---
 
@@ -43,7 +43,7 @@ Permission decisions are exact-scope and snapshot-bound and fix `authority_widen
 
 GUI consumers are the canonical Plugins inventory/card/details flows and command palette. A bounded owner reconciler may scan/validate current admitted packages under explicit policy; it cannot silently install, update, enable, remove, rollback, grant permission, or accept a migration. Reverse coverage remains exact GUI action -> exact ID -> typed contracts -> one central catalog row -> one production wiring row -> one native lifecycle owner -> receipt projection.
 
-Effects are receipt-only with `event_effect_policy=receipt_only_no_eventrecord_pending_event_authority`. The historical unregistered `plugin.*` producer names remain non-emitting candidates. Static schema/fixture validation does not prove package containment, signature/trust, activation, migration, rollback, native Slint behavior, runtime events, or cross-platform execution.
+Effects are receipt-only with `event_effect_policy=receipt_only_no_eventrecord_pending_event_authority`. The historical `plugin.*` producer names belong to registered families whose producers remain unadopted, so they stay non-emitting. Static schema/fixture validation does not prove package containment, signature/trust, activation, migration, rollback, native Slint behavior, runtime events, or cross-platform execution.
 
 `Plans/plugin_contract_fixtures.json` provides one positive request and one current-phase fail-closed result for every exact command. All twelve results are `rejected`, preserve generation/status, set `state_changed=false`, expose `state=unavailable` with `handler_unavailable`, settle the exact return context, and retain the receipt-only policy. The pack rejects manifest-lane mixing, missing lifecycle proof/conformance/permission/update-diff/rollback inputs, invalid reload reapproval, missing destructive confirmation/data disposition, command/action mismatch, state change while unavailable, inconsistent availability/return settlement, authority widening, and protected-auth exposure.
 

@@ -4,7 +4,7 @@ Source: `Plans/Plugins_System.md`
 
 Source lines: L4536-L4594
 
-Source SHA256: `c9c77a2b5d3531059adf081aaeecfe204e15fcc1e9d62630d4c7ca31fd15350f`
+Source SHA256: `c654d07d429be12fd4a91f4853829b5b7b980ea317364319d4a07313e8f05c15`
 
 ---
 
@@ -65,5 +65,5 @@ source_lineage:
 negative_constraints:
   - Do not promote schema/fixture acceptance into artifact existence, referential integrity, filesystem/process/network enforcement, signature verification, adapter/migration execution, native behavior, cross-platform proof, readiness, or certification.
   - Do not enable any cmd.agent_plugin action before its admitted central/catalog/production-intent records are joined to one native handler, reverse-route proof, and runtime receipt closure.
-  - Do not emit EventRecord under a plugin.* or agent_plugin.* candidate identity.
+  - Do not emit EventRecord under any agent_plugin.* candidate identity, or under a plugin.* identity whose producer is not adopted.
 ```

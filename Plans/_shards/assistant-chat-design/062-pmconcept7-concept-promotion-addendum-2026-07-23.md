@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L25150-L25522
+Source lines: L25154-L25526
 
-Source SHA256: `59d99ac9545762201c7e6e25f5e14b7c4b1fd593370ef33de8c002bb0578a361`
+Source SHA256: `efad74e5ec9c5da6a75ad78134b3f1b9c2d03ba5b1527d9def574e8cfce76238`
 
 ---
 
@@ -29,7 +29,7 @@ unblocks: [ACD-440, ACD-441, ACD-442]
 acceptance_criteria:
 - The combined model/depth picker and the mode, persona, and thoroughness popouts sprout from and collapse into the corner or edge nearest their trigger, with an overshoot open and a late-fade close.
 - Search-driven size changes in the model and persona popouts spring the height with overshoot and a brief size-bounce.
-- The modes popout opens directly on Ask, Agent, Debug, Plan, and Deep Plan options with no search field, while model and persona popouts keep search.
+- The modes popout opens directly on Ask, Agent, Debug, Plan, Deep Plan, and Review options with no search field, while model and persona popouts keep search.
 - At most one popout, flyout, or fan-out is open at a time per ACD-438, and reduced motion renders open and close as instant show/hide.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:

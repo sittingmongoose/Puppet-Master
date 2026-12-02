@@ -2,13 +2,15 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L43949-L46823
+Source lines: L44000-L46876
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
 
 ---
 
 ## Runtime artifact event contracts prepared without admission — 2026-11-04
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ### CV-520 — runtime_artifact.api_web_call
 
@@ -26,7 +28,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-100", "SP-520", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2375; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -62,7 +64,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-101", "SP-521", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2376; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -98,7 +100,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-102", "SP-522", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2377; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -135,7 +137,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-103", "SP-523", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2378; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -171,7 +173,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-104", "SP-524", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2379; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -207,7 +209,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-105", "SP-525", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2380; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -245,7 +247,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-106", "SP-526", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2381; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -281,7 +283,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-107", "SP-527", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2382; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -317,7 +319,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-108", "SP-528", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2383; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -353,7 +355,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-109", "SP-529", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2384; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -389,7 +391,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-110", "SP-530", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2385; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -425,7 +427,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-111", "SP-531", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2386; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -461,7 +463,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-112", "SP-532", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2387; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -497,7 +499,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-113", "SP-533", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2388; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -534,7 +536,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-114", "SP-534", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2389; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -570,7 +572,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-115", "SP-535", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2390; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -606,7 +608,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-116", "SP-536", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2391; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -644,7 +646,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-117", "SP-537", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2392; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -680,7 +682,7 @@ gui_classification_reason: Defines passive event authority and storage contracts
 depends_on: ["RAP-118", "SP-538", "ATS-260"]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2393; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11343-L12722
+Source lines: L11344-L12725
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
 
 ---
 
@@ -700,8 +700,10 @@ canonical_text: >-
   `cmd.chat.queue.remove` (removes a queued, not-yet-dispatched composer message), `cmd.chat.platform` (requested
   platform owned by the assistant chat surface, no status-bar chip; applies next turn over the account-bound
   Provider -> models registry per ACD-437), and
-  `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
-  Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
+  `cmd.chat.plan_thoroughness` (retired: the Light, Balanced, Comprehensive control it set is replaced by
+  `cmd.chat.plan.strategy.set`, whose row is registered in this catalog's Assistant redesign command addendum;
+  distinct from effort High, Medium, Low per ACD-438; the recorded fields requested_plan_thoroughness and
+  effective_plan_thoroughness stay as recorded).
   All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
   kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
   as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an

@@ -2,9 +2,9 @@
 
 Source: `Plans/Multi-Account.md`
 
-Source lines: L844-L4895
+Source lines: L844-L4896
 
-Source SHA256: `91d711454bc3c5d272634cc602a65efca0d4a4421bf5832668042004ad3670c6`
+Source SHA256: `9396ab1df4152c655efffb9b059c6f9e9329042ef1626bb2070ee6fa783f220e`
 
 ---
 
@@ -1679,9 +1679,10 @@ plan_unit_id: MA-026
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Multi-Account.md
-canonical_text: Gemini auth states are richer than a binary logged-in flag. OAuth, API-key, and Vertex/Google credential
-  families remain distinct auth, billing, quota, project-context, capability, and readiness planes, with requested/effective
-  storage vocabulary preserving auth, capability, billing/quota plane, project context, and usage source.
+canonical_text: Gemini auth states follow the route and are richer than a binary logged-in flag. Gemini Direct's API-key
+  state stays distinct from the Google OAuth, Vertex/Google credential and live project-context planes of the Antigravity
+  CLI lane, with requested/effective storage vocabulary preserving auth, capability, billing/quota plane, project context,
+  and usage source.
 gui_related: true
 gui_classification_reason: The unit includes Gemini setup/readiness states and user-visible validation behavior.
 split_recommended: false
@@ -1690,7 +1691,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
-- Gemini OAuth, API-key, and Vertex/Google credential families remain distinct.
+- Gemini Direct's API-key state stays distinct from the Google OAuth and Vertex/Google credential planes of the routes that verify them.
 - validation_required is surfaced before onboarding when project/account context cannot be proven.
 - configured project id outranks persisted managed-project id.
 - Credentials stay out of redb and seglog.
@@ -1723,7 +1724,7 @@ preserved_exact_tokens:
 - /capability
 - billing/quota plane
 negative_constraints:
-- Gemini OAuth and API-key paths are not interchangeable labels over one key-centric bucket.
+- Gemini Direct's API-key state and a verified Google OAuth surface are not interchangeable labels over one key-centric bucket.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
