@@ -638,7 +638,7 @@
         "future composer",
         "future run status UI"
       ],
-      "line_count": 33882,
+      "line_count": 33887,
       "path": "Plans/assistant-chat-design.md",
       "plan_unit_count": 525,
       "plan_unit_ids": [
@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "9c313a1409b5d19a37c68ce0de6fa55f9777f9b369046979b956e0d426e9678b",
+      "sha256": "01bed0b3fdb1b8ffb98a7ce80354408ce948a67ede3eecd0bb8e6f7c51d21e90",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -1918,7 +1918,7 @@
         "wrong_version_or_duplicate_scheduled_build",
         "wrong_version_or_hidden_build_state"
       ],
-      "sha256": "88157414344f0add637c9628ee9d5fb089535fec29da490bd932115bcd1764fd",
+      "sha256": "ad9ab2752e3c1d388f7e35885c1d629a708568c53a7fa0f7c29169bbfdc48ad0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 30
@@ -2479,7 +2479,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "3d17596935490f0cdb063d7ce684196e9fd5b551e6a6d51038f5d1d64494e5b1",
+      "sha256": "f8050ffb3ebc9c2944e05050b182ba9f86bbdf639e8b74b081ce8e8ea966a272",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 207,
@@ -9304,7 +9304,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "876a8e7310b1b6a03fd67d055f60492ba71be723846a452c7b90cda963fec7a9",
+      "sha256": "797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 156,
@@ -12277,7 +12277,7 @@
         "workflow_activation_original_source_or_lifetime_drift",
         "workflow_state_absorbed_into_goal"
       ],
-      "sha256": "ce8d2dfb8a2a61fb53427fa829629cc0ee9ad3d9b269b2a83277b7329ac2fc7e",
+      "sha256": "ef8e3560ee727f415e1533b65ad2f731232ac4b45ef42c5d3bd4c9b1f42d0651",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 94,
@@ -14404,7 +14404,7 @@
         "scripts/pm_named_plan_semantics.py",
         "tests/test_named_plan_semantics.py"
       ],
-      "line_count": 882,
+      "line_count": 880,
       "path": "Plans/Named_Plan_System.md",
       "plan_unit_count": 12,
       "plan_unit_ids": [
@@ -14433,7 +14433,7 @@
         "named_plan_join_false_accept",
         "named_plan_link_false_runtime_implication"
       ],
-      "sha256": "9d0d2168f6944e80435ef2b5f8ace65159594ba7c76a8f71cf38873f610b697f",
+      "sha256": "a58e75ffcc75bad31e72ab80cb0b6d1473e5a7d87eb9b43773f10cca29a3b36f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 12
@@ -16597,7 +16597,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "32e4cfdd1e206b5c72ab6f5d35923732db3e93101a0151b2ca80378adff1939d",
+      "sha256": "d6a224637d8962d9ca962cb174015221f7849aa99ff0c772664b2e6eb4f3058f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -19796,7 +19796,7 @@
         "unsafe_pause_or_dst_double_fire",
         "wrong_plan_version_built_or_duplicate_nightly_build"
       ],
-      "sha256": "e66e168a7aac2f2fb858e1d58a9394bd0ebb2a373a6c2ecd72b0d8e98c9a7f21",
+      "sha256": "7b16505481f148251e6211910e310980dcdbc30b389c4e159fb95c53951c4442",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 34
@@ -22693,7 +22693,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "1f94f9ead91ff9a8810c38ed7ac4231c6b739d1ac4c3907355ddc83b6c157c8e",
+      "sha256": "293c51fb62769fdfa4b8bbfa2909d34f8ce2f949627854d917f6b6466ddb2b0a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -23216,7 +23216,7 @@
         "Plans/w3c_test_capture_event_contracts.schema.json",
         "Plans/w3c_test_capture_event_storage_rows.json"
       ],
-      "line_count": 4505,
+      "line_count": 4511,
       "path": "Plans/Test_Capture_and_Motion_Evidence.md",
       "plan_unit_count": 28,
       "plan_unit_ids": [
@@ -23263,7 +23263,7 @@
         "motion_evidence_gap_or_false_certification",
         "raw_derived_identity_or_provenance_fabrication"
       ],
-      "sha256": "2d9531b8e7b847592e3b1f1c1144651a87302c7b61bb2b400840735dfcb62793",
+      "sha256": "bb918772f7a9a59237161f29eb76909effe5fba6507000a86ce89609478c1b80",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 28
@@ -23313,7 +23313,7 @@
         "Plans/assistant-chat-design.md",
         "Plans/storage-plan.md"
       ],
-      "line_count": 1521,
+      "line_count": 1519,
       "path": "Plans/ToDo_Runtime.md",
       "plan_unit_count": 19,
       "plan_unit_ids": [
@@ -23356,7 +23356,7 @@
         "verification_status_reintroduced",
         "whole_list_model_authority"
       ],
-      "sha256": "5a15575dfeca71a6a2b1ac9573a2b2e99d97a659d6a18ae6791764c165264234",
+      "sha256": "1fc142f2c3900fe0c3f62494376747e4b7f2a7957893ee4c23e28dcc7b95fbde",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 19
@@ -25327,7 +25327,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T07:29:08Z",
+  "generated_at_utc": "2026-12-02T09:33:14Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

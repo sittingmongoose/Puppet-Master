@@ -165493,7 +165493,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T06:10:43Z",
+  "generated_at_utc": "2026-12-02T09:33:14Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -175093,8 +175093,8 @@
       "source_location": {
         "heading": "ACD-571 - Bundle Revision Requested Event Semantics",
         "heading_level": 3,
-        "heading_line": 33301,
-        "line": 33303,
+        "heading_line": 33306,
+        "line": 33308,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175110,8 +175110,8 @@
       "source_location": {
         "heading": "ACD-572 - Bundle Revision Started Event Semantics",
         "heading_level": 3,
-        "heading_line": 33352,
-        "line": 33354,
+        "heading_line": 33357,
+        "line": 33359,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175127,8 +175127,8 @@
       "source_location": {
         "heading": "ACD-573 - Bundle Revision Completed Event Semantics",
         "heading_level": 3,
-        "heading_line": 33403,
-        "line": 33405,
+        "heading_line": 33408,
+        "line": 33410,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175144,8 +175144,8 @@
       "source_location": {
         "heading": "ACD-574 - Bundle Revision Interrupted Event Semantics",
         "heading_level": 3,
-        "heading_line": 33454,
-        "line": 33456,
+        "heading_line": 33459,
+        "line": 33461,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175467,8 +175467,8 @@
       "source_location": {
         "heading": "ACD-628 — saved assistant-turn Stop outcome",
         "heading_level": 3,
-        "heading_line": 33217,
-        "line": 33225,
+        "heading_line": 33219,
+        "line": 33227,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175552,8 +175552,8 @@
       "source_location": {
         "heading": "ACD-641 - Shared Rust Markdown Pipeline, Provenance, Parser Caps, And Agent Syntax",
         "heading_level": 3,
-        "heading_line": 33509,
-        "line": 33511,
+        "heading_line": 33514,
+        "line": 33516,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175569,8 +175569,8 @@
       "source_location": {
         "heading": "ACD-642 - Intra-Message Block Sealing, Streaming Highlighting, Caches, And Selection Pinning",
         "heading_level": 3,
-        "heading_line": 33602,
-        "line": 33604,
+        "heading_line": 33607,
+        "line": 33609,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -175586,8 +175586,8 @@
       "source_location": {
         "heading": "ACD-643 - Shared Rust Sanitizer Allowlist, URL And Image Trust Policy, And TeX Math Rendering",
         "heading_level": 3,
-        "heading_line": 33728,
-        "line": 33730,
+        "heading_line": 33733,
+        "line": 33735,
         "path": "Plans/assistant-chat-design.md"
       },
       "status": "accepted",
@@ -181041,7 +181041,7 @@
       "reasoning_tier": "high",
       "risk_class": "event_source_identity_or_replay_drift",
       "source_location": {
-        "heading": "ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)",
+        "heading": "ATS-1270 — W3H per-family oracle plans and phase-2 static results",
         "heading_level": 2,
         "heading_line": 14973,
         "line": 14975,
@@ -267318,8 +267318,8 @@
       "source_location": {
         "heading": "NPLAN-1561 — `named_plan.created`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 614,
-        "line": 616,
+        "heading_line": 613,
+        "line": 615,
         "path": "Plans/Named_Plan_System.md"
       },
       "status": "accepted",
@@ -267335,8 +267335,8 @@
       "source_location": {
         "heading": "NPLAN-1562 — `named_plan.priority_changed`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 681,
-        "line": 683,
+        "heading_line": 680,
+        "line": 682,
         "path": "Plans/Named_Plan_System.md"
       },
       "status": "accepted",
@@ -267352,8 +267352,8 @@
       "source_location": {
         "heading": "NPLAN-1563 — `named_plan.renamed`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 749,
-        "line": 751,
+        "heading_line": 748,
+        "line": 750,
         "path": "Plans/Named_Plan_System.md"
       },
       "status": "accepted",
@@ -267369,8 +267369,8 @@
       "source_location": {
         "heading": "NPLAN-1564 — `named_plan.restored`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 816,
-        "line": 818,
+        "heading_line": 815,
+        "line": 817,
         "path": "Plans/Named_Plan_System.md"
       },
       "status": "accepted",
@@ -313303,8 +313303,8 @@
       "source_location": {
         "heading": "SQR-019 - Application Schedules Exact Targets And Server Timers",
         "heading_level": 3,
-        "heading_line": 1938,
-        "line": 1940,
+        "heading_line": 1939,
+        "line": 1941,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313320,8 +313320,8 @@
       "source_location": {
         "heading": "SQR-020 - Application Pause All Automations And Independent Epoch",
         "heading_level": 3,
-        "heading_line": 2024,
-        "line": 2026,
+        "heading_line": 2025,
+        "line": 2027,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313337,8 +313337,8 @@
       "source_location": {
         "heading": "SQR-1130 - Goal cancellation migration of schedules consent and callbacks",
         "heading_level": 3,
-        "heading_line": 2105,
-        "line": 2107,
+        "heading_line": 2108,
+        "line": 2110,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313354,8 +313354,8 @@
       "source_location": {
         "heading": "SQR-1555 — `execution_window.created`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2158,
-        "line": 2160,
+        "heading_line": 2161,
+        "line": 2163,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313371,8 +313371,8 @@
       "source_location": {
         "heading": "SQR-1556 — `execution_window.invalidated`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2226,
-        "line": 2228,
+        "heading_line": 2229,
+        "line": 2231,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313388,8 +313388,8 @@
       "source_location": {
         "heading": "SQR-1557 — `execution_window.updated`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2296,
-        "line": 2298,
+        "heading_line": 2299,
+        "line": 2301,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313405,8 +313405,8 @@
       "source_location": {
         "heading": "SQR-1565 — `runtime.automation_pause_changed`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2991,
-        "line": 2993,
+        "heading_line": 2992,
+        "line": 2994,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313422,8 +313422,8 @@
       "source_location": {
         "heading": "SQR-1566 — `runtime.quota_resume_attempted`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2365,
-        "line": 2367,
+        "heading_line": 2368,
+        "line": 2370,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313439,8 +313439,8 @@
       "source_location": {
         "heading": "SQR-1567 — `runtime.quota_resume_consent_changed`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2435,
-        "line": 2437,
+        "heading_line": 2437,
+        "line": 2439,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313456,8 +313456,8 @@
       "source_location": {
         "heading": "SQR-1568 — `runtime.quota_wait_started`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2504,
-        "line": 2506,
+        "heading_line": 2506,
+        "line": 2508,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313473,8 +313473,8 @@
       "source_location": {
         "heading": "SQR-1569 — `scheduled_dispatch.cancelled`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2573,
-        "line": 2575,
+        "heading_line": 2575,
+        "line": 2577,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313490,8 +313490,8 @@
       "source_location": {
         "heading": "SQR-1570 — `scheduled_dispatch.created`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2642,
-        "line": 2644,
+        "heading_line": 2644,
+        "line": 2646,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313507,8 +313507,8 @@
       "source_location": {
         "heading": "SQR-1571 — `scheduled_dispatch.dispatched`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2712,
-        "line": 2714,
+        "heading_line": 2714,
+        "line": 2716,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313524,8 +313524,8 @@
       "source_location": {
         "heading": "SQR-1572 — `scheduled_dispatch.failed`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2782,
-        "line": 2784,
+        "heading_line": 2784,
+        "line": 2786,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313541,8 +313541,8 @@
       "source_location": {
         "heading": "SQR-1573 — `scheduled_dispatch.held`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2851,
-        "line": 2853,
+        "heading_line": 2853,
+        "line": 2855,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -313558,8 +313558,8 @@
       "source_location": {
         "heading": "SQR-1574 — `scheduled_dispatch.updated`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 2921,
-        "line": 2923,
+        "heading_line": 2922,
+        "line": 2924,
         "path": "Plans/Scheduling_and_Quota_Resume.md"
       },
       "status": "accepted",
@@ -319253,8 +319253,8 @@
       "source_location": {
         "heading": "TCME-1307 - testing.capture.health_recovered prepared owner contract",
         "heading_level": 3,
-        "heading_line": 1930,
-        "line": 1932,
+        "heading_line": 1931,
+        "line": 1933,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319270,8 +319270,8 @@
       "source_location": {
         "heading": "TCME-1308 - testing.capture.interrupted prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2127,
-        "line": 2129,
+        "heading_line": 2129,
+        "line": 2131,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319287,8 +319287,8 @@
       "source_location": {
         "heading": "TCME-1309 - testing.capture.paused prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2328,
-        "line": 2330,
+        "heading_line": 2330,
+        "line": 2332,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319304,8 +319304,8 @@
       "source_location": {
         "heading": "TCME-1310 - testing.capture.provenance_rejected prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2528,
-        "line": 2530,
+        "heading_line": 2530,
+        "line": 2532,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319321,8 +319321,8 @@
       "source_location": {
         "heading": "TCME-1311 - testing.capture.provenance_verified prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2724,
-        "line": 2726,
+        "heading_line": 2727,
+        "line": 2729,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319338,8 +319338,8 @@
       "source_location": {
         "heading": "TCME-1312 - testing.capture.redaction_applied prepared owner contract",
         "heading_level": 3,
-        "heading_line": 2920,
-        "line": 2922,
+        "heading_line": 2924,
+        "line": 2926,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319355,8 +319355,8 @@
       "source_location": {
         "heading": "TCME-1313 - testing.capture.resumed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3116,
-        "line": 3118,
+        "heading_line": 3121,
+        "line": 3123,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319372,8 +319372,8 @@
       "source_location": {
         "heading": "TCME-1314 - testing.capture.segment_corrupt prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3317,
-        "line": 3319,
+        "heading_line": 3322,
+        "line": 3324,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319389,8 +319389,8 @@
       "source_location": {
         "heading": "TCME-1315 - testing.capture.segment_finalized prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3514,
-        "line": 3516,
+        "heading_line": 3520,
+        "line": 3522,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319406,8 +319406,8 @@
       "source_location": {
         "heading": "TCME-1316 - testing.capture.segment_recovered prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3710,
-        "line": 3712,
+        "heading_line": 3716,
+        "line": 3718,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319423,8 +319423,8 @@
       "source_location": {
         "heading": "TCME-1317 - testing.capture.started prepared owner contract",
         "heading_level": 3,
-        "heading_line": 3906,
-        "line": 3908,
+        "heading_line": 3912,
+        "line": 3914,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319440,8 +319440,8 @@
       "source_location": {
         "heading": "TCME-1318 - testing.capture.stopped prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4108,
-        "line": 4110,
+        "heading_line": 4114,
+        "line": 4116,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319457,8 +319457,8 @@
       "source_location": {
         "heading": "TCME-1319 - testing.capture.target_changed prepared owner contract",
         "heading_level": 3,
-        "heading_line": 4310,
-        "line": 4312,
+        "heading_line": 4316,
+        "line": 4318,
         "path": "Plans/Test_Capture_and_Motion_Evidence.md"
       },
       "status": "accepted",
@@ -319712,8 +319712,8 @@
       "source_location": {
         "heading": "TDR-1577 — `todo.removed_from_current_list`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 1165,
-        "line": 1167,
+        "heading_line": 1164,
+        "line": 1166,
         "path": "Plans/ToDo_Runtime.md"
       },
       "status": "accepted",
@@ -319729,8 +319729,8 @@
       "source_location": {
         "heading": "TDR-1578 — `todo.reordered`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 1236,
-        "line": 1238,
+        "heading_line": 1235,
+        "line": 1237,
         "path": "Plans/ToDo_Runtime.md"
       },
       "status": "accepted",
@@ -319746,8 +319746,8 @@
       "source_location": {
         "heading": "TDR-1579 — `todo.status_changed`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 1307,
-        "line": 1309,
+        "heading_line": 1306,
+        "line": 1308,
         "path": "Plans/ToDo_Runtime.md"
       },
       "status": "accepted",
@@ -319763,8 +319763,8 @@
       "source_location": {
         "heading": "TDR-1580 — `todo.updated`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 1381,
-        "line": 1383,
+        "heading_line": 1379,
+        "line": 1381,
         "path": "Plans/ToDo_Runtime.md"
       },
       "status": "accepted",
@@ -319780,8 +319780,8 @@
       "source_location": {
         "heading": "TDR-1581 — `todo.work_bound`: newly authored owner contract",
         "heading_level": 2,
-        "heading_line": 1452,
-        "line": 1454,
+        "heading_line": 1450,
+        "line": 1452,
         "path": "Plans/ToDo_Runtime.md"
       },
       "status": "accepted",

@@ -12823,7 +12823,7 @@ ContractRef: ContractName:Plans/goal_own_c_contracts/protocol.md, ContractName:P
 
 ## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
-Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 remains PARTIAL until the shared number/time rules and guard-isolation tool pass review and phase 2 runs.
+Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 was PARTIAL before the shared number/time rules and guard-isolation tool passed review. ATS-1250 records the phase-2 executable synthetic proof. Native execution remains NOT_RUN.
 
 ### EP-1460 - Canonical Graph Lock Event Adoption
 
@@ -12857,7 +12857,7 @@ canonical_text: |-
 
   11. Compatibility and withdrawal. Current writes require this exact family/version/schema/source grant and normal replay policy; unknown future versions are unavailable. No deployed predecessor payload or family-specific converter was found; preserve any genuinely admitted historical envelope through its original verified registry revision and schema/number/time recipe, never relabel it 1.0.0 or rerun current live-state guards. A caller-controlled recipe/version cannot select history. At withdrawal the actual family registry cutoff fences this producer before append (including retry); existing SP-286 original receipt reads remain read-only. Stop new reads/materialization for a withdrawn schema/reader, invalidate its in-flight authority lease, and fence any affected derived generation. StorageMigrationCoordinator installs a separately reviewed successor codec/reader and rebuilds only derived state from the still admitted canonical source under SP-278; it publishes the new reader/generation atomically before reads resume. No source rewrite, schema URI rebind, original receipt reconstruction, native effect or silent upgrade. A malformed/withdrawn/foreign retained record is refused; valid retained history may be read after the current live object changes, with current disclosure controls. Phase 2 must test both directions.
 
-  12. Oracle plan only. `Plans/w3f_event_oracle_plan.json` contains this family's predicate inventory with positive baselines and negatives of exactly one defect. No oracle code, runtime evidence or check-11 proof is claimed. Phase 2 adopts the reviewed shared number/time helper and `scripts/pm_guard_isolation.py`, inventories all enforcement sites per predicate, cuts a compound rule per predicate, and proves each negative becomes accepted only when every duplicate site for that same predicate is removed. Criterion 12 remains PARTIAL; native work is NOT_RUN.
+  12. Oracle proof. `Plans/w3f_event_oracle_plan.json` contains this family's predicate inventory with positive baselines and negatives of exactly one defect. Phase 1 graded criterion 12 PARTIAL before executable oracles and check-11 proof. Phase 2 adopted the reviewed shared number/time helper and `scripts/pm_guard_isolation.py`, inventoried all enforcement sites per predicate, cut a compound rule per predicate, and proved each negative becomes accepted only when every duplicate site for that same predicate is removed. The phase-2 static oracle under ATS-1250 records criterion-12 PASS. Native work remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -12868,7 +12868,7 @@ unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
 - The exact family `run.graph_canonical_locked@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-634; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json

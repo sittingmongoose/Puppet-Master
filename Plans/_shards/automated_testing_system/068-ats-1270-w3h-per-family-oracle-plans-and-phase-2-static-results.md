@@ -1,14 +1,14 @@
-# Shard 068: ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)
+# Shard 068: ATS-1270 — W3H per-family oracle plans and phase-2 static results
 
 Source: `Plans/Automated_Testing_System.md`
 
 Source lines: L14973-L15092
 
-Source SHA256: `3d17596935490f0cdb063d7ce684196e9fd5b551e6a6d51038f5d1d64494e5b1`
+Source SHA256: `f8050ffb3ebc9c2944e05050b182ba9f86bbdf639e8b74b081ce8e8ea966a272`
 
 ---
 
-## ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)
+## ATS-1270 — W3H per-family oracle plans and phase-2 static results
 
 ```yaml
 plan_unit_id: ATS-1270
@@ -18,7 +18,7 @@ owner_doc: Plans/Automated_Testing_System.md
 canonical_text: Each of the 32 exact W3H families has a separate oracle plan in reports/event-authority-20261105/W3H-oracle-plan.json.
   Every positive names its original owner fact; each negative isolates one predicate and keeps unrelated commitments
   coherent. Shared numerical/time recipe and guard-isolation machinery are adopted only after reviewed phase-2 foundations.
-  All criterion-12 grades are PARTIAL; native execution is NOT_RUN.
+  Phase 1 recorded PARTIAL for all 32 criterion-12 plans. The inventory records phase-2 static PASS for each family. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -31,7 +31,7 @@ acceptance_criteria:
 - Each of the 32 exact W3H families listed in reports/event-authority-20261105/W3H-oracle-plan.json has its own registration in Plans/event_family_registry.json under its admitting Plans/Decision_Log.md entry and retains its original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
-- Phase 2 must implement and prove every planned guard before criterion 12 can pass.
+- Criterion 12 requires executable cases and isolation proof for every planned guard. The phase-2 inventory records static PASS for all 32 families. Native execution remains NOT_RUN and writer adoption requires its own owner gate.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - reports/event-authority-20261105/W3H-oracle-plan.json
@@ -125,6 +125,6 @@ owner_hints:
 
 Check 11 proof is intentionally deferred: use the shared tool’s complete site inventory, never a lane proof implementation. A negative carrying stale hashes/copies/post-state is repaired as a fixture defect. Removing one site of a duplicate must retain refusal by its peers for the same field/predicate; removing all must admit it. Every distinct predicate has its own cut and exactly one-defect case. Types, formats, physical byte limits, authentic original-source joins, custody on retry/read/recovery and historical-recipe dispatch all require actual phase-2 cases. The plan does not claim a schema validator enforces unchecked formats.
 
-Phase-1 review round 1 adds each exact family’s explicit inline/SP-337 physical journal materializations, independently authenticated resolved logical EventRecord, route/BLAKE3/exact-size/media checks, complete publication/envelope/receipt guard inventory and all sixteen absent/prepared/appended/settled state pairs. Crash cuts, same-original retries, pending-writer withdrawal, reader withdrawal, retained history and canonical retention dependencies have separate positives. A missing appended first receipt is tested with its valid commitment intact, and vice versa. Runtime copied-key/instance/partition/source joins use independent actual originals; schema-only and byte-authentication cases stop before unrelated later layers. Every illegal edge keeps destination shape/receipt/commitment and expected prior CAS valid so only edge legality fails. This is the phase-2 oracle plan, with no oracle code or guard-removal proof.
+Phase-1 review round 1 adds each exact family’s explicit inline/SP-337 physical journal materializations, independently authenticated resolved logical EventRecord, route/BLAKE3/exact-size/media checks, complete publication/envelope/receipt guard inventory and all sixteen absent/prepared/appended/settled state pairs. Crash cuts, same-original retries, pending-writer withdrawal, reader withdrawal, retained history and canonical retention dependencies have separate positives. A missing appended first receipt is tested with its valid commitment intact, and vice versa. Runtime copied-key/instance/partition/source joins use independent actual originals; schema-only and byte-authentication cases stop before unrelated later layers. Every illegal edge keeps destination shape/receipt/commitment and expected prior CAS valid so only edge legality fails. This phase-1 plan preceded implementation and guard-removal proof.
 
-Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (publication verification, exact retry, journal CAS, canonical cleanup, SP-1101 retained read, compound ToDo cohort and retention cell) and refuses only through the Method B guard tables `scripts/pm_w3h_table_<phase>.py`, which `scripts/pm-w3h-table-generate.py` renders from `pm_w3h_events.ROWS`. `scripts/pm_w3h_cases.py` holds every positive and single-defect negative, and `python3 scripts/pm-w3h-event-contracts.py` exits 0 only when each positive is accepted and each negative is refused first at its own row. The gated shared tool (`scripts/pm_guard_isolation.py`, gated at 004bdedd63) proves each reachable row through `python3 scripts/pm-w3h-guard-tables.py --out <dir>`; SJ01 and SJ16 are entailed rows with written proofs (`pm_w3h_events.ENTAILED`), each alone in its own table. Numbers use the shared CV-1100/SP-1100/SP-1101 calls, and the shared corpus runs through the complete routes at every integer slot (`scripts/pm_w3h_numbers.py`). The four timestamp fields use `pm_event_datetime.date_time` with their owner profile: `occurred_at_utc` event_record; `observed_at_utc`, `persisted_at_utc` and the receipt `acknowledged_at_utc` storage_utc_z. A retained read selects its recipe only from the one sealed write receipt for that exact original; a missing, ambiguous or foreign receipt returns unavailable or unsupported with the bytes unchanged, and no read creates a receipt. Results, tool credit and the crosswalk from the planned inventory to the implemented rows are in `reports/event-authority-20261105/W3H.md` ("Wave 3 phase 2: findings and responses"). Native execution remains NOT_RUN; nothing here admits a family.
+Phase 2 (wave 3 phase 2, 2026-11-13) implements these plans as a static reference oracle. `scripts/pm_w3h_events.py` derives one boolean observation per guard row from the complete boundary input (publication verification, exact retry, journal CAS, canonical cleanup, SP-1101 retained read, compound ToDo cohort and retention cell) and refuses only through the Method B guard tables `scripts/pm_w3h_table_<phase>.py`, which `scripts/pm-w3h-table-generate.py` renders from `pm_w3h_events.ROWS`. `scripts/pm_w3h_cases.py` holds every positive and single-defect negative, and `python3 scripts/pm-w3h-event-contracts.py` exits 0 only when each positive is accepted and each negative is refused first at its own row. The gated shared tool (`scripts/pm_guard_isolation.py`, gated at 004bdedd63) proves each reachable row through `python3 scripts/pm-w3h-guard-tables.py --out <dir>`; SJ01 and SJ16 are entailed rows with written proofs (`pm_w3h_events.ENTAILED`), each alone in its own table. Numbers use the shared CV-1100/SP-1100/SP-1101 calls, and the shared corpus runs through the complete routes at every integer slot (`scripts/pm_w3h_numbers.py`). The four timestamp fields use `pm_event_datetime.date_time` with their owner profile: `occurred_at_utc` event_record; `observed_at_utc`, `persisted_at_utc` and the receipt `acknowledged_at_utc` storage_utc_z. A retained read selects its recipe only from the one sealed write receipt for that exact original; a missing, ambiguous or foreign receipt returns unavailable or unsupported with the bytes unchanged, and no read creates a receipt. Results, tool credit and the crosswalk from the planned inventory to the implemented rows are in `reports/event-authority-20261105/W3H.md` ("Wave 3 phase 2: findings and responses"). The inventory records static PASS for all 32 criterion-12 results. Native execution remains NOT_RUN and required writer adoption remains separately gated.

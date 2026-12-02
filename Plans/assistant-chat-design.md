@@ -33185,8 +33185,10 @@ depends_on:
 - DL-045
 unblocks: []
 acceptance_criteria:
-- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427;
-  unresolved retention and native verification remain explicit.
+- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427.
+  SP-627 assigns RP-CHAT-THREAD-LIFETIME@1.0.0 to both request editions and separately to the saved
+  assistant_turn_stop_outcome. Original sources and coherent backups retain their independent owner policies.
+  Native verification remains required.
 validation_surfaces:
 - python3 scripts/pm_dch_stop.py
 - python3 scripts/pm-plan-index.py validate
@@ -33220,7 +33222,7 @@ DL-406 and DL-427 authorize this newly authored saved result on the actual assis
 
 The record is immutable per (actual Storage instance, Server, scope partition, Computer, thread, assistant turn, Stop request). SP-627 defines its exact key and physical custody. Commit absent-to-present by whole-value CAS and verified durable readback; an identical repeat returns the saved result, differing result bytes conflict and never overwrite it. cancelled requires verified all-target stopping within the original three-second grace; timeout requires the original grace to have expired with targeted work unresolved. Stop delivery alone proves neither. The canonical outcome and pending-operation first-receipt/source custody survive restart and coherent backup recovery; never reconstruct an outcome from the request event, partial reply, live state or missing row. A missing or unresolved outcome holds the queue. Historical reads validate the written schema/recipe and exact original request/source/Storage custody with current authorization, deletion and hold checks, irrespective of later turn state. They cannot cancel anything, release the queue or make a partial reply complete.
 
-DL-427 requires the replacement to be fully specified and verified to survive restart and recovery before old outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and preserves original readable bytes. The saved record's Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «retention_policy_ref is PENDING_RETENTION_DECISION»; the exact question is recorded in SP-627 and Plans/dch_stop_contracts.json. This unit chooses no lifetime or deletion exception.
+DL-427 requires the replacement to be fully specified and verified to survive restart and recovery before old outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and preserves original readable bytes. The saved record's Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json. SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value. Original sources and coherent backups retain their independent policies.
 
 ```yaml
 plan_unit_id: ACD-628
@@ -33260,16 +33262,19 @@ canonical_text: '### ACD-628 — saved assistant-turn Stop outcome
   outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only
   and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and
   preserves original readable bytes. The saved record''s Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
-  «retention_policy_ref is PENDING_RETENTION_DECISION»; the exact question is recorded in SP-627 and Plans/dch_stop_contracts.json.
-  This unit chooses no lifetime or deletion exception.'
+  «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json.
+  SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value.
+  Original sources and coherent backups retain their independent policies.'
 gui_related: true
 gui_classification_reason: Governs visible reply Stop and queue behavior.
 depends_on:
 - DL-045
 unblocks: []
 acceptance_criteria:
-- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427;
-  unresolved retention and native verification remain explicit.
+- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427.
+  SP-627 assigns RP-CHAT-THREAD-LIFETIME@1.0.0 to both request editions and separately to the saved
+  assistant_turn_stop_outcome. Original sources and coherent backups retain their independent owner policies.
+  Native verification remains required.
 validation_surfaces:
 - python3 scripts/pm_dch_stop.py
 - python3 scripts/pm-plan-index.py validate

@@ -1736,8 +1736,9 @@ plan_unit_id: TCME-1306
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.health_degraded@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-671 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
-  The current exact-name search found only the registration requirement, no full event definition or alias.
+canonical_text: 'This owner contract was prepared under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+  The preparation-time exact-name search found only the registration requirement, no full event definition or alias.
+  Plans/event_family_registry.json registers `testing.capture.health_degraded@1.0.0` under Plans/Decision_Log.md#DL-671.
   This contract reuses sections 1-9 and the exact `capture_health_receipt` record definition, not another event
   family''s bindings. Saved fact: A detector observation committed a worsening health interval and preserved
   its thresholds and evidence, without claiming a root cause.
@@ -1934,8 +1935,9 @@ plan_unit_id: TCME-1307
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.health_recovered@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-672 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
-  The current exact-name search found only the registration requirement, no full event definition or alias.
+canonical_text: 'This owner contract was prepared under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+  The preparation-time exact-name search found only the registration requirement, no full event definition or alias.
+  Plans/event_family_registry.json registers `testing.capture.health_recovered@1.0.0` under Plans/Decision_Log.md#DL-672.
   This contract reuses sections 1-9 and the exact `capture_health_receipt` record definition, not another event
   family''s bindings. Saved fact: The service committed recovery of a previously degraded health interval,
   preserving the earlier interval and any gaps.
@@ -2532,8 +2534,9 @@ plan_unit_id: TCME-1310
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.provenance_rejected@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-675 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
-  The current exact-name search found only the registration requirement, no full event definition or alias.
+canonical_text: 'This owner contract was prepared under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+  The preparation-time exact-name search found only the registration requirement, no full event definition or alias.
+  Plans/event_family_registry.json registers `testing.capture.provenance_rejected@1.0.0` under Plans/Decision_Log.md#DL-675.
   This contract reuses sections 1-9 and the exact `capture_provenance_selection` record definition, not another
   event family''s bindings. Saved fact: The exact provenance request committed rejected_identity_mismatch,
   rejected_continuity_unverified, original_missing or no_candidate, with no accepted-source claim.
@@ -2728,8 +2731,9 @@ plan_unit_id: TCME-1311
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.provenance_verified@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-676 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
-  The current exact-name search found only the registration requirement, no full event definition or alias.
+canonical_text: 'This owner contract was prepared under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+  The preparation-time exact-name search found only the registration requirement, no full event definition or alias.
+  Plans/event_family_registry.json registers `testing.capture.provenance_verified@1.0.0` under Plans/Decision_Log.md#DL-676.
   This contract reuses sections 1-9 and the exact `capture_provenance_selection` record definition, not another
   event family''s bindings. Saved fact: Exact subject identity, original availability and continuity checks
   committed a selected original capture.
@@ -2924,8 +2928,9 @@ plan_unit_id: TCME-1312
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.redaction_applied@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-677 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
-  The current exact-name search found only the registration requirement, no full event definition or alias.
+canonical_text: 'This owner contract was prepared under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+  The preparation-time exact-name search found only the registration requirement, no full event definition or alias.
+  Plans/event_family_registry.json registers `testing.capture.redaction_applied@1.0.0` under Plans/Decision_Log.md#DL-677.
   This contract reuses sections 1-9 and the exact `capture_artifact` record definition, not another event family''s
   bindings. Saved fact: A source or encoder masking operation was applied and receipted against exact retained/exported
   spans under the existing privacy policy.
@@ -3321,8 +3326,9 @@ plan_unit_id: TCME-1314
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.segment_corrupt@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-679 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
-  The current exact-name search found only the registration requirement, no full event definition or alias.
+canonical_text: 'This owner contract was prepared under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+  The preparation-time exact-name search found only the registration requirement, no full event definition or alias.
+  Plans/event_family_registry.json registers `testing.capture.segment_corrupt@1.0.0` under Plans/Decision_Log.md#DL-679.
   This contract reuses sections 1-9 and the exact `capture_segment_manifest` record definition, not another
   event family''s bindings. Saved fact: The service detected a corrupt/incomplete segment and committed quarantine/discard/gap
   truth without presenting playable finalized evidence.
