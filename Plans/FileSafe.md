@@ -867,7 +867,8 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
             // Prompt-stage refusal is a diagnostic only: warn with the bounded, scrubbed rejected
             // segment from `e`, never the whole prompt. It emits no filesafe.command_denied; the
             // dispatch-time check_command recheck is that event's only producer (CV-550).
-            warn!("Prompt-stage refusal (diagnostic): {}", bounded_scrubbed_preview(&e));
+            warn!("Prompt-stage refusal (diagnostic): {} [identity {}]",
+                bounded_scrubbed_preview(&e), normalized_segment_identity(&e));
             return Err(anyhow!("Destructive command in prompt blocked: {}", e));
         }
     }
@@ -1960,7 +1961,8 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
             // Prompt-stage refusal is a diagnostic only: warn with the bounded, scrubbed rejected
             // segment from `e`, never the whole prompt. It emits no filesafe.command_denied; the
             // dispatch-time check_command recheck is that event's only producer (CV-550).
-            warn!("Prompt-stage refusal (diagnostic): {}", bounded_scrubbed_preview(&e));
+            warn!("Prompt-stage refusal (diagnostic): {} [identity {}]",
+                bounded_scrubbed_preview(&e), normalized_segment_identity(&e));
             return Err(anyhow!("Destructive command in prompt blocked: {}", e));
         }
     }
@@ -2384,41 +2386,25 @@ impl BaseRunner {
     /// Extract the mutation targets of an ExecutionRequest (Amended 2026-12-02, DL-2612)
     ///
     /// Looks for:
-    /// 1. Structured write targets the invocation supplies, and prompt phrases with an explicit
-    ///    write verb (e.g., "create src/auth.rs", "write to config.yaml")
-    /// 2. Never read references: context files are consumed at attachment admission, and a quoted,
-    ///    backticked or "file:" mention without a write verb (e.g., "Read `Plans/00-plans-index.md`")
-    ///    is not a write target
+    /// 1. Structured write targets the invocation declares (tool-call or plan write set)
+    /// 2. Never prompt text: a phrase with a write verb (e.g., "create src/auth.rs", "write to
+    ///    config.yaml") is an advisory hint only, a negated instruction ("Do not edit X") is never a
+    ///    target, and read references (context files consumed at attachment admission; quoted,
+    ///    backticked or "file:" mentions) are never write targets
     /// 3. Files mentioned in extra_args
-    /// 4. Common file operation patterns in prompt text
     ///
-    /// Returns vector of potential file paths to check.
+    /// Returns the declared mutation targets to check.
     fn extract_file_paths_from_request(&self, request: &ExecutionRequest) -> Result<Vec<PathBuf>> {
-        use regex::Regex;
         let mut paths = Vec::new();
         
-        // 1. Structured write targets supplied by the invocation (tool-call or plan write set).
+        // 1. Structured write targets the invocation declares (tool-call or plan write set).
         //    Read attachments (context_files) were consumed at admission and are never write targets.
         paths.extend(structured_write_targets(request));
         
-        // 2. Extract file paths from prompt text only after an explicit write verb.
-        // Patterns: "create FILE", "write to FILE", "edit FILE". A quoted, backticked or "file:"
-        // mention without a write verb is a read reference and is not extracted.
-        let file_patterns = vec![
-            r"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?`?([^\s`]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))`?",
-        ];
-        
-        for pattern_str in file_patterns {
-            if let Ok(pattern_re) = Regex::new(pattern_str) {
-                for cap in pattern_re.captures_iter(&request.prompt) {
-                    let file_str = &cap[1];
-                    // Skip URLs and absolute paths that are clearly not file operations
-                    if !file_str.starts_with("http://") && !file_str.starts_with("https://") {
-                        paths.push(PathBuf::from(file_str));
-                    }
-                }
-            }
-        }
+        // 2. Prompt text is never a source of dispatch write targets. Phrases such as "create FILE",
+        //    "write to FILE" or "edit FILE" are advisory hints only (a preview may show them; they
+        //    never reach FileGuard or the sensitivity filter), and a negated instruction such as
+        //    "Do not edit X" never becomes a target.
         
         // 3. Extract from extra_args (may contain file paths)
         for arg in &request.extra_args {
@@ -10278,11 +10264,11 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner helper obligations include detecting interview operations from
-  PUPPET_MASTER_OPERATION_TYPE and extracting candidate mutation targets from structured write
-  targets, prompt phrases with an explicit write verb, and extra_args while skipping URLs, sorting,
-  and deduplicating the resulting paths. Amended 2026-12-02 (DL-2612): consumed context_files and
-  read references (a quoted, backticked or "file:" mention without a write verb) are never write
-  targets.
+  PUPPET_MASTER_OPERATION_TYPE and extracting mutation targets from the invocation's declared
+  structured write targets and extra_args, sorting and deduplicating the resulting paths. Amended
+  2026-12-02 (DL-2612): prompt text is never a source of dispatch write targets; phrases such as
+  create FILE, write to FILE or edit FILE are advisory hints only, a negated instruction never
+  becomes a target, and consumed context_files and read references are never write targets.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request helper behavior for interview detection and path extraction.

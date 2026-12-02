@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L3060-L13633
+Source lines: L3046-L13619
 
-Source SHA256: `cfa4be754faa217da5154274f67436c3576c71b07a0a09bac9be7ffc095405f2`
+Source SHA256: `30a9b4bde9478c6bdba747a118ccee019dbc4bb004edff678b1b1242c82fefc8`
 
 ---
 
@@ -7229,11 +7229,11 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner helper obligations include detecting interview operations from
-  PUPPET_MASTER_OPERATION_TYPE and extracting candidate mutation targets from structured write
-  targets, prompt phrases with an explicit write verb, and extra_args while skipping URLs, sorting,
-  and deduplicating the resulting paths. Amended 2026-12-02 (DL-2612): consumed context_files and
-  read references (a quoted, backticked or "file:" mention without a write verb) are never write
-  targets.
+  PUPPET_MASTER_OPERATION_TYPE and extracting mutation targets from the invocation's declared
+  structured write targets and extra_args, sorting and deduplicating the resulting paths. Amended
+  2026-12-02 (DL-2612): prompt text is never a source of dispatch write targets; phrases such as
+  create FILE, write to FILE or edit FILE are advisory hints only, a negated instruction never
+  becomes a target, and consumed context_files and read references are never write targets.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request helper behavior for interview detection and path extraction.
