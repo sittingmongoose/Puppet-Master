@@ -6,12 +6,20 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pm_pnc019_currentness import _depth_cell_passes
 
 REPO = Path(__file__).resolve().parents[1]
+ASSESSMENT_PIN = "d40290457bdba327929cb21ac0f7de55131971b7"
+STORAGE_PLAN = "Plans/storage-plan.md"
+
+
+@lru_cache(maxsize=4)
+def historical_file(path):
+    return subprocess.check_output(["git", "show", f"{ASSESSMENT_PIN}:{path}"], cwd=REPO)
 
 
 class DepthCellRuleTests(unittest.TestCase):
@@ -40,25 +48,53 @@ class DepthCellRuleTests(unittest.TestCase):
             {"event_type": "catalog.install.failed", "family_id": "event-family-catalog-install-failed"},
         ]}))
 
-    def test_verified_sibling_window_is_refused_at_the_assessment_pin(self):
-        revision = "d40290457bdba327929cb21ac0f7de55131971b7"
-        event_type = "auth.github.device_code.issued"
+    def historical_storage_locator(self, event_type, criterion, unit, line=None):
         path = f"reports/event-authority-20261116/admission-merge-2/depth/{event_type}.json"
-        row = json.loads((REPO / path).read_bytes())["rows"][0]
+        row = json.loads(historical_file(path))["rows"][0]
+        cell = row["cells"][criterion]
+        cite, = [
+            item for item in cell["evidence"]
+            if item["path"] == STORAGE_PLAN and item["unit"] == unit
+            and (line is None or item["line_start"] == line)
+        ]
+        pinned = historical_file(STORAGE_PLAN)
+        self.assertEqual(hashlib.sha256(pinned).hexdigest(), cite["file_sha256"])
+        start, end = cite["line_start"], cite["line_end"]
+        self.assertIn(cite["quote"].encode(), b"\n".join(pinned.splitlines()[start - 1:end]))
+        return dict(cell, evidence=[dict(cite, reanchor={"head": ASSESSMENT_PIN})]), row["family_id"]
+
+    def test_verified_sibling_window_is_refused_at_the_assessment_pin(self):
+        event_type = "auth.github.device_code.issued"
         for criterion in ("scope_identity", "compatibility_withdrawal", "redaction_custody"):
             with self.subTest(criterion=criterion):
-                cell = row["cells"][criterion]
-                evidence = [
-                    dict(item, reanchor={"head": revision}) if item["path"] == "Plans/storage-plan.md" else item
-                    for item in cell["evidence"]
-                ]
-                cite, = [item for item in evidence if item["path"] == "Plans/storage-plan.md"]
-                pinned = subprocess.check_output(["git", "show", f"{revision}:{cite['path']}"], cwd=REPO)
-                self.assertEqual(hashlib.sha256(pinned).hexdigest(), cite["file_sha256"])
-                self.assertIn(cite["quote"].encode(), pinned.splitlines()[cite["line_start"] - 1])
+                cell, family_id = self.historical_storage_locator(event_type, criterion, "SP-670")
                 self.assertFalse(_depth_cell_passes(
-                    REPO, dict(cell, evidence=evidence), criterion=criterion,
-                    event_type=event_type, family_id=row["family_id"],
+                    REPO, cell, criterion=criterion, event_type=event_type, family_id=family_id,
+                ))
+
+    def test_verified_predecessor_assignment_is_a_reference(self):
+        event_type = "wizard.deferred_payload.loaded"
+        cell, family_id = self.historical_storage_locator(
+            event_type, "producer", "Wizard Deferred Payload Loaded Original Custody", line=55445,
+        )
+        self.assertTrue(_depth_cell_passes(
+            REPO, cell, criterion="producer", event_type=event_type, family_id=family_id,
+        ))
+
+    def test_verified_shared_group_respects_exceptions_and_scope(self):
+        event_type = "brainstorm.plan_synthesized"
+        cell, family_id = self.historical_storage_locator(event_type, "transitions", "SP-460", line=37750)
+        self.assertTrue(_depth_cell_passes(
+            REPO, cell, criterion="transitions", event_type=event_type, family_id=family_id,
+        ))
+        for event_type in (
+            "collaboration.created", "collaboration.started", "collaboration.configuration_changed",
+            "wizard.deferred_payload.loaded",
+        ):
+            with self.subTest(event_type=event_type):
+                self.assertFalse(_depth_cell_passes(
+                    REPO, cell, criterion="transitions", event_type=event_type,
+                    family_id="event-family-" + event_type.replace(".", "-").replace("_", "-"),
                 ))
 
     def test_shared_rule_names_both_families(self):

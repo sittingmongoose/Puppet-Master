@@ -1420,13 +1420,31 @@ _DEPTH_MD_MARKER = re.compile(
 _DEPTH_UNIT_ID = re.compile(rb"(?m)^plan_unit_id:[ \t]*(['\"]?)([A-Z][A-Z0-9]*-[0-9]+)\1[ \t]*\r?$")
 _DEPTH_WORD = re.compile(rb"[a-z0-9]+")
 _DEPTH_RELATION_PREFIX = re.compile(
-    rb"\b(?:preceded by|followed by|triggered by|caused by)[ \t]+"
-    rb"(?:the[ \t]+)?(?:event[ \t]+)?[`'\"(]*$"
+    rb"\b(?:(?:preceded by|followed by|triggered by|caused by)[ \t]+"
+    rb"(?:the[ \t]+)?(?:event[ \t]+)?|"
+    rb"predecessor_event_id[`'\"]?(?:[ \t]*=[ \t]*|[ \t]+is[ \t]+(?:that[ \t]+)?))[`'\"(]*$"
 )
 _DEPTH_RELATION_LABEL = re.compile(
     rb"^[ \t>*_-]*(?:related|causing|preceding|following)[ \t]+"
     rb"(?:events?|famil(?:y|ies))[*_]*[ \t]*:"
 )
+_DEPTH_QUOTED_EVENT = rb"`([a-z][a-z0-9_.-]*)`"
+_DEPTH_EVENT_LIST = rb"`[a-z][a-z0-9_.-]*`(?:, `[a-z][a-z0-9_.-]*`)*(?:,? and `[a-z][a-z0-9_.-]*`)?"
+_DEPTH_SHARED_UNIT = re.compile(rb"^[a-z0-9]+-[0-9]+ - shared .+ of the ([a-z][a-z -]*) families$")
+_DEPTH_GROUP_SCOPE = re.compile(
+    rb"(?m)^this is [^\r\n]+? for exactly the ([0-9]+) ([a-z][a-z -]*) families: ("
+    + _DEPTH_EVENT_LIST + rb")\."
+)
+_DEPTH_GROUP_EXCEPTIONS = re.compile(
+    rb"(?m)^ *(?:\*\*[^*\r\n]+\*\*[ \t]+)?for every family except (" + _DEPTH_EVENT_LIST + rb"),"
+)
+
+
+@dataclass(frozen=True)
+class _DepthPlanContext:
+    heading: bytes
+    window: bytes
+    shared_members: frozenset[bytes] | None = None
 
 
 class _DepthPlanWindows:
@@ -1454,28 +1472,51 @@ class _DepthPlanWindows:
             if index >= 0 and self.headings[index][2].strip().split(None, 1)[0:1] == [unit[2]]:
                 self.unit_lines[index] = unit[0]
 
-    def context(self, first: int, last: int, quote: bytes) -> tuple[bytes, bytes] | None:
+    def shared_members(self, unit: int | None, exceptions: bytes) -> frozenset[bytes]:
+        if unit is None or not (shared := _DEPTH_SHARED_UNIT.fullmatch(self.headings[unit][2].strip().lower())):
+            return frozenset()
+        # The enclosing section's preamble declares the complete group. Stop at
+        # its first child heading so another unit cannot supply the scope.
+        level = len(self.headings[unit][1])
+        parent = next((i for i in range(unit - 1, -1, -1) if len(self.headings[i][1]) < level), None)
+        if parent is None:
+            return frozenset()
+        preamble = self.raw[self.headings[parent].end():self.heading_offsets[parent + 1]].lower()
+        scope = _DEPTH_GROUP_SCOPE.search(preamble)
+        if scope is None or scope[2] != shared[1]:
+            return frozenset()
+        members = re.findall(_DEPTH_QUOTED_EVENT, scope[3])
+        member_set = frozenset(members)
+        excluded = frozenset(re.findall(_DEPTH_QUOTED_EVENT, exceptions))
+        if len(member_set) != len(members) or str(len(members)).encode() != scope[1] or not excluded <= member_set:
+            return frozenset()
+        return member_set - excluded
+
+    def context(self, first: int, last: int, quote: bytes) -> _DepthPlanContext | None:
         if not 1 <= first <= last < len(self.lines):
             return None
         start, end = self.lines[first - 1], self.lines[last]
         window = self.raw[start:end]
         if quote not in window:
             return None
+        exceptions = _DEPTH_GROUP_EXCEPTIONS.search(window.lower())
         index = bisect_right(self.heading_offsets, start) - 1
         if index < 0:
-            return b"", window
+            return _DepthPlanContext(b"", window, frozenset() if exceptions else None)
         heading = self.headings[index]
-        unit_line = b""
+        unit = None
         level = len(heading[1])
         for parent in range(index, -1, -1):
             parent_level = len(self.headings[parent][1])
             if parent < index and parent_level >= level:
                 continue
             if parent in self.unit_lines:
-                unit_line = self.unit_lines[parent]
+                unit = parent
                 break
             level = parent_level
-        return heading[0] + b"\n" + unit_line, window
+        unit_line = self.unit_lines.get(unit, b"")
+        shared_members = self.shared_members(unit, exceptions[1]) if exceptions else None
+        return _DepthPlanContext(heading[0] + b"\n" + unit_line, window, shared_members)
 
 
 class _DepthCitations:
@@ -1572,7 +1613,7 @@ class _DepthCitations:
     def verified_context(
         self, path: str, item: dict[str, Any], assessment_revision: str | None,
         maintenance_source: str | None = None,
-    ) -> tuple[bytes, bytes] | None:
+    ) -> _DepthPlanContext | None:
         # An older re-anchor can carry its original locator separately.
         for locator in (item, item.get("source_citation")):
             if not isinstance(locator, dict):
@@ -1670,7 +1711,11 @@ def _depth_cell_passes(
         context = citations.verified_context(path, item, assessment_revision, maintenance_source)
         if context is None:
             return True
-        heading, window = (part.lower() for part in context)
+        if context.shared_members is not None:
+            if event_type.encode().lower() in context.shared_members:
+                return True
+            continue
+        heading, window = context.heading.lower(), context.window.lower()
         if _depth_names_family(heading + b"\n" + window, forms):
             return True
         if not citations.foreign_family(heading, forms) and not citations.foreign_family(window, forms, prose=True):
