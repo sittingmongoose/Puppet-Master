@@ -77,7 +77,7 @@ const pixelDiffMatches = (issue, match, rowName, detail) => {
 	return match.variants.some((variant) =>
 		variant.look === got.look && variant.surface === got.surface &&
 		Math.abs(variant.changed - got.changed) <= (variant.changedTolerance || 0) &&
-		Math.abs((variant.maxD ?? got.maxD) - got.maxD) <= (variant.maxDTolerance || 0) &&
+		Number.isFinite(variant.maxD) && Math.abs(variant.maxD - got.maxD) <= (variant.maxDTolerance || 0) &&
 		pathsMatch(summary, variant.detailPaths));
 };
 

@@ -73,3 +73,14 @@ test('an unrelated failure is untouched and annotation never turns a failure int
 	assert.equal(await t.record(sw01Row, true, sw01Detail), true);
 	assert.equal(calls[1].detail, sw01Detail);
 });
+
+test('a Glass variant without a numeric maxD cannot classify a failure as known', () => {
+	const incomplete = structuredClone(data);
+	const variants = incomplete.issues.find((issue) => issue.entry === 'RB-TL-3').match.variants;
+	delete variants[0].maxD;
+	const row = glassRow('glass-dark', 'normal', 6189);
+	const detail = glassDetail(6189, 185, 58160);
+	assert.equal(classifyKnownProductIssue(glassTest, row, detail, incomplete).status, 'new');
+	variants[0].maxD = '185';
+	assert.equal(classifyKnownProductIssue(glassTest, row, detail, incomplete).status, 'new');
+});
