@@ -305,7 +305,7 @@
   },
   {
    "check": "audit-governance",
-   "count": 50,
+   "count": 52,
    "error": "event_authority_currentness_source_drift",
    "fingerprints": [
     "022973cb2e3a",
@@ -319,6 +319,7 @@
     "1df06a42c9ab",
     "1e89965ec8c7",
     "237c1953c9a7",
+    "2933dfa20564",
     "2a9afa12ee0a",
     "314dffac99b6",
     "31cb07fddf06",
@@ -352,6 +353,7 @@
     "d83d6c0d8bc9",
     "d94a146403ea",
     "d9e287f261e5",
+    "db77fa2a20b3",
     "dd3707254603",
     "dd5519df234d",
     "df3850d1ccf2",
@@ -951,6 +953,7 @@
     "1df06a42c9ab",
     "1e89965ec8c7",
     "237c1953c9a7",
+    "2933dfa20564",
     "2a9afa12ee0a",
     "314dffac99b6",
     "31cb07fddf06",
@@ -962,7 +965,6 @@
     "5555c7df9632",
     "5fa93e8f83c0",
     "6afb48172bc6",
-    "6da0d97c81fa",
     "7efb9719345a",
     "85b744d73149",
     "948eca363615",
@@ -1275,7 +1277,7 @@
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 4038,
+   "failure_total": 4040,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
@@ -1289,8 +1291,8 @@
      "sampled": 100
     },
     "implementation_readiness": {
-     "reported": 80,
-     "sampled": 80
+     "reported": 82,
+     "sampled": 82
     },
     "plan_graph": {
      "exported": 1859,
@@ -1314,7 +1316,7 @@
    }
   },
   "run-gates": {
-   "failure_total": 4038,
+   "failure_total": 4040,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
@@ -1328,8 +1330,8 @@
      "sampled": 50
     },
     "validate_implementation_readiness": {
-     "exported": 80,
-     "reported": 80,
+     "exported": 82,
+     "reported": 82,
      "sampled": 50
     },
     "validate_plan_graph": {
@@ -1344,7 +1346,7 @@
    }
   }
  },
- "commit": "b99eb042e06282bb6eb96b014b06879c6053c76c",
+ "commit": "8c164534902f450968260e7546aeb59d7bf8e5ad",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -7540,7 +7542,7 @@
   },
   {
    "check": "run-gates",
-   "count": 50,
+   "count": 52,
    "error": "event_authority_currentness_source_drift",
    "fingerprints": [
     "022973cb2e3a",
@@ -7554,6 +7556,7 @@
     "1df06a42c9ab",
     "1e89965ec8c7",
     "237c1953c9a7",
+    "2933dfa20564",
     "2a9afa12ee0a",
     "314dffac99b6",
     "31cb07fddf06",
@@ -7587,6 +7590,7 @@
     "d83d6c0d8bc9",
     "d94a146403ea",
     "d9e287f261e5",
+    "db77fa2a20b3",
     "dd3707254603",
     "dd5519df234d",
     "df3850d1ccf2",
@@ -9624,8 +9628,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-02T04:21:32Z",
- "run_dir": "Plans/.plan_migration/pds-20261202-006-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-02T09:39:46Z",
+ "run_dir": "Plans/.plan_migration/pds-20261202-007-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
