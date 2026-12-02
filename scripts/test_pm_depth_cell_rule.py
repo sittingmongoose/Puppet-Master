@@ -10,11 +10,13 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pm_pnc019_currentness import _depth_cell_passes
+from pm_pnc019_currentness import _DepthCitations, _depth_cell_passes
 
 REPO = Path(__file__).resolve().parents[1]
 ASSESSMENT_PIN = "d40290457bdba327929cb21ac0f7de55131971b7"
 STORAGE_PLAN = "Plans/storage-plan.md"
+TESTING_PLAN = "Plans/Automated_Testing_System.md"
+CERTIFIED_PROTOCOL = "Plans/goal_run_certified_consumer_contracts/protocol.md"
 S8_ASSESSMENT = "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json"
 S8_ASSESSMENT_COMMIT = "8321d79d3b5ad9fba50f9b244e1bfb585062ba1c"
 S8_REPLACEMENT_COMMIT = "fedc623635baa65d0002cdfa4794c924118b3de8"
@@ -158,6 +160,135 @@ class DepthCellRuleTests(unittest.TestCase):
                 self.assertEqual(_depth_cell_passes(
                     REPO, cell, criterion=criterion, event_type=family, family_id=identifier,
                     assessment_revision=CAPTURE_ORACLE_COMMIT, assessment_source=assessment,
+                ), expected)
+
+    def pinned_cell(self, assessment, assessment_commit, event_type, criterion, source, unit, line, *, source_revision=None):
+        doc = json.loads(historical_file(assessment, assessment_commit))
+        row, = [item for item in doc["rows"] if item["event_type"] == event_type]
+        pin = doc.get("reanchored_at_head") or doc["base_commit"]
+        cell = row["cells"][criterion]
+        locator, = [
+            item for item in cell["evidence"] if item["path"] == source
+            and item["unit"] == unit and item["line_start"] == line
+        ]
+        raw = historical_file(source, source_revision or locator.get("reanchor", {}).get("head") or pin)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), locator["file_sha256"])
+        self.assertIn(locator["quote"].encode(), b"\n".join(raw.splitlines()[line - 1:locator["line_end"]]))
+        return dict(cell, evidence=[locator]), dict(
+            criterion=criterion, event_type=event_type, family_id=row["family_id"],
+            assessment_revision=pin, assessment_source=assessment,
+            maintenance_source=(doc.get("evidence_maintenance") or {}).get("source_commit"),
+        )
+
+    def test_pinned_numbered_oracle_ranges_agree_member_for_member(self):
+        event = "browser.controller_lease.granted"
+        cell, opts = self.pinned_cell(
+            f"reports/event-authority-20261116/admission-merge-2/depth/{event}.json",
+            ASSESSMENT_PIN, event, "positive_negative_oracles", TESTING_PLAN, "ATS-2500", 15708,
+            source_revision=ASSESSMENT_PIN,
+        )
+        self.assertTrue(_depth_cell_passes(REPO, cell, **opts))
+        self.assertFalse(_depth_cell_passes(REPO, cell, **dict(opts, criterion="producer")))
+        self.assertFalse(_depth_cell_passes(
+            REPO, cell, **dict(opts, event_type="plugin.load_failed", family_id="event-family-plugin-load-failed"),
+        ))
+        citations = _DepthCitations(REPO)
+        storage = historical_file(STORAGE_PLAN, ASSESSMENT_PIN)
+        storage = storage.replace(
+            b"### SP-2504 - `browser.controller_lease.granted`",
+            b"### SP-2504 - `plugin.load_failed`",
+        )
+        citations.files[STORAGE_PLAN, ASSESSMENT_PIN] = storage
+        current = {key: value for key, value in cell["evidence"][0].items() if key != "source_citation"}
+        self.assertFalse(_depth_cell_passes(REPO, dict(cell, evidence=[current]), citations=citations, **opts))
+
+    def test_pinned_oracle_fixture_and_contract_have_the_same_families(self):
+        event = "browser.session.state_changed"
+        cell, opts = self.pinned_cell(
+            f"reports/event-authority-20261114/admission-merge-1/depth/{event}.json",
+            CAPTURE_ASSESSMENT_COMMIT, event, "positive_negative_oracles", TESTING_PLAN, "ATS-380", 10908,
+        )
+        self.assertTrue(_depth_cell_passes(REPO, cell, **opts))
+        self.assertFalse(_depth_cell_passes(REPO, cell, **dict(opts, criterion="producer")))
+        citations = _DepthCitations(REPO)
+        path = "Plans/card2_event_contracts.json"
+        contracts = historical_file(path, opts["assessment_revision"]).replace(
+            b'"event_type": "browser.session.state_changed"', b'"event_type": "plugin.load_failed"',
+        )
+        citations.files[path, opts["assessment_revision"]] = contracts
+        self.assertFalse(_depth_cell_passes(REPO, cell, citations=citations, **opts))
+
+    def test_certified_checkpoint_has_a_typed_branch_and_explicit_owner_adoption(self):
+        for unit, line in (("P5", 65), ("P6", 77)):
+            with self.subTest(unit=unit):
+                cell, opts = self.pinned_cell(
+                    S8_ASSESSMENT, S8_ASSESSMENT_COMMIT, "goal_run.certified",
+                    "consumers_checkpoints", CERTIFIED_PROTOCOL, unit, line,
+                )
+                self.assertTrue(_depth_cell_passes(REPO, cell, **opts))
+                self.assertFalse(_depth_cell_passes(REPO, cell, **dict(opts, criterion="producer")))
+                self.assertFalse(_depth_cell_passes(
+                    REPO, cell, **dict(opts, event_type="goal_run.started", family_id="event-family-goal-run-started"),
+                ))
+                pin = cell["evidence"][0]["reanchor"]["head"]
+                citations = _DepthCitations(REPO)
+                citations.files[STORAGE_PLAN, pin] = None
+                self.assertEqual(_depth_cell_passes(REPO, cell, citations=citations, **opts), unit == "P5")
+                schema = str(Path(CERTIFIED_PROTOCOL).parent / "schemas/consumer.v1.schema.json")
+                citations = _DepthCitations(REPO)
+                citations.files[schema, pin] = None
+                self.assertTrue(_depth_cell_passes(REPO, cell, citations=citations, **opts))
+
+    def test_live_markdown_match_keeps_the_historical_group_revision(self):
+        event = "testing.capture.started"
+        assessment = f"reports/event-authority-20261114/admission-merge-1/depth/{event}.json"
+        cell, opts = self.pinned_cell(
+            assessment, CAPTURE_ASSESSMENT_COMMIT, event, "positive_negative_oracles", TESTING_PLAN, "ATS-1221", 13199,
+        )
+        pin = opts["assessment_revision"]
+        manifest = "Plans/w3c_test_capture_event_oracle_plan.json"
+        citations = _DepthCitations(REPO)
+        citations.files[TESTING_PLAN, None] = historical_file(TESTING_PLAN, pin)
+        citations.files[manifest, None] = historical_file(manifest, pin).replace(
+            b'"event_type": "testing.capture.started"', b'"event_type": "plugin.load_failed"',
+        )
+        self.assertTrue(_depth_cell_passes(REPO, cell, citations=citations, **opts))
+        self.assertFalse(_depth_cell_passes(
+            REPO, cell, citations=citations,
+            **dict(opts, event_type="plugin.load_failed", family_id="event-family-plugin-load-failed"),
+        ))
+
+    def test_external_group_excludes_incidental_names_and_clause_exceptions(self):
+        path = "Plans/Automated_Testing_System.md"
+        manifest = "Plans/oracle_plan.json"
+        quote = "Run the shared oracle."
+        revision = "a" * 40
+        source = (
+            "### ATS-1 - Shared oracle\n"
+            f"Run the per-family criterion-12 oracle PLAN for the exact 2 names in {manifest}.\n"
+            "This oracle does not apply to `catalog.install.completed`.\n"
+            f"{quote}\n"
+            "For every family except `catalog.install.failed`, run this guard.\n"
+        )
+        cite = self.cite(path, source)
+        citations = _DepthCitations(self.root)
+        citations.files[path, revision] = source.encode()
+        citations.files[manifest, revision] = json.dumps({"families": [
+            {"event_type": "catalog.install.failed"},
+            {"event_type": "catalog.install.requested"},
+        ]}).encode()
+        opts = dict(criterion="positive_negative_oracles", citations=citations, assessment_revision=revision)
+        for event, line, text, expected in (
+            ("catalog.install.completed", 4, quote, False),
+            ("catalog.install.failed", 4, quote, True),
+            ("catalog.install.failed", 5, "run this guard.", False),
+            ("catalog.install.requested", 5, "run this guard.", True),
+        ):
+            with self.subTest(event=event, line=line):
+                locator = dict(cite, line_start=line, quote=text)
+                cell = {"status": "PASS", "evidence": [locator]}
+                self.assertEqual(_depth_cell_passes(
+                    self.root, cell, event_type=event, family_id=None, **opts,
                 ), expected)
 
     def test_shared_rule_names_both_families(self):

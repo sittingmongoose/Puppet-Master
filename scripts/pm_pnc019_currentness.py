@@ -22,7 +22,7 @@ from array import array
 from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -1453,6 +1453,29 @@ _DEPTH_GROUP_EXCEPTIONS = re.compile(
 )
 _DEPTH_EXTERNAL_GROUP = re.compile(rb"\bfor the exact ([0-9]+) names in (Plans/[a-zA-Z0-9_/-]+\.json)\b")
 
+_DEPTH_NUMBERED_GROUP = re.compile(
+    rb"\bfor the ([0-9]{1,7}) Browser families of CV-([0-9]{1,7})\.\.CV-([0-9]{1,7})"
+    rb" and SP-([0-9]{1,7})\.\.SP-([0-9]{1,7})\b"
+)
+_DEPTH_FIXTURE_GROUP = re.compile(
+    rb"(?m)^canonical_text: The (six|[0-9]{1,7}) exact DCN families have per-family positive, negative"
+    rb" and retained-read oracles in (Plans/[a-zA-Z0-9_/-]+)_fixtures\.json,"
+)
+_DEPTH_EXACT_EVENT = re.compile(r"[a-z][a-z0-9_.-]*")
+_DEPTH_CERTIFIED_PROTOCOL = "Plans/goal_run_certified_consumer_contracts/protocol.md"
+_DEPTH_PROTOCOL_LABEL = re.compile(rb"P[0-9]+")
+_DEPTH_PROTOCOL_SECTION = re.compile(rb"^#{1,6} (P[0-9]+)\b")
+_DEPTH_PROJECTION_ROOTS = re.compile(
+    rb"\bThe complete schema roots are Checkpoint and StorageProjection in (schemas/[a-zA-Z0-9_.-]+\.json)\."
+)
+_DEPTH_CERTIFIED_ADOPTION = re.compile(
+    rb"(?m)^Amended [^\r\n]+?: Exactly goal_run\.certified adopts W5/SP-1136 full original"
+    rb" P4-P8 consumer, row/checkpoint and cutover oracles\."
+)
+_DEPTH_SHARED_PROJECTION_ID = re.compile(
+    rb"(?<![a-z0-9])goal_run(?:\.|_)started_cancelled_certified(?=[._])"
+)
+
 
 @dataclass(frozen=True)
 class _DepthPlanContext:
@@ -1637,7 +1660,11 @@ class _DepthCitations:
         self.plan_matches: dict[tuple[str, tuple[bytes, ...]], bool] = {}
         self.registered_spellings: dict[bytes, tuple[bytes, ...]] | None = None
         self.family_references: dict[str, frozenset[str]] | None = None
-        self.external_groups: dict[tuple[bytes, str | None, int], frozenset[str]] = {}
+        self.external_groups: dict[tuple[str, str, tuple[bytes, ...]], frozenset[str]] = {}
+        self.certified_adoptions: dict[str, bool] = {}
+        self.certified_projections: dict[tuple[str, str], bool] = {}
+        self.head_revision: str | None = None
+        self.head_checked = False
 
     def is_commit(self, revision: str) -> bool:
         if revision not in self.commits:
@@ -1677,7 +1704,7 @@ class _DepthCitations:
 
     def matching_revision(
         self, path: str, item: dict[str, Any], assessment_revision: str | None,
-        maintenance_source: str | None = None,
+        maintenance_source: str | None = None, *, require_commit: bool = False,
     ) -> tuple[bytes, str | None] | None:
         expected = item.get("file_sha256", item.get("sha256"))
         if not _is_hex64(expected):
@@ -1688,7 +1715,14 @@ class _DepthCitations:
             revision for revision in (hint, assessment_revision)
             if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision)
         )
-        for revision in (None, *revisions, *self.maintenance_children(maintenance_source)):
+        candidates = (*revisions, *self.maintenance_children(maintenance_source))
+        if require_commit:
+            candidates = (*candidates, self.head())
+        else:
+            candidates = (None, *candidates)
+        for revision in dict.fromkeys(candidates):
+            if require_commit and revision is None:
+                continue
             raw = self.read(path, revision)
             if raw is not None:
                 key = (path, revision)
@@ -1697,6 +1731,16 @@ class _DepthCitations:
                 if self.digests[key] == expected:
                     return raw, revision
         return None
+
+    def head(self) -> str | None:
+        if not self.head_checked:
+            result = subprocess.run(
+                ["git", "rev-parse", "--verify", "HEAD"], cwd=self.root, capture_output=True, text=True,
+            )
+            if result.returncode == 0:
+                self.head_revision = result.stdout.strip()
+            self.head_checked = True
+        return self.head_revision
 
     def maintenance_children(self, source: str | None) -> tuple[str, ...]:
         # Legacy maintenance records the predecessor rather than the resulting
@@ -1743,13 +1787,26 @@ class _DepthCitations:
             for raw, revision in candidates:
                 if raw is None:
                     continue
-                key = (path, revision)
-                if key not in self.plan_windows:
-                    self.plan_windows[key] = _DepthPlanWindows(raw, path.endswith(".md"))
-                yield from self.plan_windows[key].contexts(
+                for context in self.windows_for(path, revision, raw).contexts(
                     first, last, quote.strip().encode(), revision,
                     normalized=locator.get("quote_check") == "whitespace_normalized",
-                )
+                ):
+                    if revision is None and (
+                        path == _DEPTH_CERTIFIED_PROTOCOL or self.group_declaration(context.enclosure)
+                    ):
+                        historical = self.matching_revision(
+                            path, locator, assessment_revision, maintenance_source if locator is item else None,
+                            require_commit=True,
+                        )
+                        if historical is not None:
+                            context = replace(context, revision=historical[1])
+                    yield context
+
+    def windows_for(self, path: str, revision: str | None, raw: bytes) -> _DepthPlanWindows:
+        key = path, revision
+        if key not in self.plan_windows:
+            self.plan_windows[key] = _DepthPlanWindows(raw, path.endswith(".md"))
+        return self.plan_windows[key]
 
     def legacy_sources(
         self, path: str, revision: str | None, assessment_source: str | None,
@@ -1792,22 +1849,149 @@ class _DepthCitations:
             return path in references
         return f"{path}#{context.unit_id.decode()}" in references
 
-    def external_group_applies(self, context: _DepthPlanContext, event_type: str) -> bool:
-        group = _DEPTH_EXTERNAL_GROUP.search(context.enclosure)
-        if group is None:
-            return False
-        count, path = int(group[1]), group[2]
-        key = path, context.revision, count
+    @staticmethod
+    def group_declaration(enclosure: bytes) -> tuple[str, re.Match[bytes]] | None:
+        for kind, pattern in (
+            ("manifest", _DEPTH_EXTERNAL_GROUP),
+            ("owner_ranges", _DEPTH_NUMBERED_GROUP),
+            ("fixture", _DEPTH_FIXTURE_GROUP),
+        ):
+            if declaration := pattern.search(enclosure):
+                return kind, declaration
+        return None
+
+    def external_group_members(
+        self, context: _DepthPlanContext, declaration: tuple[str, re.Match[bytes]],
+    ) -> frozenset[str]:
+        revision = context.revision
+        if revision is None:
+            return frozenset()
+        kind, match = declaration
+        if kind == "fixture":
+            contract = match[2] + b"_contracts.json"
+            if not re.search(rb"(?m)^-[ \t]+" + re.escape(contract) + rb"[ \t]*\r?$", context.enclosure):
+                return frozenset()
+        key = kind, revision, match.groups()
         if key not in self.external_groups:
-            raw = self.read(path.decode(), context.revision)
             try:
-                members = _strict_json(raw)["families"] if raw is not None else ()
-                events = frozenset(row["event_type"] for row in members)
-                valid = len(events) == len(members) == count and all(isinstance(event, str) for event in events)
-            except (TypeError, ValueError, KeyError):
-                events, valid = frozenset(), False
-            self.external_groups[key] = events if valid else frozenset()
-        return event_type in self.external_groups[key]
+                if kind == "owner_ranges":
+                    members = self.owner_range_members(revision, *map(int, match.groups()))
+                elif kind == "fixture":
+                    count = 6 if match[1] == b"six" else int(match[1])
+                    members = self.fixture_members(revision, match[2].decode(), count)
+                else:
+                    members = self.manifest_members(revision, match[2].decode(), int(match[1]))
+            except (ValueError, KeyError, TypeError):
+                members = frozenset()
+            self.external_groups[key] = members
+        members = self.external_groups[key]
+        excepted = frozenset(
+            event.decode() for match in _DEPTH_GROUP_EXCEPTIONS.finditer(context.window.lower())
+            for event in re.findall(_DEPTH_QUOTED_EVENT, match[1])
+        )
+        return members - excepted if excepted <= members else frozenset()
+
+    def manifest_members(self, revision: str, path: str, count: int) -> frozenset[str]:
+        rows = _strict_json(self.read(path, revision) or b"null")["families"]
+        events = frozenset(row["event_type"] for row in rows)
+        if len(events) == len(rows) == count and all(_DEPTH_EXACT_EVENT.fullmatch(event) for event in events):
+            return events
+        return frozenset()
+
+    def fixture_members(self, revision: str, prefix: str, count: int) -> frozenset[str]:
+        members = self.manifest_members(revision, prefix + "_contracts.json", count)
+        fixtures = _strict_json(self.read(prefix + "_fixtures.json", revision) or b"null")
+        positives = frozenset(row["event"]["event_type"] for row in fixtures["positives"])
+        return members if members == positives else frozenset()
+
+    def owner_range_members(
+        self, revision: str, count: int, cv_first: int, cv_last: int, sp_first: int, sp_last: int,
+    ) -> frozenset[str]:
+        if (cv_first, cv_last) != (sp_first, sp_last) or cv_last - cv_first + 1 != count:
+            return frozenset()
+        contracts = self.numbered_owner_events("Plans/Contracts_V0.md", revision, "CV", cv_first, cv_last)
+        storage = self.numbered_owner_events("Plans/storage-plan.md", revision, "SP", sp_first, sp_last)
+        if contracts == storage and len(contracts) == len(set(contracts.values())) == count:
+            return frozenset(contracts.values())
+        return frozenset()
+
+    def numbered_owner_events(
+        self, path: str, revision: str, prefix: str, first: int, last: int,
+    ) -> dict[int, str]:
+        raw = self.read(path, revision)
+        if raw is None:
+            return {}
+        doc = self.windows_for(path, revision, raw)
+        prefix_bytes = prefix.encode() + b"-"
+        events = {}
+        for heading, unit in doc.units.items():
+            if not unit.startswith(prefix_bytes):
+                continue
+            number = int(unit[len(prefix_bytes):])
+            if not first <= number <= last:
+                continue
+            match = re.match(rb"^" + unit + rb" - " + _DEPTH_QUOTED_EVENT + rb"(?=\s|$)", doc.headings[heading][2])
+            if match is None or number in events:
+                return {}
+            events[number] = match[1].decode()
+        return events
+
+    def certified_checkpoint_applies(self, context: _DepthPlanContext, section: bytes) -> bool:
+        revision = context.revision
+        if revision is None or section not in (b"P4", b"P5", b"P6", b"P7", b"P8"):
+            return False
+        if section == b"P5" and (roots := _DEPTH_PROJECTION_ROOTS.search(context.enclosure)):
+            path = str(PurePosixPath(_DEPTH_CERTIFIED_PROTOCOL).parent / roots[1].decode())
+            key = path, revision
+            if key not in self.certified_projections:
+                self.certified_projections[key] = self.certified_projection_branch(path, revision)
+            if self.certified_projections[key]:
+                return True
+        if revision not in self.certified_adoptions:
+            storage = "Plans/storage-plan.md"
+            raw = self.read(storage, revision)
+            self.certified_adoptions[revision] = False
+            if raw is not None:
+                doc = self.windows_for(storage, revision, raw)
+                owners = [index for index, unit in doc.units.items() if unit == b"SP-317"]
+                if len(owners) == 1:
+                    _, body = doc.section(owners[0])
+                    reference = rb"(?m)^-[ \t]+" + re.escape(_DEPTH_CERTIFIED_PROTOCOL.encode()) + rb"[ \t]*\r?$"
+                    self.certified_adoptions[revision] = bool(
+                        re.search(reference, body) and _DEPTH_CERTIFIED_ADOPTION.search(body)
+                    )
+        return self.certified_adoptions[revision]
+
+    def certified_projection_branch(self, path: str, revision: str) -> bool:
+        try:
+            schema = _strict_json(self.read(path, revision) or b"null")
+            defs = schema["$defs"]
+            schema_id = schema["$id"]
+
+            def points_to(node: dict[str, Any], target: str) -> bool:
+                ref = node.get("$ref")
+                fragment = f"#/$defs/{target}"
+                return ref in (fragment, schema_id + fragment)
+
+            checkpoint = defs["Checkpoint"]
+            root = defs["StorageProjection"]
+            if (not checkpoint["properties"]["schema_id"]["const"]
+                or "record" not in root["required"]
+                or not points_to(root["properties"]["record"], "Projection")):
+                return False
+            branch = defs["CertifiedProjection"]
+            if (sum(points_to(choice, "CertifiedProjection") for choice in defs["Projection"]["oneOf"]) != 1
+                or "original_event" not in branch["required"]
+                or not points_to(branch["properties"]["original_event"], "TypedCertifiedEvent")):
+                return False
+            constraints = [
+                part["properties"]["event_type"]["const"]
+                for part in defs["TypedCertifiedEvent"]["allOf"]
+                if "event_type" in part.get("properties", {})
+            ]
+            return constraints == ["goal_run.certified"]
+        except (ValueError, KeyError, AttributeError, TypeError):
+            return False
 
     def foreign_family(self, text: bytes, forms: tuple[bytes, ...], *, prose: bool = False) -> bool:
         if self.registered_spellings is None:
@@ -1881,21 +2065,40 @@ def _depth_cell_passes(
         for context in citations.verified_contexts(path, item, assessment_revision, maintenance_source, assessment_source):
             if declared_id is not None and context.unit_id != declared_id:
                 continue
+            if declaration := citations.group_declaration(context.enclosure):
+                if (
+                    criterion == "positive_negative_oracles"
+                    and event_type in citations.external_group_members(context, declaration)
+                ):
+                    return True
+                continue
             if context.shared_members is not None:
                 if event_type.encode().lower() in context.shared_members:
                     return True
                 continue
             heading, window = context.heading.lower(), context.window.lower()
+            enclosure = context.enclosure.lower()
+            if path == _DEPTH_CERTIFIED_PROTOCOL:
+                section = _DEPTH_PROTOCOL_SECTION.match(context.heading)
+                protocol_label = declared.strip().encode() if isinstance(declared, str) else b""
+                if _DEPTH_PROTOCOL_LABEL.fullmatch(protocol_label) and (section is None or section[1] != protocol_label):
+                    continue
+                if (
+                    criterion == "consumers_checkpoints" and event_type == "goal_run.certified"
+                    and section is not None and citations.certified_checkpoint_applies(context, section[1])
+                ):
+                    return True
+                window = _DEPTH_SHARED_PROJECTION_ID.sub(b"", window)
+                enclosure = _DEPTH_SHARED_PROJECTION_ID.sub(b"", enclosure)
             if _depth_names_family(heading + b"\n" + window, forms):
                 return True
             if (
                 not citations.foreign_family(heading, forms)
                 and (declared_id is not None or not citations.foreign_family(window, forms, prose=True))
                 and (
-                    _depth_names_family(context.enclosure.lower(), forms)
+                    _depth_names_family(enclosure, forms)
                     or any(_depth_names_family(unit.lower(), forms) for unit in context.referenced_by)
                     or citations.referenced_contract(path, context, event_type)
-                    or citations.external_group_applies(context, event_type)
                 )
             ):
                 return True
