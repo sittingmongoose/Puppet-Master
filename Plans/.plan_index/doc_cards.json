@@ -2162,7 +2162,7 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 16871,
+      "line_count": 16875,
       "path": "Plans/Automated_Testing_System.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -2485,7 +2485,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "e6dac8c9307329992fe306a2c81537268401916cf430e2129607a20cbbd4b803",
+      "sha256": "7fc3d57690a18d4a4d51d446e506a5cc0cd2e962aaab374fc144e5b30d3a16b3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 211,
@@ -17887,7 +17887,7 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 3809,
+      "line_count": 3812,
       "path": "Plans/Progression_Gates.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -17966,7 +17966,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "fe2fbfd2a6764a2da8567c4caf1f656992da2b8a5a13db1e977b5d295aa97a82",
+      "sha256": "e0c17be6f9b0176eb922a28906c0f22c5e7bacb2c881945cf004f04b4961f06c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 61,
@@ -23306,7 +23306,7 @@
         "motion_evidence_gap_or_false_certification",
         "raw_derived_identity_or_provenance_fabrication"
       ],
-      "sha256": "218f94b93fc130afcb2ab46ca79caabfc512b1239472afe02fe2f6ac7fa1d66c",
+      "sha256": "491e180ba1912d95998b97ba8b438719fdc9cf985d745501f16e8522ae36ce48",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 29
@@ -25370,7 +25370,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T22:53:38Z",
+  "generated_at_utc": "2026-12-02T22:57:57Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

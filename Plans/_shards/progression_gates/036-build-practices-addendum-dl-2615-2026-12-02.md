@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3697-L3809
+Source lines: L3697-L3812
 
-Source SHA256: `fe2fbfd2a6764a2da8567c4caf1f656992da2b8a5a13db1e977b5d295aa97a82`
+Source SHA256: `e0c17be6f9b0176eb922a28906c0f22c5e7bacb2c881945cf004f04b4961f06c`
 
 ---
 
@@ -47,21 +47,24 @@ canonical_text: >-
   2. Independent replay. Run PWIZ-125's independent replay on the single WorkNode that carries the PWIZ-114
   feature journey's compiled check binding under Plans/Plan_To_Node_Compilation.md. A fresh Verifier session that
   built none of the feature's units runs it on that WorkNode's final build after the builders finish and the
-  completed outputs of all sibling WorkNodes of that feature are joined. The TestRunReceipt identifies the journey
-  check, the final build and every joined sibling output. Cover the plan's relevant roles, failure paths, retries
+  completed outputs of all sibling WorkNodes of that feature are joined. It runs before the final review's reviewers
+  read, again after any later change to that build, and whenever the final review starts over, even on the same
+  commit. The TestRunReceipt identifies the journey check, the final build by its commit and every joined sibling
+  output. A replay of an earlier build or an earlier review supplies no pass. Cover the plan's relevant roles, failure paths, retries
   and timing, or the journey's own action, result and second look when the plan names none. The feature summary records when the fresh session used the same model because only one model was
   available. Author self-checks and green unit checks alone cannot pass. If a required capability is truly absent,
   record ATS-004's test capability blocker and the non-terminal blocked result under ATS-027, and keep both for
   normal progression. An exact ATS-005 exception, as PWIZ-117 and PWIZ-125 specify, may settle the affected work
-  only through the owning exception path and supplies no passing receipt, passing replay or ordinary verified
-  transition.
+  only through the owning exception path, once the controller issues that result under EP-1120, and supplies no
+  passing receipt, passing replay or ordinary verified transition.
 
   3. Diff audit. Deterministically check every builder change before accepting test receipts. Fail an edit to a
   protected test harness or helper, an assertion weakened or skipped, an error check disabled, or a new silencing
   switch. A lint suppression, type-checker ignore, compiler warning allowance, test skip or expected-failure marker
   is a silencing switch. A change of this kind passes this check only if the frozen plan named the check it silences
-  and the place before the build (PWIZ-119), or a non-builder accepted the exact change during the build and the
-  receipt records who accepted it. This acceptance grants no authority to edit or waive a bound rule fixture
+  and the place before the build and the change's unit names it (PWIZ-119), or a non-builder accepted the exact
+  change during the build and the receipt records who accepted it. For a silencing switch, that non-builder is the
+  session that accepts checks under PWIZ-124. This acceptance grants no authority to edit or waive a bound rule fixture
   protected by ATS-401. The Verifier consumes the existing successor-plan route for that fixture. Changes that leave
   the checks intact pass.
 
@@ -79,7 +82,7 @@ canonical_text: >-
   decides whether the evidence shows the claimed consequence, as MS-200 specifies.
 gui_related: false
 gui_classification_reason: The gate produces machine-readable verification evidence and defines no visual surface.
-depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078"]
+depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124"]
 unblocks: []
 acceptance_criteria:
   - "Register a second app feature through the framework route, or through reserved names in a fixture with no framework route. The wall evidence passes a shared import and fails direct and re-exported cross-wall imports of values and types, naming the owner. Each wall check has a failing example and a legal neighbour."
@@ -120,4 +123,4 @@ negative_constraints:
 owner_hints: ["Plans/Progression_Gates.md", "Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Models_System.md", "Plans/Settings_System.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Progression_Gates.md#PG-017, ContractName:Plans/Progression_Gates.md#PG-018, ContractName:Plans/Progression_Gates.md#PG-021, ContractName:Plans/Progression_Gates.md#PG-022, ContractName:Plans/Progression_Gates.md#PG-023, ContractName:Plans/Progression_Gates.md#PG-028, ContractName:Plans/Progression_Gates.md#PG-031, ContractName:Plans/Progression_Gates.md#PG-033, ContractName:Plans/Progression_Gates.md#GATE-005, ContractName:Plans/Progression_Gates.md#GATE-010, ContractName:Plans/Progression_Gates.md#GATE-011, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-123, ContractName:Plans/Planning_Wizard.md#PWIZ-125, ContractName:Plans/Planning_Wizard.md#PWIZ-126, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-401, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Models_System.md#MS-200, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Planning_Wizard.md#PWIZ-124
