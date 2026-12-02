@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T02:14:32Z",
+  "generated_at_utc": "2026-12-02T05:37:51Z",
   "gui_related_units": {
     "count": 3947,
     "units": [
@@ -47947,6 +47947,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/GitHub_Integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/MCP_Integration.md"
       },
       {
@@ -48104,7 +48108,7 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 4340,
+        "count": 4343,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

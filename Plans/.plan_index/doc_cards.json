@@ -11787,7 +11787,7 @@
         "p1_security_release_supply_chain_hardening",
         "remote_cache_consumer_drift"
       ],
-      "sha256": "519547dabae0f94bb05309b14807c737a5fb5212974a1423a2070923635993e2",
+      "sha256": "b915bffb476b50f143b373bb94bc4b9b1100f96ae6c9189671e1864d253847eb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 42
@@ -25327,7 +25327,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T02:12:10Z",
+  "generated_at_utc": "2026-12-02T05:35:28Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
