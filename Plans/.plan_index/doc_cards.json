@@ -4819,7 +4819,7 @@
         "future RuntimeHostFamilyProfile and Kubernetes capability probes",
         "future RuntimeHostFamilyProfile capability and governor consumers"
       ],
-      "line_count": 10156,
+      "line_count": 10158,
       "path": "Plans/Containers_Registry_and_Unraid.md",
       "plan_unit_count": 110,
       "plan_unit_ids": [
@@ -5041,7 +5041,7 @@
         "unsafe_url_guess",
         "xml_shape_drift"
       ],
-      "sha256": "3add2ad93168c3dfe2d3cdf1ac5c2d54be2aec808791fffb353740a7bce62c8f",
+      "sha256": "ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 110
@@ -7216,7 +7216,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64243,
+      "line_count": 64246,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1016,
       "plan_unit_ids": [
@@ -8445,7 +8445,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "6e63ec6256de66974334edc7364e70db22290ab538917f836e9baa40346dbc7e",
+      "sha256": "ba9870af6929c402eb28c70381f46bd217483956bc6cf9d2727dd4b68a52becb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1016
@@ -9817,7 +9817,7 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15339,
+      "line_count": 15347,
       "path": "Plans/FileSafe.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -10070,7 +10070,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "3f49c33ec89513e38decd6a4abf73550a048dc5c74e3bb780be6d53dbe9e147d",
+      "sha256": "15b3827f0e72037c70eb17ca995bbfc55ec3310d3dca982ed41fd502c2e21c37",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -10247,7 +10247,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 54828,
+      "line_count": 54830,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11078,7 +11078,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "513c303e267ac97acb6b45527941ad4a5764ff361d7ee6fc171e9f9ce299b1bd",
+      "sha256": "cd93264afef6cb6ed889a92ca6b04e538843a45635cd5fca3976c290e0d58f7b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -14890,7 +14890,7 @@
         "web_tool_search_site_reader",
         "worktree_config_cleanup_boundary"
       ],
-      "sha256": "9a3c9eab6dca8d49718d67a4ffafb9711d5f4ca95d26f3a195bb33e20ee19e9f",
+      "sha256": "ea2ceff9451617d178277325c7648ba747d18e31597ad54108f6e859c8adb7f4",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 163
@@ -25332,7 +25332,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T06:34:56Z",
+  "generated_at_utc": "2026-12-02T07:29:45Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

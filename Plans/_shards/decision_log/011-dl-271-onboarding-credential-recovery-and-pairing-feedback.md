@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64243
+Source lines: L28747-L64246
 
-Source SHA256: `6e63ec6256de66974334edc7364e70db22290ab538917f836e9baa40346dbc7e`
+Source SHA256: `ba9870af6929c402eb28c70381f46bd217483956bc6cf9d2727dd4b68a52becb`
 
 ---
 
@@ -35208,15 +35208,15 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   On 2026-12-01 at 1:41 PM EST, Jared answered card CEN1 ("Sensitive files during an interview") with option C, quoted: "Jared, 2026-12-01 1:41 PM EST, card CEN1 = C: No standing switch, but one approval per reading, with a reason, an expiry and a receipt."
 
-  The decision in plain words: during the interview that gathers requirements there is no standing switch of any kind. Each read of a sensitive file asks the person once, names the file and the reason, expires, and leaves a receipt in the log. The two settings that could relax the guard for an interview are retired: the Settings switch "Allow sensitive files during interview" (safety.protection.interview-relax in the canonical settings inventory, default off) and the interview's own research-phase option (InterviewFileSafeConfig.allow_sensitive_file_read, default true for research today). InterviewFileSafeConfig stays live: it keeps strict_file_guard, reached through InterviewGuiConfig.filesafe; strict_file_guard governs write-scope strictness rather than sensitive reads, relaxed write-scope strictness requires explicit interview configuration, and the field defaults false when no plan exists. No stored setting relaxes the security filter for an interview.
+  The decision in plain words: a requirements interview offers no standing allowance for sensitive reads. Each read of a sensitive file asks the person once, names the file and the reason, expires, and leaves a receipt in the log. The two settings that could authorize sensitive reads during an interview are retired: the Settings switch "Allow sensitive files during interview" (safety.protection.interview-relax in the canonical settings inventory, default off) and the interview's own research-phase option (InterviewFileSafeConfig.allow_sensitive_file_read, default true for research today). InterviewFileSafeConfig stays live: it keeps strict_file_guard, reached through InterviewGuiConfig.filesafe; strict_file_guard can soften write-scope advisory reporting after a valid enforcement baseline exists. This requires explicit interview configuration, and the field defaults false when no plan exists. Missing authoritative inputs fail closed. Only the per-read approval authorizes a sensitive read.
 
-  The rule that guards relax only for verification checks gains a second named exception, so it stays literally true where it is written. The exception is one SensitiveReadApproval per read, minted and defined once in F2-129: it names the file, states the reason, expires, and leaves a receipt in the log. Every live copy of the rule takes the same carve-out: the AutoDecision in section 12.6, F2-105's negative constraint, and F2-113's canonical_text and negative constraint.
+  The rule that guard enforcement can loosen only for scoped verification allowances gains a second named exception. The exception is one SensitiveReadApproval per read, minted and defined once in F2-129: it names the file, states the reason, expires, and leaves a receipt in the log. Every live copy of the rule takes the same carve-out: the AutoDecision in section 12.6, F2-105's negative constraint, and F2-113's canonical_text and negative constraint.
 
-  Why: FileSafe already says a guard loosens only for verification_gate, and the interview settings that loosen it are the losing side. The answer closes both interview routes instead of one, and an interview works from the operator's answers rather than from secret bytes; the cost is one approval per config file an interview needs.
+  Why: FileSafe limits guard enforcement exceptions to scoped verification allowances and now adds per-read approval for interviews. Both standing sensitive-read routes retire. An interview can work from the operator's answers, with one approval required each time it needs to read a sensitive file.
 
   What it supersedes: F2-036's allow_during_interview default, F2-043's interview-scoped allowance, F2-129's default-true allow_sensitive_file_read, F2-136's interview policy toggle, and F2-149's and F2-163's scoped relaxation configuration, not F2-113's fixed operation values and not the verification rule. Nothing in FileSafe section 11.4 changes: in verification a destructive command still needs a scoped operator override with realm, operator identity, reason, scope, expiry, audit event and receipt, which is thinspec-fix's TS-CON1 rule. A SensitiveReadApproval is never a substitute for that override.
 
-  Affected units: F2-036, F2-043, F2-102, F2-105, F2-113, F2-121, F2-129, F2-136, F2-149 and F2-163 in Plans/FileSafe.md, F3-441's inventory row safety.protection.interview-relax in Plans/settings_inventory.json and its six id enumerations in Plans/settings_system_contracts.schema.json. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c. The generated shards under Plans/_shards/ are rebuilt, not hand-edited.
+  Affected units: F2-036, F2-042, F2-043, F2-064, F2-065, F2-067, F2-102, F2-105, F2-113, F2-121, F2-127, F2-129, F2-136, F2-149 and F2-163 in Plans/FileSafe.md, F3-441's inventory row safety.protection.interview-relax in Plans/settings_inventory.json and its six id enumerations in Plans/settings_system_contracts.schema.json. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c. The generated shards under Plans/_shards/ are rebuilt, not hand-edited.
 gui_related: true
 gui_classification_reason: The Settings switch disappears from the FileSafe section, and an interview now shows one approval per sensitive read.
 split_recommended: false
@@ -35225,7 +35225,7 @@ unblocks: []
 acceptance_criteria:
 - Neither SecurityFilterConfig nor InterviewFileSafeConfig offers a standing sensitive-read allowance for interviews. Active Settings rows and their allowed ID enumerations exclude safety.protection.interview-relax.
 - A sensitive read during an interview is allowed only for one SensitiveReadApproval that names the file and the reason, expires, and leaves a receipt in the log.
-- Every live copy of the rule that guards relax only for verification states the second named exception, and none claims exemption for normal operations.
+- Guard enforcement can loosen only for scoped verification allowances under FileSafe section 11.4 or a single approved interview sensitive read. Explicit strict_file_guard configuration affects advisory reporting after a valid enforcement baseline is in place.
 - FileSafe section 11.4 and the verification destructive-command override are unchanged.
 - Keep safety.protection.interview-relax in retired_input_ids as a tombstone. Tombstones, migration and compatibility notes, and decisions may name the retired settings and UI message.
 - No earlier Decision_Log entry is rewritten.
@@ -35264,7 +35264,7 @@ preserved_exact_tokens:
 negative_constraints:
 - "Do not add a standing switch, setting or default that allows sensitive reads during an interview."
 - "Do not relax the destructive-command override in verification: a verification destructive command still needs its scoped operator override (FileSafe 11.4), and TS-CON1 stands."
-- "Do not keep an interview-only relax switch in Settings or in InterviewFileSafeConfig; the per-read approval is the only route."
+- "The per-read approval is the only route for sensitive interview reads. Keep standing sensitive-read allowances out of Settings and InterviewFileSafeConfig."
 - "Do not rewrite any earlier Decision_Log entry; this entry records one answer."
 - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
 owner_hints:
@@ -35288,20 +35288,20 @@ canonical_text: |-
 
   The decision in plain words: the encrypted secrets file stays exactly as the backup plan already writes it down. It is separately opted in, chosen by a person, allowed only inside a whole-server backup, never inside a single project's backup, never on by default, and never a side effect of an ordinary backup or of signing in on another machine. Ordinary backups exclude secret bytes. Normal restore creates non-secret profile placeholders and a readiness checklist for sign-in under BRS-003.
 
-  The architecture rule is rewritten to name this one exception rather than to lose its force. The persistence rule keeps its absolute shape and adds the exception with the same three limits. The rewrite lands on every live copy of the rule: INV-002's allowed-persistence line and AI-006's canonical_text and negative constraint in Plans/Architecture_Invariants.md, the no_secrets_in_storage policy rule and DP-030, whose canonical_text, negative constraint and acceptance criterion all carry the exception, in Plans/Decision_Policy.md, the Credential store glossary entry with G-018 in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, which BRS-003 itself depends on, and the API Key Storage note with N2-069 in Plans/newtools.md.
+  The architecture rule is rewritten to name this one exception rather than to lose its force. The persistence rule keeps its absolute shape and adds the exception with the same three limits. The rewrite lands on every live copy of the rule: INV-002's allowed-persistence line and AI-006's canonical_text and negative constraint in Plans/Architecture_Invariants.md, the no_secrets_in_storage policy rule and DP-030, whose canonical_text, negative constraint and acceptance criterion all carry the exception, in Plans/Decision_Policy.md, the Credential store glossary entry with G-018 in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, which BRS-003 itself depends on, the API Key Storage note with N2-069 in Plans/newtools.md, and both store-scope tables and SP-066 in Plans/storage-plan.md.
 
   Why: this is what the plans already say, and it is the only one of the three options that gains machine recovery without weakening the default. Cost: the absolute rule has to be rewritten, and a stolen backup file becomes a credential risk.
 
   What it supersedes: the exclusive wording of the OS-credential-store rule only. BRS-003's PortableSecretEnvelope contract, its RecoveryKeyRecord and ciphertext-integrity requirements, the ordinary placeholder restore path, and the S11 rule that no key, token, CLI-profile or pairing transfer rides Settings copies, Saved setups or Starters are unchanged; the backup plan needs no edit for this answer.
 
-  Affected units: AI-006 and INV-002 in Plans/Architecture_Invariants.md, DP-030 and PolicyRule: no_secrets_in_storage in Plans/Decision_Policy.md, G-018 and the Credential store entry in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, N2-069 in Plans/newtools.md, and BRS-003 as the owner of the exception in Plans/Backup_Restore_System.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
+  Affected units: AI-006 and INV-002 in Plans/Architecture_Invariants.md, DP-030 and PolicyRule: no_secrets_in_storage in Plans/Decision_Policy.md, G-018 and the Credential store entry in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, N2-069 in Plans/newtools.md, SP-066 and both store-scope tables in Plans/storage-plan.md, and BRS-003 as the owner of the exception in Plans/Backup_Restore_System.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
 gui_related: true
 gui_classification_reason: The opt-in envelope, its selection and its recovery-key handling are visible restore and backup choices; nothing new appears.
 split_recommended: false
-depends_on: [BRS-003, AI-006, DP-030, G-018, N2-069, SSYS-008]
+depends_on: [BRS-003, AI-006, DP-030, G-018, N2-069, SP-066, SSYS-008]
 unblocks: []
 acceptance_criteria:
-- INV-002, AI-006, the no_secrets_in_storage rule, DP-030's canonical_text, negative constraint and acceptance criterion, the Credential store entry, G-018, SSYS-008 and N2-069 all keep the one-place rule and name the separately opted-in whole-server envelope as its only exception.
+- INV-002, AI-006, the no_secrets_in_storage rule, DP-030's canonical_text, negative constraint and acceptance criterion, the Credential store entry, G-018, SSYS-008, N2-069, SP-066 and both store-scope tables all keep the one-place rule and name the separately opted-in whole-server envelope as its only exception.
 - The exception applies only to a whole-server backup and requires separate opt-in. A single project's backup cannot carry it, and an ordinary backup never creates it as a side effect.
 - BRS-003 is unchanged and remains the owner of the envelope contract.
 - No earlier Decision_Log entry is rewritten.
@@ -35317,6 +35317,7 @@ implementation_surfaces:
 - Plans/Glossary.md
 - Plans/Settings_System.md
 - Plans/newtools.md
+- Plans/storage-plan.md
 node_compile_hint:
   mode: owner_decision_contract
   create_worknodes: false
@@ -35345,10 +35346,11 @@ owner_hints:
 - Plans/Glossary.md
 - Plans/Settings_System.md
 - Plans/newtools.md
+- Plans/storage-plan.md
 - Plans/Backup_Restore_System.md
 ```
 
-ContractRef: ContractName:Plans/Architecture_Invariants.md#INV-002, ContractName:Plans/Backup_Restore_System.md#BRS-003, ContractName:Plans/Decision_Policy.md#DP-030, ContractName:Plans/Settings_System.md#SSYS-008, ContractName:Plans/newtools.md#N2-069
+ContractRef: ContractName:Plans/Architecture_Invariants.md#INV-002, ContractName:Plans/Backup_Restore_System.md#BRS-003, ContractName:Plans/Decision_Policy.md#DP-030, ContractName:Plans/Settings_System.md#SSYS-008, ContractName:Plans/newtools.md#N2-069, ContractName:Plans/storage-plan.md#SP-066
 
 ### DL-2610 - C-CENSUS: a project is described with the doing-words, and the summary-words retire
 
@@ -35368,7 +35370,7 @@ canonical_text: |-
 
   Why: the glossary is the canonical owner of these two field names and already fixes the doing-words, while the project_summary enums share not one member with them, so a validator or help entry built from one rejects every value the other produces. Two words for one state on screens the operator actually reads is the fault being closed.
 
-  What it supersedes: the summary-word value sets of project_summary and the two passages that restate them. It does not supersede the blocked-owner taxonomy, the escalation ladder, resurfacing and aging rules, or any health value.
+  What it supersedes: the summary-word value sets of project_summary, the two passages that restate them, and DL-236/B5's primary badge and row status selection for real Projects. The title-bar switcher uses the same owner project_summary activity_state and attention_state as the Projects cards for visible and accessible state. The B5 Unsaved changes cue stays secondary, and the fixed No project row retains its own app-workspace cues. The blocked-owner taxonomy, escalation ladder, resurfacing and aging rules, and health values keep their existing owners.
 
   Affected units: F3-123, F3-661 and F3-668 in Plans/FinalGUISpec.md, SP-045 in Plans/storage-plan.md, DPP-015 in Plans/Document_Packaging_Policy.md, and G-014 in Plans/Glossary.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
 gui_related: true
@@ -35379,6 +35381,7 @@ unblocks: []
 acceptance_criteria:
 - Every live project status or urgency value set names the doing-words and no summary word.
 - Project summary rows, cards, badges, help and notification copy read the same two lists the glossary fixes.
+- The title-bar switcher uses the same visible and accessible Project state as the cards. An open Project with nothing running and nothing waiting on anyone shows Ready. Unsaved changes remains secondary and the No project row keeps its app-workspace cues.
 - Allowed project activity and urgency values exclude the retired summary words in their former roles. Tombstones, migration and compatibility notes, and decisions may name those retired values.
 - Archived applies only to archived projects. An open project with nothing running and nothing waiting on anyone is ready. A project awaiting a response remains waiting even with no current run.
 - The escalation ladder, attention-item severity and lifecycle words are untouched.
@@ -35459,7 +35462,7 @@ canonical_text: |-
 
   What it supersedes: the recording-stop rule for needs_review and the review-skipped commit outcome, nothing else. The needs_review state, its entry and clear conditions, the Docker Manager warning, and the PM-owned path set stay in force. A successful local commit records commit_status as committed and retains needs_review until the defined review-clear event. Both automatic and one-click push wait for that event and the existing push checks.
 
-  Affected units: CRAU-053, CRAU-065 and CRAU-066 in Plans/Containers_Registry_and_Unraid.md, and N2-146 with the Result payload minima enum in Plans/newtools.md. Every ref is Plans/<Doc>.md:<line> at 58d1b7c2d4ca912f9aff2375ee126f991b6b221a.
+  Affected units: CRAU-053, CRAU-063, CRAU-064, CRAU-065, CRAU-066, CRAU-070 and CRAU-097 in Plans/Containers_Registry_and_Unraid.md, and N2-146 with the Result payload minima enum in Plans/newtools.md. Every ref is Plans/<Doc>.md:<line> at 58d1b7c2d4ca912f9aff2375ee126f991b6b221a.
 gui_related: true
 gui_classification_reason: Docker Manager keeps showing the review warning while the local recording proceeds; only the publish control waits.
 split_recommended: false

@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L724-L840
+Source lines: L724-L841
 
-Source SHA256: `3add2ad93168c3dfe2d3cdf1ac5c2d54be2aec808791fffb353740a7bce62c8f`
+Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
 
 ---
 
@@ -58,6 +58,7 @@ The template-repo status row MUST use one canonical state model:
 - After successful image publish, Puppet Master generates or updates the managed XML artifacts.
 - If managed publishing is enabled and validation passes, Puppet Master MAY auto-commit the change by default.
 - `needs_review` is entered when required review fields are missing (`support_url`, `overview_markdown`, `icon_source`) or when existing XML cannot be mapped safely without preserving passthrough content.
+- Successful initial setup and revalidation apply the same content review check. Outstanding review selects `needs_review`, preserves any local commit and keeps the Docker Manager warning and the hold on automatic and one-click push. With review clear, use the managed diff and pending managed commit to choose the state as below.
 - `needs_review` is cleared only when a regeneration pass or explicit user save produces a template/profile with all review-required fields present and no unmapped-field warning remains.
 - When `needs_review` clears, the next state is:
   - `dirty_uncommitted` if managed changes are still uncommitted

@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2882-L13406
+Source lines: L2886-L13414
 
-Source SHA256: `3f49c33ec89513e38decd6a4abf73550a048dc5c74e3bb780be6d53dbe9e147d`
+Source SHA256: `15b3827f0e72037c70eb17ca995bbfc55ec3310d3dca982ed41fd502c2e21c37`
 
 ---
 
@@ -3573,7 +3573,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: FileSafe configuration uses the Settings ladder once, with the one filesafe.enabled/Protect
-  files and commands switch and owner policy subsettings. Existing filesafe.project_scope_overrides is a compatibility
+  files and commands switch and owner policy subsettings. Configure filesafe.verification_gate_exemptions
+  for readonly verification tools as input to section 11.4's narrower baseline or test-fixture allowance,
+  with scope and admission checks still in force. A blocked destructive verification command requires
+  the authenticated, scoped operator grant and a current override receipt bound to that command under
+  section 11.4. Existing filesafe.project_scope_overrides is a compatibility
   input to declared Project own values, not a second precedence engine. Remote Project roots and application
   chat/granted working roots carry actual Host/Environment and scope identity under F2-213.
 gui_related: true
@@ -5945,7 +5949,7 @@ preserved_exact_tokens:
 - "normal"
 - "Verification gate detection"
 negative_constraints:
-- "Guards may loosen only for verification_gate operations and for one approved sensitive read during an interview, never for normal operations."
+- "Guard enforcement may loosen only for scoped verification_gate allowances under section 11.4 and for one approved sensitive read during an interview, never for normal operations."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -6346,8 +6350,8 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Resolved FileSafe request metadata uses ExecutionRequest.env_vars only, does not add a tags
   field, and PUPPET_MASTER_OPERATION_TYPE values are fixed to normal by default,
-  verification_gate, and interview, with guard loosening allowed only for verification_gate and
-  for one approved sensitive read during an interview, never for normal.
+  verification_gate, and interview. Guard enforcement may loosen only for scoped verification_gate
+  allowances under section 11.4 and for one approved sensitive read during an interview, never for normal.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request metadata and operation type constraints.
@@ -6383,7 +6387,7 @@ preserved_exact_tokens:
 - "puppet-master-rs/src/types/execution.rs"
 negative_constraints:
 - "Do not add a tags field to ExecutionRequest metadata."
-- "Guards may loosen only for verification_gate and for one approved sensitive read during an interview, and never for normal."
+- "Guard enforcement may loosen only for scoped verification_gate allowances under section 11.4 and for one approved sensitive read during an interview, and never for normal."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -7294,9 +7298,9 @@ canonical_text: >-
   the reason, with an expiry and a receipt in the log. The actual read boundary consumes the
   approval once under section 11.3. A denial ends that reading. The
   `InterviewGuiConfig.filesafe` field holds `InterviewFileSafeConfig` with only `strict_file_guard`.
-  Relaxing write-scope strictness
-  requires explicit InterviewGuiConfig and InterviewFileSafeConfig configuration, with the existing
-  false default when no plan exists. The write-scope control preserves the fail-closed baseline.
+  Softening write-scope advisory reporting requires explicit InterviewGuiConfig and
+  InterviewFileSafeConfig configuration and a valid enforcement baseline, with the existing false
+  default when no plan exists. Missing authoritative inputs fail closed.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend interview FileSafe config boundary rather than visual layout.
