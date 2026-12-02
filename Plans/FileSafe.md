@@ -2252,7 +2252,7 @@ impl BaseRunner {
             let extension = path.extension().and_then(|value| value.to_str()).map(str::to_ascii_lowercase);
             if matches!(extension.as_deref(), Some(
                 "rs" | "ts" | "js" | "py" | "go" | "java" | "cs" | "php" | "rb" | "md"
-                    | "yaml" | "yml" | "json" | "toml" | "txt" | "sql" | "sh" | "bash"
+                    | "yaml" | "yml" | "json" | "jsonl" | "toml" | "txt" | "sql" | "sh" | "bash"
             )) {
                 paths.push(path);
             }
