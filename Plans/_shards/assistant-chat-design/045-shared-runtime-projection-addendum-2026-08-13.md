@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3747-L23173
 
-Source SHA256: `933a471979c5f834d0754116479717dd696123c00e3ac07b90d37fc358bac362`
+Source SHA256: `6b9fd49dc453cb16df5e45675980dfd50d3030943bebee4274e0ccee9116993b`
 
 ---
 
@@ -1741,7 +1741,7 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: The plan strategy sidecar is a visible Assistant Chat GUI control on the Plan and Deep Plan entries, offering Quick, Standard and Thorough under Plan with Standard the default and Thorough, Exhaustive and BrainStorm under Deep Plan with Thorough the default (APR-002, F3-531); the retired Plan Thoroughness enum is not rendered.
 gui_related: true
-gui_classification_reason: Plan Thoroughness is a visible Assistant Chat GUI control.
+gui_classification_reason: The Plan strategy sidecar is a visible Assistant Chat GUI control.
 depends_on: [ACD-032]
 unblocks: [ACD-036, ACD-037]
 acceptance_criteria:
