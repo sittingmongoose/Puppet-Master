@@ -165493,7 +165493,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T05:45:29Z",
+  "generated_at_utc": "2026-12-02T06:16:52Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -280833,8 +280833,8 @@
       "source_location": {
         "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
         "heading_level": 3,
-        "heading_line": 1186,
-        "line": 1188,
+        "heading_line": 1197,
+        "line": 1199,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280850,8 +280850,8 @@
       "source_location": {
         "heading": "PLS-018 - external_issue_closure",
         "heading_level": 3,
-        "heading_line": 1253,
-        "line": 1255,
+        "heading_line": 1264,
+        "line": 1266,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280884,8 +280884,8 @@
       "source_location": {
         "heading": "PLS-020 - Assistant Deep Plan Run-Scoped Ledger Profile",
         "heading_level": 3,
-        "heading_line": 1339,
-        "line": 1341,
+        "heading_line": 1350,
+        "line": 1352,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280901,8 +280901,8 @@
       "source_location": {
         "heading": "PLS-021 - Deep Plan Conversion, Promotion, And Shared Question Registry",
         "heading_level": 3,
-        "heading_line": 1403,
-        "line": 1405,
+        "heading_line": 1414,
+        "line": 1416,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280918,8 +280918,8 @@
       "source_location": {
         "heading": "Working Notebook Boundary Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1490,
-        "line": 1494,
+        "heading_line": 1501,
+        "line": 1505,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280935,8 +280935,8 @@
       "source_location": {
         "heading": "PLS-023 - External Research Landing Boundary",
         "heading_level": 3,
-        "heading_line": 1530,
-        "line": 1532,
+        "heading_line": 1541,
+        "line": 1543,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280952,8 +280952,8 @@
       "source_location": {
         "heading": "PLS-024 - Application Deep Plan Ledger Custody And Lineage",
         "heading_level": 3,
-        "heading_line": 1569,
-        "line": 1571,
+        "heading_line": 1580,
+        "line": 1582,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280969,8 +280969,8 @@
       "source_location": {
         "heading": "PLS-025 - Closure Re-Audit Records And Anchor-Scoped Evidence Hashes",
         "heading_level": 3,
-        "heading_line": 1635,
-        "line": 1637,
+        "heading_line": 1646,
+        "line": 1648,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280986,8 +280986,8 @@
       "source_location": {
         "heading": "PLS-026 - Legacy Audit Format Rule And Supplemental Closure Passes",
         "heading_level": 3,
-        "heading_line": 1711,
-        "line": 1713,
+        "heading_line": 1722,
+        "line": 1724,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -281003,8 +281003,8 @@
       "source_location": {
         "heading": "PLS-027 - Append-Only Audit Correction Records",
         "heading_level": 3,
-        "heading_line": 1845,
-        "line": 1847,
+        "heading_line": 1856,
+        "line": 1858,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -286358,8 +286358,8 @@
       "source_location": {
         "heading": "Notebook Research Assistance Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1564,
-        "line": 1568,
+        "heading_line": 1577,
+        "line": 1581,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -286375,8 +286375,8 @@
       "source_location": {
         "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
         "heading_level": 3,
-        "heading_line": 1623,
-        "line": 1625,
+        "heading_line": 1636,
+        "line": 1638,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -286409,8 +286409,8 @@
       "source_location": {
         "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 1684,
-        "line": 1686,
+        "heading_line": 1697,
+        "line": 1699,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",

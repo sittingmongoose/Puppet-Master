@@ -1096,6 +1096,17 @@ canonical_text: >-
   kind, project, revision and hash of each reference. A valid manifest with a reference into the wrong project
   fails that check. Compaction preserves forwarding or tombstone refs for every certified edge
   (PLS-015 and Plans/prd_planning_runtime_contracts.json cross_record_referential_integrity).
+
+  Open question (owner): PLS-015 and the PLS-019 runtime row require idempotent recovery effects and an auditable
+  repair. Should the recovery key use ledger_id and turn_id or a dedicated key? Should an exact retry return the
+  original result or a current recovery observation, and should it reuse the original receipt or record a separate
+  audit observation?
+
+  Open question (owner): PRDB-011 determines the resulting conflict states. What should OpenItemUpdate.change record
+  when first detection resolves automatically and both opened and resolved apply, or when an explicit reopen resolves
+  automatically and both reopened and resolved apply? When withdrawing a selected claim moves a standing resolution
+  into a block without explicit reopen, should opened extend to entry into a block or should updated extend to that
+  claim-driven change?
 gui_related: false
 gui_classification_reason: Ledger service storage and API boundaries are planning infrastructure contracts, not GUI presentation.
 depends_on: [PLS-002, PLS-015]

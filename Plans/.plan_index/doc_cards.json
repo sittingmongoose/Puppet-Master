@@ -17233,7 +17233,7 @@
         "scripts/pm-prd-planning-runtime-validate.py",
         "tests/test_pm_audit_closure.py"
       ],
-      "line_count": 1915,
+      "line_count": 1926,
       "path": "Plans/Planning_Ledger_System.md",
       "plan_unit_count": 27,
       "plan_unit_ids": [
@@ -17294,7 +17294,7 @@
         "source_loss",
         "vague_compile_output"
       ],
-      "sha256": "675228d25b984e10b8af85ec2007506f908c1925e2422831347ad3e7b9312739",
+      "sha256": "cf0b53793fc3679c1d0650102112f7dcf2476937297241db94e625ed2433c88a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 27
@@ -17763,7 +17763,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2161,
+      "line_count": 2174,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17799,7 +17799,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "430947e71ee1d6062053f81686ee225409924fa255e3025d3d70263a702def5a",
+      "sha256": "7721e309514771cf3e3d3bf310117b01fe7edc0f4abfe5a0200549fbad07a5ac",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25327,7 +25327,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T05:45:29Z",
+  "generated_at_utc": "2026-12-02T06:16:52Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

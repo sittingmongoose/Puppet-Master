@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1431-L1562
+Source lines: L1431-L1575
 
-Source SHA256: `430947e71ee1d6062053f81686ee225409924fa255e3025d3d70263a702def5a`
+Source SHA256: `7721e309514771cf3e3d3bf310117b01fe7edc0f4abfe5a0200549fbad07a5ac`
 
 ---
 
@@ -90,6 +90,19 @@ canonical_text: >-
   The ConflictRecord resolution_state blocked_requires_user_decision is a blocking conflict for approval.
   PLS-012 uses the same token in its planning-governance closure_status vocabulary. An Approved PRD Pack freezes the
   records it holds, an edit making a new draft.
+
+  Open question (owner): The runtime row names reopen_conflict, PRDB-024 defines the user resolve result, and
+  PRDB-011 requires the claims and outcome for the exact reopened revision. How does a caller select reopen, and
+  should its evidence reuse a reduction receipt or use a separately owned receipt?
+
+  Open question (owner): The PRDB-024 runtime row names resolution_hash as a key component, and CV-333 preserves
+  the original request, result and receipt on exact replay. Should the hash cover the normalized request or a
+  selected subset, which algorithm and encoding should it use, and should the audit carry resolution_reason
+  inline as well as referencing the original request?
+
+  Open question (owner): PRDB-011 fixes the 0.85 threshold, and PRDB-005 and the approval runtime contract bind
+  the pack version and report. Should approval check only the computed score or also persist it with an explicit
+  type and currentness binding?
 gui_related: true
 gui_classification_reason: PRD conflict review, scoring, and approval are user-visible Planning Wizard handoff surfaces.
 depends_on: [PRDB-005, PRDB-007, PRDB-008, PLS-015]

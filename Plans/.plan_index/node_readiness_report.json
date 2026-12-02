@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T05:47:58Z",
+  "generated_at_utc": "2026-12-02T06:19:21Z",
   "gui_related_units": {
     "count": 3947,
     "units": [
@@ -30470,8 +30470,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1186,
-          "line": 1188,
+          "heading_line": 1197,
+          "line": 1199,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -31350,8 +31350,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1623,
-          "line": 1625,
+          "heading_line": 1636,
+          "line": 1638,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31372,8 +31372,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1684,
-          "line": 1686,
+          "heading_line": 1697,
+          "line": 1699,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -48096,7 +48096,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "133b45614a15b96cc7eeba7049b586e498a0541bba0cf33d834ded4042587a26"
+        "recomputed_sha256": "80abce66d2842a8a32e43bba8ed53385e7385e080e113ea640bd5038ffbd17e8"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

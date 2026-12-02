@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L1490-L1524
+Source lines: L1501-L1535
 
-Source SHA256: `675228d25b984e10b8af85ec2007506f908c1925e2422831347ad3e7b9312739`
+Source SHA256: `cf0b53793fc3679c1d0650102112f7dcf2476937297241db94e625ed2433c88a`
 
 ---
 
