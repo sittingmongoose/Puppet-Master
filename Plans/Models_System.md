@@ -10720,7 +10720,7 @@ implementation_surfaces: [Plans/Models_System.md, Plans/Executor_Protocol.md, Pl
 node_compile_hint: {mode: model_settings_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Auditor audit-to-repair loop"

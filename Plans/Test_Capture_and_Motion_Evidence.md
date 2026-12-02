@@ -4518,10 +4518,13 @@ canonical_text: >-
   identity. Record the action timing and, for motion, the requested and effective cadence and the delivered
   frame range under TCME-002. Link each derived frame to its raw capture and exact source span under
   TCME-003. Preserve the applicable scenario coverage and capture health under TCME-007. Reject a visual
-  claim with the wrong target or capture window, dropped frames, or a trace with no pixels. Screen evidence counts
-  only when the film, its frame sheets and the passing assertions come from one capture at the tested commit, with
-  its effective cadence confirmed at the rate the recording recipe requires (PWIZ-124). A target that cannot film at
-  that rate follows PWIZ-117's missing-capability decision instead of counting a slower film. Never drive or film
+  claim with the wrong target or capture window, dropped frames, or a trace with no pixels. For screen work, a fresh
+  session that did not build the unit runs the accepted PWIZ-124 recording recipe unchanged. It confirms the build
+  and throwaway profile, films each permitted affected view and state, and asserts the item's result and second look
+  in code during that capture. Match the sheets' frames in order against the entire delivered-frame range. Screen
+  proof requires every frame, the passing assertions and the film from that one capture at the tested commit, with
+  its effective cadence confirmed at the recipe's required 60 fps. A target that cannot film at that rate follows
+  PWIZ-117's missing-capability decision. Never drive or film
   inside a view the product keeps outside automation on purpose; film the handoff into it and the return from it.
 
   Keep raw evidence and derived frames as separate artifacts. The TestRunReceipt links captured originals
@@ -4545,7 +4548,7 @@ implementation_surfaces: [Plans/Test_Capture_and_Motion_Evidence.md, Plans/Autom
 node_compile_hint: {mode: acceptance_evidence_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9 and A12; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9 and A12, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "TestCaptureService"
