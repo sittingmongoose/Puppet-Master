@@ -4,7 +4,7 @@ Source: `Plans/WorktreeGitImprovement.md`
 
 Source lines: L5905-L7892
 
-Source SHA256: `0d57c33889921984a9efc5d6d813e8b97b508581cb834729a21ad2639cb0aceb`
+Source SHA256: `ec35cf235b4fdb5ca8849671564b43df60b2840ed102b24c01f2ddfe894398bc`
 
 ---
 
@@ -893,9 +893,9 @@ command_payload_definitions:
         owner_result: local:WorktreeCleanupAssistantResultV1
       error_codes: [invalid_args, permission_denied, blocked_state_required, stale_projection, handler_unavailable, internal_error]
       disabled_reason_codes: [not_configured, permission_required, blocked_state_required, stale_projection]
+      # Repository-wide availability only. A dirty or untracked candidate folder is a per-folder
+      # skip reason counted in the result's kept, never a disabled reason for the sweep (DL-2612).
       owner_state_codes:
-        - {owner_state: dirty_worktree, code: blocked_state_required}
-        - {owner_state: untracked_files, code: blocked_state_required}
         - {owner_state: permission_denied, code: permission_required}
         - {owner_state: operation_in_progress, code: blocked_state_required}
       aliases: []
@@ -1963,7 +1963,7 @@ command_payload_definitions:
     WorktreeCleanupAssistantResultV1:
       fields:
         removed: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of eligible assistant worktree folders removed while preserving branches and commits"}
-        kept: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of assistant worktrees kept because no enabled rule matched or a W.7/W.8 protection applied"}
+        kept: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of assistant worktrees kept because no enabled rule matched, a W.7/W.8 protection applied, or the folder had tracked edits or untracked files (a per-folder skip, never a disabled reason for the sweep)"}
         unlinked: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of unlinked worktree folders left alone for Source Control or Doctor review"}
         receipt_ref: {type: ref, required: true, default: none, provenance: canon, source: "Plans/WorktreeGitImprovement.md#W-095 and Plans/Wiring_Matrix.production.json catalog.git_worktree_cleanup_assistant: dispatch receipt for the cleanup sweep"}
     WorktreePruneResultV1:

@@ -9814,7 +9814,7 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15484,
+      "line_count": 15531,
       "path": "Plans/FileSafe.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -10067,7 +10067,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "831990a43a669f3b311d7920f3069f7ac216d0982a5ce02a468889a36e32be04",
+      "sha256": "00aab00739de8ac66420a24eeeda0955e45e96702bdcffb27ffb2894fc705653",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -20693,7 +20693,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "0326b884bf5668ffece01abcc2eeaff71e952adf3ac93005420f032581fa4a9b",
+      "sha256": "7716b9e48d8363c3aad12462e9ba0996ee2ce6a575e4153be14803f00f75fb5a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -24110,7 +24110,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "654d2b375cd667c120a03ec72e6cd64ae8c3d992861f726590fa951303c8491f",
+      "sha256": "d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25294,7 +25294,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "0d57c33889921984a9efc5d6d813e8b97b508581cb834729a21ad2639cb0aceb",
+      "sha256": "ec35cf235b4fdb5ca8849671564b43df60b2840ed102b24c01f2ddfe894398bc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 85
@@ -25329,7 +25329,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T07:57:15Z",
+  "generated_at_utc": "2026-12-02T08:34:29Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

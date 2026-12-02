@@ -1,71 +1,71 @@
 # Shard Index: Plans/UI_Command_Catalog.md
 
-Generated: 2026-12-02T07:01:01Z
+Generated: 2026-12-02T08:33:28Z
 
-Source SHA256: `654d2b375cd667c120a03ec72e6cd64ae8c3d992861f726590fa951303c8491f`
+Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `b98a5d8171ccbc1c1eeb7eed03bab2f96656afa497f1369d458d2d2aa0bd8be9`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L21 `8f66dbdb59938ba34a1ef32336de8ef55b2c1ebbe0100c5e2e26ad87422ef6cb`
-- [003 - 0. Scope](003-0.-scope.md) L23-L30 `666205fdb91f3367c77ad8f25e854fd7dff05f6707815cdd21c2598d35c28ead`
-- [004 - 1. Naming rules](004-1.-naming-rules.md) L32-L40 `28fcf0e9a677f98e2bdcda52d421eb17c8aa9c9dc813d1faf4859187269265aa`
-- [005 - 2. Canonical command IDs](005-2.-canonical-command-ids.md) L42-L131 `a7dbc3942a8d050749e640d78f3ebad682d7768abe816801edbc5854058b034c`
-- [006 - Known-37 recovery-unavailable catalog rows - 2026-07-18](006-known-37-recovery-unavailable-catalog-rows-2026-07-18.md) L133-L1190 `6b9b552099d9f1f792cb25171120bc79e378af1bd22ff2c1ada9778303e17f43`
-- [007 - References](007-references.md) L1191-L1296 `8eeb05a5bcad931606cfe02881b223970442dc0bc7200307ce75514158d4e376`
-- [008 - Owner / Consumer Map](008-owner-consumer-map.md) L1298-L1302 `d63a9a4145b08e258f6b40eac56972f9d7d2791e731a2f204e38ddfdab3da795`
-- [009 - PlanUnits](009-planunits.md) L1304-L7218 `c1745831d8116555d5641c97c1c2dfb443e7f6067420af7d51bcf587304b826b`
-- [010 - Migration Coverage](010-migration-coverage.md) L7220-L7230 `23d7c7bc6ba0dd263cd4f8bcbe126c624d5fbe0a9c47b9c80bcc56a5e8565fd7`
-- [011 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](011-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L7233-L7376 `ff1af5e4995b5ced20af6b143d67e50acd9f8f3888c76c5d286fea7560c9b9b4`
-- [012 - Ledger Compile Addendum - pldg-20260622-001-fff](012-ledger-compile-addendum-pldg-20260622-001-fff.md) L7378-L7421 `c0e2d7ce50c94fa975bf347ad2c233921e2e61a4df3e450b6ed47f27382a9c67`
-- [013 - Ledger Compile Addendum - pldg-20260626-001-feature-name](013-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L7424-L7902 `49df2ff50de29f2e42fdf658eb86b669d545c6d31b67f2a3461344c005b79e2e`
-- [014 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](014-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L7904-L8088 `4ad879af671f54ff5c9da1f22062e90ae48fdfc2504655282e0717d0fb74ee32`
-- [015 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](015-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L8090-L8501 `b9ebdf0b8e4dea947440a6303c77c70df5e128779ca39773f145ec985a1c81f6`
-- [016 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](016-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L8502-L8652 `cafe6aa9f627d01a52625eec1b03388553d16b1f772f340b304725b195269fd0`
-- [017 - GUI / PMConcept implementation-readiness repair addendum (2026-07-02)](017-gui-pmconcept-implementation-readiness-repair-addendum-2026-07-0.md) L8654-L8721 `4ebb5df732df5363998594fbc542bdc048584c4a6e481acc15db27b7da3bd6a9`
-- [018 - FABLE GUI command contract closure addendum (2026-07-07)](018-fable-gui-command-contract-closure-addendum-2026-07-07.md) L8723-L8928 `8b8070f71676c0ea7be9569c668a84ce29b760748b737bff396acc5853b018bf`
-- [019 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](019-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L8930-L11075 `de803faa646f635e8d8f28ae5cae2e4aa01b3b489ad5762b84c912b0ac74d466`
-- [020 - Usage GUI Propagation Addendum - 2026-07-09](020-usage-gui-propagation-addendum-2026-07-09.md) L11077-L11149 `e84cd17c2bdc6c63e085a876abc0732108299d80c0441bf2756aae95a2309004`
-- [021 - PMConcept6 Control Census Command Addendum - 2026-07-16](021-pmconcept6-control-census-command-addendum-2026-07-16.md) L11151-L11341 `656cb7036209268e56994c5f8154f4552557cb6dd0d4b7b503d1887492e745f6`
-- [022 - Case L command registration and storage-gate propagation - 2026-07-17](022-case-l-command-registration-and-storage-gate-propagation-2026-07.md) L11343-L12722 `b8b75c96b54a65145c7bba8f4060a1b0691d25f4013f3da01407ba6c8e823d53`
-- [023 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](023-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L12724-L13673 `80395af9a48a8d5e80a764fc91e515b18847ac8ad5a29ed846d3a0ba073615f5`
-- [024 - Run & Debug Revival Addendum - 2026-07-27](024-run-debug-revival-addendum-2026-07-27.md) L13675-L13885 `316bee736d1c7b336d97851319280dc6228d433c2f5e5246413ef4ddcd2a5798`
-- [025 - Guided Tour local focus-route catalog disposition - 2026-09-01](025-guided-tour-local-focus-route-catalog-disposition-2026-09-01.md) L13887-L13942 `feba07e5b90fa44c0e9ad5fd750b4d020cc52399e8e6085ae207cc302cb11b6e`
-- [026 - Agent plugin lifecycle UI catalog addendum - 2026-09-01](026-agent-plugin-lifecycle-ui-catalog-addendum-2026-09-01.md) L13944-L14015 `35c952008f93ba5d1a1ef522b6023d4763dbd974689e1bd92057ecde7a58940a`
-- [027 - Cross-owner Product Onboarding and Settings consumer catalog addendum - 2026-09-01](027-cross-owner-product-onboarding-and-settings-consumer-catalog-add.md) L14017-L14281 `38d8dd5032284861b304d61c8af3a6508f341fb868204c26b092a3a3d99f9f3d`
-- [028 - PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28](028-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md) L14283-L14346 `d8ac67e2c5c84791829386a24a5b9af9f398b117c2762396e9c0d5bb074419b9`
-- [029 - PMConcept7 Deferred Token Hygiene Addendum - 2026-07-29](029-pmconcept7-deferred-token-hygiene-addendum-2026-07-29.md) L14348-L14372 `2b2174a77dbe9d63f5566b0553f9add638399662b06913c3a6b11aa58db71015`
-- [030 - PMConcept7 Home Workspace command reconciliation — 2026-08-04](030-pmconcept7-home-workspace-command-reconciliation-2026-08-04.md) L14374-L14501 `5d5cdcdeaf04a23ff98f751de8472b79abda9e5c767cfe3bb58e70d61ed46a4c`
-- [031 - Shared Runtime Command Catalog Addendum - 2026-08-13](031-shared-runtime-command-catalog-addendum-2026-08-13.md) L14503-L14638 `99c8b5cc740ef465bd4a899bbccbffaa576abafb623b08dff65b63fc42aa1aff`
-- [032 - u11 Prism II Usage Command Registration Addendum - 2026-08-18](032-u11-prism-ii-usage-command-registration-addendum-2026-08-18.md) L14640-L14751 `e17257d974db4895b8788af68eb3176f8dba8840ad6757cb8e45f1112ca5fb8d`
-- [033 - PMConcept7 command reuse and view-local disposition addendum - 2026-08-27](033-pmconcept7-command-reuse-and-view-local-disposition-addendum-202.md) L14753-L14905 `f4e595bdb748d1dea48884b6938d53aa74b52ffec6b176797729ae8034cabc2f`
-- [034 - Server/Egolite Exact Command And Reverse-Consumer Catalog Addendum - 2026-09-01](034-server-egolite-exact-command-and-reverse-consumer-catalog-addend.md) L14906-L15213 `cf432e71c98b9bda875205a0b4bf03c562d2865127abbaa575d8838cb13caffc`
-- [035 - Central Touch Reverse-GUI Catalog Addendum - 2026-09-01](035-central-touch-reverse-gui-catalog-addendum-2026-09-01.md) L15215-L15533 `1eac6aec55b8d2cb7ed7547f2a45f0ff7689ef61b7e1438586214c66ba32bc54`
-- [036 - ConnectionDraft Catalog And Reverse-Consumer Addendum - 2026-09-02](036-connectiondraft-catalog-and-reverse-consumer-addendum-2026-09-02.md) L15535-L15588 `2a18e6a05fe0a756da8c536ed3c8d0d893dac11f27f6fe86fe0399bad08ffd09`
-- [037 - Post-Integration Auth Alias Catalog Closure - 2026-09-02](037-post-integration-auth-alias-catalog-closure-2026-09-02.md) L15590-L15634 `8c1355ad57ae5be69c3335ca8ece748f9c0ca768a2a12684fefa2ddf6d6204e1`
-- [038 - Neutral Source-Control Concrete Catalog Completion - 2026-09-02](038-neutral-source-control-concrete-catalog-completion-2026-09-02.md) L15636-L15729 `9066974d7cf4335b7605e6a21cf6d56b85342c1602d5ed5b6f26b48dac547ccb`
-- [039 - Puppet Master Assistant Redesign Command Registration - 2026-09-03](039-puppet-master-assistant-redesign-command-registration-2026-09-03.md) L15731-L16058 `0fb06b43ddb5d2f7d0d6c8cfce75b41de2436aa0c08b8bf334362841a991ed0c`
-- [040 - Additive Correction v4 — Revised Command Rows (2026-09-03)](040-additive-correction-v4-revised-command-rows-2026-09-03.md) L16060-L16088 `c6ef9be84bfb49070cf0dbeee8451a4df1daa0d3c2eaf0602929a7362a91b75e`
-- [041 - Working Notebook Command Rows Addendum (2026-09-05)](041-working-notebook-command-rows-addendum-2026-09-05.md) L16090-L16167 `fbe1ae2e0239413eb917834e9ca59fc12eb1953032ad91afa8f8131a932c538e`
-- [042 - Cumulative v3 UI Command Catalog Dispositions and Re-use (2026-09-07)](042-cumulative-v3-ui-command-catalog-dispositions-and-re-use-2026-09.md) L16169-L16245 `8dbf1d0455fbc2822594984109d6b93b67ae799c47de99d273a6062402149377`
-- [043 - Accepted Terminal Research Action Candidates — DL-035 (2026-09-09)](043-accepted-terminal-research-action-candidates-dl-035-2026-09-09.md) L16247-L16344 `3e32fa4ec499495c5729afd29700b726f8845573460991922713059cdd509790`
-- [044 - Research and Audit Decision Review Command Profile — DL-036 (2026-09-09)](044-research-and-audit-decision-review-command-profile-dl-036-2026-0.md) L16346-L16508 `9885791ada37927f629080e4d6f68b667553dbfa0ed8ad275512b6a578047205`
-- [045 - DL-043 — Accepted Jujutsu Surface And Contract Planning (2026-09-11)](045-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md) L16510-L16648 `bdf8511e443652a5c1b18a424929da061a1df902773f812d97c75f01e616c946`
-- [046 - Project Recovery And Forge Delete/CI Central Admission — 2026-09-26](046-project-recovery-and-forge-delete-ci-central-admission-2026-09-2.md) L16650-L16817 `632543c02234a859dbb6fee1dbcd55edcddaf54939f62a7a01786c97b699d3b4`
-- [047 - Commands Shortcuts Central Consumers — 2026-09-26](047-commands-shortcuts-central-consumers-2026-09-26.md) L16819-L16914 `205a2d2cb8309d9ceb0093e98a5826c3c0a022129da35bf4311bcb19f0d0243a`
-- [048 - Git adapter command mapping closure — 2026-09-27](048-git-adapter-command-mapping-closure-2026-09-27.md) L16916-L17071 `7766453169a03fea4ccff330ffed7275d86fd1433b9406377d21e235dc4ec639`
-- [049 - Wand Modules Redesign Addendum (2026-09-27)](049-wand-modules-redesign-addendum-2026-09-27.md) L17073-L18378 `9b35240ad09a31dd5b763fa3b999157bf33bed9b5d5bdfb4ea5b635c582aefef`
-- [050 - 5.6 Pro Chat Round Command Census (2026-10-09)](050-5.6-pro-chat-round-command-census-2026-10-09.md) L18380-L18497 `00a787f222422c3e08c32b9b0e09c6fdc9c7340e709d9ba2f2f1714b6e81ea88`
-- [051 - Open Exact Plan Version Command (2026-10-09)](051-open-exact-plan-version-command-2026-10-09.md) L18499-L18609 `3b0a91575eebdde2f91bd0a7f33f354a144956a8c6c1a9d5cb1aa2f73394aa2d`
-- [052 - DL-180 to DL-183 — Panel Tabs, Layout, Opening, Terminal Tabs And Duplicate Ids (2026-10-09)](052-dl-180-to-dl-183-panel-tabs-layout-opening-terminal-tabs-and-dup.md) L18612-L19695 `9dbb95936882540d4a2f46eef631b4add0a62d161838e161f9e96a55bc12bf59`
-- [053 - Wonderer Check It and grilling command census — DL-218](053-wonderer-check-it-and-grilling-command-census-dl-218.md) L19697-L19868 `cc4a6dd794aa70a903987586f1ff6e18a6d073dbc6a9795ce99785e8c64f9b06`
-- [054 - DL-231 Chat Room round controls](054-dl-231-chat-room-round-controls.md) L19870-L20288 `c43c2e255c6cf89117a8158207fd40af78cb867ff34df4ce8278ecd7e44899d9`
-- [055 - PM7 project and work command entries (2026-10-29; B1/B6, D2/D6/D8–D13, G4–G7)](055-pm7-project-and-work-command-entries-2026-10-29-b1-b6-d2-d6-d8-d.md) L20293-L20399 `6cff633af7b9ca3251eced2a3ed83287c023121267fcc653b6810d42fa3e3578`
-- [056 - DL-270 command entries (2026-10-31)](056-dl-270-command-entries-2026-10-31.md) L20401-L20513 `67af517dac249430d346b0d5d0093260c04554b48523e1cdaba8343651a70e9f`
-- [057 - Projects refresh exact primary registration roster](057-projects-refresh-exact-primary-registration-roster.md) L20515-L22016 `93a9548241ce4f8c60f721dc9f95b8514627535e60a6e22ced68641cae5a1401`
-- [058 - Stable local-action and tool census for this pass](058-stable-local-action-and-tool-census-for-this-pass.md) L22018-L22094 `2c6e20eb5b1fea55bf84b576eaf6e07f3070ec7d62a541d1a1e742184317ab75`
-- [059 - History, Vision Bridge And Teacher Command Rows Addendum - 2026-11-05](059-history-vision-bridge-and-teacher-command-rows-addendum-2026-11-.md) L22096-L22147 `1763af662bc86ed36f91e2ef7d4cffe23108983b6dd8bedf73fd759f4e3156ea`
-- [060 - Command registration coverage supplement (DL-471, 2026-11-09)](060-command-registration-coverage-supplement-dl-471-2026-11-09.md) L22149-L22195 `4aec500f19925c9072295000f3184a06046476612f24716f8559acf7b858c11d`
-- [061 - Stream C closure fixes addendum (2026-11-26)](061-stream-c-closure-fixes-addendum-2026-11-26.md) L22197-L22242 `a827c93a6072a3022b1113f15f429b653eefbd3601c3dff7d09858ab6c704363`
+- [001 - Preamble](001-preamble.md) L1-L1 `03e891a3ada4bb61db460f71f11af980eca38b460cdeeff69f53af03c0ff4884`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L21 `3805320f0d05c4b538414a9cd687e0e3166899814a485438719647e442d2e89e`
+- [003 - 0. Scope](003-0.-scope.md) L23-L30 `9aa238027ef4f0900762591310aef67307d89b5185af74bf567f33904de3a63f`
+- [004 - 1. Naming rules](004-1.-naming-rules.md) L32-L40 `5d29cea00ba30f41c1955720c2464bf5d3bb8eee9a155d141c2ec16564bac9fb`
+- [005 - 2. Canonical command IDs](005-2.-canonical-command-ids.md) L42-L131 `04d35b54f0e870c234d90d32d8ca8ba462eb513a5da0e2fbcffc4582f95e606a`
+- [006 - Known-37 recovery-unavailable catalog rows - 2026-07-18](006-known-37-recovery-unavailable-catalog-rows-2026-07-18.md) L133-L1190 `0ba6924158cef5628eb90632169162bcd02df157916ac6095d4f09f883a24712`
+- [007 - References](007-references.md) L1191-L1296 `5796030331adaf7b8af38922c4c955d0e6cea4355ae6b71f0da538d2f6723c7c`
+- [008 - Owner / Consumer Map](008-owner-consumer-map.md) L1298-L1302 `6dbf2cd53b3d8b2c11ec4c4016c98356c96924d593c2971387db723b6cc5850e`
+- [009 - PlanUnits](009-planunits.md) L1304-L7218 `37fac7b85686fa99cc42ef36decab42621782928390b6bcf664d00f8bc6eb813`
+- [010 - Migration Coverage](010-migration-coverage.md) L7220-L7230 `0c6e899903fc2fa45e396f386778e2fa1ad153fe6960024668dd6e8835062e94`
+- [011 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](011-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L7233-L7376 `135882da70eae074c839af6ba7d2d605318ac5491bdecc6e02cbcd7d9527f029`
+- [012 - Ledger Compile Addendum - pldg-20260622-001-fff](012-ledger-compile-addendum-pldg-20260622-001-fff.md) L7378-L7421 `6794b17f1bb76afb76980a4d567006b5a1ac77a03a9ee1fc87b063d1881edc4b`
+- [013 - Ledger Compile Addendum - pldg-20260626-001-feature-name](013-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L7424-L7902 `dff1f54ab8a6bc38f861fba77bdf0f735791b5a5764f47627890acda1082a1de`
+- [014 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](014-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L7904-L8088 `19483890d5ea8844a2cd3494976d8600528c98fe3ea17bc4d1c2dbe0272ccdfe`
+- [015 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](015-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L8090-L8501 `05d67c10aaa0152b3634f3284f8ddb8e2b1c2490ddc900c02a082a454773ba8d`
+- [016 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](016-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L8502-L8652 `b67a837136a1e47ec938ca0e8bc5f3ffd8635dec8eb4632edb1c8a652d9c4096`
+- [017 - GUI / PMConcept implementation-readiness repair addendum (2026-07-02)](017-gui-pmconcept-implementation-readiness-repair-addendum-2026-07-0.md) L8654-L8721 `c59e3c68fcd63a62ef9895ecae3c96fea9f09df352b2ff762ece3a3b66155471`
+- [018 - FABLE GUI command contract closure addendum (2026-07-07)](018-fable-gui-command-contract-closure-addendum-2026-07-07.md) L8723-L8928 `827fdf3eff3e8557ddb9ddecc8309c86ee1cd891658f924d4db3e4c44b7b71f4`
+- [019 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](019-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L8930-L11075 `16c91acf06e8a62870e70be5eb111737961cfaf7a5561e99376ba88c75074915`
+- [020 - Usage GUI Propagation Addendum - 2026-07-09](020-usage-gui-propagation-addendum-2026-07-09.md) L11077-L11149 `cff1c0c8a3804e5872a50dd4437de6bfa537e7aaa8670f1d5619ec23cf95133b`
+- [021 - PMConcept6 Control Census Command Addendum - 2026-07-16](021-pmconcept6-control-census-command-addendum-2026-07-16.md) L11151-L11341 `c3e99a04ebcc884644c3d018c3c39b2e770e87160aff2761c84084fb393d61ed`
+- [022 - Case L command registration and storage-gate propagation - 2026-07-17](022-case-l-command-registration-and-storage-gate-propagation-2026-07.md) L11343-L12722 `bb9f65d02b68f5a863516c2788d0fb770af0c1d39a31f528688ce028dbf38742`
+- [023 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](023-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L12724-L13673 `0a6b6edd05c9b40cd15a91db6472a94f8b95f03bce26a4a5cafea0eb880e825b`
+- [024 - Run & Debug Revival Addendum - 2026-07-27](024-run-debug-revival-addendum-2026-07-27.md) L13675-L13885 `228a9bbef60c80d7f98ce7e1b97bc8232dc59c4c8fd6baebcf9578f28873925b`
+- [025 - Guided Tour local focus-route catalog disposition - 2026-09-01](025-guided-tour-local-focus-route-catalog-disposition-2026-09-01.md) L13887-L13942 `6673827bd983e3ae58005d2d7622f5fc51fd4d97d6037ecda9480a8c15ee92da`
+- [026 - Agent plugin lifecycle UI catalog addendum - 2026-09-01](026-agent-plugin-lifecycle-ui-catalog-addendum-2026-09-01.md) L13944-L14015 `9870e7d2f3b7e0fe6d5c29e5d96deba7547c3cebfaa990f9f52f52dc7ded87cb`
+- [027 - Cross-owner Product Onboarding and Settings consumer catalog addendum - 2026-09-01](027-cross-owner-product-onboarding-and-settings-consumer-catalog-add.md) L14017-L14281 `21e08db94d1974e5045b4514e8a766894b39dbc93020d85dcf2f89e230a15f61`
+- [028 - PMConcept7 Cozy Shelves Integration Addendum - 2026-07-28](028-pmconcept7-cozy-shelves-integration-addendum-2026-07-28.md) L14283-L14346 `7e18d250ca780f2d77ce75621958e4ddbbc0a0e412eb23d9376c8c5496580098`
+- [029 - PMConcept7 Deferred Token Hygiene Addendum - 2026-07-29](029-pmconcept7-deferred-token-hygiene-addendum-2026-07-29.md) L14348-L14372 `9f1c6aca581c9a29e9242ef63c18f06e5820ff28963c13f050e3f7bdc44a716f`
+- [030 - PMConcept7 Home Workspace command reconciliation — 2026-08-04](030-pmconcept7-home-workspace-command-reconciliation-2026-08-04.md) L14374-L14501 `437d2987f28a3d5f823477e7f5dc0012adc7084467fb9d4d34b97d1cf3458db2`
+- [031 - Shared Runtime Command Catalog Addendum - 2026-08-13](031-shared-runtime-command-catalog-addendum-2026-08-13.md) L14503-L14638 `70574b86eae4e27dc9bb2faec4de2b9ad9f91b0c2cabc965791b0e73d9d9fae1`
+- [032 - u11 Prism II Usage Command Registration Addendum - 2026-08-18](032-u11-prism-ii-usage-command-registration-addendum-2026-08-18.md) L14640-L14751 `8922889f6d4d819411f24ba94413417fd87e3f8f08eb4a44091abdd8cbfd1957`
+- [033 - PMConcept7 command reuse and view-local disposition addendum - 2026-08-27](033-pmconcept7-command-reuse-and-view-local-disposition-addendum-202.md) L14753-L14905 `0e12f98e92dd4b63ef1c2ff18c1d53deb21501a36ed84f36f4cda621d08f7ff3`
+- [034 - Server/Egolite Exact Command And Reverse-Consumer Catalog Addendum - 2026-09-01](034-server-egolite-exact-command-and-reverse-consumer-catalog-addend.md) L14906-L15213 `87319732788593d6d9a5b962c678c9b62b718bef849d1571c96ea4fd1de20d3d`
+- [035 - Central Touch Reverse-GUI Catalog Addendum - 2026-09-01](035-central-touch-reverse-gui-catalog-addendum-2026-09-01.md) L15215-L15533 `107d5958cffb8a13691737989ce42a5f017d16f8fe722e2082c9a8ff115b8508`
+- [036 - ConnectionDraft Catalog And Reverse-Consumer Addendum - 2026-09-02](036-connectiondraft-catalog-and-reverse-consumer-addendum-2026-09-02.md) L15535-L15588 `34339d596a1b5614b4185c4d680fb10081062705791b9ca26f62a76217db6117`
+- [037 - Post-Integration Auth Alias Catalog Closure - 2026-09-02](037-post-integration-auth-alias-catalog-closure-2026-09-02.md) L15590-L15634 `f8091ab1fd77ca3476300d065cc7a0679d5530ece128b24abe59c7eb11b1da20`
+- [038 - Neutral Source-Control Concrete Catalog Completion - 2026-09-02](038-neutral-source-control-concrete-catalog-completion-2026-09-02.md) L15636-L15729 `0ec38bf60fa0d9b64e9999bbfe52e5755d70d206ea9f363335928eafd1ffe64a`
+- [039 - Puppet Master Assistant Redesign Command Registration - 2026-09-03](039-puppet-master-assistant-redesign-command-registration-2026-09-03.md) L15731-L16058 `6ea6f1fabea116e339b005d2ed49c2447a8e63207bf55da47d5fc5008318d0b1`
+- [040 - Additive Correction v4 — Revised Command Rows (2026-09-03)](040-additive-correction-v4-revised-command-rows-2026-09-03.md) L16060-L16088 `58b70ba643b6080a28652a922c7f241c8adedd9f14fa4b04ebabdde4b2670f85`
+- [041 - Working Notebook Command Rows Addendum (2026-09-05)](041-working-notebook-command-rows-addendum-2026-09-05.md) L16090-L16167 `d933b692cb85e8a88b4802fc8d8ac66c638bd07c10e79dc60d54c2be76eff78b`
+- [042 - Cumulative v3 UI Command Catalog Dispositions and Re-use (2026-09-07)](042-cumulative-v3-ui-command-catalog-dispositions-and-re-use-2026-09.md) L16169-L16245 `44ea041c4e7c350c34d461e9478e5b8680163b08d8d322eaec6ba15d755392f6`
+- [043 - Accepted Terminal Research Action Candidates — DL-035 (2026-09-09)](043-accepted-terminal-research-action-candidates-dl-035-2026-09-09.md) L16247-L16344 `3d2da1723e1e0f8cb7a015c83ede4e97e099d6762e6f4da6f1e35d3f71529df9`
+- [044 - Research and Audit Decision Review Command Profile — DL-036 (2026-09-09)](044-research-and-audit-decision-review-command-profile-dl-036-2026-0.md) L16346-L16508 `8cf8c52372a4900a37d51d39297bf7c50dc395f5274dff4939ef00bf2750525d`
+- [045 - DL-043 — Accepted Jujutsu Surface And Contract Planning (2026-09-11)](045-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md) L16510-L16648 `ac295c0ac1ad32b6f8c444711b753765ef4d1c97417fa76dd400f1007439e802`
+- [046 - Project Recovery And Forge Delete/CI Central Admission — 2026-09-26](046-project-recovery-and-forge-delete-ci-central-admission-2026-09-2.md) L16650-L16817 `baea5f19285711af9290a8dd75a1454cca410a17e497e78d691a69fa58ab49de`
+- [047 - Commands Shortcuts Central Consumers — 2026-09-26](047-commands-shortcuts-central-consumers-2026-09-26.md) L16819-L16914 `517c7c29b002daa7d9262ec5bb173cab612e1902877e1839e1d842c60f497129`
+- [048 - Git adapter command mapping closure — 2026-09-27](048-git-adapter-command-mapping-closure-2026-09-27.md) L16916-L17071 `b704414ec142db548d4efecc7e666db97e0ae35e292445ce9f751b3751c77d6f`
+- [049 - Wand Modules Redesign Addendum (2026-09-27)](049-wand-modules-redesign-addendum-2026-09-27.md) L17073-L18378 `805d3b64f56bf72b50d9cda736578b7f1f604cd2172749a694cf8c37b1aefce1`
+- [050 - 5.6 Pro Chat Round Command Census (2026-10-09)](050-5.6-pro-chat-round-command-census-2026-10-09.md) L18380-L18497 `3b665be122f438ad5e52ec4f9b85d28501553e25f07c53481437a48d26729360`
+- [051 - Open Exact Plan Version Command (2026-10-09)](051-open-exact-plan-version-command-2026-10-09.md) L18499-L18609 `bc0ec905236d33f362aa30087d7439cfcfbc6e03b9cafce2c531120105255787`
+- [052 - DL-180 to DL-183 — Panel Tabs, Layout, Opening, Terminal Tabs And Duplicate Ids (2026-10-09)](052-dl-180-to-dl-183-panel-tabs-layout-opening-terminal-tabs-and-dup.md) L18612-L19695 `02675f0db367e2592c121b2a6732d7af9fb994f840ae8e89d31113019c7a1ee4`
+- [053 - Wonderer Check It and grilling command census — DL-218](053-wonderer-check-it-and-grilling-command-census-dl-218.md) L19697-L19868 `d8823ecec92c5df9053447728c8669665bef9c6f9c2fc1e1d77d31e672efcdeb`
+- [054 - DL-231 Chat Room round controls](054-dl-231-chat-room-round-controls.md) L19870-L20288 `a582c17fa3d39f1dfd0708d6cd1ff4da0ef709761291a7427718340a5f9ba359`
+- [055 - PM7 project and work command entries (2026-10-29; B1/B6, D2/D6/D8–D13, G4–G7)](055-pm7-project-and-work-command-entries-2026-10-29-b1-b6-d2-d6-d8-d.md) L20293-L20399 `61202041f1e0aeaf043e0789b9ad6b0497582be9e1cb0f2d278dc6f93e10be6e`
+- [056 - DL-270 command entries (2026-10-31)](056-dl-270-command-entries-2026-10-31.md) L20401-L20513 `3978ae7856aab6193c3d4e0f7bd89df0a07a7ad35158f95362fa7069c05398b2`
+- [057 - Projects refresh exact primary registration roster](057-projects-refresh-exact-primary-registration-roster.md) L20515-L22016 `2f8c5435e51190ed92ec83285169b69d1db1536d5c0550b3cc24134b875f3fdc`
+- [058 - Stable local-action and tool census for this pass](058-stable-local-action-and-tool-census-for-this-pass.md) L22018-L22094 `14ee2c51d9c6f8f5e7f3d7ffdb5340ee9d8086802d476d425d69fc5f64775992`
+- [059 - History, Vision Bridge And Teacher Command Rows Addendum - 2026-11-05](059-history-vision-bridge-and-teacher-command-rows-addendum-2026-11-.md) L22096-L22147 `d1bc449aba86fa9e581b0653c69f422c5c3e5ce6196203a6bcdd79148db25e26`
+- [060 - Command registration coverage supplement (DL-471, 2026-11-09)](060-command-registration-coverage-supplement-dl-471-2026-11-09.md) L22149-L22195 `0149a16db3c48c500dc5eeffa30d12680df450541565ccccb4617a6f18ecc7cc`
+- [061 - Stream C closure fixes addendum (2026-11-26)](061-stream-c-closure-fixes-addendum-2026-11-26.md) L22197-L22242 `2422a84613f06ab00338861f39e74f8f6b781182e44f3b183951d9b4ac8105e9`

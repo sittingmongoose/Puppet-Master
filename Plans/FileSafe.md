@@ -371,7 +371,7 @@ impl BashGuard {
     /// 1. Load mandatory bundled baseline: `puppet-master-rs/config/destructive-commands.txt` (relative to binary/exe),
     ///    or the approved embedded fallback baseline (§4.1, emitting `filesafe.policy_degraded`) if the bundled file is unavailable
     /// 2. If no trustworthy baseline exists: return initialization error (fail closed)
-    /// 3. Append additive custom/project patterns via `load_patterns_with_merge` (`config_path` if provided, else
+    /// 3. Append additive custom/project patterns to the admitted baseline vector (`config_path` if provided, else
     ///    `.puppet-master/destructive-commands.local.txt` when present); a project or custom file never replaces the baseline
     pub fn new(config_path: Option<PathBuf>) -> Result<Self> {
         // 1. Resolve destructive override request into an authenticated, scoped grant.
@@ -855,6 +855,10 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
     // Refusal stops compilation and provider send.
     effective_request.prompt =
         append_prompt_attachments(request, &self.base.security_filter, "").await?;
+    // Read attachments are consumed at admission: the provider-facing request carries only the
+    // compiled prompt (approved immutable bytes or immutable snapshot references), never the
+    // original context paths. Dispatch write checks run on actual mutation targets only.
+    effective_request.context_files = Vec::new();
     // CHECK COMPILED PROMPT HERE with current request evidence when guards are active
     // (skipped only for an accepted No guards YOLO run under §10a; interviews are outside YOLO).
     // A verification tag alone cannot authorize a match. Recheck the actual action at dispatch.
@@ -894,8 +898,11 @@ let candidate_path = if file_path.is_absolute() {
     request.working_directory.join(&file_path)
 };
 
-let normalized_path = candidate_path
-    .canonicalize()
+// §11.1.1 create-aware resolution: an existing path canonicalizes with realpath(); a create
+// target ("create src/auth.rs") canonicalizes its nearest existing parent and appends exactly one
+// normalized final segment. A missing parent or ambiguous symlink/case behavior fails closed,
+// never the unresolved path, and the target is rechecked immediately before mutation.
+let normalized_path = resolve_mutation_target(&candidate_path)
     .map_err(|e| anyhow!(
         "File write blocked: canonical path required for FileSafe scope checks ({}): {}",
         candidate_path.display(),
@@ -1042,7 +1049,20 @@ git\s+push\s+.*--force
 redis-cli\s+FLUSH(ALL|DB)
 docker\s+(system|volume)\s+prune
 docker\s+compose\s+down\s+.*-v
+artisan\s+migrate:(fresh|reset|refresh)
+artisan\s+db:wipe
+(rails|rake)\s+db:(drop|reset|schema:load)
+manage\.py\s+(flush|sqlflush)
+prisma\s+migrate\s+reset
+prisma\s+db\s+push\s+--force-reset
+sequelize(-cli)?\s+db:drop
+typeorm\s+schema:drop
+diesel\s+database\s+reset
+sqlx\s+database\s+drop
+mix\s+ecto\.(drop|reset)
 ```
+
+Amended 2026-12-02 (DL-2612): the embedded fallback keeps the framework database-reset rules of the bundled list, so a reset such as `migrate:fresh` still needs a grant while the fallback is in use. The §8.1 reset regressions run against both baseline sources: the bundled file and this embedded fallback, each with and without a project addition.
 
 If PM cannot load either the bundled baseline or this embedded fallback, BashGuard initialization fails closed and emits `filesafe.guard_init_failed`.
 
@@ -1222,6 +1242,18 @@ mod tests {
         assert!(guard.check_command("custom_dangerous_script --now", None).is_err());
     }
     
+    #[test]
+    fn test_blocks_migrate_fresh_on_embedded_fallback_with_project_addition() {
+        // The same reset regression runs against the embedded fallback baseline (§4.1). The test-only
+        // constructor admits the embedded fallback as if the bundled file could not be loaded.
+        let dir = tempfile::tempdir().unwrap();
+        let local = dir.path().join("destructive-commands.local.txt");
+        std::fs::write(&local, "custom_dangerous_script\\b\n").unwrap();
+        let guard = BashGuard::new_with_embedded_fallback_for_test(Some(local)).unwrap();
+        assert!(guard.check_command("php artisan migrate:fresh --seed", None).is_err());
+        assert!(guard.check_command("custom_dangerous_script --now", None).is_err());
+    }
+
     #[test]
     fn test_allows_safe_migrate() {
         let guard = BashGuard::new(None).unwrap();
@@ -1896,6 +1928,10 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
     // Refusal stops compilation and provider send.
     effective_request.prompt =
         append_prompt_attachments(request, &self.base.security_filter, self.token_prefix()).await?;
+    // Read attachments are consumed at admission: the provider-facing request carries only the
+    // compiled prompt (approved immutable bytes or immutable snapshot references), never the
+    // original context paths. Dispatch write checks run on actual mutation targets only.
+    effective_request.context_files = Vec::new();
     // CHECK COMPILED PROMPT HERE with current request evidence when guards are active
     // (skipped only for an accepted No guards YOLO run under §10a; interviews are outside YOLO).
     // A verification tag alone cannot authorize a match. Recheck the actual action at dispatch.
@@ -2199,7 +2235,11 @@ pub async fn execute_command(...) -> Result<ExecutionResult> {
         // command comes from the structured invocation after policy expansion. The
         // adapter supplies one normalized segment at a time, preserving shell boundaries.
         for command in command_segments {
-            self.bash_guard.check_command(command, Some(request))?;
+            if let Err(e) = self.bash_guard.check_command(command, Some(request)) {
+                // Emit the typed denial once, with its own denial_code (F2-116), before refusing.
+                self.log_blocked_command(e.rejected_segment_or(command), &e).await;
+                return Err(e.into());
+            }
         }
     }
 
@@ -2209,6 +2249,8 @@ pub async fn execute_command(...) -> Result<ExecutionResult> {
     } else {
         HashSet::new()
     };
+    // extract_file_paths_from_request returns the request's mutation targets only; read
+    // attachments were consumed at admission and do not reach these write checks.
     for file_path in self.extract_file_paths_from_request(&request)? {
         let resolved_path = if file_path.is_absolute() {
             file_path
@@ -2216,8 +2258,10 @@ pub async fn execute_command(...) -> Result<ExecutionResult> {
             request.working_directory.join(&file_path)
         };
 
-        // §11.1.1 realpath-before-scope-check: fail-closed on resolution error (both paths)
-        let normalized_path = resolved_path.canonicalize()
+        // §11.1.1 create-aware realpath-before-scope-check (both paths): an existing path
+        // canonicalizes; a create target canonicalizes its nearest existing parent and appends
+        // one normalized final segment. Fail closed on resolution error; recheck before mutation.
+        let normalized_path = resolve_mutation_target(&resolved_path)
             .map_err(|e| GuardError::SymlinkResolution {
                 original: resolved_path.clone(),
                 reason: e.to_string(),
@@ -2252,7 +2296,7 @@ ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Archit
 - All guards use `Arc<>` for thread-safe sharing
 - Guard errors are logged via existing logging infrastructure
 - Guard violations are logged to the canonical seglog event stream only. No `filesafe-events.jsonl` mirror is written (SP-339, DL-270); readers use `pm tail`, `pm db dump`, `pm inspect` or the record inspector, and `pm export` writes JSONL on request.
-- Path resolution follows §11.1.1: `canonicalize()` failure produces `GuardError::SymlinkResolution`, never a silent fallback to the unresolved path
+- Path resolution follows §11.1.1 through `resolve_mutation_target`: an existing path uses `canonicalize()`, and a create target canonicalizes its nearest existing parent and appends one normalized final segment; `canonicalize()` failure produces `GuardError::SymlinkResolution`, never a silent fallback to the unresolved path
 - The fallback pattern `canonicalize().unwrap_or_else(|_| original_path)` is prohibited in all FileSafe-managed code paths
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Executor_Protocol.md
@@ -4357,8 +4401,8 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Destructive command pattern sources always load the mandatory bundled (or approved embedded
   fallback) baseline first and append optional custom path or project-specific
-  .puppet-master/destructive-commands.local.txt patterns additively via load_patterns_with_merge
-  (never replacing the baseline), with bundled/runtime/project-specific locations preserved and
+  .puppet-master/destructive-commands.local.txt patterns additively to the admitted baseline
+  vector (never replacing the baseline), with bundled/runtime/project-specific locations preserved and
   fail-closed behavior if no trustworthy baseline exists; mod.rs re-exports BashGuard and
   GuardError.
 gui_related: false
@@ -4477,8 +4521,8 @@ canonical_text: >-
   BashGuard initialization always loads the mandatory bundled destructive-command baseline
   (puppet-master-rs/config/destructive-commands.txt, or the approved embedded fallback baseline
   under §4.1 when the bundled file is unavailable) and appends optional config_path or
-  project-specific .puppet-master/destructive-commands.local.txt patterns through
-  load_patterns_with_merge; a project or custom file never replaces the baseline, so documented
+  project-specific .puppet-master/destructive-commands.local.txt patterns to the admitted
+  baseline vector; a project or custom file never replaces the baseline, so documented
   resets such as migrate:fresh still require a grant when a project addition is loaded. It also
   loads FileSafeConfig-approved commands and an optional authenticated destructive-override grant;
   PUPPET_MASTER_ALLOW_DESTRUCTIVE is only a request signal, and initialization fails closed when
@@ -4827,7 +4871,9 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   load_patterns_with_merge loads default bundled patterns first, optionally loads and appends
   local patterns when a local file exists, keeps duplicate patterns without deduplication, and
-  reports local-pattern loading failures.
+  reports local-pattern loading failures. It is a file-to-file utility: BashGuard::new appends
+  local patterns to the already admitted baseline vector instead, so the same append also works
+  on the embedded fallback (§4.1).
 gui_related: false
 gui_classification_reason: >-
   This unit defines default/local pattern merge behavior.
@@ -5050,9 +5096,10 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe YAML uses bashGuard, fileGuard, securityFilter, and approvedCommands keys;
   customPatternsPath and .puppet-master/destructive-commands.local.txt are additive-only
-  (appended to the mandatory bundled or approved fallback baseline via load_patterns_with_merge and
+  (appended to the admitted mandatory bundled or approved fallback baseline vector and
   never replacing it), so missing or unreadable custom pattern files are ignored when
-  bundled patterns remain available and must not disable FileSafe.
+  bundled patterns, or the approved embedded fallback (§4.1) when the bundled file cannot be
+  loaded, remain available and must not disable FileSafe.
 gui_related: false
 gui_classification_reason: >-
   This unit defines config file and guard behavior.

@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L133-L1190
 
-Source SHA256: `654d2b375cd667c120a03ec72e6cd64ae8c3d992861f726590fa951303c8491f`
+Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
 
 ---
 
@@ -597,7 +597,7 @@ Rules:
 - `cmd.chat.worktree.*` remains the thread-scoped wrapper family and MAY normalize internally to project-scope worktree operations.
 - Manual prune/remove/reuse is forbidden while the worktree is `active` or `blocked_preserved` unless explicit override policy allows it and records the override.
 - Manual `cmd.git.worktree.remove` on a dirty worktree (tracked edits or untracked files) is admitted only through the W-078 folder-specific dirty-path preview and explicit confirmed-loss acceptance (`manual_dirty_loss_confirmed`) bound to the exact target path and branch; automatic cleanup and `cmd.git.worktree.cleanup_assistant` always skip dirty worktrees, and changed targets, detached-HEAD reachability failures, or unresolved ownership/activity remain refused (DL-2612).
-- `cmd.git.worktree.cleanup_assistant` is the Settings **Clean up now** (`branching.worktrees.cleanup-now`) and Source Control sweep command; it is disabled (`not_configured`) when all four Workspace cleanup rules are off, rechecks enabled rules and W.7/W.8 protections per folder before removal, keeps branches and commits, and returns `{removed, kept, unlinked}` counts with its receipt (DL-2612).
+- `cmd.git.worktree.cleanup_assistant` is the Settings **Clean up now** (`branching.worktrees.cleanup-now`) and Source Control sweep command; it is disabled (`not_configured`) when all four Workspace cleanup rules are off, rechecks enabled rules and W.7/W.8 protections per folder before removal, skips dirty or untracked folders as per-folder kept results (never a disabled reason for the sweep), keeps branches and commits, and returns `{removed, kept, unlinked}` counts with its receipt (DL-2612).
 - Safe worktree action commands carry enough `repo_id`, `worktree_id`, optional `safe_point_id`, lane/run/package refs, blocked/recovery lineage, and blocked reason payloads to preserve stale-run and crashed-session safety.
 - `show-unsafe-actions` expert mode may reveal disabled choices but must not make them executable while active run, blocked, safe-point, or lineage gates fail.
 - Optional confirmation strictness applies before destructive or ownership-changing actions, including remove, prune, and reuse.

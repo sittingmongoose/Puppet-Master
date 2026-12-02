@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T07:59:49Z",
+  "generated_at_utc": "2026-12-02T08:37:05Z",
   "gui_related_units": {
     "count": 3948,
     "units": [
@@ -14982,8 +14982,8 @@
         "source_location": {
           "heading": "F2-003 - DRY Implementation Compliance",
           "heading_level": 3,
-          "heading_line": 3044,
-          "line": 3046,
+          "heading_line": 3088,
+          "line": 3090,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -14993,8 +14993,8 @@
         "source_location": {
           "heading": "F2-008 - Projection Trust And Hostability Context",
           "heading_level": 3,
-          "heading_line": 3332,
-          "line": 3334,
+          "heading_line": 3376,
+          "line": 3378,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15004,8 +15004,8 @@
         "source_location": {
           "heading": "F2-016 - Effective Runtime Configuration Rendering",
           "heading_level": 3,
-          "heading_line": 3794,
-          "line": 3796,
+          "heading_line": 3838,
+          "line": 3840,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15015,8 +15015,8 @@
         "source_location": {
           "heading": "F2-020 - Account Instruction Runtime Override Policy",
           "heading_level": 3,
-          "heading_line": 4010,
-          "line": 4012,
+          "heading_line": 4054,
+          "line": 4056,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15026,8 +15026,8 @@
         "source_location": {
           "heading": "F2-035 - Backward Compatible FileSafe Config Keys And GUI Labels",
           "heading_level": 3,
-          "heading_line": 4874,
-          "line": 4876,
+          "heading_line": 4920,
+          "line": 4922,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15037,8 +15037,8 @@
         "source_location": {
           "heading": "F2-053 - Unified FileSafe YAML And GUI Toggle Surface",
           "heading_level": 3,
-          "heading_line": 5873,
-          "line": 5875,
+          "heading_line": 5920,
+          "line": 5922,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15048,8 +15048,8 @@
         "source_location": {
           "heading": "F2-065 - FileSafe Settings Configuration Checklist",
           "heading_level": 3,
-          "heading_line": 6568,
-          "line": 6570,
+          "heading_line": 6615,
+          "line": 6617,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15059,8 +15059,8 @@
         "source_location": {
           "heading": "F2-072 - YOLO FileSafe Visible State And Explicit Override Surface",
           "heading_level": 3,
-          "heading_line": 6984,
-          "line": 6986,
+          "heading_line": 7031,
+          "line": 7033,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15070,8 +15070,8 @@
         "source_location": {
           "heading": "F2-091 - Assistant Chat Context Display Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 8090,
-          "line": 8092,
+          "heading_line": 8137,
+          "line": 8139,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15081,8 +15081,8 @@
         "source_location": {
           "heading": "F2-106 - Attachment Gate Persistence And Visible Recovery",
           "heading_level": 3,
-          "heading_line": 8970,
-          "line": 8972,
+          "heading_line": 9017,
+          "line": 9019,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15092,8 +15092,8 @@
         "source_location": {
           "heading": "F2-121 - FileSafe GUI Single Entry Toggle Surface",
           "heading_level": 3,
-          "heading_line": 9822,
-          "line": 9824,
+          "heading_line": 9869,
+          "line": 9871,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15103,8 +15103,8 @@
         "source_location": {
           "heading": "F2-122 - Assistant Approved Commands UX And Settings List",
           "heading_level": 3,
-          "heading_line": 9887,
-          "line": 9889,
+          "heading_line": 9934,
+          "line": 9936,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15114,8 +15114,8 @@
         "source_location": {
           "heading": "F2-132 - FinalGUISpec Authority And Advanced Card Placement",
           "heading_level": 3,
-          "heading_line": 10480,
-          "line": 10482,
+          "heading_line": 10527,
+          "line": 10529,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15125,8 +15125,8 @@
         "source_location": {
           "heading": "F2-133 - FileSafe Advanced Card Controls And Tooltip Keys",
           "heading_level": 3,
-          "heading_line": 10540,
-          "line": 10542,
+          "heading_line": 10587,
+          "line": 10589,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15136,8 +15136,8 @@
         "source_location": {
           "heading": "F2-135 - Assistant Chat YOLO Approval And Terminal Block Output",
           "heading_level": 3,
-          "heading_line": 10663,
-          "line": 10665,
+          "heading_line": 10710,
+          "line": 10712,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15147,8 +15147,8 @@
         "source_location": {
           "heading": "F2-136 - Dashboard Status And FileSafe Message Flow",
           "heading_level": 3,
-          "heading_line": 10728,
-          "line": 10730,
+          "heading_line": 10775,
+          "line": 10777,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15158,8 +15158,8 @@
         "source_location": {
           "heading": "F2-147 - Config Wiring Gap Closure",
           "heading_level": 3,
-          "heading_line": 11361,
-          "line": 11363,
+          "heading_line": 11408,
+          "line": 11410,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15169,8 +15169,8 @@
         "source_location": {
           "heading": "F2-158 - FileSafe Metrics Dashboard Projection",
           "heading_level": 3,
-          "heading_line": 11921,
-          "line": 11923,
+          "heading_line": 11968,
+          "line": 11970,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15180,8 +15180,8 @@
         "source_location": {
           "heading": "F2-165 - GUI Config And Derived Event Projection Checklist",
           "heading_level": 3,
-          "heading_line": 12296,
-          "line": 12298,
+          "heading_line": 12343,
+          "line": 12345,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15191,8 +15191,8 @@
         "source_location": {
           "heading": "F2-167 - Phase 2 Config Wiring And Advanced GUI Sequence",
           "heading_level": 3,
-          "heading_line": 12407,
-          "line": 12409,
+          "heading_line": 12454,
+          "line": 12456,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15202,8 +15202,8 @@
         "source_location": {
           "heading": "F2-168 - Phase 3 Assistant Chat YOLO Recovery Sequence",
           "heading_level": 3,
-          "heading_line": 12462,
-          "line": 12464,
+          "heading_line": 12509,
+          "line": 12511,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15213,8 +15213,8 @@
         "source_location": {
           "heading": "F2-173 - Recovery Command Normalization And UI Projection",
           "heading_level": 3,
-          "heading_line": 12726,
-          "line": 12728,
+          "heading_line": 12773,
+          "line": 12775,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15224,8 +15224,8 @@
         "source_location": {
           "heading": "F2-175 - Nonblocking Pressure And Bulk Recovery Preview Constraints",
           "heading_level": 3,
-          "heading_line": 12832,
-          "line": 12834,
+          "heading_line": 12879,
+          "line": 12881,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15235,8 +15235,8 @@
         "source_location": {
           "heading": "F2-192 - Vision Bridge Image Source Safety",
           "heading_level": 3,
-          "heading_line": 13857,
-          "line": 13859,
+          "heading_line": 13904,
+          "line": 13906,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15246,8 +15246,8 @@
         "source_location": {
           "heading": "F2-195 - P1-SECURITY-CREDENTIAL-LOGGING",
           "heading_level": 3,
-          "heading_line": 14120,
-          "line": 14122,
+          "heading_line": 14167,
+          "line": 14169,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15257,8 +15257,8 @@
         "source_location": {
           "heading": "F2-197 - P0-LOG-REDACTION-BEFORE-WRITE",
           "heading_level": 3,
-          "heading_line": 14292,
-          "line": 14294,
+          "heading_line": 14339,
+          "line": 14341,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15268,8 +15268,8 @@
         "source_location": {
           "heading": "F2-198 - filesystem_boundary_regressions",
           "heading_level": 3,
-          "heading_line": 14386,
-          "line": 14388,
+          "heading_line": 14433,
+          "line": 14435,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15279,8 +15279,8 @@
         "source_location": {
           "heading": "F2-205 - Trash-First File Manager Delete Decision",
           "heading_level": 3,
-          "heading_line": 14900,
-          "line": 14902,
+          "heading_line": 14947,
+          "line": 14949,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15290,8 +15290,8 @@
         "source_location": {
           "heading": "F2-206 - File Manager Rail Blocked-Episode Consumption",
           "heading_level": 3,
-          "heading_line": 14960,
-          "line": 14962,
+          "heading_line": 15007,
+          "line": 15009,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -47889,7 +47889,7 @@
       {
         "actual": "9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d",
         "error": "pnc019_source_hash_stale",
-        "expected": "654d2b375cd667c120a03ec72e6cd64ae8c3d992861f726590fa951303c8491f",
+        "expected": "d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48127,7 +48127,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "69231d980afa77661789a3a8054d6e4c79be8e01c010431dee6c323219f99979"
+        "recomputed_sha256": "92e01b36bfef753b632dd0119569b88c6ad0805db046d9c2b6200faeef91ccd7"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

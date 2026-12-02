@@ -23550,7 +23550,7 @@
           "device": "not_about_the_screen"
         }
       },
-      "presentation_contract": "Only a verified archived chat whose commits are already on the default branch qualifies now; the settled-only case remains unavailable until Chat adds an explicit settle action and durable record (assistant-chat-design.md W.8)."
+      "presentation_contract": "Only a verified archived chat whose commits are already on the default branch qualifies now; the settled-only case remains unavailable until Chat adds an explicit settle action and durable record (assistant-chat-design.md W.8). Until then the row keeps its decided help and shows this note under it: Today only archived chats count. Settled chats will count once Chat can record them."
     },
     {
       "id":

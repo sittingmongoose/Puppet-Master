@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2987-L13551
+Source lines: L3031-L13598
 
-Source SHA256: `831990a43a669f3b311d7920f3069f7ac216d0982a5ce02a468889a36e32be04`
+Source SHA256: `00aab00739de8ac66420a24eeeda0955e45e96702bdcffb27ffb2894fc705653`
 
 ---
 
@@ -1381,8 +1381,8 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Destructive command pattern sources always load the mandatory bundled (or approved embedded
   fallback) baseline first and append optional custom path or project-specific
-  .puppet-master/destructive-commands.local.txt patterns additively via load_patterns_with_merge
-  (never replacing the baseline), with bundled/runtime/project-specific locations preserved and
+  .puppet-master/destructive-commands.local.txt patterns additively to the admitted baseline
+  vector (never replacing the baseline), with bundled/runtime/project-specific locations preserved and
   fail-closed behavior if no trustworthy baseline exists; mod.rs re-exports BashGuard and
   GuardError.
 gui_related: false
@@ -1501,8 +1501,8 @@ canonical_text: >-
   BashGuard initialization always loads the mandatory bundled destructive-command baseline
   (puppet-master-rs/config/destructive-commands.txt, or the approved embedded fallback baseline
   under §4.1 when the bundled file is unavailable) and appends optional config_path or
-  project-specific .puppet-master/destructive-commands.local.txt patterns through
-  load_patterns_with_merge; a project or custom file never replaces the baseline, so documented
+  project-specific .puppet-master/destructive-commands.local.txt patterns to the admitted
+  baseline vector; a project or custom file never replaces the baseline, so documented
   resets such as migrate:fresh still require a grant when a project addition is loaded. It also
   loads FileSafeConfig-approved commands and an optional authenticated destructive-override grant;
   PUPPET_MASTER_ALLOW_DESTRUCTIVE is only a request signal, and initialization fails closed when
@@ -1851,7 +1851,9 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   load_patterns_with_merge loads default bundled patterns first, optionally loads and appends
   local patterns when a local file exists, keeps duplicate patterns without deduplication, and
-  reports local-pattern loading failures.
+  reports local-pattern loading failures. It is a file-to-file utility: BashGuard::new appends
+  local patterns to the already admitted baseline vector instead, so the same append also works
+  on the embedded fallback (§4.1).
 gui_related: false
 gui_classification_reason: >-
   This unit defines default/local pattern merge behavior.
@@ -2074,9 +2076,10 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe YAML uses bashGuard, fileGuard, securityFilter, and approvedCommands keys;
   customPatternsPath and .puppet-master/destructive-commands.local.txt are additive-only
-  (appended to the mandatory bundled or approved fallback baseline via load_patterns_with_merge and
+  (appended to the admitted mandatory bundled or approved fallback baseline vector and
   never replacing it), so missing or unreadable custom pattern files are ignored when
-  bundled patterns remain available and must not disable FileSafe.
+  bundled patterns, or the approved embedded fallback (§4.1) when the bundled file cannot be
+  loaded, remain available and must not disable FileSafe.
 gui_related: false
 gui_classification_reason: >-
   This unit defines config file and guard behavior.
