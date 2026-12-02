@@ -499,7 +499,8 @@ impl BashGuard {
             }
         }
         // After destructive classification, consult saved approvals using exact commands_match only (F2-116).
-        // A mismatch returns CommandDenied with denial_code "approved_command_identity_mismatch" (emitting filesafe.command_denied).
+        // A mismatch returns CommandDenied with denial_code "approved_command_identity_mismatch"; only the dispatch-time
+        // caller records filesafe.command_denied (F2-041, CV-550). A prompt-stage caller logs a diagnostic only.
         if request.is_some_and(|r| r.consults_saved_approval()) {
             if self.approved_commands.iter().any(|approved| commands_match(approved, command)) {
                 return Ok(());
@@ -1417,7 +1418,7 @@ ContractRef: ContractName:Plans/FileSafe.md, ContractName:Plans/WorktreeGitImpro
 - [ ] **Add configuration**
   - [ ] Add `filesafe.enabled` to settings
   - [ ] Add `filesafe.verification_gate_exemptions` for read-only verification tools. Use it as configuration input to §11.4 for the narrower verification baseline or test-fixture allowance.
-  - [ ] Apply scope and admission checks to read-only verification tools. A blocked destructive verification command still requires the authenticated, scoped operator grant and current override receipt for that exact command under §11.4.
+  - [ ] Apply scope and admission checks to read-only verification tools. A blocked destructive verification command still requires the authenticated, scoped operator grant and current override receipt for that exact command, or an exact F2-213 action, under §11.4.
   - [ ] Consume declared Settings Computer/Project own guard values; filesafe.project_scope_overrides is compatibility input, not a new resolver
   - [ ] Carry exact Project or application working-root/Host/Environment identity under F2-213
 - [ ] **Event logging**
@@ -4717,10 +4718,11 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   With guards active, check_command classifies each normalized segment before consulting approved_commands.
   For pattern.is_match(command), only a scoped, current destructive_override or exact F2-213 action permits
-  that segment. Otherwise return GuardError::DestructiveCommand with command and pattern and record
-  filesafe.command_denied. After destructive classification, consulting ordinary saved approvals uses exact
-  commands_match against approved_commands; any mismatch returns GuardError::CommandDenied with
-  denial_code approved_command_identity_mismatch and records filesafe.command_denied (F2-116).
+  that segment. Otherwise return GuardError::DestructiveCommand with command and pattern. After destructive
+  classification, consulting ordinary saved approvals uses exact commands_match against approved_commands;
+  any mismatch returns GuardError::CommandDenied with denial_code approved_command_identity_mismatch (F2-116).
+  check_command only returns the typed error to its caller: the dispatch-time caller records
+  filesafe.command_denied (F2-041, CV-550), and a prompt-stage caller logs a diagnostic only.
 gui_related: false
 gui_classification_reason: >-
   This unit defines command-evaluation behavior and error emission.
@@ -5400,7 +5402,7 @@ canonical_text: >-
   Interview reads classify sensitivity independently of the general security-filter switch.
   A sensitive interview read requires its own current SensitiveReadApproval, consumed once
   at that boundary with a receipt. Write and command checks remain independent. In an accepted
-  No guards YOLO run (§10a, DL-2612) admission skips only the security-filter check; canonical
+  No guards YOLO run (§10a, DL-2612) admission skips only security_filter.check_file_access; canonical
   path resolution, jail containment and independent read authorization still run. Bind each
   approved sensitive read to immutable content (the approved bytes or a reference to a read-only
   immutable copy) and pass only that to the provider adapter, never the live original path;
@@ -6573,7 +6575,7 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner checklist coverage attaches Arc<FileSafe>, initializes FileSafe in runner
   construction, checks context files at the actual read boundary and checks the compiled prompt
-  after attachment admission, checks command strings and file paths before spawn, enforces realpath-before-scope and
+  after context compilation of the admitted attachments, checks command strings and file paths before spawn, enforces realpath-before-scope and
   optimistic-concurrency invariants, exposes FileSafe helper methods, integrates verification
   gates and plan-apply paths, and returns actionable guard errors.
 gui_related: false
@@ -6645,8 +6647,8 @@ canonical_text: FileSafe configuration uses the Settings ladder once, with the o
   files and commands switch and owner policy subsettings. Configure filesafe.verification_gate_exemptions
   for readonly verification tools as input to section 11.4's narrower baseline or test-fixture allowance,
   with scope and admission checks still in force. A blocked destructive verification command requires
-  the authenticated, scoped operator grant and a current override receipt bound to that command under
-  section 11.4. Existing filesafe.project_scope_overrides is a compatibility
+  the authenticated, scoped operator grant and a current override receipt bound to that command, or an
+  exact F2-213 action, under section 11.4. Existing filesafe.project_scope_overrides is a compatibility
   input to declared Project own values, not a second precedence engine. Remote Project roots and application
   chat/granted working roots carry actual Host/Environment and scope identity under F2-213.
 gui_related: true
@@ -10439,7 +10441,7 @@ preserved_exact_tokens:
 - "interview_"
 negative_constraints:
 - "No stored setting relaxes the security filter for an interview; each sensitive read needs its own SensitiveReadApproval naming the file and the reason, and that approval expires."
-- "A SensitiveReadApproval never stands in for the destructive-command override in verification, which still needs its scoped operator override (FileSafe section 11.4)."
+- "A SensitiveReadApproval supplies no command authority and never stands in for the destructive-command override in verification, which still needs its scoped operator override or an exact F2-213 action (FileSafe section 11.4)."
 compatibility_only_notes:
 - "The starts_with(\"interview_\") helper is source-lineage compatibility only against F2-113 fixed PUPPET_MASTER_OPERATION_TYPE value interview."
 - "The tokens allow_sensitive_file_read, Default: true for research and Security filter should be more permissive are retired lineage since 2026-12-01 (CEN1, DL-2608); the per-read approval replaces them and the token list needs the owner's migration note. InterviewFileSafeConfig remains live for strict_file_guard."
@@ -11562,7 +11564,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Interview operations must be explicitly tagged in ExecutionRequest so a per-read
+  All interview operations must be explicitly tagged in ExecutionRequest so a per-read
   SensitiveReadApproval during research operations is tied to the interview that asked (F2-129),
   with no stored security-filter relaxation.
 gui_related: false
@@ -11598,7 +11600,7 @@ preserved_exact_tokens:
 - "check tag in guards"
 negative_constraints: []
 compatibility_only_notes:
-- "The token relaxed security filter is retired lineage since 2026-12-01 (CEN1, DL-2608); interviews use per-read SensitiveReadApproval (F2-129) rather than a relaxed security filter, and the token list needs the owner's migration note."
+- "The tokens relaxed security filter and check tag in guards are retired lineage since 2026-12-01 (CEN1, DL-2608); interviews use per-read SensitiveReadApproval (F2-129) rather than a relaxed security filter or a tag check that relaxes guards, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -12284,9 +12286,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Orchestrator verification gates tag operation type, pass allowed-file metadata, and report
-  FileSafe violations, while interview operations tag context explicitly and approve sensitive
-  reads one read at a time via SensitiveReadApproval (F2-129), with no stored relaxation configuration.
+  Orchestrator verification-gate operations tag operation type, pass allowed-file metadata, and report
+  FileSafe violations, while interview-owned operations tag interview context explicitly and approve
+  sensitive reads one read at a time via SensitiveReadApproval (F2-129), with no stored relaxation
+  configuration.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -12321,7 +12324,7 @@ preserved_exact_tokens:
 - "scoped to the interview flow"
 negative_constraints: []
 compatibility_only_notes:
-- "The token explicit configuration is retired lineage since 2026-12-01 (CEN1, DL-2608); interview sensitive reads use per-read SensitiveReadApproval (F2-129) rather than stored relaxation configuration, and the token list needs the owner's migration note."
+- "The tokens explicit configuration and scoped to the interview flow are retired lineage since 2026-12-01 (CEN1, DL-2608); interview sensitive reads use per-read SensitiveReadApproval (F2-129) rather than stored relaxation configuration, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractName:Plans/interview-subagent-integration.md, ContractName:Plans/Permissions_System.md"

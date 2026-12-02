@@ -165678,7 +165678,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T11:33:12Z",
+  "generated_at_utc": "2026-12-02T12:01:32Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -232330,8 +232330,8 @@
       "source_location": {
         "heading": "F2-001 - FileSafe Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 13583,
-        "line": 13585,
+        "heading_line": 13586,
+        "line": 13588,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232347,8 +232347,8 @@
       "source_location": {
         "heading": "F2-002 - FileSafe Document Authority And Status",
         "heading_level": 3,
-        "heading_line": 3049,
-        "line": 3051,
+        "heading_line": 3050,
+        "line": 3052,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232364,8 +232364,8 @@
       "source_location": {
         "heading": "F2-003 - DRY Implementation Compliance",
         "heading_level": 3,
-        "heading_line": 3104,
-        "line": 3106,
+        "heading_line": 3105,
+        "line": 3107,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232381,8 +232381,8 @@
       "source_location": {
         "heading": "F2-004 - Rewrite Era FileSafe Authority Boundary",
         "heading_level": 3,
-        "heading_line": 3158,
-        "line": 3160,
+        "heading_line": 3159,
+        "line": 3161,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232398,8 +232398,8 @@
       "source_location": {
         "heading": "F2-005 - Guard Ready Adjacent Inputs And Fail Closed Seams",
         "heading_level": 3,
-        "heading_line": 3212,
-        "line": 3214,
+        "heading_line": 3213,
+        "line": 3215,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232415,8 +232415,8 @@
       "source_location": {
         "heading": "F2-006 - Portable Rust And Slint Guard Boundary",
         "heading_level": 3,
-        "heading_line": 3277,
-        "line": 3279,
+        "heading_line": 3278,
+        "line": 3280,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232432,8 +232432,8 @@
       "source_location": {
         "heading": "F2-007 - Command And Route Input Normalization",
         "heading_level": 3,
-        "heading_line": 3335,
-        "line": 3337,
+        "heading_line": 3336,
+        "line": 3338,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232449,8 +232449,8 @@
       "source_location": {
         "heading": "F2-008 - Projection Trust And Hostability Context",
         "heading_level": 3,
-        "heading_line": 3392,
-        "line": 3394,
+        "heading_line": 3393,
+        "line": 3395,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232466,8 +232466,8 @@
       "source_location": {
         "heading": "F2-009 - Runtime Blocked Identity And Decision Authority",
         "heading_level": 3,
-        "heading_line": 3457,
-        "line": 3459,
+        "heading_line": 3458,
+        "line": 3460,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232483,8 +232483,8 @@
       "source_location": {
         "heading": "F2-010 - Ordered Open By Identity Reconciliation And Spec Integrity",
         "heading_level": 3,
-        "heading_line": 3515,
-        "line": 3517,
+        "heading_line": 3516,
+        "line": 3518,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232500,8 +232500,8 @@
       "source_location": {
         "heading": "F2-011 - Execution Transport Guard Boundary",
         "heading_level": 3,
-        "heading_line": 3573,
-        "line": 3575,
+        "heading_line": 3574,
+        "line": 3576,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232517,8 +232517,8 @@
       "source_location": {
         "heading": "F2-012 - Canonical Guardrail Summary And Prompt Boundary",
         "heading_level": 3,
-        "heading_line": 3637,
-        "line": 3639,
+        "heading_line": 3638,
+        "line": 3640,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232534,8 +232534,8 @@
       "source_location": {
         "heading": "F2-013 - Core FileSafe Function Set",
         "heading_level": 3,
-        "heading_line": 3697,
-        "line": 3699,
+        "heading_line": 3698,
+        "line": 3700,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232551,8 +232551,8 @@
       "source_location": {
         "heading": "F2-014 - Compiled Context Safety Boundary",
         "heading_level": 3,
-        "heading_line": 3748,
-        "line": 3750,
+        "heading_line": 3749,
+        "line": 3751,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232568,8 +232568,8 @@
       "source_location": {
         "heading": "F2-015 - Three Layer Defense And Pre Execution Primacy",
         "heading_level": 3,
-        "heading_line": 3803,
-        "line": 3805,
+        "heading_line": 3804,
+        "line": 3806,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232585,8 +232585,8 @@
       "source_location": {
         "heading": "F2-016 - Effective Runtime Configuration Rendering",
         "heading_level": 3,
-        "heading_line": 3854,
-        "line": 3856,
+        "heading_line": 3855,
+        "line": 3857,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232602,8 +232602,8 @@
       "source_location": {
         "heading": "F2-017 - Runtime Identity And Provider Account Normalization",
         "heading_level": 3,
-        "heading_line": 3909,
-        "line": 3911,
+        "heading_line": 3910,
+        "line": 3912,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232619,8 +232619,8 @@
       "source_location": {
         "heading": "F2-018 - Lane Aware Model And Worktree Isolation Inputs",
         "heading_level": 3,
-        "heading_line": 3962,
-        "line": 3964,
+        "heading_line": 3963,
+        "line": 3965,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232636,8 +232636,8 @@
       "source_location": {
         "heading": "F2-019 - Multi Node Role Specific Write Scope",
         "heading_level": 3,
-        "heading_line": 4017,
-        "line": 4019,
+        "heading_line": 4018,
+        "line": 4020,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232653,8 +232653,8 @@
       "source_location": {
         "heading": "F2-020 - Account Instruction Runtime Override Policy",
         "heading_level": 3,
-        "heading_line": 4070,
-        "line": 4072,
+        "heading_line": 4071,
+        "line": 4073,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232670,8 +232670,8 @@
       "source_location": {
         "heading": "F2-021 - BaseRunner Pre Spawn Guard Hook",
         "heading_level": 3,
-        "heading_line": 4124,
-        "line": 4126,
+        "heading_line": 4125,
+        "line": 4127,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232687,8 +232687,8 @@
       "source_location": {
         "heading": "F2-022 - Startup And Orchestrator Guard Initialization",
         "heading_level": 3,
-        "heading_line": 4177,
-        "line": 4179,
+        "heading_line": 4178,
+        "line": 4180,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232704,8 +232704,8 @@
       "source_location": {
         "heading": "F2-023 - Runtime Guard Construction And Request Binding",
         "heading_level": 3,
-        "heading_line": 4232,
-        "line": 4234,
+        "heading_line": 4233,
+        "line": 4235,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232721,8 +232721,8 @@
       "source_location": {
         "heading": "F2-024 - Fail Closed Config Scope And Pattern Handling",
         "heading_level": 3,
-        "heading_line": 4291,
-        "line": 4293,
+        "heading_line": 4292,
+        "line": 4294,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232738,8 +232738,8 @@
       "source_location": {
         "heading": "F2-025 - FileSafe Module Layout",
         "heading_level": 3,
-        "heading_line": 4352,
-        "line": 4354,
+        "heading_line": 4353,
+        "line": 4355,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232755,8 +232755,8 @@
       "source_location": {
         "heading": "F2-026 - Destructive Pattern Source Resolution And Exports",
         "heading_level": 3,
-        "heading_line": 4410,
-        "line": 4412,
+        "heading_line": 4411,
+        "line": 4413,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232772,8 +232772,8 @@
       "source_location": {
         "heading": "F2-027 - BashGuard State And GuardError Taxonomy",
         "heading_level": 3,
-        "heading_line": 4469,
-        "line": 4471,
+        "heading_line": 4470,
+        "line": 4472,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232789,8 +232789,8 @@
       "source_location": {
         "heading": "F2-028 - BashGuard Initialization And Fail Closed Baseline Selection",
         "heading_level": 3,
-        "heading_line": 4529,
-        "line": 4531,
+        "heading_line": 4530,
+        "line": 4532,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232806,8 +232806,8 @@
       "source_location": {
         "heading": "F2-029 - Bundled Pattern File Lookup Fallbacks",
         "heading_level": 3,
-        "heading_line": 4594,
-        "line": 4596,
+        "heading_line": 4595,
+        "line": 4597,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232823,8 +232823,8 @@
       "source_location": {
         "heading": "F2-030 - Deliberate Disabled Guard State",
         "heading_level": 3,
-        "heading_line": 4645,
-        "line": 4647,
+        "heading_line": 4646,
+        "line": 4648,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232840,8 +232840,8 @@
       "source_location": {
         "heading": "F2-031 - Command Blocklist Evaluation And Error Emission",
         "heading_level": 3,
-        "heading_line": 4710,
-        "line": 4712,
+        "heading_line": 4711,
+        "line": 4713,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232857,8 +232857,8 @@
       "source_location": {
         "heading": "F2-032 - Approved Command Exact Normalization Boundary",
         "heading_level": 3,
-        "heading_line": 4768,
-        "line": 4770,
+        "heading_line": 4770,
+        "line": 4772,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232874,8 +232874,8 @@
       "source_location": {
         "heading": "F2-033 - Pattern File Parsing And Fail Fast Regex Validation",
         "heading_level": 3,
-        "heading_line": 4824,
-        "line": 4826,
+        "heading_line": 4826,
+        "line": 4828,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232891,8 +232891,8 @@
       "source_location": {
         "heading": "F2-034 - Default And Local Pattern Merge Behavior",
         "heading_level": 3,
-        "heading_line": 4880,
-        "line": 4882,
+        "heading_line": 4882,
+        "line": 4884,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232908,8 +232908,8 @@
       "source_location": {
         "heading": "F2-035 - Backward Compatible FileSafe Config Keys And GUI Labels",
         "heading_level": 3,
-        "heading_line": 4936,
-        "line": 4938,
+        "heading_line": 4938,
+        "line": 4940,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232925,8 +232925,8 @@
       "source_location": {
         "heading": "F2-036 - FileSafe Config Defaults And Strict Guard Baselines",
         "heading_level": 3,
-        "heading_line": 4991,
-        "line": 4993,
+        "heading_line": 4993,
+        "line": 4995,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232942,8 +232942,8 @@
       "source_location": {
         "heading": "F2-037 - GuiConfig To PuppetMasterConfig Runtime Bridge",
         "heading_level": 3,
-        "heading_line": 5051,
-        "line": 5053,
+        "heading_line": 5053,
+        "line": 5055,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232959,8 +232959,8 @@
       "source_location": {
         "heading": "F2-038 - FileSafe YAML Keys And Additive Custom Patterns Path",
         "heading_level": 3,
-        "heading_line": 5106,
-        "line": 5108,
+        "heading_line": 5108,
+        "line": 5110,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232976,8 +232976,8 @@
       "source_location": {
         "heading": "F2-039 - BaseRunner Guard Attachment And Scope Placeholders",
         "heading_level": 3,
-        "heading_line": 5166,
-        "line": 5168,
+        "heading_line": 5168,
+        "line": 5170,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -232993,8 +232993,8 @@
       "source_location": {
         "heading": "F2-040 - Initialization Failure Disabled Fallback Compatibility Boundary",
         "heading_level": 3,
-        "heading_line": 5219,
-        "line": 5221,
+        "heading_line": 5221,
+        "line": 5223,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233010,8 +233010,8 @@
       "source_location": {
         "heading": "F2-041 - BaseRunner Command String Check And Blocked Command Logging",
         "heading_level": 3,
-        "heading_line": 5274,
-        "line": 5276,
+        "heading_line": 5276,
+        "line": 5278,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233027,8 +233027,8 @@
       "source_location": {
         "heading": "F2-042 - Platform Runner Compiled Prompt Check And Verification Gate Exception",
         "heading_level": 3,
-        "heading_line": 5330,
-        "line": 5332,
+        "heading_line": 5332,
+        "line": 5334,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233044,8 +233044,8 @@
       "source_location": {
         "heading": "F2-043 - Security Filter Context File Check And Interview Exception",
         "heading_level": 3,
-        "heading_line": 5391,
-        "line": 5393,
+        "heading_line": 5393,
+        "line": 5395,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233061,8 +233061,8 @@
       "source_location": {
         "heading": "F2-044 - Platform Runner Early Failure And Double Check Ordering",
         "heading_level": 3,
-        "heading_line": 5449,
-        "line": 5451,
+        "heading_line": 5451,
+        "line": 5453,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233078,8 +233078,8 @@
       "source_location": {
         "heading": "F2-045 - Request Relative Canonical Write Scope Validation",
         "heading_level": 3,
-        "heading_line": 5500,
-        "line": 5502,
+        "heading_line": 5502,
+        "line": 5504,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233095,8 +233095,8 @@
       "source_location": {
         "heading": "F2-046 - Realpath Required Symlink Scope And Fallback Prohibition",
         "heading_level": 3,
-        "heading_line": 5555,
-        "line": 5557,
+        "heading_line": 5557,
+        "line": 5559,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233112,8 +233112,8 @@
       "source_location": {
         "heading": "F2-047 - Multi Provider Compiled Prompt Guard Coverage",
         "heading_level": 3,
-        "heading_line": 5608,
-        "line": 5610,
+        "heading_line": 5610,
+        "line": 5612,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233129,8 +233129,8 @@
       "source_location": {
         "heading": "F2-048 - Provider Metadata Is Not FileSafe Authorization",
         "heading_level": 3,
-        "heading_line": 5663,
-        "line": 5665,
+        "heading_line": 5665,
+        "line": 5667,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233146,8 +233146,8 @@
       "source_location": {
         "heading": "F2-049 - Provider Agnostic Defense In Depth Check Order",
         "heading_level": 3,
-        "heading_line": 5720,
-        "line": 5722,
+        "heading_line": 5722,
+        "line": 5724,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233163,8 +233163,8 @@
       "source_location": {
         "heading": "F2-050 - Destructive Command Blocklist File Contract",
         "heading_level": 3,
-        "heading_line": 5772,
-        "line": 5774,
+        "heading_line": 5774,
+        "line": 5776,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233180,8 +233180,8 @@
       "source_location": {
         "heading": "F2-051 - Bundled Destructive Command Pattern Coverage",
         "heading_level": 3,
-        "heading_line": 5822,
-        "line": 5824,
+        "heading_line": 5824,
+        "line": 5826,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233197,8 +233197,8 @@
       "source_location": {
         "heading": "F2-052 - PUPPET MASTER ALLOW DESTRUCTIVE Env Override",
         "heading_level": 3,
-        "heading_line": 5890,
-        "line": 5892,
+        "heading_line": 5892,
+        "line": 5894,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233214,8 +233214,8 @@
       "source_location": {
         "heading": "F2-053 - Unified FileSafe YAML And GUI Toggle Surface",
         "heading_level": 3,
-        "heading_line": 5942,
-        "line": 5944,
+        "heading_line": 5944,
+        "line": 5946,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233231,8 +233231,8 @@
       "source_location": {
         "heading": "F2-054 - Project Specific Pattern Extension Loading",
         "heading_level": 3,
-        "heading_line": 6001,
-        "line": 6003,
+        "heading_line": 6003,
+        "line": 6005,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233248,8 +233248,8 @@
       "source_location": {
         "heading": "F2-055 - FileSafe Event Stream Authority",
         "heading_level": 3,
-        "heading_line": 6054,
-        "line": 6056,
+        "heading_line": 6056,
+        "line": 6058,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233265,8 +233265,8 @@
       "source_location": {
         "heading": "F2-056 - FileSafeEvent Minimum Payload",
         "heading_level": 3,
-        "heading_line": 6114,
-        "line": 6116,
+        "heading_line": 6116,
+        "line": 6118,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233282,8 +233282,8 @@
       "source_location": {
         "heading": "F2-057 - Logging Call Semantics And History Consumers",
         "heading_level": 3,
-        "heading_line": 6167,
-        "line": 6169,
+        "heading_line": 6169,
+        "line": 6171,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233299,8 +233299,8 @@
       "source_location": {
         "heading": "F2-058 - User Friendly Guard Error Message Templates",
         "heading_level": 3,
-        "heading_line": 6224,
-        "line": 6226,
+        "heading_line": 6226,
+        "line": 6228,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233316,8 +233316,8 @@
       "source_location": {
         "heading": "F2-059 - FileSafe Unit Test Coverage Matrix",
         "heading_level": 3,
-        "heading_line": 6281,
-        "line": 6283,
+        "heading_line": 6283,
+        "line": 6285,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233333,8 +233333,8 @@
       "source_location": {
         "heading": "F2-060 - Platform Runner Destructive Command Integration Test",
         "heading_level": 3,
-        "heading_line": 6349,
-        "line": 6351,
+        "heading_line": 6351,
+        "line": 6353,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233350,8 +233350,8 @@
       "source_location": {
         "heading": "F2-061 - Checklist Authority And Locked Fidelity Blockers",
         "heading_level": 3,
-        "heading_line": 6399,
-        "line": 6401,
+        "heading_line": 6401,
+        "line": 6403,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233367,8 +233367,8 @@
       "source_location": {
         "heading": "F2-062 - FileSafe Module Structure And OpenCode Baseline Port",
         "heading_level": 3,
-        "heading_line": 6459,
-        "line": 6461,
+        "heading_line": 6461,
+        "line": 6463,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233384,8 +233384,8 @@
       "source_location": {
         "heading": "F2-063 - BashGuard Implementation Checklist",
         "heading_level": 3,
-        "heading_line": 6514,
-        "line": 6516,
+        "heading_line": 6516,
+        "line": 6518,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233401,8 +233401,8 @@
       "source_location": {
         "heading": "F2-064 - BaseRunner Guard Integration And Helper Checklist",
         "heading_level": 3,
-        "heading_line": 6566,
-        "line": 6568,
+        "heading_line": 6568,
+        "line": 6570,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233418,8 +233418,8 @@
       "source_location": {
         "heading": "F2-065 - FileSafe Settings Configuration Checklist",
         "heading_level": 3,
-        "heading_line": 6637,
-        "line": 6639,
+        "heading_line": 6639,
+        "line": 6641,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233435,8 +233435,8 @@
       "source_location": {
         "heading": "F2-066 - FileSafe Event Logging Checklist And Safe Point Compatibility",
         "heading_level": 3,
-        "heading_line": 6696,
-        "line": 6698,
+        "heading_line": 6698,
+        "line": 6700,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233452,8 +233452,8 @@
       "source_location": {
         "heading": "F2-067 - FileSafe Verification Coverage Checklist",
         "heading_level": 3,
-        "heading_line": 6756,
-        "line": 6758,
+        "heading_line": 6758,
+        "line": 6760,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233469,8 +233469,8 @@
       "source_location": {
         "heading": "F2-068 - Core Consumer Plan Boundary Notes",
         "heading_level": 3,
-        "heading_line": 6811,
-        "line": 6813,
+        "heading_line": 6813,
+        "line": 6815,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233486,8 +233486,8 @@
       "source_location": {
         "heading": "F2-069 - Hooks FileSafe First Boundary",
         "heading_level": 3,
-        "heading_line": 6870,
-        "line": 6872,
+        "heading_line": 6872,
+        "line": 6874,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233503,8 +233503,8 @@
       "source_location": {
         "heading": "F2-070 - Tool Permission And FileSafe Invocation Boundary",
         "heading_level": 3,
-        "heading_line": 6926,
-        "line": 6928,
+        "heading_line": 6928,
+        "line": 6930,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233520,8 +233520,8 @@
       "source_location": {
         "heading": "F2-071 - Assistant YOLO Shared FileSafe Config And Guard Primacy",
         "heading_level": 3,
-        "heading_line": 6986,
-        "line": 6988,
+        "heading_line": 6988,
+        "line": 6990,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233537,8 +233537,8 @@
       "source_location": {
         "heading": "F2-072 - YOLO FileSafe Visible State And Explicit Override Surface",
         "heading_level": 3,
-        "heading_line": 7057,
-        "line": 7059,
+        "heading_line": 7059,
+        "line": 7061,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233554,8 +233554,8 @@
       "source_location": {
         "heading": "F2-073 - Dirty Layer Search Results Do Not Weaken Mutation Guards",
         "heading_level": 3,
-        "heading_line": 7123,
-        "line": 7125,
+        "heading_line": 7125,
+        "line": 7127,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233571,8 +233571,8 @@
       "source_location": {
         "heading": "F2-074 - Realpath Before Scope Check Owner Invariant",
         "heading_level": 3,
-        "heading_line": 7178,
-        "line": 7180,
+        "heading_line": 7180,
+        "line": 7182,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233588,8 +233588,8 @@
       "source_location": {
         "heading": "F2-075 - Atomic Replacement Write Pattern And Direct Write Prohibition",
         "heading_level": 3,
-        "heading_line": 7242,
-        "line": 7244,
+        "heading_line": 7244,
+        "line": 7246,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233605,8 +233605,8 @@
       "source_location": {
         "heading": "F2-076 - Managed Overwrite Backup Lineage And Fail Closed Metadata",
         "heading_level": 3,
-        "heading_line": 7293,
-        "line": 7295,
+        "heading_line": 7295,
+        "line": 7297,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233622,8 +233622,8 @@
       "source_location": {
         "heading": "F2-077 - Same Directory Temp Lifecycle And Janitor Boundaries",
         "heading_level": 3,
-        "heading_line": 7348,
-        "line": 7350,
+        "heading_line": 7350,
+        "line": 7352,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233639,8 +233639,8 @@
       "source_location": {
         "heading": "F2-078 - Mutable Rewrite CAS Owner Anchor And Read Revision Capture",
         "heading_level": 3,
-        "heading_line": 7408,
-        "line": 7410,
+        "heading_line": 7410,
+        "line": 7412,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233656,8 +233656,8 @@
       "source_location": {
         "heading": "F2-079 - Concurrent Edit Conflict Surface And Post Write State",
         "heading_level": 3,
-        "heading_line": 7467,
-        "line": 7469,
+        "heading_line": 7469,
+        "line": 7471,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233673,8 +233673,8 @@
       "source_location": {
         "heading": "F2-080 - Optimistic Concurrency Boundary For Rewrite Vs Append Durability",
         "heading_level": 3,
-        "heading_line": 7523,
-        "line": 7525,
+        "heading_line": 7525,
+        "line": 7527,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233690,8 +233690,8 @@
       "source_location": {
         "heading": "F2-081 - Snapshot And Undo Lineage Isolation",
         "heading_level": 3,
-        "heading_line": 7575,
-        "line": 7577,
+        "heading_line": 7577,
+        "line": 7579,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233707,8 +233707,8 @@
       "source_location": {
         "heading": "F2-082 - Git Snapshot Subprocess Integrity And Reversibility Claims",
         "heading_level": 3,
-        "heading_line": 7632,
-        "line": 7634,
+        "heading_line": 7634,
+        "line": 7636,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233724,8 +233724,8 @@
       "source_location": {
         "heading": "F2-083 - Filesystem Case Sensitivity Probe And Session Cache",
         "heading_level": 3,
-        "heading_line": 7692,
-        "line": 7694,
+        "heading_line": 7694,
+        "line": 7696,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233741,8 +233741,8 @@
       "source_location": {
         "heading": "F2-084 - Shared NFC Case Fold Path Comparison Contract",
         "heading_level": 3,
-        "heading_line": 7758,
-        "line": 7760,
+        "heading_line": 7760,
+        "line": 7762,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233758,8 +233758,8 @@
       "source_location": {
         "heading": "F2-085 - File Record LRU Cap And Event State Rebuild",
         "heading_level": 3,
-        "heading_line": 7813,
-        "line": 7815,
+        "heading_line": 7815,
+        "line": 7817,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233775,8 +233775,8 @@
       "source_location": {
         "heading": "F2-086 - FileSafe Mutation Owner Boundary And Checklist Anchor Authority",
         "heading_level": 3,
-        "heading_line": 7864,
-        "line": 7866,
+        "heading_line": 7866,
+        "line": 7868,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233792,8 +233792,8 @@
       "source_location": {
         "heading": "F2-087 - Packet Over Scope And Adjacent Owner Routing Dispositions",
         "heading_level": 3,
-        "heading_line": 7918,
-        "line": 7920,
+        "heading_line": 7920,
+        "line": 7922,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233809,8 +233809,8 @@
       "source_location": {
         "heading": "F2-088 - LFA 002 Drift Evidence And Under Targeted Packet Replacement",
         "heading_level": 3,
-        "heading_line": 7984,
-        "line": 7986,
+        "heading_line": 7986,
+        "line": 7988,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233826,8 +233826,8 @@
       "source_location": {
         "heading": "F2-089 - Dispatch Gating And Child Runtime Authority Consumption",
         "heading_level": 3,
-        "heading_line": 8043,
-        "line": 8045,
+        "heading_line": 8045,
+        "line": 8047,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233843,8 +233843,8 @@
       "source_location": {
         "heading": "F2-090 - Prompt Mode Compiled Context Safety Boundary",
         "heading_level": 3,
-        "heading_line": 8105,
-        "line": 8107,
+        "heading_line": 8107,
+        "line": 8109,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233860,8 +233860,8 @@
       "source_location": {
         "heading": "F2-091 - Assistant Chat Context Display Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 8163,
-        "line": 8165,
+        "heading_line": 8165,
+        "line": 8167,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233877,8 +233877,8 @@
       "source_location": {
         "heading": "F2-092 - Storage Usage Auth Billing Input Boundary",
         "heading_level": 3,
-        "heading_line": 8216,
-        "line": 8218,
+        "heading_line": 8218,
+        "line": 8220,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233894,8 +233894,8 @@
       "source_location": {
         "heading": "F2-093 - Subagent Scope Credential Cache And Executable Surface Gating",
         "heading_level": 3,
-        "heading_line": 8281,
-        "line": 8283,
+        "heading_line": 8283,
+        "line": 8285,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233911,8 +233911,8 @@
       "source_location": {
         "heading": "F2-094 - Atomic CAS Restatement And Legacy Audit Evidence Boundary",
         "heading_level": 3,
-        "heading_line": 8344,
-        "line": 8346,
+        "heading_line": 8346,
+        "line": 8348,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233928,8 +233928,8 @@
       "source_location": {
         "heading": "F2-095 - SecurityFilter Access Check And GuardError Emission",
         "heading_level": 3,
-        "heading_line": 8407,
-        "line": 8409,
+        "heading_line": 8409,
+        "line": 8411,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233945,8 +233945,8 @@
       "source_location": {
         "heading": "F2-096 - Default Sensitive Pattern Set And Case Insensitive Matching",
         "heading_level": 3,
-        "heading_line": 8462,
-        "line": 8464,
+        "heading_line": 8464,
+        "line": 8466,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233962,8 +233962,8 @@
       "source_location": {
         "heading": "F2-097 - Additive Security Filter Overrides And AGENTS Documentation Hook",
         "heading_level": 3,
-        "heading_line": 8521,
-        "line": 8523,
+        "heading_line": 8523,
+        "line": 8525,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233979,8 +233979,8 @@
       "source_location": {
         "heading": "F2-098 - Prompt And Context Compilation Safety Threat Model",
         "heading_level": 3,
-        "heading_line": 8575,
-        "line": 8577,
+        "heading_line": 8577,
+        "line": 8579,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -233996,8 +233996,8 @@
       "source_location": {
         "heading": "F2-099 - Platform Attachment Token Format Contract",
         "heading_level": 3,
-        "heading_line": 8628,
-        "line": 8630,
+        "heading_line": 8630,
+        "line": 8632,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234013,8 +234013,8 @@
       "source_location": {
         "heading": "F2-100 - Compiled Prompt FileSafe Integration Point",
         "heading_level": 3,
-        "heading_line": 8695,
-        "line": 8697,
+        "heading_line": 8697,
+        "line": 8699,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234030,8 +234030,8 @@
       "source_location": {
         "heading": "F2-101 - Prompt Command Extraction And Deduplication",
         "heading_level": 3,
-        "heading_line": 8748,
-        "line": 8750,
+        "heading_line": 8750,
+        "line": 8752,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234047,8 +234047,8 @@
       "source_location": {
         "heading": "F2-102 - Effective Request Guard Ordering Example",
         "heading_level": 3,
-        "heading_line": 8810,
-        "line": 8812,
+        "heading_line": 8812,
+        "line": 8814,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234064,8 +234064,8 @@
       "source_location": {
         "heading": "F2-103 - Structured Attachment Pre Send FileSafe Gate",
         "heading_level": 3,
-        "heading_line": 8875,
-        "line": 8877,
+        "heading_line": 8877,
+        "line": 8879,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234081,8 +234081,8 @@
       "source_location": {
         "heading": "F2-104 - Structured Attachment Storage And Redaction Defaults",
         "heading_level": 3,
-        "heading_line": 8935,
-        "line": 8937,
+        "heading_line": 8937,
+        "line": 8939,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234098,8 +234098,8 @@
       "source_location": {
         "heading": "F2-105 - Verification Gate Operation Type Guard Exception",
         "heading_level": 3,
-        "heading_line": 8993,
-        "line": 8995,
+        "heading_line": 8995,
+        "line": 8997,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234115,8 +234115,8 @@
       "source_location": {
         "heading": "F2-106 - Attachment Gate Persistence And Visible Recovery",
         "heading_level": 3,
-        "heading_line": 9049,
-        "line": 9051,
+        "heading_line": 9051,
+        "line": 9053,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234132,8 +234132,8 @@
       "source_location": {
         "heading": "F2-107 - Blocked Command Event Logging Helper",
         "heading_level": 3,
-        "heading_line": 9111,
-        "line": 9113,
+        "heading_line": 9113,
+        "line": 9115,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234149,8 +234149,8 @@
       "source_location": {
         "heading": "F2-108 - Pattern Matching Accuracy Risk",
         "heading_level": 3,
-        "heading_line": 9170,
-        "line": 9172,
+        "heading_line": 9172,
+        "line": 9174,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234166,8 +234166,8 @@
       "source_location": {
         "heading": "F2-109 - False Positive Review",
         "heading_level": 3,
-        "heading_line": 9224,
-        "line": 9226,
+        "heading_line": 9226,
+        "line": 9228,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234183,8 +234183,8 @@
       "source_location": {
         "heading": "F2-110 - Pattern Performance Mitigation",
         "heading_level": 3,
-        "heading_line": 9285,
-        "line": 9287,
+        "heading_line": 9287,
+        "line": 9289,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234200,8 +234200,8 @@
       "source_location": {
         "heading": "F2-111 - Multi Platform Prompt Parser Risk",
         "heading_level": 3,
-        "heading_line": 9335,
-        "line": 9337,
+        "heading_line": 9337,
+        "line": 9339,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234217,8 +234217,8 @@
       "source_location": {
         "heading": "F2-112 - Write Scope Plan Integration Risk",
         "heading_level": 3,
-        "heading_line": 9385,
-        "line": 9387,
+        "heading_line": 9387,
+        "line": 9389,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234234,8 +234234,8 @@
       "source_location": {
         "heading": "F2-113 - Execution Request Operation Metadata Boundary",
         "heading_level": 3,
-        "heading_line": 9435,
-        "line": 9437,
+        "heading_line": 9437,
+        "line": 9439,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234251,8 +234251,8 @@
       "source_location": {
         "heading": "F2-114 - Allowed Files Env Scope Derivation And Fail Closed Strictness",
         "heading_level": 3,
-        "heading_line": 9494,
-        "line": 9496,
+        "heading_line": 9496,
+        "line": 9498,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234268,8 +234268,8 @@
       "source_location": {
         "heading": "F2-115 - Pattern Source Fallback Does Not Disable FileSafe",
         "heading_level": 3,
-        "heading_line": 9563,
-        "line": 9565,
+        "heading_line": 9565,
+        "line": 9567,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234285,8 +234285,8 @@
       "source_location": {
         "heading": "F2-116 - Approved Commands Exact Normalized Match Boundary",
         "heading_level": 3,
-        "heading_line": 9631,
-        "line": 9633,
+        "heading_line": 9633,
+        "line": 9635,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234302,8 +234302,8 @@
       "source_location": {
         "heading": "F2-117 - Chained Command Segment Guard Evaluation",
         "heading_level": 3,
-        "heading_line": 9688,
-        "line": 9690,
+        "heading_line": 9690,
+        "line": 9692,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234319,8 +234319,8 @@
       "source_location": {
         "heading": "F2-118 - Git Destructive Command Pattern Enhancement",
         "heading_level": 3,
-        "heading_line": 9743,
-        "line": 9745,
+        "heading_line": 9745,
+        "line": 9747,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234336,8 +234336,8 @@
       "source_location": {
         "heading": "F2-119 - SQL Injection Prompt Pattern Enhancement",
         "heading_level": 3,
-        "heading_line": 9802,
-        "line": 9804,
+        "heading_line": 9804,
+        "line": 9806,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234353,8 +234353,8 @@
       "source_location": {
         "heading": "F2-120 - Guard Violation Rate Limiter Enhancement",
         "heading_level": 3,
-        "heading_line": 9853,
-        "line": 9855,
+        "heading_line": 9855,
+        "line": 9857,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234370,8 +234370,8 @@
       "source_location": {
         "heading": "F2-121 - FileSafe GUI Single Entry Toggle Surface",
         "heading_level": 3,
-        "heading_line": 9903,
-        "line": 9905,
+        "heading_line": 9905,
+        "line": 9907,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234387,8 +234387,8 @@
       "source_location": {
         "heading": "F2-122 - Assistant Approved Commands UX And Settings List",
         "heading_level": 3,
-        "heading_line": 9969,
-        "line": 9971,
+        "heading_line": 9971,
+        "line": 9973,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234404,8 +234404,8 @@
       "source_location": {
         "heading": "F2-123 - Prompt Pipeline Owns Moved Context Compilation Canon",
         "heading_level": 3,
-        "heading_line": 10038,
-        "line": 10040,
+        "heading_line": 10040,
+        "line": 10042,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234421,8 +234421,8 @@
       "source_location": {
         "heading": "F2-124 - BaseRunner Pre Spawn Guard Sequence",
         "heading_level": 3,
-        "heading_line": 10095,
-        "line": 10097,
+        "heading_line": 10097,
+        "line": 10099,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234438,8 +234438,8 @@
       "source_location": {
         "heading": "F2-125 - BaseRunner Guard Runtime Rules And Realpath Prohibition",
         "heading_level": 3,
-        "heading_line": 10158,
-        "line": 10160,
+        "heading_line": 10160,
+        "line": 10162,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234455,8 +234455,8 @@
       "source_location": {
         "heading": "F2-126 - Verification Gate Operation Env Tagging",
         "heading_level": 3,
-        "heading_line": 10218,
-        "line": 10220,
+        "heading_line": 10220,
+        "line": 10222,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234472,8 +234472,8 @@
       "source_location": {
         "heading": "F2-127 - ExecutionRequest Interview Detection And Path Extraction Helpers",
         "heading_level": 3,
-        "heading_line": 10274,
-        "line": 10276,
+        "heading_line": 10276,
+        "line": 10278,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234489,8 +234489,8 @@
       "source_location": {
         "heading": "F2-128 - Orchestrator Allowed Files Env Handoff",
         "heading_level": 3,
-        "heading_line": 10337,
-        "line": 10339,
+        "heading_line": 10339,
+        "line": 10341,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234506,8 +234506,8 @@
       "source_location": {
         "heading": "F2-129 - Interview FileSafe Relaxation Config Boundary",
         "heading_level": 3,
-        "heading_line": 10390,
-        "line": 10392,
+        "heading_line": 10392,
+        "line": 10394,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234523,8 +234523,8 @@
       "source_location": {
         "heading": "F2-130 - Worktree Aware Write Scope Canonicalization",
         "heading_level": 3,
-        "heading_line": 10453,
-        "line": 10455,
+        "heading_line": 10455,
+        "line": 10457,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234540,8 +234540,8 @@
       "source_location": {
         "heading": "F2-131 - Worktree Cleanup And Evidence Schema Coordination",
         "heading_level": 3,
-        "heading_line": 10517,
-        "line": 10519,
+        "heading_line": 10519,
+        "line": 10521,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234557,8 +234557,8 @@
       "source_location": {
         "heading": "F2-132 - FinalGUISpec Authority And Advanced Card Placement",
         "heading_level": 3,
-        "heading_line": 10573,
-        "line": 10575,
+        "heading_line": 10575,
+        "line": 10577,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234574,8 +234574,8 @@
       "source_location": {
         "heading": "F2-133 - FileSafe Advanced Card Controls And Tooltip Keys",
         "heading_level": 3,
-        "heading_line": 10633,
-        "line": 10635,
+        "heading_line": 10635,
+        "line": 10637,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234591,8 +234591,8 @@
       "source_location": {
         "heading": "F2-134 - FileSafe Config Struct Preservation",
         "heading_level": 3,
-        "heading_line": 10696,
-        "line": 10698,
+        "heading_line": 10698,
+        "line": 10700,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234608,8 +234608,8 @@
       "source_location": {
         "heading": "F2-135 - Assistant Chat YOLO Approval And Terminal Block Output",
         "heading_level": 3,
-        "heading_line": 10756,
-        "line": 10758,
+        "heading_line": 10758,
+        "line": 10760,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234625,8 +234625,8 @@
       "source_location": {
         "heading": "F2-136 - Dashboard Status And FileSafe Message Flow",
         "heading_level": 3,
-        "heading_line": 10821,
-        "line": 10823,
+        "heading_line": 10823,
+        "line": 10825,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234642,8 +234642,8 @@
       "source_location": {
         "heading": "F2-137 - GUI Config To PuppetMasterConfig Runtime Wiring",
         "heading_level": 3,
-        "heading_line": 10894,
-        "line": 10896,
+        "heading_line": 10896,
+        "line": 10898,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234659,8 +234659,8 @@
       "source_location": {
         "heading": "F2-138 - Verification Gate Tagging And Gate Override Config",
         "heading_level": 3,
-        "heading_line": 10949,
-        "line": 10951,
+        "heading_line": 10951,
+        "line": 10953,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234676,8 +234676,8 @@
       "source_location": {
         "heading": "F2-139 - Gate Evidence And GATE-010 FileSafe Detail Arrays",
         "heading_level": 3,
-        "heading_line": 11009,
-        "line": 11011,
+        "heading_line": 11011,
+        "line": 11013,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234693,8 +234693,8 @@
       "source_location": {
         "heading": "F2-140 - Seglog Canonical FileSafe State",
         "heading_level": 3,
-        "heading_line": 11066,
-        "line": 11068,
+        "heading_line": 11068,
+        "line": 11070,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234710,8 +234710,8 @@
       "source_location": {
         "heading": "F2-141 - Persistent Guard Config State And Safe Defaults",
         "heading_level": 3,
-        "heading_line": 11121,
-        "line": 11123,
+        "heading_line": 11123,
+        "line": 11125,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234727,8 +234727,8 @@
       "source_location": {
         "heading": "F2-142 - Write Scope Plan Metadata Request Context",
         "heading_level": 3,
-        "heading_line": 11180,
-        "line": 11182,
+        "heading_line": 11182,
+        "line": 11184,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234744,8 +234744,8 @@
       "source_location": {
         "heading": "F2-143 - Cleanup And Write Scope Allowlist Coordination",
         "heading_level": 3,
-        "heading_line": 11241,
-        "line": 11243,
+        "heading_line": 11243,
+        "line": 11245,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234761,8 +234761,8 @@
       "source_location": {
         "heading": "F2-144 - Cleanup Sensitive File Protection",
         "heading_level": 3,
-        "heading_line": 11293,
-        "line": 11295,
+        "heading_line": 11295,
+        "line": 11297,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234778,8 +234778,8 @@
       "source_location": {
         "heading": "F2-145 - ExecutionRequest Operation Metadata Gap Closure",
         "heading_level": 3,
-        "heading_line": 11344,
-        "line": 11346,
+        "heading_line": 11346,
+        "line": 11348,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234795,8 +234795,8 @@
       "source_location": {
         "heading": "F2-146 - Plan Metadata Access Gap Closure",
         "heading_level": 3,
-        "heading_line": 11395,
-        "line": 11397,
+        "heading_line": 11397,
+        "line": 11399,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234812,8 +234812,8 @@
       "source_location": {
         "heading": "F2-147 - Config Wiring Gap Closure",
         "heading_level": 3,
-        "heading_line": 11456,
-        "line": 11458,
+        "heading_line": 11458,
+        "line": 11460,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234829,8 +234829,8 @@
       "source_location": {
         "heading": "F2-148 - Worktree Path Resolution Resolved Contract",
         "heading_level": 3,
-        "heading_line": 11505,
-        "line": 11507,
+        "heading_line": 11507,
+        "line": 11509,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234846,8 +234846,8 @@
       "source_location": {
         "heading": "F2-149 - Interview Operation Detection Gap Closure",
         "heading_level": 3,
-        "heading_line": 11557,
-        "line": 11559,
+        "heading_line": 11559,
+        "line": 11561,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234863,8 +234863,8 @@
       "source_location": {
         "heading": "F2-150 - FileSafe Event Correlation Gap Closure",
         "heading_level": 3,
-        "heading_line": 11608,
-        "line": 11610,
+        "heading_line": 11610,
+        "line": 11612,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234880,8 +234880,8 @@
       "source_location": {
         "heading": "F2-151 - Documentation False Positive Mitigation",
         "heading_level": 3,
-        "heading_line": 11657,
-        "line": 11659,
+        "heading_line": 11659,
+        "line": 11661,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234897,8 +234897,8 @@
       "source_location": {
         "heading": "F2-152 - Guard Pattern Matching Performance Mitigation",
         "heading_level": 3,
-        "heading_line": 11707,
-        "line": 11709,
+        "heading_line": 11709,
+        "line": 11711,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234914,8 +234914,8 @@
       "source_location": {
         "heading": "F2-153 - Plan File List Completeness Mitigation",
         "heading_level": 3,
-        "heading_line": 11757,
-        "line": 11759,
+        "heading_line": 11759,
+        "line": 11761,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234931,8 +234931,8 @@
       "source_location": {
         "heading": "F2-154 - Multi Platform Prompt Parsing Risk",
         "heading_level": 3,
-        "heading_line": 11811,
-        "line": 11813,
+        "heading_line": 11813,
+        "line": 11815,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234948,8 +234948,8 @@
       "source_location": {
         "heading": "F2-155 - Guard Initialization Failure Compatibility Disposition",
         "heading_level": 3,
-        "heading_line": 11859,
-        "line": 11861,
+        "heading_line": 11861,
+        "line": 11863,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234965,8 +234965,8 @@
       "source_location": {
         "heading": "F2-156 - FileSafe Doctor Initialization Check",
         "heading_level": 3,
-        "heading_line": 11912,
-        "line": 11914,
+        "heading_line": 11914,
+        "line": 11916,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234982,8 +234982,8 @@
       "source_location": {
         "heading": "F2-157 - GateReport FileSafe Violations Payload",
         "heading_level": 3,
-        "heading_line": 11962,
-        "line": 11964,
+        "heading_line": 11964,
+        "line": 11966,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -234999,8 +234999,8 @@
       "source_location": {
         "heading": "F2-158 - FileSafe Metrics Dashboard Projection",
         "heading_level": 3,
-        "heading_line": 12014,
-        "line": 12016,
+        "heading_line": 12016,
+        "line": 12018,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235016,8 +235016,8 @@
       "source_location": {
         "heading": "F2-159 - Plan Generation File List Validation",
         "heading_level": 3,
-        "heading_line": 12064,
-        "line": 12066,
+        "heading_line": 12066,
+        "line": 12068,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235033,8 +235033,8 @@
       "source_location": {
         "heading": "F2-160 - Runtime Profile FileSafe Config Profiles",
         "heading_level": 3,
-        "heading_line": 12113,
-        "line": 12115,
+        "heading_line": 12115,
+        "line": 12117,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235050,8 +235050,8 @@
       "source_location": {
         "heading": "F2-161 - Launch Path Env Var Checklist",
         "heading_level": 3,
-        "heading_line": 12172,
-        "line": 12174,
+        "heading_line": 12174,
+        "line": 12176,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235067,8 +235067,8 @@
       "source_location": {
         "heading": "F2-162 - BaseRunner Denial And Helper Checklist",
         "heading_level": 3,
-        "heading_line": 12224,
-        "line": 12226,
+        "heading_line": 12226,
+        "line": 12228,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235084,8 +235084,8 @@
       "source_location": {
         "heading": "F2-163 - Orchestrator Interview Integration Checklist",
         "heading_level": 3,
-        "heading_line": 12279,
-        "line": 12281,
+        "heading_line": 12281,
+        "line": 12283,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235101,8 +235101,8 @@
       "source_location": {
         "heading": "F2-164 - Worktree Guard Checklist TODO Retirement",
         "heading_level": 3,
-        "heading_line": 12332,
-        "line": 12334,
+        "heading_line": 12335,
+        "line": 12337,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235118,8 +235118,8 @@
       "source_location": {
         "heading": "F2-165 - GUI Config And Derived Event Projection Checklist",
         "heading_level": 3,
-        "heading_line": 12386,
-        "line": 12388,
+        "heading_line": 12389,
+        "line": 12391,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235135,8 +235135,8 @@
       "source_location": {
         "heading": "F2-166 - Phase 1 Core Guards Non Executable Sequence",
         "heading_level": 3,
-        "heading_line": 12439,
-        "line": 12441,
+        "heading_line": 12442,
+        "line": 12444,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235152,8 +235152,8 @@
       "source_location": {
         "heading": "F2-167 - Phase 2 Config Wiring And Advanced GUI Sequence",
         "heading_level": 3,
-        "heading_line": 12497,
-        "line": 12499,
+        "heading_line": 12500,
+        "line": 12502,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235169,8 +235169,8 @@
       "source_location": {
         "heading": "F2-168 - Phase 3 Assistant Chat YOLO Recovery Sequence",
         "heading_level": 3,
-        "heading_line": 12552,
-        "line": 12554,
+        "heading_line": 12555,
+        "line": 12557,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235186,8 +235186,8 @@
       "source_location": {
         "heading": "F2-169 - Prompt Pipeline Context Follow Up Boundary",
         "heading_level": 3,
-        "heading_line": 12606,
-        "line": 12608,
+        "heading_line": 12609,
+        "line": 12611,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235203,8 +235203,8 @@
       "source_location": {
         "heading": "F2-170 - Implementation Risks Summary",
         "heading_level": 3,
-        "heading_line": 12660,
-        "line": 12662,
+        "heading_line": 12663,
+        "line": 12665,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235220,8 +235220,8 @@
       "source_location": {
         "heading": "F2-171 - FileSafe Blocked Outcome Taxonomy",
         "heading_level": 3,
-        "heading_line": 12713,
-        "line": 12715,
+        "heading_line": 12716,
+        "line": 12718,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235237,8 +235237,8 @@
       "source_location": {
         "heading": "F2-172 - Recovery Payload Field Canon",
         "heading_level": 3,
-        "heading_line": 12761,
-        "line": 12763,
+        "heading_line": 12764,
+        "line": 12766,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235254,8 +235254,8 @@
       "source_location": {
         "heading": "F2-173 - Recovery Command Normalization And UI Projection",
         "heading_level": 3,
-        "heading_line": 12816,
-        "line": 12818,
+        "heading_line": 12819,
+        "line": 12821,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235271,8 +235271,8 @@
       "source_location": {
         "heading": "F2-174 - Account Pressure Recovery State Preservation",
         "heading_level": 3,
-        "heading_line": 12870,
-        "line": 12872,
+        "heading_line": 12873,
+        "line": 12875,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235288,8 +235288,8 @@
       "source_location": {
         "heading": "F2-175 - Nonblocking Pressure And Bulk Recovery Preview Constraints",
         "heading_level": 3,
-        "heading_line": 12922,
-        "line": 12924,
+        "heading_line": 12925,
+        "line": 12927,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235305,8 +235305,8 @@
       "source_location": {
         "heading": "F2-176 - Runtime Recovery Event Analytics Payload",
         "heading_level": 3,
-        "heading_line": 12975,
-        "line": 12977,
+        "heading_line": 12978,
+        "line": 12980,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235322,8 +235322,8 @@
       "source_location": {
         "heading": "F2-177 - Pre Execution FileSafe Block Safe Point Non Consumption",
         "heading_level": 3,
-        "heading_line": 13028,
-        "line": 13030,
+        "heading_line": 13031,
+        "line": 13033,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235339,8 +235339,8 @@
       "source_location": {
         "heading": "F2-178 - Runtime Blocked Outcome Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 13076,
-        "line": 13078,
+        "heading_line": 13079,
+        "line": 13081,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235356,8 +235356,8 @@
       "source_location": {
         "heading": "F2-179 - FileSafe Denials As Blocked Outcomes",
         "heading_level": 3,
-        "heading_line": 13126,
-        "line": 13128,
+        "heading_line": 13129,
+        "line": 13131,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235373,8 +235373,8 @@
       "source_location": {
         "heading": "F2-180 - Policy Safe Point Restore Before Retry",
         "heading_level": 3,
-        "heading_line": 13180,
-        "line": 13182,
+        "heading_line": 13183,
+        "line": 13185,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235390,8 +235390,8 @@
       "source_location": {
         "heading": "F2-181 - Runtime Blocked Restore Override Mapping Scope",
         "heading_level": 3,
-        "heading_line": 13228,
-        "line": 13230,
+        "heading_line": 13231,
+        "line": 13233,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235407,8 +235407,8 @@
       "source_location": {
         "heading": "F2-182 - Canonical FileSafe Blocked Payload Fields",
         "heading_level": 3,
-        "heading_line": 13274,
-        "line": 13276,
+        "heading_line": 13277,
+        "line": 13279,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235424,8 +235424,8 @@
       "source_location": {
         "heading": "F2-183 - Shared Action IDs And Local Affordance Labels",
         "heading_level": 3,
-        "heading_line": 13326,
-        "line": 13328,
+        "heading_line": 13329,
+        "line": 13331,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235441,8 +235441,8 @@
       "source_location": {
         "heading": "F2-184 - FileSafe Blocked Action Mapping And Retired Field Names",
         "heading_level": 3,
-        "heading_line": 13378,
-        "line": 13380,
+        "heading_line": 13381,
+        "line": 13383,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235458,8 +235458,8 @@
       "source_location": {
         "heading": "F2-185 - Child Run And Rerun Identity Preservation",
         "heading_level": 3,
-        "heading_line": 13432,
-        "line": 13434,
+        "heading_line": 13435,
+        "line": 13437,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235475,8 +235475,8 @@
       "source_location": {
         "heading": "F2-186 - Restore Override Rerun Path",
         "heading_level": 3,
-        "heading_line": 13480,
-        "line": 13482,
+        "heading_line": 13483,
+        "line": 13485,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235492,8 +235492,8 @@
       "source_location": {
         "heading": "F2-187 - Persistent Runtime Episode And Handoff Reconstruction",
         "heading_level": 3,
-        "heading_line": 13531,
-        "line": 13533,
+        "heading_line": 13534,
+        "line": 13536,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235509,8 +235509,8 @@
       "source_location": {
         "heading": "F2-188 - Shared Mutation Session Guard Inputs",
         "heading_level": 3,
-        "heading_line": 13657,
-        "line": 13659,
+        "heading_line": 13660,
+        "line": 13662,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235526,8 +235526,8 @@
       "source_location": {
         "heading": "F2-189 - Safe Point And Rollback Policy For WorkNode Execution",
         "heading_level": 3,
-        "heading_line": 13733,
-        "line": 13735,
+        "heading_line": 13736,
+        "line": 13738,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235543,8 +235543,8 @@
       "source_location": {
         "heading": "F2-190 - Planning Source-Control Safety, Non-Git Coverage, And Dirty-State Preservation",
         "heading_level": 3,
-        "heading_line": 13786,
-        "line": 13788,
+        "heading_line": 13789,
+        "line": 13791,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235560,8 +235560,8 @@
       "source_location": {
         "heading": "F2-191 - Discovery FileSafe No-Leak Indexing And Result Guards",
         "heading_level": 3,
-        "heading_line": 13899,
-        "line": 13901,
+        "heading_line": 13902,
+        "line": 13904,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235577,8 +235577,8 @@
       "source_location": {
         "heading": "F2-192 - Vision Bridge Image Source Safety",
         "heading_level": 3,
-        "heading_line": 13947,
-        "line": 13949,
+        "heading_line": 13950,
+        "line": 13952,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235594,8 +235594,8 @@
       "source_location": {
         "heading": "F2-193 - Free Models Upstream Side Effect And Adapter Guard Boundary",
         "heading_level": 3,
-        "heading_line": 14059,
-        "line": 14061,
+        "heading_line": 14062,
+        "line": 14064,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235611,8 +235611,8 @@
       "source_location": {
         "heading": "F2-194 - Containerized Host FileSafe Mount Exec And Side-Effect Guards",
         "heading_level": 3,
-        "heading_line": 14121,
-        "line": 14123,
+        "heading_line": 14124,
+        "line": 14126,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235628,8 +235628,8 @@
       "source_location": {
         "heading": "F2-195 - P1-SECURITY-CREDENTIAL-LOGGING",
         "heading_level": 3,
-        "heading_line": 14210,
-        "line": 14212,
+        "heading_line": 14213,
+        "line": 14215,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235645,8 +235645,8 @@
       "source_location": {
         "heading": "F2-196 - P1-TRACE-REDACTION-BEFORE-WRITE",
         "heading_level": 3,
-        "heading_line": 14309,
-        "line": 14311,
+        "heading_line": 14312,
+        "line": 14314,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235662,8 +235662,8 @@
       "source_location": {
         "heading": "F2-197 - P0-LOG-REDACTION-BEFORE-WRITE",
         "heading_level": 3,
-        "heading_line": 14382,
-        "line": 14384,
+        "heading_line": 14385,
+        "line": 14387,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235679,8 +235679,8 @@
       "source_location": {
         "heading": "F2-198 - filesystem_boundary_regressions",
         "heading_level": 3,
-        "heading_line": 14476,
-        "line": 14478,
+        "heading_line": 14479,
+        "line": 14481,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235696,8 +235696,8 @@
       "source_location": {
         "heading": "F2-199 - FileSafe Fail Closed Security Repair",
         "heading_level": 3,
-        "heading_line": 14544,
-        "line": 14546,
+        "heading_line": 14547,
+        "line": 14549,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235713,8 +235713,8 @@
       "source_location": {
         "heading": "F2-200 - Canonical Restore Manifest, Custody, And Alias Consumption",
         "heading_level": 3,
-        "heading_line": 14619,
-        "line": 14621,
+        "heading_line": 14622,
+        "line": 14624,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235730,8 +235730,8 @@
       "source_location": {
         "heading": "F2-201 - Exact-Replace Restore Journal And Verified Rollback",
         "heading_level": 3,
-        "heading_line": 14675,
-        "line": 14677,
+        "heading_line": 14678,
+        "line": 14680,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235747,8 +235747,8 @@
       "source_location": {
         "heading": "F2-202 - Restart Reconciliation And Truthful Restore Outcomes",
         "heading_level": 3,
-        "heading_line": 14730,
-        "line": 14732,
+        "heading_line": 14733,
+        "line": 14735,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235764,8 +235764,8 @@
       "source_location": {
         "heading": "F2-203 - Recovery Hold Trigger And Cleanup Exclusion",
         "heading_level": 3,
-        "heading_line": 14787,
-        "line": 14789,
+        "heading_line": 14790,
+        "line": 14792,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235781,8 +235781,8 @@
       "source_location": {
         "heading": "F2-204 - Chat Revert FileSafe Transaction Parity",
         "heading_level": 3,
-        "heading_line": 14838,
-        "line": 14840,
+        "heading_line": 14841,
+        "line": 14843,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235798,8 +235798,8 @@
       "source_location": {
         "heading": "F2-205 - Trash-First File Manager Delete Decision",
         "heading_level": 3,
-        "heading_line": 14990,
-        "line": 14992,
+        "heading_line": 14993,
+        "line": 14995,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235815,8 +235815,8 @@
       "source_location": {
         "heading": "F2-206 - File Manager Rail Blocked-Episode Consumption",
         "heading_level": 3,
-        "heading_line": 15050,
-        "line": 15052,
+        "heading_line": 15053,
+        "line": 15055,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235832,8 +235832,8 @@
       "source_location": {
         "heading": "F2-207 - Env-Var Override Mitigation Bullets Stale Disposition",
         "heading_level": 3,
-        "heading_line": 15104,
-        "line": 15106,
+        "heading_line": 15107,
+        "line": 15109,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235849,8 +235849,8 @@
       "source_location": {
         "heading": "F2-208 - Provider Dispatch Independent FileSafe Co-Binding",
         "heading_level": 3,
-        "heading_line": 15192,
-        "line": 15194,
+        "heading_line": 15195,
+        "line": 15197,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235866,8 +235866,8 @@
       "source_location": {
         "heading": "F2-209 - Protected Auth Browser File And Artifact Denial",
         "heading_level": 3,
-        "heading_line": 15231,
-        "line": 15233,
+        "heading_line": 15234,
+        "line": 15236,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235883,8 +235883,8 @@
       "source_location": {
         "heading": "Working Notebook Capture Redaction Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 15257,
-        "line": 15261,
+        "heading_line": 15260,
+        "line": 15264,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235900,8 +235900,8 @@
       "source_location": {
         "heading": "F2-211 - Native History Mutation And Inspection Safety Consumers",
         "heading_level": 3,
-        "heading_line": 15298,
-        "line": 15300,
+        "heading_line": 15301,
+        "line": 15303,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235917,8 +235917,8 @@
       "source_location": {
         "heading": "F2-212 - Operation Diagnostic And Completion Boundaries",
         "heading_level": 3,
-        "heading_line": 15374,
-        "line": 15376,
+        "heading_line": 15377,
+        "line": 15379,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
@@ -235934,8 +235934,8 @@
       "source_location": {
         "heading": "F2-213 - Layered Guard Policy And Application Working-Root Safety",
         "heading_level": 3,
-        "heading_line": 15440,
-        "line": 15442,
+        "heading_line": 15443,
+        "line": 15445,
         "path": "Plans/FileSafe.md"
       },
       "status": "accepted",
