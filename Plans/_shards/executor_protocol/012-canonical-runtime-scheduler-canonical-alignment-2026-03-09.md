@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L739-L823
+Source lines: L740-L825
 
-Source SHA256: `3a98f6551f170a5cfe08d4675e4ef191c13cf7fb72f622fd9b9238432dbe548c`
+Source SHA256: `c4c45fe044c6ba878160031d03c338ed85fba0fbcd61c2c5b00db92ab9c36ad7`
 
 ---
 
@@ -24,6 +24,7 @@ A node is ready only when all of the following are true:
 6. the node's `replan_generation` matches the active run generation
 7. no worktree/conflict rule forbids dispatch
 8. lane/pool capacity permits dispatch
+9. every referenced `spec_lock_requirements.schema_versions` key exists in `Plans/Spec_Lock.json.schema_versions` and matches its version exactly
 
 Invalid blocker IDs are `graph_integrity` problems and keep the node non-ready.
 

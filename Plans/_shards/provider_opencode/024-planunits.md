@@ -2,9 +2,9 @@
 
 Source: `Plans/Provider_OpenCode.md`
 
-Source lines: L761-L3451
+Source lines: L761-L3453
 
-Source SHA256: `015e36e456f098370852cfd47cfd699a4995f6094644d59340c81e6b51d80b82`
+Source SHA256: `ab7d238afeff0b1aaaa3f54945135662088fa600d6571db310eb94f299c61dd4`
 
 ---
 
@@ -842,7 +842,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Provider_OpenCode.md
 canonical_text: >-
-  OpenCode emits canonical auth_state events from server and provider auth realms, maps health and provider auth failures to LoggedOut, LoggedIn, AuthFailed, or AuthExpired as appropriate, and uses PM failover reason codes without expanding the auth state enum.
+  OpenCode emits canonical auth_state events from server and provider auth realms, maps health and provider auth failures to LoggedOut, LoggedIn, AuthFailed, or AuthExpired as appropriate, and uses the normalized account-selection reason from Multi-Account.md §5 when persisting the requested/effective runtime snapshot. The auth state enum remains closed.
 gui_related: false
 gui_classification_reason: This unit defines auth state and failover mappings rather than visual presentation.
 split_recommended: false
@@ -884,6 +884,8 @@ preserved_exact_tokens:
   - "provider_unhealthy_failover"
 negative_constraints:
   - "Upstream rate-limit/outage errors must not expand the auth state enum."
+stale_retired_dispositions:
+  - "auth_failure_failover, workspace_deactivated_failover, model_unsupported_failover, and provider_unhealthy_failover are retained as Run Modes attempt-classification lineage here. Multi-Account.md §5 owns persisted account-selection reasons."
 preserved_contractrefs:
   - "ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Contracts_V0.md#AuthState"
 owner_hints:

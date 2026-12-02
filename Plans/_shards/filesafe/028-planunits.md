@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L3053-L13656
+Source lines: L3050-L13660
 
-Source SHA256: `7521676366390d791b93c8b8bde16cf67803d8dc95cdb3a6508e58e15513abd5`
+Source SHA256: `2f35e59a36a74c0fa06a569ae15513ca4a801745570f091d3c8d0f23971225da`
 
 ---
 
@@ -3666,10 +3666,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe event logging checklist coverage emits filesafe.blocked events with reason codes,
-  matched rule ids, and resolved path context, emits compatibility snapshot events only when
-  they map to Contracts-owned safe_point.created or safe_point.restored payload contracts, and
-  distinguishes dry-run validation from hard blocking.
+  FileSafe event logging emits filesafe.command_denied, filesafe.path_denied, or
+  filesafe.guard_init_failed under the selected schema for the applicable family. The derived
+  blocked episode uses blocked_reason_code = filesafe_blocked. FileSafe emits compatibility
+  snapshot events only when they map to Contracts-owned safe_point.created or safe_point.restored
+  payload contracts and distinguishes dry-run validation from hard blocking.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend logging checklist and compatibility behavior.
@@ -3711,7 +3712,8 @@ preserved_exact_tokens:
 negative_constraints: []
 compatibility_only_notes:
 - "Compatibility FileSafe snapshot events are emitted only when they map to Contracts-owned safe_point.created / safe_point.restored payload contracts."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "filesafe.blocked, matched rule ids, and resolved path context preserve the old checklist wording. Only the selected per-family schema governs event fields. The blocked projection uses filesafe_blocked."
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/FileSafe.md"
 owner_hints:
@@ -4212,9 +4214,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  All FileSafe-managed file mutations use the atomic write pattern temp -> fsync -> rename in
-  the target directory, and direct os.WriteFile-style writes are not allowed for managed
-  mutations.
+  All FileSafe-managed file mutations follow INV-017 and section 11.1.2. Stage in the target
+  directory, fsync the staged content, rename, and fsync the affected parent directory before
+  reporting durable success. Fail closed when equivalent directory-entry durability is unavailable.
+  Direct os.WriteFile-style writes are prohibited for managed mutations.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend atomic replacement requirements.
@@ -7402,6 +7405,7 @@ preserved_exact_tokens:
 - "Research may need to read `.env`"
 - "Security filter should be more permissive"
 - "DRY:FN:is_interview_operation"
+- "interview_"
 negative_constraints:
 - "No stored setting relaxes the security filter for an interview; each sensitive read needs its own SensitiveReadApproval naming the file and the reason, and that approval expires."
 - "A SensitiveReadApproval supplies no command authority and never stands in for the destructive-command override in verification, which still needs its scoped operator override or an exact F2-213 action (FileSafe section 11.4)."
@@ -7409,7 +7413,7 @@ compatibility_only_notes:
 - "The prefix-form helper is source-lineage compatibility only against F2-113's fixed PUPPET_MASTER_OPERATION_TYPE value interview; the live body tests equality on `interview`."
 - "The tokens allow_sensitive_file_read, Default: true for research and Security filter should be more permissive are retired lineage since 2026-12-01 (CEN1, DL-2608); the per-read approval replaces them and the token list needs the owner's migration note. InterviewFileSafeConfig remains live for strict_file_guard."
 stale_retired_dispositions:
-- "The prefix form is stale/compatibility helper wording, retired from section 15.3 in favour of the fixed interview operation value."
+- "The interview_ prefix form is stale helper wording, retired from section 15.3 in favour of equality against the fixed interview operation value."
 owner_boundary_notes: []
 owner_hints:
 - "Plans/FileSafe.md"
@@ -9767,13 +9771,15 @@ preserved_exact_tokens:
 - "allowed_action_ids[]"
 - "blocked_sequence"
 - "preserved_local_work"
+- "preserved-local-work"
 - "prerequisite metadata"
 - "detail_ref?"
 - "allowed_actions[]"
 - "blocked_reason"
 negative_constraints:
 - "Deprecated field names such as allowed_actions[] and blocked_reason must not appear in new canonical schemas."
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The exact legacy spelling preserved-local-work is retired field-name lineage. The canonical field is preserved_local_work."
 stale_retired_dispositions:
 - "Deprecated blocked payload field names are retired for canonical FileSafe schemas."
 owner_boundary_notes: []
@@ -9948,11 +9954,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe event payloads must remain rich enough for analytics and recovery surfaces with the
-  registered payload fields: guard_type, denial_code, command_preview or path_preview with
-  path_kind, normalized_command_identity or operation, pattern_matched naming the pattern that
-  matched when one did, project_id, run_id?, worktree_id?, ts, and allowed_action_ids[]? when the
-  guard allows recovery.
+  FileSafe analytics and recovery use the selected closed schemas. The v2 denial payloads require
+  schema_version, operation_id, scope, ts, guard_type, denial_code, project_id (nullable per scope),
+  and execution_context. CV-550 requires command_preview and normalized_command_identity and carries
+  pattern_matched when a command matched a pattern. CV-555 requires path_preview, path_kind and
+  operation. Both may carry run_id?, worktree_id?, and ordered allowed_action_ids[]? per schema and
+  guard recovery eligibility. CV-554 owns the separate guard-initialization diagnostic payload.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual

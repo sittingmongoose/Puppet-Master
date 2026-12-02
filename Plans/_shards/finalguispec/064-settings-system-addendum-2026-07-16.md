@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L31402-L32312
+Source lines: L31400-L32305
 
-Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
+Source SHA256: `81a121e8abebb3a77e49980cd1ed0c8cbba60805dc9c515e4167fd2163c32a53`
 
 ---
 
@@ -20,17 +20,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The Settings home surface is the s4 search-first one-box model: a single settings search
-  box at the top of the surface, a row of category chips with attention dots, a per-category
-  bloom modal opened from a chip, and a shelves home beneath the search box composed of the
-  Fix These, Recents, and Suggested shelves. This model supersedes the 19-tab two-level-sidebar
-  Settings registry as the visible Settings surface; the registry table in the Settings
-  (Unified) panel specification is preserved as owner-routing and search/migration lineage
-  only, so its owner-doc mappings continue to route settings detail ownership while no visible
-  tab bar or two-level sidebar renders. Every setting remains searchable and
-  command-addressable: hidden or unsupported settings surface unavailable or unsupported state
-  instead of disappearing silently, and command-palette deep links resolve into the
-  search-first surface.
+  The current Settings shell and information architecture follow SSYS-001 and SSYS-003, with workspace tabs,
+  a continuous category document, a page index and a details inspector. Owner mappings in the former 19-tab
+  registry remain resolvable as routing and search/migration lineage. Every setting remains searchable and
+  command-addressable, including unavailable and unsupported results. Owner-routed deep links open the current
+  Settings shell. The s4 search-first one-box, category-chip bloom and Fix These, Recents and Suggested shelves
+  describe the superseded 2026-07-16 presentation (F3-434 through F3-437).
 gui_related: true
 gui_classification_reason: This unit defines the visible Settings home surface model of search box, category chips, bloom modals, and shelves.
 split_recommended: false
@@ -71,7 +66,7 @@ stale_retired_dispositions:
 - "The 19-tab two-level-sidebar Settings registry is superseded as the visible Settings surface per the 2026-07-16 theme and settings canon promotion; its table in the Settings (Unified) panel specification is preserved as owner-routing and search/migration lineage only."
 owner_boundary_notes:
 - "Owner-doc mappings in the preserved registry table continue to route settings detail ownership; this unit changes surface presentation, not owner boundaries."
-- "The tooltip, scope, origin-badge, and override-display grammar prose of the Settings (Unified) panel specification carries over unchanged to the search-first surface."
+- "The Settings owner controls current tooltip, scope, origin-badge and override presentation. The search-first surface is historical."
 owner_hints:
 - "Plans/FinalGUISpec.md"
 ```

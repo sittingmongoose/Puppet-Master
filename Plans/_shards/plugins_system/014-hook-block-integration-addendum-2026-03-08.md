@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L591-L602
+Source lines: L599-L610
 
-Source SHA256: `c654d07d429be12fd4a91f4853829b5b7b980ea317364319d4a07313e8f05c15`
+Source SHA256: `7531ab14003d22fd8e7bc78bbd6c929bfc3858d69f7164939ab830e8029b8563`
 
 ---
 

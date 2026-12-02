@@ -4,7 +4,7 @@ Source: `Plans/GUI_Rebuild_Requirements_Checklist.md`
 
 Source lines: L20-L22
 
-Source SHA256: `c5cbe8156103042beb232325aaa887e56da344e710d9cee2cbfc950ecee88599`
+Source SHA256: `088dd5cc1e332dda0fc6276f17e9b5cdffdad8eca06862d64772dc7eede4306e`
 
 ---
 

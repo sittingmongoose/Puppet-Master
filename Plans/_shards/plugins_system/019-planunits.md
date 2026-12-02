@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L650-L4087
+Source lines: L658-L4095
 
-Source SHA256: `c654d07d429be12fd4a91f4853829b5b7b980ea317364319d4a07313e8f05c15`
+Source SHA256: `7531ab14003d22fd8e7bc78bbd6c929bfc3858d69f7164939ab830e8029b8563`
 
 ---
 
@@ -2096,7 +2096,7 @@ plan_unit_id: PLUG-041
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; all eight plugin.* EventRecord families are registered at revision 1.0.0 (DL-2348..DL-2355) though no plugin.* producer is adopted, and any future Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
+canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; all eight plugin.* EventRecord families are registered at revision 1.0.0 (DL-2348..DL-2355) though no plugin.* producer is adopted, and append under a registered edition requires adoption of its producer, the canonical EventRecord envelope owned by Contracts_V0, and its closed payload, scope, redaction, retention, and consumer contracts."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false

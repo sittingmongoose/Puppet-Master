@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1089-L1262
+Source lines: L1094-L1268
 
-Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
+Source SHA256: `8d9d7ecacb30311f0879b845991bdf346790ad3ec369aebcce9263e35cff3cda`
 
 ---
 
@@ -132,23 +132,24 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose.
 7. `permission_decision_context` records the target, mode, preflight, and policy context used to make the permission decision; consumers may index those refs but must not collapse them into the runtime identity block.
 8. `transport_host_ref` names the host or transport boundary that carried the operation, while `upstream_provider_ref` names the provider or adapter whose policy/account state influenced execution. They may match for local providers but remain separate when a bridge, proxy, tunnel, or hosted provider is involved.
-9. `Plans/storage-plan.md` owns the durable key family and joins for this record, but this document owns the payload schema, enum sets (`/enums`), and interpretation rules.
+9. `Plans/storage-plan.md` owns the durable key family and joins for this record. This document owns the permission snapshot payload schema, its permission-specific enum sets (`/enums`), and its interpretation rules. Contracts_V0 owns the shared runtime enum families.
 10. Chat, provider, and storage surfaces may reference these fields, but they MUST NOT redefine the nested snapshot schema locally.
 
 ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md
 
-ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
+ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor
 
 Required fields:
 - run_id
 - node_id
 - blocked_sequence
-- attempt_id
 - execution_entity_id
 - lane_id
 - package_id
 - account_id
 - allowed_action_ids
+
+Carry `attempt_id` only if the blocked episode has an attempt.
 
 Canonical terms and values:
 - run_id

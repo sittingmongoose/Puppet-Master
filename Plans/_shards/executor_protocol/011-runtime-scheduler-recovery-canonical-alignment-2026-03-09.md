@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L580-L737
+Source lines: L581-L738
 
-Source SHA256: `3a98f6551f170a5cfe08d4675e4ef191c13cf7fb72f622fd9b9238432dbe548c`
+Source SHA256: `c4c45fe044c6ba878160031d03c338ed85fba0fbcd61c2c5b00db92ab9c36ad7`
 
 ---
 
@@ -20,12 +20,12 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 1. refresh candidate runtime state for the active `replan_generation`
 2. recompute readiness, blocked state, and backoff state
 3. recompute lane and score terms for every ready candidate
-4. select up to available capacity
+4. select exactly `min(ready count, available_slots)` in canonical score order (EP-225)
 5. emit queue-analysis state before dispatch
 6. dispatch selected attempts
 
 ### Readiness contract
-A node is ready only when all blockers are satisfied, the generation is current, the node is not blocked, the node is not in backoff, and capacity rules permit dispatch in its lane. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or replan-required state are not ready.
+Apply the full readiness predicate in EP-063, including the exact Spec Lock schema-version match for every referenced key. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or replan-required state are not ready.
 
 ### Runtime recovery score tuple
 The canonical selection tuple is `(scheduler_lane, manual_priority, transitive_unblock_count, ready_since_utc, node_id)`.

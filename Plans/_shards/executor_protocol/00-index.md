@@ -1,66 +1,66 @@
 # Shard Index: Plans/Executor_Protocol.md
 
-Generated: 2026-12-02T13:47:55Z
+Generated: 2026-12-02T14:24:38Z
 
-Source SHA256: `3a98f6551f170a5cfe08d4675e4ef191c13cf7fb72f622fd9b9238432dbe548c`
+Source SHA256: `c4c45fe044c6ba878160031d03c338ed85fba0fbcd61c2c5b00db92ab9c36ad7`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `35b67134adbc3bfaf93cc28f2e41fffb58f0cf22da7bd2bb51f5c0c7baa92225`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L15 `f37779d76f38a7a3871ad509dc8b97615d0ffc3d5b438d87f97bf7a6a440aafa`
-- [003 - 0. Purpose and scope](003-0.-purpose-and-scope.md) L18-L29 `9cac4bb11a35f5a476cb9fc2e55d1d48e4c602ed2dcaa4c351482ef58ab5c8bc`
-- [004 - 1. Role definitions](004-1.-role-definitions.md) L31-L77 `470466dc9736763d6128002bfe3cd22908b79a90b3ab3b0182f8e03ef02ac563`
-- [005 - 2. Deterministic readiness](005-2.-deterministic-readiness.md) L78-L111 `d9da6ea6bf797ab8cc52c175cb6c745022a956439038559854eb72b919c33902`
-- [006 - 3. Canonical status lifecycle](006-3.-canonical-status-lifecycle.md) L113-L128 `f43dafdfe360df02525a75b84e299f0e4005c485d4ea97a78296f1f445379867`
-- [007 - 4. Auto-marking rule](007-4.-auto-marking-rule.md) L130-L146 `d50c8be509c786bbee46124f1e7ecb1740d949beaa9c3f0ac2da13882609501b`
-- [008 - 5. Execution context](008-5.-execution-context.md) L148-L243 `51f3eb15e11e70d65d1d18a8bb5dae2d7a792f5989018fc53dcc30e93e431c12`
-- [009 - 6. Overseer dispatch algorithm (deterministic)](009-6.-overseer-dispatch-algorithm-deterministic.md) L244-L269 `67a79bbdfbd7d6b70d58eaf19e5cf31f92edd1979ed2801bf122006b0ee06f72`
-- [010 - Runtime Scheduler Addendum (2026-03-08)](010-runtime-scheduler-addendum-2026-03-08.md) L271-L579 `52eeb31f2b70226fe207008781f0672b269b1fc4faade8160873b8388421f38f`
-- [011 - Runtime Scheduler / Recovery Canonical Alignment (2026-03-09)](011-runtime-scheduler-recovery-canonical-alignment-2026-03-09.md) L580-L737 `ee8cd593b55859a4d3e5e15b0c532826e647ef3535c5684ec568d4bb26601575`
-- [012 - Canonical Runtime Scheduler Canonical Alignment (2026-03-09)](012-canonical-runtime-scheduler-canonical-alignment-2026-03-09.md) L739-L823 `e7471e81805149d292bcee9493b6a18fa655eb682e1b1234c607268c41050909`
-- [013 - Unified Runtime Scheduler and Attempt Lifecycle Canonical Alignment (2026-03-09)](013-unified-runtime-scheduler-and-attempt-lifecycle-canonical-alignm.md) L824-L874 `e318f9b0d786082e52024256dcd9f81f0af7bdc594fa76e3fea3346e9b00af17`
-- [014 - Counter Relationships and Event Ordering Addendum](014-counter-relationships-and-event-ordering-addendum.md) L875-L916 `96a4af8cbac95726a951d6e1bcb87a0e266fff39c0b1c51b6364ba6c1ce3f2a4`
-- [015 - Execution Context: Worktree Handoff](015-execution-context-worktree-handoff.md) L918-L998 `1b2e30917759bdad3ab47eb988966e39dd5696176bff51f5f216e014f44e9b99`
-- [016 - Owner / Consumer Map](016-owner-consumer-map.md) L1000-L1004 `99bf6d705dccfb3687827f5b09575f5c40cce064f3273278f123be7d73123591`
-- [017 - PlanUnits](017-planunits.md) L1006-L5945 `d2701debc048f805f93054986ac0b69bbf38120fd25d4db063871d87025c6b63`
-- [018 - Migration Coverage](018-migration-coverage.md) L5946-L5958 `0a7f8cbfee835e348838f6384b051761af33974f12b677dc206efbb89b8590d7`
-- [019 - Ledger Compile Addendum - pldg-20260614-001](019-ledger-compile-addendum-pldg-20260614-001.md) L5960-L5998 `ae17c156dfc36d675482bf56d2aa7279d136337742da900780a1743556956c5f`
-- [020 - Ledger Compile Addendum - pldg-20260615-001](020-ledger-compile-addendum-pldg-20260615-001.md) L6000-L6081 `47c59f8dbd385adee9269700b61991282495499dfec4fd5efd43fa0ca5bf495f`
-- [021 - Ledger Compile Addendum - pldg-20260616-002](021-ledger-compile-addendum-pldg-20260616-002.md) L6083-L6147 `85cff6310206811d42bc1f2613c7f3dcd3a58ae54edc05aec449831e03b0a9bb`
-- [022 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](022-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L6149-L6457 `2fc0c9c9121631f23c4ba82ed0a7e16f85871c7d90e2c8cf44c98d430091d692`
-- [023 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](023-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L6460-L6530 `f652062de61b109d57a924a8db666d21d8b674addaa78c4b7db6f4d8dbe3aad1`
-- [024 - Ledger Compile Addendum - pldg-20260622-001-fff](024-ledger-compile-addendum-pldg-20260622-001-fff.md) L6532-L6669 `6c71a9e43be2ccf85b62b6521dc1b7cad6c06a19168a4b2235db6c338a666721`
-- [025 - Ledger Compile Addendum - pldg-20260629-001-feature-name](025-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L6671-L6787 `8cfcdd4fe4db3ab115d26a8ae53df493e4f7f6903de2f3a65600937d02f314d7`
-- [026 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](026-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L6789-L6882 `8451ba3c43be616f8acb628fadd0297afe0ec340ee2a75743e9e49c40d736a7f`
-- [027 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](027-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L6884-L7260 `ac628cd1aa6a911e41cfcf0fbbc4713a71729412c0b20053e72f0cd5a27ff7f1`
-- [028 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](028-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L7262-L7299 `dc811a23ca5837bdd882abe42884a3abac612075e1cd7de042977ffe17019bf7`
-- [029 - Known-37 run-start and recovery-unavailable admission](029-known-37-run-start-and-recovery-unavailable-admission.md) L7302-L7310 `4d18d69c05e01a3d2c85be10e8bf1b6dfd8e667ce87d66360daa3794a9d618c9`
-- [030 - Transition In-Flight Safety Addendum (2026-09-05)](030-transition-in-flight-safety-addendum-2026-09-05.md) L7312-L7348 `5881e88075153b9fc976fc9ffab474171d18d822089bdbbf638a2fddb535b15e`
-- [031 - Run-start consumer binding and recovery read boundary - 2026-09-11](031-run-start-consumer-binding-and-recovery-read-boundary-2026-09-11.md) L7350-L8548 `b0aeaf3d126edbc5257c3f7f5620ae13de1570493db428a343c6eacf72353f2d`
-- [032 - EP-122 — Original successful native lifecycle source and prebirth admission (2026-09-20)](032-ep-122-original-successful-native-lifecycle-source-and-prebirth-.md) L8551-L8647 `66746f78c42155f3e01ba91b601430c5f39f504c73c4beeb7ffef4a8e3a68176`
-- [033 - EP-123 — Original certified producer source hooks and fresh installation boundary (2026-09-21)](033-ep-123-original-certified-producer-source-hooks-and-fresh-instal.md) L8650-L8707 `f3decdb949d7cde2f01196b545ee21c2df13afd84ad265dd2a0c6fa4e579bef0`
-- [034 - EP-124 — Fresh all_writers.v7 before-birth installation and exact producer prepare.v2; whole native participants, original source acquisition, Q1–Q4 and joint certification lifecycle (2026-09-21)](034-ep-124-fresh-all_writers.v7-before-birth-installation-and-exact-.md) L8710-L8785 `d89940cd5872a2696dfa58651a70a94ca475a0b244e8638f75e87ce5da63bc04`
-- [035 - Assistant turn presentation stream (2026-09-27)](035-assistant-turn-presentation-stream-2026-09-27.md) L8787-L8865 `806f21a524fcb1a7e63ea2d8ac73b5dde02b762a09543d4c35f427a74369fd95`
-- [036 - Collaboration helper message in progress (2026-09-27)](036-collaboration-helper-message-in-progress-2026-09-27.md) L8867-L9142 `9bf09f3db57d6c7bb4434476a889163589639e16729956536cdea4750a680356`
-- [037 - Command payload definitions (DL-333, 2026-11-05)](037-command-payload-definitions-dl-333-2026-11-05.md) L9144-L10680 `a9e4cc915336f82d50d289e46bd81aba5ef484e7f969c22347f289adc27f9e78`
-- [038 - EP-210 — attempt.completed prepared Event Authority contract](038-ep-210-attempt.completed-prepared-event-authority-contract.md) L10683-L10790 `f21fece60206de248eefe62a58cb094b0ec768a9eff6f76438a94827f0131266`
-- [039 - EP-211 — attempt.started prepared Event Authority contract](039-ep-211-attempt.started-prepared-event-authority-contract.md) L10793-L10898 `8d9e8806ad7c586a2faf5e603f49fc02b30c550a099e5b425951078d8584a61c`
-- [040 - EP-212 — node.blocked prepared Event Authority contract](040-ep-212-node.blocked-prepared-event-authority-contract.md) L10901-L11009 `be43a8af3cb73eeee48bce591d1b93b6dbde7ae443e298f19120ae290d94d606`
-- [041 - EP-213 — node.completed prepared Event Authority contract](041-ep-213-node.completed-prepared-event-authority-contract.md) L11012-L11111 `2ff7105e4a4abb05da8997b1778227ac7d01d12de97a060bea0a63e318e2dbd8`
-- [042 - EP-214 — node.started prepared Event Authority contract](042-ep-214-node.started-prepared-event-authority-contract.md) L11114-L11210 `98c4f967882adc18d114fb351bccaeda7b0e08223f20a0c93159ba551dfb5336`
-- [043 - EP-215 — node.unblocked prepared Event Authority contract](043-ep-215-node.unblocked-prepared-event-authority-contract.md) L11213-L11309 `5819a5aef4924c1f8b858f4c59d14179c1b6b598da269158f2f0c9d1d60b3cad`
-- [044 - EP-216 — plan.decomposition_degraded prepared Event Authority contract](044-ep-216-plan.decomposition_degraded-prepared-event-authority-cont.md) L11312-L11404 `04f02a3925b00899dc39bde9b96409a5889c33bef68db0e60cea5749a6e20904`
-- [045 - EP-217 — remediation.resolved prepared Event Authority contract](045-ep-217-remediation.resolved-prepared-event-authority-contract.md) L11407-L11511 `dff659b005dbfa707f9054762a967cfeeb9fbf5fa6235d23d398b3a27eb22392`
-- [046 - EP-218 — remediation.spawned prepared Event Authority contract](046-ep-218-remediation.spawned-prepared-event-authority-contract.md) L11514-L11615 `04b42f41dbd3b400d708143a1a4b21cf406e58e1b392f0df62ed609617f5f56b`
-- [047 - EP-219 — run.completed prepared Event Authority contract](047-ep-219-run.completed-prepared-event-authority-contract.md) L11618-L11710 `eb6b7d262596a219f452641e23d41a4b8e4fc175f1993fbca48a020ad8b9bbbd`
-- [048 - EP-220 — run.graph_integrity_failed prepared Event Authority contract](048-ep-220-run.graph_integrity_failed-prepared-event-authority-contr.md) L11713-L11804 `628b29e799192e066847cd3119fae69f4ced32e54568647705d717aea40ff38d`
-- [049 - EP-221 — run.node_backoff_expired prepared Event Authority contract](049-ep-221-run.node_backoff_expired-prepared-event-authority-contrac.md) L11807-L11911 `ffe1eb5b9851bc2eaeed8de9a728554060d40fe2aeaf0bd87658ebbad4b87b66`
-- [050 - EP-222 — run.node_backoff_started prepared Event Authority contract](050-ep-222-run.node_backoff_started-prepared-event-authority-contrac.md) L11914-L12020 `3868fecfb998b6ca21b256414d93d9f2fe029db89dbfe9602d92330843db469e`
-- [051 - EP-223 — run.node_ready prepared Event Authority contract](051-ep-223-run.node_ready-prepared-event-authority-contract.md) L12023-L12116 `e44c73902bb9e27bb0c9dbd8ac03786a967f64ac7bd1b308f21a1c742aa1bb5e`
-- [052 - EP-224 — run.node_retry_scheduled prepared Event Authority contract](052-ep-224-run.node_retry_scheduled-prepared-event-authority-contrac.md) L12119-L12224 `955ac70f3eab1e702cf0efe5cdf18c446c5f03a7aa0357ef8e9a791e1ff5bb0b`
-- [053 - EP-225 — scheduler.pass prepared Event Authority contract](053-ep-225-scheduler.pass-prepared-event-authority-contract.md) L12227-L12661 `8804a5c71236354e2b826516552eb3dfec91362ba7992e0417d3ede6470d760c`
-- [054 - DG-OWN-C original source and boundary contracts (2026-11-05)](054-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L12663-L12825 `7f1540c525f9d844b1feaa0771456a6b4a5bd7018cc93c665fff6f26b1c91374`
-- [055 - Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)](055-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md) L12828-L12920 `70cf41b433a8d038dbb951bad79ecc24132549a3a8aa50805357b3e0e15193e6`
-- [056 - Workflow Replan v8 source adoption and writer (PNC-019 lane rv8b, 2026-11-14)](056-workflow-replan-v8-source-adoption-and-writer-pnc-019-lane-rv8b-.md) L12922-L13060 `201272ba8b5349a5529ae982ba48111029f7b07103439256cca19d95655983e6`
+- [001 - Preamble](001-preamble.md) L1-L1 `181de3c68cdd9187db264b7d684ac91dc05f23f51d091aa342a2e29163df3aac`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L15 `9be6ad0a94e50211358652c343d8861c4f6c52411257b492da7c736a5f951da2`
+- [003 - 0. Purpose and scope](003-0.-purpose-and-scope.md) L18-L29 `f87ca46f23895a433b67e338f4c9bf07ab1503e9ed82e0ed07b14093ff71ca21`
+- [004 - 1. Role definitions](004-1.-role-definitions.md) L31-L77 `88b55f471c352e66109922e67d8c2381f7fd7e05dda05b1c0ad352098aee706c`
+- [005 - 2. Deterministic readiness](005-2.-deterministic-readiness.md) L78-L111 `2c5f3f96f807dc021c4bcfc990028d821386fb898d904bb4e1ce353ff99adbd2`
+- [006 - 3. Canonical status lifecycle](006-3.-canonical-status-lifecycle.md) L113-L128 `f9493b2b56c8c0f0e8f80ab7d90859de2c8261f84c987a8dceac3ba50526c7e5`
+- [007 - 4. Auto-marking rule](007-4.-auto-marking-rule.md) L130-L146 `6d442ca3dc05a4de34ab21b493e4292b862819c83d0135b256b84c1e6048f833`
+- [008 - 5. Execution context](008-5.-execution-context.md) L148-L243 `13edc3acc978650f4ea04f834c8895a68283403af58d5b4e3c119730a0497c5a`
+- [009 - 6. Overseer dispatch algorithm (deterministic)](009-6.-overseer-dispatch-algorithm-deterministic.md) L244-L269 `a9ff1df40d5dc80834ceda8b81f9f1d2a07ea205e7609ce205b34072ca8b5bce`
+- [010 - Runtime Scheduler Addendum (2026-03-08)](010-runtime-scheduler-addendum-2026-03-08.md) L271-L580 `b937bbde7098371eb0be4f4979b4402612a6bae83d4eb3bcbd73855d1889fb6c`
+- [011 - Runtime Scheduler / Recovery Canonical Alignment (2026-03-09)](011-runtime-scheduler-recovery-canonical-alignment-2026-03-09.md) L581-L738 `a63d302effa7a1999c5ed1ec0246fb92e6f583e71f0df825cbd6242429b8c348`
+- [012 - Canonical Runtime Scheduler Canonical Alignment (2026-03-09)](012-canonical-runtime-scheduler-canonical-alignment-2026-03-09.md) L740-L825 `037f8f9ddec74a34700bc8fbd9ab493fe4f0ba513679bf90da9d79a1ebd27225`
+- [013 - Unified Runtime Scheduler and Attempt Lifecycle Canonical Alignment (2026-03-09)](013-unified-runtime-scheduler-and-attempt-lifecycle-canonical-alignm.md) L826-L876 `5835827397bfb5370cdf443bcc1fdda4703c5843e4fbc32684ded2cfe55b7ea4`
+- [014 - Counter Relationships and Event Ordering Addendum](014-counter-relationships-and-event-ordering-addendum.md) L877-L918 `fdabaa927307238a26993704d6b2e81960c1c48ba1c70a7e2c9593cc7ca7c919`
+- [015 - Execution Context: Worktree Handoff](015-execution-context-worktree-handoff.md) L920-L1000 `ad9a5c4906f4e8a290a2608de7949c83d6a690090c45d40a4f9cdd1645aae10d`
+- [016 - Owner / Consumer Map](016-owner-consumer-map.md) L1002-L1006 `bc6a8c98cecbb8efb7fa63e21ea2d2d69e12b579cab2b8f26825e1f6df894c97`
+- [017 - PlanUnits](017-planunits.md) L1008-L5948 `123d7b101d115029246db6d047dd0f4b400d668944e9b03c59464ac6742693d4`
+- [018 - Migration Coverage](018-migration-coverage.md) L5949-L5961 `3ce7c4d6c983589f7a6668687242c600e25b58df0600d92bcd9d546968b6c841`
+- [019 - Ledger Compile Addendum - pldg-20260614-001](019-ledger-compile-addendum-pldg-20260614-001.md) L5963-L6001 `9d381f1e5b57fee1b216844403b1291925d2b26ab98a6ea1ef654c2d8bc82324`
+- [020 - Ledger Compile Addendum - pldg-20260615-001](020-ledger-compile-addendum-pldg-20260615-001.md) L6003-L6084 `56fa0cdb0c639586c670ded95123b0ce228319d0aff608b6cc35e74135e35181`
+- [021 - Ledger Compile Addendum - pldg-20260616-002](021-ledger-compile-addendum-pldg-20260616-002.md) L6086-L6150 `10d8e6a628efa151df5f8b89ae34c0494cc7532fa7f21aec771ef38b563b8b0a`
+- [022 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](022-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L6152-L6460 `e01451ddde766f4c699885b2efd89259ad4f4f7e26733a267f354ea37048bac1`
+- [023 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](023-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L6463-L6533 `8113adb0f48533b56310aecde6f1683903326060b15f5c30df0dfe072d72f9f5`
+- [024 - Ledger Compile Addendum - pldg-20260622-001-fff](024-ledger-compile-addendum-pldg-20260622-001-fff.md) L6535-L6672 `2287ed897fc77dcc209b5ccaef241d033b3a1152b020999c50c63aea9005a4b6`
+- [025 - Ledger Compile Addendum - pldg-20260629-001-feature-name](025-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L6674-L6790 `a73d446accf20c489cba50e09d3fdb2a8469353443601a16e227a2b26d3f5ec6`
+- [026 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](026-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L6792-L6885 `20403721699b5eb0fe203e8bbbcd4d1321fb2fe87f14b2f6950cc3a181897fd2`
+- [027 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](027-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L6887-L7263 `59fc3d1c61685d52dbe376580d9de3f46d4865a367d23c0756ad85bb106c2d4a`
+- [028 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](028-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L7265-L7302 `d3d42ac7be9211e71c762004c12bc7253ab8de8abf81eb5ea069abf150a96372`
+- [029 - Known-37 run-start and recovery-unavailable admission](029-known-37-run-start-and-recovery-unavailable-admission.md) L7305-L7313 `b2ebec5847b007af6d09c271d9972e17e330b02a189c4e39987e331065ee63e5`
+- [030 - Transition In-Flight Safety Addendum (2026-09-05)](030-transition-in-flight-safety-addendum-2026-09-05.md) L7315-L7351 `96ec6379682701f84bb2546e30c20e234df49f0d65303f39bb2df5a3728d3f32`
+- [031 - Run-start consumer binding and recovery read boundary - 2026-09-11](031-run-start-consumer-binding-and-recovery-read-boundary-2026-09-11.md) L7353-L8551 `da9f1174d4730df792fd13297e98b9e9f645d0f276fd5a95cfcc8fb6eff3c735`
+- [032 - EP-122 — Original successful native lifecycle source and prebirth admission (2026-09-20)](032-ep-122-original-successful-native-lifecycle-source-and-prebirth-.md) L8554-L8650 `77aac70a376016c99c781ce8e71b23ca342846eefa20b0a682ce02ae70be93b2`
+- [033 - EP-123 — Original certified producer source hooks and fresh installation boundary (2026-09-21)](033-ep-123-original-certified-producer-source-hooks-and-fresh-instal.md) L8653-L8710 `48d1683f73ac5a9e1206f020051a32b2fb51d043252dc78164d99f1c1c404dd1`
+- [034 - EP-124 — Fresh all_writers.v7 before-birth installation and exact producer prepare.v2; whole native participants, original source acquisition, Q1–Q4 and joint certification lifecycle (2026-09-21)](034-ep-124-fresh-all_writers.v7-before-birth-installation-and-exact-.md) L8713-L8788 `b90e0d1f2df8e3df70513dc0dee49d82a8463c201ca2aee7a0b37df03949690c`
+- [035 - Assistant turn presentation stream (2026-09-27)](035-assistant-turn-presentation-stream-2026-09-27.md) L8790-L8868 `ef05cbf78c738c8c341c6104a7fb4153c5e8425cd97b3c305f084ee1bc1fda45`
+- [036 - Collaboration helper message in progress (2026-09-27)](036-collaboration-helper-message-in-progress-2026-09-27.md) L8870-L9145 `80ab910ac5eb9c3a8dc080d3091750893eb4b9e06dd0f975346bbcddecd6970a`
+- [037 - Command payload definitions (DL-333, 2026-11-05)](037-command-payload-definitions-dl-333-2026-11-05.md) L9147-L10683 `6f6fd91dd2c3e2f6717e183f34bfd8d8ff6834e4f4ff45183fc89fc81e319968`
+- [038 - EP-210 — attempt.completed prepared Event Authority contract](038-ep-210-attempt.completed-prepared-event-authority-contract.md) L10686-L10793 `e81cd221bb88a3a9a06bde25868da8ee3336031b221fc4bb94bfc547464cacc2`
+- [039 - EP-211 — attempt.started prepared Event Authority contract](039-ep-211-attempt.started-prepared-event-authority-contract.md) L10796-L10901 `b193d021b8c06f1f9df5466d501fcbf12efee1561012a4e9ad14aa3853cce748`
+- [040 - EP-212 — node.blocked prepared Event Authority contract](040-ep-212-node.blocked-prepared-event-authority-contract.md) L10904-L11012 `859884ea8fe1277babba811c4f831900b77ed72d81a0d740e9e762c8d2e2945d`
+- [041 - EP-213 — node.completed prepared Event Authority contract](041-ep-213-node.completed-prepared-event-authority-contract.md) L11015-L11114 `77fa74947d398e07ab9bda995833ee84b5a4036c3b74c0491e9be06605e4b98c`
+- [042 - EP-214 — node.started prepared Event Authority contract](042-ep-214-node.started-prepared-event-authority-contract.md) L11117-L11213 `b377b27be08df2e15247e370d64fb71567cc0a47c154b23930caa41c9880de27`
+- [043 - EP-215 — node.unblocked prepared Event Authority contract](043-ep-215-node.unblocked-prepared-event-authority-contract.md) L11216-L11312 `ea9b281e6d4aa32ec3237d7973f72e4e193db7b85a3c6cdba66f15a6c5fc80f0`
+- [044 - EP-216 — plan.decomposition_degraded prepared Event Authority contract](044-ep-216-plan.decomposition_degraded-prepared-event-authority-cont.md) L11315-L11407 `a9a74e9b836e9b45a80b36866e4a7fc3023282fa8f7db8862db5281cf52f3593`
+- [045 - EP-217 — remediation.resolved prepared Event Authority contract](045-ep-217-remediation.resolved-prepared-event-authority-contract.md) L11410-L11514 `21dca7d0b92e7b7674c76ba5e1620a6fbc82bc134e178e4e1f8a315407504758`
+- [046 - EP-218 — remediation.spawned prepared Event Authority contract](046-ep-218-remediation.spawned-prepared-event-authority-contract.md) L11517-L11618 `cbc6bcb0668d50aa7226300e7b58a84d6adce582e51cccea55841fe42691c121`
+- [047 - EP-219 — run.completed prepared Event Authority contract](047-ep-219-run.completed-prepared-event-authority-contract.md) L11621-L11713 `98e6dab1df806bf4344ed1f06003aee235c76f4231f9f6be163e871121a7cdc4`
+- [048 - EP-220 — run.graph_integrity_failed prepared Event Authority contract](048-ep-220-run.graph_integrity_failed-prepared-event-authority-contr.md) L11716-L11807 `7f05f4f1dd2ff309a6d3d620bfc0e777324b0c501256a0132b18dc53b8ce3306`
+- [049 - EP-221 — run.node_backoff_expired prepared Event Authority contract](049-ep-221-run.node_backoff_expired-prepared-event-authority-contrac.md) L11810-L11914 `95244d05d382ac5c0d9a765c4ef1a01923cf0bf2215f1f5afe648860afffb74f`
+- [050 - EP-222 — run.node_backoff_started prepared Event Authority contract](050-ep-222-run.node_backoff_started-prepared-event-authority-contrac.md) L11917-L12023 `ce1d6ce82be54b3f3cc0ac0cbcc2296ef98ea0294101aba897eb750d496cc05d`
+- [051 - EP-223 — run.node_ready prepared Event Authority contract](051-ep-223-run.node_ready-prepared-event-authority-contract.md) L12026-L12119 `a1c858ee0f51aef209e048a1fa79753c28552ca1c785c292c5c958d998e837ab`
+- [052 - EP-224 — run.node_retry_scheduled prepared Event Authority contract](052-ep-224-run.node_retry_scheduled-prepared-event-authority-contrac.md) L12122-L12227 `9ccaac579ebfd372619b9e6f318cbd6b8c05424684445eb713bae4cb1f544b4a`
+- [053 - EP-225 — scheduler.pass prepared Event Authority contract](053-ep-225-scheduler.pass-prepared-event-authority-contract.md) L12230-L12664 `f09deb40b420ce1222e802391f23f65d9ad697f81d7ce6141883b6d1fb3c81fd`
+- [054 - DG-OWN-C original source and boundary contracts (2026-11-05)](054-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L12666-L12828 `95dc90a003220d94236bdaac093e921f63f8df6d3f11693b37ca5eac5c8975f5`
+- [055 - Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)](055-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md) L12831-L12923 `4827c8c6cad995a60a3001a8677bd1c8068389aa008cd91b89c8472d0a4553b2`
+- [056 - Workflow Replan v8 source adoption and writer (PNC-019 lane rv8b, 2026-11-14)](056-workflow-replan-v8-source-adoption-and-writer-pnc-019-lane-rv8b-.md) L12925-L13063 `c127a1d834d99464ead31ba305ab54d3fe828293682ecb4e6e6a1eb6cfba44a2`

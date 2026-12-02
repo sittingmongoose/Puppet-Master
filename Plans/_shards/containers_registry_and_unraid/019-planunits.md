@@ -4,7 +4,7 @@ Source: `Plans/Containers_Registry_and_Unraid.md`
 
 Source lines: L977-L5788
 
-Source SHA256: `67ea8e7f35a131984b847b451f4d488c6899cf5041de9cc95b18e35e1e27eca8`
+Source SHA256: `77ca1ef70487a95e6308b0bb798c6f8669235540326c56a52072b27e282115e3`
 
 ---
 
@@ -2478,7 +2478,7 @@ acceptance_criteria:
 - Only an unsatisfied human decision enters awaiting_repo_creation_confirmation and emits
   docker.repository.create.confirmation_requested; admitted YOLO/grant authority creates directly through the same writer.
 - Successful repository creation resumes the pending push attempt without forcing rebuild.
-- Cancelled, rejected, or policy-blocked creation emits docker.publish.blocked with the canonical reason, blocked_step create_repository, and allowed_action_ids[]; only the actual missing human decision emits it with reason_code: repo_creation_not_confirmed.
+- 'Cancelled, rejected, or policy-blocked creation emits docker.publish.blocked with the canonical reason, blocked_step create_repository, and allowed_action_ids[]; only the actual missing human decision emits it with reason_code: repo_creation_not_confirmed.'
 - docker.publish.blocked preserves the already-built local image/result for retry.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

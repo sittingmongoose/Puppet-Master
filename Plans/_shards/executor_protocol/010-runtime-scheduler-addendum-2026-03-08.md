@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L271-L579
+Source lines: L271-L580
 
-Source SHA256: `3a98f6551f170a5cfe08d4675e4ef191c13cf7fb72f622fd9b9238432dbe548c`
+Source SHA256: `c4c45fe044c6ba878160031d03c338ed85fba0fbcd61c2c5b00db92ab9c36ad7`
 
 ---
 
@@ -23,7 +23,7 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 3. Recompute blocked/backoff/capacity state.
 4. Build the ready set.
 5. Score ready nodes using the canonical ordered tuple.
-6. Select as many nodes as available capacity permits.
+6. Select exactly `min(ready count, available_slots)` in canonical score order (EP-225).
 7. Emit queue-analysis observability before dispatch.
 8. Dispatch selected nodes.
 
@@ -36,6 +36,7 @@ A node is ready only if all of the following are true:
 - node is not in active backoff
 - node is not blocked on HITL, clarification, external side-effect confirmation, permission denial, FileSafe, auth refresh, or replan-required state
 - the node's plan/spec generation is still valid for the active `replan_generation`
+- every referenced `spec_lock_requirements.schema_versions` key exists in `Plans/Spec_Lock.json.schema_versions` and matches its version exactly
 - runtime capacity allows another dispatch in the applicable lane / pool
 
 Invalid blocker IDs remain invalid graph input and MUST keep the node non-ready.
@@ -248,7 +249,7 @@ ContractRef: ContractName:Plans/Run_Modes.md, ContractName:Plans/storage-plan.md
 #### 8.1 Worktree snapshot in safe-point payloads
 
 
-When an execution unit runs inside a worktree (thread-owned or orchestrator-owned), the safe-point event payload MUST include:
+The recovery projection exposes the following worktree snapshot context for thread-owned or orchestrator-owned execution. The selected `safe_point.created` schema defines the event payload.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/assistant-chat-design.md
 
@@ -256,7 +257,7 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0
 |---|---|---|
 | `worktree_id` | string? | ID of bound worktree, null if running in main repo |
 | `worktree_path` | string? | Absolute path of worktree on disk |
-| `worktree_branch` | string? | Branch checked out in worktree |
+| `worktree_branch` | string? | Projection alias for the event field `branch_name` |
 | `HEAD_sha` | string? | `git rev-parse HEAD` captured from the worktree when the safe point or recovery snapshot is created |
 | `worktree_dirty` | bool | Whether worktree has uncommitted changes at snapshot time |
 
@@ -273,8 +274,8 @@ Required properties:
 - `run_id`
 - `node_id`
 - `attempt_id`
-- `worktree_path` or equivalent execution root
-- `worktree_id`, `worktree_branch`, and `HEAD_sha` for worktree-bound attempts, with `HEAD_sha` captured from `git rev-parse HEAD` in the worktree
+- execution root for attempts outside a worktree
+- `worktree_id`, `worktree_path`, `branch_name`, and `HEAD_sha` for the worktree-bound safe-point record, with `HEAD_sha` captured from `git rev-parse HEAD` in the worktree
 - refs to the relevant pre-attempt artifact/workspace baseline
 - active `replan_generation`
 

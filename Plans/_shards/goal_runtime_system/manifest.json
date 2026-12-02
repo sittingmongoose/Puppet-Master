@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-02T13:47:55Z",
+  "generated_at_utc": "2026-12-02T14:24:38Z",
   "index_path": "Plans/_shards/goal_runtime_system/00-index.md",
-  "index_sha256": "c2c74f780f3ab22b07be8191f89a5699569c80c2a5ab4f12399c89ffbf55ec21",
+  "index_sha256": "f06cac34e80110675570b7eef71c5cb2b27ec2a3a3c14700175ec9d97451151b",
   "manifest_path": "Plans/_shards/goal_runtime_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/goal_runtime_system/001-preamble.md",
-      "sha256": "f3a281d46f002704ae35327a7b6a1cac548305ed968636bed83102f2a50132c5",
+      "sha256": "6568b0165b724f94863e0c871dadc260e0dff2f2fcdd62f089be6604835a66d4",
       "shard_id": "001",
       "source_line_end": 5,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/goal_runtime_system/002-0.-scope.md",
-      "sha256": "530539af79825e95e26232c5528702ab824d237b0b32ba1ceaed263bea4b6bf8",
+      "sha256": "124d23e07227a4ff1564b0f95e3b18c3f60a0949ebf5e81514959a98b28b09af",
       "shard_id": "002",
       "source_line_end": 17,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Ownership And Consumers",
       "path": "Plans/_shards/goal_runtime_system/003-1.-ownership-and-consumers.md",
-      "sha256": "e8799b2285f5ef2824e922b1d28ee2e4a0c72195726aad1a6c62ffbb0eb47149",
+      "sha256": "f188dc0585293bcadca85982ab5da71a87a112263226335a4df5ad3997de68b9",
       "shard_id": "003",
       "source_line_end": 56,
       "source_line_start": 19,
@@ -35,7 +35,7 @@
     {
       "heading": "Goal V2 record and retired fields",
       "path": "Plans/_shards/goal_runtime_system/004-goal-v2-record-and-retired-fields.md",
-      "sha256": "3ccc8203f2210c43fa9017810a7f70cb79e81e60fe486070e98849be0a7ed66e",
+      "sha256": "06b5a0de182a055c59dd603b88a92463bce3b8d3137563aaf0858ddf1d86e59e",
       "shard_id": "004",
       "source_line_end": 121,
       "source_line_start": 58,
@@ -44,7 +44,7 @@
     {
       "heading": "Durable host continuation",
       "path": "Plans/_shards/goal_runtime_system/005-durable-host-continuation.md",
-      "sha256": "f204e1fc02a3db5bdf78ffac2dd5decb4941842b5317c30e45738cd7f810bfab",
+      "sha256": "7cb72f081415353f62a3b0ca90d8e96e89dac723f81aa588f928b5526b188666",
       "shard_id": "005",
       "source_line_end": 159,
       "source_line_start": 123,
@@ -53,7 +53,7 @@
     {
       "heading": "Goal change authority",
       "path": "Plans/_shards/goal_runtime_system/006-goal-change-authority.md",
-      "sha256": "54d172b0eafd783937485fb78556ced8bd0605ad841e55d3dc39dc62be3c39c3",
+      "sha256": "90c4ca55310d04a570ce99aa483d738d68ee3d1a0ea079bbc360ac84d725d736",
       "shard_id": "006",
       "source_line_end": 175,
       "source_line_start": 161,
@@ -62,7 +62,7 @@
     {
       "heading": "Goal Activity domain surface",
       "path": "Plans/_shards/goal_runtime_system/007-goal-activity-domain-surface.md",
-      "sha256": "e747b1d86b8df93d67c80cf42345def6ce1cccb115e60d0ef9912b42d60a8bf9",
+      "sha256": "2319ecff0fe879a42cdc492e3fe7f47e39a8a06158868253abd9ead776b8cbfd",
       "shard_id": "007",
       "source_line_end": 207,
       "source_line_start": 177,
@@ -71,7 +71,7 @@
     {
       "heading": "Internal workflow use of Goal V2",
       "path": "Plans/_shards/goal_runtime_system/008-internal-workflow-use-of-goal-v2.md",
-      "sha256": "1d984c7527b5acd83d4921f5c0c2747931f91628af743b14ab4d9025e128d0ae",
+      "sha256": "d074642ac36b6e62ec01d3653eb8556d194dfc4608c7b0fcd6756f9ec110f49f",
       "shard_id": "008",
       "source_line_end": 232,
       "source_line_start": 209,
@@ -80,7 +80,7 @@
     {
       "heading": "Retired Goal structure and negative ownership",
       "path": "Plans/_shards/goal_runtime_system/009-retired-goal-structure-and-negative-ownership.md",
-      "sha256": "107d893e741ba7b89b5741c48705754a373af5262b366e5a8bb9e85fc377a18a",
+      "sha256": "be810a25f6a78040d04b301c5d44f4ff1243dd330ae2246d9d1e3de70ede5eda",
       "shard_id": "009",
       "source_line_end": 248,
       "source_line_start": 234,
@@ -89,7 +89,7 @@
     {
       "heading": "Goal V2 exact commands and required result boundaries",
       "path": "Plans/_shards/goal_runtime_system/010-goal-v2-exact-commands-and-required-result-boundaries.md",
-      "sha256": "35651f4c9a1757c71a4deb7ed889296b827e77602d7dbc1abcfdc12d231152cb",
+      "sha256": "3dad23abeeb9a9b4747a55e325da906d90d7adea4724af13f8723675271f4cef",
       "shard_id": "010",
       "source_line_end": 268,
       "source_line_start": 250,
@@ -98,7 +98,7 @@
     {
       "heading": "Goal V2 events",
       "path": "Plans/_shards/goal_runtime_system/011-goal-v2-events.md",
-      "sha256": "57ccb172e7dabba90838d844c2ce71c57ea777d2337ce0cb3a0943b9928bc57c",
+      "sha256": "8e56ea64ffeb24c8c73d4cebd708d4ccd4f12892dda1be90e64eb6df67184490",
       "shard_id": "011",
       "source_line_end": 408,
       "source_line_start": 270,
@@ -107,7 +107,7 @@
     {
       "heading": "Goal V1 to V2 migration",
       "path": "Plans/_shards/goal_runtime_system/012-goal-v1-to-v2-migration.md",
-      "sha256": "f3e497876d5dab6ef0229ef6f55cf343a9b48342fb1eae1822ba8c48d65c7120",
+      "sha256": "998675b8610c0768b91aeb843f64bc00957adc8ebeb4c07c108daf5ad2936ea9",
       "shard_id": "012",
       "source_line_end": 423,
       "source_line_start": 410,
@@ -116,7 +116,7 @@
     {
       "heading": "Goal V2 verification",
       "path": "Plans/_shards/goal_runtime_system/013-goal-v2-verification.md",
-      "sha256": "e13316c82cb377b7663c0787b6f5bc6d74a9a54e453ecfe8c1337acd2e5e5831",
+      "sha256": "fb4d62ceca8d0aa8ead5cf03030d77683ae3470c9721edf12543f02743e333a2",
       "shard_id": "013",
       "source_line_end": 435,
       "source_line_start": 425,
@@ -125,7 +125,7 @@
     {
       "heading": "2. Canonical PlanUnits",
       "path": "Plans/_shards/goal_runtime_system/014-2.-canonical-planunits.md",
-      "sha256": "c77225c3943567227476f5036f3920caa381a5a36fa1b7bc35662cd11529fc08",
+      "sha256": "001d300e8be24bed50210a5b0f308ca191bb38ff75bd6a648e3aff4e51fd7e04",
       "shard_id": "014",
       "source_line_end": 998,
       "source_line_start": 437,
@@ -134,7 +134,7 @@
     {
       "heading": "Server command-gap owner closure - Goal handoff family (2026-09-01)",
       "path": "Plans/_shards/goal_runtime_system/015-server-command-gap-owner-closure-goal-handoff-family-2026-09-01.md",
-      "sha256": "77e44432feb947e93216b512d347688da239930faa9689f60fd44612562de90f",
+      "sha256": "8394a4e3f59c8b39a72d56cf956e57688c79f859e7ff00b9d2678201098d667a",
       "shard_id": "015",
       "source_line_end": 1088,
       "source_line_start": 1000,
@@ -143,7 +143,7 @@
     {
       "heading": "Remaining runtime integration addendum (2026-08-13)",
       "path": "Plans/_shards/goal_runtime_system/016-remaining-runtime-integration-addendum-2026-08-13.md",
-      "sha256": "4816bbc5db7c26994780696bd36ed8d494f83409771ed23924471ed200a4d833",
+      "sha256": "c426d843d3e0be636697b7822848560c1c8fb23af9b5898215c913b7f4fc9513",
       "shard_id": "016",
       "source_line_end": 1172,
       "source_line_start": 1090,
@@ -152,7 +152,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/goal_runtime_system/017-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "b832bf1cdbaeab00382950caeefe08d86b4a7cb05ee7b2f01ea094ff7c50a901",
+      "sha256": "dde0de9c8d544d3cae7926c278bf71062f4807a473e948e440ffa2ce56df85f1",
       "shard_id": "017",
       "source_line_end": 2873,
       "source_line_start": 1174,
@@ -161,7 +161,7 @@
     {
       "heading": "3. Contracts, Schemas, Events, Or Data Shapes",
       "path": "Plans/_shards/goal_runtime_system/018-3.-contracts-schemas-events-or-data-shapes.md",
-      "sha256": "c637bcf272f3c592f7cc56657e0179f9a08b7a826347dcfd7bed1255ce8ab8a2",
+      "sha256": "7499e2a894f871b54715c1cb606ee4403886c5a286a9cdb725ec5d6dadac342c",
       "shard_id": "018",
       "source_line_end": 4093,
       "source_line_start": 2875,
@@ -170,7 +170,7 @@
     {
       "heading": "4. Integration Surfaces",
       "path": "Plans/_shards/goal_runtime_system/019-4.-integration-surfaces.md",
-      "sha256": "12fdb3371a126ff95ad0f1373d56f24bb66392dd042fe37ddd6f66fbae053a35",
+      "sha256": "dd4f354f8df321174fe04129ad0c10a8dc28585ea83fa50a8c82847946e0d7ce",
       "shard_id": "019",
       "source_line_end": 4103,
       "source_line_start": 4095,
@@ -179,7 +179,7 @@
     {
       "heading": "5. Validation And Acceptance",
       "path": "Plans/_shards/goal_runtime_system/020-5.-validation-and-acceptance.md",
-      "sha256": "49b0d3cecc57357819177b01c530c4a4cc8623159e9d127d0d3b3f978c87f99e",
+      "sha256": "39358f5ec307d05fe7f3526722ecf7aa4875bddfc4968278a02adb348f2caf97",
       "shard_id": "020",
       "source_line_end": 4114,
       "source_line_start": 4105,
@@ -188,7 +188,7 @@
     {
       "heading": "6. Plan-To-Node Readiness",
       "path": "Plans/_shards/goal_runtime_system/021-6.-plan-to-node-readiness.md",
-      "sha256": "c0ad6bf98e8b66ea4307d39882de9388d2064b673dc92b638173e337349b7fb4",
+      "sha256": "66939edba95d807795bd4915ed1c9f512c329303da8281e7357802ff77edb5f9",
       "shard_id": "021",
       "source_line_end": 4120,
       "source_line_start": 4116,
@@ -197,7 +197,7 @@
     {
       "heading": "7. Deferred, Retired, Compatibility, And Non-Goals",
       "path": "Plans/_shards/goal_runtime_system/022-7.-deferred-retired-compatibility-and-non-goals.md",
-      "sha256": "d20a84cbc5eca07f9ca6f3187dd3d84a29a6a8d968ca9ed0733f5a17a59fbdfb",
+      "sha256": "92ce9d92999b0bfc74d7ebab6ba7dc8e2de00202b37ba05f93307af0f91743e6",
       "shard_id": "022",
       "source_line_end": 4141,
       "source_line_start": 4122,
@@ -206,7 +206,7 @@
     {
       "heading": "8. Source Lineage And Governance",
       "path": "Plans/_shards/goal_runtime_system/023-8.-source-lineage-and-governance.md",
-      "sha256": "c8a108f1e3ad732af4f78311af62ddced28b51747bad5165d2b992ca4c382183",
+      "sha256": "fdc573c44c71dc82269df878d79c7a29229c7e1012da687687cc81c4963b4561",
       "shard_id": "023",
       "source_line_end": 4161,
       "source_line_start": 4143,
@@ -215,7 +215,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/goal_runtime_system/024-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "0a1bf3a74724e00e426a6de9aa7d6800b765dd18aa0f63d2c4f7da5b4dfbd39f",
+      "sha256": "fd78a148e0b5220373c15388acd861ed6716accacbbf924df7ca52160d0eab0d",
       "shard_id": "024",
       "source_line_end": 4354,
       "source_line_start": 4163,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/goal_runtime_system/025-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "a6f15f6a9619c72d175adde2daf019331375d8db5befeb1676d60a192c32c79b",
+      "sha256": "ce8683fb2f29a99388bb4260ecbf0d9d5b85a90e90ca1152bd255820472c3fb1",
       "shard_id": "025",
       "source_line_end": 4526,
       "source_line_start": 4356,
@@ -233,7 +233,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/goal_runtime_system/026-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "80f35db90edddda0d9bcacc876215bc1dd9f7aa19ce8ee4d29fb4fa9b089a0d2",
+      "sha256": "e70198d8c37c48157c939f6b8905b2cc669c91ae6fe9e42a969850233413f839",
       "shard_id": "026",
       "source_line_end": 4664,
       "source_line_start": 4529,
@@ -242,205 +242,205 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/goal_runtime_system/027-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "668a2fbc7067a66ceaddc53622db1efe27ffcd9c0d25a1e03b09f87b18a69f99",
+      "sha256": "cc0294fd9cdf879e7d03b736a57c6e04a88547a9cf51c818436bd5bea32f0e9b",
       "shard_id": "027",
-      "source_line_end": 5493,
+      "source_line_end": 5492,
       "source_line_start": 4666,
       "split_rule": "heading-##"
     },
     {
       "heading": "Case L Durable Goal Recovery Consumer Addendum - 2026-07-17",
       "path": "Plans/_shards/goal_runtime_system/028-case-l-durable-goal-recovery-consumer-addendum-2026-07-17.md",
-      "sha256": "3e2b34e3c706f1a2e8aebfbd89b40384218815b1934e97d21e75221a92176f8c",
+      "sha256": "f5b71002066412ed074913a355050bb1e81fcc8f71dfb2c2aea5afbc4ed09e08",
       "shard_id": "028",
-      "source_line_end": 5638,
-      "source_line_start": 5495,
+      "source_line_end": 5637,
+      "source_line_start": 5494,
       "split_rule": "heading-##"
     },
     {
       "heading": "Additive Correction v4 \u2014 Goal Replay Lineage, Completion Guards, And Bound Plan Runs (2026-09-03)",
       "path": "Plans/_shards/goal_runtime_system/029-additive-correction-v4-goal-replay-lineage-completion-guards-and.md",
-      "sha256": "408f3cd1e1f7cdb75b6fdb153a2152ba9645e36a9bc29be47b5e77b94b219ca6",
+      "sha256": "007a9de1c1a617db3356612c21f76ab2ea24e6ceb605165dabfdf4617f4d3dec",
       "shard_id": "029",
-      "source_line_end": 5737,
-      "source_line_start": 5640,
+      "source_line_end": 5736,
+      "source_line_start": 5639,
       "split_rule": "heading-##"
     },
     {
       "heading": "Working Notebook Authority Boundary Addendum (2026-09-05)",
       "path": "Plans/_shards/goal_runtime_system/030-working-notebook-authority-boundary-addendum-2026-09-05.md",
-      "sha256": "4f72170b473a3e966a50e55d29e5c1c832547582047c9b042f250ee9061567f3",
+      "sha256": "cc6a9c36cb979b335bd6621f3114291443d0b719970f6579840a9e0610c2278a",
       "shard_id": "030",
-      "source_line_end": 5776,
-      "source_line_start": 5739,
+      "source_line_end": 5775,
+      "source_line_start": 5738,
       "split_rule": "heading-##"
     },
     {
       "heading": "Cumulative v3 Goal Activity Detail and Plan Binding Specification (2026-09-07)",
       "path": "Plans/_shards/goal_runtime_system/031-cumulative-v3-goal-activity-detail-and-plan-binding-specificatio.md",
-      "sha256": "10b585bcd2ba9c9267d2448293db89efdaf2385662851f2bc59e5efc706e7f4f",
+      "sha256": "82a519d52c18fb40613deedc40e24d33dd573846c8d6635e8c7fa06f897f2080",
       "shard_id": "031",
-      "source_line_end": 6185,
-      "source_line_start": 5778,
+      "source_line_end": 6184,
+      "source_line_start": 5777,
       "split_rule": "heading-##"
     },
     {
       "heading": "Goal body currentness and history",
       "path": "Plans/_shards/goal_runtime_system/032-goal-body-currentness-and-history.md",
-      "sha256": "ffb10da67a9e4c7de56e9b6db9396089dc3d4116669baf040509e62af1d236b1",
+      "sha256": "25c6215c24e41b615558b739afb96e698150affe0d0ad8fd4309cbd62b4cd7ec",
       "shard_id": "032",
-      "source_line_end": 6278,
-      "source_line_start": 6188,
+      "source_line_end": 6277,
+      "source_line_start": 6187,
       "split_rule": "heading-##"
     },
     {
       "heading": "Current creation consumers and canonical Goal state",
       "path": "Plans/_shards/goal_runtime_system/033-current-creation-consumers-and-canonical-goal-state.md",
-      "sha256": "83bda45d409b7139193314eaeef327173bf18c34ac2ac3c4cc55da2e236e574e",
+      "sha256": "e428c2a941fb8b324ebdb1a0e8999bb3c3ad7f77ac60f47b7c4db69cf0eaab85",
       "shard_id": "033",
-      "source_line_end": 6290,
-      "source_line_start": 6280,
+      "source_line_end": 6289,
+      "source_line_start": 6279,
       "split_rule": "heading-##"
     },
     {
       "heading": "Current update consumers and accepted Goal state",
       "path": "Plans/_shards/goal_runtime_system/034-current-update-consumers-and-accepted-goal-state.md",
-      "sha256": "2555ae215f3811befc0d77a5ad73265e82a670a35f74c794d8351383e7364aa0",
+      "sha256": "b34376efa3daced81c4db12bc8725d7fc51b0bfe078472f256f17de6510d5bef",
       "shard_id": "034",
-      "source_line_end": 6410,
-      "source_line_start": 6292,
+      "source_line_end": 6409,
+      "source_line_start": 6291,
       "split_rule": "heading-##"
     },
     {
       "heading": "Original Standard certification receipt",
       "path": "Plans/_shards/goal_runtime_system/035-original-standard-certification-receipt.md",
-      "sha256": "71e0400f3c96583e928c972358fa1fb4241f741daddc6f1286ffd2a89027aa20",
+      "sha256": "f3062d8fd6666d1bd7174a67081a489db02f245071a21323a57183970354da3e",
       "shard_id": "035",
-      "source_line_end": 6510,
-      "source_line_start": 6412,
+      "source_line_end": 6509,
+      "source_line_start": 6411,
       "split_rule": "heading-##"
     },
     {
       "heading": "Original Goal creation command settlement",
       "path": "Plans/_shards/goal_runtime_system/036-original-goal-creation-command-settlement.md",
-      "sha256": "00d26e0ebb051b132c6006d1803b99038807921efd3816597ddc6c3a9d536df1",
+      "sha256": "748624a04256ed326896c95fd4db2cfaf0ec4da8b652664d3a4c52b5830814a2",
       "shard_id": "036",
-      "source_line_end": 6524,
-      "source_line_start": 6512,
+      "source_line_end": 6523,
+      "source_line_start": 6511,
       "split_rule": "heading-##"
     },
     {
       "heading": "GRS-066 - Original Goal creation command settlement",
       "path": "Plans/_shards/goal_runtime_system/037-grs-066-original-goal-creation-command-settlement.md",
-      "sha256": "317fec4ee462aa78880aeb1e51e4bd252d469531a1084643632aaae5f031414c",
+      "sha256": "0d90b16f17e5e8b7c2acd656479c537b67e1bd140bbd45b0a645e0103e7c572c",
       "shard_id": "037",
-      "source_line_end": 6597,
-      "source_line_start": 6526,
+      "source_line_end": 6596,
+      "source_line_start": 6525,
       "split_rule": "heading-##"
     },
     {
       "heading": "Passive original Goal creation observation",
       "path": "Plans/_shards/goal_runtime_system/038-passive-original-goal-creation-observation.md",
-      "sha256": "b6dca59e8c601797bcd59ea77456d7b271b4ce8ef79eace0e7fa0823ad3bd03e",
+      "sha256": "eded626b38813d6216b6bc5d9cb706bcfbae466e433022d7e5e07cf31b7476ad",
       "shard_id": "038",
-      "source_line_end": 6671,
-      "source_line_start": 6598,
+      "source_line_end": 6670,
+      "source_line_start": 6597,
       "split_rule": "heading-##"
     },
     {
       "heading": "Original Goal objective update acceptance and settlement",
       "path": "Plans/_shards/goal_runtime_system/039-original-goal-objective-update-acceptance-and-settlement.md",
-      "sha256": "5e78cd3341fd5fd6035ef526e7af017af6827f06ce3b629d3472bd36c1a24e38",
+      "sha256": "229db2fb584b51a7e576e7429f7c9438d4bafbfe81fa10ac81759b04aa52243f",
       "shard_id": "039",
-      "source_line_end": 7385,
-      "source_line_start": 6672,
+      "source_line_end": 7384,
+      "source_line_start": 6671,
       "split_rule": "heading-##"
     },
     {
       "heading": "Current Workflow activation and certification child scope",
       "path": "Plans/_shards/goal_runtime_system/040-current-workflow-activation-and-certification-child-scope.md",
-      "sha256": "fbaf50cffe3761596eec80412aa685dfc40be73a7230316ac5855ee328769dbb",
+      "sha256": "f73f447ec52bea19d4e218444f0b9069392c6f4c6cecc9bb416b55d1e1bceee9",
       "shard_id": "040",
-      "source_line_end": 8122,
-      "source_line_start": 7388,
+      "source_line_end": 8121,
+      "source_line_start": 7387,
       "split_rule": "heading-##"
     },
     {
       "heading": "GRS-082 \u2014 Fresh Standard Workflow certification original source (2026-09-20)",
       "path": "Plans/_shards/goal_runtime_system/041-grs-082-fresh-standard-workflow-certification-original-source-20.md",
-      "sha256": "51badfb58832684020c5e243018b2d0758a00b26096993979401fe78afc50d6e",
+      "sha256": "646b5741de8c999248ac350b6170d720c0db6651048d6bf639fbee1d93bd4bdd",
       "shard_id": "041",
-      "source_line_end": 8219,
-      "source_line_start": 8125,
+      "source_line_end": 8218,
+      "source_line_start": 8124,
       "split_rule": "heading-##"
     },
     {
       "heading": "GRS-083 \u2014 Original certified producer composition and source-only authority (2026-09-21)",
       "path": "Plans/_shards/goal_runtime_system/042-grs-083-original-certified-producer-composition-and-source-only-.md",
-      "sha256": "bd85c6e4e16491aed0abe3aea04fbed0729a5d33e816aa5b94145e2df824ce7a",
+      "sha256": "4421a45cc1016f88ef1284522a41a01536ce4603eb35a4d800503fb2c967b84b",
       "shard_id": "042",
-      "source_line_end": 8279,
-      "source_line_start": 8222,
+      "source_line_end": 8278,
+      "source_line_start": 8221,
       "split_rule": "heading-##"
     },
     {
       "heading": "GRS-084 \u2014 Whole certified v3 Event identity, released custody, native/event/history distinction and passive current consumers (2026-09-21)",
       "path": "Plans/_shards/goal_runtime_system/043-grs-084-whole-certified-v3-event-identity-released-custody-nativ.md",
-      "sha256": "3bc1a0774530a89a6d6a7e5fad22ef9ae8b1685074fdef0ea4e6d9acdbf1e188",
+      "sha256": "535bf1bccb3f0403a4668f3742eff9c148931bcad7a462e3630ef3a9dc137e69",
       "shard_id": "043",
-      "source_line_end": 8366,
-      "source_line_start": 8282,
+      "source_line_end": 8365,
+      "source_line_start": 8281,
       "split_rule": "heading-##"
     },
     {
       "heading": "GRS-085 \u2014 Mandatory started/cancelled/certified prefix projection, scope validation, halt rules and source lifetime (2026-09-21)",
       "path": "Plans/_shards/goal_runtime_system/044-grs-085-mandatory-started-cancelled-certified-prefix-projection-.md",
-      "sha256": "08408d23d71e7de4a107ff902841a684115430d8c995fc2a984875ca096255b8",
+      "sha256": "efa4c3cfabe91e1b1a53262c1a2c12b97ab5f215057ec21cf33888b44c18d609",
       "shard_id": "044",
-      "source_line_end": 8806,
-      "source_line_start": 8369,
+      "source_line_end": 8805,
+      "source_line_start": 8368,
       "split_rule": "heading-##"
     },
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/goal_runtime_system/045-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "7c9074ff463a127927c59eed5d991423e8452ba24a4fda88af26339b738c7bc9",
+      "sha256": "f02ba0ec25048f7cf6f6e652f56be20b9df76024debcd40a27da9adbedc4a6b4",
       "shard_id": "045",
-      "source_line_end": 9801,
-      "source_line_start": 8808,
+      "source_line_end": 9800,
+      "source_line_start": 8807,
       "split_rule": "heading-##"
     },
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/goal_runtime_system/046-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "d7bc3464bbaa40de43eafdcb37fed68be05dccb14bc5682f3cd29505af147a54",
+      "sha256": "913b29d38ffd898472097bd95c7e7d4d0ae6347148ea2c4d40cf321867e68202",
       "shard_id": "046",
-      "source_line_end": 10233,
-      "source_line_start": 9803,
+      "source_line_end": 10232,
+      "source_line_start": 9802,
       "split_rule": "heading-##"
     },
     {
       "heading": "GRS-1558 \u2014 `goal.continuation_evaluated`: newly authored owner contract, prepared without admission",
       "path": "Plans/_shards/goal_runtime_system/047-grs-1558-goal.continuation_evaluated-newly-authored-owner-contra.md",
-      "sha256": "adb6594f4e23c24930aa409c97afc764f080dff40dd2773a62aae57d18a64cf0",
+      "sha256": "2f449554a9e5708325cb09fb1fef6ddbaec9aa30805fdab0a37377adfa872cfc",
       "shard_id": "047",
-      "source_line_end": 10305,
-      "source_line_start": 10235,
+      "source_line_end": 10304,
+      "source_line_start": 10234,
       "split_rule": "heading-##"
     },
     {
       "heading": "Goal Workflow Replan v8 current contract (PNC-019 lane rv8b, 2026-11-14)",
       "path": "Plans/_shards/goal_runtime_system/048-goal-workflow-replan-v8-current-contract-pnc-019-lane-rv8b-2026-.md",
-      "sha256": "57a4dc2415974ad8f3dc167b19f93f5c4c6f7960e630f463a01bee35f8f22d9b",
+      "sha256": "cf85291f7561171be5a1b2963f840a57297f7e25ecee83aa0f80892a326f4a36",
       "shard_id": "048",
-      "source_line_end": 10447,
-      "source_line_start": 10307,
+      "source_line_end": 10446,
+      "source_line_start": 10306,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 10447,
+    "line_count": 10446,
     "path": "Plans/Goal_Runtime_System.md",
-    "sha256": "c0dd8f1a5b75d9f3a60f83cc3c5e5e6d115f216e4d826304adf2799207fbec33"
+    "sha256": "d6c629910f7760892c923b8c68a1dbdacb0109a8e09aa5ffd2f475cbdf015e12"
   }
 }

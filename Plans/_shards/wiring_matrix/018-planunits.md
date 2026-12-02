@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L652-L3080
+Source lines: L652-L3081
 
-Source SHA256: `86f4d87c4bca2fb73369a02357dc5b5c99f87fb2e8e75f397900fcded53d9f4c`
+Source SHA256: `387bb37b85c3a88cd29098bdb404922942d407beaf3c12ba68071e6bbd0a04cf`
 
 ---
 
@@ -1932,7 +1932,7 @@ plan_unit_id: WM-029
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: Search-panel regex, status-bar Indexing / Refreshing index, cmd.search.rebuild_index, cmd.search.evict_remote_cache, and cmd.search.evict_remote_cache expose index state and cache control without re-owning storage or remote correctness.
+canonical_text: Search-panel regex, status-bar Indexing / Refreshing index, cmd.search.rebuild_index, and cmd.search.evict_remote_cache expose index state and cache control without re-owning storage or remote correctness. Clear All Remote Caches requires separate global confirmation. The Search owner still needs to define its command binding and the meaning of omitted remote_cache_id.
 gui_related: true
 gui_classification_reason: The unit covers user-visible Search panel regex behavior, status-bar indicators, and cache control commands.
 split_recommended: false
@@ -1975,7 +1975,8 @@ negative_constraints: []
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/storage-plan.md, ContractName:Plans/GitHub_Integration.md'
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- cmd.search.clear_all_remote_caches is the original wiring-table spelling retained as source lineage. The command binding for Clear All Remote Caches awaits the Search owner.
 owner_hints:
 - Plans/Wiring_Matrix.md
 - Plans/FinalGUISpec.md

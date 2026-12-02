@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L12727-L13676
+Source lines: L12728-L13682
 
-Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
+Source SHA256: `a98167826334e2ae6cea4163da41b96fc32b7399fae47944b788f6d0c3fa7037`
 
 ---
 
@@ -254,7 +254,7 @@ ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md, ContractName:
 
 ### cmd.panel.switch destination vocabulary (route-owner proof)
 
-`cmd.panel.switch` remains a `shell_view` side-panel command with a controlled destination vocabulary. The closed canonical `panel_id` set is exactly: `search`, `chat`, `files`, `source_control`, `github_actions`, `docker_manager`, `testing`, `agents`, `artifacts`, `run_debug`. Any other destination value is a dispatch error; object-targeting contexts continue to use route-consuming wrapper commands per the existing `cmd.panel.switch` boundary rule, and prototype tokens `panels.show` and `panels.open_chat` retire into `cmd.panel.switch` with `panel_id: artifacts` and `panel_id: chat` respectively. `cmd.panel.undock` / `cmd.panel.redock` remain the canonical float/dock pair with `cmd.panel.detach` recorded as a compatibility alias of `cmd.panel.undock`.
+`cmd.panel.switch` remains a `shell_view` side-panel command with a controlled destination vocabulary. The closed canonical `panel_id` set is exactly: `search`, `chat`, `files`, `source_control`, `github_actions`, `docker_manager`, `testing`, `agents`, `artifacts`, `run_debug`. Any other destination value is a dispatch error; object-targeting contexts continue to use route-consuming wrapper commands per the existing `cmd.panel.switch` boundary rule, and prototype tokens `panels.show` and `panels.open_chat` retire into `cmd.panel.switch` with `panel_id: artifacts` and `panel_id: chat` respectively. `cmd.panel.undock` and `cmd.panel.redock` dispatch desktop Chat Pop out and Dock back with `panel_id: chat` under UCC-203. `cmd.panel.detach` remains a compatibility alias of `cmd.panel.undock` and inherits that target constraint.
 
 ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Wiring_Matrix.md
 
@@ -912,20 +912,25 @@ canonical_text: >-
   search, chat, files, source_control, github_actions, docker_manager, testing, agents, artifacts, and
   run_debug; other values are dispatch errors and object targeting stays in route-consuming wrappers.
   Prototype tokens panels.show and panels.open_chat retire into cmd.panel.switch with panel_id artifacts and
-  chat. cmd.panel.undock and cmd.panel.redock remain the canonical float/dock pair with cmd.panel.detach a
-  recorded compatibility alias of cmd.panel.undock. For the Cozy Shelves rail terminal-focus control,
+  chat. Under UCC-203, cmd.panel.undock and cmd.panel.redock dispatch desktop Chat Pop out and Dock back
+  with panel_id chat. The recorded cmd.panel.detach compatibility alias of cmd.panel.undock inherits that
+  target constraint. For the Cozy Shelves rail terminal-focus control,
   cmd.terminal.show is the canonical dispatch target and the prototype's cmd.terminal.open usage in that
   bare-focus context is recorded as an alias mapping for markup migration only; the cmd.terminal.open catalog
   row itself stays a live, distinct row and the two rows never collapse into one normalized target, per the
   existing non-collapse rule.
-  Amended 2026-10-09 (DL-180): the word panel in cmd.panel.* stays the rail's side panels and the chat; home panels are named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and never join this vocabulary; from the home layout undock and redock are the chat's Pop out and Dock back (UCC-203), and the rail's own side panels keep cmd.panel.undock and cmd.panel.redock for their own windows (F3-060, F3-527).
+  Amended 2026-10-09 (DL-180): cmd.panel.switch covers the rail's side panels and chat. Home panels are
+  named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and stay outside the switch vocabulary.
+  F3-060 describes detachable Search and File Manager side panels. The command and event binding for those
+  windows awaits owner resolution. F3-527 keeps the generic-panel v1 event payloads as historical reader inputs.
 gui_related: true
 gui_classification_reason: Fixes user-visible panel switching, undock naming, and terminal focus dispatch for the rail shell.
 depends_on: [UCC-014, UCC-108, DL-180]
 unblocks: []
 acceptance_criteria:
   - cmd.panel.switch rejects panel_id values outside the closed ten-id set.
-  - cmd.panel.detach dispatches only as a recorded alias normalizing to cmd.panel.undock.
+  - cmd.panel.undock and cmd.panel.redock use panel_id chat under UCC-203.
+  - cmd.panel.detach dispatches only as a recorded alias normalizing to cmd.panel.undock with panel_id chat.
   - The rail terminal-focus control dispatches cmd.terminal.show; cmd.terminal.open remains a live distinct row and does not normalize to cmd.terminal.show.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
 validation_surfaces:

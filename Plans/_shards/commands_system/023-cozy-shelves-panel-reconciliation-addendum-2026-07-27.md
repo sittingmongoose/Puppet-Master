@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L4380-L4567
+Source lines: L4380-L4566
 
-Source SHA256: `d6eb224328002813c9f8e9720956cf3b57ed52aceb7d48fc91e3b64f3c5146a4`
+Source SHA256: `bf0676a290eff47b4e0d28e4c5ee2db3ead7e9aa5978e9a92c92838c9df2fe0b`
 
 ---
 
@@ -84,10 +84,9 @@ status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
   cmd.panel.switch remains a pure view-state command whose controlled destination vocabulary
-  is the canonical panel-id inventory owned by Plans/FinalGUISpec.md Section 4.1: search,
-  chat, files, source_control, repository_automation, docker_manager, testing, agents, artifacts,
-  and run_debug. Commands consume that inventory by reference and must not define, extend,
-  reorder, or fork it locally; `github_actions` is migration-read input that normalizes to `repository_automation` with a GitHub automation binding, and an unknown destination refuses before dispatch. Panel
+  is the closed Plans/UI_Command_Catalog.md cmd.panel.switch inventory. Commands consume that inventory
+  by reference and refuse an unknown destination before dispatch. The catalog’s github_actions destination
+  routes to the provider-neutral repository_automation shell with the exact GitHub automation binding. Panel
   detachment is adjudicated as cmd.panel.undock with cmd.panel.redock as its inverse;
   detach (cmd.panel.detach) is a recorded compatibility alias of cmd.panel.undock, never a
   second handler or peer command.
@@ -98,7 +97,7 @@ split_recommended: false
 depends_on: [CS-006, CS-011, CS-060, DL-180]
 unblocks: []
 acceptance_criteria:
-  - cmd.panel.switch accepts only the ten canonical panel ids from the Plans/FinalGUISpec.md Section 4.1 inventory; any other destination refuses before dispatch.
+  - cmd.panel.switch accepts only the closed destination enum in the Plans/UI_Command_Catalog.md cmd.panel.switch row; any other destination refuses before dispatch.
   - cmd.panel.switch stays view-state only; it may consume normalized routing context but never replaces the canonical route_target model.
   - Undock and redock resolve to single handlers; cmd.panel.detach exists only as recorded alias metadata of cmd.panel.undock with no separate handler, row semantics, or event meaning.
 validation_surfaces:
@@ -125,7 +124,7 @@ preserved_exact_tokens:
   - run_debug
 negative_constraints:
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
-  - Do not enumerate a second panel-id vocabulary in this document; Plans/FinalGUISpec.md Section 4.1 owns the inventory.
+  - Do not enumerate a second dispatch vocabulary. UI_Command_Catalog.md owns the cmd.panel.switch enum and FinalGUISpec.md Section 4.1 owns shell occupants.
   - Do not promote cmd.panel.detach to a canonical command or let cmd.panel.switch become an object-first navigation command.
 stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-180): undock and redock are the chat's Pop out and Dock back from the home layout."

@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L9959-L10024
+Source lines: L9957-L10021
 
-Source SHA256: `67ea8e7f35a131984b847b451f4d488c6899cf5041de9cc95b18e35e1e27eca8`
+Source SHA256: `77ca1ef70487a95e6308b0bb798c6f8669235540326c56a52072b27e282115e3`
 
 ---
 
@@ -19,8 +19,7 @@ canonical_text: 'For exactly docker.compose.scenario.edited@1.0.0, the adjacent 
   the already specified fact: A validated cmd.docker.compose.scenario.edit commits an actual change of one existing
   scenario against its original currentness. An unchanged edit emits nothing. Stale fingerprints must pass the existing
   validation/repair path before edit is enabled. Newly authored technical bindings follow deck-1 4b A (DL-411) and
-  the documented exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase
-  2.'
+  the documented exact-family search. Registry membership stays absent; criterion 12 was PARTIAL in phase 1 and is static PASS under DL-573. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -33,7 +32,7 @@ acceptance_criteria:
 - This exact family stays prepared without admission and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
-- Phase 2 must implement and prove every planned guard before criterion 12 can pass.
+- DL-573 records the phase-2 static criterion-12 PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - reports/event-authority-20261105/W3H-oracle-plan.json
@@ -71,6 +70,6 @@ owner_hints:
 9. **Transitions.** A validated cmd.docker.compose.scenario.edit commits an actual change of one existing scenario against its original currentness. An unchanged edit emits nothing. Stale fingerprints must pass the existing validation/repair path before edit is enabled. Extra family-specific predicates: scenario_project: scenario and original result belong to the exact Project; config_fingerprint: fingerprint equals the owner-computed resolved config hash, never env-file contents; validation: existing scenario validation succeeds before enabled action; scenario_effect: original result proves the edited fact, not UI acceptance. False/no-op/rejected results emit no successful mutation fact. Compound owner changes preserve all required facts and canonical visibility atomically; no partly admitted subset claims to be complete. Cross-owner original records remain owned by their respective source owners.
 10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.docker_compose_scenario_edited.recovery_read.v1@1.0.0`, called by `ComposeScenarioController` for existing original-result/restart inspection; it never reconstructs or changes canonical domain state from events. It explicitly adopts SP-278 and `reader.storage.event_record_index@1.0.0`: resolve CURRENT, authentic root/generation/anchor/frontier/dataset and complete source selection in one live transaction, authenticate the complete captured range and every matching source/payload, then filter exact partition+`docker.compose.scenario.edited`. Unsupported/corrupt/missing source is unavailable, never skipped as empty. SP-278 alone owns the generic checkpoint’s whole-value CAS, monotonic frontier and rebuild. This read-only family owns **no projector, projection or independent durable checkpoint** (`checkpoint_disposition=none_required`): zero durable reader effects. Any persisted SP-278 token remains its nine durable fields (DL-076); join the transaction’s live redb_snapshot_id only in memory and revalidate the complete live token after every helper immediately before disclosure. Empty verified range, zero matching events and missing coverage are distinct. Reader withdrawal fences interpretation. No current continuation/dispatch authority comes from this history read.
 11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original recipes only when authenticated original issuance selects them; schema/version/recipe/source substitution or unknown selection refuses. Unsupported future versions never mutate. Writer withdrawal first cuts off this exact family/source edition under append lock, fences new prepares and append drains, and preserves pending accepted effects as unresolved custody. Exact retained-result lookup is read-only and needs authorized retained admission. Reader withdrawal stops interpretation and generic-index filtered reads for this family; it never deletes source or dedupe/receipt custody. Generic-index rebuilding excludes withdrawn interpretation and carries truthful coverage; re-enablement needs explicit reviewed version/source adoption, not a replay alias. Current live guards do not retroactively invalidate otherwise valid retained originals.
-12. **Oracles.** `docker.compose.scenario.edited` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. No oracle implementation or guard-removal proof is claimed in phase 1: criterion 12 **PARTIAL**, native **NOT_RUN**. Phase 2 adopts the reviewed shared numeric/time helper and shared guard-isolation tool before Sol/Astra review.
+12. **Oracles.** `docker.compose.scenario.edited` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. Phase 1 recorded criterion 12 **PARTIAL**. DL-573 records the reviewed phase-2 static **PASS** under ATS-1270, which uses the shared numeric/time helper and guard-isolation tool. Native execution remains **NOT_RUN**.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1552, ContractName:Plans/storage-plan.md#SP-1552, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286

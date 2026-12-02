@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5416-L27046
+Source lines: L5416-L27044
 
-Source SHA256: `b10742a9987c2a97fd35d6f8d902c5569b246ca2949c85b55133425c70840b07`
+Source SHA256: `81a121e8abebb3a77e49980cd1ed0c8cbba60805dc9c515e4167fd2163c32a53`
 
 ---
 
@@ -6084,8 +6084,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The unified Settings surface is the search-first one-box model (F3-432) with category chips,
-  bloom panels, and shelves; the former 19-tab registry is preserved as owner-routing and
+  The unified Settings surface uses the SSYS-001 and SSYS-003 workspace tabs and continuous category document.
+  The former 19-tab registry is preserved as owner-routing and
   search/migration lineage so run-touched settings content keeps a resolvable owner mapping,
   unsupported or hidden items remain searchable and command-addressable, and placement routes to
   owner docs instead of copying their detailed behavior.
@@ -13762,9 +13762,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Large Settings page complexity` risk preserves the stale `24 tabs across 5 groups` label
-  only as migration lineage; the live Settings surface is the search-first one-box model over the
-  19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, command-palette deep links, and real-data testing. Superseded mitigation
+  only as migration lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links, the category document’s page index, and real-data testing. Superseded mitigation
   lineage (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible group
   headers, sidebar search, deep links.
 gui_related: true
@@ -14624,9 +14623,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Settings page tab count (24 tabs)` risk preserves the stale `24 tabs across 5 groups`
-  label only as risk-lineage; the live Settings surface is the search-first one-box model over
-  the 19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, and command-palette deep links. Superseded mitigation lineage
+  label only as risk-lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links and the category document’s page index. Superseded mitigation lineage
   (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible groups, top
   search/filter.
 gui_related: true
@@ -17059,7 +17057,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Context Lens placement is fixed in the top-right of Chat immediately to the right of search,
+  Context Lens placement is fixed in the top-right of Chat immediately to the left of Thread Search (F3-531),
   renders as icon plus dropdown arrow, supports multi-select in all modes, and exposes Mute,
   Focus, Subcompact, and Turn Off.
 gui_related: true

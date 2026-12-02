@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L8931-L11076
+Source lines: L8931-L11074
 
-Source SHA256: `32728cc1f8da8485a0652e8d7e534dedd32600d3f8482d11d4fdc5bfc2949332`
+Source SHA256: `a98167826334e2ae6cea4163da41b96fc32b7399fae47944b788f6d0c3fa7037`
 
 ---
 
@@ -1123,8 +1123,7 @@ command_payload_definition_map:
       doc: Plans/Contracts_V0.md
       unit: CV-160
       field: acceptance_criteria
-      quote: cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree
-        commands.
+      quote: cmd.chat.worktree.create_pr normalizes to cmd.chat.worktree.pr.
     note: CV-160 names the alias's target as cmd.chat.worktree.pr, the six's Create PR
       command (UCC-058 row; Contracts_V0 section 7.1 registration table). Recorded by DL-341 max_review_changes.
   - token: cmd.chat.worktree.open_files
@@ -1135,8 +1134,7 @@ command_payload_definition_map:
       doc: Plans/Contracts_V0.md
       unit: CV-160
       field: acceptance_criteria
-      quote: cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree
-        commands.
+      quote: cmd.chat.worktree.open_files normalizes to the project-scope cmd.git.worktree.open under UCC-058 and DL-341.
     note: DL-341 resolved the target conflict. No canonical assistant worktree command opens files, while
       UCC-058 routes Open Files through the project-scope cmd.git.worktree.open and the
       section 2.5C rules let the thread-scoped family normalize to project-scope worktree operations. The catalog keeps

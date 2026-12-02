@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L29594-L33507
 
-Source SHA256: `efad74e5ec9c5da6a75ad78134b3f1b9c2d03ba5b1527d9def574e8cfce76238`
+Source SHA256: `933a471979c5f834d0754116479717dd696123c00e3ac07b90d37fc358bac362`
 
 ---
 
@@ -601,21 +601,21 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (assistant-chat-design.md:3518); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
+          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (W.11 cmd.chat.worktree.create row); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
         branch_name:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name branch_name? is canon (W.11, assistant-chat-design.md:3518); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name branch_name? is canon (W.11 cmd.chat.worktree.create); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         base_ref:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name base_ref? is canon (W.11, assistant-chat-design.md:3518); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
+          gap_note: "The name base_ref? is canon (W.11 cmd.chat.worktree.create); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -642,7 +642,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3519); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.unbind row); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -669,7 +669,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3520); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.remove row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         confirmation_ref:
           type: ref
           required: false
@@ -702,28 +702,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (assistant-chat-design.md:3521); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (W.11 cmd.chat.worktree.merge row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         strategy:
           type: enum
           values: [squash, merge, rebase]
           required: false
           default: squash
           provenance: canon
-          source: "W.11 strategy? (assistant-chat-design.md:3521); values squash|merge|rebase in the W.8.7 structured action (assistant-chat-design.md:3415); W.8.1 merge dialog Strategy Squash / Merge / Rebase with default Squash (assistant-chat-design.md:3318)"
+          source: "W.11 strategy? (W.11 cmd.chat.worktree.merge row); values squash|merge|rebase in the W.8.7 structured merge action; W.8.1 Strategy row (Squash / Merge / Rebase, default Squash)"
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3521; W.8.7 :3415 types it string); W.8.1 (:3319) says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11 cmd.chat.worktree.merge; W.8.7 structured merge action types it string). The W.8.1 Target branch row says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
         message:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 4096}
           provenance: gap
-          gap_note: "The name message? is W.11's (assistant-chat-design.md:3521) and W.8.7's (:3415); W.8.1 (:3320) auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
+          gap_note: "The W.11 cmd.chat.worktree.merge row and W.8.7 structured merge action name message?. The W.8.1 Commit message row auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -750,28 +750,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (assistant-chat-design.md:3522); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (W.11 cmd.chat.worktree.pr row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         title:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name title? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name title? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         body:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 65536}
           provenance: gap
-          gap_note: "The name body? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
+          gap_note: "The name body? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -803,7 +803,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3523); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.info row); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json

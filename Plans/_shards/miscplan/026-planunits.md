@@ -4,7 +4,7 @@ Source: `Plans/MiscPlan.md`
 
 Source lines: L1383-L6369
 
-Source SHA256: `a01b259727c7f39a04449b5d4f83370732fba271284ce65330d797c0b836c79e`
+Source SHA256: `f9f49b480d95a3621d836c867aa8201b8f95baf9ed607d9cdb487e981c5011d5`
 
 ---
 
@@ -1164,7 +1164,7 @@ depends_on:
 - M-019
 unblocks: []
 acceptance_criteria:
-- Config is not a tabbed surface; live Settings follows FinalGUISpec §7.4.4's search-first model with no visible tab bar, and the legacy `8-tab` Config list is retired compatibility/source-lineage only.
+- Settings follows the SSYS-003 workspace tabs and category document, with the legacy `8-tab` Config list preserved as retired compatibility lineage.
 - The recommended placement is Advanced -> Workspace / Cleanup with cleanup/evidence toggles and optional worktree cleanup controls.
 - The UI uses existing widgets from docs/gui-widget-catalog.md and runs catalog checks after widget changes.
 - GUI controls map into CleanupConfig and evidence retention config through the shared run-config build path.
@@ -1208,7 +1208,7 @@ negative_constraints:
 - Do not create a cleanup-only config file.
 - Do not create a cleanup-only Settings surface; cleanup and evidence controls live in the Advanced settings category.
 compatibility_only_notes:
-- The documented ninth tab is retired with the tabbed Config view and is not a placement option under FinalGUISpec §7.4.4.
+- The documented ninth tab is retired legacy Config placement; live Settings routing follows SSYS-003.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/MiscPlan.md owns cleanup UX requirements; FinalGUISpec and UI catalog docs own final widget implementation conventions.

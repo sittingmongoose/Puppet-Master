@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L2996-L3633
 
-Source SHA256: `efad74e5ec9c5da6a75ad78134b3f1b9c2d03ba5b1527d9def574e8cfce76238`
+Source SHA256: `933a471979c5f834d0754116479717dd696123c00e3ac07b90d37fc358bac362`
 
 ---
 
@@ -538,7 +538,7 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Wiring
 
 | Command | Visible when | Enabled when |
 |---------|-------------|-------------|
-| `cmd.chat.worktree.create` | No binding AND project has git | Always (when visible) |
+| `cmd.chat.worktree.create` | No binding and an admitted backend worktree route under CV-159 | Always (when visible) |
 | `cmd.chat.worktree.unbind` | Has binding | No active run |
 | `cmd.chat.worktree.remove` | Has binding | No active run |
 | `cmd.chat.worktree.merge` | Has binding (or SC row) | No active run AND no merge lock AND not dirty AND no conflicts AND not detached HEAD |

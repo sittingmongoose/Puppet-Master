@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L918-L998
+Source lines: L920-L1000
 
-Source SHA256: `3a98f6551f170a5cfe08d4675e4ef191c13cf7fb72f622fd9b9238432dbe548c`
+Source SHA256: `c4c45fe044c6ba878160031d03c338ed85fba0fbcd61c2c5b00db92ab9c36ad7`
 
 ---
 
@@ -40,9 +40,9 @@ For Assistant Chat, turn-start resolves `thread_state:{thread_id}:worktree_bindi
 
 ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/LSPSupport.md, ContractName:Plans/Commands_System.md
 
-ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
+ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor
 
-Required fields, from the anchor this handoff consumes (`Plans/Contracts_V0.md#6.1`):
+Required fields for this handoff come from HITLRequest (`Plans/Contracts_V0.md#6-hitlrequest`):
 - run_id
 - node_id
 - blocked_sequence

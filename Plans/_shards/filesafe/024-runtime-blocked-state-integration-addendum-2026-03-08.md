@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2928-L2985
+Source lines: L2928-L2982
 
-Source SHA256: `7521676366390d791b93c8b8bde16cf67803d8dc95cdb3a6508e58e15513abd5`
+Source SHA256: `2f35e59a36a74c0fa06a569ae15513ca4a801745570f091d3c8d0f23971225da`
 
 ---
 
@@ -44,15 +44,12 @@ If recovery is not allowed for the specific guard, the runtime must say so expli
 
 FileSafe event payloads must remain rich enough for both analytics and runtime recovery surfaces.
 
-Minimum fields are the fields the registered payload rows in Plans/Contracts_V0.md name (DL-2301, DL-2305, DL-2306). For the two denial types `filesafe.command_denied` and `filesafe.path_denied` the minimum is:
-- `guard_type`
-- `denial_code`
-- `command_preview`, or `path_preview` with `path_kind`
-- `normalized_command_identity`, or `operation` for a path
-- `pattern_matched?` naming the pattern that matched, when a command's pattern matched
-- `project_id`, `run_id?` and `worktree_id?`
-- `ts`
-- `allowed_action_ids[]?` naming the permitted recovery actions when the guard allows recovery
+The closed v2 payloads are selected by the event family registry under DL-2301, DL-2305 and DL-2306. Both denial payloads require `schema_version`, `operation_id`, `scope`, `ts`, `guard_type`, `denial_code`, `project_id` (nullable per scope), and `execution_context`.
+- CV-550 (`filesafe.command_denied`) also requires `command_preview` and `normalized_command_identity`. It carries `pattern_matched` when the command matched a pattern.
+- CV-555 (`filesafe.path_denied`) also requires `path_preview`, `path_kind`, and `operation`.
+- Either denial may carry `run_id`, `worktree_id`, and ordered `allowed_action_ids[]` for applicable recovery under its selected schema. CV-554 (`filesafe.guard_init_failed`) uses its own diagnostic payload.
+
+Resolve all required, nullable and optional fields through the selected schema for the exact family and scope.
 
 ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md
 ### 4. Safe-point interaction

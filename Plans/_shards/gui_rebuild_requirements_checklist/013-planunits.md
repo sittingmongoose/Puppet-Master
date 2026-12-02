@@ -2,9 +2,9 @@
 
 Source: `Plans/GUI_Rebuild_Requirements_Checklist.md`
 
-Source lines: L183-L1788
+Source lines: L184-L1790
 
-Source SHA256: `c5cbe8156103042beb232325aaa887e56da344e710d9cee2cbfc950ecee88599`
+Source SHA256: `088dd5cc1e332dda0fc6276f17e9b5cdffdad8eca06862d64772dc7eede4306e`
 
 ---
 
@@ -684,7 +684,7 @@ plan_unit_id: GRRC-014
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The command groups introduced by the 2026-02-23 docs must remain listed in the canonical command registry, including widget, graph, Orchestrator preview/open/build, and chat usage popout commands, with coverage in UI_Command_Catalog sections 2.3 through 2.6.
+canonical_text: Verify the current widget, Run Graph, Orchestrator preview/open/build, and chat compact-context IDs against UI_Command_Catalog sections 2.3 through 2.6. ACD-252 retires the detached usage pop-out and its cmd.chat.open_usage_popout and cmd.chat.close_usage_popout command IDs.
 gui_related: true
 gui_classification_reason: This unit covers user-facing command palette, shortcut, context-menu, and command registry behavior.
 split_recommended: false
@@ -724,7 +724,8 @@ preserved_exact_tokens:
 - 2.3 through 2.6
 negative_constraints: []
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- ACD-252 retires cmd.chat.open_usage_popout and cmd.chat.close_usage_popout. Both IDs document detached usage pop-out lineage.
 owner_boundary_notes:
 - Plans/UI_Command_Catalog.md owns command registry details; this checklist verifies coverage.
 owner_hints:

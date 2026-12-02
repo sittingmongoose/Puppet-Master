@@ -4,7 +4,7 @@ Source: `Plans/Multi-Account.md`
 
 Source lines: L844-L4896
 
-Source SHA256: `9396ab1df4152c655efffb9b059c6f9e9329042ef1626bb2070ee6fa783f220e`
+Source SHA256: `19ebb63138a4247b2c8efd0c316ef8d3adf50e2dc56e848cb854da301757f442`
 
 ---
 
@@ -568,7 +568,7 @@ canonical_text: >-
   Copilot, and Cursor, plus resolved gaps for Gemini usage, Copilot usage, Cursor config isolation, Codex multi-account,
   and Rust idioms. Current canon must not revive stale CLI-centric assumptions for Codex or GitHub Copilot; Codex and
   GitHub Copilot are direct providers, Cursor isolation uses runnable cursor-agent account boundaries under PM-owned
-  HOME/XDG roots, and Gemini quota project-context can affect effective quota identity.
+  HOME/XDG roots, and verified Google OAuth project context on the Antigravity CLI route can affect effective quota identity. Gemini Direct uses API keys with no project-context step.
 gui_related: false
 gui_classification_reason: The unit covers provider capability inventory and stale-canon correction rather than GUI presentation.
 split_recommended: false
@@ -580,7 +580,7 @@ acceptance_criteria:
 - Provider capability and gap tables remain traceable.
 - Stale CLI-centric assumptions for Codex and GitHub Copilot are not revived.
 - Cursor account isolation remains tied to PM-owned HOME/XDG roots.
-- Gemini quota project-context remains part of effective quota identity.
+- Verified Google OAuth project context on the Antigravity CLI route can affect effective quota identity. Gemini Direct API-key setup skips project-context resolution.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -862,10 +862,10 @@ status: accepted
 owner_doc: Plans/Multi-Account.md
 canonical_text: >-
   credential_ref is a non-secret pointer to credential storage, formatted as credential_store:key_path, with supported
-  stores os_keychain, env, file, and cli. auth_surface describes credential consumption through header_bearer,
-  header_api_key, deprecated query_param, cli_managed, or oauth_token. Each provider definition specifies supported
-  auth_surface values so the HTTP client can attach credentials correctly and account validation rejects incompatible
-  pairings early. DL-259, Jared 2026-10-31: D6 A: the human signs in on the initiating active device while the
+  stores os_keychain, env, file, and cli. auth_surface identifies the oauth or api_key family. credential_attachment describes
+  consumption through header_bearer, header_api_key, deprecated query_param, cli_managed, or oauth_token.
+  Each provider definition declares the supported credential attachments and compatible auth surfaces so the HTTP
+  client attaches credentials correctly and account validation rejects incompatible pairings early. DL-259, Jared 2026-10-31: D6 A: the human signs in on the initiating active device while the
   AI/tool runs on the selected execution host. Official tool sign-ins and private account roots stay with that
   tool on that host; direct API keys are held by Puppet Master’s secure credential store on that host. Onboarding,
   Settings, model selection and Usage share stable account/profile/host/environment references, never provider-name
@@ -886,7 +886,7 @@ acceptance_criteria:
 - credential_ref remains a pointer and never the secret itself.
 - Supported credential_ref stores remain auditable.
 - query_param remains deprecated and warns before use.
-- Provider definitions validate supported auth_surface values early.
+- Provider definitions validate the oauth or api_key auth_surface and its supported credential_attachment pairing early.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - 'DL-259, Jared 2026-10-31: D6 A: the human signs in on the initiating active device while the AI/tool runs on the selected
   execution host. Official tool sign-ins and private account roots stay with that tool on that host; direct API keys

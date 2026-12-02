@@ -2,9 +2,9 @@
 
 Source: `Plans/GUI_Rebuild_Requirements_Checklist.md`
 
-Source lines: L2109-L2297
+Source lines: L2111-L2299
 
-Source SHA256: `c5cbe8156103042beb232325aaa887e56da344e710d9cee2cbfc950ecee88599`
+Source SHA256: `088dd5cc1e332dda0fc6276f17e9b5cdffdad8eca06862d64772dc7eede4306e`
 
 ---
 
@@ -123,7 +123,7 @@ negative_constraints:
 compatibility_only_notes: []
 stale_retired_dispositions:
   - "Superseded 2026-10-09 (DL-180, DL-181): the 2026-08-04 PMConcept7 Home Workspace checklist, including its more-options popup, surface movement, terminal caps, collapse chevron, Move Workgroup and kebab rows."
-  - "Amended 2026-10-10 (DL-186, DL-187, DL-188): rows GUI-PNL-003, 007, 009, 010 and 017 and GUI-TRM-002, 003 and 008 carry the 2026-10-10 answers; GUI-PNL-009's centre floor reads 960 px as F3-637 says."
+  - "Amended 2026-10-10 (DL-186, DL-187, DL-188): rows GUI-PNL-003, 007, 009, 010 and 017 and GUI-TRM-002, 003 and 008 carry the 2026-10-10 answers; DL-254 superseded GUI-PNL-009's former 960 px floor wording on 2026-10-29. F3-637 follows the active centre or page floor."
 owner_hints:
   - Plans/GUI_Rebuild_Requirements_Checklist.md
   - Plans/Automated_Testing_System.md

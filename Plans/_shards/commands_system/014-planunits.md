@@ -4,7 +4,7 @@ Source: `Plans/Commands_System.md`
 
 Source lines: L788-L3547
 
-Source SHA256: `d6eb224328002813c9f8e9720956cf3b57ed52aceb7d48fc91e3b64f3c5146a4`
+Source SHA256: `bf0676a290eff47b4e0d28e4c5ee2db3ead7e9aa5978e9a92c92838c9df2fe0b`
 
 ---
 
@@ -1452,7 +1452,7 @@ depends_on: [CS-026]
 unblocks: [CS-028, CS-029, CS-030, CS-040, CS-046, CS-049]
 acceptance_criteria:
   - GUI-COMMANDS remains the anchor for Commands GUI behavior.
-  - The Commands settings screen is the Commands & Shortcuts manager in the unified Settings page.
+  - The Commands settings screen is the Commands & Shortcuts manager in the Code & Tools workspace of the unified Settings page (SSYS-001 and SSYS-003).
   - All GUI surfaces described in Commands_System.md remain normative.
   - FinalGUISpec references this section as the SSOT for Commands GUI behavior.
   - The GUI shows whether a command is local/manual, catalog-installed, or catalog-installed with local override.

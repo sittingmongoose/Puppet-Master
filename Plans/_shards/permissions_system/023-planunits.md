@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1298-L7865
+Source lines: L1304-L7871
 
-Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
+Source SHA256: `8d9d7ecacb30311f0879b845991bdf346790ad3ec369aebcce9263e35cff3cda`
 
 ---
 
@@ -3180,7 +3180,7 @@ plan_unit_id: PS-057
 unit_type: reference
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permissions TOML format examples preserve simple per-tool permissions, granular object syntax, special guard actions, external directory allowlist, and doom loop threshold override."
+canonical_text: "Permissions TOML format shows separate examples for simple per-tool scalar permissions, granular tool tables, scalar guard actions, and the external directory allowlist and doom loop threshold using default guard actions."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, compatibility, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -5683,7 +5683,7 @@ preserved_exact_tokens:
 negative_constraints:
 - "Permission snapshots must not separate blocked-episode identity from scoped approval dimensions."
 preserved_contractrefs:
-- "ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor"
+- "ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor"
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_hints:

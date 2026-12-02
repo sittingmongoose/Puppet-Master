@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L8759-L22733
+Source lines: L8760-L22748
 
-Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
+Source SHA256: `9991377baeeec3519244d90939b62a9f7f5cff5354ba3b12bf5e0b2894b89c18`
 
 ---
 
@@ -4911,6 +4911,9 @@ preserved_exact_tokens:
   - "`answered`"
   - "`dismissed`"
   - "`timed_out`"
+  - "`expired`"
+stale_retired_dispositions:
+  - "The original expired timeout spelling is historical source lineage. The live runtime outcome is timed_out."
 owner_hints:
   - Plans/Contracts_V0.md
 ```
@@ -7573,7 +7576,8 @@ split_recommended: true
 depends_on: [CV-159]
 unblocks: []
 acceptance_criteria:
-  - "cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree commands. For cmd.chat.worktree.create_pr the target is cmd.chat.worktree.pr, the six's Create PR command; for cmd.chat.worktree.open_files it is the project-scope cmd.git.worktree.open that UCC-058 routes Open Files through (DL-341). Neither alias is a replacement for the canonical six command IDs."
+  - "cmd.chat.worktree.create_pr normalizes to cmd.chat.worktree.pr."
+  - "cmd.chat.worktree.open_files normalizes to the project-scope cmd.git.worktree.open under UCC-058 and DL-341."
   - "cmd.chat.worktree.bind_existing does not route: it is retired as a non-alias (DL-335; UCC-058 forbids exposing it)."
   - "Aliases normalize through canonical command IDs."
   - "Aliases are not replacements for the canonical six command IDs."
@@ -9717,8 +9721,8 @@ depends_on: [CV-201]
 unblocks: []
 acceptance_criteria:
   - "OAuth and API key modes remain distinct in usage and account wording."
-  - "Provider-settings/auth UI exposes OAuth login, re-auth/logout, status, unlocks, bucket use, and precedence."
-  - "GUI/spec copy does not over-focus API key or under-specify OAuth."
+  - "Gemini Direct exposes API-key setup only."
+  - "On routes that verify Google OAuth, provider-settings/auth UI exposes OAuth login, re-auth/logout, status, what each mode unlocks, which bucket it uses, and precedence when both modes are present."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -10417,7 +10421,7 @@ unblocks: []
 acceptance_criteria:
   - "scheduler_pass_id is the canonical identity and analysis_id is a legacy alias."
   - "selected_nodes entries include node_id, score_tuple, and lane."
-  - "non_selected_nodes entries include node_id and exclusion_reason_code."
+  - "Each closed non_selected_nodes entry requires node_id, exclusion_reason_code, and ready_state. dependency_ref is optional."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -10441,8 +10445,11 @@ preserved_exact_tokens:
   - "`score_tuple`"
   - "`lane`"
   - "`exclusion_reason_code`"
+  - "`non_selected_reason`"
   - "ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
+stale_retired_dispositions:
+  - "non_selected_reason is historical source lineage. Current entries carry exclusion_reason_code."
 owner_hints:
   - Plans/Contracts_V0.md
   - Plans/Executor_Protocol.md
@@ -11414,15 +11421,17 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Runtime scheduler addendum fields preserve run_id, thread_id,
   replan_generation, wake_reason, available_slots, ready_nodes with score
-  breakdown terms, selected_nodes, non_selected_nodes with exclusion_reason_code, and
-  capacity summary.
+  breakdown terms, selected_nodes, and non_selected_nodes. The closed
+  non_selected_nodes entries require node_id, exclusion_reason_code, and ready_state,
+  with optional dependency_ref.
 gui_related: false
 gui_classification_reason: This unit defines scheduler event payload fields.
 split_recommended: false
 depends_on: [CV-215, CV-216]
 unblocks: [CV-238, CV-239]
 acceptance_criteria:
-  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, non_selected_nodes, exclusion_reason_code, and capacity summary."
+  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, and non_selected_nodes."
+  - "Each closed non_selected_nodes entry requires node_id, exclusion_reason_code, and ready_state. dependency_ref is optional."
   - "Wake reason semantics remain aligned with Executor Protocol."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -11448,9 +11457,14 @@ preserved_exact_tokens:
   - "`selected_nodes[]`"
   - "`non_selected_nodes[]`"
   - "`exclusion_reason_code`"
+  - "`non_selected[]`"
+  - "`non_selected_reason`"
   - "capacity summary"
   - "ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing"
 negative_constraints: []
+stale_retired_dispositions:
+  - "non_selected[] and non_selected_reason are historical source spellings. The non_selected alias is migration-reader-only."
+  - "capacity summary is historical addendum wording. The registered payload has available_slots and node arrays."
 owner_hints:
   - Plans/Contracts_V0.md
   - Plans/Executor_Protocol.md

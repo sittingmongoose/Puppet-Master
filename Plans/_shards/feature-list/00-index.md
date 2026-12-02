@@ -1,22 +1,22 @@
 # Shard Index: Plans/feature-list.md
 
-Generated: 2026-12-02T13:47:55Z
+Generated: 2026-12-02T14:24:38Z
 
-Source SHA256: `9c8a3605f3441b1006414ffca2b5efe57d1a69acca54c0e75b5835535fa8dce6`
+Source SHA256: `94e5ce10353b466496a17d97727f7c5b514503ad708f3620082cfd32555edc13`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L9 `2fd3ed3ce1a8973e71b4cfed6749626464b525ce36b55b4d62539feb9f634b49`
-- [002 - Part 1 - Planned and New Features (from Plans)](002-part-1-planned-and-new-features-from-plans.md) L11-L11 `64237801163b52faff483dae86550ed52a43f1770136150e8e863280130dac43`
-- [003 - Reference anchors used in this document](003-reference-anchors-used-in-this-document.md) L13-L124 `0c1b63dd4608d44ace216747e93290ddc6bd6e5b18066760fb672f76d1a25619`
-- [004 - Part 1A - Markdown, Mermaid, and Unified Rendering Addendum (2026-03-07)](004-part-1a-markdown-mermaid-and-unified-rendering-addendum-2026-03-.md) L125-L146 `6194931298ed86f4b410dbb9c950b8555715847ca3c5c1539e4fe105c18922ec`
-- [005 - Source Control, GitHub Actions, and Docker Manager MVP Consolidation Addendum (2026-03-12)](005-source-control-github-actions-and-docker-manager-mvp-consolidati.md) L147-L179 `b992a8fba12645ce936ea075a8509967079dce6c6451155876b061701c047a8a`
-- [006 - Runtime Scheduler Recovery Summary Consolidation Addendum (2026-03-09)](006-runtime-scheduler-recovery-summary-consolidation-addendum-2026-0.md) L180-L196 `31aa7e4a74b7adc36d93dbec6e5c939f62f6e4ac89215e7cc2245cc0ce689ec8`
-- [007 - Web tools, skills, planning, and approval owner alignment (2026-04-04)](007-web-tools-skills-planning-and-approval-owner-alignment-2026-04-0.md) L198-L211 `11f2527259ca2cdfa43faf6b0ad3297fa419f61af8516180c903829fa675c908`
-- [008 - Owner / Consumer Map](008-owner-consumer-map.md) L213-L217 `17463cd3985233024fc389f880e969df38cf9cc9b4c4bc209533c1df14629963`
-- [009 - PlanUnits](009-planunits.md) L219-L1571 `0be7ce7af90cac6906e6917c115917bd5432672cda87dff63aeee819969a399d`
-- [010 - Migration Coverage](010-migration-coverage.md) L1572-L1582 `e137844c3f530875047f39b88ed2903427112f42348d09302eba7e43a61af301`
-- [011 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1584-L1590 `19e218684afc3642867a584fe510240927153e82c0cdd23ac7b1a9867d961177`
-- [012 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](012-fable-remaining-action-plan-repair-notes-2026-07-08.md) L1591-L1597 `c5faff013f1cab62db16746aa4d697af0d63d33b51d110e1fdba8353d0b518c6`
+- [001 - Preamble](001-preamble.md) L1-L9 `f6477499df8bfd73e0ce156710a303da07fd712b0cac35003bcb414fb58631b5`
+- [002 - Part 1 - Planned and New Features (from Plans)](002-part-1-planned-and-new-features-from-plans.md) L11-L11 `43ec71ba2907b1901975552c503ce2adce98e8de0fc4eeaa4694f3e61de5079e`
+- [003 - Reference anchors used in this document](003-reference-anchors-used-in-this-document.md) L13-L124 `01ccae9e0eea9dba0a666e151e042d441b29629abfcdccaea51471296e5bcf2b`
+- [004 - Part 1A - Markdown, Mermaid, and Unified Rendering Addendum (2026-03-07)](004-part-1a-markdown-mermaid-and-unified-rendering-addendum-2026-03-.md) L125-L146 `a05f8528469a1267c2d941a181fd736f60f6640eb7eb48f81772f5e1703f7871`
+- [005 - Source Control, GitHub Actions, and Docker Manager MVP Consolidation Addendum (2026-03-12)](005-source-control-github-actions-and-docker-manager-mvp-consolidati.md) L147-L179 `ad3260a691cedfc2d2f1f03d4a85af7da7d4e53dd166628fad921594ed95295b`
+- [006 - Runtime Scheduler Recovery Summary Consolidation Addendum (2026-03-09)](006-runtime-scheduler-recovery-summary-consolidation-addendum-2026-0.md) L180-L196 `09cc9369f4c5c4b616d62e00a00704f8ef9a536de496cedebaadfa1aba5ca764`
+- [007 - Web tools, skills, planning, and approval owner alignment (2026-04-04)](007-web-tools-skills-planning-and-approval-owner-alignment-2026-04-0.md) L198-L211 `e2b88c14c49cda981cbc181a6f63ed955980424bbe1358bbab47d5f5fc848144`
+- [008 - Owner / Consumer Map](008-owner-consumer-map.md) L213-L217 `848d8232b64358f51c151a42029a1c20308bb12d84fa6b22f28b9a1e978d0004`
+- [009 - PlanUnits](009-planunits.md) L219-L1573 `5ddea8bb26cd4e7163bce285e229b6c26cd3fdba0be7c15dcfdcfa1d3de959f8`
+- [010 - Migration Coverage](010-migration-coverage.md) L1574-L1584 `23bb50ac2df84e787c6753af07c2bfe2be8b5bd6b515b794791ec1bccde148e0`
+- [011 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1586-L1592 `a484c9ded649341253088f6acd9a0415ba8bebc17c86c6a1c37011a52a806a72`
+- [012 - FABLE Remaining Action Plan Repair Notes (2026-07-08)](012-fable-remaining-action-plan-repair-notes-2026-07-08.md) L1593-L1599 `0b8a7051db6d5ccc76bc628869466612ae4edee9d46d0210c9ae9f90a046f578`

@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3747-L23173
 
-Source SHA256: `efad74e5ec9c5da6a75ad78134b3f1b9c2d03ba5b1527d9def574e8cfce76238`
+Source SHA256: `933a471979c5f834d0754116479717dd696123c00e3ac07b90d37fc358bac362`
 
 ---
 
@@ -230,7 +230,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Assistant exposes stable Ask, Agent, Debug, Plan, and Deep Plan choices.
+  Assistant exposes stable Ask, Agent, Debug, Plan, Deep Plan, and Review choices. Review opens the Single Agent and Multi-Pass Review sidecar under F3-531.
   Specialized Interview, BrainStorm, and Crew workflows remain overlays or
   routed flows that normalize through the shared requested/effective runtime
   and overlay model.
@@ -239,7 +239,7 @@ gui_classification_reason: The Assistant mode strip and workflow choices are vis
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, and Deep Plan as stable choices.
+  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, Deep Plan, and Review as stable choices. Review exposes Single Agent and Multi-Pass Review under F3-531.
   - Specialized workflows remain overlays rather than replacements for the primary mode strip.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -1745,7 +1745,7 @@ gui_classification_reason: Plan Thoroughness is a visible Assistant Chat GUI con
 depends_on: [ACD-032]
 unblocks: [ACD-036, ACD-037]
 acceptance_criteria:
-  - The strategy choices are the closed set owned by `Plans/Assistant_Plan_Runtime.md` section 3: Quick, Standard and Thorough under Plan, Thorough, Exhaustive and BrainStorm under Deep Plan.
+  - 'The strategy choices are the closed set owned by `Plans/Assistant_Plan_Runtime.md` section 3: Quick, Standard and Thorough under Plan, Thorough, Exhaustive and BrainStorm under Deep Plan.'
   - Plan defaults to Standard and Deep Plan defaults to Thorough.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -9420,7 +9420,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Context Lens is a top-right chat control immediately right of chat search,
+  Context Lens is a top-right chat control immediately to the left of Thread Search (F3-531),
   rendered as an icon plus dropdown exposing `Mute`, `Focus`, `Subcompact`,
   and `Turn Off`. The dropdown is a click-to-open corner-origin sprout popover
   per the header chrome menu contract (ACD-442); hover does not open it and
@@ -9431,7 +9431,7 @@ depends_on: [ACD-191]
 unblocks: [ACD-193]
 acceptance_criteria:
   - Context Lens lives in the top-right of the chat window.
-  - The control appears immediately to the right of chat search.
+  - The control appears immediately to the left of Thread Search.
   - Dropdown exposes Mute, Focus, Subcompact, and Turn Off.
   - The popover opens on click as a corner-origin sprout with aria-expanded tracked on the trigger; hover alone does not open it.
 validation_surfaces:

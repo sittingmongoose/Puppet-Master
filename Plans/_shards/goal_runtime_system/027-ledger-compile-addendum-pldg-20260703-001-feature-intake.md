@@ -2,9 +2,9 @@
 
 Source: `Plans/Goal_Runtime_System.md`
 
-Source lines: L4666-L5493
+Source lines: L4666-L5492
 
-Source SHA256: `c0dd8f1a5b75d9f3a60f83cc3c5e5e6d115f216e4d826304adf2799207fbec33`
+Source SHA256: `d6c629910f7760892c923b8c68a1dbdacb0109a8e09aa5ffd2f475cbdf015e12`
 
 ---
 
@@ -713,8 +713,7 @@ unblocks: []
 acceptance_criteria:
   - >-
     Exactly 21 authoritative v2 resources remain at the approved Section 6 paths
-    and `$id` values, with exactly goal.created retained whole at its nested
-    legacy_v2_reader resource and active-v3 separately selected under CV-341/GRS-066.
+    and `$id` values. The whole v2 resources are at `#/$defs/legacy_v2_reader` for goal.created and goal.updated and at `#/legacy_v2_reader` for goal.cancelled. CV-341/GRS-066, CV-342/GRS-068 and CV-366/GRS-073 select the respective active-v3 contracts.
     Each complete v2 resource is a self-contained Draft 2020-12 root with only local
     `#/$defs/...` references, exact row const discriminators, closed root/common
     objects and event payload, and no external schema dependency.

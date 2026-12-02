@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L313-L452
 
-Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
+Source SHA256: `8d9d7ecacb30311f0879b845991bdf346790ad3ec369aebcce9263e35cff3cda`
 
 ---
 
@@ -78,7 +78,7 @@ The characters `~` and `$HOME` are expanded to the user's home directory **only 
 
 An **external directory allowlist** defines paths that are pre-approved for external access. The allowlist is stored in the permissions config (§9). Paths on the allowlist bypass the `external_directory` guard.
 
-Allowlist entries support wildcard syntax (§3.1). Example:
+Allowlist entries support wildcard syntax (§3.1). This options-only example uses the default guard action `ask`:
 
 ```toml
 [guards.external_directory]

@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L24669-L24853
+Source lines: L24685-L24869
 
-Source SHA256: `3a94191b740e77b47b03ba009b586f15e9899292a6bbf3cdd6a29541490ab52e`
+Source SHA256: `9991377baeeec3519244d90939b62a9f7f5cff5354ba3b12bf5e0b2894b89c18`
 
 ---
 
@@ -113,7 +113,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   HostCapabilityCommand is the PM-owned command envelope for containerized hosts. It carries command_id,
   command_kind, host_capability_ref, host_profile_id, optional host instance/runtime ids as backend facts,
-  execution_unit_context_ref, approval_scope_key, permission_snapshot_id, FileSafe scope, network_access_policy,
+  execution_unit_context, approval_scope_key, permission_snapshot_id, FileSafe scope, network_access_policy,
   secret_access_policy, destructive_command_policy, transcript policy, cleanup policy, and required receipt refs.
   HostOperationRequest may remain the dispatch/request payload produced from this envelope. GUI commands,
   assistant requests, orchestrator/executor dispatch, tool calls, terminal-like actions, and file/artifact access

@@ -2,15 +2,15 @@
 
 Source: `Plans/GUI_Rebuild_Requirements_Checklist.md`
 
-Source lines: L78-L93
+Source lines: L78-L94
 
-Source SHA256: `c5cbe8156103042beb232325aaa887e56da344e710d9cee2cbfc950ecee88599`
+Source SHA256: `088dd5cc1e332dda0fc6276f17e9b5cdffdad8eca06862d64772dc7eede4306e`
 
 ---
 
 ## Command Catalog Coverage Check
 
-The following command groups introduced by the 2026-02-23 docs are now listed in the canonical command registry:
+Verify the following current command groups and IDs in the canonical command registry.
 
 - `cmd.widget.*`
 - `cmd.graph.*`
@@ -21,6 +21,7 @@ The following command groups introduced by the 2026-02-23 docs are now listed in
 - `cmd.orchestrator.build_run`
 - `cmd.orchestrator.open_build_artifact`
 - `cmd.chat.compact_context`
-- `cmd.chat.open_usage_popout`, `cmd.chat.close_usage_popout` are retired, not registered (the detached usage pop-out is retired by `Plans/assistant-chat-design.md#ACD-252` and `Plans/UI_Command_Catalog.md` holds no such rows)
+
+`Plans/assistant-chat-design.md#ACD-252` retires the detached usage pop-out and its former `cmd.chat.open_usage_popout` and `cmd.chat.close_usage_popout` command IDs.
 
 REF: `Plans/UI_Command_Catalog.md` sections 2.3 through 2.6.

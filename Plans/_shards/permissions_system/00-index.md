@@ -1,55 +1,55 @@
 # Shard Index: Plans/Permissions_System.md
 
-Generated: 2026-12-02T13:47:55Z
+Generated: 2026-12-02T14:24:38Z
 
-Source SHA256: `6f62355bd271d56f0316d59827f6c838006e6166489bd3a3b539a47be7a7ff39`
+Source SHA256: `8d9d7ecacb30311f0879b845991bdf346790ad3ec369aebcce9263e35cff3cda`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `9c4384dfce7d8f12691671a4e9dfebe52f97c4da2b2d32117362bd3d2eeac962`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L10 `8b055680987f2be534e677975f117c2bd2744e8db94c9db56e41a89a82926b2c`
-- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L12-L32 `34f4e6c43820c2c8e994479e0f67a89f9a31cc730f7012e573a658b1fc384599`
-- [004 - Canonical data-shape reconciliation](004-canonical-data-shape-reconciliation.md) L34-L87 `bf2afdb0bafe9fda3c56feb7786beef43102837ebe7964d7b21fbea6229b8851`
-- [005 - 1. Definitions and scope](005-1.-definitions-and-scope.md) L89-L169 `d807ca09f5fbbc2a996168b38d60cc186a6138589c8d358dfa3cef764aa9f9cb`
-- [006 - 2. Permission actions](006-2.-permission-actions.md) L171-L280 `4a8819f68e27200a4b83f3e5f9fa21539c81a2f7639797e602f2a7722d10c3b6`
-- [007 - 3. Granular rules](007-3.-granular-rules.md) L282-L311 `ce932c53a23798c7913c12b3af2d078e51bb114f65c9b653089b83c62f7eca42`
-- [008 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](008-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L313-L452 `deefc8283e0c2525dedc7758ab2da3af1d69b5bf6b594c470af14759c7b780f9`
-- [009 - 4. Special guards](009-4.-special-guards.md) L453-L501 `6fa9a56aa4033fba3733ee7963b599035050145bd444dbc2dda4258b690f0767`
-- [010 - 5. Tool permission keys](010-5.-tool-permission-keys.md) L503-L537 `582edbf469f8b1b38dc392a3347f586fd45cc08f81b13581444e2fe6af1795ea`
-- [011 - 6. Ask flow semantics](011-6.-ask-flow-semantics.md) L539-L637 `2efaaadded74a19e34f80b109b35cc59358261ae09f6cfd86077004fa95d7f41`
-- [012 - 7. Deterministic defaults](012-7.-deterministic-defaults.md) L638-L668 `d2cb27d613c63793c3cd83c757191e829825a3bb65a865bc97b9c702c419e64a`
-- [013 - 8. Resolution algorithm](013-8.-resolution-algorithm.md) L670-L716 `6fa4f2fb41c5758d9a3d70439840c5652fab2e071e5768b0106ea3df23d581fd`
-- [014 - 9. Persistence and storage](014-9.-persistence-and-storage.md) L718-L787 `5cfceba5ff3dc0835f3fd4e3474abd259226ede53596b4719c78501ee9fb6d67`
-- [015 - 10. GUI requirements](015-10.-gui-requirements.md) L789-L934 `9e3570a854de17a3c3563959736f08cf24c14d1b409285da03f0d5421e938bdc`
-- [016 - 10A. Security model](016-10a.-security-model.md) L936-L965 `18ed5617be94a603aa582e514334a61a273f384bedf29b627fd29947ec0ad7b0`
-- [017 - 11. OpenCode baseline and Puppet Master deltas](017-11.-opencode-baseline-and-puppet-master-deltas.md) L967-L988 `881d638701a9afb3b307ec315fd45adcb805957617347e5dc5779a843247ed0d`
-- [018 - 12. Acceptance criteria](018-12.-acceptance-criteria.md) L990-L1042 `7da1229f5f1f6d3ae5eed3616933def0a023da0ec89892fe7f3ceb8e72499b01`
-- [019 - 12A. DockerHub / Unraid remote-side-effect guard addendum](019-12a.-dockerhub-unraid-remote-side-effect-guard-addendum.md) L1043-L1087 `04f08083007693c0d477927818d48c7e77386d8b692bed66fed0bb3f3f6e6a60`
-- [020 - Runtime blocked-Outcome Integration Addendum (2026-03-08)](020-runtime-blocked-outcome-integration-addendum-2026-03-08.md) L1089-L1262 `5783bcea8ef9f00948e01da88e5fa39b9f32620e097c4c69e03f57bc760176c5`
-- [021 - Source Control, GitHub Actions, and Docker Manager Permission Addendum (2026-03-12)](021-source-control-github-actions-and-docker-manager-permission-adde.md) L1264-L1290 `3c1cc798512522749464a916c9a223c06d4fffac28e7b48ed592cc72857cd382`
-- [022 - Owner / Consumer Map](022-owner-consumer-map.md) L1292-L1296 `1288edfbd636ea961b834f8dc8dfb8ff7e181c09e9366b1f2428a55bf51b2912`
-- [023 - PlanUnits](023-planunits.md) L1298-L7865 `1b939b3d68a80fd0998e801832b0a295caeb263acb468372c754e95ce7091361`
-- [024 - Migration Coverage](024-migration-coverage.md) L7867-L7882 `68d69b42b41e0beca0e0be242b32c0ffeb6041259b4f2c72e6e07859f795e95b`
-- [025 - Ledger Compile Addendum - pldg-20260614-002](025-ledger-compile-addendum-pldg-20260614-002.md) L7884-L7954 `e5537109b2197cf5f6ac7b065dbc29c7daedceec3d6813e62a2e429eae7cb3a1`
-- [026 - Ledger Compile Addendum - pldg-20260616-001](026-ledger-compile-addendum-pldg-20260616-001.md) L7956-L8011 `df1a4fe313ab77f5246dcf65dbb8912aa9aa6bfdf9ec6878fa13ca25dd731587`
-- [027 - Ledger Compile Addendum - pldg-20260616-002](027-ledger-compile-addendum-pldg-20260616-002.md) L8013-L8074 `87435e2a3eb26a60c3e15c998c9189987b9509499a40353ccff3fe0de801d7e4`
-- [028 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L8076-L8132 `c745c9032fd6dc7529166b15daf1370b90a08c927ec4c6fe3fe3140bfb50e57f`
-- [029 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L8135-L8242 `b0a89b62790a21bccc251b1fde37d88307d5ce343ada7a920cd19aad70c0af41`
-- [030 - Ledger Compile Addendum - pldg-20260622-001-fff](030-ledger-compile-addendum-pldg-20260622-001-fff.md) L8244-L8285 `0eeac1bfbaa3b74f798e315fb172996fb06f6db93bf01c620cd1559c67fd491c`
-- [031 - Ledger Compile Addendum - pldg-20260626-001-feature-name](031-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L8288-L8681 `e6ae32f373c41c02d77b4500fc9977d2b97394021e75ac48da49410728e8af9d`
-- [032 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](032-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L8683-L8826 `b88d8798eaedc0e59065abc125eb541a161c37036c7c4dfa2a52a88deafa9af0`
-- [033 - Ledger Compile Addendum - pldg-20260629-001-feature-name](033-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L8828-L8887 `31c0756d5c28adb53d786fbc8245bbd248bb4dd72b05d43ee08c8d08902156c7`
-- [034 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](034-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L8889-L8986 `8dafc58ae24fe7fb26e00e70a13eb9853962fa675efd6c4ba8139e9b6a3962ef`
-- [035 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](035-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L8988-L9074 `26f5b3804f0721b47f43403f04f46c8c4611317e0b66e48be66d805f3025adfd`
-- [036 - FABLE Residual Permission Consent Cleanup Addendum - 2026-07-07](036-fable-residual-permission-consent-cleanup-addendum-2026-07-07.md) L9076-L9327 `9f8405545d2fb78c3eedd930581bfbedd7e755bd077d36d0ffb8419c7a4d108c`
-- [037 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](037-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L9329-L9387 `7bc28435c7c2ea3a935c94cb4be738a31aa254ec79851c39efbba640bbe4f839`
-- [038 - Case L Permission Snapshot And Recovery Consumer Addendum - 2026-07-17](038-case-l-permission-snapshot-and-recovery-consumer-addendum-2026-0.md) L9389-L9554 `7479b40b68b19075b8ee2c2a2a16c394130e92d52ffbac22fb96d63fc28bdf54`
-- [039 - Shared runtime dispatch-admission boundary (2026-08-13)](039-shared-runtime-dispatch-admission-boundary-2026-08-13.md) L9556-L9762 `4adc8f21e54db1bec85a837ba1312e261e082ec5caa65408c231e2ec828b14fa`
-- [040 - Post-Integration Forge, Backup, And Connector Permission Addendum - 2026-09-01](040-post-integration-forge-backup-and-connector-permission-addendum-.md) L9764-L9940 `eb924e63ed13a1376b33d9fdf9a79c279f0e922f86cb5962cb962cc9cf64290e`
-- [041 - Additive Correction v4 — Sandboxed Plan Content And Uncommitted Grants (2026-09-03)](041-additive-correction-v4-sandboxed-plan-content-and-uncommitted-gr.md) L9942-L9955 `2013d709009cae71c5f3c10748840969750a924a666c3cfbe0677e2f0c51df40`
-- [042 - Working Notebook Restriction Propagation Addendum (2026-09-05)](042-working-notebook-restriction-propagation-addendum-2026-09-05.md) L9957-L10041 `b72ed8fe1fd68f2f71f90d6563f70691251bd5580913607ede149805b2891d8b`
-- [043 - DL-043 — Accepted Jujutsu Surface And Contract Planning (2026-09-11)](043-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md) L10043-L11062 `047f56464f2b36bf017ed73f1a31f52357988fb16d48162f470bc06e7279ee8a`
-- [044 - DG-OWN-C original source and boundary contracts (2026-11-05)](044-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L11064-L11119 `15e2110ee39e0faa5eac5fd24d3e54fedf1642db995c724a79a29e0121de8c9f`
-- [045 - Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)](045-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md) L11122-L11211 `9b5e94ffd005b9494b41cac1cec4de3cbaaac7e16971de2f1aa2518b9a9ff488`
+- [001 - Preamble](001-preamble.md) L1-L1 `6364b4b9e399150d1d453995793aa0aa22fa8f3bb4db5d82dd14d6938ae41419`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L10 `c0d6a3a8c5abf4a6ce2d84faa481f57e858c7152b6c430dd8eeb581e1956e690`
+- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L12-L32 `93ca41a42c3b409777daaef9e800393dacd83f8a70f5dbd9e7869671327ba4b1`
+- [004 - Canonical data-shape reconciliation](004-canonical-data-shape-reconciliation.md) L34-L87 `811182bcba8ce74a734c9429132f3ae99bd4c8cb2f80cad26ab8c119820c41fb`
+- [005 - 1. Definitions and scope](005-1.-definitions-and-scope.md) L89-L169 `4d4ca818cfc27f74dea16812ddf498b1c06689df302043b93aa5d77f29443313`
+- [006 - 2. Permission actions](006-2.-permission-actions.md) L171-L280 `9471aa869c8f519998a58c2ab4a465e6888f6de99eb7811c2083e84ae6029b26`
+- [007 - 3. Granular rules](007-3.-granular-rules.md) L282-L311 `965edb0c122ff68100431cb8014bedc2db9b5d190165ef0d5ba031e27b9a8922`
+- [008 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](008-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L313-L452 `f636b26f322dcec0d7742faef8ef7af581831a485c24dc42d12b5c9afc43f26f`
+- [009 - 4. Special guards](009-4.-special-guards.md) L453-L501 `bd8bea797efb8c9aa78e83c427dbeb2556a90fd8d3e14c9e4cc9c50b18ea3fa3`
+- [010 - 5. Tool permission keys](010-5.-tool-permission-keys.md) L503-L537 `e12d373525a2f6b734660889712a01eca702fa347702f3b1338910bfca308494`
+- [011 - 6. Ask flow semantics](011-6.-ask-flow-semantics.md) L539-L637 `2f130e1341a5f4cd30e46e306bc70a361925b5fb3bbb924d7338428a7cb343a6`
+- [012 - 7. Deterministic defaults](012-7.-deterministic-defaults.md) L638-L668 `3dd2f0e9703a1baa46e23746da43f1844abdca6e074c68d0eaefd79b8c9bec29`
+- [013 - 8. Resolution algorithm](013-8.-resolution-algorithm.md) L670-L716 `9e162b19863915768177ec30fff2d346997db6ef93c511a92b341cd8afd71693`
+- [014 - 9. Persistence and storage](014-9.-persistence-and-storage.md) L718-L792 `297c4b316f92be5042fb14bf4af3c994ce3585e4cb4d263643c26d3460f70132`
+- [015 - 10. GUI requirements](015-10.-gui-requirements.md) L794-L939 `32cd6e5fbaf4e8964dc3cce261150275c8758b160d9bcf75745e906770762800`
+- [016 - 10A. Security model](016-10a.-security-model.md) L941-L970 `65c8e7d06ca1e93ca5b5909b2d7b14a5eeb5228b68b1033544e222dd84fd574c`
+- [017 - 11. OpenCode baseline and Puppet Master deltas](017-11.-opencode-baseline-and-puppet-master-deltas.md) L972-L993 `8fda1de5d2f5a58ba29bdb8a9d52f01d232a3ade576ace589ce1b81a5be00e4b`
+- [018 - 12. Acceptance criteria](018-12.-acceptance-criteria.md) L995-L1047 `3567de2a79a3ec14ad8189f9327966a4b9b72f4d23ae71593ef2373b909351da`
+- [019 - 12A. DockerHub / Unraid remote-side-effect guard addendum](019-12a.-dockerhub-unraid-remote-side-effect-guard-addendum.md) L1048-L1092 `149d62878429ece9cc1c1c7dc0108544486dcddb12ca7ab20fc3f4c20e4e79e4`
+- [020 - Runtime blocked-Outcome Integration Addendum (2026-03-08)](020-runtime-blocked-outcome-integration-addendum-2026-03-08.md) L1094-L1268 `8c8dbfffeeffbd45d579ba842238c10af5ac2f86618261456d5f35a7c6d8a0e1`
+- [021 - Source Control, GitHub Actions, and Docker Manager Permission Addendum (2026-03-12)](021-source-control-github-actions-and-docker-manager-permission-adde.md) L1270-L1296 `236521060c56cbf5ba8a6823395ea5e92066764ee93d6b6bc03d41cf9b49afcf`
+- [022 - Owner / Consumer Map](022-owner-consumer-map.md) L1298-L1302 `f1381c4456344f635c6eccda194f19c3034c679a974255b56679fe1ad59805e7`
+- [023 - PlanUnits](023-planunits.md) L1304-L7871 `2959b6fe97a8b8bf1c15f841a6dc5f0adac9d4c2dcc1ec016d1a505ebc83d386`
+- [024 - Migration Coverage](024-migration-coverage.md) L7873-L7888 `043e4d0dcd63a124145e51f72db2547506fa54ac24cc14f41f406c66dbf45692`
+- [025 - Ledger Compile Addendum - pldg-20260614-002](025-ledger-compile-addendum-pldg-20260614-002.md) L7890-L7960 `52aeb7d25be74cbe436c635a59f1a87dc6f401beb71b97d44f4bdb7302c91b11`
+- [026 - Ledger Compile Addendum - pldg-20260616-001](026-ledger-compile-addendum-pldg-20260616-001.md) L7962-L8017 `81e3d7b648dc52978402c4160fb94022c41f72420a49b2a9bdd919cdc550fbdd`
+- [027 - Ledger Compile Addendum - pldg-20260616-002](027-ledger-compile-addendum-pldg-20260616-002.md) L8019-L8080 `3b6701ede782a23a10a2a649f9f1a4fc97dd2720d0a6f9f1046adef13ed77729`
+- [028 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L8082-L8138 `185cc30e18bd5120a4972997b5475db2ff5a1f08903e0a1bb6849f727b298ae3`
+- [029 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L8141-L8248 `84851c5f0709369bbe04aa761bf1ac2b586a425cd225a6889ec7ea6257b04cc6`
+- [030 - Ledger Compile Addendum - pldg-20260622-001-fff](030-ledger-compile-addendum-pldg-20260622-001-fff.md) L8250-L8291 `2f218ebf2617546fb450e6f0970917ae401e5c33e4d682ae683feee1c8e41413`
+- [031 - Ledger Compile Addendum - pldg-20260626-001-feature-name](031-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L8294-L8687 `4f320ffb5a58ca32bd1a9f75644675f51c67cbb57982878dc1a40835e5886212`
+- [032 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](032-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L8689-L8832 `35ad889b3962d3cb09fe77b2859950bc4fa5b68f9d3fd787e8230a9637427bc1`
+- [033 - Ledger Compile Addendum - pldg-20260629-001-feature-name](033-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L8834-L8893 `6788340100b17a1d85f3122b0c8bbff2eaa27d2b5364993191ac51661f532945`
+- [034 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](034-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L8895-L8992 `2c2075d789e945e43d077205b204fe8bf1ca1e1ed1b20fe4b0a95777fa5e881e`
+- [035 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](035-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L8994-L9080 `9a87e56fe0009d325b8feb3130fc5921539d1b5ff6952b66c84cda1832fff2b8`
+- [036 - FABLE Residual Permission Consent Cleanup Addendum - 2026-07-07](036-fable-residual-permission-consent-cleanup-addendum-2026-07-07.md) L9082-L9333 `a7d5355c38a357cdd969bf37376756fb78c2e551bb8b6c3c33929e7906d71d19`
+- [037 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](037-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L9335-L9393 `de7b03992fd6d6e66bc04cca248a295044b257eb49a5d122fa4a86ae0cd032e5`
+- [038 - Case L Permission Snapshot And Recovery Consumer Addendum - 2026-07-17](038-case-l-permission-snapshot-and-recovery-consumer-addendum-2026-0.md) L9395-L9560 `1edfe77f25f7751491800ad9a76d87d9de005aa69d809e21695b39019d92ad31`
+- [039 - Shared runtime dispatch-admission boundary (2026-08-13)](039-shared-runtime-dispatch-admission-boundary-2026-08-13.md) L9562-L9768 `9c9862835dd79c3aa57f6bf92dc6f3ad60318bd6c778dd872babe4f907ee6796`
+- [040 - Post-Integration Forge, Backup, And Connector Permission Addendum - 2026-09-01](040-post-integration-forge-backup-and-connector-permission-addendum-.md) L9770-L9946 `49a23768521c9916426254b0a460ee2764ad397231a9744001c3a63d9e35d5d1`
+- [041 - Additive Correction v4 — Sandboxed Plan Content And Uncommitted Grants (2026-09-03)](041-additive-correction-v4-sandboxed-plan-content-and-uncommitted-gr.md) L9948-L9961 `8bf4f49a44c31b27e43538db720aa66bcd8da209feb95a653f4f53c36becb0ee`
+- [042 - Working Notebook Restriction Propagation Addendum (2026-09-05)](042-working-notebook-restriction-propagation-addendum-2026-09-05.md) L9963-L10047 `11dc6ec2186c6972bf4810afea785fd75c35ae4ba9c1c5b1e9ef0b18855d37a5`
+- [043 - DL-043 — Accepted Jujutsu Surface And Contract Planning (2026-09-11)](043-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md) L10049-L11068 `f7e4b758c80423f910ea27369fc5d0277cab4516431f0e9070fb80820f4a7052`
+- [044 - DG-OWN-C original source and boundary contracts (2026-11-05)](044-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L11070-L11125 `c61b7e54f0fe64dd8f8a8ed820dbb6b955774ba69d048e6ecab14e9be86bcbe8`
+- [045 - Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)](045-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md) L11128-L11217 `1feafc43dde6da8e03ea3450c4cad33b003e8cb231142e36e889ab6b925f01b2`

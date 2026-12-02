@@ -2,9 +2,9 @@
 
 Source: `Plans/feature-list.md`
 
-Source lines: L219-L1571
+Source lines: L219-L1573
 
-Source SHA256: `9c8a3605f3441b1006414ffca2b5efe57d1a69acca54c0e75b5835535fa8dce6`
+Source SHA256: `94e5ce10353b466496a17d97727f7c5b514503ad708f3620082cfd32555edc13`
 
 ---
 
@@ -1007,10 +1007,12 @@ preserved_exact_tokens:
 - Open in Docker Manager
 - publish/runtime/template
 - Kubernetes rollout linkage
-- ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md
+- "ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions: []
+compatibility_only_notes:
+- Open in GitHub Actions is a migration-read label that normalizes to Open in Actions & Pipelines with the exact GitHub binding (C-042).
+stale_retired_dispositions:
+- Open in GitHub Actions is retired as an active pivot label (C-042).
 owner_boundary_notes:
 - Orchestrator_Page, Run_Graph_View, and storage-plan own detailed lineage and pivot behavior.
 owner_hints:
