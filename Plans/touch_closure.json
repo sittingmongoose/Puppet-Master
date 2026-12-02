@@ -52,7 +52,7 @@
       "registry_id": "TCR-SETTINGS-PACKET-COMMANDS",
       "source_path": "Plans/settings_system_contract_fixtures.json",
       "json_pointer": "/packet_command_dispositions",
-      "source_sha256": "7245ea1d7235d307bfc370aef4f4e6929d462c0e5fafb36d4b40454d0f61a04d",
+      "source_sha256": "583a6c275e171667e5bf7d30c2556e2d6093842a5294b9cb0207d46d833d12f9",
       "owner_plan": "Plans/Settings_System.md",
       "plan_unit": "SSYS-023",
       "expected_token_count": 80,

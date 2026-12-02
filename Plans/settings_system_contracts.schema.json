@@ -4179,6 +4179,7 @@
     },
     "settings_level_snapshot": {
       "type": "object",
+      "$comment": "general.visual.custom-theme-base stays in the three setting-map key lists only as a retired compatibility read (DL-2607; Plans/settings_inventory.json compatibility_reads): a snapshot that carries it stays readable for historical inspection, the saved value is never applied, and writers omit it (write_policy omit_retired_key).",
       "additionalProperties": false,
       "required": [
         "schema_id",
@@ -6698,6 +6699,7 @@
     },
     "project_settings_snapshot_v2": {
       "type": "object",
+      "$comment": "general.visual.custom-theme-base stays in the three setting-map key lists only as a retired compatibility read (DL-2607; Plans/settings_inventory.json compatibility_reads): a snapshot that carries it stays readable for historical inspection, the saved value is never applied, and writers omit it (write_policy omit_retired_key).",
       "additionalProperties": false,
       "required": [
         "schema_id",

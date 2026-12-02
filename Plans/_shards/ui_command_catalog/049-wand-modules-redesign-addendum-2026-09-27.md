@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L17044-L18349
 
-Source SHA256: `58c008235472b55379b7eba95f78bfb2ef40f7e443522ea46702212497429d15`
+Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
 
 ---
 
@@ -458,13 +458,13 @@ Every row below preserves historical command/surface vocabulary only. None produ
 
 | Control | Disposition | Surfaces |
 |---|---|---|
-| Opening Teach: the wand's "Teach…", /teach, natural language, "Save as a rule…", "Teach a rule" | Command, revised, `cmd.chat.teach.capture`. Every entry opens the Teach sheet (DL-127, UCC-172). | `slash`, `natural_language`, `message_menu`, `wand`, `teach_document` |
+| Opening Teach: the wand's "Teach…", /teach, natural language, "Save as a rule…", "Teach a rule" | Command, revised, `cmd.chat.teach.capture`. Every chat entry opens the Teach sheet (DL-127, UCC-172). "Teach a rule" in the taught-rules document at Settings > Personas & Crews > Defaults > Standing instructions is shown disabled and dispatches nothing until an admitted thread-less Settings envelope exists (`Plans/agent-rules-context.md` Standing instructions binding). | `slash`, `natural_language`, `message_menu`, `wand`, `teach_document` |
 | Written rule text and its existing owner scope | Draft in the instruction owner; no lock/conflict/source/rollback chooser. Saved notes use AMS-141 instead. | `teach_capture` |
 | Save rule; Save and replace; Save as version 2 | Command, `cmd.chat.teach.confirm` | `teach_capture` |
 | Cancel, ×, Escape, scrim | Command, `cmd.chat.teach.cancel` | `teach_capture` |
 | Receipt "Rule saved · View" | Existing Instructions navigation; separate from the saved-note Memory page (DL-475) | `teach_receipt` |
 | "See what your next message will include" in the taught-rules document | Retired by DL-475; no ordinary producer. cmd.chat.memory.preview_capsule is internal compatibility/support only. | — |
-| Edit a written rule | Existing instruction owner, `cmd.chat.teach.capture` with mode correct; absent from Memory | `teach_document` |
+| Edit a written rule | Existing instruction owner, `cmd.chat.teach.capture` with mode correct; absent from Memory. Shown disabled in Standing instructions until an admitted thread-less Settings envelope exists (UCC-172). | `teach_document` |
 | Lock, Unlock | Retired ordinary control (DL-475); exact command remains internal compatibility only. | — |
 | Turn off a written rule, and its confirmation "Keep it" or "Turn off" | Existing instruction owner, `cmd.chat.teach.revoke` (UCC-171). Keep it is View; absent from Memory. | `teach_document` |
 | Historical "From your message" source control | Retired ordinary control; retained source identity stays internal. | — |
@@ -537,8 +537,8 @@ canonical_text: >-
   ordinary Lock/Unlock control; memory and taught-rule Export is cmd.chat.memory.export; the
   Wonderer's Check it is cmd.collaboration.research_lead; cmd.brainstorm.research_lead is its
   BrainStorm-only compatibility alias (DL-218). Send Findings To Agent is
-  cmd.review.send_findings_to_agent and fills the message box (DL-125). Every Teach entry opens the
-  Teach sheet (DL-127). Recovery buttons use Retry and Recover (DL-118). The ELI5 sheet's choices
+  cmd.review.send_findings_to_agent and fills the message box (DL-125). Every chat Teach entry opens the
+  Teach sheet (DL-127); the Settings Standing instructions entries stay disabled until an admitted thread-less Settings envelope exists (UCC-172). Recovery buttons use Retry and Recover (DL-118). The ELI5 sheet's choices
   and the ELI5 dot are cmd.chat.eli5.set with on, off or inherit from eli5_sheet and composer; the
   wand's ELI5 row only opens the sheet; the sheet's All chats and project levels are Settings on
   general.interaction.eli5-default; and "Explain this reply simply" is cmd.chat.eli5.explain_reply
@@ -781,7 +781,7 @@ ContractRef: ContractName:Plans/Commands_System.md#CS-085, ContractName:Plans/Co
 This unit adds the surfaces and row revisions that were waiting on the owner's answers.
 
 **Teach (DL-127, DL-130).**
-- Every way into Teach opens the same Teach sheet: /teach (`slash`), a natural-language request, the wand's "Teach…", "Save as a rule…" in the message menu, and "Teach a rule" in the taught-rules document. Each dispatches `cmd.chat.teach.capture`.
+- Every way into Teach opens the same Teach sheet: /teach (`slash`), a natural-language request, the wand's "Teach…", "Save as a rule…" in the message menu, and "Teach a rule" in the taught-rules document. Each dispatches `cmd.chat.teach.capture`. The exception is the taught-rules document in Settings > Personas & Crews > Defaults > Standing instructions: it has no chat thread, both outer `ChatOwnerCommandRequestV2` and `ChatOwnerCommandResultV2` envelopes require a non-empty `thread_id`, and no admitted envelope yet identifies a thread-less Settings invocation, so its Teach a rule and Edit a written rule are shown disabled and dispatch nothing until that envelope is admitted (`Plans/agent-rules-context.md` Standing instructions binding). That missing envelope is the open gap.
 - `teach_capture` names that sheet. There is no separate capture card in the chat.
 - The row's description "Captures a durable user→Puppet Master teaching from a slash command, natural language, or the message menu" is superseded as follows: it opens the Teach sheet with a pending capture from any of those entries, and it writes no memory.
 - Legacy `TeachConfirmRequest.locked` and `cmd.chat.teach.set_lock` remain internal compatibility/protection only; the current sheet has no Locked choice or lock/unlock action.
@@ -811,7 +811,7 @@ status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
   Every Teach entry (slash, natural language, the wand, the message menu and teach_document)
-  dispatches cmd.chat.teach.capture and opens the one Teach sheet, which teach_capture names; there
+  dispatches cmd.chat.teach.capture and opens the one Teach sheet, which teach_capture names, except that teach_document in Settings Standing instructions is shown disabled and dispatches nothing until an admitted thread-less Settings envelope exists, because both outer chat envelopes require a non-empty thread_id (the open gap); there
   is no in-chat capture card and capture writes no memory (DL-127). Legacy
   TeachConfirmRequest.locked and cmd.chat.teach.set_lock retain internal compatibility/protection
   only (DL-475), with no ordinary lock/unlock control. teach_document produces only the existing
@@ -846,7 +846,7 @@ depends_on: [UCC-169, UCC-171, ACD-477, CWR-038]
 unblocks: [UCC-170, UCC-175, WM-063]
 acceptance_criteria:
   - "Review findings reuse the existing command and empty-composer/no-send owner; taught_rule_check remains internal compatibility with no ordinary reply/fix-link producer."
-  - "Every Teach entry opens the same Teach sheet through cmd.chat.teach.capture, and no in-chat capture card exists."
+  - "Every chat Teach entry opens the same Teach sheet through cmd.chat.teach.capture, the Settings Standing instructions teach_document entries stay disabled until an admitted thread-less Settings envelope exists, and no in-chat capture card exists."
   - "cmd.review.send_findings_to_agent never sends a message and refuses with composer_not_empty when the composer holds text."
   - "No wand producer of cmd.collaboration.configure exists for Review or BrainStorm."
   - "crew_auto_receipt produces only cmd.chat.crew_auto.open_config; eli5_sheet is added only by UCC-175."

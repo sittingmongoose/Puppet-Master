@@ -1,24 +1,24 @@
 {
   "blockers": [],
   "field_coverage": {
-    "acceptance_criteria": 9639,
-    "canonical_text": 9639,
-    "context_scope": 9639,
-    "depends_on": 9639,
-    "gui_related": 9639,
-    "implementation_surfaces": 9639,
-    "node_compile_hint": 9639,
-    "owner_doc": 9639,
-    "plan_unit_id": 9639,
-    "reasoning_tier": 9639,
-    "risk_class": 9639,
-    "source_lineage": 9639,
-    "status": 9639,
-    "unblocks": 9639,
-    "unit_type": 9639,
-    "validation_surfaces": 9639
+    "acceptance_criteria": 9641,
+    "canonical_text": 9641,
+    "context_scope": 9641,
+    "depends_on": 9641,
+    "gui_related": 9641,
+    "implementation_surfaces": 9641,
+    "node_compile_hint": 9641,
+    "owner_doc": 9641,
+    "plan_unit_id": 9641,
+    "reasoning_tier": 9641,
+    "risk_class": 9641,
+    "source_lineage": 9641,
+    "status": 9641,
+    "unblocks": 9641,
+    "unit_type": 9641,
+    "validation_surfaces": 9641
   },
-  "generated_at_utc": "2026-12-01T22:30:18Z",
+  "generated_at_utc": "2026-12-02T00:21:09Z",
   "issues": {
     "docs_without_plan_units": [],
     "duplicate_plan_unit_ids": [],
@@ -469,11 +469,11 @@
         "structural_disposition": 8
       },
       "doc_count": 72,
-      "live_plan_unit_count": 9639,
+      "live_plan_unit_count": 9641,
       "source_preserving_unit_count": 0,
       "source_preserving_unit_ids": [],
       "span_count": 3933,
-      "unique_live_plan_unit_count": 9639
+      "unique_live_plan_unit_count": 9641
     },
     "coverage_rows": 3933,
     "coverage_span_ids_unique": true,
@@ -901,7 +901,7 @@
       "structural_disposition": 8
     },
     "final_status": "COMPLETE",
-    "live_plan_unit_count": 9639,
+    "live_plan_unit_count": 9641,
     "live_plan_unit_count_source": "current_live_plan_index",
     "next_batch_cursor": null,
     "nodeseeds_created": null,
@@ -941,8 +941,8 @@
     "missing_gui_related_boolean_count": 0,
     "missing_required_metadata_count": 0,
     "parse_error_count": 0,
-    "plan_unit_count": 9639,
-    "unique_plan_unit_count": 9639,
+    "plan_unit_count": 9641,
+    "unique_plan_unit_count": 9641,
     "unresolved_dependency_reference_count": 0
   }
 }

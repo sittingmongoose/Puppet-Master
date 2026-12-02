@@ -4,7 +4,7 @@ Source: `Plans/assistant-memory-subsystem.md`
 
 Source lines: L1-L4
 
-Source SHA256: `bd576d4cf560c1353410920e8a6d3eb9c1c1ad09c9354a0e7a8719ffd76b89e2`
+Source SHA256: `fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289`
 
 ---
 

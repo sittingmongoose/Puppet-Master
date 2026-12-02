@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5455-L27081
+Source lines: L5414-L27037
 
-Source SHA256: `c6c55eb92cc52d7147f93b5d07dd29e6b38e95ba8194f7e6e782ff8cc932eef8`
+Source SHA256: `185bb41903aa8da00ca1e2e113108a24ce0916c1228e76895717d9f7799548c2`
 
 ---
 
@@ -4468,37 +4468,34 @@ owner_hints:
 
 ```yaml
 plan_unit_id: F3-080
-unit_type: requirement
-status: accepted
+unit_type: retirement_record
+status: retired
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Custom themes are TOML files under the Puppet Master themes directory, specify metadata plus
-  token overrides, and inherit unspecified tokens from any built-in variant base named by the
-  base field (basic-*, retro-*, glass-*, or friendly-*, for example base = "basic-dark").
-gui_related: true
-gui_classification_reason: >-
-  This unit defines user-visible custom theme configuration and theme authoring behavior.
-split_recommended: true
+  Removed 2026-11-28 by DL-2607 (Jared): custom theme files are not part of the product, so the former
+  ~/.puppet-master/themes/<name>.toml format with its [meta], [colors], [effects] and [fonts] tables,
+  token overrides and base = "basic-dark" inheritance (the former Solarized Dark example) defines
+  nothing; the identifier remains only for historical links.
+gui_related: false
+gui_classification_reason: Historical identifier only; custom themes are not part of the product (DL-2607).
+split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-- "The covered source span remains losslessly available for exact-text audit."
-- "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
-- "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
-- "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- No product work or acceptance obligation is compiled from this retired identifier.
 validation_surfaces:
-- "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
-- "python3 scripts/pm-plan-index.py validate"
-risk_class: finalgui_drift
-reasoning_tier: standard
-context_scope: finalgui_standardization
-implementation_surfaces:
-- "Plans/FinalGUISpec.md"
+- python3 scripts/pm-plan-index.py validate
+risk_class: historical_reference_reactivation
+reasoning_tier: low
+context_scope: retired_identifier
+implementation_surfaces: []
 node_compile_hint:
-  mode: custom_theme_schema_and_base_inheritance
+  mode: retired_no_product_work
   create_worknodes: false
+  create_nodeseeds: false
 source_lineage:
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0064"
+- Plans/Decision_Log.md#DL-2607
 preserved_exact_tokens:
 - "~/.puppet-master/themes/<name>.toml"
 - "Solarized Dark"
@@ -4508,51 +4505,45 @@ preserved_exact_tokens:
 - "[colors]"
 - "[effects]"
 - "[fonts]"
-negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions: []
-owner_boundary_notes: []
+- DL-2607
+negative_constraints:
+- Do not reactivate this historical identifier as a product requirement, and do not restore custom themes without a new decision superseding DL-2607.
 owner_hints:
-- "Plans/FinalGUISpec.md"
+- Plans/FinalGUISpec.md
 ```
 
 ### F3-081 - Custom Theme Loading Validation And Hot Reload
 
 ```yaml
 plan_unit_id: F3-081
-unit_type: requirement
-status: accepted
+unit_type: retirement_record
+status: retired
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Theme loading scans custom theme TOML files on startup, validates token schema, skips invalid
-  files with warning/toast disclosure, and hot-reloads modified active themes; a font change in a
-  hot-reloaded active theme applies live under the look's cover (F3-077).
-  Amended 2026-10-17 (DL-230, Jared): the restart prompt is retired. Superseded lineage (kept findable): it
-  read "hot-reloads modified active themes while prompting for restart on font changes".
-gui_related: true
-gui_classification_reason: >-
-  This unit defines visible theme loading, validation, toast, and live theme update behavior.
-split_recommended: true
+  Removed 2026-11-28 by DL-2607 (Jared): custom theme files are not part of the product, so there is no
+  startup scan of .toml theme files, no "Theme '{name}' has errors -- see log for details" toast, no
+  file watcher, re-scan or Hot reload of themes and no handling of font changes in a theme file; the
+  identifier remains only for historical links.
+gui_related: false
+gui_classification_reason: Historical identifier only; custom themes are not part of the product (DL-2607).
+split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-- "The covered source span remains losslessly available for exact-text audit."
-- "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
-- "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
-- "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- No product work or acceptance obligation is compiled from this retired identifier.
 validation_surfaces:
-- "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
-- "python3 scripts/pm-plan-index.py validate"
-risk_class: finalgui_drift
-reasoning_tier: standard
-context_scope: finalgui_standardization
-implementation_surfaces:
-- "Plans/FinalGUISpec.md"
+- python3 scripts/pm-plan-index.py validate
+risk_class: historical_reference_reactivation
+reasoning_tier: low
+context_scope: retired_identifier
+implementation_surfaces: []
 node_compile_hint:
-  mode: custom_theme_loading_validation_and_hot_reload
+  mode: retired_no_product_work
   create_worknodes: false
+  create_nodeseeds: false
 source_lineage:
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0064"
+- Plans/Decision_Log.md#DL-2607
 preserved_exact_tokens:
 - ".toml"
 - "Theme '{name}' has errors -- see log for details"
@@ -4560,13 +4551,11 @@ preserved_exact_tokens:
 - "Hot reload"
 - "re-scan"
 - "font changes"
-negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions:
-- "Retired 2026-10-17 (DL-230, Jared): \"prompt for restart\" on font changes is withdrawn; a font change in a hot-reloaded active theme applies live under the look's cover (F3-077)."
-owner_boundary_notes: []
+- DL-2607
+negative_constraints:
+- Do not reactivate this historical identifier as a product requirement, and do not restore custom themes without a new decision superseding DL-2607.
 owner_hints:
-- "Plans/FinalGUISpec.md"
+- Plans/FinalGUISpec.md
 ```
 
 ### F3-082 - Theme Selector Management Surface
@@ -4579,14 +4568,16 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The title-bar theme selector is a morphing sun/moon trigger (sun for manual Light, moon for manual Dark and
   continuous morph for Auto), opening a Light/Dark/Auto segmented control above five family rows in order Basic,
-  Friendly, Glass, Retro and NieR. Each row retains built-in/custom metadata and swatch previews; a family
-  becomes a dropdown when more than four built-in/custom choices exist. NieR is an ordinary family row with its
-  Light/Dark variants, and Adjust NieR opens ui.settings.nier_editor.open. The old NieR Mode menuitemcheckbox is
+  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview and lists no Light or Dark
+  variant; the single Light/Dark/Auto control chooses the variant for every family (DL-301). NieR is an ordinary
+  family row, and Adjust NieR opens ui.settings.nier_editor.open. The old NieR Mode menuitemcheckbox is
   removed. The segmented control uses cmd.settings.transaction.preview then cmd.settings.transaction.apply for
   the existing atomic family/mode pair (DL-228); each family pick composes cmd.settings.transaction.preview then
   cmd.settings.transaction.apply for the atomic family/mode pair under SSYS-009. Auto follows OS appearance live
   for every family including NieR. Settings exposes the same five family choices plus one Light/Dark/Auto control (DL-301), resolving to ten
-  variants, and existing theme folder/create/import/export actions. Entering NieR uses its one Reboot moment only when the Reboot moment part
+  variants. Removed 2026-11-28 by DL-2607 (Jared): custom themes are not part of the product, so the former
+  "Open themes folder", "Create new theme", "Import theme" and "Export theme" buttons, the [built-in] and [custom]
+  badges and the >4 themes dropdown of custom entries do not exist. Entering NieR uses its one Reboot moment only when the Reboot moment part
   is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use
   the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot
   moment remains a local rehearsal that changes no setting. Amended Q22, Jared 2026-10-30 (DL-257): the fifth
@@ -4596,7 +4587,7 @@ canonical_text: >-
   confirmation 1030182542-5544). The earlier label Adjust NieR look is retained as historical source text only.
 gui_related: true
 gui_classification_reason: >-
-  This unit defines user-visible theme selector controls and Settings theme management UI.
+  This unit defines user-visible theme selector controls and the Settings theme choice.
 split_recommended: true
 depends_on: []
 unblocks: []
@@ -4605,6 +4596,7 @@ acceptance_criteria:
   - "All ten variants are reachable with pointer and keyboard; Auto follows OS appearance."
   - "A family pick previews/applies the atomic pair; Adjust uses the existing local editor action."
   - "Entering NieR uses its one Reboot moment only when the Reboot moment part is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot moment remains a local rehearsal that changes no setting."
+  - "Settings shows no Open themes folder, Create new theme, Import theme or Export theme button, and no control dispatches a custom-theme create, import or export command (DL-2607)."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -4636,8 +4628,10 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not retain an independent NieR checkbox or hidden underlying family."
   - "Do not dispatch a new NieR command; family and mode use their existing owner commands."
+  - "Do not restore the four custom-theme buttons, custom selector entries or custom theme files without a new decision superseding DL-2607."
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+  - "Removed 2026-11-28 (DL-2607, Jared): the theme folder/create/import/export actions, the built-in/custom badges and the custom selector entries are removed with custom themes; the preserved button labels and badge tokens are lineage only."
 owner_boundary_notes: []
 owner_hints:
 - "Plans/FinalGUISpec.md"
@@ -4725,14 +4719,15 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Custom themes may reference user font files; missing fonts fall back to the base theme with a warning
-  toast. Jared's 2026-10-13 preview removal retires the theme selector's hover-applied widget-card preview
+  Removed 2026-11-28 by DL-2607 (Jared): custom themes and their user font files in ~/.puppet-master/fonts/
+  (.ttf, .otf, .woff2; the missing font case that falls back with a warning toast) are not part of the
+  product. Jared's 2026-10-13 preview removal retires the theme selector's hover-applied widget-card preview
   as well as the Settings preference (SSYS-010): theme rows retain their static identifying swatches and
   apply on activation through the Settings transaction. This does not remove F3-650's separately approved
   editor/terminal scheme previews.
 gui_related: true
 gui_classification_reason: >-
-  This unit defines visible custom font fallback and theme preview presentation.
+  This unit defines visible theme preview presentation; its former custom font fallback is removed (DL-2607).
 split_recommended: true
 depends_on: []
 unblocks: []
@@ -7008,6 +7003,12 @@ canonical_text: >-
   Concern and trust-state escalation surfaces expose the durable concern record, distinct concern
   actions, degraded-trust routing, stable glossary terms, layered help, and canonical help-entry
   pages across chat, inspectors, commands, Orchestrator, Dashboard, thread badges, and notifications.
+  Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands
+  cmd.concern.acknowledge and cmd.concern.dismiss, each writing a concern history event; dismiss requires
+  a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog
+  rows, wiring and the concern.acknowledged and concern.dismissed event families are admitted after S11
+  together with the held Plans/event_family_registry.json and Plans/Orchestrator_Page.md (OP-004, OP-005);
+  until then no catalog row or wiring entry names them.
 gui_related: true
 gui_classification_reason: This unit defines visible concern, escalation, notification, and help surfaces.
 split_recommended: true
@@ -11503,7 +11504,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Rust panel, effects, and theme modules include panel registry, dock/undock layout, snap
   zones, pixel grid and paper texture generation, color palettes, design tokens, ThemeVariant
-  application, and custom theme TOML loading.
+  application. Removed 2026-11-28 by DL-2607: custom_loader.rs and loading custom themes from TOML files
+  are not part of the product.
 gui_related: true
 gui_classification_reason: >-
   This unit covers Rust-side panel registry, layout, effects, and theme modules that support
@@ -14570,50 +14572,44 @@ owner_hints:
 
 ```yaml
 plan_unit_id: F3-263
-unit_type: constraint
-status: accepted
+unit_type: retirement_record
+status: retired
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The `Custom theme validation` risk is mitigated as follows: Custom theme TOML loading
-  validates colors, tokens, and syntax, skips invalid themes with warning toast on Settings
-  open, never crashes, and falls back to base values.
-gui_related: true
-gui_classification_reason: >-
-  This unit preserves one row of the user-visible Slint migration risks and mitigations table.
+  Removed 2026-11-28 by DL-2607 (Jared): the Custom theme validation risk row (TOML validation,
+  warning toast, Never crash, base theme values) is deleted from the risks table because custom theme
+  files are not part of the product; the identifier remains only for historical links.
+gui_related: false
+gui_classification_reason: Historical identifier only; custom themes are not part of the product (DL-2607).
 split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-- "The covered source span remains losslessly available for exact-text audit."
-- "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
-- "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
-- "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
+- No product work or acceptance obligation is compiled from this retired identifier.
 validation_surfaces:
-- "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
-- "python3 scripts/pm-plan-index.py validate"
-risk_class: finalgui_risk
-reasoning_tier: standard
-context_scope: finalgui_standardization
-implementation_surfaces:
-- "Plans/FinalGUISpec.md"
+- python3 scripts/pm-plan-index.py validate
+risk_class: historical_reference_reactivation
+reasoning_tier: low
+context_scope: retired_identifier
+implementation_surfaces: []
 node_compile_hint:
-  mode: custom_theme_validation_risk
+  mode: retired_no_product_work
   create_worknodes: false
+  create_nodeseeds: false
 source_lineage:
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0155"
+- Plans/Decision_Log.md#DL-2607
 preserved_exact_tokens:
 - "Custom theme validation"
 - "TOML"
 - "warning toast"
 - "Never crash"
 - "base theme values"
-negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions: []
-owner_boundary_notes:
-- "The row remains part of the FinalGUISpec risk/mitigation matrix."
+- DL-2607
+negative_constraints:
+- Do not reactivate this historical identifier as a product requirement, and do not restore custom themes without a new decision superseding DL-2607.
 owner_hints:
-- "Plans/FinalGUISpec.md"
+- Plans/FinalGUISpec.md
 ```
 
 ### F3-264 - Settings Tab Count Risk
@@ -14840,10 +14836,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Former future considerations are MVP scope and route to their owner docs for
+  Former future considerations other than custom themes are MVP scope and route to their owner docs for
   browser/click-to-context, search, instant project switch, sound effects, hot reload,
-  instructions editor, custom themes, language/LSP navigation, catalog, sync, SSH, run/debug,
-  and browser/terminal tabs.
+  instructions editor, language/LSP navigation, catalog, sync, SSH, run/debug,
+  and browser/terminal tabs. Custom themes were removed by DL-2607 (2026-11-28) and are not MVP; the five
+  built-in theme families stay MVP.
 gui_related: true
 gui_classification_reason: >-
   This unit maps user-visible promoted features to owner documents and surfaces.
@@ -15110,7 +15107,7 @@ unit_type: decision
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Former future considerations are MVP, the bottom runtime zone includes the classical
+  Former future considerations other than custom themes (removed by DL-2607) are MVP, the bottom runtime zone includes the classical
   debugger surface, browser runtime is capability-first rather than crate-name-first, and the
   classical debugger uses DAP distinct from Assistant Debug Mode.
 gui_related: true

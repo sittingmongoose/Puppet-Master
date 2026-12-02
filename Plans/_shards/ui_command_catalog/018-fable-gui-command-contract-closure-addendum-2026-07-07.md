@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L8705-L8910
 
-Source SHA256: `58c008235472b55379b7eba95f78bfb2ef40f7e443522ea46702212497429d15`
+Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
 
 ---
 
@@ -159,7 +159,7 @@ acceptance_criteria:
 - No PM7 look control dispatches a cmd.theme.* command (amended 2026-10-17, DL-228, from only the title bar's
   Light/Dark/Auto control); Light/Dark/Auto, family, NieR Mode and NieR editor changes use the Settings transaction
   pair, and the application's start and onboarding's look previews dispatch no cmd.theme.* and emit no settings.layer.changed
-  (F3-468, DL-153).
+  (F3-468, DL-153). Custom themes are removed from the product with the four custom-theme Settings buttons (DL-2607), so the custom-theme create, import and export commands stay rejected with no replacement.
 - Validate application versus actual Project-target cases, original exact Project replay, stale scope/preview/permission/Stop/return
   refusal and the exact command/local/tool binding from UCC-214; no native/event/governance proof follows from
   static closure.
