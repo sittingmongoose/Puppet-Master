@@ -329,7 +329,6 @@
         "cmd.chat.open_thread",
         "cmd.chat.open_thread_context_details",
         "cmd.chat.pin",
-        "cmd.chat.plan_thoroughness",
         "cmd.chat.platform",
         "cmd.chat.queue.remove",
         "cmd.chat.rename",

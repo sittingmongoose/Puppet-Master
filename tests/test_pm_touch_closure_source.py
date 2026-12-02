@@ -939,9 +939,10 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         # catalog.chat_worktree_bind_existing (retired; UCC-058 forbids exposing it).
         # The old pin (1331) was already stale: the matrix held 1338 entries before TS-Q6 added
         # catalog.backup_history_complete (1339) and DL-2612 / TS-CON4 added
-        # catalog.git_worktree_cleanup_assistant, so the live count is 1340, matching
-        # scripts/pm7-qa2-alignment-check.py and Plans/pm7_build_contracts.fixtures.json.
-        self.assertEqual(len(matrix["entries"]), 1340)
+        # catalog.git_worktree_cleanup_assistant (1340). APR-002 retires
+        # catalog.chat_plan_thoroughness (1339), matching scripts/pm7-qa2-alignment-check.py
+        # and Plans/pm7_build_contracts.fixtures.json.
+        self.assertEqual(len(matrix["entries"]), 1339)
         for action in self.ALL:
             with self.subTest(action=action):
                 self.assertEqual(kinds[action], "ui_action")

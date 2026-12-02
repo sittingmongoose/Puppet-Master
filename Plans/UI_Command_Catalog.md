@@ -21296,7 +21296,7 @@ source_lineage:
 - projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#phase-2-owner-corrections
 - Plans/Tools.md#T-186 executable tool census, version 1.0.0
 stale_retired_dispositions:
-- cmd.chat.plan_thoroughness is a retired application-scope command identity preserved as source lineage. APR-002 routes the Plan strategy control to cmd.chat.plan.strategy.set under its own contract.
+- cmd.chat.plan_thoroughness is a retired application-scope non-alias preserved as source lineage under APR-002. Its Touch row TCP-FB-234 stays blocked. The mode sidecar dispatches cmd.chat.plan.strategy.set under its own contract.
 preserved_exact_tokens:
 - handler_unavailable
 - project_id=null
@@ -21438,6 +21438,7 @@ preserved_exact_tokens:
 - cmd.chat.open_thread
 - cmd.chat.open_thread_context_details
 - cmd.chat.pin
+- cmd.chat.plan_thoroughness
 - cmd.chat.platform
 - cmd.chat.queue.remove
 - cmd.chat.rename
