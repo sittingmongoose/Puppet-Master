@@ -4819,7 +4819,7 @@
         "future RuntimeHostFamilyProfile and Kubernetes capability probes",
         "future RuntimeHostFamilyProfile capability and governor consumers"
       ],
-      "line_count": 10155,
+      "line_count": 10156,
       "path": "Plans/Containers_Registry_and_Unraid.md",
       "plan_unit_count": 110,
       "plan_unit_ids": [
@@ -5041,7 +5041,7 @@
         "unsafe_url_guess",
         "xml_shape_drift"
       ],
-      "sha256": "f3c588ec79072dede400dd776676ea5ba65498bc6ec67739a9fe54072cf157e4",
+      "sha256": "3add2ad93168c3dfe2d3cdf1ac5c2d54be2aec808791fffb353740a7bce62c8f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 110
@@ -8445,7 +8445,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "4e30128ba00907fd5c433718102fa04a853418c78745e31fd84e00abfd9c6e2b",
+      "sha256": "6e63ec6256de66974334edc7364e70db22290ab538917f836e9baa40346dbc7e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1016
@@ -9780,10 +9780,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 183,
+        "False": 184,
         "True": 29
       },
-      "heading_count": 80,
+      "heading_count": 353,
       "implementation_surfaces": [
         "Plans/Automated_Testing_System.md",
         "Plans/Contracts_V0.md",
@@ -9817,9 +9817,9 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15340,
+      "line_count": 15338,
       "path": "Plans/FileSafe.md",
-      "plan_unit_count": 212,
+      "plan_unit_count": 213,
       "plan_unit_ids": [
         "F2-002",
         "F2-003",
@@ -9861,6 +9861,7 @@
         "F2-039",
         "F2-040",
         "F2-041",
+        "F2-042",
         "F2-043",
         "F2-044",
         "F2-045",
@@ -10069,17 +10070,17 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "981129623145a414d457f0341f76578ea04a5db8b69ad0adfa28b6084004253b",
+      "sha256": "7f61a040d21c69efa1037299e60ac44af8d8d6f6ba3422ea42fe12aae2f9d9df",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 212
+        "accepted": 213
       },
       "title": "FileSafe -- Implementation Plan",
       "unit_type_counts": {
         "compatibility_disposition": 2,
         "constraint": 1,
         "decision": 1,
-        "requirement": 206,
+        "requirement": 207,
         "security_constraint": 1,
         "security_contract": 1
       },
@@ -22697,7 +22698,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "d103ebc6496b5cd81d99138fa181f94eb70894fa09450c0b3929e0543539c323",
+      "sha256": "b708dd5ea6a37c651c6abbbb7669fb6dd04176e28773e8f5daa8c0b2b881f543",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25331,7 +25332,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T06:11:57Z",
+  "generated_at_utc": "2026-12-02T06:25:12Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25339,13 +25340,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5693,
+      "False": 5694,
       "True": 3951
     },
-    "plan_unit_count": 9644,
+    "plan_unit_count": 9645,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9361,
+      "accepted": 9362,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25418,7 +25419,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6127,
+      "requirement": 6128,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
