@@ -858,14 +858,16 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
     // Read attachments are consumed at admission: the provider-facing request carries only the
     // compiled prompt (approved immutable bytes or immutable snapshot references), never the
     // original context paths. Dispatch write checks run on actual mutation targets only.
-    effective_request.context_files = Vec::new();
+    consume_read_attachments(&mut effective_request);
     // CHECK COMPILED PROMPT HERE with current request evidence when guards are active
     // (skipped only for an accepted No guards YOLO run under §10a; interviews are outside YOLO).
     // A verification tag alone cannot authorize a match. Recheck the actual action at dispatch.
     if !request.has_accepted_no_guards() {
         if let Err(e) = self.base.bash_guard.check_prompt(&effective_request.prompt, Some(request)) {
-            // Log only the bounded, scrubbed rejected segment carried by `e`, never the whole prompt.
-            self.base.log_blocked_command(e.rejected_segment(), &e, request).await?;
+            // Prompt-stage refusal is a diagnostic only: warn with the bounded, scrubbed rejected
+            // segment from `e`, never the whole prompt. It emits no filesafe.command_denied; the
+            // dispatch-time check_command recheck is that event's only producer (CV-550).
+            warn!("Prompt-stage refusal (diagnostic): {}", bounded_scrubbed_preview(&e));
             return Err(anyhow!("Destructive command in prompt blocked: {}", e));
         }
     }
@@ -884,7 +886,7 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
 - Authorize each context read before opening the file for compilation (security filter and CEN1; accepted No guards skips only the security filter, §10a)
 - Check **before** building CLI args (early failure)
 - Respect verification gate and interview operation type (`PUPPET_MASTER_OPERATION_TYPE`)
-- Log all blocked operations to event log
+- Log all blocked operations to event log: prompt-stage refusals as diagnostics only, dispatch-time `check_command` denials as `filesafe.command_denied` (CV-550)
 
 ### 3.3 BaseRunner Integration
 `BaseRunner::execute_command()` performs FileSafe validation after request expansion but before spawn. FileSafe-managed path checks are fail-closed: candidate paths are resolved relative to `working_directory`, canonicalized, and denied if canonicalization fails. Worktree symlink scope, including OC-FILE-201/202, uses the same case-fold comparison posture as permission path matching.
@@ -1575,7 +1577,7 @@ The safe-point worktree manifest records, in canonical path order:
 - `repo_id`, `worktree_id`, canonical worktree-root identity, branch name, exact `HEAD` OID, and Git index entries and stages;
 - every tracked path and its presence/deletion state;
 - every untracked non-ignored path;
-- ignored paths in the authorized write set or change ledger, including every ignored path affected in the jail by an accepted No guards run;
+- ignored paths in the authorized write set or change ledger, including every ignored path affected in the jail by an accepted No guards run (a No guards manifest carries its own `content_scope_version` value, so a reader never compares manifests across the two scopes);
 - regular-file bytes and size, supported path type, symlink target bytes without following the link, Git mode or submodule gitlink OID, portable executable bit, POSIX mode when supported, and Windows read-only attribute when supported; and
 - the manifest format version, content-scope version, entry count, total bytes, referenced blob hashes and lengths, and the canonical serialization/hash algorithm.
 
@@ -1949,14 +1951,16 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
     // Read attachments are consumed at admission: the provider-facing request carries only the
     // compiled prompt (approved immutable bytes or immutable snapshot references), never the
     // original context paths. Dispatch write checks run on actual mutation targets only.
-    effective_request.context_files = Vec::new();
+    consume_read_attachments(&mut effective_request);
     // CHECK COMPILED PROMPT HERE with current request evidence when guards are active
     // (skipped only for an accepted No guards YOLO run under §10a; interviews are outside YOLO).
     // A verification tag alone cannot authorize a match. Recheck the actual action at dispatch.
     if !request.has_accepted_no_guards() {
         if let Err(e) = self.base.bash_guard.check_prompt(&effective_request.prompt, Some(request)) {
-            // Log only the bounded, scrubbed rejected segment from `e`, never the whole compiled prompt.
-            self.base.log_blocked_command(e.rejected_segment(), &e, request).await?;
+            // Prompt-stage refusal is a diagnostic only: warn with the bounded, scrubbed rejected
+            // segment from `e`, never the whole prompt. It emits no filesafe.command_denied; the
+            // dispatch-time check_command recheck is that event's only producer (CV-550).
+            warn!("Prompt-stage refusal (diagnostic): {}", bounded_scrubbed_preview(&e));
             return Err(anyhow!("Destructive command in prompt blocked: {}", e));
         }
     }
@@ -2034,10 +2038,12 @@ impl BashGuard {
             event_type: "filesafe.command_denied".to_string(),
             guard_type: "bash_guard".to_string(),
             decision: "denied".to_string(),
-            // Emit the denial's own code: approved_command_identity_mismatch and
-            // sql_injection_pattern_match keep theirs (F2-116); pattern matches use destructive_pattern_match.
+            // Only the dispatch producer's own codes (CV-550): a saved-approval mismatch keeps
+            // approved_command_identity_mismatch (F2-116); pattern matches use destructive_pattern_match.
+            // Prompt-stage codes such as sql_injection_pattern_match never reach this event.
             denial_code: Some(match error {
-                GuardError::CommandDenied { denial_code, .. } => denial_code.clone(),
+                GuardError::CommandDenied { denial_code, .. }
+                    if denial_code == "approved_command_identity_mismatch" => denial_code.clone(),
                 _ => "destructive_pattern_match".to_string(),
             }),
             command_preview: Some(scrubbed_segment.chars().take(100).collect()),
@@ -2162,6 +2168,7 @@ pub fn check_sql_injection(prompt: &str) -> Result<(), GuardError> {
     // Check for common SQL injection patterns
     // UNION SELECT, DROP TABLE, etc.
     // On a match: Err(GuardError::CommandDenied { command_preview, rejected_segment, denial_code: "sql_injection_pattern_match" })
+    // This is a prompt-stage refusal: it is logged as a diagnostic only, never as filesafe.command_denied (CV-550).
 }
 ```
 
@@ -2256,7 +2263,7 @@ pub async fn execute_command(...) -> Result<ExecutionResult> {
             if let Err(e) = self.bash_guard.check_command(command, Some(request)) {
                 // Emit the typed denial once, with its own denial_code (F2-116), before refusing.
                 self.log_blocked_command(e.rejected_segment_or(command), &e).await;
-                return Err(e.into());
+                return Err(anyhow!("Command blocked: {}", e));
             }
         }
     }
@@ -2392,7 +2399,7 @@ impl BaseRunner {
         
         // 1. Structured write targets supplied by the invocation (tool-call or plan write set).
         //    Read attachments (context_files) were consumed at admission and are never write targets.
-        paths.extend(request.structured_write_targets().iter().cloned());
+        paths.extend(structured_write_targets(request));
         
         // 2. Extract file paths from prompt text only after an explicit write verb.
         // Patterns: "create FILE", "write to FILE", "edit FILE". A quoted, backticked or "file:"
@@ -5347,7 +5354,9 @@ canonical_text: >-
   authenticated, scoped, time-limited operator grant under §11.4 or an exact action authorized
   under F2-213 (structured Y1 force-with-lease or PS-147 cleanup of a verified build-created
   resource). A compiled-prompt denial logs only the bounded, scrubbed preview and normalized
-  identity of the rejected segment from GuardError, never the whole compiled prompt.
+  identity of the rejected segment from GuardError, never the whole compiled prompt. That log is a
+  diagnostic only: it emits no filesafe.command_denied, whose only producer is the dispatch-time
+  check_command recheck (CV-550).
 gui_related: false
 gui_classification_reason: >-
   This unit defines compiled prompt guard behavior at platform runner level.
@@ -8818,7 +8827,9 @@ canonical_text: >-
   When FileSafe guards are active (branching around the blocking prompt check only for an accepted
   No guards YOLO run under §10a), it checks the compiled prompt with request-bound evidence
   before building CLI args and on denial logs only the bounded, scrubbed preview and normalized
-  identity of the rejected segment from GuardError, never the whole compiled prompt.
+  identity of the rejected segment from GuardError, never the whole compiled prompt, as a
+  diagnostic only; filesafe.command_denied comes only from the dispatch-time check_command
+  recheck (CV-550).
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend guard-ordering example lineage.

@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L3053-L13622
+Source lines: L3060-L13633
 
-Source SHA256: `a905378deae7a456bc6d151ed769510976e90e46a9e8e4d5c613b27fd26bae9a`
+Source SHA256: `cfa4be754faa217da5154274f67436c3576c71b07a0a09bac9be7ffc095405f2`
 
 ---
 
@@ -2305,7 +2305,9 @@ canonical_text: >-
   authenticated, scoped, time-limited operator grant under §11.4 or an exact action authorized
   under F2-213 (structured Y1 force-with-lease or PS-147 cleanup of a verified build-created
   resource). A compiled-prompt denial logs only the bounded, scrubbed preview and normalized
-  identity of the rejected segment from GuardError, never the whole compiled prompt.
+  identity of the rejected segment from GuardError, never the whole compiled prompt. That log is a
+  diagnostic only: it emits no filesafe.command_denied, whose only producer is the dispatch-time
+  check_command recheck (CV-550).
 gui_related: false
 gui_classification_reason: >-
   This unit defines compiled prompt guard behavior at platform runner level.
@@ -5776,7 +5778,9 @@ canonical_text: >-
   When FileSafe guards are active (branching around the blocking prompt check only for an accepted
   No guards YOLO run under §10a), it checks the compiled prompt with request-bound evidence
   before building CLI args and on denial logs only the bounded, scrubbed preview and normalized
-  identity of the rejected segment from GuardError, never the whole compiled prompt.
+  identity of the rejected segment from GuardError, never the whole compiled prompt, as a
+  diagnostic only; filesafe.command_denied comes only from the dispatch-time check_command
+  recheck (CV-550).
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend guard-ordering example lineage.
