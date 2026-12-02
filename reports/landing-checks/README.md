@@ -78,11 +78,14 @@ minutes — immediately before it prints `PUBLISH_LEASE`, together with the rout
 landing admission; `--rollback-check` reads them again immediately before it reports the
 paths safe; and `publish` reads them again immediately before **each** push target. Each check
 compares the hold's identity with the one captured at entry or recorded in the lease. The identity
-includes the holder's key-value and free-text lines, plus the `held/` directory's device, inode
-and birth time where the filesystem supplies it. A renewal preserves the identity when it updates
-a clock field (`time:`, `utc:`, `updated:`, `renewed:`, `timestamp:`, or `heartbeat:`) or a timestamp
-in free text in common UTC formats such as ISO 8601 and `date -u` output. Recording a batch landing
-or first-push time also preserves the identity. A released or taken-over hold is refused when its
+includes the `held/` directory's device, inode and birth time where the filesystem supplies it, and the
+holder's lines. A holder that
+names its owner (`agent:` and/or `branch:`) is identified by its keyed lines alone: a renewal
+preserves the identity when it updates a clock field (`time:`, `utc:`, `updated:`, `renewed:`,
+`timestamp:`, or `heartbeat:`), the reseal holder's `phase:` milestone, or adds a batch landing or
+first-push time, and free text beside those lines never counts. A holder with no owner line has only
+its text to go on, so the whole text minus recognised clock values in common UTC formats such as
+ISO 8601 and `date -u` output identifies it. A released or taken-over hold is refused when its
 identity changes. On filesystems without birth time, an identical holder record and a reused
 directory inode can appear as the same hold. A missing, unreadable or expired hold exits 3.
 Batch members
@@ -805,7 +808,8 @@ Anyone who writes a checker input in the shared checkout, including readiness re
 
 1. Take the landing lock before the landing fetch: run
    `mkdir /mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lock/held`. Success means you hold
-   the lock; write your agent name, branch and UTC time to `held/holder.txt`. If `mkdir` fails,
+   the lock; write `agent:`, `branch:` and a UTC time to `held/holder.txt`, because the keyed
+   `agent:` and `branch:` lines are what identify your hold. If `mkdir` fails,
    read `holder.txt` and clear the directory only if its latest time is more than 90 minutes
    old, otherwise wait five minutes and retry. While you hold it, rewrite the time in
    `holder.txt` at least every 25 minutes, including before each long-job wait; the 90 minutes

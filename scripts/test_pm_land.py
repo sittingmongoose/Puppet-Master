@@ -5088,6 +5088,194 @@ class LandingHoldIdentityTests(unittest.TestCase):
     def renew_holder(self, text):
         self.put(self.held, "holder.tmp", text).replace(self.held / "holder.txt")
 
+    # The spellings the reviews reproduce, with the pair the reviewer recorded where a host's `date` cannot write
+    # one (review ASTRA62MAX B1). `date -u -Ins` is run for real wherever the date command can write its comma
+    # fraction, and the French pair is generated only where the locale exists: on this tool a locale `date -u`
+    # prints month and day names the English clock grammar never matches (review NEONXHIGH, note N2).
+    CLOCK_EPOCHS = (1764698400, 1764699900)
+    CLOCK_SPELLINGS = (
+        ("date -u -Ins", ("-u", "-Ins"), None, r"\d{2}:\d{2}:\d{2},\d+",
+         ("2025-12-02T18:00:00,000000000+00:00", "2025-12-02T18:25:00,000000000+00:00")),
+        ("Odroid 12-hour date -u", ("-u",), None, r"\d{2}:\d{2}:\d{2} [AP]M UTC",
+         ("Tue Dec  1 08:28:16 PM UTC 2026", "Tue Dec  1 08:53:16 PM UTC 2026")),
+        ("French date -u", ("-u",), {"LC_ALL": "fr_FR.UTF-8"}, r"[^\x00-\x7f]",
+         ("mar.  1 déc. 2026 20:28:16 UTC", "mar.  1 déc. 2026 20:53:16 UTC")),
+    )
+
+    def real_clock_pair(self, arguments, env, shape):
+        """The two strings this host's `date` writes 25 minutes apart, or None where it cannot write them."""
+        written = []
+        for epoch in self.CLOCK_EPOCHS:
+            for stamp in (("-d", f"@{epoch}"), ("-r", str(epoch))):
+                try:
+                    result = subprocess.run(["date", *arguments, *stamp], text=True, timeout=60, capture_output=True,
+                                            env={**os.environ, **(env or {})}, check=False)
+                except (OSError, subprocess.SubprocessError):
+                    return None
+                value = result.stdout.strip()
+                if result.returncode == 0 and re.search(shape, value):
+                    break
+            else:
+                return None
+            written.append(value)
+        return (written[0], written[1]) if written[0] != written[1] else None
+
+    def clock_renewals(self):
+        """Each clock spelling as a pair of values a live holder writes under one hold."""
+        renewals = []
+        for label, arguments, env, shape, recorded in self.CLOCK_SPELLINGS:
+            renewals.append((label, *(self.real_clock_pair(arguments, env, shape) or recorded)))
+        return renewals
+
+    def renewal_holders(self):
+        """Honest progress edits of one hold: the clock spellings keyed and unkeyed, and the reseal holder.
+
+        Every one of these kept the identity at the revision before B9 and changed it at `1981dd7e60`, so each
+        route that compares identities refused an honest renewal (review ASTRA62MAX B1 and B2).
+        """
+        renewals = []
+        for label, before, after in self.clock_renewals():
+            renewals.append((f"{label}, unkeyed",
+                             f"agent: fixture\nbranch: {self.branch}\n{before}\n",
+                             f"agent: fixture\nbranch: {self.branch}\n{after}\n"))
+            renewals.append((f"{label}, under utc:",
+                             f"agent: fixture\nbranch: {self.branch}\nutc: {before}\n",
+                             f"agent: fixture\nbranch: {self.branch}\nutc: {after}\n"))
+        then, now = land.iso(land.now_utc() - timedelta(minutes=25)), land.iso()
+        renewals.append(("reseal holder, utc: and phase:",
+                         "agent: codex-reseal\nbranch: plans/governance-reseal-20261019\n"
+                         f"utc: {then}\nphase: first check saved\n",
+                         "agent: codex-reseal\nbranch: plans/governance-reseal-20261019\n"
+                         f"utc: {now}\nphase: first push\n"))
+        return renewals
+
+    def test_verify_accepts_honest_progress_renewals_during_the_witness(self):
+        for label, before, after in self.renewal_holders():
+            with self.subTest(renewal=label):
+                self.write_holder(before)
+
+                def witness_then_renew(host, *args, **kwargs):
+                    result = self.local_verify(host, *args, **kwargs)
+                    self.renew_holder(after)
+                    return result
+
+                output, errors = io.StringIO(), io.StringIO()
+                with (patch.object(land, "ssh", side_effect=witness_then_renew),
+                      redirect_stdout(output), redirect_stderr(errors)):
+                    code = land.main(["verify", "--receipt", str(self.path), "--commit", self.head,
+                                      "--base", self.base])
+                self.assertEqual(code, 0, f"{label}: {errors.getvalue()}")
+                self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
+
+    def test_partial_publish_retry_accepts_honest_progress_renewals(self):
+        nas = self.two_push_urls()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        publish_args = ["publish", "--repo", str(self.shared), "--lease", self.base, "--commit", self.head]
+        hook = nas / "hooks/pre-receive"
+        self.git(nas, "config", "core.hooksPath", str(hook.parent))
+
+        for label, before, after in self.renewal_holders():
+            with self.subTest(renewal=label):
+                for remote in (self.origin, nas):
+                    self.git(remote, "update-ref", land.MAIN_REF, self.base)
+                self.git(self.shared, "fetch", "origin")
+                self.put(nas, "hooks/pre-receive", "#!/bin/sh\nexit 1\n").chmod(0o755)
+                self.write_holder(before)
+                self.issue_lease()
+
+                errors = io.StringIO()
+                with redirect_stderr(errors):
+                    self.assertEqual(land.main(publish_args), 3)
+                self.assertIn("rerun publish with the same arguments", errors.getvalue())
+                self.assertEqual((self.tip(self.origin), self.tip(nas)), (self.head, self.base))
+                self.git(self.shared, "fetch", "origin")
+                with self.assertRaisesRegex(land.Refusal, "shared origin/main differs from the receipt base"):
+                    self.verify()
+
+                hook.unlink()
+                self.renew_holder(after)
+                errors = io.StringIO()
+                with redirect_stdout(io.StringIO()), redirect_stderr(errors):
+                    code = land.main(publish_args)
+                self.assertEqual(code, 0, f"{label}: {errors.getvalue()}")
+                self.assertEqual((self.tip(self.origin), self.tip(nas)), (self.head, self.head))
+
+    def test_rollback_check_accepts_honest_progress_renewals_during_the_path_check(self):
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        tracklist = land.tracklist
+        for label, before, after in self.renewal_holders():
+            with self.subTest(renewal=label):
+                self.write_holder(before)
+
+                def tracklist_then_renew(root, rev):
+                    names = tracklist(root, rev)
+                    self.renew_holder(after)
+                    return names
+
+                with patch.object(land, "tracklist", side_effect=tracklist_then_renew), redirect_stdout(io.StringIO()):
+                    code, errors = self.rollback_check(self.head, self.base)
+                self.assertEqual(code, 0, f"{label}: {errors}")
+
+    def test_holder_identity_binds_the_keyed_owner_lines_and_not_free_text(self):
+        """Review ASTRA62MAX B1: a holder that names its owner is its keyed lines, and its free text is not."""
+        owner = f"agent: fixture\nbranch: {self.branch}\n"
+        for label, before, after in self.clock_renewals():
+            with self.subTest(spelling=label):
+                stable = land.holder_identity_lines(f"{owner}{before}\n")
+                self.assertEqual(stable, [f"agent: fixture", f"branch: {self.branch}"])
+                self.assertEqual(stable, land.holder_identity_lines(f"{owner}{after}\n"))
+                self.assertEqual(land.holder_identity_lines(f"{owner}utc: {before}\n"),
+                                 land.holder_identity_lines(f"{owner}utc: {after}\n"))
+
+    def test_holder_identity_binds_the_progress_keys_only_beside_an_owner_line(self):
+        """Review ASTRA62MAX B2: `phase:` is progress for the four-line reseal holder, and `utc:` above it."""
+        first, second = self.clock_renewals()[0][1:]
+        reseal = ("agent: codex-reseal\nbranch: plans/governance-reseal-20261019\n"
+                  f"utc: {first}\nphase: first check saved\n")
+        self.assertEqual(land.holder_identity_lines(reseal),
+                         land.holder_identity_lines(reseal.replace(first, second).replace("first check saved",
+                                                                                          "first push")))
+        # Without an owner line there is only the text, so `phase:` is part of it, as it was before B9.
+        self.assertNotEqual(land.holder_identity_lines(f"lander: alice\nphase: first check saved\n"),
+                            land.holder_identity_lines(f"lander: alice\nphase: first push\n"))
+
+    def test_holder_identity_binds_every_other_key_beside_an_owner_line(self):
+        """B7's takeover formats: an owner line binds the other keys, even when only one of them changes."""
+        for before, after in (
+            ("agent: alice\nbranch: fix/a", "agent: bob\nbranch: fix/a"),
+            ("agent: alice\nbranch: fix/a", "agent: alice\nbranch: fix/b"),
+            ("agent: alice\nagent: alice\nbranch: fix/a", "agent: alice\nagent: bob\nbranch: fix/a"),
+            ("agent: alice\nbranch: fix/a\npid-start: 2026-12-01T19:00:00Z",
+             "agent: alice\nbranch: fix/a\npid-start: 2026-12-01T19:25:00+00:00"),
+            ("agent: alice\nbranch: fix/a\nbatch-start: 2026-12-01T19:00:00Z",
+             "agent: alice\nbranch: fix/a\nbatch-start: 2026-12-01T19:25:00Z"),
+            ("agent: alice\nbranch: fix/a\ntool: pm-land", "agent: alice\nbranch: fix/a\ntool: other"),
+        ):
+            with self.subTest(before=before):
+                self.assertNotEqual(land.holder_identity_lines(before), land.holder_identity_lines(after))
+
+    def test_holder_identity_keeps_free_text_when_no_owner_line_names_one(self):
+        """The B9 rule still carries a hand holder's text, and its limit: a locale spelling still binds it."""
+        for label, before, after in self.clock_renewals()[:2]:
+            with self.subTest(spelling=label):
+                self.assertEqual(land.holder_identity_lines(f"alice fix/topic {before}\n"), ["alice fix/topic"])
+                self.assertEqual(land.holder_identity_lines(f"alice fix/topic {after}\n"), ["alice fix/topic"])
+        french_before, french_after = self.clock_renewals()[2][1:]
+        self.assertNotEqual(land.holder_identity_lines(f"alice fix/topic {french_before}\n"),
+                            land.holder_identity_lines(f"alice fix/topic {french_after}\n"))
+
+    def test_holder_identity_survives_the_reseal_holder_s_progress_milestone(self):
+        then, now = land.now_utc() - timedelta(minutes=25), land.now_utc()
+        self.write_holder(f"agent: codex-reseal\nbranch: plans/governance-reseal-20261019\n"
+                          f"utc: {land.iso(then)}\nphase: first check saved\n")
+        entry = land.require_held_lock(land.LOCK_DIR, "verify")
+        renewed = self.held / "renewed"
+        renewed.write_text(f"agent: codex-reseal\nbranch: plans/governance-reseal-20261019\n"
+                           f"utc: {land.iso(now)}\nphase: first push\n", encoding="utf-8")
+        os.replace(renewed, self.held / "holder.txt")
+        current = land.require_held_lock(land.LOCK_DIR, "verify")
+        self.assertEqual(land.hold_identity(land.LOCK_DIR, entry), land.hold_identity(land.LOCK_DIR, current))
+
     def test_verify_accepts_common_utc_renewals_during_the_witness(self):
         for label, before, after in self.UTC_RENEWALS:
             with self.subTest(format=label):
@@ -5269,6 +5457,12 @@ class LandingHoldIdentityTests(unittest.TestCase):
             ("agent: alice\nagent: alice", "agent: alice\nagent: bob"),
             ("pid-start: 2026-12-01T19:00:00Z", "pid-start: 2026-12-01T19:25:00+00:00"),
             ("alice: 2026-12-01T19:00:00Z", "bob: 2026-12-01T19:25:00Z"),
+            # Beside an owner line every other key still binds: the takeover changes one of them, not free text.
+            ("agent: alice\nbranch: fix/alice", "agent: bob\nbranch: fix/alice"),
+            ("agent: alice\nbranch: fix/alice", "agent: alice\nbranch: fix/bob"),
+            ("agent: alice\nbranch: fix/alice\ntool: pm-land", "agent: alice\nbranch: fix/alice\ntool: other"),
+            ("agent: alice\nbranch: fix/alice\npid-start: 2026-12-01T19:00:00Z",
+             "agent: alice\nbranch: fix/alice\npid-start: 2026-12-01T19:25:00+00:00"),
         )
         for before, after in formats:
             with self.subTest(before=before):
