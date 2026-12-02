@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28143,
+    "depends_on_edge_count": 28147,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31424,
+    "edge_count": 31428,
     "node_count": 9676,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3281,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T23:00:26Z",
+  "generated_at_utc": "2026-12-02T23:11:43Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -5456,8 +5456,8 @@
         "source_location": {
           "heading": "ATS-403 - Extra testing by risk and claim",
           "heading_level": 3,
-          "heading_line": 16692,
-          "line": 16694,
+          "heading_line": 16695,
+          "line": 16697,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -47951,13 +47951,13 @@
       {
         "actual": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
         "error": "pnc019_source_hash_stale",
-        "expected": "a464a450599ab37ea1957a3ace335d5b5a6aeb3fe4d9be427468a8ae10ee56f7",
+        "expected": "28cd29381d0336af11cd9b89d8f2ad9caf1372e615b5415f2e7c6a4c2721b853",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
         "actual": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
         "error": "pnc019_source_hash_stale",
-        "expected": "7fc3d57690a18d4a4d51d446e506a5cc0cd2e962aaab374fc144e5b30d3a16b3",
+        "expected": "96a6b6de31630956f234f524e24e5f6ec1c75e8f4931d493ac6ac2d43490f266",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -47981,7 +47981,7 @@
       {
         "actual": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
         "error": "pnc019_source_hash_stale",
-        "expected": "e0c17be6f9b0176eb922a28906c0f22c5e7bacb2c881945cf004f04b4961f06c",
+        "expected": "6dc9a7a7739266e3c3c598476a1063d81ddefd07099f963ed7677a253edf3ffb",
         "source_path": "Plans/Progression_Gates.md"
       },
       {

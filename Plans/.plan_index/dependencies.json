@@ -7545,7 +7545,6 @@
     "WN-004",
     "WN-009",
     "WN-017",
-    "TCME-009",
     "ATS-405",
     "PWIZ-124",
     "PWIZ-125",
@@ -7749,6 +7748,7 @@
     "WN-018",
     "EP-3102",
     "PWIZ-128",
+    "TCME-009",
     "MS-200",
     "EP-3104",
     "RAP-025",
@@ -21231,6 +21231,11 @@
       "edge_type": "depends_on",
       "from": "ATS-404",
       "to": "ATS-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "ATS-404",
+      "to": "ATS-005"
     },
     {
       "edge_type": "depends_on",
@@ -87850,6 +87855,11 @@
     {
       "edge_type": "depends_on",
       "from": "PG-062",
+      "to": "PWIZ-128"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PG-062",
       "to": "SSYS-078"
     },
     {
@@ -135315,6 +135325,16 @@
     {
       "edge_type": "depends_on",
       "from": "TCME-009",
+      "to": "PWIZ-117"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "TCME-009",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "TCME-009",
       "to": "TCME-001"
     },
     {
@@ -166803,7 +166823,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T22:57:57Z",
+  "generated_at_utc": "2026-12-02T23:09:17Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -184053,8 +184073,8 @@
       "source_location": {
         "heading": "ATS-403 - Extra testing by risk and claim",
         "heading_level": 3,
-        "heading_line": 16692,
-        "line": 16694,
+        "heading_line": 16695,
+        "line": 16697,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184070,8 +184090,8 @@
       "source_location": {
         "heading": "ATS-404 - Honest results for what Puppet Master builds",
         "heading_level": 3,
-        "heading_line": 16760,
-        "line": 16762,
+        "heading_line": 16764,
+        "line": 16766,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184087,8 +184107,8 @@
       "source_location": {
         "heading": "ATS-405 - Heavy practices stay off by default",
         "heading_level": 3,
-        "heading_line": 16830,
-        "line": 16832,
+        "heading_line": 16838,
+        "line": 16840,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -231585,8 +231605,8 @@
       "source_location": {
         "heading": "EP-3103 - Feature folders, walls and file rules during the build",
         "heading_level": 3,
-        "heading_line": 13104,
-        "line": 13106,
+        "heading_line": 13106,
+        "line": 13108,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -231602,8 +231622,8 @@
       "source_location": {
         "heading": "EP-3104 - A repeated mistake climbs to a stronger guard",
         "heading_level": 3,
-        "heading_line": 13167,
-        "line": 13169,
+        "heading_line": 13175,
+        "line": 13177,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -331304,9 +331324,9 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28143,
+    "depends_on_edge_count": 28147,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31424,
+    "edge_count": 31428,
     "node_count": 9676,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3281,

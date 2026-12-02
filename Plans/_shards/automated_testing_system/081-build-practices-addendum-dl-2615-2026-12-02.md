@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L16605-L16875
+Source lines: L16605-L16883
 
-Source SHA256: `7fc3d57690a18d4a4d51d446e506a5cc0cd2e962aaab374fc144e5b30d3a16b3`
+Source SHA256: `96a6b6de31630956f234f524e24e5f6ec1c75e8f4931d493ac6ac2d43490f266`
 
 ---
 
@@ -34,8 +34,11 @@ canonical_text: >-
   tooling first, research official options when needed (ATS-006), and install a tool only with ATS-007
   authorization. Start a known build on a throwaway profile with separate data and, where the project uses a
   port, its own port. Refuse a wrong profile or target before performing an action. Prove one real user
-  action through the driver and read back its result. A surface with no build or driver yet follows the
-  driver-first route in PWIZ-117.
+  action through the driver and read back its result, and record that one-time proof. An existing driver without
+  a current record of it proves it before any check on its surface relies on it. A surface with no build or driver
+  yet follows the driver-first route in PWIZ-117. A view the product keeps outside automation on purpose, such as a
+  protected sign-in window under ATS-004, is not a missing capability: the driver never drives it, and its checks
+  prove the permitted handoff into it and the return from it.
 
   Keep the feature map and thin driver command that PWIZ-117 names beside the project's checks. The map has
   one entry per user flow with its entry point, steps, telling result, read-back and known traps. Add or correct entries
@@ -116,8 +119,9 @@ canonical_text: >-
   native visual and motion proof.
 
   For a speed claim, name the workload and measure. Measure the unchanged build's own variation first. Run
-  the two builds in alternating runs and count completed work on each. Report a difference inside that
-  variation as inconclusive and report the measures that stayed flat.
+  the two builds in alternating runs on the same workload and count completed work on each. Accept a comparison
+  only when both builds completed equal work, and report a run that completed less as such, never as faster.
+  Report a difference inside that variation as inconclusive and report the measures that stayed flat.
 
   For one named costly concurrency or retry promise, pair a bounded model check or deterministic replay with
   a real counterexample test on the code.
@@ -178,16 +182,20 @@ canonical_text: >-
   prove that cancelled and inconclusive survive the handoff separately. A missing required capability follows
   ATS-402 and the ATS-004 blocker path, which keeps the WorkNode blocked. Keep the check and ordinary WorkNode verification non-passing, and report the check's own
   outcome apart from the work's current state. A valid ATS-005 testing_policy_override that names the exact
-  affected work does not complete it by itself. Only once the controller issues
-  completed_with_approved_verification_exception for otherwise completed work under EP-1120, project it as the
-  separate completion disposition in the WorkNode, feature and summary. Preserve the actual check status and
-  exclude the unrun check from every passed count. If the capability becomes available first, the check runs on
-  the ordinary path and its own result decides the work.
+  affected work does not complete it by itself. Only once the rest of the work is done, its other checks have run
+  and its acceptance dispositions are recorded, mark the affected work
+  completed_with_approved_verification_exception as ATS-005 requires, and project that as the separate completion
+  disposition in the WorkNode, feature and summary. A Goal-bound Workflow reports its own exception decision under
+  EP-1120. Preserve the actual check status and exclude the unrun check from every passed count. If the capability
+  becomes available first, the check runs on the ordinary path and its own result decides the work. If the work is
+  cancelled, report it as cancelled under ATS-027, with the check still holding no passing evidence.
   EP-101 owns the Executor intake and EP-012 owns the verified transition. The user-project gate uses these
   results under PG-062.
 
   Keep raw captures and logs and the files derived from them, including any frame sheets. The TestRunReceipt
-  links both kinds of evidence to the exact tested commit. Use TCME-009 for visual and motion provenance.
+  links both kinds of evidence to the exact tested commit. For a project not under Git (Plans/FileSafe.md#F2-190),
+  that commit means the fixed identity of the tested source and build, such as their hashes, as PWIZ-128 says. Use
+  TCME-009 for visual and motion provenance.
 
   When harness or selector drift causes a check to miss its target, record the harness cause separately from
   a product bug. Leave the product outcome unverified and rerun the check after the harness is repaired.
@@ -196,10 +204,10 @@ canonical_text: >-
   as PWIZ-128 requires.
 gui_related: false
 gui_classification_reason: Defines reporting semantics across existing user-facing surfaces and adds no interface.
-depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120]
+depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120, ATS-005]
 unblocks: []
 acceptance_criteria:
-  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The WorkNode stays blocked until the controller issues the EP-1120 result for the otherwise completed work. Then the exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength."
+  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The WorkNode stays blocked until the rest of its work is done, its other checks have run and its acceptance dispositions are recorded. Then the exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength."
   - "Produce failed, skipped, cancelled and inconclusive checks in one build. Each status stays distinct in the WorkNode, feature and user summary, and none counts as passed."
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
@@ -231,7 +239,7 @@ negative_constraints:
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Progression_Gates.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Executor_Protocol.md#EP-1120
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/FileSafe.md#F2-190
 
 ### ATS-405 - Heavy practices stay off by default
 

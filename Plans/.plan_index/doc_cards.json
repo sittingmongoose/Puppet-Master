@@ -2162,7 +2162,7 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 16875,
+      "line_count": 16883,
       "path": "Plans/Automated_Testing_System.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -2485,7 +2485,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "7fc3d57690a18d4a4d51d446e506a5cc0cd2e962aaab374fc144e5b30d3a16b3",
+      "sha256": "96a6b6de31630956f234f524e24e5f6ec1c75e8f4931d493ac6ac2d43490f266",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 211,
@@ -9109,7 +9109,7 @@
         "future Executor intake",
         "scripts/pm-implementation-readiness.py"
       ],
-      "line_count": 13210,
+      "line_count": 13218,
       "path": "Plans/Executor_Protocol.md",
       "plan_unit_count": 160,
       "plan_unit_ids": [
@@ -9319,7 +9319,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "a464a450599ab37ea1957a3ace335d5b5a6aeb3fe4d9be427468a8ae10ee56f7",
+      "sha256": "28cd29381d0336af11cd9b89d8f2ad9caf1372e615b5415f2e7c6a4c2721b853",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -17887,7 +17887,7 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 3812,
+      "line_count": 3817,
       "path": "Plans/Progression_Gates.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -17966,7 +17966,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "e0c17be6f9b0176eb922a28906c0f22c5e7bacb2c881945cf004f04b4961f06c",
+      "sha256": "6dc9a7a7739266e3c3c598476a1063d81ddefd07099f963ed7677a253edf3ffb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 61,
@@ -23258,7 +23258,7 @@
         "Plans/w3c_test_capture_event_contracts.schema.json",
         "Plans/w3c_test_capture_event_storage_rows.json"
       ],
-      "line_count": 4560,
+      "line_count": 4566,
       "path": "Plans/Test_Capture_and_Motion_Evidence.md",
       "plan_unit_count": 29,
       "plan_unit_ids": [
@@ -23306,7 +23306,7 @@
         "motion_evidence_gap_or_false_certification",
         "raw_derived_identity_or_provenance_fabrication"
       ],
-      "sha256": "491e180ba1912d95998b97ba8b438719fdc9cf985d745501f16e8522ae36ce48",
+      "sha256": "643348c4490aa7cee893d574daea3be486f4a5f10ab895448756cdfbf42c1f1c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 29
@@ -25370,7 +25370,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T22:57:57Z",
+  "generated_at_utc": "2026-12-02T23:09:17Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
