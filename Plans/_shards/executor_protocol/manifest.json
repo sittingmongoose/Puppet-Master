@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-02T16:36:38Z",
+  "generated_at_utc": "2026-12-02T17:29:42Z",
   "index_path": "Plans/_shards/executor_protocol/00-index.md",
-  "index_sha256": "950787b0306b58b237baed017d08b9688d2f2fc05bd3700ef4fcb215bd2737fb",
+  "index_sha256": "68ac98954028e605f54c1db9806942fbc8710f1044d46e5290c624b5a3c956f2",
   "manifest_path": "Plans/_shards/executor_protocol/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/executor_protocol/001-preamble.md",
-      "sha256": "37f1cce322c013b6931f1e17837ec3b6c95d21718139bc8bca644bd7dfc9d4f0",
+      "sha256": "bfa673f04f59cd3bb4beec16bc109fe572894699c33cb94027998204c129a03e",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/executor_protocol/002-canonical-owner-section-requirements.md",
-      "sha256": "73a5ac1dc462e590a258692bd019dff61db4ed3848f6b1c74b8920eb7263579a",
+      "sha256": "d5a6f91c4e8efe69a04ce90887693d4246981bf00a3e63afa6b6f6b195004aac",
       "shard_id": "002",
       "source_line_end": 15,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Purpose and scope",
       "path": "Plans/_shards/executor_protocol/003-0.-purpose-and-scope.md",
-      "sha256": "3083bde50dfaae04dc626e070955a453e354473b7672b0a106d3b2ea42acbcc2",
+      "sha256": "05f9c0162a5e0753d16561695249f99169165d291fafd6c0c3bb0a37b8bfbf88",
       "shard_id": "003",
       "source_line_end": 29,
       "source_line_start": 18,
@@ -35,7 +35,7 @@
     {
       "heading": "1. Role definitions",
       "path": "Plans/_shards/executor_protocol/004-1.-role-definitions.md",
-      "sha256": "6dc5d47d19b00970edcdc084f48a0bfd5e6195647c17e6ae4e0d584acf8e6347",
+      "sha256": "9ea7df4e9f0ea79e308c3a253c185dbcc439adca3e03cd9affe6cd499e356934",
       "shard_id": "004",
       "source_line_end": 77,
       "source_line_start": 31,
@@ -44,7 +44,7 @@
     {
       "heading": "2. Deterministic readiness",
       "path": "Plans/_shards/executor_protocol/005-2.-deterministic-readiness.md",
-      "sha256": "14fd251cf9320771219ef9e33b856a119fddff9e7fc6dfaea8866a907cdef7c7",
+      "sha256": "105700976406f7b26d6f75344f94a6e6911f58cc7d937d277ca46f6592443c53",
       "shard_id": "005",
       "source_line_end": 111,
       "source_line_start": 78,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Canonical status lifecycle",
       "path": "Plans/_shards/executor_protocol/006-3.-canonical-status-lifecycle.md",
-      "sha256": "10ccb17fde3324e0907ceac40a540a9e242f1640fc7a16c953562b362b70a8af",
+      "sha256": "eb4b045d419fff7a7caff8034bcee8c1ddd5d8887bb983240d51936190935172",
       "shard_id": "006",
       "source_line_end": 128,
       "source_line_start": 113,
@@ -62,7 +62,7 @@
     {
       "heading": "4. Auto-marking rule",
       "path": "Plans/_shards/executor_protocol/007-4.-auto-marking-rule.md",
-      "sha256": "72dc937373dd492ce45db898044acaa1ae0bca64106447553e25cb5e2aef6efd",
+      "sha256": "f6e895e793ca07ee91112e255316fbd7f8ec9039f402e614c5c94a208b3844d3",
       "shard_id": "007",
       "source_line_end": 146,
       "source_line_start": 130,
@@ -71,7 +71,7 @@
     {
       "heading": "5. Execution context",
       "path": "Plans/_shards/executor_protocol/008-5.-execution-context.md",
-      "sha256": "94e3f880e20475f6891e66de52f7c4d4f58f8111938d621f4613a2a02e35f3f9",
+      "sha256": "a384d05ca52c6bc9dfe5379556429b1d8f75e9f7dea32ef948199c90107614e0",
       "shard_id": "008",
       "source_line_end": 243,
       "source_line_start": 148,
@@ -80,7 +80,7 @@
     {
       "heading": "6. Overseer dispatch algorithm (deterministic)",
       "path": "Plans/_shards/executor_protocol/009-6.-overseer-dispatch-algorithm-deterministic.md",
-      "sha256": "cb112813f12a057e102d93d46662548f2ae1b35222f12d8652fde54b2691bd96",
+      "sha256": "58f16dbc9548fa284e30d8c8ace899c234428c71a4bdd515a61d96351a3e29ff",
       "shard_id": "009",
       "source_line_end": 269,
       "source_line_start": 244,
@@ -89,7 +89,7 @@
     {
       "heading": "Runtime Scheduler Addendum (2026-03-08)",
       "path": "Plans/_shards/executor_protocol/010-runtime-scheduler-addendum-2026-03-08.md",
-      "sha256": "848b9dc9a0cf562b3fcadfd6d3d804537dca54b82b7096d014e8ad58029fb6e1",
+      "sha256": "fdcbfd638afd0f86eeed7c4b6e486e1f4a9bbbef0b15267014c99ffa28b09d5e",
       "shard_id": "010",
       "source_line_end": 580,
       "source_line_start": 271,
@@ -98,7 +98,7 @@
     {
       "heading": "Runtime Scheduler / Recovery Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/executor_protocol/011-runtime-scheduler-recovery-canonical-alignment-2026-03-09.md",
-      "sha256": "46f9acc1c8fbcdff36e889cf4bd80c38645782ffb2da116eaadc26b36bd4684f",
+      "sha256": "5e925e03b9584e6e8f7b007710e501bcb5aa89c8fe1ce73c8e660ea5d66ea368",
       "shard_id": "011",
       "source_line_end": 738,
       "source_line_start": 581,
@@ -107,7 +107,7 @@
     {
       "heading": "Canonical Runtime Scheduler Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/executor_protocol/012-canonical-runtime-scheduler-canonical-alignment-2026-03-09.md",
-      "sha256": "d5874e9e80a9b6ce1ee509923b40818a9ee1b21c9f009a45624dcaba57c1d5c1",
+      "sha256": "dbacdca213d26afbe64734e7548a028ce4554aa3f3def242953e325418606865",
       "shard_id": "012",
       "source_line_end": 825,
       "source_line_start": 740,
@@ -116,7 +116,7 @@
     {
       "heading": "Unified Runtime Scheduler and Attempt Lifecycle Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/executor_protocol/013-unified-runtime-scheduler-and-attempt-lifecycle-canonical-alignm.md",
-      "sha256": "e79247ae56d07f2489a421558e0d5f5cb0cb77f72197aa3cd34a5fe20370c1c0",
+      "sha256": "22ed567fe9d9bb8d222e367e0a8d477f4e4a89328a6877c153c9792dffbfa24e",
       "shard_id": "013",
       "source_line_end": 876,
       "source_line_start": 826,
@@ -125,7 +125,7 @@
     {
       "heading": "Counter Relationships and Event Ordering Addendum",
       "path": "Plans/_shards/executor_protocol/014-counter-relationships-and-event-ordering-addendum.md",
-      "sha256": "fe6eec0fe859c8f22a8b74ca3c5741e7e477b27762dbfa7f37cda3f29774e830",
+      "sha256": "11686786e96dec741e56ebc81e825ac3cce17fe6d813614e3a09571f16704982",
       "shard_id": "014",
       "source_line_end": 918,
       "source_line_start": 877,
@@ -134,7 +134,7 @@
     {
       "heading": "Execution Context: Worktree Handoff",
       "path": "Plans/_shards/executor_protocol/015-execution-context-worktree-handoff.md",
-      "sha256": "1bfe3221927e73b79f0951c1c62f4babd57b56abfa6427a184d69ebf9379187a",
+      "sha256": "b3d8b098328bda3c842254af4ac389a93c3746e2b2eb1df3071ed1cceb71db58",
       "shard_id": "015",
       "source_line_end": 1000,
       "source_line_start": 920,
@@ -143,7 +143,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/executor_protocol/016-owner-consumer-map.md",
-      "sha256": "b53b27cf9cd8e7a52f3ea7ca3c8a70d5e7ce74d56c9c623601d95edee4ce21c9",
+      "sha256": "ed343bb8512b8ac297cd95234fda5f6a37b9786bfb84b08ead1cae7ce0ed1b19",
       "shard_id": "016",
       "source_line_end": 1006,
       "source_line_start": 1002,
@@ -152,7 +152,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/executor_protocol/017-planunits.md",
-      "sha256": "e22aee017f53d030bea349d493c342883cb4d52374d6faac0259c81040ac2488",
+      "sha256": "e00a6738ae13ce6ccf73c3f5b665a7f1f4024954180fbcde8afe5e8d07262f72",
       "shard_id": "017",
       "source_line_end": 5956,
       "source_line_start": 1008,
@@ -161,7 +161,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/executor_protocol/018-migration-coverage.md",
-      "sha256": "e11acbf6dc0df368a59f8216634eedc890224715386273f82162c5716d31d3df",
+      "sha256": "692f84e63731c3c938629c42440f120105b74830bcefe5a02f844b29c0424dc8",
       "shard_id": "018",
       "source_line_end": 5969,
       "source_line_start": 5957,
@@ -170,7 +170,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-001",
       "path": "Plans/_shards/executor_protocol/019-ledger-compile-addendum-pldg-20260614-001.md",
-      "sha256": "09373cdd690e7d7ddb4a75ed860e21bff8243ec888f046ecf3221085b1af0c17",
+      "sha256": "e34cb3907f78b64f45c7a72106aad522f943f73111d48db81f6898bc97e38a92",
       "shard_id": "019",
       "source_line_end": 6009,
       "source_line_start": 5971,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260615-001",
       "path": "Plans/_shards/executor_protocol/020-ledger-compile-addendum-pldg-20260615-001.md",
-      "sha256": "f4f38e29955dee013aa0ba586a8b064434729d79744d0f7c963f7d6348ee9591",
+      "sha256": "2cc733ffccdcf56f4525ee27738226cdae3f3e9cfd4be60b0f1cb5d4ad5335d8",
       "shard_id": "020",
       "source_line_end": 6092,
       "source_line_start": 6011,
@@ -188,7 +188,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/executor_protocol/021-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "98f6285de1b1db26fd0bc67e793a806f2a0feaf6402f77975eda760c045a76d0",
+      "sha256": "baf0e4f2c59f9372f1dee8b90b48c86ebd56b76a68100d39566f2edb63dacc7f",
       "shard_id": "021",
       "source_line_end": 6158,
       "source_line_start": 6094,
@@ -197,7 +197,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/executor_protocol/022-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "4a2666c539c878eddf625de29fb48258f8dfe1d457960e684c4df367a20b9c1f",
+      "sha256": "2771b942589fe5b13d58b5f675e4bf32df2251c271cabb55cc6a02532c42b007",
       "shard_id": "022",
       "source_line_end": 6468,
       "source_line_start": 6160,
@@ -206,7 +206,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/executor_protocol/023-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "f1079f2f8d9d2048f98e4aab9410cc0305dcbcaa9ff05776983d722f32c3fb93",
+      "sha256": "16c20f2aa66829c13f0b6d89809b707bebe03b051ccfda048c2116ecb8b50ca3",
       "shard_id": "023",
       "source_line_end": 6541,
       "source_line_start": 6471,
@@ -215,7 +215,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/executor_protocol/024-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "c1276c3061517b16c14d033e7c163f6e54f013fef868974f58fb3468900d5c7a",
+      "sha256": "ae48d78c9fefd97bfb034de907e69802c187a9fcb3156538290308d2f0966eae",
       "shard_id": "024",
       "source_line_end": 6680,
       "source_line_start": 6543,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/executor_protocol/025-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "e210b863b4a09f82a88510e5b7c121aa75b66d12849c68a1a2c74fd448e53559",
+      "sha256": "ec570793689847458e90fa2bb86cc57ec101e45dd56bd980707ea8f2e9f619f1",
       "shard_id": "025",
       "source_line_end": 6798,
       "source_line_start": 6682,
@@ -233,7 +233,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/executor_protocol/026-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "71dcb7f581a227cfd7d810781987f21fd7131e6fbe238cefa54b59617d2cb7d3",
+      "sha256": "ade8990e94db805c8342ad9edbce8b14b21d080a32f7b16afcd6c630bf54330c",
       "shard_id": "026",
       "source_line_end": 6893,
       "source_line_start": 6800,
@@ -242,7 +242,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/executor_protocol/027-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "321c7fee63bde6b8e144b8f69a1ef40f94582c72abe9eae41236b5185183f169",
+      "sha256": "e5212a8ce0c2a127ce76bf1c5552e20d0fcb21659d8b011ffa8cb33086df6ece",
       "shard_id": "027",
       "source_line_end": 7271,
       "source_line_start": 6895,
@@ -251,7 +251,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/executor_protocol/028-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "67c74a2155a4d661617e065c84c87f66249ce5ed13a1b9633e011055c7099310",
+      "sha256": "833eeb85939d5903b89f1c5969aa78098bec86ac7d6ac114fdeafd44e5b157db",
       "shard_id": "028",
       "source_line_end": 7310,
       "source_line_start": 7273,
@@ -260,7 +260,7 @@
     {
       "heading": "Known-37 run-start and recovery-unavailable admission",
       "path": "Plans/_shards/executor_protocol/029-known-37-run-start-and-recovery-unavailable-admission.md",
-      "sha256": "ce9f259dfbc7caca12b1913c2834a23a648dcd38c9bf875743a60a46246d3996",
+      "sha256": "95e273236f3b486fab23cb8bb77d54a6f2f1f65ff4c04ba8bbd159fc5baf5e91",
       "shard_id": "029",
       "source_line_end": 7321,
       "source_line_start": 7313,
@@ -269,7 +269,7 @@
     {
       "heading": "Transition In-Flight Safety Addendum (2026-09-05)",
       "path": "Plans/_shards/executor_protocol/030-transition-in-flight-safety-addendum-2026-09-05.md",
-      "sha256": "1fdb863829057d11d0658a091aadaa4b610857884891750a6f38d44ad10fcfec",
+      "sha256": "9a6779f5578c70221a4b1d4d9d2b11139493e264f509c004b669ce3ef3bfaff5",
       "shard_id": "030",
       "source_line_end": 7359,
       "source_line_start": 7323,
@@ -278,7 +278,7 @@
     {
       "heading": "Run-start consumer binding and recovery read boundary - 2026-09-11",
       "path": "Plans/_shards/executor_protocol/031-run-start-consumer-binding-and-recovery-read-boundary-2026-09-11.md",
-      "sha256": "66facb6aeecc73dc062922c13273442c65ccefef709b122703f625f2aff251f9",
+      "sha256": "f2cb63aba652273124ce7dd90874292a0384669bed321ac1f4117a54e5147ebb",
       "shard_id": "031",
       "source_line_end": 8559,
       "source_line_start": 7361,
@@ -287,7 +287,7 @@
     {
       "heading": "EP-122 \u2014 Original successful native lifecycle source and prebirth admission (2026-09-20)",
       "path": "Plans/_shards/executor_protocol/032-ep-122-original-successful-native-lifecycle-source-and-prebirth-.md",
-      "sha256": "54fa265a0d06eb79cfc1227ac31cfaedd2c292e96156f5dfa6890418c74ec113",
+      "sha256": "269db41e62380ba1f1dd509accea6bfa196b27c1d93a7b6d6561e95c0f01c5e5",
       "shard_id": "032",
       "source_line_end": 8658,
       "source_line_start": 8562,
@@ -296,7 +296,7 @@
     {
       "heading": "EP-123 \u2014 Original certified producer source hooks and fresh installation boundary (2026-09-21)",
       "path": "Plans/_shards/executor_protocol/033-ep-123-original-certified-producer-source-hooks-and-fresh-instal.md",
-      "sha256": "c8aacc7b80231aeaab145ea9e0234274994cddfa3fdf801a03a24f219a6dbc03",
+      "sha256": "6287bbd6faaaf38db78b475735209caa37f6f45e693886547288538dac13c67c",
       "shard_id": "033",
       "source_line_end": 8718,
       "source_line_start": 8661,
@@ -305,7 +305,7 @@
     {
       "heading": "EP-124 \u2014 Fresh all_writers.v7 before-birth installation and exact producer prepare.v2; whole native participants, original source acquisition, Q1\u2013Q4 and joint certification lifecycle (2026-09-21)",
       "path": "Plans/_shards/executor_protocol/034-ep-124-fresh-all_writers.v7-before-birth-installation-and-exact-.md",
-      "sha256": "a378dc8eb85047f20b5da1f674119f8befa245923a69774fdb90678909f27da7",
+      "sha256": "fd8801845dcbbd35981e02430470eda07081536290567128f391d5bdd29ea3a2",
       "shard_id": "034",
       "source_line_end": 8796,
       "source_line_start": 8721,
@@ -314,7 +314,7 @@
     {
       "heading": "Assistant turn presentation stream (2026-09-27)",
       "path": "Plans/_shards/executor_protocol/035-assistant-turn-presentation-stream-2026-09-27.md",
-      "sha256": "8d2833d86bb7e6758af316a00b4bd2bd3749c89fef2e86405f5fecda614022d9",
+      "sha256": "ae292c06eefb8ee5e12b7ad0f57db614bd0a5f5f4847674c9896c9c14662b16a",
       "shard_id": "035",
       "source_line_end": 8876,
       "source_line_start": 8798,
@@ -323,7 +323,7 @@
     {
       "heading": "Collaboration helper message in progress (2026-09-27)",
       "path": "Plans/_shards/executor_protocol/036-collaboration-helper-message-in-progress-2026-09-27.md",
-      "sha256": "7c1d63c1987ab8898524778a877961165caf8fc368812c00ca63b9cd678d6a52",
+      "sha256": "39e03857e98bc316e84e86285a7b1141e8ec519a0091e8d8186ca859c75ac4f7",
       "shard_id": "036",
       "source_line_end": 9153,
       "source_line_start": 8878,
@@ -332,7 +332,7 @@
     {
       "heading": "Command payload definitions (DL-333, 2026-11-05)",
       "path": "Plans/_shards/executor_protocol/037-command-payload-definitions-dl-333-2026-11-05.md",
-      "sha256": "40c39e781f03ef19b301092aaeba5dbe725cc74d6dabf499986c5c6a795dca2e",
+      "sha256": "b1c8aeaf09f66051df6861cb3579d06dec1940a90e91c5a4c8967d1465d90ece",
       "shard_id": "037",
       "source_line_end": 10691,
       "source_line_start": 9155,
@@ -341,7 +341,7 @@
     {
       "heading": "EP-210 \u2014 attempt.completed prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/038-ep-210-attempt.completed-prepared-event-authority-contract.md",
-      "sha256": "5239b350de9a1a7bf0839433d0d2806935334cc382819dfbc01a4460b64decf3",
+      "sha256": "f5a661525f372bfd4488fa3811d8bfda86c5eaca9794303f884eb89deb4b6010",
       "shard_id": "038",
       "source_line_end": 10801,
       "source_line_start": 10694,
@@ -350,7 +350,7 @@
     {
       "heading": "EP-211 \u2014 attempt.started prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/039-ep-211-attempt.started-prepared-event-authority-contract.md",
-      "sha256": "97b28b2c50c3d6f6f465130c4a335a6e1b8110f08139d3ccc2ecd151b459ae55",
+      "sha256": "d3e4f8615329c4f8f53cadd8acb8dac3856e76f1f97238f0b1cd50ecdf94492b",
       "shard_id": "039",
       "source_line_end": 10909,
       "source_line_start": 10804,
@@ -359,7 +359,7 @@
     {
       "heading": "EP-212 \u2014 node.blocked prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/040-ep-212-node.blocked-prepared-event-authority-contract.md",
-      "sha256": "bd0f42e837370f1ef17b243847e911168fe62e8acf7ec5dcd6641cf064f2f287",
+      "sha256": "52352de00ab38baf77e0d3be8def0d804b7d12ceceea8f138bc04ee9ae86d542",
       "shard_id": "040",
       "source_line_end": 11020,
       "source_line_start": 10912,
@@ -368,7 +368,7 @@
     {
       "heading": "EP-213 \u2014 node.completed prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/041-ep-213-node.completed-prepared-event-authority-contract.md",
-      "sha256": "7467827441275f1d5a13c1f5ea65e38567c613b966030ef405be1f080c6778fe",
+      "sha256": "55922822421552f95d352f88a206741bda5daeaf33fc871b601206038e75a2e9",
       "shard_id": "041",
       "source_line_end": 11122,
       "source_line_start": 11023,
@@ -377,7 +377,7 @@
     {
       "heading": "EP-214 \u2014 node.started prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/042-ep-214-node.started-prepared-event-authority-contract.md",
-      "sha256": "5e21170a9688ff14b5191bd5678fc2390c1e4fcf844b0339917e36d6e07ac6c8",
+      "sha256": "79a7e8aacc096d47e9db89666fa228f7acb73dea10b569e75b4e9106a1f6b089",
       "shard_id": "042",
       "source_line_end": 11221,
       "source_line_start": 11125,
@@ -386,7 +386,7 @@
     {
       "heading": "EP-215 \u2014 node.unblocked prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/043-ep-215-node.unblocked-prepared-event-authority-contract.md",
-      "sha256": "27bfcf2f510f627b5db2cbc4453022cd05219e609fc2522d5e27e1817bb189ac",
+      "sha256": "adcdda2f14967001c7bfd0fe3a7ddb6fc8b7305bf14d099379680a10629aea17",
       "shard_id": "043",
       "source_line_end": 11320,
       "source_line_start": 11224,
@@ -395,7 +395,7 @@
     {
       "heading": "EP-216 \u2014 plan.decomposition_degraded prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/044-ep-216-plan.decomposition_degraded-prepared-event-authority-cont.md",
-      "sha256": "4707d005a0f4320f8f9892e4ece654090610e118a1eb899d47619d43bc353220",
+      "sha256": "b116c6e02cb388edfd5806dccab0193e8aa8930a8c29b21143b36d75a4854e39",
       "shard_id": "044",
       "source_line_end": 11415,
       "source_line_start": 11323,
@@ -404,7 +404,7 @@
     {
       "heading": "EP-217 \u2014 remediation.resolved prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/045-ep-217-remediation.resolved-prepared-event-authority-contract.md",
-      "sha256": "58c3465abb43af48e9be0b07658c3cb264eee5b710eda72aee4e87546beb8f25",
+      "sha256": "5bf0c5118bacf3f965c6223bdf9cee235c96c59def4dd1cd95c67590e03f0b0d",
       "shard_id": "045",
       "source_line_end": 11522,
       "source_line_start": 11418,
@@ -413,7 +413,7 @@
     {
       "heading": "EP-218 \u2014 remediation.spawned prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/046-ep-218-remediation.spawned-prepared-event-authority-contract.md",
-      "sha256": "6d82d70ac6a88a90b4cc82e61e9be1e7f76dd053bbc2a5f927cbb46a5c1ead32",
+      "sha256": "56b56d81b2e11dcd0f5a37b7c823348c535f784902b0ede4b3a0f1de063d02fc",
       "shard_id": "046",
       "source_line_end": 11626,
       "source_line_start": 11525,
@@ -422,7 +422,7 @@
     {
       "heading": "EP-219 \u2014 run.completed prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/047-ep-219-run.completed-prepared-event-authority-contract.md",
-      "sha256": "c211aaba5d94472e6187cca1a8bcd1316b81cfe78d5abc48f6615a28fd56888d",
+      "sha256": "a2284eafac7da077defcd06a9753407579a17f39c99e87c386839d083b6d8581",
       "shard_id": "047",
       "source_line_end": 11721,
       "source_line_start": 11629,
@@ -431,7 +431,7 @@
     {
       "heading": "EP-220 \u2014 run.graph_integrity_failed prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/048-ep-220-run.graph_integrity_failed-prepared-event-authority-contr.md",
-      "sha256": "3f45096bf09befb8b43958f72f4f1e2d9d1ba935197b33f8282a1fbdc7b242d7",
+      "sha256": "62de37948e85f1faff1149bdd0134ba895bcbbb965125fe12ff376557c5f7e3c",
       "shard_id": "048",
       "source_line_end": 11815,
       "source_line_start": 11724,
@@ -440,7 +440,7 @@
     {
       "heading": "EP-221 \u2014 run.node_backoff_expired prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/049-ep-221-run.node_backoff_expired-prepared-event-authority-contrac.md",
-      "sha256": "80ea5acdc65bbacb71e2fa481e0f726abf73e897eaab44425117264f80fd1dd5",
+      "sha256": "2dd368d018fb71b496fd5e72321d33a671ae9d945668a8787c1d4a376decf279",
       "shard_id": "049",
       "source_line_end": 11922,
       "source_line_start": 11818,
@@ -449,7 +449,7 @@
     {
       "heading": "EP-222 \u2014 run.node_backoff_started prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/050-ep-222-run.node_backoff_started-prepared-event-authority-contrac.md",
-      "sha256": "7724ef3f65f1656d98caff9afb1b9672a29ec4c3b6deb59364b160d85a24d560",
+      "sha256": "5821cae33766bda4394fcd5af470c78fcb215b1ffb77dc5e58844d455e12af92",
       "shard_id": "050",
       "source_line_end": 12031,
       "source_line_start": 11925,
@@ -458,7 +458,7 @@
     {
       "heading": "EP-223 \u2014 run.node_ready prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/051-ep-223-run.node_ready-prepared-event-authority-contract.md",
-      "sha256": "fda165a9dcfd683df3d66ae648d6ce6dbf02e0ef67ca173b7465965ff94a2f56",
+      "sha256": "3d11772a5d72f18658cb067dac5ba0cd3170fc7cd17b55a21385a2088e1b7736",
       "shard_id": "051",
       "source_line_end": 12127,
       "source_line_start": 12034,
@@ -467,7 +467,7 @@
     {
       "heading": "EP-224 \u2014 run.node_retry_scheduled prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/052-ep-224-run.node_retry_scheduled-prepared-event-authority-contrac.md",
-      "sha256": "0183d298272939664b83b174e68bb66f404aae6f6232b894091cf0edfbc01ba5",
+      "sha256": "1f51bdfa07d88fe52dba604b58426e784369c67a0e4770211bbfb47629151c55",
       "shard_id": "052",
       "source_line_end": 12235,
       "source_line_start": 12130,
@@ -476,7 +476,7 @@
     {
       "heading": "EP-225 \u2014 scheduler.pass prepared Event Authority contract",
       "path": "Plans/_shards/executor_protocol/053-ep-225-scheduler.pass-prepared-event-authority-contract.md",
-      "sha256": "e78ef7b55baf223dd1dcc068fed8281aae6ebe3a20d4319e3f9e3652f5e05d9b",
+      "sha256": "132cf392da2843c02c05a41396fab9e1e022f46b1fd100e5c6af16b64f0317a8",
       "shard_id": "053",
       "source_line_end": 12672,
       "source_line_start": 12238,
@@ -485,7 +485,7 @@
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/executor_protocol/054-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "dd4944c2d2e442d690986f8a50dfb44b75c8612b44347fdc3412ff332d82f7d5",
+      "sha256": "58b6074c446b9e0b1b13a9cc63313acffee2554dc6116749218c1e5c4a5d065b",
       "shard_id": "054",
       "source_line_end": 12836,
       "source_line_start": 12674,
@@ -494,7 +494,7 @@
     {
       "heading": "Event Authority W3F Phase 1 \u2014 Prepared Without Admission (2026-11-05)",
       "path": "Plans/_shards/executor_protocol/055-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md",
-      "sha256": "5516a69e6bae38b335700678991cc3fff8ddb3c3f6e070275565d34204681063",
+      "sha256": "a610875aa349dda114cd9452b38294cbcdb477ff193fbbfc46e75a30ffb1dcbf",
       "shard_id": "055",
       "source_line_end": 12931,
       "source_line_start": 12839,
@@ -503,7 +503,7 @@
     {
       "heading": "Workflow Replan v8 source adoption and writer (PNC-019 lane rv8b, 2026-11-14)",
       "path": "Plans/_shards/executor_protocol/056-workflow-replan-v8-source-adoption-and-writer-pnc-019-lane-rv8b-.md",
-      "sha256": "d60ea2bd5146d6734d0fc396a5ed0b6b7489cf0c8c107e42472f44ebf834d2a4",
+      "sha256": "f4b00c36d6b5e06932a70404a9752d277d4fd8762fef55fced5cfab7158dbab8",
       "shard_id": "056",
       "source_line_end": 13071,
       "source_line_start": 12933,
@@ -513,6 +513,6 @@
   "source": {
     "line_count": 13071,
     "path": "Plans/Executor_Protocol.md",
-    "sha256": "6fcb040a2c5110c1abe5a8afcd06bedd6ef2c79e1826fe4b529c0ae1834b4ba3"
+    "sha256": "92f6db5187ec75f84b3ff1b35f127c7d58fc43d88d6d98b7fc86bec174b441a2"
   }
 }

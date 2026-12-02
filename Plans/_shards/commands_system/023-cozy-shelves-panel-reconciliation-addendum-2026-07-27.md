@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L4380-L4566
+Source lines: L4380-L4567
 
-Source SHA256: `cbeaacdeb61398dcfdfbb6d5be7e79c5d03eff76fd0d37ad5bfc798c8d2dd2de`
+Source SHA256: `670f8bbc6faeeb1f1e06a2cd0227a16383fa788772ddaed6ef51fe8c7ab9fff7`
 
 ---
 
@@ -85,7 +85,8 @@ owner_doc: Plans/Commands_System.md
 canonical_text: >-
   cmd.panel.switch remains a pure view-state command whose controlled destination vocabulary
   is the closed Plans/UI_Command_Catalog.md cmd.panel.switch inventory. Commands consume that inventory
-  by reference and refuse an unknown destination before dispatch. The catalog’s github_actions destination
+  by reference and refuse an unknown destination before dispatch. Catalog examples include
+  docker_manager, source_control and run_debug. The catalog’s github_actions destination
   routes to the provider-neutral repository_automation shell with the exact GitHub automation binding. Panel
   detachment is adjudicated as cmd.panel.undock with cmd.panel.redock as its inverse;
   detach (cmd.panel.detach) is a recorded compatibility alias of cmd.panel.undock, never a

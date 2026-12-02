@@ -2,9 +2,9 @@
 
 Source: `Plans/Crosswalk.md`
 
-Source lines: L568-L3240
+Source lines: L568-L3241
 
-Source SHA256: `8cc0d9da42f40ed745431c14cf442d61c06df328694db1edc03dd733caa3da04`
+Source SHA256: `65ab746e99f51d25f6040a0ca54411b57ad7998eb9541dabce8246e902311de7`
 
 ---
 
@@ -1841,9 +1841,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  FinalReviewGate routes final-review-only Multi-Pass Review through PRDB-014 and
-  interview-subagent-integration for workflow and storage-plan for artifact taxonomy
-  and restore semantics. It is enabled only when all bundle docs are Approved/Done
+  FinalReviewGate governs the explicit final Multi-Pass Review under section 3.16.
+  PRDB-014 governs targeted revision of open annotations before final review.
+  Interview supplies workflow integration and storage-plan owns artifact taxonomy
+  and restore semantics. Final review is enabled only when all bundle docs are Approved/Done
   and no durable annotations remain open, pending Send selection to chat chips
   do not satisfy or bypass it, reruns are explicit, and the gate decision is
   Accept, Reject, or Edit.

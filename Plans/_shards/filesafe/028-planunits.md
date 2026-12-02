@@ -4,7 +4,7 @@ Source: `Plans/FileSafe.md`
 
 Source lines: L3050-L13660
 
-Source SHA256: `2f35e59a36a74c0fa06a569ae15513ca4a801745570f091d3c8d0f23971225da`
+Source SHA256: `cdac4746741be18211fc5d033aa4441f9f66904f2bad7abe094002b7f4cf8758`
 
 ---
 
@@ -3713,7 +3713,7 @@ negative_constraints: []
 compatibility_only_notes:
 - "Compatibility FileSafe snapshot events are emitted only when they map to Contracts-owned safe_point.created / safe_point.restored payload contracts."
 stale_retired_dispositions:
-- "filesafe.blocked, matched rule ids, and resolved path context preserve the old checklist wording. Only the selected per-family schema governs event fields. The blocked projection uses filesafe_blocked."
+- "filesafe.blocked, reason codes, matched rule ids, and resolved path context preserve the old checklist wording. Only the selected per-family schema governs event fields. The blocked projection uses filesafe_blocked."
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/FileSafe.md"
 owner_hints:
@@ -4214,9 +4214,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  All FileSafe-managed file mutations follow INV-017 and section 11.1.2. Stage in the target
-  directory, fsync the staged content, rename, and fsync the affected parent directory before
-  reporting durable success. Fail closed when equivalent directory-entry durability is unavailable.
+  All FileSafe-managed file mutations follow INV-017 and section 11.1.2. In the target directory,
+  use temp -> fsync -> rename -> fsync(parent directory) before reporting durable success.
+  Fail closed when equivalent directory-entry durability is unavailable.
   Direct os.WriteFile-style writes are prohibited for managed mutations.
 gui_related: false
 gui_classification_reason: >-
