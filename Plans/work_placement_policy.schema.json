@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://puppetmaster.local/schemas/work_placement_policy/1.0.0/work_placement_policy.schema.json",
   "title": "SIR-056 placement policy values (static shape only)",
-  "$comment": "Owner: Plans/Shared_Integration_Runtime.md#SIR-056; decision DL-473. This closes values only, not a command, grant, execution context, receipt, storage family, scheduler or native authority path. Dynamic grant/context/command successors, scoring normalization and runtime source/currentness joins remain required. A valid Project policy still needs owner verification of allowed/default membership and complete registration. Historical v1 grants and execution_unit_context 1.0.0 are unchanged.",
+  "$comment": "Owner: Plans/Shared_Integration_Runtime.md#SIR-056 and Plans/Settings_System.md#SSYS-059; decisions DL-473 and DL-2608. These static value definitions preserve original read shapes and add the first versioned scoring calibration. Dynamic authority, readiness and membership must be verified by their owners. Historical grants and execution_unit_context 1.0.0 keep their shapes.",
   "$defs": {
     "placement_mode": {
       "enum": [
@@ -15,7 +15,8 @@
         "balanced",
         "fastest",
         "keep_my_computer_free"
-      ]
+      ],
+      "description": "Stored preset values. A historical keep_my_computer_free value resolves to balanced for new work and stays intact in the original decision."
     },
     "computer_level": {
       "enum": [
@@ -76,7 +77,7 @@
         "has_the_files_already": 0,
         "file_route_speed": 0
       },
-      "description": "Relative Advanced weights; equal nonzero Balanced defaults for CPU, memory, disk and queue, zero for the other measures. Higher queued work scores lower. Preset calibration and score normalization must be versioned before native use; weights never disable gates."
+      "description": "Historical stored relative weights, including fractional and larger nonnegative ratios. Balanced weights CPU, memory, disk and running plus waiting equally."
     },
     "placement_choice": {
       "type": "object",
@@ -261,9 +262,325 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "minimum_cpu_cores": {
+          "type": "number",
+          "minimum": 0
+        },
+        "architectures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required_capability_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "minimum_vram_gb": {
+          "type": "number",
+          "minimum": 0
         }
       },
-      "description": "Task minimums constrain eligibility; tasks cannot supply levels, presets or priority weights. Resource observations, floors, leases and evidence remain governor-owned."
+      "description": "Task minimums constrain eligibility. Required capability refs may identify tools, SDKs, container runtimes and virtualization capabilities. The owner verifies each minimum for the actual work. Work kind and score come from SIR-056 and owner evidence."
+    },
+    "active_auto_preset": {
+      "enum": [
+        "balanced",
+        "fastest"
+      ]
+    },
+    "auto_weight_slider_save": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "free_cpu": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "free_memory_gb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "free_disk_gb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "queued_work": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "gpu_headroom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "has_the_files_already": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "file_route_speed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "free_cpu",
+        "free_memory_gb",
+        "free_disk_gb",
+        "queued_work",
+        "gpu_headroom",
+        "has_the_files_already",
+        "file_route_speed"
+      ]
+    },
+    "work_kind": {
+      "enum": [
+        "light",
+        "build",
+        "screen",
+        "quiet_check"
+      ]
+    },
+    "computer_work_kind_override": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "$ref": "#/$defs/computer_level"
+        },
+        "cap": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "minProperties": 1
+    },
+    "computer_work_kind_overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/computer_work_kind_override"
+        },
+        "build": {
+          "$ref": "#/$defs/computer_work_kind_override"
+        },
+        "screen": {
+          "$ref": "#/$defs/computer_work_kind_override"
+        },
+        "quiet_check": {
+          "$ref": "#/$defs/computer_work_kind_override"
+        }
+      }
+    },
+    "computer_resource_floors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "memory_gb": {
+          "type": "number",
+          "minimum": 0
+        },
+        "disk_gb": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "computer_in_use": {
+      "enum": [
+        "carry_on",
+        "use_it_less",
+        "hands_off"
+      ]
+    },
+    "allowed_computers_policy": {
+      "enum": [
+        "explicit",
+        "all_my_computers"
+      ]
+    },
+    "scoring_calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_id": {
+          "const": "pm.work_placement.scoring_calibration.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "normalization": {
+          "const": {
+            "need_multiplier": 4,
+            "bytes_per_gb": 1000000000,
+            "file_route_sample_bytes": 4194304,
+            "file_route_full_score_ms": 50,
+            "score_max_basis_points": 10000,
+            "rounding": "nearest_half_up"
+          }
+        },
+        "preset_weights": {
+          "const": {
+            "balanced": {
+              "free_cpu": 1,
+              "free_memory_gb": 1,
+              "free_disk_gb": 1,
+              "queued_work": 1,
+              "gpu_headroom": 0,
+              "has_the_files_already": 0,
+              "file_route_speed": 0
+            },
+            "fastest": {
+              "free_cpu": 3,
+              "free_memory_gb": 0,
+              "free_disk_gb": 0,
+              "queued_work": 0,
+              "gpu_headroom": 0,
+              "has_the_files_already": 0,
+              "file_route_speed": 2
+            }
+          }
+        },
+        "starting_needs": {
+          "const": {
+            "light": {
+              "cpu_cores": 0.5,
+              "memory_gb": 0.5,
+              "disk_gb": 0.5
+            },
+            "build": {
+              "cpu_cores": 2,
+              "memory_gb": 2,
+              "disk_gb": 2
+            },
+            "screen": {
+              "cpu_cores": 1,
+              "memory_gb": 2,
+              "disk_gb": 2
+            },
+            "quiet_check": {
+              "cpu_cores": 2,
+              "memory_gb": 4,
+              "disk_gb": 2
+            }
+          }
+        },
+        "learning": {
+          "const": {
+            "maximum_completed_runs": 20,
+            "nearest_rank_percentile": 90
+          }
+        },
+        "floors": {
+          "const": {
+            "memory_fraction": 0.2,
+            "memory_min_gb": 1,
+            "memory_max_gb": 6,
+            "disk_fraction": 0.05,
+            "disk_min_gb": 5,
+            "disk_max_gb": 50
+          }
+        },
+        "concurrency": {
+          "const": {
+            "light_gb_per_slot": 2,
+            "build_cores_per_slot": 4,
+            "quiet_check_cap": 1
+          }
+        },
+        "observations": {
+          "const": {
+            "maximum_age_ms": 15000,
+            "pressure_window_seconds": 60,
+            "quiet_window_seconds": 300,
+            "quiet_cpu_wait_below": 0.05,
+            "cpu_pressed_wait_at_or_above": 0.1,
+            "cpu_overloaded_wait_at_or_above": 0.4,
+            "cpu_pressed_runnable_ratio_at_or_above": 1,
+            "cpu_overloaded_runnable_ratio_at_or_above": 1.5,
+            "cpu_busy_steer_at_or_above": 0.95,
+            "usable_memory_exclude_at_or_below": 0.05,
+            "file_wait_demote_at_or_above": 0.2
+          }
+        },
+        "intervals": {
+          "const": {
+            "activity_idle_seconds": 600,
+            "stray_grace_seconds": 30,
+            "waiting_notice_seconds": 300,
+            "paid_idle_notice_seconds": 1800,
+            "timeout_window_seconds": 300,
+            "timeout_minimum_restore_seconds": 60
+          }
+        },
+        "timeout_demotion": {
+          "const": {
+            "timeouts_to_demote": 2,
+            "verified_successes_to_restore": 2
+          }
+        },
+        "warm_build_throughput_min_fraction": {
+          "const": 0.5
+        },
+        "background_fetch": {
+          "const": {
+            "minimum_allowed_computers": 2,
+            "disk_floor_multiplier": 2,
+            "approval_above_gb": 5
+          }
+        },
+        "related_follow_up_minimum_gain_basis_points": {
+          "const": 1000
+        },
+        "rank_order": {
+          "const": [
+            "cost_tier",
+            "ordinary_before_soft_fallback",
+            "health",
+            "effective_work_kind_level",
+            "warm_build",
+            "score",
+            "project_default_computer",
+            "execution_host_id_utf8_ascending"
+          ]
+        }
+      },
+      "required": [
+        "schema_id",
+        "schema_version",
+        "normalization",
+        "preset_weights",
+        "starting_needs",
+        "learning",
+        "floors",
+        "concurrency",
+        "observations",
+        "intervals",
+        "timeout_demotion",
+        "warm_build_throughput_min_fraction",
+        "background_fetch",
+        "related_follow_up_minimum_gain_basis_points",
+        "rank_order"
+      ],
+      "description": "Immutable SIR-056 Auto scoring rule 1.0.0. Owner policy and governor evidence provide per-Computer values, admission and measurements. Any change to this calibration needs a new version."
     }
   }
 }

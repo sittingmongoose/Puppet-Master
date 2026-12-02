@@ -63933,3 +63933,43 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/FinalGUISpec.md#F3-082, ContractName:Plans/FinalGUISpec.md#F3-125, ContractName:Plans/Contracts_V0.md#CV-063, ContractName:Plans/UI_Command_Catalog.md#UCC-108
+
+### DL-2608 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)
+
+```yaml
+plan_unit_id: DL-2608
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 at 4:33 PM EST, Jared answered "Recommend all". AC1, AC5, AU2–AU4, AU6–AU12, AU14 and AU15 took A. AU5 and AU13 took B. For AC5 he added that agent activity can trigger the readings, for example when an agent is playing its game build. Activity caused by Puppet Master's own work never counts as a person.
+
+  AC1 scales headroom to four times the task need and retains disk in Balanced. AC5 uses privacy-safe OS readings and declares the person idle after ten minutes without qualifying signals or on screen lock. AU2 counts running and waiting work against size-aware limits. AU3 keeps four built-in kinds and lets the Computer owner set exceptions and caps. AU4 favors verified warm build resources after the higher ranking rules. AU5 keeps Projects ready by default with a safe, fetch-only scope. AU6 steers using measured pressure and keeps safety guardrails. AU7 ends only Puppet Master's verified strays after the grace period and counts resources until release. AU8 offers a three-way Computer activity choice and retires the third preset for new writes. AU9 scales default floors with the Computer and permits a first idle piece within measured memory safety. AU10 retains intended services with Stop, measured resource charges and paid consent. AU11 admits one piece under soft protections when there's nowhere else safe and authorized. AU12 shares one governor fairly among people and reserves configuration for the owner. AU13 uses paid capacity when free capacity cannot fit or the person chooses it, discloses the choice and notifies after 30 minutes idle. AU14 keeps running work awake on mains, wakes only where authorized, and leaves stopped cloud Computers for the person to start. AU15 shows the one-Computer experience until another Computer is added.
+
+  AC2 uses Fastest CPU to file speed weights 3:2. AC3 saves whole-number Advanced weights from 0 through 10. AC4 keeps the 15-second freshness, 95% CPU and 5% usable memory guardrails, with AU6 pressure and AU11 fallback as specified in SIR-056. AC6 demotes on two attributed timeouts in five minutes, restoring on two distinct verified successes and at least one minute since the last one. AC7 needs a ten-point gain to move an unstarted portable related follow-up at equal higher ranks. DL-473 keeps the original decisions in their historical context. SIR-056 defines pm.work_placement.scoring_calibration.v1 for new placement and preserves historical placements and receipts.
+
+  Draft defaults pending separate confirmation if requested: J2 uses Less often once no higher level can take an immediate fair turn. J6 offers explicit approval of all current and later approved Computers. J7 keeps battery at Less often. J9 notices after five minutes of continuous wait. N8 ranks a still-unknown seat as Build when choosing among multiple eligible Computers, with Light reservation until heavier work is known.
+gui_related: true
+gui_classification_reason: Defines user-visible Computer choices, resource controls, wait notices and explanations.
+depends_on: [DL-473, SIR-056, SSYS-059]
+unblocks: []
+acceptance_criteria:
+- "All sixteen December 1 choices and Jared's own-work exclusion resolve through SIR-056 and SSYS-059."
+- "Five draft defaults remain identifiable for review. Historical placements keep their recorded host and reason."
+validation_surfaces: [Plans/work_placement_policy_fixtures.json, scripts/pm-projects-refresh-contracts.py, scripts/pm-settings-layering-check.py]
+risk_class: placement_policy_and_capacity
+reasoning_tier: high
+context_scope: auto_computer_choice_20261202
+implementation_surfaces: [Plans/Shared_Integration_Runtime.md, Plans/Settings_System.md, Plans/work_placement_policy.schema.json, Plans/settings_inventory.json]
+node_compile_hint: {mode: owner_decision_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+- "share/puppet-master/2026-11-09-settings-feedback/AUTO-CROSSREF.md; SHA-256 f5401f13e33493521202c6ba5c0e88efa0767a2dc19e9e741eb62a3ef02dd81a; Jared 2026-12-01 4:33 PM EST"
+- "share/puppet-master/2026-11-09-settings-feedback/AUTO-CALIBRATION-DRAFT.md; SHA-256 8c945a37bcdedb8b87965e187fc937c484a975c657d931d9ab4edccc3d95c9d5"
+preserved_exact_tokens: [DL-473, "Recommend all", "pm.work_placement.scoring_calibration.v1"]
+negative_constraints:
+- Keep earlier decisions as written and preserve historical placement/attempt identity.
+- Draft defaults do not stand in for separate owner answers.
+- This decision supplies no native readiness or governance certification.
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-473, ContractName:Plans/Shared_Integration_Runtime.md#SIR-056, ContractName:Plans/Settings_System.md#SSYS-059

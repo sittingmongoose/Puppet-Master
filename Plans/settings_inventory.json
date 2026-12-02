@@ -75,7 +75,7 @@
     "planning.verification.goal-replan-events",
     "media.image.model-aliases",
     "general.visual.manage-custom-themes",
-    "general.visual.custom-theme-base"
+    "general.visual.custom-theme-base", "code.execution.in-use-less-often"
   ],
   "provenance": {
     "source_path": "Concepts/pm6-build/sidecar/pm_settings_data.json",
@@ -40147,7 +40147,7 @@
       "label":
         "How Auto chooses",
       "desc":
-        "Balanced weighs free CPU, free memory in GB, free disk and queued work. A Project may override this Everywhere preset. Has the files already is Advanced only, default 0.",
+        "Balanced weighs job-scaled free CPU, memory, disk and running plus waiting work. Fastest favors CPU and file-route speed. A Project may choose its own preset.",
       "type": "select",
       "default": "balanced",
       "scope": [
@@ -40178,13 +40178,11 @@
       },
       "options": [
         "balanced",
-        "fastest",
-        "keep_my_computer_free"
+        "fastest"
       ],
       "option_labels": {
         "balanced": "Balanced",
-        "fastest": "Fastest",
-        "keep_my_computer_free": "Keep my computer free"
+        "fastest": "Fastest"
       }
     },
     {
@@ -40193,7 +40191,7 @@
       "label":
         "Auto weights",
       "desc":
-        "Advanced weight sliders for free CPU, free memory, free disk, GPU headroom, queued work, has the files already and file-route speed. Auto always checks the requirements first.",
+        "Save whole-number weights from 0 to 10. The files-already weight starts at 0. Auto checks requirements first, and Build gives verified warm builds their own preference.",
       "type": "keyvalue",
       "default": {
         "free_cpu": 1,
@@ -40236,13 +40234,13 @@
       "label":
         "How often to use this Computer",
       "desc":
-        "How often Auto uses this Computer. Only when I choose it keeps it out of Auto; you or an allowed agent can choose it for a task.",
+        "Set the default level for this Computer. More options lets you set a different level and limit for a kind of work. An authorized pin can use a Computer set to Only when I choose it.",
       "type": "select",
       "default": "normal",
       "scope": [
         "global"
       ],
-      "tier": "advanced",
+      "tier": "simple",
       "search": [
         "Computer",
         "Auto",
@@ -40279,37 +40277,46 @@
     },
     {
       "id":
-        "code.execution.in-use-less-often",
+        "code.execution.computer-in-use",
       "label":
-        "Use a busy Computer less often",
+        "When someone is using this Computer",
       "desc":
-        "On by default. Someone at the keyboard or battery power makes a Computer count as Less often, without raising Only when I choose it. Visible apps still need their own permission.",
-      "type": "toggle",
-      "default": true,
+        "Choose how protected activity affects Auto. The first interactive Computer starts at Use it less and later interactive Computers ask, with Don't use it preselected. Headless Computers start at Carry on. Puppet Master's own activity never counts as a person.",
+      "type": "select",
+      "default": null,
       "scope": [
         "global"
       ],
-      "tier": "advanced",
+      "tier": "simple",
       "search": [
         "Computer",
         "Auto",
         "where work runs",
-        "placement",
-        "Use a busy Computer less often"
+        "When someone is using this Computer"
       ],
       "layering": {
-        "home": "everywhere",
+        "home": "computer",
         "may_differ_by": [
-          "everywhere"
+          "computer"
         ],
-        "computer_key": null,
+        "computer_key": "execution_host",
         "combine": "most_specific",
         "atomic_group": null,
         "not_offered": {
-          "computer": "same_for_you",
-          "device": "not_about_the_screen",
-          "project": "same_for_you"
+          "everywhere": "about_hardware",
+          "device": "about_hardware",
+          "project": "about_hardware"
         }
+      },
+      "options": [
+        "carry_on",
+        "use_it_less",
+        "hands_off"
+      ],
+      "option_labels": {
+        "carry_on": "Carry on",
+        "use_it_less": "Use it less",
+        "hands_off": "Don't use it while someone is there"
       }
     },
     {
@@ -40318,7 +40325,7 @@
       "label":
         "Where new Project work runs",
       "desc":
-        "Auto chooses an eligible allowed Computer. Chosen pins to the Project default Computer. A person's pin wins unless that person lets agents choose; started work keeps its admitted Computer.",
+        "Auto chooses an eligible allowed Computer. With only one local Computer, show This computer. Chosen pins to the Project default Computer. Started work keeps its admitted Computer.",
       "type": "select",
       "default": "auto",
       "scope": [
@@ -40361,13 +40368,13 @@
       "label":
         "Allowed Computers",
       "desc":
-        "Computers you have allowed for this Project. A build may also use Computers you allow later. Only you can change this list. Adding a new Computer or device still asks, even in YOLO.",
+        "Computers you have approved for this Project. Choose specific Computers or opt into including more Computers you approve for work later. Adding a new Computer or device still asks, even in YOLO.",
       "type": "list",
       "default": [],
       "scope": [
         "project"
       ],
-      "tier": "advanced",
+      "tier": "simple",
       "search": [
         "Computer",
         "Auto",
@@ -40396,7 +40403,7 @@
       "label":
         "Default Computer",
       "desc":
-        "Choose a Computer from this Project's allowed list during setup. Auto uses it when Computers rank equally; Chosen Computer keeps new work there.",
+        "Confirm a Computer from this Project's allowed list during setup. Auto uses it when Computers rank equally and Chosen Computer pins new work there. Setup records the confirmed Computer when there is one.",
       "type": "select",
       "default": null,
       "scope": [
@@ -40424,9 +40431,236 @@
           "device": "about_this_project"
         }
       }
+    },
+    {
+      "id":
+        "code.execution.computer-work-kind-overrides",
+      "label":
+        "Different for some kinds of work",
+      "desc":
+        "Set optional levels and limits for Light, Build, Screen and Needs the Computer to itself. Empty fields use the Computer defaults.",
+      "type": "keyvalue",
+      "default": {},
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "search": [
+        "Computer",
+        "Auto",
+        "where work runs",
+        "Different for some kinds of work"
+      ],
+      "layering": {
+        "home": "computer",
+        "may_differ_by": [
+          "computer"
+        ],
+        "computer_key": "execution_host",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_hardware",
+          "device": "about_hardware",
+          "project": "about_hardware"
+        }
+      }
+    },
+    {
+      "id":
+        "code.execution.computer-resource-floors",
+      "label":
+        "Keep memory and disk free",
+      "desc":
+        "Set decimal GB to keep free on this Computer. Empty fields calculate a floor from installed memory and the Project destination drive.",
+      "type": "keyvalue",
+      "default": {},
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "search": [
+        "Computer",
+        "Auto",
+        "where work runs",
+        "Keep memory and disk free"
+      ],
+      "layering": {
+        "home": "computer",
+        "may_differ_by": [
+          "computer"
+        ],
+        "computer_key": "execution_host",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_hardware",
+          "device": "about_hardware",
+          "project": "about_hardware"
+        }
+      }
+    },
+    {
+      "id":
+        "code.execution.paid-computer",
+      "label":
+        "Costs money while on",
+      "desc":
+        "Cloud claims start with this on. Auto uses a paid Computer only when no free Computer can take the work, or when you choose it. You'll get a notice after 30 idle minutes.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "search": [
+        "Computer",
+        "Auto",
+        "where work runs",
+        "Costs money while on"
+      ],
+      "layering": {
+        "home": "computer",
+        "may_differ_by": [
+          "computer"
+        ],
+        "computer_key": "execution_host",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_hardware",
+          "device": "about_hardware",
+          "project": "about_hardware"
+        }
+      }
+    },
+    {
+      "id":
+        "code.execution.wake-for-work",
+      "label":
+        "Wake this Computer when work needs it",
+      "desc":
+        "Allow ready foreground work to wake this Computer from sleep. A stopped cloud Computer needs you to start it.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "search": [
+        "Computer",
+        "Auto",
+        "where work runs",
+        "Wake this Computer when work needs it"
+      ],
+      "layering": {
+        "home": "computer",
+        "may_differ_by": [
+          "computer"
+        ],
+        "computer_key": "execution_host",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_hardware",
+          "device": "about_hardware",
+          "project": "about_hardware"
+        }
+      }
+    },
+    {
+      "id":
+        "code.execution.allowed-computers-policy",
+      "label":
+        "Which Computers may work on this Project",
+      "desc":
+        "Choose specific Computers or approve all your Computers, including ones you later confirm for work. Each Computer still needs current access to the Project.",
+      "type": "select",
+      "default": "explicit",
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "search": [
+        "Computer",
+        "Auto",
+        "where work runs",
+        "Which Computers may work on this Project"
+      ],
+      "layering": {
+        "home": "project",
+        "may_differ_by": [
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_this_project",
+          "computer": "about_this_project",
+          "device": "about_this_project"
+        }
+      },
+      "options": [
+        "explicit",
+        "all_my_computers"
+      ],
+      "option_labels": {
+        "explicit": "Only computers I pick",
+        "all_my_computers": "All my computers, including ones I add later"
+      }
+    },
+    {
+      "id":
+        "code.execution.keep-project-ready",
+      "label":
+        "Keep this Project ready",
+      "desc":
+        "Fetch approved source on awake free Computers when at least two are allowed, with mains power, an unmetered route and enough free disk. This never starts a build.",
+      "type": "toggle",
+      "default": true,
+      "scope": [
+        "project"
+      ],
+      "tier": "advanced",
+      "search": [
+        "Computer",
+        "Auto",
+        "where work runs",
+        "Keep this Project ready"
+      ],
+      "layering": {
+        "home": "project",
+        "may_differ_by": [
+          "project"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "about_this_project",
+          "computer": "about_this_project",
+          "device": "about_this_project"
+        }
+      }
     }
   ],
   "compatibility_reads": {
+    "code.execution.in-use-less-often": {
+      "replacement_ids": [
+        "code.execution.computer-in-use"
+      ],
+      "read_rule": "An explicit legacy true reads as Use it less and false as Carry on on an existing Computer without a newer own choice. Battery still counts as Less often. Keep historical choices in their receipts.",
+      "write_policy": "omit_retired_key",
+      "search_policy": "explain_retirement",
+      "transfer_policy": "omit_with_notice",
+      "label": "Use a busy Computer less often",
+      "search": [
+        "placement",
+        "someone is using this Computer",
+        "keep my computer free"
+      ]
+    },
     "general.visual.manage-custom-themes": {
       "replacement_ids": [],
       "read_rule": "DL-2607 (Jared, 2026-11-28) removes the custom-theme Settings buttons and custom theme files from the product. Read only for historical inspection; no custom theme file is scanned, created, imported or exported.",

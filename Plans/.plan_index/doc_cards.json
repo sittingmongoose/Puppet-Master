@@ -7062,9 +7062,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 772,
-        "True": 240
+        "True": 241
       },
-      "heading_count": 1252,
+      "heading_count": 1253,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7195,6 +7195,7 @@
         "Plans/storage_value_registry.schema.json",
         "Plans/touch_closure.json",
         "Plans/usage-feature.md",
+        "Plans/work_placement_policy.schema.json",
         "reports/event-authority-20260911/admission-records",
         "reports/event-authority-20260911/admission-records/coordination.agent_registered.json",
         "reports/event-authority-20260911/step-09-procedure-20260924.md",
@@ -7215,9 +7216,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 63935,
+      "line_count": 63975,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1012,
+      "plan_unit_count": 1013,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8230,7 +8231,8 @@
         "DL-696",
         "DL-2605",
         "DL-2606",
-        "DL-2607"
+        "DL-2607",
+        "DL-2608"
       ],
       "reasoning_tiers": [
         "high",
@@ -8368,6 +8370,7 @@
         "permanent_repository_format_chosen_without_evidence",
         "persona_registry_gap",
         "placement_authority_and_duplicate_effects",
+        "placement_policy_and_capacity",
         "plan_card_layout_drift",
         "platform_capability_cardinality_scope_drift",
         "platform_capability_catalog_deferral_drift",
@@ -8440,15 +8443,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "89bf7136f2424a7315a719881282d5c16acff061976961db5637db0ac14bea9b",
+      "sha256": "5870f4e06fa592638083ba1c5b2bc23d39d1d3d6ed6bbcfdb9525071dfb8ae27",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1012
+        "accepted": 1013
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 896,
+        "decision": 897,
         "decision_record": 24,
         "requirement": 91
       },
@@ -8480,6 +8483,7 @@
         "Plans/source_control_contract_fixtures.json",
         "Plans/source_control_contracts.schema.json#/$defs/source_control_command_disabled_reason",
         "Plans/source_control_event_storage_rows.json",
+        "Plans/work_placement_policy_fixtures.json",
         "Settings Theme and scheme controls, title-bar quick switch, Project reload and Auto OS appearance changes.",
         "exact Case L 76-decision set-equality check",
         "exact supplemental nine-packet set-equality check",
@@ -8565,6 +8569,7 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-new-contracts-verify.py",
         "scripts/pm-plan-index.py",
+        "scripts/pm-projects-refresh-contracts.py",
         "scripts/pm-s3bo-check.py",
         "scripts/pm-settings-layering-check.py",
         "scripts/pm-shared-runtime-storage-materialize.py",
@@ -20566,7 +20571,7 @@
         "future shared Rust interface model and sole owner services; no implementation claimed",
         "future typed Settings owner projections"
       ],
-      "line_count": 5883,
+      "line_count": 5888,
       "path": "Plans/Settings_System.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -20691,7 +20696,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "21e331a5d42867370bc34ef4bafd192e62af2f50012943e6f22dab8bb1f5c375",
+      "sha256": "e93cedc8e681cbec76fe93cfed62b24c4b9ef5955235f39abca79d8f6ca1e553",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -20866,7 +20871,7 @@
         "future owner-local UI controllers",
         "tests"
       ],
-      "line_count": 3548,
+      "line_count": 3606,
       "path": "Plans/Shared_Integration_Runtime.md",
       "plan_unit_count": 58,
       "plan_unit_ids": [
@@ -20991,7 +20996,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "b3304959d054675e4bf654a6cbe5dbe1f96da9052775f550b335244ae9e75c03",
+      "sha256": "2deb08d85b134a445e740af157bd479f7d570cbcabed2401104074c4ffc5b86a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -21091,6 +21096,7 @@
         "Plans/touch_closure.json",
         "Plans/ui_command_response.schema.json",
         "Plans/ui_command_response_fixtures.json",
+        "Plans/work_placement_policy_fixtures.json",
         "Plans/working_notebook_contract_fixtures.json",
         "Usage attribution tests",
         "activation",
@@ -21117,11 +21123,11 @@
         "future inventory-generation",
         "future macOS Apple-Silicon and Low-Power tests",
         "future multi-Project/multi-Client coalescing matrix",
+        "future native admission/ranking/recovery evidence",
         "future native command acknowledgement",
         "future native startup and whole-process-tree performance captures",
         "future native-Windows-without-WSL tests",
         "future ownership-maintenance positive/negative fixtures",
-        "future placement gate/ranking/pin/recovery fixtures",
         "future public unauthenticated",
         "future target-specific capture and tracing receipts",
         "generation invalidation tests",
@@ -25327,7 +25333,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T02:12:10Z",
+  "generated_at_utc": "2026-12-02T05:50:01Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25336,12 +25342,12 @@
     "docs_without_plan_units": 0,
     "gui_related_counts": {
       "False": 5694,
-      "True": 3947
+      "True": 3948
     },
-    "plan_unit_count": 9641,
+    "plan_unit_count": 9642,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9358,
+      "accepted": 9359,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25375,7 +25381,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 919,
+      "decision": 920,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
