@@ -28,11 +28,14 @@ export function paintedLookHeld(name, got) {
 }
 
 export function appOpenUrl(pageUrl, { onboarding = false, query = '', stamp = Date.now(), count = 1 } = {}) {
-	const hashAt = String(pageUrl).indexOf('#');
-	const base = hashAt < 0 ? String(pageUrl) : String(pageUrl).slice(0, hashAt);
-	const hash = hashAt < 0 ? '' : String(pageUrl).slice(hashAt);
-	const sep = base.includes('?') ? '&' : '?';
-	return `${base}${sep}cb=${stamp}-${count}${onboarding ? '' : '&o55=off'}${query ? '&' + query : ''}${hash}`;
+	const url = new URL(pageUrl);
+	const extra = new URLSearchParams(query);
+	url.searchParams.set('cb', `${stamp}-${count}`);
+	if (!onboarding) url.searchParams.set('o55', 'off');
+	else if (extra.has('o55')) url.searchParams.set('o55', extra.get('o55'));
+	extra.delete('o55');
+	for (const [name, value] of extra) url.searchParams.append(name, value);
+	return url.href;
 }
 
 export default (ctx) => {

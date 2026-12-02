@@ -23,3 +23,21 @@ test('onboarding opens keep their explicit query and no forced o55 off', () => {
 	assert.equal(got, 'file:///tmp/page.html?cb=9-4&o55=fresh#frag');
 	assert.equal(new URL(got).searchParams.get('o55'), 'fresh');
 });
+
+test('normal opens replace all inherited o55 values with off', () => {
+	const page = 'file:///tmp/page.html?o55=fresh&x=1&%6F55=screen%3Dwelcome#frag';
+	const got = new URL(appOpenUrl(page, { query: 'o55=fresh&x=2', stamp: 10 }));
+	assert.deepEqual(got.searchParams.getAll('o55'), ['off']);
+	assert.deepEqual(got.searchParams.getAll('x'), ['1', '2']);
+	assert.equal(got.hash, '#frag');
+});
+
+test('an explicit onboarding query replaces the inherited o55 value', () => {
+	const page = 'file:///tmp/page.html?o55=off&x=1#frag';
+	const got = new URL(appOpenUrl(page, { onboarding: true, query: 'o55=screen=welcome' }));
+	assert.deepEqual(got.searchParams.getAll('o55'), ['screen=welcome']);
+	assert.equal(got.searchParams.get('x'), '1');
+	assert.equal(got.hash, '#frag');
+	const implicit = new URL(appOpenUrl(page, { onboarding: true }));
+	assert.equal(implicit.searchParams.get('o55'), 'off');
+});
