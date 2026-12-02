@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L2146-L2196
+Source lines: L2146-L2199
 
-Source SHA256: `e7cd769dd2056d51dab9c649bfff00cd7b40de91d0f6725fbe840305e9b1709a`
+Source SHA256: `3a8c8783cc6034d2e54ba16b3433a441fe38eb9cc73b9ffe59ca025cfc00f0d3`
 
 ---
 
@@ -20,17 +20,20 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/PRD_Builder.md
 canonical_text: >-
-  PRD Builder keeps the user's request in the user's exact words. Each chat message and each imported source keeps its
-  text unchanged in the PRD ledger with its source identity and SHA-256, and PRD atoms point to that text instead of
-  replacing it. The same text given by chat and given by import yields the same preserved text and the same hash,
-  and the Approved PRD Pack carries the preserved text to Planning Wizard (Plans/Planning_Wizard.md#PWIZ-113). PRD
-  acceptance criteria (AC-001 and the like, PRDB-004) state, in the user's terms, what a user does and what they see
-  when it works; Planning Wizard completes them into PWIZ-113's four-part acceptance items. Discovery questions
-  (PRDB-003) are product questions: PRD Builder never asks the user to make a technical choice, which Planning Wizard
-  settles without the user (PWIZ-115), and a technical constraint the user states is recorded in the user's words.
-  Wonderer's leads and other exploratory output become PRD requirements only when the user accepts them in the PRD
-  conversation, recorded as that user's answer (PWIZ-116); a requirement whose only source is exploratory output is
-  not carried into the Approved PRD Pack.
+  PRD Builder keeps the user's request in the user's exact words. It stores the text of each chat message and imported
+  source unchanged in the PRD ledger, with its source identity and SHA-256. PRD atoms point to the preserved text. The
+  same text supplied by chat and by import has the same preserved text and hash. The Approved PRD Pack carries the
+  preserved text to the Planning Wizard under Plans/Planning_Wizard.md#PWIZ-113.
+
+  Acceptance criteria in the PRD, such as AC-001 under PRDB-004, say in the user's terms what a user does and what
+  they see when it works. The Planning Wizard completes each as an acceptance item with the four parts in PWIZ-113.
+  PRD Builder's discovery questions under PRDB-003 are about the product. PRD Builder never asks the user to make a
+  technical choice. The Planning Wizard settles technical choices without the user under PWIZ-115. If the user states
+  a technical constraint, PRD Builder records it in the user's words.
+
+  Wonderer's leads and other exploratory output become PRD requirements only if the user accepts them during the PRD
+  conversation. Record that acceptance as the user's answer under PWIZ-116. The Approved PRD Pack excludes
+  requirements sourced only from exploratory output.
 gui_related: false
 gui_classification_reason: Ledger and handoff rules behind the existing PRD Builder workspace; no new control or GUI state.
 depends_on: [DL-2615, PRDB-002, PRDB-003, PRDB-004, PRDB-005, PWIZ-113, PWIZ-115, PWIZ-116]
@@ -48,7 +51,7 @@ implementation_surfaces: [Plans/PRD_Builder.md, Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
 preserved_exact_tokens:
   - "exact words"
 negative_constraints:

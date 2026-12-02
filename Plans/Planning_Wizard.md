@@ -5262,7 +5262,7 @@ ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-012, ContractName:Plans/
 
 ## Build practices owner addendum (DL-2615, 2026-12-02)
 
-Jared asked on 2026-12-02 that the build practices from that day's research be used by Puppet Master "for users out of the box", that "All of these changes will also need to be baked in the planning wizard flow", and then that the planning flow carry the verification practices as well: "Most of it gets used from the start." Plans/Decision_Log.md#DL-2615 records his words. The units below are the Planning Wizard's part of all of them, items A1 to A13 of the build-practices handoff and its six testing stages: what the wizard asks, what it records in the plan, and what it sets by default for the software Puppet Master builds for a user. PWIZ-123 is the plan's verification section, which says from the first draft what the user's project will be checked against and how. The machinery that runs the checks belongs to the owner documents each unit names. These units apply to plans the Planning Wizard writes. They do not rewrite this repository's own Plans, and they create no WorkNodes, NodeSeeds, executable queues or implementation files.
+On 2026-12-02, Jared asked Puppet Master to use that day's research on build practices "for users out of the box". He said that "All of these changes will also need to be baked in the planning wizard flow". He then asked for the planning flow to include the verification practices too, saying "Most of it gets used from the start." Plans/Decision_Log.md#DL-2615 records his words. These units cover the Planning Wizard's part of items A1 to A13 in the build practices handoff and all six testing stages. They say what the wizard asks, what it records and which defaults it uses for software Puppet Master builds for a user. PWIZ-123 defines the plan's verification section. From the first draft, that section says what the user's project will be checked against and how. Each unit names the owner documents for the machinery that runs its checks. These units apply to plans the Planning Wizard writes. This repository's own Plans are outside their scope. The units create no WorkNodes, NodeSeeds, executable queues or implementation files.
 
 ### PWIZ-113 - The User's Words, The Restated Goal, And Acceptance Items Through The Real Surface
 
@@ -5272,34 +5272,39 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The PlanningRun keeps the user's request in the user's exact words. The text of each request message, imported
-  document or handoff seed is stored unchanged with its source identity and SHA-256, and planning records point to
-  that text instead of replacing it with a paraphrase. The preserved text is exactly what the user gave, so the same
-  text given by chat and given by import yields the same preserved text and the same hash; only the source identity
-  differs. Under the user's words the plan opens with
-  one or two plain lines that state what the planning run takes the goal to be and how the user will know it is done.
-  They are visible from the plan's first topic onward, they ask the user nothing, and they need no acknowledgment. A
-  correction the user makes to them is a user planning answer under PWIZ-004 and PWIZ-005.
+  The PlanningRun keeps the user's request in the user's exact words. It stores the text of each request message,
+  imported document or handoff seed unchanged, with its source identity and SHA-256. Planning records point to that
+  preserved text. The same text supplied by chat and by import has the same preserved text and hash. Only the source
+  identity differs.
 
-  Each acceptance criterion in a plan the Planning Wizard writes is an acceptance item with a stable id and four
-  labelled parts. Action: what a user does, through the product's real surface; where the work has no screen, the
-  command, call or file a user of it uses. Result: what is seen when it works, and how a broken build differs.
-  Second look: a reading that only the promised behaviour can satisfy, such as reading the value again after closing
-  and reopening the product, in a fresh session or profile, or through another surface, so that a build that keeps the
-  value only in a cache, or shows a success message with no saved record behind it, fails. Still works: what must
-  keep working beside it. A bug item's Action is the steps of the report, and its Result says what is seen once it is
-  fixed and names the symptom its check shows on the unfixed build. An item with nothing a user can see, such as a refactor, says so under Action; its
-  Result is the behaviour that must stay the same, and its Second look reads that behaviour a second way. An item
-  that claims speed names its workload and its measure under Result, and PWIZ-120 states how it is measured.
+  The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
+  goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
+  ask the user nothing and require no acknowledgment. A user correction to these lines counts as a user planning
+  answer under PWIZ-004 and PWIZ-005.
 
-  An acceptance item that lacks its Action, Result or Second look is a requirement without acceptance criteria for
-  PWIZ-110. The topic's planning agent writes the missing part from the requirement's text and evidence; only a part
-  whose expected result is a product-policy choice with no safe inference reaches the user, as a plain decision. A
-  missing Still works line is a non-blocking note from the PWIZ-006 Auditor, never a blocker. Where PWIZ-111 tests an
-  item as a behavioural acceptance criterion, its Action is the input and its Result with its Second look is the
-  observable outcome with its state and effect assertions; an item that claims speed or a visual match keeps its
-  ATS-003 oracle, as PWIZ-111 states for criteria without an input and an outcome. A requirement whose criteria the user deferred under PWIZ-112 gets its
-  four-part items when Plans/Plan_To_Node_Compilation.md#PNC-039 writes them.
+  Every acceptance criterion in a plan the Planning Wizard writes is an acceptance item with a stable ID and four
+  labelled parts. Action: State what a user does through the product's real surface. For work with no screen, name the
+  command, call or file its user uses. Result: State what the user sees when the product works and how a broken build
+  differs. Second look: Read the result in a way that only the promised behaviour can satisfy. For example, read the
+  value again after closing and reopening the product, in a fresh session or profile, or through another surface. The
+  check must fail if the build keeps the value only in a cache or shows success without a saved record. Still works:
+  State what else must keep working.
+
+  For a bug item, put the steps from the report in Action. In Result, describe what the user sees after the fix and
+  name the symptom the check shows on the unfixed build. If an item covers work with nothing a user can see, such as a
+  refactor, say so in Action. Use Result to say what behaviour must stay the same and Second look to read that
+  behaviour a second way. For an item that claims speed, name the workload and measure in Result. PWIZ-120 says how to
+  measure it.
+
+  Under PWIZ-110, an item missing Action, Result or Second look counts as a requirement without acceptance criteria.
+  The topic's planning agent writes the missing part from the text and evidence for the requirement. The agent puts it
+  to the user as a plain decision only if its expected result is a product policy choice and there is no safe
+  inference. A missing Still works line is a note from the PWIZ-006 Auditor and never blocks the topic. When PWIZ-111
+  tests an item as a behavioural acceptance criterion, Action is the input. Result and Second look together give the
+  observable outcome, including the assertions about state and effects. An item that claims speed or a visual match
+  keeps its ATS-003 oracle, as PWIZ-111 specifies for criteria without an input and an outcome. If the user deferred a
+  requirement's criteria under PWIZ-112, it gets its four-part items when Plans/Plan_To_Node_Compilation.md#PNC-039
+  writes them.
 gui_related: false
 gui_classification_reason: The restated goal and the acceptance items appear in the existing plan preview and plan review; no new control or GUI state.
 depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111, PWIZ-112]
@@ -5318,7 +5323,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md, Plans/
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rules 1 and 8; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "Action:"
@@ -5344,26 +5349,27 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  For each user feature, meaning a capability the user's words or the Approved PRD Pack name, that the plan delivers
-  through more than one requirement, the plan carries one journey: the main thing a user does that needs those
-  requirements working together. The journey is an acceptance item with its own id and the four PWIZ-113 parts, and it
-  names the requirements it crosses. A feature delivered by one requirement has no separate journey; its own
-  acceptance items are its proof. PWIZ-110 checks the journey like any acceptance item, and at final integration the
-  Final Plan Pack audit (PWIZ-007, PWIZ-011) confirms that each such feature has exactly one journey and that every
-  requirement it names exists in the plan.
+  A user feature is a capability named in the user's words or in the Approved PRD Pack. If the plan delivers a feature
+  through more than one requirement, or splits its work across more than one unit of work, it includes one journey.
+  The journey covers the main thing a user does that needs those requirements to work together. It is an acceptance
+  item with its own ID and all four parts from PWIZ-113. It names each requirement it crosses. A feature delivered
+  through one requirement in one unit of work has no separate journey. Its own acceptance items are its proof.
+  PWIZ-110 checks the journey like any other acceptance item. At final integration, the Final Plan Pack audit under
+  PWIZ-007 and PWIZ-011 confirms that each such feature has exactly one journey and that every requirement it names
+  exists in the plan.
 
-  The journey's check is accepted with the feature's other checks before the first unit of the feature is built, and
-  it fails on the unchanged build (PWIZ-124). When the feature's requirements are built in more than one unit of work,
-  the journey can pass only once all of them are built, so it is part of no single unit's own completion; it is
-  replayed independently before the feature is done (PWIZ-125). How the journey is bound to compiled units of work
-  belongs to Plans/Plan_To_Node_Compilation.md.
+  The journey's check is accepted with the feature's other checks before the feature's first unit is built. It fails
+  on the unchanged build under PWIZ-124. If the feature's requirements are built in several units of work, the journey
+  can pass only after all of them are built. In that case it is part of no individual unit's completion. It is
+  replayed independently before the feature is done, as PWIZ-125 requires. Plans/Plan_To_Node_Compilation.md owns how
+  the journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
 unblocks: [PWIZ-124, PWIZ-125]
 acceptance_criteria:
-  - "Every feature delivered through more than one requirement has exactly one journey with an id, the four PWIZ-113 parts and the requirements it crosses, and every requirement it names exists in the plan."
-  - "A feature delivered through one requirement has no separate journey."
+  - "Every feature delivered through more than one requirement, or split across more than one unit of work, has exactly one journey with an id, the four PWIZ-113 parts and the requirements it crosses, and every requirement it names exists in the plan."
+  - "A feature delivered through one requirement in one unit of work has no separate journey."
   - "A journey's check is accepted with the feature's other checks before the feature's first unit is built, and when the feature is built in more than one unit it is part of no single unit's own completion."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5374,12 +5380,12 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilati
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A2 and A6; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A2 and A6; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 6; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "journey"
 negative_constraints:
-  - Do not write more than one journey for a feature, and do not write one for a feature delivered through one requirement.
+  - Do not write more than one journey for a feature, and do not write one for a feature delivered through one requirement in one unit of work.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
@@ -5393,36 +5399,46 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  A technical choice never becomes a question for the user. How to build something, which library, pattern or test
-  to use, the layout (PWIZ-118) and any silencing switch (PWIZ-119) are the planning run's to settle from evidence,
-  research, a trial or a safe default with a recorded assumption, as PWIZ-004 and PWIZ-012 already require. A choice
-  that risks losing data, spends money, touches privacy or cannot be undone keeps the existing card policy (PWIZ-004,
-  PWIZ-006 and PWIZ-012's requires_user_risk_acceptance) and reaches the user as a plain decision, even when the
-  choice also has a technical side.
+  The planning run settles technical choices without asking the user to make them. This covers how to build the work,
+  which library, pattern or test to use, the layout in PWIZ-118 and any silencing switch in PWIZ-119. As PWIZ-004 and
+  PWIZ-012 require, the planning run uses evidence, research, a trial or a safe default with a recorded assumption. A
+  choice that risks losing data, spends money, affects privacy or cannot be undone follows the existing card policy in
+  PWIZ-004, PWIZ-006 and PWIZ-012's requires_user_risk_acceptance. The card puts the choice to the user as a plain
+  decision even if it also has a technical side.
 
-  When the shape of the plan depends on a technical unknown, meaning the answer would change which requirements or
-  units exist, their order, a data shape or the surface a check uses, the topic's planning agent settles it with the
-  smallest throwaway trial that answers it, instead of arguing it or asking the user. The trial runs in a scratch
-  workspace the planning run owns, outside the user's project, under the project's command and network permission
-  policy, with the models the planning run already uses and no additional agent, and within 10 minutes of machine time
-  by default. It never writes to the user's project, never uses the user's credentials or accounts, never spends money
-  and never causes an effect outside its workspace; a trial that would need any of these is not run, and its unknown
-  follows the card policy above or becomes a typed blocker. The plan records what was run, where, what came out and
-  which plan choice it settled, as planning evidence beside that choice. The trial's code is deleted once its result
-  is recorded and never becomes product code, a unit's surface or a reused test. An unknown that would not change the
-  plan's shape takes the choice that is easiest to undo, recorded as safe_default_with_assumption. A trial that cannot
-  answer within its budget leaves the unknown recorded with the easiest choice to undo as an assumption and a PWIZ-012
-  class of defer_to_plan_compile or defer_to_worknode_system, or a typed infrastructure blocker when no choice can be
-  made; it never becomes a question for the user.
+  A technical unknown shapes the plan if its answer would change which requirements or units exist, their order, a
+  data shape or the surface a check uses. The topic's planning agent uses the smallest throwaway trial that can answer
+  it without arguing the point or asking the user. The trial runs in a scratch workspace the planning run owns outside
+  the user's project. It follows the project's command and network permission policy, uses the models the planning run
+  already uses and starts no additional agent. The default limit is 10 minutes of machine time. The trial never writes
+  to the user's project, uses the user's credentials or accounts, spends money or causes an effect outside its
+  workspace. If a trial would need any of these, the trial does not run. The unknown follows the card policy above or
+  becomes a typed blocker.
+
+  Beside the choice, the plan records what ran, where it ran, what came out and which choice the trial settled. This
+  record is planning evidence. Once the result is recorded, the trial's code is deleted. It never becomes product
+  code, a unit's surface or a reused test. If an unknown would leave the plan's shape the same, choose what is easiest
+  to undo and record it as safe_default_with_assumption. If a trial cannot answer within its budget, record the
+  unknown and the easiest choice to undo as an assumption. Give it a PWIZ-012 class of defer_to_plan_compile or
+  defer_to_worknode_system. A deferral never leaves an incomplete item in the plan; the only incomplete item PWIZ-012
+  permits is a user_approved_incomplete_item. If no choice can be made, record a typed infrastructure blocker. The
+  unknown never becomes a question for the user.
+
+  The Testing topic of PWIZ-009 follows this rule. The project's existing commands, frameworks and environments come
+  from the project-context snapshot (PWIZ-008), Test Capability Discovery, a trial or a recorded assumption, and never
+  from a question to the user. The topic asks the user only for what only the user can give or decide, such as a
+  credential, an account or a service the user runs, an exclusion, or a manual check the user requires, under the card
+  policy above. A fact that none of these sources can supply becomes a typed blocker.
 gui_related: false
 gui_classification_reason: Trials run in the background as planning evidence; the user sees only existing plain decision cards.
 depends_on: [DL-2615, PWIZ-004, PWIZ-006, PWIZ-008, PWIZ-012]
 unblocks: [PWIZ-116, PWIZ-118, PWIZ-119]
 acceptance_criteria:
   - "No card the user sees asks a technical choice; a choice with data-loss, money, privacy or irreversible risk reaches the user as a plain decision under the existing card policy."
-  - "A technical unknown that changes the plan's shape is settled by a trial in a planning-owned scratch workspace outside the user's project, within its budget, and the plan records what ran, where, what came out and the choice it settled; the trial's code is deleted and appears in no unit's surfaces."
-  - "A trial that would write to the user's project, use the user's credentials or accounts, spend money or cause an outside effect is not run."
-  - "An unknown that does not change the plan's shape, or that a trial cannot answer, is recorded as an assumption with the easiest choice to undo, a downstream PWIZ-012 class, or a typed infrastructure blocker, never as a user question."
+  - "For a technical unknown that changes the plan's shape, the plan records either the trial that settled it (what ran, in a planning-owned scratch workspace outside the user's project and within its budget, what came out and the choice it settled) or, when no admissible trial could answer it, its disposition: an assumption with the easiest choice to undo, a PWIZ-012 deferral class, or a typed blocker."
+  - "No trial is planned that would write to the user's project, use the user's credentials or accounts, spend money or cause an outside effect, and no trial's code appears in any unit's surfaces."
+  - "An unknown that does not change the plan's shape is recorded as safe_default_with_assumption, never as a user question, and no deferral leaves an incomplete item other than a user_approved_incomplete_item."
+  - "The Testing topic takes existing commands, frameworks and environments from discovery, a trial or an assumption, and asks the user only for what only the user can give or decide."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: spec_gap_escape
@@ -5432,7 +5448,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Permissions_System.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 7; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "throwaway trial"
@@ -5454,17 +5470,21 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  Output of an exploratory pass is planning evidence and never an accepted requirement by itself. That covers
-  Wonderer's leads, Grill Me's widened questions, Back Seat Driver's advisory notes, research and scout excerpts, and
-  what a trial (PWIZ-115) notices beyond the question it answered. A requirement, acceptance item or scope item enters
-  the plan only from the sources PWIZ-012 names: the Approved PRD Pack, a user planning answer, an accepted Planning
-  Amendment, a repository fact, a reference artifact, an explicit system policy or a recorded assumption. A lead that
-  would add to or widen what the product does is product direction: the controller either records it as not taken or
-  brings it to the user as a plain decision through PWIZ-005's materiality routing, and it becomes a requirement only
-  on the user's answer. A lead that changes only how an existing requirement is met is settled like any technical
-  choice under PWIZ-115 and adds no requirement. The PWIZ-006 Auditor and the Final Plan Pack audit treat a
-  requirement whose only source lineage is exploratory output as an unsupported claim under PWIZ-012, and repair either
-  removes it or routes it to the user; it never stays in the plan on the lead's authority.
+  The output of an exploratory pass is planning evidence. It cannot by itself become an accepted requirement. This
+  includes Wonderer's leads, Grill Me's widened questions, Back Seat Driver's advisory notes, excerpts from research
+  and scouts, and anything a trial under PWIZ-115 notices beyond the question it answered.
+
+  A requirement, acceptance item or scope item can enter the plan only from a source named by PWIZ-012. The allowed
+  sources are the Approved PRD Pack, a user planning answer, an accepted Planning Amendment, a repository fact, a
+  reference artifact, an explicit system policy and a recorded assumption. A lead that adds to or widens what the
+  product does is a choice about product direction. The controller either records that the lead was not taken or puts
+  it to the user as a plain decision through the PWIZ-005 rules for routing material decisions. The lead becomes a
+  requirement only on the user's answer. If a lead changes only how an existing requirement is met, the planning run
+  settles it as a technical choice under PWIZ-115. It adds no requirement.
+
+  The PWIZ-006 Auditor and the Final Plan Pack audit treat a requirement supported only by exploratory output as an
+  unsupported claim under PWIZ-012. To repair it, remove the requirement or route it to the user. The lead alone can
+  never keep the requirement in the plan.
 gui_related: false
 gui_classification_reason: Leads reach the user only through the existing plain decision cards and the start-flow options already specified.
 depends_on: [DL-2615, PWIZ-005, PWIZ-006, PWIZ-012, PWIZ-115]
@@ -5481,7 +5501,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
 preserved_exact_tokens:
   - "unsupported claim"
 negative_constraints:
@@ -5500,36 +5520,52 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan promises no check through a screen surface (a web page, a desktop window, a mobile app or a device) until
-  the capability probe for that surface has passed on the user's project: Test Capability Discovery and the Test
-  Harness Probe (Plans/Automated_Testing_System.md#ATS-002), with the driver proof that
-  Plans/Automated_Testing_System.md owns, in which a known build of the project starts on a throwaway profile with its
-  own port and data and one real user action is done through it. For each surface the plan's acceptance items need,
-  the plan records one of three states. Passed: a current probe receipt (ATS-010) is cited, and the plan may promise
-  checks on that surface. The Planning Wizard starts no probe that would change the user's project; a surface that
-  can only be proven that way is not yet available. Not yet available: the project has no build or no driver for the surface yet, as in a new product; the
-  feature's first unit of work makes the driver, with its own acceptance items (it starts the exact build on a
-  throwaway profile with its own port and data, refuses a wrong build, instance or account and says which, and does
-  one real user action), and every check on that surface depends on that unit. Unreachable: the plan records the
-  reason, such as no simulator, no display, no configured back end, or a needed tool the user declined to install
-  (Plans/Automated_Testing_System.md#ATS-007); every acceptance item whose check needs the surface is recorded as not
-  run, with no planned passing evidence. When such work runs, ATS-004's test capability blocker keeps it blocked
-  rather than passed (ATS-027), unless the user approves an ATS-005 testing_policy_override that names exactly those
-  items, which then complete as completed_with_approved_verification_exception and never as passed. A check through
-  another surface, such as a command-line smoke test or a unit test, never stands in for an item on a screen surface.
+  Before the plan can promise a check through a screen surface, the capability probe for that surface must pass on the
+  user's project. A screen surface can be a web page, desktop window, mobile app or device. The probe uses Test
+  Capability Discovery and the Test Harness Probe under Plans/Automated_Testing_System.md#ATS-002.
+  Plans/Automated_Testing_System.md owns the driver proof. For that proof, the driver starts a known build of the
+  project on a throwaway profile with its own port and data and performs one real user action through the surface.
 
-  For each user feature the work touches, the plan names the feature-map entry the work adds or corrects (how a user
-  reaches the flow, how the driver does it, what to expect, and its known traps) and the driver command the entry
-  needs. The map and the driver are the project's own files beside its checks; the plan names them, so PWIZ-121's
-  document rule allows them, and the map grows only for flows the work touches. The driver and map runtime belong to
-  Plans/Automated_Testing_System.md; the Planning Wizard only records the states, entries and dependencies above.
+  The plan records one of three states for each surface its acceptance items need.
+
+  Passed. The plan cites a current probe receipt under ATS-010 and may promise checks on the surface. The Planning
+  Wizard never starts a probe that would change the user's project. A surface that can be proven only by changing the
+  project is not yet available.
+
+  Not yet available. The project has no build or no driver for the surface yet, as in a new product, or the only way
+  to prove its existing driver would change the user's project. The feature's first unit of work makes the driver, or
+  proves the existing one, and has its own acceptance items. The driver must start the exact build on a throwaway
+  profile with its own port and data. It must refuse a wrong build, instance or account and say which is wrong. It
+  must perform one real user action. It offers the operations the project needs, such as doing an action, capturing
+  what is seen and reading state, and it reuses the project's own tools, adding only what is missing. It keeps what
+  was seen where cleanup does not remove it, and it removes only what it started. The unit's own acceptance items
+  prove the driver once, end to end: a fresh session given only one map entry does that flow through the driver; the
+  evidence is still there after cleanup; a deliberately wrong target is refused; and, where the project can run two
+  copies at once, two runs share no port, profile or data, and tearing one down leaves the other able to finish its
+  action. Every other check on that surface depends on this unit.
+
+  Unreachable. The plan records the reason, such as a missing simulator, display or configured back end, or a required
+  tool the user declined to install, under Plans/Automated_Testing_System.md#ATS-007. The plan records each acceptance
+  item that needs the surface as not run, with no planned passing evidence. When the work runs, the test capability
+  blocker in ATS-004 keeps it blocked under ATS-027 unless the user approves a testing_policy_override under ATS-005
+  that names exactly those items. With that approval, those items complete as
+  completed_with_approved_verification_exception and never as passed. A check on another surface, such as a
+  command-line smoke test or a unit test, cannot satisfy an item that needs a screen surface.
+
+  For every user feature the work touches, the plan names the feature-map entry the work adds or corrects and the
+  driver command that entry needs. The entry says how a user reaches the flow, how the driver does it, what to expect
+  and which problems are already known. The project's own map and driver files sit beside its checks. Naming those
+  files in the plan allows them under the PWIZ-121 document rule. Only flows the work touches can add to the map.
+  Plans/Automated_Testing_System.md owns the driver and the map runtime. The Planning Wizard only records the states,
+  entries and dependencies.
 gui_related: false
 gui_classification_reason: Capability states and map entries appear in the existing Testing topic and plan review.
 depends_on: [DL-2615, PWIZ-008, PWIZ-009, PWIZ-113]
 unblocks: [PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-128]
 acceptance_criteria:
-  - "Each surface an acceptance item needs is recorded as passed with a current probe receipt, not yet available with a driver unit that every check on it depends on, or unreachable with its reason; the Planning Wizard starts no probe that would change the user's project."
-  - "An acceptance item whose surface is unreachable is recorded as not run with no planned passing evidence; it completes only as blocked or, under an approved testing_policy_override naming it, as completed_with_approved_verification_exception, never as passed."
+  - "Each surface an acceptance item needs is recorded as passed with a current probe receipt, not yet available with a driver unit that every other check on it depends on, or unreachable with its reason; the Planning Wizard starts no probe that would change the user's project."
+  - "A driver unit's own acceptance items cover starting the exact build on a throwaway profile, refusing a wrong target, one real user action, a fresh session doing one flow from one map entry, evidence kept after cleanup, and, where the project can run two copies, two runs that share no port, profile or data."
+  - "An acceptance item whose surface is unreachable is recorded as not run with no planned passing evidence; it stays blocked, which is never a final state, or, under an approved testing_policy_override naming it, completes as completed_with_approved_verification_exception, and it is never passed."
   - "A check through another surface never satisfies an item on a screen surface."
   - "The plan names the feature-map entry and driver command each touched feature adds or corrects, and names no map entry for an untouched flow."
 validation_surfaces:
@@ -5541,7 +5577,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 4; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "Test Harness Probe"
@@ -5565,34 +5601,44 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The layout applies only to a product with more than one feature and a part that must stay fast: a screen that
-  draws, or a worker that must answer quickly. It does not apply to a handful of scripts or a simple command-line
-  tool; there the plan records that the layout does not apply, with the reason, and plans no folders or walls. The
-  planning run decides whether it applies from the project-context snapshot (PWIZ-008) and the plan's requirements. It
-  asks the user only whether a named part must stay fast, as a plain product question, when the evidence cannot tell,
-  and it never asks the user about the layout itself (PWIZ-115).
+  The layout applies only to a product with more than one feature and a part that must stay fast, such as a screen
+  that draws or a worker that must answer quickly. The layout does not apply to a handful of scripts or a simple
+  command-line tool. In those cases the plan records why it does not apply and plans no folders or walls. The planning
+  run determines whether the layout applies from the project-context snapshot in PWIZ-008 and the plan's requirements.
+  If the evidence cannot tell whether a named part must stay fast, the planning run asks only that plain product
+  question. It never asks the user to choose the layout, as PWIZ-115 requires.
 
-  Where the layout applies, the plan sets out: each feature's code in one folder, registered the way the product's own
-  framework registers features, or, only where the product has no such way, found by reserved file names, so that
-  adding a feature adds a folder without editing a shared list; the walls, which protect whatever must stay fast in
-  that product; for each piece of saved or shared state, the one writer that owns it, with every other part reading it
-  and sending the owner a request; the shared place for what both sides of a wall share, types included, which both
-  sides may import, with nothing imported straight across a wall, directly or passed along through another file, types
-  included ("not even types"); where the product says heavy work runs away from the part that draws, the actions whose handlers must run
-  away from it; the hot paths, marked in their file names; strict compiler and type-checker settings; and the comment
-  check of PWIZ-121 turned on. Each unit of work names its feature folder. A unit that must cross a wall says so, and
-  the plan records the decision and its reason. A new product's first unit of work sets up the layout and the comment
-  check. In an existing product only new features and features the work touches follow the layout; old code moves
-  only in a unit of its own, planned when a failing example shows why. A folder alone proves nothing about speed; a
-  claim that something got faster is measured as PWIZ-120 states. The checks that enforce the walls belong to the
-  user-project gates of Plans/Progression_Gates.md; the Planning Wizard records the layout they enforce.
+  Where the layout applies, the plan calls for each feature's code to live in one folder. The product registers
+  features the way its own framework does. Only if the product has no such way does it discover features by reserved
+  file names. Adding a feature adds a folder without editing a shared list.
+
+  The plan names the walls that protect the parts that must stay fast. For each piece of saved or shared state, it
+  names the one writer that owns it. Every other part reads the state and sends requests to the owner. The plan names
+  a shared place for things both sides of a wall use, including types. Both sides may import from that shared place.
+  Nothing may be imported across a wall, directly or through another file, "not even types". Each wall's check ships
+  with one example crossing that must fail and one legal neighbour that must pass, and the plan names both. Where the
+  product says heavy work runs away from the part that draws, the plan names which actions must have their handlers
+  run away from it. For each such action, one check drives the action and observes where its handler ran: a handler
+  placed on the drawing part on purpose must fail it, and an allowed call across the wall must still pass. The plan
+  calls for hot paths to be marked in their file names and for strict compiler and type-checker settings. It applies
+  the project's effective comment rule from PWIZ-121, with the comment check on unless the user turned the rule off
+  for the project.
+
+  Each unit of work names its feature folder. A unit that must cross a wall says so, and the plan records the decision
+  and its reason. A new product's first unit sets up the layout and, unless the user turned the comment rule off, the
+  comment check. In an existing product, the layout applies only to new features and features the work touches. Old
+  code moves only in a unit of its own, planned when a failing example shows why. A folder alone proves nothing about
+  speed. Measure any claim that something got faster as PWIZ-120 specifies. The gates for user projects in
+  Plans/Progression_Gates.md own the checks that enforce the walls. The Planning Wizard records the layout those
+  checks enforce.
 gui_related: false
 gui_classification_reason: The layout is planning output shown in the existing plan review; the only user question uses the existing plain decision cards.
 depends_on: [DL-2615, PWIZ-008, PWIZ-115]
 unblocks: [PWIZ-121, PWIZ-122]
 acceptance_criteria:
   - "A plan for a product without more than one feature and a part that must stay fast records that the layout does not apply, with its reason, and plans no feature folders or walls."
-  - "Where the layout applies, the plan names each feature's folder and its registration, the walls and what they protect, one writer per piece of saved or shared state, the shared place for shared types, the hot paths, strict compiler and type-checker settings and the comment check, and every unit of work names its feature folder."
+  - "Where the layout applies, the plan names each feature's folder and its registration, the walls and what they protect, one writer per piece of saved or shared state, the shared place for shared types, the hot paths, strict compiler and type-checker settings and the project's effective comment rule, and every unit of work names its feature folder."
+  - "Each wall in the plan names one crossing example that must fail and one legal neighbour that must pass, and each action whose handler must run away from the drawing part has a check that observes where its handler ran."
   - "In an existing product the layout covers only new and touched features, and old code moves only in a unit of its own with a failing example."
   - "The user is asked at most whether a named part must stay fast, and only when the evidence cannot tell; never about the layout."
 validation_surfaces:
@@ -5604,7 +5650,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A4; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A4; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 9; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "feature folder"
@@ -5618,7 +5664,7 @@ owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-008, ContractName:Plans/Planning_Wizard.md#PWIZ-115
 
-### PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch
+### PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It
 
 ```yaml
 plan_unit_id: PWIZ-119
@@ -5626,22 +5672,31 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  A silencing switch is a line or setting that turns a check off or lowers it, or that skips a test or marks it as
-  expected to fail: a lint suppression, a type-checker ignore, a compiler warning allowance, a test skip or an
-  expected-failure marker. A formatter switch such as // prettier-ignore is not one. Every silencing switch the plan
-  requires is listed in the plan before Approve And Build, and so in the ApprovedPlanPack, each with the check it
-  silences, its place (the unit of work, the file or path, and the scope inside it) and why it is needed; for a lint
-  suppression the reason is that the silenced rule is faulty, pedantic or style-only at that place. The list is frozen
-  with the ApprovedPlanPack and changes only through a successor plan version. A plan that requires no switch records
-  an empty list.
+  A silencing switch is a line or setting that turns off or lowers a check, skips a test or marks a test as expected
+  to fail. Examples are lint suppressions, type-checker ignores, allowances for compiler warnings, test skips and
+  markers for expected failures. A formatter switch such as // prettier-ignore is not a silencing switch.
 
-  Each unit of work names the switches the list gives for its places. The gate fails a change that carries a switch
-  its unit does not name. A switch a builder asks for during the build is admitted only with the yes of the session
-  that accepts checks (PWIZ-124), never by its builder alone, and is then recorded with the unit, with its check and
-  place. That gate belongs to the user-project gates of Plans/Progression_Gates.md, and the planning run never plans a
-  switch to make a planned check pass. In an existing project, the switches already present are recorded from project
-  discovery as existing, shown in plan review, and neither removed on a guess nor counted as switches this plan
-  requires.
+  Before Approve And Build, the plan lists every silencing switch it requires, so each is in the ApprovedPlanPack. For
+  each switch, the list gives the check it silences, its unit of work, its file or path, the scope inside that file or
+  path, and why it is needed. A lint suppression is needed only where its rule is faulty, pedantic or style-only. The
+  list freezes with the ApprovedPlanPack and changes only in a successor version of the plan. A plan that requires no
+  switches records an empty list.
+
+  Each unit names the switches listed for its places. The gate fails a change that carries a switch its unit does not
+  name. If a builder asks for a switch during the build, the session that accepts checks under PWIZ-124 must approve
+  it. The builder cannot approve it alone. An approved switch is recorded with the unit, with its check and place. It
+  does not change the frozen list, and the feature's summary names it. The gates for user projects in
+  Plans/Progression_Gates.md own that gate. The planning run never plans a switch to make a planned check pass.
+
+  Before test receipts are accepted, a deterministic check, not a model, audits every change a builder makes against
+  the frozen plan. A change fails the audit when it edits a protected test harness or test helper, weakens or skips an
+  assertion, turns off an error check, or adds a silencing switch, unless the frozen plan named that change before the
+  build with the check it affects and its place, or someone who is not its builder accepted it during the build. The
+  plan names the protected test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The
+  gates for user projects in Plans/Progression_Gates.md own this audit.
+
+  For an existing project, the planning run records switches found during project discovery as existing and shows them
+  in plan review. It does not remove them on a guess or count them as switches the plan requires.
 gui_related: false
 gui_classification_reason: The switch list is planning output shown in the existing plan review.
 depends_on: [DL-2615, PWIZ-008, PWIZ-010, PWIZ-115]
@@ -5649,6 +5704,7 @@ unblocks: [PWIZ-121, PWIZ-123]
 acceptance_criteria:
   - "Every silencing switch the plan requires is listed before Approve And Build with the check it silences, its unit, file or path and scope, and its reason, and the list is frozen with the ApprovedPlanPack; a plan with none records an empty list."
   - "Each unit of work names the switches the list gives for its places; the plan states that the gate fails a change carrying a switch its unit does not name, and that a switch asked for during the build is admitted only with the yes of the session that accepts checks, never by its builder alone."
+  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an unnamed edit to them, a weakened or skipped assertion, a disabled error check or an unnamed silencing switch."
   - "A formatter switch is not listed as a silencing switch, and switches already present in an existing project are recorded as existing and not counted as required by this plan."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5659,7 +5715,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A7; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A7; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4c, the bullet on switches; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "silencing switch"
@@ -5680,36 +5736,49 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  Every acceptance item gets the check its four parts describe (PWIZ-113). Heavier testing is added only where a
-  requirement's risk or an acceptance item's claim calls for it, never by default. For each requirement the plan
-  records which heavier kinds apply and the trigger for each; a requirement with no trigger gets none. The triggers and
-  what each adds are these. A requirement that adds or changes a parser, or a saved or exchanged data format, gets
-  generated inputs: property-based and fuzz checks. An item that promises that a restyle or a move "looks the same"
-  gets an exact picture match on a frozen viewport, theme, data, scale and fonts, plus checks of the real consumers of
-  the changed styles. An item that claims speed is measured by first measuring the unchanged build's own variation
-  (a difference inside that variation is reported as inconclusive), then measuring both builds in alternating runs
-  with the completed work counted on both, and reporting the measures that did not change too. A concurrency or retry
-  promise the plan names as costly to get wrong, such as a retry that must never give two owners, on a contract
-  PWIZ-111 sorts as risky for more than one writer or for writes whose correctness depends on ordering, gets a bounded
-  model check or a deterministic replay, paired with a real counterexample test on the code. A bug item gets
-  before-and-after proof on the same path: the symptom shown on the unfixed build with its failing input, repeated
-  only when the symptom comes and goes or the first look was unclear, a failing regression test added first, and the
-  same input passing after the fix. The risk sort is PWIZ-111's sort of contracts by its four risk properties; its
-  referee cases stay as PWIZ-111 states, and this unit adds no default depth to a requirement the sort and the claims
-  leave alone. Visual and motion proof uses Puppet Master's native BrowserRuntimeService and TestCaptureService; a
-  user project's own external test suite may attach artifacts but never becomes a second Puppet Master browser owner
-  (ATS-004, ATS-035). Visual and motion evidence pins the commit, the target, the raw media, the action timing, the
-  cadence and the derived frames, and a wrong window, dropped frames or proof from a trace alone fails a visual claim.
-  A retry check is shown failing on a variant broken on purpose and committing once on the fix. The machinery belongs to Plans/Automated_Testing_System.md (ATS-003's test strategy) and
-  Plans/Test_Capture_and_Motion_Evidence.md; the Planning Wizard records the triggers and the kinds they call for.
+  Every acceptance item gets the check described by its four parts under PWIZ-113. Heavier testing applies only when a
+  requirement's risk or an acceptance item's claim calls for it. The plan records, for every requirement, which kinds
+  of heavier testing apply and what triggers each one. A requirement with no trigger gets none.
+
+  A requirement that adds or changes a parser, a format for saved or exchanged data, or saved data itself, such as a
+  migration, gets property-based and fuzz checks with generated inputs. An item that promises a restyle or move "looks
+  the same" gets an exact picture match. Freeze the viewport, theme, data, scale and fonts, and check the real
+  consumers of the changed styles too.
+
+  For a speed claim, first measure the unchanged build's own variation. Report a difference within that variation as
+  inconclusive. Measure both builds in alternating runs and count the work each finishes. Report the measures that
+  stayed the same too.
+
+  Use a bounded model check or a deterministic replay for a promise about concurrency or retries that the plan names
+  as costly to get wrong, such as a retry that must never give two owners. Pair the model check or replay with a real
+  counterexample test on the code. Show a retry check failing on a variant broken on purpose and committing once on
+  the fix.
+
+  A bug item needs proof on the same path before and after the fix. Show the symptom on the unfixed build with the
+  failing input. Repeat that only if the symptom comes and goes or the first look was unclear. Add a failing
+  regression test before making the fix and show the same input passing after the fix.
+
+  PWIZ-111 sorts contracts by four risk properties and defines the referee cases. This unit adds no default depth to a
+  requirement the sort and the claims leave alone. Visual and motion proof uses Puppet Master's native
+  TestCaptureService with the producer that Plans/Automated_Testing_System.md#ATS-035 allows for the surface, such as
+  BrowserRuntimeService for a web project (ATS-004) or a device producer for a mobile app. A user project's own
+  external test suite may attach artifacts but never becomes a second Puppet Master browser owner. Visual and motion
+  evidence pins the commit, target, raw media, action timing, cadence and derived frames. A wrong window, dropped
+  frames or proof from a trace alone fails a visual claim.
+
+  Plans/Automated_Testing_System.md owns the test strategy in ATS-003. It and
+  Plans/Test_Capture_and_Motion_Evidence.md own the machinery. The Planning Wizard records the triggers and the kinds
+  of testing they call for.
 gui_related: false
 gui_classification_reason: The test depth per requirement is planning output shown in the existing Testing topic and plan review.
 depends_on: [DL-2615, PWIZ-009, PWIZ-111, PWIZ-113]
 unblocks: [PWIZ-122, PWIZ-123]
 acceptance_criteria:
   - "Each requirement records the heavier testing kinds that apply, each with its trigger, and a requirement with no trigger records none."
+  - "Generated inputs are planned for a requirement that adds or changes a parser, a saved or exchanged data format, or saved data itself."
   - "A speed claim's plan measures the unchanged build's own variation first, alternates the builds with completed work counted on both, and reports unchanged measures; a bug item's plan shows the symptom with its failing input before the fix, adds a failing regression test first and reruns the same input after."
-  - "A bounded model check or deterministic replay is planned only for a named costly concurrency or retry promise on a contract PWIZ-111 sorts as risky for more than one writer or order-dependent writes."
+  - "A bounded model check or deterministic replay is planned only for a concurrency or retry promise the plan names as costly to get wrong."
+  - "Visual and motion proof names TestCaptureService with a producer ATS-035 allows for the surface."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: test_gap_escape
@@ -5719,7 +5788,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 1; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "looks the same"
@@ -5741,40 +5810,47 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  Every project and every plan starts with two default rules for what Puppet Master builds, and the plan hands both to
-  every unit of work, so that a builder shown only its own unit still has them; how a compiled unit carries them
-  belongs to Plans/Plan_To_Node_Compilation.md.
+  Every project and every plan starts with two default rules for what Puppet Master builds. The plan gives both rules
+  to every unit of work, so a builder who sees only its own unit still has them. Plans/Plan_To_Node_Compilation.md
+  owns how a compiled unit carries the rules.
 
-  The comment rule: generated code carries no comments except five kept kinds. They are a legal or license header;
-  non-obvious behaviour forced by an external dependency, platform, vendor or protocol the project cannot reshape,
-  kept only with an http or https link to a source outside the repository; a formatter switch such as //
-  prettier-ignore, while a lint suppression is a silencing switch under PWIZ-119 and is kept only when the silenced
-  rule is faulty, pedantic or style-only; a doc comment that defines a public API contract, kept only inside the paths
-  the project declares as its published API; and an issue or RFC link that explains a constraint the code cannot
-  express, kept only with that outside link. When it is unsure whether a kept kind applies, the comment is dropped.
-  These are not comments and stay: the first line that names the interpreter; a switch for a linter, type checker,
-  compiler or build; the marker on generated code; a license header the license requires; text the program prints;
-  text inside a string; settings and data files; and third-party or generated code, which is left alone. What a
-  comment would have said goes into a name, a type, a test or a check.
+  Code Puppet Master writes for the user's project carries no comments except five kept kinds. The first is a legal or
+  license header. The second explains behaviour that is hard to see from the code and that an external dependency,
+  platform, vendor or protocol forces on the project. Keep it only if the project cannot change that constraint and
+  the comment includes an http or https link to a source outside the repository. The third is a formatter switch such
+  as // prettier-ignore. A lint suppression is a silencing switch under PWIZ-119 and stays only when the silenced rule
+  is faulty, pedantic or style-only. The fourth is a doc comment defining a public API contract. Keep it only inside
+  the paths the project declares as its published API. The fifth links to an issue or RFC that explains a constraint
+  the code cannot express. Keep it only with that outside link. Drop a comment when it is unclear whether one of the
+  kept kinds applies.
 
-  The document rule: no README, notes, summary, design, changelog or other document file is created in the user's
-  project unless the user, the plan or a named step of the work asks for it. Each unit of work names every document it
-  adds to the user's repository: a feature-map entry or driver file it adds or corrects (PWIZ-117), or a document the
-  user's request asks for as part of the product, which is then created. The document check fails a change that adds a
-  document its unit does not name. Puppet Master's own planning and run records, such as plan drafts, review reports
-  and handoffs, are never named as files of the product.
+  These are not comments, so the rule leaves them in place: it keeps the first line that names the interpreter,
+  switches for a linter, type checker, compiler or build, the marker on generated code, and a license header the
+  license requires. It also leaves text the program prints, text inside strings, and settings and data files in place.
+  A docstring counts as a comment unless the program prints it or it is one of the kept kinds. Third-party code and
+  the output of a code generator are left alone. Put what a comment would have said into a name, a type, a test or a
+  check. When the user asks for existing comments to be removed, each rule a removed comment carried is listed and
+  stays open until it becomes a name, a type, a test or a check.
 
-  The comment rule is on by default and the user can loosen it for one project (Jared, card WF14, option A) in one of
-  two ways: declare published-API paths for that project, which allows doc comments on public functions inside those
-  paths only, or turn the comment rule off for that project. The plan records the project's effective comment rule and
-  any published-API paths the user declared; with none declared, no public API doc comment is kept. The setting that
-  holds the user's choice belongs to Plans/Settings_System.md; the planning run reads it and never loosens it by
-  itself. The comment check and the document check on generated code belong to the user-project gates of
-  Plans/Progression_Gates.md.
+  The second rule covers documents. Create a README, notes, a summary, a design, a changelog or any other document
+  file in the user's project only if the user, the plan or a named step of the work asks for it. Each unit of work
+  names every document it adds to the user's repository. This includes a feature-map entry or driver file the unit
+  adds or corrects under PWIZ-117, or a document the user requests as part of the product. Create that requested
+  document. The document check fails a change that adds a document its unit does not name. Puppet Master's own
+  planning and run records, such as plan drafts, review reports and handoffs, are never named as product files.
 
-  Plans stay in Puppet Master's storage. The Topic Plan Drafts, the Final Plan Pack and the ApprovedPlanPack are kept
-  as PWIZ-010 and the Project Plan Package owner, Plans/Project_Output_Artifacts.md, state. No unit of work names a
-  plan document as a file of the product, so no plan document is committed into the user's code repository unless the
+  The comment rule is on by default. Jared's answer to option A on card WF14 lets the user loosen it for one project
+  in either of two ways. They can declare paths for the project's published API, which allows doc comments on public
+  functions only inside those paths. They can also turn the comment rule off for that project. The plan records the
+  rule that applies to the project and any such paths the user declared. While the rule is on and no such paths are
+  declared, no public API doc comment is kept. When the user turns the rule off for a project, its comment check does
+  not run on that project. Plans/Settings_System.md owns the setting for the user's choice. The planning run reads it
+  and never loosens the rule on its own. The gates for user projects in Plans/Progression_Gates.md own the comment and
+  document checks on the code Puppet Master writes.
+
+  Plans stay in Puppet Master's storage. PWIZ-010 and Plans/Project_Output_Artifacts.md, which owns the Project Plan
+  Package, say how to keep the Topic Plan Drafts, the Final Plan Pack and the ApprovedPlanPack. A unit of work does
+  not name a plan document as a product file. A plan document is committed into the user's code repository only if the
   user asks for it as part of the product, such as an exported plan they want in the repository.
 gui_related: false
 gui_classification_reason: The effective rules appear in the existing plan review; the loosening control belongs to Plans/Settings_System.md.
@@ -5782,7 +5858,8 @@ depends_on: [DL-2615, PWIZ-010, PWIZ-117, PWIZ-118, PWIZ-119]
 unblocks: []
 acceptance_criteria:
   - "Every plan records the effective comment rule (the default, public-function doc comments allowed inside declared published-API paths, or off) and the document rule, and the default for a project with no user choice is the full comment rule."
-  - "No unit of work names a document file the user, the plan or a named step did not ask for, and no unit of work names a plan document as a product file unless the user asked for it as part of the product."
+  - "Every unit of work names each document it adds to the user's repository, and no unit names a document file the user, the plan or a named step did not ask for, or a plan document as a product file unless the user asked for it as part of the product."
+  - "Under the default rule a docstring the program does not print counts as a comment."
   - "The planning run never loosens the comment rule without the user's recorded setting."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5793,7 +5870,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Settings_System.md, Pl
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 and Jared's decision on card WF14; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 and Jared's decision on card WF14; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, sections 2, 4c and 4d rule 11; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
   - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
 preserved_exact_tokens:
@@ -5802,7 +5879,7 @@ preserved_exact_tokens:
   - "published API"
   - "WF14"
 negative_constraints:
-  - Do not plan a comment outside the five kept kinds, and do not keep one when unsure whether a kept kind applies.
+  - Do not plan a comment outside the project's effective comment rule, and do not keep one when unsure whether a kept kind applies.
   - Do not create a document nobody asked for, and do not refuse one the user asks for.
   - Do not loosen the comment rule without the user's setting for that project.
   - Do not name a plan document as a product file unless the user asked for it.
@@ -5819,19 +5896,21 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  None of these is part of a plan by default, and the planning run never adds one by itself: a swarm of agents
-  fuzzing a build; rival builds competing in an arena; landing or merging work because nobody objected within a set
-  time; a large bundle of skills loaded into the user's agents; a formal proof or a full video pass for every small
-  change; an extra bot or dashboard; and moving untouched old code into new folders. A small task gets a lean brief and
-  the cheapest proof that matches its risk (PWIZ-120). A user may ask for one of the testing practices for named work;
-  the plan then records it as the user's choice, with its cost. Landing work past an approval the project requires is
-  never planned.
+  The planning run leaves heavy practices out by default and never adds any on its own. This covers a swarm of agents
+  fuzzing a build, rival builds competing in an arena, and landing or merging because nobody objected within a set
+  time. It also covers loading a large bundle of skills into the user's agents, requiring a formal proof or a full
+  video pass for every small change, adding a bot, dashboard, watcher or store for running the work, using an
+  integration branch per feature, and moving untouched old code into new folders.
+
+  A small task gets a lean brief and the cheapest proof that matches its risk under PWIZ-120. If the user asks for one
+  of the testing practices for named work, the plan records the user's choice and its cost. The plan never calls for
+  landing work without an approval the project requires.
 gui_related: false
 gui_classification_reason: Planning default only; no new control or GUI state.
 depends_on: [DL-2615, PWIZ-118, PWIZ-120]
 unblocks: []
 acceptance_criteria:
-  - "A plan for a small task names none of the listed practices unless the user asked for one for named work, which the plan records as the user's choice."
+  - "A plan for a small task names none of the listed practices, including a new bot, dashboard, watcher or store for running the work and an integration branch per feature, unless the user asked for one for named work, which the plan records as the user's choice."
   - "No plan lands or merges work past an approval the project requires."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5842,7 +5921,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13 and 'What was left out, and why'; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13 and 'What was left out, and why'; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 12, the research of 2026-12-02; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "cheapest proof"
@@ -5862,25 +5941,37 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  Every plan the Planning Wizard writes carries, from its first draft, a verification section that says what the
-  user's project will be checked against and how, in six testing stages. Each stage names the plan records it uses and
-  the owner document whose machinery runs it. Stage 1, the driver and the feature map: the capability states, driver
-  unit and map entries of PWIZ-117, run by Plans/Automated_Testing_System.md. Stage 2, the independent replay: the
-  journey replay of PWIZ-125, run under the user-project gates of Plans/Progression_Gates.md. Stage 3, nobody weakens
-  the tests: the frozen silencing-switch list of PWIZ-119 and the protection of accepted checks in PWIZ-124, held by
-  the user-project gates of Plans/Progression_Gates.md. Stage 4, findings shown by evidence: PWIZ-126, for the Auditor
-  of Plans/Models_System.md and the user-project gates of Plans/Progression_Gates.md. Stage 5, heavier testing by
-  risk: the triggers and kinds of PWIZ-120, run by Plans/Automated_Testing_System.md and
-  Plans/Test_Capture_and_Motion_Evidence.md. Stage 6, before-and-after bug proof: the bug items of PWIZ-113 and
-  PWIZ-120 under the loop of PWIZ-124, run by Plans/Automated_Testing_System.md and Plans/Executor_Protocol.md.
+  Every plan the Planning Wizard writes includes a verification section from its first draft. It says what the user's
+  project will be checked against and how, in six testing stages. Each stage names the records it uses and the owner
+  document for the machinery that runs it.
 
-  For each stage the section says whether it applies to this plan and why. Stage 1 applies wherever an acceptance item
-  needs a surface the project must drive. Stage 2 applies wherever a feature has a journey (PWIZ-114). Stages 3 and 4
-  always apply, as do the per-unit loop with its one accepted check per item (PWIZ-124) and honest results (PWIZ-128).
-  Stage 5 applies only where PWIZ-120 records a trigger, and Stage 6 only to bug items. A stage that does not apply
-  says so, with its reason. The section asks the user nothing: its content comes from the plan's own records and the
-  project-context snapshot (PWIZ-008). The ApprovedPlanPack carries it with the plan's testing requirements
-  (PWIZ-010), and the Testing topic (PWIZ-009) is where the user sees it.
+  Stage 1 covers the driver and the feature map. It uses the capability states, driver unit and map entries from
+  PWIZ-117. Plans/Automated_Testing_System.md owns the machinery for this stage. The stage applies whenever an
+  acceptance item needs a surface the project must drive.
+
+  Stage 2 covers the independent replay. It uses the journey replay in PWIZ-125 and runs under the gates for user
+  projects in Plans/Progression_Gates.md. It applies whenever a feature has a journey under PWIZ-114.
+
+  Stage 3 keeps people from weakening the tests. It uses the frozen list of every silencing switch and the audit of
+  every builder change under PWIZ-119, and the protection for accepted checks under PWIZ-124. The gates for user
+  projects in Plans/Progression_Gates.md own this stage. It always applies.
+
+  Stage 4 requires blocking findings to carry evidence under PWIZ-126. This stage is for the Auditor defined in
+  Plans/Models_System.md and the gates for user projects in Plans/Progression_Gates.md. It always applies.
+
+  Stage 5 adds heavier testing according to risk. It uses the triggers and kinds of testing in PWIZ-120, with
+  machinery owned by Plans/Automated_Testing_System.md and Plans/Test_Capture_and_Motion_Evidence.md. It applies only
+  where PWIZ-120 records a trigger.
+
+  Stage 6 covers proof before and after bug fixes. It uses the bug items from PWIZ-113 and PWIZ-120 under the loop in
+  PWIZ-124. Plans/Automated_Testing_System.md and Plans/Executor_Protocol.md own the machinery. This stage applies
+  only to bug items.
+
+  The verification section says whether each stage applies to the plan and gives the reason either way. The loop for
+  each unit, with one accepted check per item under PWIZ-124, and honest results under PWIZ-128 always apply. The
+  section gets its content from the plan's records and the project-context snapshot in PWIZ-008. It asks the user
+  nothing. The ApprovedPlanPack carries it with the plan's testing requirements under PWIZ-010. The user sees it in
+  the Testing topic under PWIZ-009.
 gui_related: false
 gui_classification_reason: The verification section is planning output shown in the existing Testing topic and plan review.
 depends_on: [DL-2615, PWIZ-008, PWIZ-009, PWIZ-010, PWIZ-117, PWIZ-119, PWIZ-120]
@@ -5898,7 +5989,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A, 'The six testing stages'; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A, 'The six testing stages'; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
 preserved_exact_tokens:
   - "verification section"
   - "six testing stages"
@@ -5918,53 +6009,62 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan states the loop every unit of work follows and the rules every check is accepted by, and each acceptance
-  item records which of two kinds it is.
+  The plan states the loop every unit of work follows and the rules for accepting every check. Each acceptance item
+  records whether it covers behaviour that changes or behaviour that must stay the same.
 
-  Each acceptance item has exactly one check, and that check carries the item's id; a journey (PWIZ-114) is one such
-  item. For behaviour that changes, the item's check is written from the requirement first, through the real surface,
-  and must fail on the unchanged build for the right reason; on a surface that is new, the driver is first shown to
-  reach the intended target, so that the check fails because the behaviour is missing and not because nothing starts.
-  For behaviour that must stay the same, the check must pass on the unchanged build first and must be shown to fail on
-  a copy broken on purpose. Then the change is built, the same check runs again, and both the Result and the Second
-  look are verified.
+  Each acceptance item, including a journey under PWIZ-114, has exactly one check. The check carries the item's ID.
+  For behaviour that changes, write the item's check first from the requirement and use the product's real surface.
+  The check must fail on the unchanged build for the right reason. On a new surface, first show that the driver
+  reaches the intended target. The check must fail because the behaviour is missing, with the driver already shown to
+  work. For behaviour that must stay the same, the check must first pass on the unchanged build and must be shown to
+  fail on a copy broken on purpose. Then build the change, run the same check again and verify both Result and Second
+  look.
 
-  A check is accepted before the build, by a session that did not write it, only when it does the item's Action
-  through the real surface; expects a result stated from the item's Result and Second look without reading the code,
-  never one taken from an observed outcome; takes the Second look; and can fail when the behaviour is wrong, because
-  no check is better than one that cannot fail. The plan carries these rules with its acceptance items, so whoever
-  writes a check writes it to pass them. Recording recipes and journey checks are accepted with the other checks
-  before the first build. An accepted check is protected: a builder never edits, replaces or weakens it alone, and a
-  replacement check is admitted only through the same acceptance.
+  The plan divides the work into units small enough that each can be checked on its own. For each acceptance item, the
+  plan records what its check needs: the check's id, taken from the item's id, so that two items keep separate proof
+  even when their observed values match; the real surface named by the item's Action, never unit tests alone; the
+  inputs; the expected result, from the item's Result and Second look; and the evidence the check must leave.
+  Plans/Plan_To_Node_Compilation.md binds these records into compiled units of work, with the command that runs each
+  check and the one driver entry each unit needs.
 
-  The real surface depends on the product: a screen is driven through its real controls; a back end is written through
-  its API and its saved state is read back; a command-line tool is checked by its exit status, output and file
-  effects; a library is checked through the contract its consumers use. A check that only looks inside the code, or
-  replaces the thing under test with a stand-in, never counts for an item a user can see. Where the project has no way
-  yet to do the action, the driver is built first (PWIZ-117) and is never worked around with a stand-in.
+  A session that did not write the check must accept it before the build. To accept it, confirm that it performs the
+  item's Action through the real surface and takes its Second look. The expected result must come from the item's
+  Result and Second look without reading the code or using an observed outcome. The check must be able to fail when
+  the behaviour is wrong. Having no check is better than having one that cannot fail. The plan gives these rules with
+  the acceptance items, so whoever writes a check writes it to pass them. The recording recipe for screen work and any
+  journey checks are accepted with the other checks before the first build. Once a check is accepted, a builder cannot
+  edit, replace or weaken it alone. A replacement goes through the same acceptance.
 
-  A unit of work with an acceptance item seen on a screen is marked as screen work and carries a recording recipe
-  written before the build. The recipe first confirms that it is on the intended build and a throwaway profile; then,
-  in one capture, it does the Action, asserts in code that the Result was reached and that the Second look holds,
-  films every affected view and state at the cadence Plans/Test_Capture_and_Motion_Evidence.md requests for it, and
-  makes the frame sheets, naming the film, the sheets and the assertion results together. A recipe that only films, or
-  that lacks the confirmation of build and profile or the assertions in code, is refused. Screen evidence counts only
-  when the film, every frame sheet and the passing assertions belong to that one capture at the candidate commit, with
-  its effective cadence recorded.
+  Use the real surface for the product. For a screen, use its real controls. For a back end, write through its API and
+  read back its saved state. For a command-line tool, check its exit status, output and effects on files. For a
+  library, use the contract its consumers use. A check that only looks inside the code or uses a stand-in for the
+  thing under test never counts for an item a user can see. When the project has no way yet to perform the action,
+  build the driver first under PWIZ-117. A stand-in never substitutes for the driver.
 
-  The machinery belongs to Plans/Automated_Testing_System.md (its test oracle policy and test binding),
-  Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md and the user-project gates of
-  Plans/Progression_Gates.md, and how a compiled unit binds its checks belongs to Plans/Plan_To_Node_Compilation.md.
-  The Planning Wizard records each item's kind, its one check, the recording recipes and the rules above.
+  Mark a unit of work as screen work if it has an acceptance item seen on a screen. Give it a recording recipe written
+  before the build. The recipe first confirms that it is on the intended build and a throwaway profile. In one capture
+  it performs Action, asserts in code that Result was reached and Second look holds, and films every affected view and
+  state at 60 fps, the motion cadence that Plans/Test_Capture_and_Motion_Evidence.md requests. It makes the frame
+  sheets and names the film, sheets and assertion results together. Refuse a recipe that only films or lacks either
+  the build and profile confirmation or the assertions in code. Screen evidence counts only if the film, every frame
+  sheet and the passing assertions come from that single capture at the candidate commit and its effective cadence is
+  confirmed at 60 fps. When the target cannot film at that rate, the item follows the missing-capability decision of
+  PWIZ-117 instead of counting a slower film.
+
+  Plans/Automated_Testing_System.md owns the test oracle policy and test binding. It,
+  Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md and the gates for user projects in
+  Plans/Progression_Gates.md own the machinery. Plans/Plan_To_Node_Compilation.md owns how a compiled unit binds its
+  checks. The Planning Wizard records each item's kind, its one check, the recording recipes and the rules above.
 gui_related: false
 gui_classification_reason: The loop, each item's kind, its check and its recording recipe are planning output shown in the existing plan review.
 depends_on: [DL-2615, PWIZ-113, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: [PWIZ-128]
 acceptance_criteria:
   - "Every acceptance item records whether its behaviour changes or must stay the same and has exactly one check, which carries the item's id."
+  - "For each acceptance item the plan records the check's id from the item's id, the surface the item's Action names, the inputs, the expected result from its Result and Second look, and the evidence the check must leave."
   - "The plan states that a changes item's check fails first on the unchanged build for the right reason, with the driver first shown to reach the target on a new surface, and that a stays-the-same item's check passes on the unchanged build and fails on a copy broken on purpose, before the change is built and both Result and Second look are verified."
   - "The plan states the rules a check is accepted by before the build, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; recording recipes and journey checks are accepted with the others, and an accepted check changes only through the same acceptance."
-  - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state, and makes the frame sheets; a recipe that only films is refused."
+  - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes the frame sheets; a recipe that only films is refused."
   - "No item a user can see is planned with a check that only looks inside the code or uses a stand-in for the thing under test."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5975,7 +6075,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rules 2, 3 and 6; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
   - "/mnt/Cursor/share/t3-code/2026-12-02-build-practices-research/wording-2-cards.md, cards/plan-form.md and cards/acceptor.md; SHA-256 3ae65daeafb757d4b1c9b7ac2eeb0dd1b429676979a9513ff23774c05ff06df7"
 preserved_exact_tokens:
@@ -6000,23 +6100,27 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  For each feature with a journey (PWIZ-114), the plan's done condition includes an independent replay. Before the
-  feature is marked done, a fresh agent session that built none of the feature's units replays the journey on the
-  joined build, covering the roles, failure paths, retries and timing the plan names for that feature; with none
-  named, the replay covers the journey's own Action, Result and Second look. The builders' own checks and green unit
-  checks alone never meet this condition. When only one model is available, a fresh session of that model replays the
-  journey after the builders have finished, and the feature's summary says that the verifier was the same model. When
-  a capability the replay needs is truly not there, Puppet Master's existing decision for a missing capability applies
-  (PWIZ-117, Plans/Automated_Testing_System.md#ATS-004 and #ATS-005), and the feature is not reported done on the
-  strength of a replay that could not run. The plan lists, for each feature, what its replay covers. The replay runs
-  under the user-project gates of Plans/Progression_Gates.md, with the verifier and Auditor roles of
-  Plans/Models_System.md; the Planning Wizard records only what the replay covers and the done condition.
+  The plan requires an independent replay before any feature with a journey under PWIZ-114 is marked done. A fresh
+  agent session that built none of the feature's units replays its journey on the exact joined build under final
+  review, identified by its commit. After any later change to that build, such as a fix, the replay runs again on the
+  changed build before the feature is done. The replay covers the roles, failure paths, retries and timing the plan
+  names for that feature. If the plan names none of those, the replay covers the journey's own Action, Result and
+  Second look. The builders' own checks and passing unit checks alone cannot satisfy the replay requirement.
+
+  If only one model is available, a fresh session of that model replays the journey after the builders finish. The
+  feature's summary says that the verifier used the same model. When a capability the replay needs is truly
+  unavailable, follow Puppet Master's existing decision for that case in PWIZ-117,
+  Plans/Automated_Testing_System.md#ATS-004 and #ATS-005. A replay that could not run cannot show the feature is done.
+
+  The plan lists what the replay covers for each feature. The replay runs under the gates for user projects in
+  Plans/Progression_Gates.md, with the verifier and Auditor roles defined in Plans/Models_System.md. The Planning
+  Wizard records only what the replay covers and what it takes for the feature to be done.
 gui_related: false
 gui_classification_reason: The done condition and what the replay covers are planning output shown in the existing plan review.
 depends_on: [DL-2615, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
-  - "Every feature with a journey has a done condition that requires a replay of the journey on the joined build by a fresh session that built none of its units, with the roles, failure paths, retries and timing the replay covers, or the journey's own parts when none are named."
+  - "Every feature with a journey has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, rerun after any later change to that build, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named."
   - "With one model available the plan allows a fresh session of that model after the builders finish and requires the summary to say so; a replay that could not run never makes the feature done."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6027,7 +6131,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md, 
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A6; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A6; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 6; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "independent replay"
@@ -6048,19 +6152,26 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  A finding that blocks carries evidence of one of three kinds: a run (the steps or command, the input, what came out
-  and what should have come out); a film frame at the reviewed commit (its frame number and frame sheet); or the lines
-  of the change, which is enough for a check that was silenced or weakened, for a broken written rule, and for a harm
-  that would be unsafe to cause on purpose. Whoever judges findings decides whether the evidence shows the
-  consequence; a command whose output shows nothing about the fault is not evidence. A blocking claim without
-  evidence never starts a repair round. Style, naming, structure and unproven what-ifs are listed once and never block.
-  The plan records this rule for the build: the Auditor's blocking findings on the user's project follow the three
-  kinds, under the Auditor role of Plans/Models_System.md, and the check that evidence is present belongs to the
-  user-project gates of Plans/Progression_Gates.md. The Planning Wizard's own audits follow it too (PWIZ-006, PWIZ-110,
-  PWIZ-111 and the bounded review of PWIZ-028): a blocking finding on plan text is a broken written rule, so it quotes
-  the plan words it is about and gives the case that goes wrong, and a technical doubt names the trial that would
-  settle it (PWIZ-115). A code-found finding carries its check's output as its run. A finding without its evidence is
-  recorded as a PWIZ-028 open question and does not block.
+  A finding can block only if it carries one of three kinds of evidence. A run gives the steps or command, the input,
+  what happened and what should have happened. A film frame from the reviewed commit gives its frame number and frame
+  sheet. The lines of the change are enough when a check was silenced or weakened, when a written rule was broken, or
+  when causing the harm on purpose would be unsafe.
+
+  Whoever judges findings decides whether the evidence shows the consequence. A command whose output shows nothing
+  about the fault is not evidence. A blocking claim without evidence never starts a repair round. Findings about
+  style, naming or structure and unproven what-ifs are listed once and never block. A fault older than the commit the
+  work started from, that no acceptance item and no journey needs, is listed once, does not block and starts no work
+  by itself. A failed acceptance item or journey stays open whatever its cause, old code included.
+
+  The plan records this rule for the build. The Auditor's blocking findings on the user's project follow the three
+  kinds of evidence under the Auditor role in Plans/Models_System.md. The gates for user projects in
+  Plans/Progression_Gates.md own the check that the evidence is present.
+
+  The Planning Wizard's audits follow the same rule under PWIZ-006, PWIZ-110, PWIZ-111 and the bounded review of
+  PWIZ-028. A blocking finding on plan text concerns a broken written rule. It quotes the plan words at issue and
+  gives the case that goes wrong. A technical doubt names the trial that would settle it under PWIZ-115. A finding
+  made by code gives its check's output as the evidence from a run. A finding without its evidence is recorded as an
+  open question under PWIZ-028 and does not block.
 gui_related: false
 gui_classification_reason: Findings reach the user only through the existing plan review and plain decision cards.
 depends_on: [DL-2615, PWIZ-006, PWIZ-028, PWIZ-110, PWIZ-111, PWIZ-115, PWIZ-123]
@@ -6068,7 +6179,7 @@ unblocks: []
 acceptance_criteria:
   - "Every blocking finding, in the Planning Wizard's audits and in the build rule the plan records, carries a run, a film frame at the reviewed commit, or the lines of the change; one without evidence does not start a repair round and is recorded as an open question."
   - "A blocking finding on plan text quotes the plan words and gives the case that goes wrong, and a technical doubt names the trial that would settle it."
-  - "Style, naming, structure and unproven what-ifs are listed once and never block."
+  - "Style, naming, structure and unproven what-ifs are listed once and never block, and an old fault that no acceptance item and no journey needs is listed once and does not block, while a failed item or journey stays open whatever its cause."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: review_quality_drift
@@ -6078,7 +6189,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plan
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 5; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "film frame"
@@ -6099,13 +6210,17 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan records how repeated mistakes are handled during the build; the Planning Wizard asks the user nothing and
-  sets nothing for it. When a mistake repeats across attempts, its fix is pushed to the highest guard that can hold
-  it, in this order: remove the wrong path, then a type, then a build or gate check, then a test, and a written rule,
-  such as a line in AGENTS.md, only last. Each new guard is shown failing on the real earlier mistake and passing on a
-  legal neighbour, and the written rule line it replaces is deleted. A cleanup pass after a milestone folds duplicate
-  patterns the work created back onto one path. The machinery belongs to Plans/Executor_Protocol.md (repeated failure
-  signatures) and Plans/agent-rules-context.md (promotion of learnings).
+  The plan says how to handle mistakes that recur during the build. The Planning Wizard asks the user nothing and sets
+  nothing for this rule.
+
+  When the same mistake occurs across attempts, use the first safeguard in this order that can enforce the fix.
+  Removing the wrong path comes first, followed by using a type. A build or gate check comes next, then a test. A
+  written rule such as a line in AGENTS.md comes last. Show each new safeguard failing on the actual earlier mistake
+  and passing on a legal neighbour. Delete the line of the written rule it replaces. After a milestone, a cleanup pass
+  brings the duplicate patterns the work created back to one path.
+
+  Plans/Executor_Protocol.md owns the machinery for recognising repeated failure signatures.
+  Plans/agent-rules-context.md owns the machinery for promoting learnings.
 gui_related: false
 gui_classification_reason: Plan statement only; no question, setting or GUI state.
 depends_on: [DL-2615, PWIZ-123]
@@ -6122,7 +6237,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md, 
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A10; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A10; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 10; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
 preserved_exact_tokens:
   - "legal neighbour"
@@ -6142,29 +6257,35 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan records how results are reported; the Planning Wizard asks the user nothing and sets nothing for it.
+  The plan says how to report results. The Planning Wizard asks the user nothing and sets nothing for this rule.
   Skipped never counts as passed. Failed, cancelled and inconclusive stay separate. Blocked is never a final state.
-  Raw evidence and the files derived from it, such as frame sheets, are both kept and tied to the exact commit. Drift
-  in the test harness or its selectors is classified apart from bugs in the product. The user gets one plain summary
-  of what was done and what came out.
+  Keep the raw evidence and anything made from it, such as frame sheets, and tie both to the exact commit. Classify
+  drift in the test harness or its selectors separately from bugs in the product. Give the user one plain summary of
+  what was done and what came out.
 
-  Each acceptance item is reported as shown working only from the result of the check that carries its id (PWIZ-124),
-  run at the reported commit, with what was done, what was seen and where the proof is kept; never from the plan's
-  expected text and never from a gate's overall pass. An item whose check did not run is not shown, and a feature with
-  such an item is not done. Two items whose checks truly return the same value are both shown. An item taken out after
-  approval is listed with the user decision or accepted Planning Amendment that took it out, and counted as skipped. A
-  unit with several items is judged item by item from each item's evidence, and a spot check never closes a batch. A
-  check the plan records as not run (PWIZ-117) is reported as not run, or as blocked once its work runs, and never as
-  passed, and the verification section (PWIZ-123) states results in these terms.
+  Report an acceptance item as shown working only from the result of the check with its ID under PWIZ-124, run at the
+  reported commit. State what was done, what was seen and where the proof is kept. The plan's expected text and a
+  gate's overall pass cannot show that an item worked. An item whose check did not run is not shown, and a feature
+  with such an item is not done. Two items whose checks pass with the same observed value are each shown working from
+  their own check; a matching value never merges them. If an item is taken out after approval, list it with the user
+  decision or accepted Planning Amendment that removed it and count it as skipped. For a unit with several items,
+  judge each item on its own evidence. A spot check never closes a batch.
 
-  The rules belong to Plans/Automated_Testing_System.md (ATS-026 and ATS-027), Plans/Executor_Protocol.md (EP-012 and
-  EP-101), Plans/Test_Capture_and_Motion_Evidence.md and Plans/Progression_Gates.md (GATE-005).
+  A check recorded in the plan as not run under PWIZ-117 is reported as not run, or as blocked once its work runs. It
+  never counts as passed. An item completed under an approved testing_policy_override is reported as
+  completed_with_approved_verification_exception, not as shown working, and the feature's summary lists it. The
+  verification section under PWIZ-123 uses these terms for results.
+
+  Plans/Automated_Testing_System.md (ATS-026 and ATS-027), Plans/Executor_Protocol.md (EP-012 and EP-101),
+  Plans/Test_Capture_and_Motion_Evidence.md and the gates for user projects in Plans/Progression_Gates.md own these
+  rules.
 gui_related: false
 gui_classification_reason: Plan statement only; no question, setting or GUI state.
 depends_on: [DL-2615, PWIZ-117, PWIZ-123, PWIZ-124]
 unblocks: []
 acceptance_criteria:
   - "The plan states that skipped never counts as passed, that failed, cancelled and inconclusive stay separate, that blocked is never final, that raw and derived evidence are kept and tied to the exact commit, and that harness or selector drift is classified apart from product bugs."
+  - "Each acceptance item is reported shown working only from its own check's result at the reported commit, an item whose check did not run is not shown, and a feature with such an item is not done."
   - "A check recorded as not run is reported as not run, or as blocked once its work runs, never as passed, and the Planning Wizard asks no question and sets no setting for this unit."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6175,7 +6296,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
 preserved_exact_tokens:
   - "Skipped never counts as passed"
 negative_constraints:

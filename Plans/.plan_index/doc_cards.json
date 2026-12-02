@@ -7216,7 +7216,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64320,
+      "line_count": 64330,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1017,
       "plan_unit_ids": [
@@ -8446,7 +8446,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "3ca2543bf4ac25174b2901f2d43c91172b592d1bc5008702690a3c17ae16d980",
+      "sha256": "e98a4f36b8b97035baed6c455e2939e8dd72145be5cd30bb80242d14e9a38e36",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -17414,7 +17414,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6187,
+      "line_count": 6308,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 55,
       "plan_unit_ids": [
@@ -17506,7 +17506,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "96eff022ffdbfb610918a4ce90a726e5a49bff5bb42f1c75658b9563353cc091",
+      "sha256": "1b07eb9bffbdb1a3474995554df8b17c683d89b968455385a0413ea69c52d5ee",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 54,
@@ -17791,7 +17791,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2196,
+      "line_count": 2199,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 16,
       "plan_unit_ids": [
@@ -17828,7 +17828,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "e7cd769dd2056d51dab9c649bfff00cd7b40de91d0f6725fbe840305e9b1709a",
+      "sha256": "3a8c8783cc6034d2e54ba16b3433a441fe38eb9cc73b9ffe59ca025cfc00f0d3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 16
@@ -25356,7 +25356,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T21:18:27Z",
+  "generated_at_utc": "2026-12-02T21:47:44Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
