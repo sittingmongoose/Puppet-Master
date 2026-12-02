@@ -211,7 +211,7 @@ Reconciliation readiness is classified instead of treated as one undifferentiate
 - Bulk actions default to navigation and triage rather than live execution mutation.
 
 #### Progress widget catalog and drill mappings
-- Orchestrator consumes the same 13-widget Progress catalog from FinalGUISpec Appendix C:
+- Orchestrator consumes the same 13-widget Progress catalog from `Plans/Widget_System.md` (`Catalog source and drill linkage`, under its Orchestrator Progress widget scope):
   1. `progress.run-overview` → Execution unit tree scoped to `focused_run_id`
   2. `progress.current-task` → Node inspector for the active execution unit
   3. `progress.lane-health` → Lane row filtered to the selected lane/worktree

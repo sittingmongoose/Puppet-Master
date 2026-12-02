@@ -5350,7 +5350,7 @@
       "label":
         "MiniMax API key",
       "desc":
-        "Added and replaced in MiniMax Coding Plan, under Providers & Accounts.",
+        "Added and replaced in MiniMax M Plan, under Providers & Accounts.",
       "type": "text",
       "default": "",
       "scope": [
@@ -6584,7 +6584,7 @@
         "github-copilot": "GitHub Copilot",
         "alibaba": "Qwen Coding Plan",
         "zai": "Z.AI Coding Plan",
-        "minimax": "MiniMax Coding Plan",
+        "minimax": "MiniMax M Plan",
         "gemini-direct": "Gemini API",
         "cursor": "Cursor",
         "opencode": "OpenCode on your computer"
@@ -7136,7 +7136,7 @@
       "label":
         "Your own presets",
       "desc":
-        "Each has a name, a model, and an optional note.",
+        "Each has a name, a model, an optional thinking depth where the model supports it, and an optional note.",
       "type": "list",
       "default": [],
       "scope": [
@@ -21988,7 +21988,7 @@
       "label":
         "When fix attempts run out",
       "desc":
-        "If repair attempts are used up: stop the work, or stop and ask you to approve finishing with a recorded exception, which is never shown as fully verified.",
+        "If repair attempts are used up, the run stops. The exception option asks you to approve finishing with a recorded exception when the approval route is available. If it is unavailable, the run stays blocked. An approved exception is shown separately from a fully verified run.",
       "type": "select",
       "options": [
         "block",

@@ -82,7 +82,7 @@ acceptance_criteria:
   - Lineage refs remain available for navigation and audit without producing grouping.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: cross_source_or_cross_thread_todo_grouping
 reasoning_tier: standard
 context_scope: todo_runtime_list_scope
@@ -1021,6 +1021,8 @@ ContractRef: ContractName:Plans/ToDo_Runtime.md, ContractName:Plans/FinalGUISpec
 
 ## TDR-1575 — `todo.created`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1575
 unit_type: interface_contract
@@ -1030,7 +1032,9 @@ canonical_text: 'For exactly todo.created@1.0.0, the adjacent twelve-criterion c
   fact: ToDoController validates a proposal and atomically creates one new pending TodoItemV2 in the sole thread-local
   list. Stable item identity and graph edges are checked first; no cross-thread aggregation or whole-list model
   authority. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search.
-  Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-686 registers only todo.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1043,7 +1047,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-686 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -1090,6 +1094,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1576 — `todo.dependency_changed`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1576
 unit_type: interface_contract
@@ -1099,8 +1105,10 @@ canonical_text: 'For exactly todo.dependency_changed@1.0.0, the adjacent twelve-
   specified fact: ToDoController validates the full candidate graph and atomically changes current depends_on edges
   of one item. Reject self/unknown/cross-thread refs and cycles before any commit. Dependency is independent of
   display order; a resulting status change is individually receipted separately. Newly authored technical bindings
-  follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent; criterion
-  12 remains PARTIAL until phase 2.'
+  follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion
+  12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-687 registers only todo.dependency_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1113,7 +1121,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-687 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -1160,6 +1168,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1577 — `todo.removed_from_current_list`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1577
 unit_type: interface_contract
@@ -1169,8 +1179,9 @@ canonical_text: 'For exactly todo.removed_from_current_list@1.0.0, the adjacent 
   the already specified fact: ToDoController records removal from current graph membership without completion, skip
   or deletion of history. A replacement transaction classifies all active work as retained/rebound/cancelled-at-safe-boundary/refused
   before commit; no work is orphaned. Historical removed edges cannot later mutate parent rollup. Newly authored
-  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays
-  absent; criterion 12 remains PARTIAL until phase 2.'
+  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-688 registers only todo.removed_from_current_list; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1183,7 +1194,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-688 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -1230,6 +1241,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1578 — `todo.reordered`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1578
 unit_type: interface_contract
@@ -1239,7 +1252,9 @@ canonical_text: 'For exactly todo.reordered@1.0.0, the adjacent twelve-criterion
   fact: ToDoController changes only display_order in the current parent/thread scope. Preserve dependencies, parent
   links, parallel groups, active work and status. Display order neither authorizes execution nor imposes a single
   in-progress item. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
-  search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-689 registers only todo.reordered; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1252,7 +1267,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-689 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -1299,6 +1314,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1579 — `todo.status_changed`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1579
 unit_type: interface_contract
@@ -1310,8 +1327,10 @@ canonical_text: 'For exactly todo.status_changed@1.0.0, the adjacent twelve-crit
   conversational outcome, not necessarily a tool receipt); tool success alone is insufficient. Parent rollup uses
   current required children; dependency wait is pending, and quota wait leaves admitted in_progress work in_progress.
   Bulk completion without each item’s proof fails atomically. Newly authored technical bindings follow deck-1 4b
-  A (DL-411) and the documented exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL
-  until phase 2.'
+  A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL
+  until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-690 registers only todo.status_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1324,7 +1343,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-690 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -1371,6 +1390,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1580 — `todo.updated`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1580
 unit_type: interface_contract
@@ -1380,8 +1401,9 @@ canonical_text: 'For exactly todo.updated@1.0.0, the adjacent twelve-criterion c
   fact: ToDoController validates an actual current item content update against the expected revision; the historical
   title operation maps here. Unsupported summary/owner_hint/verification_hint/notes do not become new fields, work
   bindings or status authority. Status/dependency/order changes use their own actual per-item facts. Newly authored
-  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays
-  absent; criterion 12 remains PARTIAL until phase 2.'
+  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-691 registers only todo.updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1394,7 +1416,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-691 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -1441,6 +1463,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1581 — `todo.work_bound`: newly authored owner contract, prepared without admission
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1581
 unit_type: interface_contract
@@ -1450,8 +1474,9 @@ canonical_text: 'For exactly todo.work_bound@1.0.0, the adjacent twelve-criterio
   fact: ToDoController attaches the genuine TodoWorkBinding of one admitted leaf with exact work_id/attempt_id,
   expected outcome and owner admission receipt. Never infer binding from a title, hint, source note or provider
   status. Any resulting real status transition has its own TodoTransition and todo.status_changed. Newly authored
-  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays
-  absent; criterion 12 remains PARTIAL until phase 2.'
+  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-692 registers only todo.work_bound; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1464,7 +1489,7 @@ depends_on:
 - TDR-012
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-692 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

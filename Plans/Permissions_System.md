@@ -383,7 +383,7 @@ An **external directory allowlist** defines paths that are pre-approved for exte
 Allowlist entries support wildcard syntax (§3.1). Example:
 
 ```toml
-[external_directory]
+[guards.external_directory]
 allowlist = [
   "~/.cargo/**",
   "/usr/local/include/**",
@@ -960,7 +960,7 @@ Sandbox/capability boundary rules:
 
 ### 10A.3 Audit trail
 
-Every permission outcome that matters operationally — grant, deny, or prompt — MUST be written to seglog. The audit record MUST include at least `tool_pattern`, `decision`, `scope`, and `requesting_context`, enabling later review of durable-rule creation, inherited narrowing, and denied/externalized execution attempts.
+Every permission outcome that matters operationally — grant, deny, or prompt — MUST be written to seglog once that producer family is individually admitted by Event Authority; until that admission the outcome is not presented as canonical event history, no substitute event name is minted for it, and the runtime still never executes merely because its audit append failed. The audit record MUST include at least `tool_pattern`, `decision`, `scope`, and `requesting_context`, enabling later review of durable-rule creation, inherited narrowing, and denied/externalized execution attempts.
 
 ---
 
@@ -1199,7 +1199,7 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 }
 ```
 
-`stop_reason_code` values consumed by permission-adjacent blocked receipts are `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, and `indeterminate_remote_outcome`. `blocked_reason_code` values are `approval_required`, `policy_denied`, `preflight_failed`, `state_changed`, `domain_sensitive_action`, `secret_required`, `network_forbidden`, `external_side_effect`, and `operation_in_progress`. `budget_kind` values are `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, and `cost`.
+`stop_reason_code` values consumed by permission-adjacent blocked receipts are `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, and `indeterminate_remote_outcome`. `blocked_reason_code` values are the canonical shared blocked-state codes owned by the Contracts_V0 canonical enum families, such as `waiting_approval`, `permission_denied`, `filesafe_blocked`, `network_blocked_by_policy`, `host_untrusted` and `external_side_effect_blocked`; this document defines no separate blocked_reason_code set. `budget_kind` values are the canonical `wall_time`, `model_tokens`, `cost`, `attempt_count`, `retry_count`, `tool_call_count`, `parallel_agent_count` and `context_window` values of the closed runtime enums.
 
 **Rules:**
 1. The snapshot is created before `attempt.started` becomes durable; when a run has no narrower attempt record yet, the effective permission snapshot is frozen before run start becomes durable.
@@ -1218,7 +1218,10 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage
 ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
 
 Required fields:
+- run_id
+- node_id
 - blocked_sequence
+- attempt_id
 - execution_entity_id
 - lane_id
 - package_id
@@ -1226,7 +1229,10 @@ Required fields:
 - allowed_action_ids
 
 Canonical terms and values:
+- run_id
+- node_id
 - blocked_sequence
+- attempt_id
 - execution_entity_id
 - lane_id
 - package_id
@@ -6925,7 +6931,7 @@ plan_unit_id: PS-100
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permission snapshots preserve blocked-episode identity and scoped approval dimensions together, including blocked_sequence, execution_entity_id, lane_id, package_id, account_id, and ordered allowed_action_ids[] carry-through."
+canonical_text: "Permission snapshots preserve blocked-episode identity and scoped approval dimensions together: the canonical anchor is run_id, node_id, blocked_sequence and optional attempt_id?, carried with the scoped approval dimensions execution_entity_id, lane_id, package_id and account_id, and with ordered allowed_action_ids[] carry-through."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -9375,10 +9381,10 @@ Each domain decision records approval_scope_key, permission_snapshot_id, target_
 Repairs row `sfk-ea6603b7ef92e31beeee32b4`.
 
 - `stop_reason_code` values: `user_stopped`, `policy_denied`, `budget_exhausted`, `safe_point_required`, `permission_snapshot_stale`, `indeterminate_remote_outcome`.
-- `blocked_reason_code` values: `approval_required`, `policy_denied`, `preflight_failed`, `state_changed`, `domain_sensitive_action`, `secret_required`, `network_forbidden`, `external_side_effect`, `operation_in_progress`.
-- `budget_kind` values: `turns`, `tokens`, `wall_time_seconds`, `parallel_agents`, `cost`.
+- `blocked_reason_code` values: the canonical shared blocked-state codes owned by Contracts_V0 (`waiting_approval`, `permission_denied`, `filesafe_blocked`, `network_blocked_by_policy`, `host_untrusted`, `external_side_effect_blocked` and the rest of that family); no separate blocked_reason_code set is defined here.
+- `budget_kind` values: `wall_time`, `model_tokens`, `cost`, `attempt_count`, `retry_count`, `tool_call_count`, `parallel_agent_count`, `context_window`.
 - `attention_required_reason_code` values: `target_selection_required`, `scope_confirmation_required`, `credential_required`, `policy_owner_required`, `manual_review_required`.
-- Transitions: `approval_required -> approved_once|approved_for_session|approved_always|denied`; `permission_snapshot_stale -> refresh_required`; `indeterminate_remote_outcome -> manual_review_required`; `budget_exhausted -> blocked` unless the owner policy grants a bounded extension.
+- Transitions: `waiting_approval -> approved_once|approved_for_session|approved_always|denied`; `permission_snapshot_stale -> refresh_required`; `indeterminate_remote_outcome -> manual_review_required`; `budget_exhausted -> blocked` unless the owner policy grants a bounded extension.
 
 ## Case L Permission Snapshot And Recovery Consumer Addendum - 2026-07-17
 
@@ -9964,8 +9970,9 @@ canonical_text: 'Source restrictions propagate to all derived context surfaces (
   Denied existence is not leaked through error differentials, counts, or titles, and blind-phase material
   stays inaccessible across direct read, search, import, capsule, and shared-note routes until the workflow
   owner releases it. DL-475: Crews, reviews and the chat assistant''s other helpers may read the current
-  Project''s notes and the same user''s personal Every project notes, read-only under current actor/source/phase
-  permissions. No helper-owned memory, other-Project access or private app-thread access follows. Summaries
+  Project''s notes and the same user''s personal notes at Memory''s Every project level (AMS-026), read-only
+  under current actor/source/phase permissions. That Every project level is Memory''s, not a notebook
+  scope. No helper-owned memory, other-Project access or private app-thread access follows. Summaries
   and handoffs inherit restrictions; paraphrase cannot widen them. Existing source-off/privacy choices
   migrate to equivalent or stricter read restrictions before any read. Removing Memory source switches
   never restores access; unknown migrations stay denied until explicit owner resolution.'
@@ -11124,7 +11131,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: |-
-  Newly authored owner contract for `autonomy.ceiling_checked@1.0.0`; search/reuse evidence: `reports/event-authority-20261105/W3F-search.json` entry `autonomy.ceiling_checked`, base `f9c5de6561dff0a53a48e530f2a5c6804a7e941d`. Existing definitions reused: Permissions_System P0-PLAN-ACT-PERMISSION-BOUNDARY receipt paragraph; PRECEDENCE-LAYERS; Run_Modes runtime enum. The family is prepared without admission; membership is ABSENT, never inferred from this unit or its schema. The family candidate id is `event-family-autonomy-ceiling-checked`.
+  Newly authored owner contract for `autonomy.ceiling_checked@1.0.0`; search/reuse evidence: `reports/event-authority-20261105/W3F-search.json` entry `autonomy.ceiling_checked`, base `f9c5de6561dff0a53a48e530f2a5c6804a7e941d`. Existing definitions reused: Permissions_System P0-PLAN-ACT-PERMISSION-BOUNDARY receipt paragraph; PRECEDENCE-LAYERS; Run_Modes runtime enum. The family is prepared without admission; membership was absent at preparation, never inferred from this unit or its schema. The family candidate id is `event-family-autonomy-ceiling-checked`.
 
   2. Owner and semantic boundary. Reuse the existing AutonomyCeilingReceipt verbatim in role, runtime-mode enum ask|plan|regular|yolo, permission-layer precedence and existing mutation classifier. mutation_class must equal the existing classifier output for the original parsed tool/provider invocation; this unit invents no new mutation classes. The runtime computes requested/effective mode, inherited ceiling, permission snapshot and decision independently of model/tool fields; requires_approval=false never overrides Ask/Plan read-only or widens a parent ceiling. Parse -> schema -> ceiling -> synced ceiling receipt -> Permissions/FileSafe -> dispatch. block or require_approval cannot dispatch; allow alone still cannot bypass the later Permissions/FileSafe checks. At least one genuine tool_call_ref or provider_message_ref resolves this invocation. block/require_approval has a non-null owner reason; allow has null reason. EventRecord attempt/run/time join the original receipt, created_at_utc=occurred_at_utc; Storage owns persistence timestamps. A derived by-attempt projection is the PS-mandated inspection surface and can never authorize an invocation or reconstruct a lost original ceiling receipt.
 
@@ -11155,7 +11162,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-563; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json

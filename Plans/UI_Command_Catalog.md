@@ -762,7 +762,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Wir
 
 #### 2.6.1 Assistant worktree commands
 
-Six commands for assistant thread-level worktree operations. All share the base when-clause `activeThreadExists && projectIsGitRepo && !projectIsRemoteNonSSH`; each row adds its own visibility and enablement when-clause.
+Six commands for assistant thread-level worktree operations. All take admission from CV-159's backend-aware test rather than from a Git-only guard: an active thread bound to an actual Project/repository, with the backend-supported worktree/change/review capability, the current lease and permission (`activeThreadExists && actualProjectTarget && backendWorktreeReviewCapability && supportedRemoteTarget`, Plans/Contracts_V0.md §7.1); each row adds its own visibility and enablement when-clause. The older Git expression `activeThreadExists && projectIsGitRepo && !projectIsRemoteNonSSH` stays the original Git-reader guard token, never a universal capability test that excludes an admitted Jujutsu route.
 
 | Command ID | Slash command | Label | Description | Extra when-clause |
 |---|---|---|---|---|
@@ -783,6 +783,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Con
 - `activeThreadHasActiveRun`: active thread has a run in progress against the bound worktree
 - `projectIsGitRepo`: active project has a `.git` directory
 - `projectIsRemoteNonSSH`: project is remote-mode but not SSH-tunneled (worktrees unsupported)
+- `actualProjectTarget`, `backendWorktreeReviewCapability` and `supportedRemoteTarget`: the backend-aware admission terms of `Plans/Contracts_V0.md` section 7.1 and CV-159, defined there and not in this list; the six `cmd.chat.worktree.*` rows gate on them, and `projectIsGitRepo` is the original Git-reader guard only
 - `projectHasGitHubRemote`: project git config contains a `github.com` remote URL
 - `worktreeDirty`, `worktreeHasConflicts`, `worktreeDetachedHead`, and `mergeLockHeld`: projection-backed guards from the bound worktree and merge lock state
 
@@ -8813,7 +8814,7 @@ or runtime handler.
 | Command family | Field-level closure |
 |---|---|
 | PRD/Planning launch | `cmd.prd_builder.approve_for_planning_wizard`, `cmd.planning_wizard.approve_and_build`, and `cmd.plan_compile.open_build` keep their existing command rows. Their payloads must include CAS/currentness inputs, approval actor, idempotency key, route/build identity where relevant, result identity, `UICommandResponse`, and receipt/event refs. `cmd.plan_compile.open_build` remains route/open or post-build reveal only while runtime activation is disabled; it must not emit `plan_compile.command_applied` as a fabricated success event. |
-| Runtime allowed actions | `resume_after_prerequisite`, `restore_safe_point_then_retry`, `start_fresh_attempt`, `replan`, `skip_node`, and `abort_run` map only to the existing `cmd.runtime.*` commands. Payloads carry `run_id`, `node_id?`, `blocked_sequence?`, `attempt_id?`, safe-point/worktree/baseline fields where applicable, result status, and closed error codes. Dispatch emits `node.unblocked`, `safe_point.restored`, `scheduler.pass`, `goal_run.replanned`, `goal_run.stopped`, or an explicit dispatch receipt; it must not emit `runtime.command_applied`. Amended 2026-11-14 (DL-080 option 1): `replan` emits `goal_run.replanned` through EP-3101's Replan writer on an `all_writers.v8` birth and refuses `handler_unavailable` on any other birth; `goal.replanned` is historical-only (GRS-070) and is no command's effect. |
+| Runtime allowed actions | `resume_after_prerequisite`, `restore_safe_point_then_retry`, `start_fresh_attempt`, `replan`, `skip_node`, and `abort_run` map only to the existing `cmd.runtime.*` commands. Payloads carry `run_id`, `node_id?`, `blocked_sequence`, `attempt_id?`, safe-point/worktree/baseline fields where applicable, result status, and closed error codes. Dispatch emits `node.unblocked`, `safe_point.restored`, `scheduler.pass`, `goal_run.replanned`, `goal_run.stopped`, or an explicit dispatch receipt; it must not emit `runtime.command_applied`. Amended 2026-11-14 (DL-080 option 1): `replan` emits `goal_run.replanned` through EP-3101's Replan writer on an `all_writers.v8` birth and refuses `handler_unavailable` on any other birth; `goal.replanned` is historical-only (GRS-070) and is no command's effect. |
 | FileManager CRUD | Existing `cmd.file.new_file`, `cmd.file.new_folder`, `cmd.file.rename`, `cmd.file.delete`, `cmd.file.copy_path`, `cmd.file.copy_nodes`, `cmd.file.cut_nodes`, `cmd.file.paste_nodes`, `cmd.file.open_with`, and `cmd.file.save_local_copy` rows remain canonical. Mutation commands emit their existing file/folder events; clipboard and open commands record explicit no-persist dispatch or route/open receipts. |
 
 ### UCC-108 - FABLE GUI Command Families And Response Contracts
@@ -10044,7 +10045,7 @@ command_payload_definition_map:
       field: acceptance_criteria
       quote: cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree
         commands.
-    note: CV-160 names no target among the canonical six; the alias goes to cmd.chat.worktree.pr, the six's Create PR
+    note: CV-160 names the alias's target as cmd.chat.worktree.pr, the six's Create PR
       command (UCC-058 row; Contracts_V0 section 7.1 registration table). Recorded by DL-341 max_review_changes.
   - token: cmd.chat.worktree.open_files
     disposition: compatibility_alias
@@ -10056,8 +10057,8 @@ command_payload_definition_map:
       field: acceptance_criteria
       quote: cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree
         commands.
-    note: Canon conflict on the target. CV-160 lets the alias route to the canonical assistant worktree commands, none
-      of which opens files, while UCC-058 routes Open Files through the project-scope cmd.git.worktree.open and the
+    note: DL-341 resolved the target conflict. No canonical assistant worktree command opens files, while
+      UCC-058 routes Open Files through the project-scope cmd.git.worktree.open and the
       section 2.5C rules let the thread-scoped family normalize to project-scope worktree operations. The catalog keeps
       aliases, so the target is cmd.git.worktree.open. Recorded by DL-341 max_review_changes.
   - token: cmd.chat.{new,archive,delete,rename,pin,export,search}
@@ -11288,7 +11289,7 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Contracts_V0
 | `cmd.chat.switch_thread` | Switch Chat Thread | Focuses an existing chat thread from the thread list by `thread_id`; no thread mutation. Amended 2026-10-31 (DL-270): opening the thread reads thread_head, the hot tail and the newest page and never replays its events (ACD-242, SP-338); older pages load only through `cmd.chat.load_older` (UCC-212). | `thread_exists` | `navigation_wrapper` |
 | `cmd.chat.queue.remove` | Remove Queued Message | Removes a queued, not-yet-dispatched composer message from the send queue; dispatched messages are unaffected. | `queued_message_exists` | `domain_action` |
 | `cmd.chat.platform` | Set Requested Platform | Sets the requested platform for the thread from the assistant chat surface; applies next turn. No status-bar chip and no standalone chat-header platform dropdown. | `platform_registry_loaded` | `domain_action` |
-| `cmd.chat.plan_thoroughness` | Set Plan Thoroughness | Sets Plan Thoroughness (Light, Balanced, Comprehensive) for Plan and Deep Plan; applies next turn. | `plan_mode_selected` | `domain_action` |
+| `cmd.chat.plan_thoroughness` | Set Plan Thoroughness | Retired: the Light/Balanced/Comprehensive control it set is replaced by `cmd.chat.plan.strategy.set` (six strategies, `Plans/Assistant_Plan_Runtime.md` section 3). Three labels do not map one-to-one onto six strategies, so the id is retired rather than aliased and sets nothing any more (APR-002, APR section 7). | `plan_mode_selected` | `domain_action` |
 
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Contracts_V0.md
 
@@ -12032,8 +12033,10 @@ canonical_text: >-
   `cmd.chat.queue.remove` (removes a queued, not-yet-dispatched composer message), `cmd.chat.platform` (requested
   platform owned by the assistant chat surface, no status-bar chip; applies next turn over the account-bound
   Provider -> models registry per ACD-437), and
-  `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
-  Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
+  `cmd.chat.plan_thoroughness` (retired: the Light, Balanced, Comprehensive control it set is replaced by
+  `cmd.chat.plan.strategy.set`, whose row is registered in this catalog's Assistant redesign command addendum;
+  distinct from effort High, Medium, Low per ACD-438; the recorded fields requested_plan_thoroughness and
+  effective_plan_thoroughness stay as recorded).
   All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
   kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
   as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
@@ -13631,7 +13634,7 @@ canonical_text: >-
   bare-focus context is recorded as an alias mapping for markup migration only; the cmd.terminal.open catalog
   row itself stays a live, distinct row and the two rows never collapse into one normalized target, per the
   existing non-collapse rule.
-  Amended 2026-10-09 (DL-180): the word panel in cmd.panel.* stays the rail's side panels and the chat; home panels are named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and never join this vocabulary, and undock and redock are the chat's Pop out and Dock back (UCC-203).
+  Amended 2026-10-09 (DL-180): the word panel in cmd.panel.* stays the rail's side panels and the chat; home panels are named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and never join this vocabulary; from the home layout undock and redock are the chat's Pop out and Dock back (UCC-203), and the rail's own side panels keep cmd.panel.undock and cmd.panel.redock for their own windows (F3-060, F3-527).
 gui_related: true
 gui_classification_reason: Fixes user-visible panel switching, undock naming, and terminal focus dispatch for the rail shell.
 depends_on: [UCC-014, UCC-108, DL-180]
@@ -15746,7 +15749,7 @@ Goal V2 is one text-only objective plus durable host continuation. `cmd.chat.goa
 | `cmd.chat.goal.update` | Update Goal | Applies a user-approved objective revision from the Goal Activity Detail editor, or an agent proposal that the user has already approved. | `goal_present && expected_goal_revision_current && (user_authored_edit || approval_granted)` | `domain_action` | `Plans/Goal_Runtime_System.md` | `GoalUpdateRequestV2` → `GoalUpdateResultV2` | `handlers::goal_runtime::goal_update` |
 | `cmd.chat.goal.propose_update` | Propose Goal Update | Lets the agent runtime request an objective change; it opens the existing approval dialog and never mutates the Goal by itself. | `goal_present && agent_runtime_active && approval_surface_available` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalUpdateProposalRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/ApprovalRequestScopeV2` | `handlers::goal_runtime::goal_propose_update` |
 | `cmd.chat.goal.pause` | Pause Goal | Pauses host continuation for the Goal without discarding the objective, revision history, or workflow-owned state. | `goal_present && goal_status == active` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlResultScopeV2` | `handlers::goal_runtime::goal_pause` |
-| `cmd.chat.goal.resume` | Resume Goal | Resumes host continuation after a user pause; it is refused when a manual stop is the reason the Goal is not running. | `goal_present && goal_status == paused && !manual_stop_latched` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlResultScopeV2` | `handlers::goal_runtime::goal_resume` |
+| `cmd.chat.goal.resume` | Resume Goal | Resumes host continuation after a user pause, or from `blocked` once the owner condition named by `blocked_reason_ref` has cleared; it is refused with `manual_stop_latched` while a manual stop is the reason the Goal is not running and with `blocked_condition_unresolved` while that condition has not cleared. | `goal_present && goal_status in {paused, blocked} && !manual_stop_latched` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalControlResultScopeV2` | `handlers::goal_runtime::goal_resume` |
 | `cmd.chat.goal.cancel` | Cancel Goal | Ends the Goal permanently, records the terminal reason, and leaves workflow-owned records under their own owners. | `goal_present && goal_status in {active, paused, blocked}` | `domain_action` | `Plans/Goal_Runtime_System.md` | `Plans/application_workflow_contracts.schema.json#/$defs/GoalCancelRequestScopeV2` → `Plans/application_workflow_contracts.schema.json#/$defs/GoalCancelResultScopeV2` | `handlers::goal_runtime::goal_cancel` |
 
 Source surfaces for this family: `agent_runtime`, `approved_agent_proposal`, `goal_activity`, `goal_activity_editor`, `goal_control`, `goal_hover`, `natural_language`, `slash`, `wand`. Every named surface must read the same owner availability and the same exact disabled reason; a surface that cannot read it renders the control disabled rather than optimistic.

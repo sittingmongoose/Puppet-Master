@@ -465,8 +465,10 @@ canonical_text: 'Sharing selects exact note revisions and explicit recipients un
   only future dispatch use and say so. App notebook scratch keeps the same recipient/phase rules; explicit
   conversion/import never reclassifies private or source-restricted content as shared Project material. Crews,
   reviews and the chat assistant''s other helpers may read the current Project''s notes and the same user''s
-  personal Every project notes, read-only under current actor/source/phase permissions. No helper-owned
-  memory, other-Project access or private app-thread access follows. Summaries and handoffs inherit restrictions;
+  personal notes at Memory''s Every project level (AMS-026, DL-475), read-only under current
+  actor/source/phase permissions. That level is Memory''s, not a notebook scope, and no notebook scope
+  kind is added to WN-005''s five. No helper-owned memory, other-Project access or private app-thread
+  access follows. Summaries and handoffs inherit restrictions;
   paraphrase cannot widen them.'
 gui_related: false
 gui_classification_reason: Restriction semantics are runtime/permission behavior, not GUI work.
@@ -891,15 +893,17 @@ Error vocabulary and mapping to `Plans/Tools.md` normalized outcomes are fixed i
 
 ### Event candidates (disposition: not registered)
 
-The following durable event families are specified as candidates with planned payload minima; none is registered in `Plans/event_family_registry.json` at this Plans stage, no handler exists, and no emission is claimed. Registration (payload schemas under `Plans/event_payloads/notebook/`, registry rows, retention assignment) is runtime-wave work through the event authority. Until registered, any such event is unknown/quarantined per the registry's `unknown_event_disposition`.
+The heading records the original candidate disposition. The families below are registered and have no handler yet.
+
+The following durable event families are registered in `Plans/event_family_registry.json` as `event-family-notebook-*` rows 155 to 159, each at `family_revision 1.0.0` with `WN-1514`..`WN-1518` as its semantic owner and a bound payload schema (DL-628..DL-632, admission merge 1). No handler exists and no emission is claimed: registration is a registry row, not runtime admission. Every payload version's producer still requires owner adoption, writer enablement stays runtime-wave work through the event authority, and no native execution claim, readiness clearance or governance seal is granted. A registered family is no longer an unknown event for the registry's `unknown_event_disposition`.
 
 | Planned event_type | Payload minima | Disposition |
 |---|---|---|
-| `notebook.entry_committed` | notebook_id, entry_id, revision, explicit place/nullable project_id, actual Computer/thread, scope kind (candidate only) | candidate_not_registered |
-| `notebook.entry_superseded` | notebook_id, entry_id, old/new revisions, actor | candidate_not_registered |
-| `notebook.checkpoint_committed` | checkpoint_id, notebook_id, required revisions hash, commit receipt ref | candidate_not_registered |
-| `notebook.checkpoint_failed` | checkpoint_id, typed failure reason | candidate_not_registered |
-| `notebook.transition_state_changed` | transition_id, from/to state, reason | candidate_not_registered |
+| `notebook.entry_committed` | notebook_id, entry_id, revision, explicit place/nullable project_id, actual Computer/thread, scope kind (candidate only) | registered (WN-1516) |
+| `notebook.entry_superseded` | notebook_id, entry_id, old/new revisions, actor | registered (WN-1517) |
+| `notebook.checkpoint_committed` | checkpoint_id, notebook_id, required revisions hash, commit receipt ref | registered (WN-1514) |
+| `notebook.checkpoint_failed` | checkpoint_id, typed failure reason | registered (WN-1515) |
+| `notebook.transition_state_changed` | transition_id, from/to state, reason | registered (WN-1518) |
 
 ContractRef: ContractName:Plans/Working_Notebook.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Tools.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/Prompt_Pipeline.md
 

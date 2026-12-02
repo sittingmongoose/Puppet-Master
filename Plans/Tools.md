@@ -1193,7 +1193,7 @@ Rules:
 - `tool.invoked` events for grep/Search acceleration include optional `index_used`; `tool.invoked.index_used = true` means sparse-n-gram candidate narrowing served the query, while `false` means raw ripgrep fallback or another unindexed path served it.
 ### 8.1 Config persistence
 
-- **Where:** Tool permissions live in the same config as the rest of Settings (e.g. `GuiConfig` in memory, persisted to redb as `config:v1` per FinalGUISpec §15.1). Use the key **`tool_permissions`** (object: tool name or wildcard → `"allow"` | `"deny"` | `"ask"`, or per-tool object for granular rules per §10.1).
+- **Where:** Tool permissions are durable in the TOML files `~/.config/puppet-master/permissions.toml` (global) and `<project_root>/.puppet-master/permissions.toml` (project) per §10.1, and the merged set is also projected into the same config as the rest of Settings (e.g. `GuiConfig` in memory, persisted to redb as `config:v1` per FinalGUISpec §15.1) under the key **`tool_permissions`** (object: tool name or wildcard → `"allow"` | `"deny"` | `"ask"`, or per-tool object for granular rules per §10.1).
 - **Scope:** Settings resolves admitted Everywhere/Computer/optional-Project defaults; Permissions composes the actual rule sources and retained guards. New runs recompute after place/Computer changes; the existing run snapshot remains frozen except for live revocation/Stop checks owned by dispatch.
 - **Mid-run:** Run config is an immutable snapshot at start (FinalGUISpec §9.7). Changing Settings (including tool permissions) mid-run does **not** affect the active run; next run picks up the new config.
 
@@ -1310,7 +1310,7 @@ Analytics scan writes rollups for the Usage page (FinalGUISpec §7.8). For the *
 
 ### 8.5 YOLO and tool permissions
 
-YOLO skips ordinary tool approval prompts. No pauses enforces FileSafe. For an accepted No guards run, FileSafe allows destructive commands, sensitive-file access and writes outside task roots. Independent permission decisions, pre-write safe points, receipts, logs and DAE still apply.
+YOLO skips ordinary tool approval prompts. No pauses enforces FileSafe. For an accepted No guards run, FileSafe allows destructive commands, sensitive-file access and writes outside task roots. Independent permission decisions, pre-write safe points, receipts, logs and DAE still apply. Under either YOLO choice, accesses outside admitted working roots still use the `external_directory` allowlist and default `ask` in Permissions_System §3.3.
 
 ### 8.6 MCP tool name format and wildcard rule
 
@@ -1332,7 +1332,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Contrac
 Required behavior:
 - Tools from that server are marked `unavailable` in the registry.
 - Calls to those tools fail immediately with a structured error and `failure_class=provider_transient` (or a stricter class when the error is known-fatal).
-- Per-tool MCP invocation timeout defaults to 30 seconds and MAY be overridden per server with a configured timeout. This timeout is independent of startup-timeout and reconnect cool-down settings.
+- Per-tool MCP invocation timeout is the MCP owner's `tool_call_timeout_ms`, which defaults to 120000 ms (MI-039) and MAY be overridden per server with a configured timeout. This timeout is independent of startup-timeout and reconnect cool-down settings.
 - PM emits a structured diagnostic containing `server_id`, `reason`, `last_healthy_at`, and whether a stale list is still available.
 - A transient `listTools()` failure is CRITICAL but not destructive to singleton state: PM retries or marks the server degraded, preserves the last known client identity when safe, and MUST NOT permanently delete the MCP client or make tools vanish forever after one listTools error.
 - One automatic reconnect attempt MAY occur after the configured cool-down (default 60 seconds); after that, recovery requires user action or config change.
@@ -1499,7 +1499,7 @@ Use this list in order to derive a step-by-step implementation plan. Dependencie
 
 1. **Config schema** -- Add `tool_permissions` to app config (GuiConfig / redb `config:v1`) per §10.1; validate keys (built-in, MCP/custom, prefix wildcards only).
 2. **Default policy table as code** -- Implement §10.2 as single source of truth; subagent overrides (todowrite/todoread deny for subagent runs).
-3. **Resolution function** -- Implement §10.3 in order: YOLO → session cache → unknown → exact → wildcard (longest prefix) → granular → default → special guards; deterministic.
+3. **Resolution function** -- Implement §10.3 in order, through the canonical algorithm `Plans/Permissions_System.md` §8 that §10.3 names: mode override (YOLO among the modes) → session cache → persona overrides → optional Project → Computer → Everywhere → defaults, then the special guards and FileSafe (§10.6); inside a layer the most specific scope wins (lane, seam, package, project, computer, everywhere) and wildcard or granular rules keep §3.1's last-match-wins order; deterministic.
 4. **FileSafe and YOLO order** -- After allow (or ask approved), run FileSafe before executing. Per DL-430, save only the dedicated FileSafe refusal entry for a FileSafe block; do not emit `tool.denied`. Show FileSafe’s reason and ordered allowed recovery actions in the tool view. The block is distinct from execution failure and is never retried automatically (§10.6).
 5. **Per-tool adapters** -- Input/output, errors, limits per §3.5; LSP tool with timeout and crash/disconnect handling (§3.5).
 6. **Event emission** -- `tool.invoked` (tool_name, run_id, thread_id, latency_ms, success, error) and `tool.denied` (tool_name, run_id, thread_id, reason) per §8.0.
@@ -1880,7 +1880,7 @@ Core rules:
 | `webmap` | `/v2/map` | low/undocumented provider cost | PM treats uncertainty as a warning input rather than hiding it. |
 | `batch_webfetch` | `/v2/batch/scrape` | 1 credit per URL | Same modifiers as `webfetch`; legacy `batch_scrape` normalizes to `batch_webfetch`. |
 
-Batch credit awareness is mandatory before dispatch: Firecrawl `batch_webfetch` estimates `per_url_credit_estimate` and computes `url_count × per_url_credit_estimate`; this estimate is recorded as `estimated_credit_cost` where available and feeds the >100 credits warning threshold before large URL batches execute.
+Batch credit awareness is mandatory before dispatch: Firecrawl `batch_webfetch` estimates `per_url_credit_estimate` and computes `url_count × per_url_credit_estimate`; this estimate is recorded as `estimated_credit_cost` where available and feeds the >100 credits warning threshold whose cost confirmation the core rule requires before large URL batches execute.
 
 Firecrawl-native `/v2/batch/scrape` options preserve `ignoreInvalidURLs` for skipping invalid URLs without failing the whole batch and `maxConcurrency` for provider-side parallelism limits.
 
@@ -2157,7 +2157,7 @@ Core rules:
 - The web routing algorithm must include a capability-unavailable terminal branch with clear setup guidance when no provider supports the requested operation.
 - Site Reader canon must require real browser interaction, reserve `Reading Site` for the PM-native Site Reader path, and prevent provider-routed fetch from reusing that reserved identity.
 - Answer construction must preserve search-then-read behavior, final citations must come from the actual read path rather than raw search snippets alone, and web activity/provenance docs must use the exact storage/contracts/browser ContractRef targets instead of malformed generic anchors.
-- Routing must remain cost-aware when multiple providers offer similar capability; static priority alone is insufficient, and the >100 credits warning plus 500 credits cap must remain aligned with routing.
+- Routing must remain cost-aware when multiple providers offer similar capability; static priority alone is insufficient, and the >100 credits warning, its cost confirmation and the 500 credits cap must remain aligned with routing.
 - The **Provider capability matrix** and **Web tool routing algorithm** headings in `Plans/Tools.md` own provider capability and web routing. Stale cited-search ownership in reference sections is retired. `Plans/newtools.md#8.2.1` is consumer guidance only.
 - Natural-language web intents must hit the same dispatcher as slash commands, and site or page reading intents must resolve to webfetch rather than websearch or provider extract.
 - `search_provider` override is NOT exposed as a tool parameter; provider selection is handled by the capability-based routing algorithm and configured provider stack.
@@ -2382,7 +2382,7 @@ Forbidden under the profile, with no per-run widening:
 - mutating shell;
 - installation or MCP mutation;
 - approval or permission mutation;
-- credential mutation;
+- credential read, write, or exfiltration;
 - publish, deploy, merge, or commit;
 - the protected authentication browser;
 - direct control of the primary run.
@@ -2429,7 +2429,7 @@ Tools registers no new command IDs for this section. It dispatches for the owner
 | `cmd.browser.capture.full_to_chat` | `Plans/Section15_MVP_Promoted_Features_Spec.md` | Dispatches capture through Tools; protected-auth sessions return an explicit exclusion, not an empty capture. |
 | `cmd.browser.devtools.open` | `Plans/Section15_MVP_Promoted_Features_Spec.md` | Policy-controlled; denial returns a typed permission result rather than a disabled-looking no-op. |
 
-These exact IDs are owner requests and are not registered until the central command catalog, event catalog, and production wiring rows adopt them. Until then the GUI controls that reach them remain disabled with `command_not_registered`; no page-local handler, tool shim, or alias may simulate success.
+These seven IDs are canonical owner requests that are registered: `Plans/UI_Command_Catalog.md` carries one owned row per id, `Plans/Commands_System.md` carries one central command contract record per id with its sole future handler and exact request -> result, and `Plans/Wiring_Matrix.production.json` carries a production-intent row with its handler location for each of them, the canonical `cmd.browser.open_devtools` row for `cmd.browser.devtools.open`, which is an alias from 2026-10-09 (UCC-202). Every one of these routes starts `handler_unavailable`, so the GUI controls that reach them stay disabled with `handler_unavailable` until a source-hashed native dispatcher and handler exist; `command_not_registered` is the fail-closed code for a missing catalogue or production wiring row, and neither a handler-location string nor a production-intent row is an executable-handler claim. No page-local handler, tool shim, or alias may simulate success.
 
 ### 15.9 Events
 
@@ -7219,13 +7219,15 @@ owner_doc: Plans/Tools.md
 canonical_text: YOLO resolves ordinary tool prompting to allow. No pauses does not disable FileSafe.
   With accepted No guards, destructive commands, write-scope and sensitive-file guards neither ask nor block.
   Independent permissions, pre-write safe points, receipts, logs and mandatory DAE remain active.
+  Under both YOLO choices, accesses outside admitted working roots still use the external_directory allowlist
+  and default ask in Permissions_System section 3.3.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
 split_recommended: false
 depends_on: []
 unblocks: []
 acceptance_criteria:
-- Ask prompts are suppressed for the session.
+- Tool-approval ask prompts are suppressed for the session; the `external_directory` guard keeps its owner default, including under YOLO.
 - Verify the guarded and accepted No guards outcomes in Run Modes AC-05.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

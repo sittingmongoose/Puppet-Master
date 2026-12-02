@@ -2209,8 +2209,8 @@ canonical_text: 'Newly authored owner contract for source_control.backend.detect
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.backend_detected.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: PRESENT. DL-649 appended this family as event-family-source-control-backend-detected revision 1.0.0 in registry revision 2026-11-15.130 (176 families), canonical row SHA-256 bfa805903ba7ad5244e85bc1573687425d6a9da5fc71042b8813e696187c7616, scope project_only, payload pm.source_control_event.backend_detected.payload.v1 at Plans/source_control_event_contracts.schema.json#/$defs/backend_detected_payload, retention RP-TELEMETRY-90D@1.0.0, admission record reports/event-authority-20260911/admission-records/source_control.backend.detected.json;
+  no alias, sibling admission, app edition or further append is authorized. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 

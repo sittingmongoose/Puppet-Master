@@ -6,7 +6,7 @@
 
 ## 0. Scope
 
-Puppet Master models a hosted forge independently from local source control. The closed forge identity is `forge_provider=github|gitlab|azure_devops|bitbucket_cloud|bitbucket_data_center|forgejo|gitea|generic_host|none`; `none` is valid only in source-control context and has no forge binding. Forgejo and Gitea are separate provider identities and separate adapters even when they reuse HTTP/auth/pagination/error/cache primitives; `forgejo_or_gitea` is forbidden as a permanent API identity. A forge never becomes an `scm_backend`, local workspace, mutation lease, model provider, or generic `provider` string.
+Puppet Master models a hosted forge independently from local source control. The closed forge identity is `forge_provider=github|gitlab|azure_devops|bitbucket_cloud|bitbucket_data_center|forgejo|gitea|none`; `none` is valid only in source-control context and has no forge binding. Forgejo and Gitea are separate provider identities and separate adapters even when they reuse HTTP/auth/pagination/error/cache primitives; `forgejo_or_gitea` is forbidden as a permanent API identity. `generic_git` and `generic_host` remain transport-only identities, never `forge_provider` values, and restore no retired service, review, CI, auth or mirror capability (DL-273). A forge never becomes an `scm_backend`, local workspace, mutation lease, model provider, or generic `provider` string.
 
 Every forge request carries exact provider, provider variant, normalized host, stable account ID, PM `repo_id`, provider repository ID, organization/workspace/project locator, repository binding generation, requested/effective authority role, requested/effective capability, adapter and signed catalog generation, credential or grant ref, expected revision/currentness, authorization, idempotency, and immutable review revision when applicable. Automation and runner requests additionally carry the independent `automation_binding_ref` and expected automation-binding generation; those values are never inferred from the repository binding.
 
@@ -20,7 +20,7 @@ ContractRef: ContractName:Plans/Forge_Integrations.md, SchemaID:pm.forge.reposit
 
 - `RepositoryForgeBinding`, provider/variant/host/account/repository identity, and binding generation;
 - `AutomationBinding`, automation service/provider/instance/account identity, optional repository-binding relationship, capability/catalog/permission/currentness refs, and independent binding generation;
-- independent storage/review/checks/automation/issues/transport/mirror authority roles;
+- independent storage/review/checks/issues/transport/mirror authority roles, with the legacy `automation` role kept as compatibility projection only;
 - requested/effective `RepositoryCapabilityRouting` and typed unavailable/degraded outcomes;
 - `MirrorTopology`, authority transfer fencing, lag, dedupe, detach/reconnect recovery;
 - immutable `ForgeReviewRevision`, `ForgeReviewThread`, review versions, Draft-by-default agent behavior, and Mark Ready separation;
@@ -628,6 +628,8 @@ None of the six 2026-09-26 command admissions is an alias: repository delete is 
 
 ### 3.2 Canonical event candidates pending Event Authority
 
+The candidate heading records the preparation stage. Event Authority has admitted the families listed here.
+
 ```text
 forge.connection.validated
 forge.connection.capabilities_changed
@@ -666,7 +668,7 @@ forge.webhook.delivery_recovered
 forge.api.compatibility_changed
 ```
 
-These names remain semantic-owner candidates only. This command-contract pass does not admit any candidate into the central Event Authority registry and does not bind any command to a persisted event. The event envelope and persistence remain central-owner responsibilities. The common command receipt carries provider, repository binding, requested/effective authority, immutable review revision, expected binding generation, credential/grant ref, idempotency, outcome, `ObservableWork`, event refs, and recovery actions; `event_refs` may remain empty until an admitted event or explicit no-persist disposition exists.
+These names are admitted event families: DL-584 through DL-618 register all thirty-five in admission merge 1 of PNC-019, each at revision 1.0.0 as its own `event-family-*` row with a closed payload, payload owner, semantic owner and retention, so section 3.2 records the landed registry rather than a candidate list. Registration binds no command to a persisted event and grants no producer adoption: commands keep `expected_event_types=[]` and empty `event_refs` until a producer adopts the admitted family in a separate owner step. The event envelope and persistence remain central-owner responsibilities. The common command receipt carries provider, repository binding, requested/effective authority, immutable review revision, expected binding generation, credential/grant ref, idempotency, outcome, `ObservableWork`, event refs, and recovery actions; `event_refs` may remain empty until an admitted event or explicit no-persist disposition exists.
 
 
 
@@ -7642,7 +7644,7 @@ gui_classification_reason: The admitted commands back visible recovery delete, C
 depends_on: [FGI-003, FGI-005, FGI-006, FGI-008, FGI-010, FGI-012, FGI-015, SCS-016]
 unblocks: []
 acceptance_criteria:
-  - The primary Forge command census is exactly 52 and the common central future-route census is exactly 49 (43 bound by FGI-010 plus six bound here); this supersedes the FGI-008, FGI-010-batch, and FGI-013 census counts.
+  - The primary Forge command census was exactly 52 and the common central future-route census was exactly 49 at this batch (43 bound by FGI-010 plus six bound here); this supersedes the FGI-008, FGI-010-batch, and FGI-013 census counts for their batches, and FGI-022 supersedes both counts for the current census of 53 primaries and 50 central routes.
   - None of the six commands aliases an existing command, a packet candidate for review listing, definition/artifact enumeration, definition pinning, capability refresh, or publication preview, a provider peer, RepositoryForgeBinding, a release asset, connection removal, or generic settings mutation.
   - repository.delete requires exact provider/binding/generation identity, current direct revalidation, effective authority and exact Permissions authority; setup recovery additionally requires human remote_side_effect permission, verified-create result/receipt refs and fresh human confirmation; PS-147 build cleanup instead requires verified grant-created ownership; effect_unknown admits only reconciliation-only retry; delete is never automatic rollback, part of resume, speculative while unknown, or authorized by source sign-in.
   - pipeline.artifact.download requires exact automation binding/generation, pipeline/definition identity plus the distinct immutable automation_run_id run identity, artifact/RemoteArtifact/digest identity with job only where applicable, local_mutation permission, confirmation, ObservableWork, and explicit download/import disposition with FileSafe destination or artifact-import handoff; downloads never auto-execute and release_assets capability or release_asset targets never authorize or substitute for it.

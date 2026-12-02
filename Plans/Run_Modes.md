@@ -119,7 +119,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/assista
 - The **actual jail diff** is authoritative for mutation accounting; provider-reported tool/file activity is advisory correlation data only.
 - Child/subagent runs inherit the parent selected strategy unless a higher-level SSOT explicitly narrows it.
 - Workspace isolation is per-subagent: HTE child/subagent turns inherit the parent write-scope because PM executes tools, while DAE child/subagent turns run in their own jail and reconcile back only after the mandatory scans and applicable FileSafe checks succeed.
-- End-of-run scans are mandatory (see §5.2).
+- End-of-run scans are mandatory (see §5.4).
 - FileSafe guards (`Plans/FileSafe.md`) apply to all DAE-originated mutations.
 
 ---
@@ -261,7 +261,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Permiss
 | `kill.tool_round_limit` | Tool-call rounds exceed `max_tool_rounds` | 200 | Yes | `kill.tool_round_limit` |
 | `done.task_timeout` | Individual task exhausts `task_timeout_ms` or inherited remaining budget and the grace-period shutdown path completes | Per envelope | Yes | `done.task_timeout` |
 | `kill.budget_exceeded` | Pre-request estimate exceeds the remaining run or session budget before dispatch | Per run/session budget | Yes | `kill.budget_exceeded` |
-| `stop.identical_failure` | Same `(tool_name, args_hash, error_message)` triple observed twice consecutively | exact-match | No | `stop.identical_failure` |
+| `stop.identical_failure` | Same `(tool_name, args_hash, error_message)` triple observed twice consecutively | exact-match | No | `kill.identical_failure` |
 | `stop.user_cancel` | User explicitly cancels the run | - | No | `stop.user_cancel` plus `done.cancelled` outcome |
 | `kill.hte_tool_observed` | Provider-originated tool call appears during HTE | 0 observed | No | `kill.hte_tool_observed` |
 

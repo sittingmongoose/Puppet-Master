@@ -708,15 +708,17 @@ Strict schema: `Plans/external_research_contracts.schema.json` (`$defs.research_
 
 ### Event candidates (disposition: not registered)
 
-The following durable event families are specified as candidates with planned payload minima; none is registered in `Plans/event_family_registry.json` at this Plans stage, no handler exists, and no emission is claimed. Registration is runtime-wave work through the event authority. Until registered, any such event is unknown or quarantined per the registry's `unknown_event_disposition`.
+The heading records the original candidate disposition. The families below are registered and have no handler yet.
+
+The following durable event families are registered in `Plans/event_family_registry.json` (revision `2026-11-19.145`) as `event-family-external-research-*` rows 106 to 110, each at `family_revision 1.0.0` with `ERS-1507`..`ERS-1511` as its semantic owner and a bound payload schema (DL-579..DL-583, admission merge 1). No handler exists and no emission is claimed: registration is a registry row, not runtime admission. Every payload version's producer still requires owner adoption, writer enablement stays runtime-wave work through the event authority, and no native execution claim, readiness clearance or governance seal is granted. A registered family is no longer an unknown event for the registry's `unknown_event_disposition`.
 
 | Planned event_type | Payload minima | Disposition |
 |---|---|---|
-| `external_research.topic_started` | topic_id, project_id, frozen snapshot sha256, brief ref | candidate_not_registered |
-| `external_research.job_terminal` | research_job_id, stage, terminal_state, bound_by, responses_admitted | candidate_not_registered |
-| `external_research.finding_classified` | finding_id, union_id, finding_class, credit_state | candidate_not_registered |
-| `external_research.packet_delivered` | decision_packet_id, topic_id, card count | candidate_not_registered |
-| `external_research.budget_denied` | research_job_id, arm_id, captured, allowance, unresolved, cap | candidate_not_registered |
+| `external_research.topic_started` | topic_id, project_id, frozen snapshot sha256, brief ref | registered (ERS-1511) |
+| `external_research.job_terminal` | research_job_id, stage, terminal_state, bound_by, responses_admitted | registered (ERS-1509) |
+| `external_research.finding_classified` | finding_id, union_id, finding_class, credit_state | registered (ERS-1508) |
+| `external_research.packet_delivered` | decision_packet_id, topic_id, card count | registered (ERS-1510) |
+| `external_research.budget_denied` | research_job_id, arm_id, captured, allowance, unresolved, cap | registered (ERS-1507) |
 
 ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/usage-feature.md
 

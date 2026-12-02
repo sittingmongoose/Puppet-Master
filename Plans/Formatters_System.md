@@ -7,7 +7,7 @@
 
 This document is the **single canonical source of truth** for the Puppet Master formatter system — how formatters run, when they trigger, how they are configured, and how formatting changes are tracked. All other plan documents MUST reference this document by anchor (e.g., `Plans/Formatters_System.md#FORMATTER-CONFIG`) rather than restating formatter definitions or lifecycle rules.
 
-Support-system SSOTs must surface runtime and safety gaps instead of hiding them: `Plans/Formatters_System.md` / `/Formatters_System.md` owns `format.*` event registration, HTE formatter delivery, and formatter `/schema`; `Plans/Plugins_System.md` / `/Plugins_System.md` owns `mutation_capable`, in-process execution, subprocess-sandbox expectations, and prompt `/param` hooks; `Plans/Skills_System.md` / `/Skills_System.md` owns DAE `/bundling`, runtime skills `/listing`, and HTE reachability; `/FileSafe` owns file-safety boundaries when formatter subprocesses touch project files. Under-specified gaps must be visible in the owning SSOTs before implementation treats them as safe defaults.
+Support-system SSOTs must surface runtime and safety gaps instead of hiding them: `Plans/Formatters_System.md` / `/Formatters_System.md` owns `format.*` event registration, HTE formatter delivery, and formatter `/schema`; `Plans/Tools.md` owns `mutation_capable` on the tool definition; `Plans/Plugins_System.md` / `/Plugins_System.md` owns in-process execution, subprocess-sandbox expectations, and prompt `/param` hooks; `Plans/Skills_System.md` / `/Skills_System.md` owns DAE `/bundling`, runtime skills `/listing`, and HTE reachability; `/FileSafe` owns file-safety boundaries when formatter subprocesses touch project files. Under-specified gaps must be visible in the owning SSOTs before implementation treats them as safe defaults.
 
 ContractRef: Primitive:DRYRules, ContractName:Plans/DRY_Rules.md
 
@@ -332,7 +332,7 @@ compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/Formatters_System.md owns formatter lifecycle, config, evidence, event registration, HTE delivery, and formatter /schema.
-- Plans/Plugins_System.md owns mutation_capable, in-process execution, subprocess-sandbox expectations, and prompt /param hooks.
+- Plans/Tools.md owns mutation_capable as each tool definition's field; Plans/Plugins_System.md owns in-process execution, subprocess-sandbox expectations, and prompt /param hooks.
 - Plans/Skills_System.md owns DAE /bundling, runtime skills /listing, and HTE reachability.
 - Plans/FileSafe.md owns file-safety boundaries when formatter subprocesses touch project files.
 owner_hints:
@@ -785,7 +785,7 @@ plan_unit_id: FS-011
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Formatters_System.md
-canonical_text: The unified Settings page exposes a dedicated Formatters tab with a global enable toggle, built-in and custom formatter table, detected/not found/disabled/custom status, expandable command/environment/extensions editors, reset-to-default controls, custom formatter add/remove workflows, validation, and Global/Project scope selection.
+canonical_text: The unified Settings page's Toolchain manager exposes Formatters as its own group with a global enable toggle, built-in and custom formatter table, detected/not found/disabled/custom status, expandable command/environment/extensions editors, reset-to-default controls, custom formatter add/remove workflows, validation, and Global/Project scope selection.
 gui_related: true
 gui_classification_reason: This unit defines a user-visible Settings tab, controls, form fields, table columns, and validation behavior.
 split_recommended: false

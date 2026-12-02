@@ -176,7 +176,7 @@ ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md
 
 The following hook events are defined. Each event specifies its input shape and the allowed return actions.
 
-Rule: Every hook event MUST be listed in this table. New events require an update to this document.
+Rule: Every hook event MUST be listed in this table. New events require an update to this document. The table therefore also lists the two execution-boundary events `attempt.start.before` and `node.dispatch.before` (section 4.8): the manifest alias criterion maps `pre_attempt_start` and `pre_node_dispatch` to them, and the Hook Blocked Specification Addendum makes them blocking hooks. Each returns `Continue`, `Continue(modified)` or `Block(reason)`; its input shape is the execution-flow hook input for that boundary.
 
 ContractRef: PolicyRule:Decision_Policy.md§2, ContractName:Plans/Tools.md
 
@@ -240,7 +240,7 @@ ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Contracts_V0.md#Eve
 | **Input** | `{ tool_name: String, args: Value, resolved_action: "ask" }` |
 | **Returns** | `Continue` (present ask UI), `Allow` (auto-approve), or `Deny(reason)`. |
 
-Rule: Plugin overrides of permission decisions MUST persist a typed override receipt and expose only its redacted projection. The historical `plugin.permission.override` label is a non-emitting Event Authority candidate; no EventRecord may be produced under that identity unless Event Authority separately admits it.
+Rule: Plugin overrides of permission decisions MUST persist a typed override receipt and expose only its redacted projection. The historical `plugin.permission.override` label is a registered Event Authority family at revision 1.0.0 (DL-2353) whose producer is not adopted; no EventRecord may be produced under that identity until that producer adoption lands.
 
 ContractRef: ContractName:Plans/Permissions_System.md#ASK-FLOW
 
@@ -332,7 +332,7 @@ All hooks return one of the following actions:
 |--------|---------|
 | `Continue` | Proceed with the pipeline unchanged. |
 | `Continue(modified)` | Proceed with the modified payload. The next hook in the chain receives the modified version. |
-| `Block(reason)` | Abort the pipeline. Only applicable to `tool.execute.before`. The reason is returned to the agent as an error. |
+| `Block(reason)` | Abort the pipeline. Applicable only to the execution-flow hooks listed under "Hooks that may block execution": `tool.execute.before` (`pre_tool_invoke`), `attempt.start.before` (`pre_attempt_start`) and `node.dispatch.before` (`pre_node_dispatch`). The reason is returned to the agent as an error. |
 | `Allow` | Auto-approve (only for `permission.ask`). |
 | `Deny(reason)` | Auto-deny (only for `permission.ask`). |
 | `InjectContext(items)` | Append context items (only for `session.compacting`). |
@@ -449,11 +449,11 @@ ContractRef: ContractName:Plans/Personas.md#PERSONA-SCHEMA
 
 <a id="PLUGIN-LOGGING"></a>
 
-Plugin activity persists through plugin-owned typed receipts/results/errors and redacted projections. No `plugin.*` EventRecord identity is currently admitted by Event Authority, so the historical labels below are non-emitting candidates only.
+Plugin activity persists through plugin-owned typed receipts/results/errors and redacted projections. Event Authority registered all eight `plugin.*` families in admission merge 2 of PNC-019 at family revision 1.0.0 (DL-2348..DL-2355), so the historical labels below name registered families that stay non-emitting until their producers are adopted; registry membership supplies no producer adoption or native-installation proof.
 
 ### 8.1 Historical Event Authority candidates
 
-| Historical candidate identity | Typed receipt/projection condition (non-emitting) |
+| Historical candidate identity | Typed receipt/projection condition (registered, no producer adopted) |
 |-------------------------------|---------------------------------------------------|
 | `plugin.loaded` | Plugin successfully initialized. |
 | `plugin.load_failed` | Plugin failed to load (invalid manifest, entry error). |
@@ -466,7 +466,7 @@ Plugin activity persists through plugin-owned typed receipts/results/errors and 
 
 ### 8.2 Log format
 
-Current plugin activity records use the typed request/result/error/receipt contracts owned by this document and expose only redacted projections. Plugin producers MUST NOT set the EventRecord `event_type` to any `plugin.*` value above while those identities remain unregistered. If Event Authority later admits one, `Plans/Contracts_V0.md#EventRecord` continues to own the canonical envelope and the admission must close that identity's payload schema, producers, scope, redaction, retention, and consumers rather than inferring authority from this prose.
+Current plugin activity records use the typed request/result/error/receipt contracts owned by this document and expose only redacted projections. Plugin producers MUST NOT set the EventRecord `event_type` to any `plugin.*` value above while those identities' producers remain unadopted. If Event Authority later admits one, `Plans/Contracts_V0.md#EventRecord` continues to own the canonical envelope and the admission must close that identity's payload schema, producers, scope, redaction, retention, and consumers rather than inferring authority from this prose.
 
 Legacy/source-lineage tuple notation such as `timestamp`, `plugin_id`, `event_type`, `payload`, and `source: "plugin:<plugin_id>"` is compatibility shorthand for older notes only; it is not normative EventRecord field canon.
 
@@ -536,7 +536,7 @@ OpenCode plugins are JavaScript/TypeScript modules loaded via `import()`. Plugin
 2. **Tool collision policy:** OpenCode allows plugin tools to override built-ins by default. Puppet Master defaults to **namespaced aliasing** (built-in wins); override requires explicit opt-in via `allow_tool_override`.
 3. **Compaction hook naming and semantics:** OpenCode uses `experimental.session.compacting` as the hook key. Puppet Master canonicalizes this as `session.compacting` (dropping the `experimental.` prefix). For backward compatibility, plugins subscribing to `experimental.session.compacting` are mapped to the canonical `session.compacting` hook at registration time as an alias. Puppet Master additionally formalizes the return semantics with `InjectContext` vs `ReplacePrompt` return types and first-wins conflict resolution for `ReplacePrompt`.
 4. **Deterministic load order:** OpenCode deduplicates by function identity. Puppet Master defines strict priority-ordered discovery with lexicographic tiebreaking and documents the order for reproducibility.
-5. **Structured logging:** OpenCode plugin errors are logged but not structured. Puppet Master persists typed plugin receipts/results/errors and redacted projections for auditability. The historical `plugin.loaded`, `plugin.hook.invoked`, and related `plugin.*` labels remain non-emitting Event Authority candidates until separately admitted.
+5. **Structured logging:** OpenCode plugin errors are logged but not structured. Puppet Master persists typed plugin receipts/results/errors and redacted projections for auditability. The historical `plugin.loaded`, `plugin.hook.invoked`, and related `plugin.*` labels are registered Event Authority families at revision 1.0.0 (DL-2348..DL-2355) that stay non-emitting until each producer is adopted.
 6. **Per-Persona overrides:** OpenCode has no per-agent plugin controls. Puppet Master allows Personas to disable specific plugins via `disabled_plugins`.
 7. **CLI-backed provider plugin capability evidence:** When the `claude` local binary is used as a CLI-bridged provider, PM records native agents, effort selection, model selection, fallback model support, MCP, plugins, settings injection, and headless JSON/stream-json output as observed provider-protocol capability evidence; plugin support remains capability-scoped and does not imply every provider account can load PM plugins.
 
@@ -1796,7 +1796,7 @@ plan_unit_id: PLUG-023
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "permission.ask fires when the permission engine resolves a tool invocation to ask before presenting UI, can Continue to present ask UI, Allow, or Deny(reason), and plugin permission overrides persist typed override receipts with redacted projections; plugin.permission.override remains a non-emitting Event Authority candidate."
+canonical_text: "permission.ask fires when the permission engine resolves a tool invocation to ask before presenting UI, can Continue to present ask UI, Allow, or Deny(reason), and plugin permission overrides persist typed override receipts with redacted projections; plugin.permission.override is registered as family event-family-plugin-permission-override at revision 1.0.0 (DL-2353) and stays non-emitting until its producer is adopted."
 gui_related: true
 gui_classification_reason: "This unit defines plugin UI, user-visible approval, GUI references, or interface-facing extensibility behavior."
 split_recommended: false
@@ -1831,11 +1831,11 @@ preserved_exact_tokens:
 - "Deny(reason)"
 - "plugin.permission.override"
 negative_constraints:
-- "Plugin overrides must not emit plugin.permission.override EventRecords unless Event Authority separately admits that identity."
+- "Plugin overrides must not emit plugin.permission.override EventRecords until the family's producer is adopted; it is registered as family event-family-plugin-permission-override at revision 1.0.0 (DL-2353)."
 preserved_contractrefs:
 - "ContractRef: ContractName:Plans/Permissions_System.md#ASK-FLOW"
 compatibility_only_notes:
-- "The preserved source-lineage claim that overrides are logged as plugin.permission.override events is non-current; typed receipts and redacted projections are current until Event Authority admission."
+- "The preserved source-lineage claim that overrides are logged as plugin.permission.override events is non-current; typed receipts and redacted projections are current for a family registered at revision 1.0.0 (DL-2353) whose producer is not adopted."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/Plugins_System.md"
@@ -2735,7 +2735,7 @@ plan_unit_id: PLUG-041
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; no plugin.* EventRecord identity is currently admitted, and any future Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
+canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; all eight plugin.* EventRecord families are registered at revision 1.0.0 (DL-2348..DL-2355) though no plugin.* producer is adopted, and any future Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -2772,7 +2772,7 @@ preserved_exact_tokens:
 - "PluginContext.log(level, message)"
 - "source: \"plugin:<plugin_id>\""
 negative_constraints:
-- "Plugin producers must not emit EventRecords under historical plugin.* candidate identities until Event Authority separately admits them."
+- "Plugin producers must not emit EventRecords under the historical plugin.* identities until each family's producer is adopted; all eight are registered at revision 1.0.0 (DL-2348..DL-2355)."
 - "Plugins_System.md must not locally redefine the EventRecord envelope fields."
 preserved_contractrefs:
 - "ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord"
@@ -2792,7 +2792,7 @@ plan_unit_id: PLUG-042
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "The historical plugin log taxonomy preserves loaded, load_failed, hook invoked, hook error, hook blocked, permission override, tool registered, and tool collision identities as individual non-emitting Event Authority candidates; current occurrences persist through typed receipts/results/errors and redacted projections."
+canonical_text: "The historical plugin log taxonomy preserves loaded, load_failed, hook invoked, hook error, hook blocked, permission override, tool registered, and tool collision identities as individual Event Authority families registered at revision 1.0.0 with no producer adopted; current occurrences persist through typed receipts/results/errors and redacted projections."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -2829,10 +2829,10 @@ preserved_exact_tokens:
 - "duration_ms"
 - "resolution"
 negative_constraints:
-- "Historical plugin.* candidate identities must not emit EventRecords until Event Authority separately admits each identity."
+- "The historical plugin.* identities must not emit EventRecords until each family's producer is adopted; all eight are registered at revision 1.0.0 (DL-2348..DL-2355)."
 preserved_contractrefs: []
 compatibility_only_notes:
-- "The preserved event-type names and required emission-condition wording are source lineage only; the current disposition is non-emitting typed receipts/projections pending Event Authority."
+- "The preserved event-type names and required emission-condition wording are source lineage only; the current disposition is non-emitting typed receipts/projections because the eight registered families have no adopted producer."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/Plugins_System.md"
@@ -3356,7 +3356,7 @@ plan_unit_id: PLUG-052
 unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Puppet Master deltas preserve namespaced aliasing for tool collisions by default, strict priority and lexicographic deterministic load order, typed receipt/result/error logging with redacted projections pending Event Authority, and per-Persona plugin controls as the canonical divergences from the OpenCode baseline."
+canonical_text: "Puppet Master deltas preserve namespaced aliasing for tool collisions by default, strict priority and lexicographic deterministic load order, typed receipt/result/error logging with redacted projections for eight plugin.* families registered at revision 1.0.0 with no producer adopted, and per-Persona plugin controls as the canonical divergences from the OpenCode baseline."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -3402,7 +3402,7 @@ preserved_contractrefs:
 - "ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md"
 compatibility_only_notes:
 - "OpenCode deltas are preserved without re-owning existing fine-grained units."
-- "The preserved typed ledger events literal is non-current source lineage; plugin.* identities remain non-emitting candidates pending Event Authority."
+- "The preserved typed ledger events literal is non-current source lineage; the plugin.* identities are Event Authority families registered at revision 1.0.0 (DL-2348..DL-2355) that stay non-emitting until a producer is adopted."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/Plugins_System.md"
@@ -4299,7 +4299,7 @@ The plugin owner owns the following exact semantic commands, now centrally regis
 
 Central identity and production-intent wiring do not make a command executable. No native Plugins lifecycle handler is admitted, so every exact command remains unavailable with `handler_unavailable` and no GUI control may claim an effect. The Plugins owner defines command request/result semantics in `pm.plugin.command_contracts.v1` and package/conformance/migration/update-diff/receipt relations in `pm.plugins.package_contracts.v1`: exact package/plugin identity, Project and Host/Environment where applicable, expected package/manifest/permission/topology generations, idempotency, confirmation/approval refs, `ObservableWork` ref, result/receipt/error, and stale-generation behavior.
 
-No new `agent_plugin.*` EventRecord family is admitted here. New lifecycle effects use `event_effect_policy = receipt_only_no_eventrecord_pending_event_authority`. The eight historical `plugin.*` hook/log identifiers (`plugin.loaded`, `plugin.load_failed`, `plugin.hook.invoked`, `plugin.hook.error`, `plugin.hook.blocked`, `plugin.permission.override`, `plugin.tool.registered`, and `plugin.tool.collision`) are individual Event Authority candidates only: the live registry contains no `plugin.*` row, so they are non-emitting until separately admitted with closed payload schemas, producers, scope, redaction, retention, and consumers. This current addendum supersedes every earlier unqualified statement that those names are already ledger events or registrations. A prose token, schema enum, or GUI copy is not Event Authority.
+No new `agent_plugin.*` EventRecord family is admitted here. New lifecycle effects use `event_effect_policy = receipt_only_no_eventrecord_pending_event_authority`. The eight historical `plugin.*` hook/log identifiers (`plugin.loaded`, `plugin.load_failed`, `plugin.hook.invoked`, `plugin.hook.error`, `plugin.hook.blocked`, `plugin.permission.override`, `plugin.tool.registered`, and `plugin.tool.collision`) are individual registered Event Authority families at revision 1.0.0 (admission merge 2 of PNC-019): the live registry holds one row for each, with closed payload schemas, scope, redaction, retention and consumers, and no producer is adopted, so they stay non-emitting. This current addendum supersedes every earlier unqualified statement that those names are already ledger events or registrations. A prose token, schema enum, or GUI copy is not Event Authority.
 
 Each registered production-intent control must still prove its native route, visible role/name, one exact command dispatch, typed request/result/error, state selector and disabled reason, Permissions/FileSafe/provenance checks, receipt persistence, idempotency/CAS/generation fencing, `ObservableWork`, route/focus/return context, keyboard/focus/accessibility, restart/reconnect/rollback, and redacted Details/Logs before enablement. Schema aliases preserve the same contract identity and do not receive a second handler or wiring row.
 
@@ -4409,7 +4409,7 @@ acceptance_criteria:
   - All twelve exact cmd.agent_plugin IDs map to one schema family, CS-071/UCC-149 central identities, and twelve WM-048 production-intent rows without acquiring a native handler from those static records.
   - A registered ID without a native owner route is unavailable and cannot produce an effect through GUI, palette, natural language, or automation.
   - The current fixture phase returns all twelve exact IDs with `outcome=rejected`, `effect_state=none`, `state_changed=false`, `state=unavailable`, and `disabled_reason=handler_unavailable` until a native route exists.
-  - Effects remain receipt-only pending Event Authority; all eight historical plugin.* producer names are non-emitting candidates because no plugin.* family is currently registered.
+  - Effects remain receipt-only pending Event Authority; all eight historical plugin.* producer names are non-emitting because no plugin.* producer is adopted, though all eight families are registered at revision 1.0.0 (DL-2348..DL-2355).
   - Update, reload, review, and rollback records bind the fully typed PluginUpdateDiff plus component, permission/provenance, generation, approval, prior-generation-retention, and rollback proof.
 validation_surfaces: [Plans/plugin_contract_fixtures.json, Plans/plugin_package_contract_fixtures.json, CS-071, UCC-149, WM-048, current handler-unavailable results, update-diff binding negatives, and future native receipts]
 risk_class: plugin_command_or_event_phantom_closure
@@ -4490,7 +4490,7 @@ Permission decisions are exact-scope and snapshot-bound and fix `authority_widen
 
 GUI consumers are the canonical Plugins inventory/card/details flows and command palette. A bounded owner reconciler may scan/validate current admitted packages under explicit policy; it cannot silently install, update, enable, remove, rollback, grant permission, or accept a migration. Reverse coverage remains exact GUI action -> exact ID -> typed contracts -> one central catalog row -> one production wiring row -> one native lifecycle owner -> receipt projection.
 
-Effects are receipt-only with `event_effect_policy=receipt_only_no_eventrecord_pending_event_authority`. The historical unregistered `plugin.*` producer names remain non-emitting candidates. Static schema/fixture validation does not prove package containment, signature/trust, activation, migration, rollback, native Slint behavior, runtime events, or cross-platform execution.
+Effects are receipt-only with `event_effect_policy=receipt_only_no_eventrecord_pending_event_authority`. The historical `plugin.*` producer names belong to registered families whose producers remain unadopted, so they stay non-emitting. Static schema/fixture validation does not prove package containment, signature/trust, activation, migration, rollback, native Slint behavior, runtime events, or cross-platform execution.
 
 `Plans/plugin_contract_fixtures.json` provides one positive request and one current-phase fail-closed result for every exact command. All twelve results are `rejected`, preserve generation/status, set `state_changed=false`, expose `state=unavailable` with `handler_unavailable`, settle the exact return context, and retain the receipt-only policy. The pack rejects manifest-lane mixing, missing lifecycle proof/conformance/permission/update-diff/rollback inputs, invalid reload reapproval, missing destructive confirmation/data disposition, command/action mismatch, state change while unavailable, inconsistent availability/return settlement, authority widening, and protected-auth exposure.
 
@@ -4590,7 +4590,7 @@ source_lineage:
 negative_constraints:
   - Do not promote schema/fixture acceptance into artifact existence, referential integrity, filesystem/process/network enforcement, signature verification, adapter/migration execution, native behavior, cross-platform proof, readiness, or certification.
   - Do not enable any cmd.agent_plugin action before its admitted central/catalog/production-intent records are joined to one native handler, reverse-route proof, and runtime receipt closure.
-  - Do not emit EventRecord under a plugin.* or agent_plugin.* candidate identity.
+  - Do not emit EventRecord under any agent_plugin.* candidate identity, or under a plugin.* identity whose producer is not adopted.
 ```
 
 ## Retained Packet Candidate Inventory (Non-Canonical And Non-Emitting)
@@ -4705,13 +4705,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.hook.blocked prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.hook.blocked prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-hook-blocked at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2348) with retention RP-TELEMETRY-90D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4723,7 +4723,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.hook.blocked` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.hook.blocked` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.hook.blocked` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.hook.blocked` was registered as family event-family-plugin-hook-blocked at revision 1.0.0 with retention RP-TELEMETRY-90D resolved (DL-2348), and it stays non-emitting until its producer is adopted.
 
 Producer: **hook Block result handler**. Only an execution-flow hook named `pre_tool_invoke`, `pre_attempt_start` or `pre_node_dispatch` may return an execution-blocking Block result, under this owner’s “Hooks that may block execution” restriction. Retain the redacted reason ref and existing plugin_hook_blocked routing. Observation-only hooks including `post_tool_invoke` and `post_attempt_complete` cannot create this event or stop execution; a Block-shaped observation is rejected at this boundary. Replay cannot block a new attempt. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_hook_blocked` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4740,13 +4740,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.hook.error prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.hook.error prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-hook-error at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2349) with retention RP-TELEMETRY-90D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4758,7 +4758,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.hook.error` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.hook.error` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.hook.error` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.hook.error` was registered as family event-family-plugin-hook-error at revision 1.0.0 with retention RP-TELEMETRY-90D resolved (DL-2349), and it stays non-emitting until its producer is adopted.
 
 Producer: **hook error/timeout result handler**. A dispatched hook throws or times out; error_class distinguishes those outcomes without raw exception text. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_hook_error` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4777,13 +4777,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.hook.invoked prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.hook.invoked prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-hook-invoked at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2350) with retention RP-TELEMETRY-90D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4795,7 +4795,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.hook.invoked` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.hook.invoked` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.hook.invoked` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.hook.invoked` was registered as family event-family-plugin-hook-invoked at revision 1.0.0 with retention RP-TELEMETRY-90D resolved (DL-2350), and it stays non-emitting until its producer is adopted.
 
 Producer: **hook dispatch completion observer**. A hook dispatch has completed with measured duration. This observation is independent from its Block or error outcome and is never replayed as another invocation. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_hook_invoked` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4814,13 +4814,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.load_failed prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.load_failed prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-load-failed at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2351) with retention RP-OPERATIONAL-2555D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4832,7 +4832,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.load_failed` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.load_failed` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.load_failed` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.load_failed` was registered as family event-family-plugin-load-failed at revision 1.0.0 with retention RP-OPERATIONAL-2555D resolved (DL-2351), and it stays non-emitting until its producer is adopted.
 
 Producer: **plugin loader failure handler**. A load attempt fails manifest validation or entry initialization. No successful loaded fact is permitted for that same terminal attempt. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_load_failed` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4849,13 +4849,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.loaded prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.loaded prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-loaded at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2352) with retention RP-OPERATIONAL-2555D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4867,7 +4867,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.loaded` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.loaded` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.loaded` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.loaded` was registered as family event-family-plugin-loaded at revision 1.0.0 with retention RP-OPERATIONAL-2555D resolved (DL-2352), and it stays non-emitting until its producer is adopted.
 
 Producer: **plugin loader activation observer**. Initialization completes under the existing approval, conformance and manifest-hash gates. This event cannot authorize activation or bypass pm-plugin.json validation. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_loaded` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4884,13 +4884,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.permission.override prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.permission.override prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-permission-override at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2353) with retention RP-OPERATIONAL-2555D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4902,7 +4902,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.permission.override` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.permission.override` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.permission.override` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.permission.override` was registered as family event-family-plugin-permission-override at revision 1.0.0 with retention RP-OPERATIONAL-2555D resolved (DL-2353), and it stays non-emitting until its producer is adopted.
 
 Producer: **permission.ask override result handler**. The existing permission engine records a plugin Allow or Deny override before presenting the resulting decision. Continue is not an override; permission snapshots and command authority remain with Permissions. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_permission_override` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4919,13 +4919,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.tool.collision prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.tool.collision prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-tool-collision at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2354) with retention RP-OPERATIONAL-2555D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4937,7 +4937,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.tool.collision` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.tool.collision` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.tool.collision` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.tool.collision` was registered as family event-family-plugin-tool-collision at revision 1.0.0 with retention RP-OPERATIONAL-2555D resolved (DL-2354), and it stays non-emitting until its producer is adopted.
 
 Producer: **plugin tool-registry collision handler**. A proposed registration collides; record its existing resolution result without changing the tool naming or permission policy. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_tool_collision` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -4954,13 +4954,13 @@ unit_type: contract
 status: accepted
 owner_doc: Plans/Plugins_System.md
 canonical_text: >-
-  plugin.tool.registered prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+  plugin.tool.registered prepared event contract. This is a newly authored owner contract under DL-045, prepared before admission; it is registered as family event-family-plugin-tool-registered at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2355) with retention RP-OPERATIONAL-2555D.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-671]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass; no event is emitted until the family's producer is adopted (registered at revision 1.0.0).
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -4972,7 +4972,7 @@ implementation_surfaces: [Plans/Plugins_System.md, Plans/dg6b_event_contracts.sc
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `plugin.tool.registered` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.tool.registered` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `plugin.tool.registered` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `plugin.tool.registered` was registered as family event-family-plugin-tool-registered at revision 1.0.0 with retention RP-OPERATIONAL-2555D resolved (DL-2355), and it stays non-emitting until its producer is adopted.
 
 Producer: **plugin tool-registry commit observer**. A non-colliding or owner-resolved custom tool registration is committed. The event cannot grant execution permission or re-register the tool on replay. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/plugin_tool_registered` (closed root; no extension map). Storage `SP-671` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 

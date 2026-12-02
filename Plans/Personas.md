@@ -3852,6 +3852,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   persona.created prepared event contract. Newly authored exact-family technical contracts under DL-045, prepared without admission;
   existing P-060, UCC-214, CV-365 and canonical runtime identity govern behavior.
+
+  Current selected assignment (2026-11-19): persona.created@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2341. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted owner contracts, not new visual presentation.
 depends_on: [DL-045, P-060, CV-365, SP-672]
@@ -3889,6 +3891,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   persona.deleted prepared event contract. Newly authored exact-family technical contracts under DL-045, prepared without admission;
   existing P-060, UCC-214, CV-365 and canonical runtime identity govern behavior.
+
+  Current selected assignment (2026-11-19): persona.deleted@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2342. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted owner contracts, not new visual presentation.
 depends_on: [DL-045, P-060, CV-365, SP-672]
@@ -3926,6 +3930,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   persona.exported prepared event contract. Newly authored exact-family technical contracts under DL-045, prepared without admission;
   existing P-060, UCC-214, CV-365 and canonical runtime identity govern behavior.
+
+  Current selected assignment (2026-11-19): persona.exported@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2343. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted owner contracts, not new visual presentation.
 depends_on: [DL-045, P-060, CV-365, SP-672]
@@ -3963,6 +3969,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   persona.imported prepared event contract. Newly authored exact-family technical contracts under DL-045, prepared without admission;
   existing P-060, UCC-214, CV-365 and canonical runtime identity govern behavior.
+
+  Current selected assignment (2026-11-19): persona.imported@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2344. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted owner contracts, not new visual presentation.
 depends_on: [DL-045, P-060, CV-365, SP-672]
@@ -4041,6 +4049,8 @@ owner_doc: Plans/Personas.md
 canonical_text: >-
   persona.updated prepared event contract. Newly authored exact-family technical contracts under DL-045, prepared without admission;
   existing P-060, UCC-214, CV-365 and canonical runtime identity govern behavior.
+
+  Current selected assignment (2026-11-19): persona.updated@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2346. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted owner contracts, not new visual presentation.
 depends_on: [DL-045, P-060, CV-365, SP-672]

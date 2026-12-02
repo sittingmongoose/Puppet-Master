@@ -152,7 +152,7 @@ Adjacent packet command candidates are retained without becoming aliases, primar
 
 | Exact candidate group | Disposition | Reason |
 |---|---|---|
-| `cmd.auth_profile.open_details`, `cmd.auth_profile.rename`, `cmd.auth_profile.revoke`, `cmd.auth_profile.transfer.preview`, `cmd.auth_profile.transfer.apply` | `deferred_noncanonical_candidate` | Exact payload/result, ownership-transfer, permission, handler, and central bindings remain unadjudicated. |
+
 | `cmd.auth_session.start`, `cmd.auth_session.cancel`, `cmd.auth_session.retry`, `cmd.auth_session.resume_callback`, `cmd.auth_session.submit_redirect`, `cmd.auth_session.submit_returned_code`, `cmd.auth_session.open_official_page`, `cmd.auth_session.open_secure_browser`, `cmd.auth_session.close_secure_browser`, `cmd.auth_session.open_secure_cli`, `cmd.auth_session.open_details` | `deferred_noncanonical_candidate` | Relationship to existing authentication commands and protected-session owner requires explicit alias/primary adjudication; no dispatch is admitted. |
 | `cmd.auth_session.copy_device_code` | `deferred_noncanonical_candidate_blocked_protected_boundary` | Clipboard/content projection conflicts with the protected non-observation boundary; it cannot dispatch without a later owner decision that preserves that boundary. |
 | `cmd.credential_attachment.open_consumers`, `cmd.credential_attachment.open_details`, `cmd.credential_attachment.revoke`, `cmd.credential_attachment.revoke_active`, `cmd.credential_attachment.test`, `cmd.credential_attachment.transfer.preview`, `cmd.credential_attachment.transfer.apply` | `deferred_noncanonical_candidate` | Credential Broker ownership, redaction, active-use/revocation, transfer, permission, and native contracts are absent. |

@@ -2,7 +2,7 @@
   "schema_id": "pm.collaboration_event_admission.v1",
   "schema_version": "1.0.0",
   "ledger_id": "COLLABORATION-DL090-PREP-20261104",
-  "description": "Prepared, not admitted: the 18 collaborative workflow families of DL-090 and DL-091 with the final registry row each own Storage admission landing will append. A prepared row is denied by the admission path, absent from Plans/event_family_registry.json and unable to advance a projection checkpoint (DL-046's rule for prepared rows, applied by analogy as the coordination preparation did).",
+  "description": "Admitted as a static contract: all 18 rows carry `admission_status` `admitted_static_contract`, each in its own Storage admission landing, one family per landing, with the registry row byte-equal in canonical JSON to `registry_row`. A row still at `prepared_not_admitted` is denied by the admission path, absent from Plans/event_family_registry.json and unable to advance a projection checkpoint (DL-046's rule for prepared rows, applied by analogy as the coordination preparation did). Registry membership supplies no producer adoption or native-installation proof: native execution stays NOT_RUN and the application editions keep `requires_owner_adoption`.",
   "admission_rule": "A family moves to admitted_static_contract only in its own Storage admission landing, one family per landing, after its own blind form-driven review, with the registry row byte-equal in canonical JSON to registry_row, its registry_row_sha256 recomputed by the DL-077 recipe, its own Decision Log entry and DL-077 admission record, and an authority_contract_ref naming this ledger row.",
   "authority_refs": [
     "Plans/Decision_Log.md#DL-090",

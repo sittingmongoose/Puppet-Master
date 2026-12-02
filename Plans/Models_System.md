@@ -354,7 +354,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Direct coding-plan providers are first-class Provider -> models routes in PM. Kimi For Coding, MiniMax Coding Plan global, Z.AI/Zhipu coding-plan routes, GitHub Copilot direct hosted API, Alibaba/Qwen Coding Plan global and CN rows, and other OpenCode/Models.dev coding-plan families must be represented as separate provider entries with route-specific base URLs, credential/profile requirements, model ids, media support, support-state, and verification-state. Rows without local end-to-end prompt proof remain disabled, capability-gated, unverified, or separate-profile rather than purchase blockers.
+  Direct coding-plan providers are first-class Provider -> models routes in PM. Kimi For Coding, MiniMax M Plan global, Z.AI/Zhipu coding-plan routes, GitHub Copilot direct hosted API, Alibaba/Qwen Coding Plan global and CN rows, and other OpenCode/Models.dev coding-plan families must be represented as separate provider entries with route-specific base URLs, credential/profile requirements, model ids, media support, support-state, and verification-state. Rows without local end-to-end prompt proof remain disabled, capability-gated, unverified, or separate-profile rather than purchase blockers. MiniMax Coding Plan is the former-name/search alias of MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: Backend model/provider catalog and provider-route metadata rather than visual presentation.
 depends_on: [MS-113]
@@ -711,6 +711,7 @@ Users can define custom variants in config:
 [[variants]]
 name = "my-variant"
 model = "anthropic/claude-sonnet-4"
+effort = "high" # Illustrative value; the selected route must offer it.
 description = "My preferred model for code review."
 
 [[variants]]
@@ -723,6 +724,7 @@ description = "Budget-friendly option."
 |-------|----------|------|-------------|
 | `name` | **Required** | `string` | Unique variant name. Regex: `^[a-z][a-z0-9-]{0,30}[a-z0-9]$`. |
 | `model` | **Required** | `string` | Model identifier in `provider_id/model_id` format. |
+| `effort` | Optional | `string` | Requested thinking depth from the shared picker's supported choices for this route and model. Omit when no explicit depth is selected. Older entries without this field have no explicit depth request. |
 | `description` | Optional | `string` | Max 200 characters. |
 
 ### 6.4 Disabling variants
@@ -743,7 +745,7 @@ The user can cycle through enabled variants via:
 - The model picker dropdown in the Chat panel.
 - The command palette.
 
-Picking or cycling to a preset selects its model as a priority-1 run/session choice. Presets and nicknames are shortcuts, never additional precedence sources. There is no persistent `config.default_variant` or Persona preset default. Compatibility readers retain the old key as inert source data and explain its removal; they do not select a model from it. A saved chat/session choice remains local to that chat/session and never becomes an Everywhere default.
+Picking or cycling to a preset selects its model and any saved `effort` as a priority-1 run/session choice. Resolve the requested effort against the effective route under the existing Models effort policy. Presets and nicknames are shortcuts, never additional precedence sources. There is no persistent `config.default_variant` or Persona preset default. Compatibility readers retain the old key as inert source data and explain its removal; they do not select a model from it. A saved chat/session choice remains local to that chat/session and never becomes an Everywhere default.
 
 ### 6.6 Per-Persona variant overrides
 
@@ -916,7 +918,7 @@ ContractRef: ContractName:Plans/Models_System.md, ContractName:Plans/Progression
 **AC-MOD05:** Built-in variants MUST resolve dynamically based on available providers. An unavailable variant MUST fall back to `default`.
 
 <a id="AC-MOD06"></a>
-**AC-MOD06:** Custom variants MUST validate unique name and canonical model identifier. Their model field uses the shared picker: a typed exact name must pass one small call before a new save; refusal or unreachable service saves nothing. Existing unavailable presets remain inspectable with a warning and obey disclosed runtime fallback, but a warning alone never authorizes saving a new unvalidated name.
+**AC-MOD06:** Custom variants MUST validate unique name and canonical model identifier and round-trip a supported selected `effort`. Older entries without `effort` carry no explicit depth request. Their model and depth use the shared picker: a typed exact name must pass one small call before a new save; refusal or unreachable service saves nothing. Existing unavailable presets remain inspectable with a warning and obey disclosed runtime fallback, but a warning alone never authorizes saving a new unvalidated name.
 
 <a id="AC-MOD07"></a>
 **AC-MOD07:** The Chat panel model picker MUST display all available models grouped by provider and support variant quick-switch.
@@ -982,10 +984,10 @@ The technical build and page defaults keep their existing owners. A command or P
 
 ### 10.3A Direct coding-plan provider surfaces
 
-`Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` are direct-provider architectural surfaces in PM's provider/model selection model.
+`Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` are direct-provider architectural surfaces in PM's provider/model selection model.
 
 Rules:
-- direct-provider architectural direction for `Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` is strong enough to model now by using OpenCode as the implementation reference while confirmatory post-build verification remains pending
+- direct-provider architectural direction for `Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` is strong enough to model now by using OpenCode as the implementation reference while confirmatory post-build verification remains pending
 - these are coding-plan-branded products, so PM must preserve the product label such as `Alibaba Coding Plan` as a selectable/runtime-facing surface instead of collapsing it into an unbranded vendor family
 - if the same provider family offers both coding-plan and pay-as-you-go products, GUI recommendation and picker surfaces must keep both products visible as separate selectable/runtime-facing account or provider entries rather than smoothing them into one vendor label
 - each surface still resolves through requested/effective runtime, model, effort, account, and capability disclosure rather than through a loose vendor-family `platform` label
@@ -1065,7 +1067,7 @@ Provider-family transforms, provider-specific API-shape mismatch handling, and A
 - for Antigravity CLI and other active provider-side routers, PM should prefer explicit model selection, disable or constrain provider-side routing where feasible, tolerate/observe any remaining internal routing, and surface any `/observe` state rather than allowing silent provider-side model changes without requested/effective model disclosure. Gemini CLI router wording is retired/source-lineage only.
 
 Direct coding-plan provider identities:
-- `Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` are user-visible provider names in the same direct-provider `/runtime` bucket as `GitHub Copilot`, `Codex`, and `Gemini`; they are not CLI-bridged surfaces merely because they use provider SDK adapters.
+- `Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` are user-visible provider names in the same direct-provider `/runtime` bucket as `GitHub Copilot`, `Codex`, and `Gemini`; `MiniMax Coding Plan` survives only as a former-name/search alias (DL-259), and they are not CLI-bridged surfaces merely because they use provider SDK adapters.
 - `MiniMax` direct coding-plan entries `minimax-coding-plan` and `minimax-cn-coding-plan` use env `MINIMAX_API_KEY` and AI SDK (`ai-sdk`) npm/provider transport `@ai-sdk/anthropic` through the `/anthropic` adapter family.
 - `Z.AI`/Zhipu direct coding-plan entry `zhipuai-coding-plan` uses env `ZHIPU_API_KEY` and AI SDK (`ai-sdk`) npm/provider transport `@ai-sdk/openai-compatible` through the `/openai-compatible` adapter family.
 - The Z.AI base API is `https://api.z.ai/api/coding/paas/v4`; historical source spelling `//api.z.ai/api/coding/paas/v4` normalizes to that HTTPS URL. Z.AI Coding Plan also has a coding-plan-specific endpoint and plan-dependent quota/reset behavior, so `/reset` timing and quota displays must be treated as provider-plan facts rather than generic OpenAI-compatible defaults.
@@ -1080,15 +1082,16 @@ Examples:
 
 `talkativeness` controls how verbose or concise the model's responses should be at the instruction layer.
 
-Scale:
-- `1` = terse, code-only, minimal explanation,
-- `2` = concise with light explanation,
-- `3` = balanced default,
-- `4` = detailed and explanatory,
-- `5` = verbose, teaching-oriented, high-context explanation.
+Scale (the six `PERSONA.md` values `Plans/Personas.md` §3.2 defines):
+- `talk_a_lot_more` = verbose, teaching-oriented, high-context explanation,
+- `talk_more` = detailed and explanatory,
+- `talk_a_little_more` = somewhat more explanation than the model's own,
+- `model_default` = the model's own verbosity, the neutral value,
+- `talk_a_little_less` = concise with light explanation,
+- `talk_less` = terse, code-only, minimal explanation.
 
 Default:
-- the system default is `3` (`balanced`).
+- the system default is `model_default`; the stored Persona value is one of the six names and is never a number.
 
 Derivation rule:
 1. user preference setting,
@@ -1096,9 +1099,9 @@ Derivation rule:
 3. explicit per-thread override.
 
 Mode overlay defaults:
-- plan mode → `4`
-- ask mode → `3`
-- agent mode → `2`
+- plan mode → `talk_more`
+- ask mode → `model_default`
+- agent mode → `talk_a_little_less`
 
 Rules:
 - the effective `talkativeness` value is derived after applying the mode overlay and then any explicit per-thread override,
@@ -3949,9 +3952,10 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Custom variants are defined in config with unique validated names, canonical model IDs, and optional
-  descriptions capped at 200 characters. The preset model field uses the shared model/depth picker and
-  WL4 B validation: test a new typed exact name with one small call before save, never save a refused or
+  Custom variants are defined in config with unique validated names, canonical model IDs, optional
+  effort, and optional descriptions capped at 200 characters. The shared model/depth picker stores
+  its route-supported depth choice as effort. Older entries without effort carry no explicit depth request.
+  The picker applies WL4 B validation: test a new typed exact name with one small call before save, never save a refused or
   unreachable name, and infer no capabilities from acceptance. Existing imported/unavailable presets can
   be read with a warning and disclosed runtime fallback; a warning alone does not permit a new
   unvalidated model save.
@@ -4113,7 +4117,8 @@ unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Selecting or cycling to a variant selects its model as a priority-1 run/session choice. It remains
+  Selecting or cycling to a variant selects its model and any saved effort as a priority-1 run/session
+  choice. The existing effort policy resolves requested effort against the effective route. The choice remains
   local to that session; config.default_variant and ai.models.default-variant are retired compatibility
   inputs and never create a persistent default. Presets stay selectable through the picker, configurable
   preset key and command palette.
@@ -5681,9 +5686,9 @@ plan_unit_id: MS-076
 unit_type: provider_surface_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
+canonical_text: Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
   that resolve through requested/effective runtime, model, effort, account, and capability disclosure while OpenCode remains
-  implementation-reference evidence.
+  implementation-reference evidence. MiniMax Coding Plan is the former-name/search alias of MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or backend execution
   semantics rather than direct GUI presentation.
@@ -6037,8 +6042,8 @@ preserved_exact_tokens:
 - minimax_coding_plan
 - https://platform.minimaxi.com/docs/coding-plan/intro
 negative_constraints:
-- Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
-  SDK adapters.
+- Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
+  SDK adapters; MiniMax Coding Plan names the same entry only as a former-name/search alias.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -6057,8 +6062,9 @@ plan_unit_id: MS-082
 unit_type: derived_control_policy
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: talkativeness is a Persona instruction-layer control with a 1-5 user-visible scale, default balanced value
-  3, mode overlays, and explicit per-thread override ordering; it does not require a transport matrix row.
+canonical_text: talkativeness is a Persona instruction-layer control with the six-value user-visible scale that
+  Plans/Personas.md section 3.2 defines, default model_default, mode overlays, and explicit per-thread override ordering; it does not
+  require a transport matrix row.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or backend execution
   semantics rather than direct GUI presentation.
@@ -6085,12 +6091,12 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Models_System-S0057
 preserved_exact_tokens:
 - talkativeness
-- '1'
-- '2'
-- '3'
-- '4'
-- '5'
-- balanced
+- talk_a_lot_more
+- talk_more
+- talk_a_little_more
+- model_default
+- talk_a_little_less
+- talk_less
 - plan mode
 - ask mode
 - agent mode

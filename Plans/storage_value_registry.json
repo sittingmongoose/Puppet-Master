@@ -8200,7 +8200,9 @@
       "optional_fields": [],
       "nullable_fields": [
         "blocking_effect_ref",
+        "resolution_kind",
         "resolver_ref",
+        "resolved_at",
         "run_ref",
         "scope_ref"
       ],

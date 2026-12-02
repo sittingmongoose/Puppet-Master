@@ -315,7 +315,7 @@ OpenCode MUST emit `auth_state` events and follow the canonical bridged-provider
 - In-run — **provider auth realm (inside OpenCode)**:
   - `ProviderAuthError` (from upstream provider inside OpenCode) → `AuthExpired`
   - upstream rate-limit/outage errors → emit diagnostics (e.g. `rate_limited`, `provider_outage_or_network`) and/or `done.stop_reason`; MUST NOT expand the auth state enum.
-  - in-run failover uses PM reason codes in the requested/effective runtime snapshot: `hard_exhaustion_failover`, `rate_limit_failover`, `auth_failure_failover`, `provider_outage_failover`, and `transport_failure_failover`.
+  - in-run failover uses the required PM failover reason codes of `Plans/Run_Modes.md` in the requested/effective runtime snapshot: `hard_exhaustion_failover`, `auth_failure_failover`, `workspace_deactivated_failover`, `model_unsupported_failover`, and `provider_unhealthy_failover`. A rate limit, transport failure, or provider outage is recorded as the diagnostics above (`rate_limited`, `provider_outage_or_network`) plus the normalized PM reason, and adds no failover code of its own.
 
 ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Contracts_V0.md#AuthState
 
@@ -440,7 +440,7 @@ Capability flags are owned by the shared provider/model contracts, not by legacy
 OpenCode-specific capability requirements (normative):
 - Transport remains `http` (server-bridged).
 - **Plan mode:** When `mode=plan`, Puppet Master MUST use the OpenCode `plan` agent (read-only). When `mode=execute`, use the `build` agent.
-- **Provider-tool capability reporting:** OpenCode-discovered tools (from `GET /provider` and session tool lists) MUST be reported through `capabilities.get` with `category: "provider_tool"`. Each tool entry includes the same `enabled` / `disabled_reason` / `setup_hint` shape defined in `Plans/Media_Generation_and_Capabilities.md` [§1.2](Plans/Media_Generation_and_Capabilities.md#CAPABILITY-SYSTEM). This enables agents and users to discover all available OpenCode tools via capability introspection.
+- **Provider-tool capability reporting:** OpenCode-discovered tools (from `GET /provider` and session tool lists) MUST be reported through `capabilities.get` with `category: "provider_tool"`. Each tool entry includes the same caller-scoped `enabled_on_instance` / `usable_now` / `blocked_reason` / `disabled_reason` / `setup_hint` shape defined in `Plans/Media_Generation_and_Capabilities.md` [§1.2](Plans/Media_Generation_and_Capabilities.md#CAPABILITY-SYSTEM). This enables agents and users to discover all available OpenCode tools via capability introspection.
 - **Provider capability aliases:** OpenCode-native declarations such as `supportsParallelTools`, `supportsAssistantMessagePrefill`, and `maxPayloadSize` normalize into the shared provider capability fields before PM routing, request shaping, or model-effort UI decisions consume them.
 - **Media tools are NOT OpenCode-provided:** Media generation (`media.image`, `media.video`, `media.tts`, `media.music`) remains a Puppet Master internal capability backed by route-specific provider/model generated-media routes such as OpenAI/Codex, OpenAI API-key image routes, MiniMax Image-01, Gemini Direct where verified, or future verified routes. OpenCode MUST NOT expose or proxy media-generation tools. The media capability picker dropdown does not include OpenCode tools; see `Plans/Media_Generation_and_Capabilities.md` [§4](Plans/Media_Generation_and_Capabilities.md#CAPABILITY-PICKER).
 
@@ -1628,10 +1628,10 @@ preserved_exact_tokens:
   - "rate_limited"
   - "provider_outage_or_network"
   - "hard_exhaustion_failover"
-  - "rate_limit_failover"
   - "auth_failure_failover"
-  - "provider_outage_failover"
-  - "transport_failure_failover"
+  - "workspace_deactivated_failover"
+  - "model_unsupported_failover"
+  - "provider_unhealthy_failover"
 negative_constraints:
   - "Upstream rate-limit/outage errors must not expand the auth state enum."
 preserved_contractrefs:
@@ -1982,7 +1982,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Provider_OpenCode.md
 canonical_text: >-
-  OpenCode-discovered tools from GET /provider and session tool lists report through capabilities.get with category provider_tool and the shared enabled/disabled_reason/setup_hint shape so agents and users can inspect OpenCode tools through capability introspection.
+  OpenCode-discovered tools from GET /provider and session tool lists report through capabilities.get with category provider_tool and the shared caller-scoped enabled_on_instance/usable_now/blocked_reason/disabled_reason/setup_hint shape so agents and users can inspect OpenCode tools through capability introspection.
 gui_related: false
 gui_classification_reason: This unit defines provider-tool capability reporting rather than visual presentation.
 split_recommended: false

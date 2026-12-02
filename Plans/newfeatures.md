@@ -39,7 +39,7 @@ Puppet Master's rewrite-era feature set is organized around graph-native executi
 - tab-first Orchestrator
 - worktree-first Source Control
 - route/open primitives shared across chat, runtime, usage, artifacts, and orchestration
-- the coherent left-panel `/product` model is MVP: Source Control, GitHub Actions, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are first-class owner surfaces, not a bag of individually listed `/underdefined` pieces
+- the coherent left-panel `/product` model is MVP: Source Control, Actions & Pipelines, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are first-class owner surfaces, not a bag of individually listed `/underdefined` pieces
 
 ### 3A. Workbench and feature-cluster lessons
 - PM preserves the strongest competitive feature clusters as product requirements: visible plans `/tasks/artifacts/approval` state, multi-surface orchestration across editor, terminal, browser/preview, docs, and review, reusable diff/review pipelines with hunk-level actions instead of one-off compare UIs, project/framework autodetection, honest `/loading/indexing` and degraded state, durable tabs `/splits/workspace` recovery, `/reconnect/offline` resilience with explicit cache `/read-only/fallback` messaging, source-canonical rich previews, virtualized lazy file trees, background indexing/search, IME correctness, and skepticism toward demo-friendly thin-wrapper UIs.
@@ -563,7 +563,7 @@ owner_doc: Plans/newfeatures.md
 canonical_text: >-
   UI and navigation summaries preserve tab-first Orchestrator, worktree-first Source Control, route/open primitives
   shared across chat, runtime, usage, artifacts, and orchestration, and the coherent left-panel /product model as MVP.
-  Source Control, GitHub Actions, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are
+  Source Control, Actions & Pipelines, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are
   first-class owner surfaces, not individually listed /underdefined pieces.
 gui_related: true
 gui_classification_reason: The unit summarizes user-visible navigation, left-panel surfaces, and route/open GUI behavior.
