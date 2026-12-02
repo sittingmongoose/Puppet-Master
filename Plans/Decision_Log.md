@@ -63933,3 +63933,308 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/FinalGUISpec.md#F3-082, ContractName:Plans/FinalGUISpec.md#F3-125, ContractName:Plans/Contracts_V0.md#CV-063, ContractName:Plans/UI_Command_Catalog.md#UCC-108
+
+### DL-2608 - C-CENSUS: a sensitive file read during an interview is approved once, and both interview settings are retired
+
+```yaml
+plan_unit_id: DL-2608
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 at 1:41 PM EST, Jared answered card CEN1 ("Sensitive files during an interview") with option C, quoted: "Jared, 2026-12-01 1:41 PM EST, card CEN1 = C: No standing switch, but one approval per reading, with a reason, an expiry and a receipt."
+
+  The decision in plain words: during the interview that gathers requirements there is no standing switch of any kind. Each read of a sensitive file asks the person once, names the file and the reason, expires, and leaves a receipt in the log. The two settings that could relax the guard for an interview are retired: the Settings switch "Allow sensitive files during interview" (safety.protection.interview-relax in the canonical settings inventory, default off) and the interview's own research-phase option (InterviewFileSafeConfig.allow_sensitive_file_read, default true for research today). InterviewFileSafeConfig stays live: it keeps strict_file_guard, reached through InterviewGuiConfig.filesafe; strict_file_guard governs write-scope strictness rather than sensitive reads, and it defaults false when no plan exists. No stored setting relaxes the security filter for an interview.
+
+  The rule that guards relax only for verification checks gains a second named exception, so it stays literally true where it is written. The exception is one SensitiveReadApproval per read, minted and defined once in F2-129: it names the file, states the reason, expires, and leaves a receipt in the log. Every live copy of the rule takes the same carve-out: the AutoDecision in section 12.6, F2-105's negative constraint, and F2-113's canonical_text and negative constraint.
+
+  Why: FileSafe already says a guard loosens only for verification_gate, and the interview settings that loosen it are the losing side. The answer closes both interview routes instead of one, and an interview works from the operator's answers rather than from secret bytes; the cost is one approval per config file an interview needs.
+
+  What it supersedes: F2-036's allow_during_interview default, F2-043's interview-scoped allowance, F2-129's default-true allow_sensitive_file_read, F2-136's interview policy toggle, and F2-149's and F2-163's scoped relaxation configuration, not F2-113's fixed operation values and not the verification rule. Nothing in FileSafe section 11.4 changes: in verification a destructive command still needs a scoped operator override with realm, operator identity, reason, scope, expiry, audit event and receipt, which is thinspec-fix's TS-CON1 rule. A SensitiveReadApproval is never a substitute for that override.
+
+  Affected units: F2-036, F2-043, F2-102, F2-105, F2-113, F2-121, F2-129, F2-136, F2-149 and F2-163 in Plans/FileSafe.md, F3-441's inventory row safety.protection.interview-relax in Plans/settings_inventory.json and its six id enumerations in Plans/settings_system_contracts.schema.json. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c. The generated shards under Plans/_shards/ are rebuilt, not hand-edited.
+gui_related: true
+gui_classification_reason: The Settings switch disappears from the FileSafe section, and an interview now shows one approval per sensitive read.
+split_recommended: false
+depends_on: [F2-036, F2-043, F2-102, F2-105, F2-113, F2-121, F2-129, F2-136, F2-149, F2-163, F3-441]
+unblocks: []
+acceptance_criteria:
+- No stored setting relaxes a guard for an interview: SecurityFilterConfig and InterviewFileSafeConfig carry no interview sensitive-read field, and safety.protection.interview-relax is absent from the inventory and its id enumerations.
+- A sensitive read during an interview is allowed only for one SensitiveReadApproval that names the file and the reason, expires, and leaves a receipt in the log.
+- Every live copy of the rule that guards relax only for verification states the second named exception, and none claims exemption for normal operations.
+- FileSafe section 11.4 and the verification destructive-command override are unchanged.
+- safety.protection.interview-relax is recorded in Plans/settings_inventory.json retired_input_ids, and the retired interview tokens and the retired UI message appear only as retired lineage beside their compatibility_only_notes.
+- No earlier Decision_Log entry is rewritten.
+validation_surfaces:
+- python3 scripts/pm-plans-verify.py validate-wiring-matrix
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: contra_census_20261130_owner_answers
+implementation_surfaces:
+- Plans/FileSafe.md
+- Plans/settings_inventory.json
+- Plans/settings_system_contracts.schema.json
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/PACKETS-V4.md (SHA-256 999694f7a9657a4a65c9a8ea8e05603b8e81be108e0d264827a965a6ca392e69)"
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/ANSWERS-BRIEF.md (SHA-256 ebd9333015b658c6640873a28d6467a4b7fa78a72ed0d1a2a25da8112db7c355)"
+preserved_exact_tokens:
+- CEN1
+- F6-24
+- SensitiveReadApproval
+- PUPPET_MASTER_OPERATION_TYPE
+- verification_gate
+- interview
+- allow_during_interview
+- allow_sensitive_file_read
+- safety.protection.interview-relax
+- FileSafeAllowSensitiveDuringInterviewToggled(bool)
+- allow-during-interview
+- relaxed security filter
+- explicit configuration
+- TS-CON1
+negative_constraints:
+- "Do not add a standing switch, setting or default that relaxes a guard for an interview."
+- "Do not relax the destructive-command override in verification: a verification destructive command still needs its scoped operator override (FileSafe 11.4), and TS-CON1 stands."
+- "Do not keep an interview-only relax switch in Settings or in InterviewFileSafeConfig; the per-read approval is the only route."
+- "Do not rewrite any earlier Decision_Log entry; this entry records one answer."
+- "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+- Plans/Decision_Log.md
+- Plans/FileSafe.md
+- Plans/settings_inventory.json
+- Plans/settings_system_contracts.schema.json
+```
+
+ContractRef: ContractName:Plans/FileSafe.md#F2-129, ContractName:Plans/FileSafe.md#F2-113, ContractName:Plans/FileSafe.md#F2-036
+
+### DL-2609 - C-CENSUS: the opt-in whole-server encrypted secrets file stays, and the one-place secrets rule names it
+
+```yaml
+plan_unit_id: DL-2609
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 at 1:41 PM EST, Jared answered card CEN2 ("Secrets in a backup") with option B, quoted: "Jared, 2026-12-01 1:41 PM EST, card CEN2 = B: Allow the separately opted-in encrypted secrets file, only inside a whole-server backup and never in a single project's backup: never by default, and never as a side effect of an ordinary backup."
+
+  The decision in plain words: the encrypted secrets file stays exactly as the backup plan already writes it down. It is separately opted in, chosen by a person, allowed only inside a whole-server backup, never inside a single project's backup, never on by default, and never a side effect of an ordinary backup or of signing in on another machine. Ordinary backups keep carrying placeholders plus a sign-in checklist.
+
+  The architecture rule is rewritten to name this one exception rather than to lose its force. The persistence rule keeps its absolute shape and adds the exception with the same three limits. The rewrite lands on every live copy of the rule: INV-002's allowed-persistence line and AI-006's canonical_text and negative constraint in Plans/Architecture_Invariants.md, the no_secrets_in_storage policy rule and DP-030, whose canonical_text, negative constraint and acceptance criterion all carry the exception, in Plans/Decision_Policy.md, the Credential store glossary entry with G-018 in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, which BRS-003 itself depends on, and the API Key Storage note with N2-069 in Plans/newtools.md.
+
+  Why: this is what the plans already say, and it is the only one of the three options that gains machine recovery without weakening the default. Cost: the absolute rule has to be rewritten, and a stolen backup file becomes a credential risk.
+
+  What it supersedes: the exclusive wording of the OS-credential-store rule only. BRS-003's PortableSecretEnvelope contract, its RecoveryKeyRecord and ciphertext-integrity requirements, the ordinary placeholder restore path, and the S11 rule that no key, token, CLI-profile or pairing transfer rides Settings copies, Saved setups or Starters are unchanged; the backup plan needs no edit for this answer.
+
+  Affected units: AI-006 and INV-002 in Plans/Architecture_Invariants.md, DP-030 and PolicyRule: no_secrets_in_storage in Plans/Decision_Policy.md, G-018 and the Credential store entry in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, N2-069 in Plans/newtools.md, and BRS-003 as the owner of the exception in Plans/Backup_Restore_System.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
+gui_related: true
+gui_classification_reason: The opt-in envelope, its selection and its recovery-key handling are visible restore and backup choices; nothing new appears.
+split_recommended: false
+depends_on: [BRS-003, AI-006, DP-030, G-018, N2-069, SSYS-008]
+unblocks: []
+acceptance_criteria:
+- INV-002, AI-006, the no_secrets_in_storage rule, DP-030's canonical_text, negative constraint and acceptance criterion, the Credential store entry, G-018, SSYS-008 and N2-069 all keep the one-place rule and name the separately opted-in whole-server envelope as its only exception.
+- The exception is limited to a whole-server backup: no single project's backup may carry it, it is never on by default, and it is never a side effect of an ordinary backup.
+- BRS-003 is unchanged and remains the owner of the envelope contract.
+- No earlier Decision_Log entry is rewritten.
+validation_surfaces:
+- python3 scripts/pm-plans-verify.py validate-wiring-matrix
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: contra_census_20261130_owner_answers
+implementation_surfaces:
+- Plans/Architecture_Invariants.md
+- Plans/Decision_Policy.md
+- Plans/Glossary.md
+- Plans/Settings_System.md
+- Plans/newtools.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/PACKETS-V4.md (SHA-256 999694f7a9657a4a65c9a8ea8e05603b8e81be108e0d264827a965a6ca392e69)"
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/ANSWERS-BRIEF.md (SHA-256 ebd9333015b658c6640873a28d6467a4b7fa78a72ed0d1a2a25da8112db7c355)"
+preserved_exact_tokens:
+- CEN2
+- F6-1
+- PortableSecretEnvelope
+- RecoveryKeyRecord
+- OS credential store
+- only allowed persistence for secrets
+- OS credential store only
+- BRS-003
+negative_constraints:
+- "Do not let the exception reach a single project's backup, an ordinary backup, or any default."
+- "Do not treat a backup approval as an amendment of the placeholder restore path."
+- "Do not rewrite any earlier Decision_Log entry; this entry records one answer."
+- "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+- Plans/Decision_Log.md
+- Plans/Architecture_Invariants.md
+- Plans/Decision_Policy.md
+- Plans/Glossary.md
+- Plans/Settings_System.md
+- Plans/newtools.md
+```
+
+ContractRef: ContractName:Plans/Architecture_Invariants.md#INV-002, ContractName:Plans/Backup_Restore_System.md#BRS-003, ContractName:Plans/Decision_Policy.md#DP-030, ContractName:Plans/Settings_System.md#SSYS-008, ContractName:Plans/newtools.md#N2-069
+
+### DL-2610 - C-CENSUS: a project is described with the doing-words, and the summary-words retire
+
+```yaml
+plan_unit_id: DL-2610
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 at 1:41 PM EST, Jared answered card CEN3 ("The status word on a project") with option A, quoted: "Jared, 2026-12-01 1:41 PM EST, card CEN3 = A: Use the doing-words everywhere and retire the summary-words."
+
+  The decision in plain words: a project's status and urgency are shown with the doing-words the glossary fixes. activity_state is planning, running, waiting, blocked, cooling_down, ready or archived; attention_state is quiet, watch, needs_attention or urgent. The summary-words retire wherever they are live as project vocabulary: idle, active, background_active, historical_only; none, advisory, attention_required, and blocked used as an urgency word. A project that has been archived is described as archived; an open project with no current run is never described as archived.
+
+  The value sets change in every live passage that assigns them: the project_summary field list and the two sentences beside it in Plans/FinalGUISpec.md, F3-123's canonical_text and its compatibility note, the project attention rule in Plans/storage-plan.md with SP-045's note, and the packaging requirement DPP-015 in Plans/Document_Packaging_Policy.md with its prose. The glossary unit that owns the two lists records the retirement in one place.
+
+  Scope, stated so it is checked rather than assumed: this decision retires the two project summary value sets. It does not rewrite the shared escalation ladder (info, watch, attention_required, blocked, escalated), the attention-item severity set, or container and registry lifecycle words such as historical_only, which are separate accepted vocabularies with their own owners. Those keep their word lists; if they are to follow, that is a second decision. The doing-words had no word for an open project with no live work, and archived is a storage state for archived projects, so Jared added a seventh doing-word, quoted: "Jared, 2026-12-01 3:44 PM EST, card CEN3-IDLE = B: Add a seventh word: ready" ("recommended is fine"). ready means an open project with nothing running and nothing waiting on anyone; waiting keeps its needs-you sense. The Usage prose about historical-only projects at Plans/usage-feature.md:909 pairs with the Usage token no-active-run rather than the retired enum, so it is left to its owner.
+
+  Why: the glossary is the canonical owner of these two field names and already fixes the doing-words, while the project_summary enums share not one member with them, so a validator or help entry built from one rejects every value the other produces. Two words for one state on screens the operator actually reads is the fault being closed.
+
+  What it supersedes: the summary-word value sets of project_summary and the two passages that restate them. It does not supersede the blocked-owner taxonomy, the escalation ladder, resurfacing and aging rules, or any health value.
+
+  Affected units: F3-123 in Plans/FinalGUISpec.md, SP-045 in Plans/storage-plan.md, DPP-015 in Plans/Document_Packaging_Policy.md, and G-014 in Plans/Glossary.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
+gui_related: true
+gui_classification_reason: Project cards, title-bar badges, attention rows and the project summary read the doing-words instead of the summary-words.
+split_recommended: false
+depends_on: [F3-123, SP-045, DPP-015, G-014]
+unblocks: []
+acceptance_criteria:
+- Every live project status or urgency value set names the doing-words and no summary word.
+- Project summary rows, cards, badges, help and notification copy read the same two lists the glossary fixes.
+- The retired summary words appear only as retired lineage in token lists and compatibility notes.
+- The word archived is used only for an archived project; an open project with no current run is ready and is never relabelled archived or waiting for that reason alone.
+- The escalation ladder, attention-item severity and lifecycle words are untouched.
+- No earlier Decision_Log entry is rewritten.
+validation_surfaces:
+- python3 scripts/pm-plans-verify.py validate-wiring-matrix
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: contra_census_20261130_owner_answers
+implementation_surfaces:
+- Plans/FinalGUISpec.md
+- Plans/storage-plan.md
+- Plans/Document_Packaging_Policy.md
+- Plans/Glossary.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/PACKETS-V4.md (SHA-256 999694f7a9657a4a65c9a8ea8e05603b8e81be108e0d264827a965a6ca392e69)"
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/ANSWERS-BRIEF.md (SHA-256 ebd9333015b658c6640873a28d6467a4b7fa78a72ed0d1a2a25da8112db7c355)"
+preserved_exact_tokens:
+- CEN3
+- CEN3-IDLE
+- F5-5
+- activity_state
+- attention_state
+- planning
+- running
+- waiting
+- blocked
+- cooling_down
+- ready
+- archived
+- quiet
+- watch
+- needs_attention
+- urgent
+- historical_only
+- background_active
+- attention_required
+negative_constraints:
+- "Do not rewrite the shared escalation ladder or the attention-item severity set under this decision."
+- "Do not revive a summary word as a project status, badge, help or notification value."
+- "Do not show an open project with no current run as archived or waiting; it is ready."
+- "Do not rewrite any earlier Decision_Log entry; this entry records one answer."
+- "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+- Plans/Decision_Log.md
+- Plans/FinalGUISpec.md
+- Plans/storage-plan.md
+- Plans/Document_Packaging_Policy.md
+- Plans/Glossary.md
+```
+
+ContractRef: ContractName:Plans/Glossary.md#G-014, ContractName:Plans/FinalGUISpec.md#F3-123, ContractName:Plans/Document_Packaging_Policy.md#DPP-015
+
+### DL-2611 - C-CENSUS: a template that needs review is recorded in the local copy, and only the publish waits
+
+```yaml
+plan_unit_id: DL-2611
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 at 1:41 PM EST, Jared answered card CEN4 ("A template that needs review") with option B, quoted: "Jared, 2026-12-01 1:41 PM EST, card CEN4 = B: Record it and hold only the publish: the change goes into the local copy as it does today, the warning stays, and publishing waits for you."
+
+  The decision in plain words: a generated Unraid container template that still needs review goes into the local copy of the template repository exactly as it does today. The Docker Manager warning stays visible, and only the publish to the public repository waits. The template review gate does not stop the recording.
+
+  The automatic-recording rules gain the named exception. Auto-commit keeps stopping for config_invalid, diverged_remote, unrelated uncommitted files and required paths it cannot update deterministically; needs_review is the one status that does not stop it. CRAU-065's canonical_text and acceptance criterion and the transition rules carry the exception, and the review-gate unit CRAU-053 keeps its own sentence unchanged.
+
+  The recorded outcome that means "skipped because review was required" is retired with every place that names it: the commit_status enum in Plans/Containers_Registry_and_Unraid.md, CRAU-066's acceptance criterion and token, and N2-146's canonical_text and token in Plans/newtools.md. not_attempted, committed, skipped_unrelated_changes and failed remain.
+
+  Why: this is what the plans say today and it is what the review-gate sentence already requires, so the recording side is the copy that departs from it. Fewer stops, and the warning keeps the operator informed while the publish holds.
+
+  What it supersedes: the recording-stop rule for needs_review and the review-skipped commit outcome, nothing else. The needs_review state, its entry and clear conditions, the Docker Manager warning, the review gate's block on auto-push, the PM-owned path set and every other commit and push transition are unchanged.
+
+  Affected units: CRAU-053, CRAU-065 and CRAU-066 in Plans/Containers_Registry_and_Unraid.md, and N2-146 with the Result payload minima enum in Plans/newtools.md. Every ref is Plans/<Doc>.md:<line> at 58d1b7c2d4ca912f9aff2375ee126f991b6b221a.
+gui_related: true
+gui_classification_reason: Docker Manager keeps showing the review warning while the local recording proceeds; only the publish control waits.
+split_recommended: false
+depends_on: [CRAU-053, CRAU-065, CRAU-066, N2-146]
+unblocks: []
+acceptance_criteria:
+- Auto-commit stops for config_invalid, diverged_remote, unrelated changes and nondeterministic required path updates, and does not stop for needs_review.
+- skipped_review_required appears nowhere in a live enum, canonical_text or acceptance criterion.
+- The review gate still blocks auto-push and still surfaces the visible Docker Manager warning.
+- No earlier Decision_Log entry is rewritten.
+validation_surfaces:
+- python3 scripts/pm-plans-verify.py validate-wiring-matrix
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: contra_census_20261130_owner_answers
+implementation_surfaces:
+- Plans/Containers_Registry_and_Unraid.md
+- Plans/newtools.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/PACKETS-V4.md (SHA-256 999694f7a9657a4a65c9a8ea8e05603b8e81be108e0d264827a965a6ca392e69)"
+- "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/contra-census-20261130/ANSWERS-BRIEF.md (SHA-256 ebd9333015b658c6640873a28d6467a4b7fa78a72ed0d1a2a25da8112db7c355)"
+preserved_exact_tokens:
+- CEN4
+- F4-033
+- needs_review
+- skipped_review_required
+- commit_status
+- Auto-commit
+negative_constraints:
+- "Do not let needs_review stop a local save, a local auto-commit or the recording of the generated template."
+- "Do not let a template that needs review reach the public repository: auto-push stays blocked and the warning stays visible."
+- "Do not rewrite any earlier Decision_Log entry; this entry records one answer."
+- "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+- Plans/Decision_Log.md
+- Plans/Containers_Registry_and_Unraid.md
+- Plans/newtools.md
+```
+
+ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-053, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-065, ContractName:Plans/newtools.md#N2-146

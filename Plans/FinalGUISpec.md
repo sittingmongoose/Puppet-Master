@@ -2508,9 +2508,9 @@ Dashboard remains the `/urgency/entry` surface, Orchestrator owns operational de
 
 `project_attention_item` is the reusable attention-row object. Each row carries a primary route payload, projection-trust disclosure, blocked-owner kind, escalation level, and summary text. The same row contract is consumable in Orchestrator, Dashboard, and notification surfaces without re-minting attention identities.
 
-Project-summary cards derived from stale or `/degraded` projections downgrade confidence without manufacturing a blocked state, and historical-only projects still keep a current `project_summary` row with neutral `historical_only` or `idle` activity rather than a warning color/state.
+Project-summary cards derived from stale or `/degraded` projections downgrade confidence without manufacturing a blocked state, and a project with no live work still keeps a current `project_summary` row with a neutral `activity_state` rather than a warning color/state: `archived` for an archived project, and `ready` for an open project with no current run.
 
-`project_summary` rows carry `project_id`, `activity_state` (`idle | active | background_active | historical_only`), `attention_state` (`none | advisory | attention_required | blocked`), `health_state` (`healthy | degraded | blocked`), optional `primary_owner_kind`, optional `primary_reason_code`, optional `primary_object_ref`, `active_run_count`, `blocked_run_count`, `attention_object_count`, `projection_trust_state`, `last_activity_at_utc`, and `historical_run_count`.
+`project_summary` rows carry `project_id`, `activity_state` (`planning | running | waiting | blocked | cooling_down | ready | archived`), `attention_state` (`quiet | watch | needs_attention | urgent`), `health_state` (`healthy | degraded | blocked`), optional `primary_owner_kind`, optional `primary_reason_code`, optional `primary_object_ref`, `active_run_count`, `blocked_run_count`, `attention_object_count`, `projection_trust_state`, `last_activity_at_utc`, and `historical_run_count`.
 
 Project cards, `/title-bar` badges, and `/attention` surfaces share one status vocabulary with explicit precedence and rollup rules so background activity, blocked items, and Home buffer changes (B5: Unsaved changes, not autosaved layout) do not compete as unrelated badges.
 
@@ -12295,8 +12295,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Project summary rows and cards expose activity, attention, health, owner, projection-trust,
-  historical-only, idle, and status-vocabulary rollups with canonical blocked episodes taking
-  precedence over weaker derived warnings.
+  and status-vocabulary rollups with canonical blocked episodes taking precedence over weaker
+  derived warnings; activity and urgency use the doing-words the glossary fixes.
 gui_related: true
 gui_classification_reason: This unit defines visible project cards, badges, status vocabulary, and trust disclosure.
 split_recommended: true
@@ -12333,7 +12333,8 @@ preserved_exact_tokens:
 - "Projects"
 negative_constraints:
 - "Canonical blocked episodes take precedence over weaker derived warnings when summary rollups disagree."
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The tokens historical_only, idle, active, background_active, none, advisory and attention_required, and blocked used as an urgency word, are retired project-summary vocabulary since 2026-12-01 (CEN3, DL-2610); activity and urgency use the doing-words, and the token list needs the owner's migration note."
 stale_retired_dispositions:
 - "Project-summary cards derived from stale or `/degraded` projections downgrade confidence without manufacturing a blocked state."
 owner_boundary_notes:

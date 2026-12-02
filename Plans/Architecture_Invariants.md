@@ -51,7 +51,7 @@ ContractRef: Primitive:Invariant, PolicyRule:Decision_Policy.md§1
 - sparse n-gram regex-index artifacts (`frequency_table.bin`, `postings.bin`, `lookup.bin`, `file_map.bin`, `index_meta.json`) except for secrets-scrubbed derived content and project-relative paths
 - plaintext logs, evidence bundles, or state files
 
-**Allowed persistence:** OS credential store only.
+**Allowed persistence:** OS credential store only, with the single exception of the separately opted-in whole-server `PortableSecretEnvelope` (BRS-003, DL-2609), which is never written into a single project's backup, never by default, and never as a side effect of an ordinary backup.
 
 ContractRef: SchemaID:Spec_Lock.json#locked_decisions.storage, SchemaID:evidence.schema.json, PolicyRule:no_secrets_in_storage, ContractName:Plans/Tools.md, ContractName:Plans/storage-plan.md
 
@@ -805,7 +805,8 @@ status: accepted
 owner_doc: Plans/Architecture_Invariants.md
 canonical_text: Secrets, tokens, credentials, and private keys MUST NOT be written to seglog, redb, Tantivy, sparse n-gram
   artifacts except scrubbed derived content and project-relative paths, plaintext logs, evidence bundles, or state files;
-  OS credential store is the only allowed persistence.
+  the OS credential store is the only allowed persistence, apart from the separately opted-in whole-server
+  PortableSecretEnvelope BRS-003 defines (DL-2609).
 gui_related: false
 gui_classification_reason: This unit covers storage security and persistence policy, not GUI behavior.
 split_recommended: false
@@ -844,8 +845,9 @@ preserved_exact_tokens:
 - OS credential store only
 negative_constraints:
 - Secrets (tokens, credentials, private keys) MUST NOT be written to persistent storage, logs, evidence bundles, or state
-  files.
-compatibility_only_notes: []
+  files, apart from the one separately opted-in whole-server envelope BRS-003 defines.
+compatibility_only_notes:
+- "The token OS credential store only is retired lineage since 2026-12-01 (CEN2, DL-2609); the credential store remains the only ordinary persistence for secrets and the one exception is BRS-003's separately opted-in whole-server PortableSecretEnvelope. The token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:

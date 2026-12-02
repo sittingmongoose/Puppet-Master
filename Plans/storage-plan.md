@@ -733,7 +733,7 @@ The cross-shell `attention-routing` record stores delivery class and escalation 
 
 #### Project attention and execution-owner reconciliation state
 
-Project attention records MUST NOT collapse user attention into only `orchestrator status`: the `idle/running/paused` activity enum and any `/running/paused` display value are activity_state hints, not the primary reason a project needs attention. Severity uses `info`, `warning`, `attention_required`, and `blocked` with stable meaning: an advisory concern with no execution effect is usually `info` or `warning`; a concern tied to weak integration but not yet `completion-blocking` is `warning` or `attention_required`; a concern that blocks seam completion, promotion, or recovery is `blocked`.
+Project attention records MUST NOT collapse user attention into only `orchestrator status`: project `activity_state` (the Glossary doing-words) and any legacy `/running/paused` orchestrator display value are hints about activity, not the primary reason a project needs attention. Severity uses `info`, `warning`, `attention_required`, and `blocked` with stable meaning: an advisory concern with no execution effect is usually `info` or `warning`; a concern tied to weak integration but not yet `completion-blocking` is `warning` or `attention_required`; a concern that blocks seam completion, promotion, or recovery is `blocked`.
 
 Historical and lifecycle terms stay `family-local`. `archived`, `removed`, and `deleted` remain distinct storage states, and generic `resolved` labels do not overwrite the owner-specific `remediation.resolved` contract; that conflict is a real reconciliation item. Boundary schemas migrate from `tier_boundary` to a versioned `governance_boundary`, with any compatibility alias documented as migration-only rather than as a peer canonical key.
 
@@ -5530,7 +5530,8 @@ preserved_exact_tokens:
 negative_constraints:
 - "Project attention records MUST NOT collapse user attention into only orchestrator status."
 preserved_contractrefs: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token idle/running/paused is retired lineage since 2026-12-01 (CEN3, DL-2610); the activity values are the doing-words the glossary fixes, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/storage-plan.md"

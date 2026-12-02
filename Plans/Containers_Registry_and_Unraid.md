@@ -782,9 +782,10 @@ The template-repo status row MUST use one canonical state model:
 - Auto-commit is allowed only when the working-tree diff is fully contained within the PM-owned path set for the current generation pass.
 - Any unrelated tracked or untracked file change blocks auto-commit and surfaces a `Review repo state` CTA.
 - Auto-commit MUST stop and surface review instead of committing when:
-  - repo status is `config_invalid`, `diverged_remote`, or `needs_review`
+  - repo status is `config_invalid` or `diverged_remote`
   - unrelated uncommitted files exist in the repo
   - required managed paths cannot be updated deterministically
+- `needs_review` is the one status that does not stop the recording: a generated template that still needs review is recorded in the local copy as it is today, the Docker Manager warning stays visible, and only the publish waits.
 - A successful local auto-commit transitions the repo to `committed_local_only`.
 - One-click push transitions `committed_local_only -> push_in_progress -> clean` on success.
 - A failed push transitions `push_in_progress -> push_failed` and MUST preserve the local commit for retry.
@@ -793,7 +794,6 @@ The template-repo status row MUST use one canonical state model:
 `commit_status` enum:
 - `not_attempted`
 - `committed`
-- `skipped_review_required`
 - `skipped_unrelated_changes`
 - `failed`
 
@@ -4509,8 +4509,9 @@ owner_doc: Plans/Containers_Registry_and_Unraid.md
 canonical_text: >-
   Auto-commit is allowed only when the working-tree diff is fully contained
   within PM-owned paths for the current generation pass; unrelated tracked or
-  untracked changes, config_invalid, diverged_remote, needs_review, or
-  nondeterministic required path updates stop auto-commit and surface review.
+  untracked changes, config_invalid, diverged_remote, or nondeterministic required
+  path updates stop auto-commit and surface review, while needs_review does not stop
+  it: the generated template is recorded and only the publish waits.
 gui_related: true
 gui_classification_reason: Review blocking and Review repo state recovery CTA are visible repository workflow behavior.
 split_recommended: true
@@ -4521,7 +4522,7 @@ acceptance_criteria:
   - PM-owned paths are exactly ca_profile.xml, <maintainer_slug>/<project_slug>.xml, and assets/maintainer/** written in the current generation pass.
   - Auto-commit is allowed only when the diff is fully contained within the PM-owned path set.
   - Unrelated tracked or untracked changes block auto-commit and surface Review repo state.
-  - Auto-commit stops and surfaces review for config_invalid, diverged_remote, needs_review, unrelated files, or nondeterministic required path updates.
+  - Auto-commit stops and surfaces review for config_invalid, diverged_remote, unrelated files, or nondeterministic required path updates, and does not stop for needs_review, which holds only the publish.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -4568,7 +4569,7 @@ split_recommendation_reason: Source span S0063 includes multiple status enums an
 depends_on: [CRAU-063, CRAU-065]
 unblocks: [CRAU-070]
 acceptance_criteria:
-  - commit_status preserves not_attempted, committed, skipped_review_required, skipped_unrelated_changes, and failed.
+  - commit_status preserves not_attempted, committed, skipped_unrelated_changes, and failed.
   - push_status preserves not_attempted, skipped_auto_push_disabled, push_in_progress, completed, and failed.
   - Failed push preserves the local commit for retry.
   - diverged_remote exits only after branch divergence is resolved externally or by a future reconcile flow and Puppet Master revalidates repo state.
@@ -4595,6 +4596,8 @@ preserved_exact_tokens:
   - "`completed`"
 negative_constraints:
   - "A failed push must preserve the local commit for retry."
+compatibility_only_notes:
+  - "The token `skipped_review_required` is retired lineage since 2026-12-01 (CEN4, DL-2611); a template that needs review is recorded in the local copy and only the publish waits, so no review-skipped commit outcome exists. The token list needs the owner's migration note."
 owner_hints:
   - Plans/Containers_Registry_and_Unraid.md
 ```

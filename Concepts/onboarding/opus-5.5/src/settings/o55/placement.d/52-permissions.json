@@ -234,7 +234,6 @@
   {
    "section": "permissions-exceptions",
    "ids": [
-    "safety.protection.interview-relax",
     "safety.protection.qa-gate-override",
     "safety.protection.security-audit-override"
    ]

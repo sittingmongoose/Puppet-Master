@@ -105,7 +105,7 @@ ContractRef: ContractName:Plans/Document_Packaging_Policy.md, ContractName:Plans
 
 Document packages that reconcile owner and consumer evidence must preserve the split between modern canonical field names and stale canonical scope language. The package records the field names as live evidence while making stale scope boundaries explicit, so transfer cleanup does not mistake newer labels for complete owner alignment.
 
-Attention and blocked-state evidence remains scoped. A project can be `background_active` with `attention_required` while still not globally `blocked`; package evidence must preserve that distinction instead of collapsing every attention reason into a blocked project. `blocked_episode` is a real scope signal, but it does not expand this policy or any contract into a `blocked-episode-shaped` payload family.
+Attention and blocked-state evidence remains scoped. A project can be `running` with `needs_attention` while still not globally `blocked`; package evidence must preserve that distinction instead of collapsing every attention reason into a blocked project. `blocked_episode` is a real scope signal, but it does not expand this policy or any contract into a `blocked-episode-shaped` payload family.
 
 Command evidence packages preserve consumer-facing identity splits. `UI_Command_Catalog.md` (`UI_Command_Catalog`) still exposes the `request_id` versus `blocked_sequence` split directly in `user-facing` command rows; the package must name that split without turning this policy into the command catalog owner.
 
@@ -979,7 +979,7 @@ plan_unit_id: DPP-015
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Document_Packaging_Policy.md
-canonical_text: 'Attention and blocked-state evidence remains scoped: a project can be background_active with attention_required without being globally blocked, and blocked_episode does not expand the policy into a blocked-episode-shaped payload family.'
+canonical_text: 'Attention and blocked-state evidence remains scoped: a project can be running with needs_attention without being globally blocked, and blocked_episode does not expand the policy into a blocked-episode-shaped payload family.'
 gui_related: false
 gui_classification_reason: This unit defines backend/governance packaging behavior, not GUI presentation.
 split_recommended: false
@@ -1009,8 +1009,9 @@ preserved_exact_tokens:
 - blocked_episode
 - blocked-episode-shaped
 negative_constraints:
-- Attention_required must not collapse every attention reason into globally blocked state.
-compatibility_only_notes: []
+- Needs_attention must not collapse every attention reason into globally blocked state.
+compatibility_only_notes:
+- "The tokens background_active and attention_required are retired project-summary vocabulary since 2026-12-01 (CEN3, DL-2610); activity and urgency use the doing-words, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:

@@ -525,10 +525,10 @@ Detection is deterministic and has explicit ownership:
 - `CliBridge` platform CLIs (Cursor/Claude Code) are spawned with a working directory (project or worktree). Derived MCP adapter config (no secrets) MUST be present in the actual spawn cwd (preferred) or a user-level location before the CLI starts. Implementation MUST document: (1) whether adapter generation happens once at run-config build time (project root) OR at spawn-time generation for the actual cwd used by the platform runner, AND (2) how worktrees are handled so adapters are visible when project-local files are required. Preferred per PolicyRule:Decision_Policy.md§2 and Plans/WorktreeGitImprovement.md: generate adapters at spawn-time into the actual run directory (cwd) so worktree runs get correct MCP config; long-lived user/profile config may also be maintained where the provider supports it, but the central registry remains authoritative. `DirectApi` providers do not use provider-side MCP config files.
   ContractRef: ContractName:Plans/WorktreeGitImprovement.md, PolicyRule:Decision_Policy.md§2, SchemaID:evidence.schema.json
 
-**API Key Storage (Resolved — credential-store-only):**
+**API Key Storage (Resolved - credential store, with the backup envelope as its one exception):**
 - Secrets (tokens/passwords/API keys) MUST NOT be written to:
   - seglog, redb, Tantivy, YAML config, `.puppet-master/config.json`, logs, evidence bundles, or state files.
-- Allowed persistence: OS credential store only.
+- Allowed persistence: OS credential store only, apart from the separately opted-in whole-server backup envelope BRS-003 defines (DL-2609).
 - Resolution precedence:
   1. Environment variables (CI/headless)
   2. OS credential store SecretId (interactive desktop)
@@ -1249,7 +1249,6 @@ This subsection is authoritative wherever §14.7 still reads like a PAT-only con
 `unraid_template_result.commit_status` enum:
 - `not_attempted`
 - `committed`
-- `skipped_review_required`
 - `skipped_unrelated_changes`
 - `failed`
 
@@ -4418,7 +4417,7 @@ plan_unit_id: N2-069
 unit_type: requirement
 status: accepted
 owner_doc: Plans/newtools.md
-canonical_text: Secrets must not be written to seglog, redb, Tantivy, YAML config, .puppet-master/config.json, logs, evidence bundles, or state files. Allowed persistence is OS credential store only, with environment variables first and credential-store SecretId second, and UI shows only key stored/missing.
+canonical_text: Secrets must not be written to seglog, redb, Tantivy, YAML config, .puppet-master/config.json, logs, evidence bundles, or state files. Allowed persistence is OS credential store only, apart from the separately opted-in whole-server backup envelope BRS-003 defines (DL-2609), with environment variables first and credential-store SecretId second, and UI shows only key stored/missing.
 gui_related: false
 gui_classification_reason: The unit covers backend, policy, schema, compatibility, or owner-boundary behavior rather than GUI presentation.
 split_recommended: false
@@ -8134,7 +8133,7 @@ plan_unit_id: N2-146
 unit_type: requirement
 status: accepted
 owner_doc: Plans/newtools.md
-canonical_text: unraid_template_result MUST include publish_result_id, template_xml_path, template_repo_id, maintainer_slug, commit_status, push_status, ca_profile_state, and review_state. Its enums preserve commit_status values not_attempted, committed, skipped_review_required, skipped_unrelated_changes, failed; push_status values not_attempted, skipped_auto_push_disabled, push_in_progress, completed, failed; review_state values clean and needs_review; and ca_profile_state values existing_user_managed, auto_generated_needs_review, and project_override_active.
+canonical_text: unraid_template_result MUST include publish_result_id, template_xml_path, template_repo_id, maintainer_slug, commit_status, push_status, ca_profile_state, and review_state. Its enums preserve commit_status values not_attempted, committed, skipped_unrelated_changes, failed; push_status values not_attempted, skipped_auto_push_disabled, push_in_progress, completed, failed; review_state values clean and needs_review; and ca_profile_state values existing_user_managed, auto_generated_needs_review, and project_override_active.
 gui_related: false
 gui_classification_reason: The unit covers backend, policy, schema, compatibility, or owner-boundary behavior rather than GUI presentation.
 split_recommended: false
@@ -8181,7 +8180,8 @@ preserved_exact_tokens:
 - auto_generated_needs_review
 - project_override_active
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token skipped_review_required is retired lineage since 2026-12-01 (CEN4, DL-2611); a template that needs review is recorded in the local copy and only the publish waits, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - The payload token is introduced by the normative override and expanded in the Result payload minima section.

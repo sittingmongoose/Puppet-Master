@@ -490,9 +490,10 @@ status: accepted
 owner_doc: Plans/Settings_System.md
 canonical_text: >-
   Credentials are excluded from ordinary setting persistence, transfer, export, backup, preview, diff, receipts,
-  diagnostics, and search indexes. PM-owned secrets remain only in the operating-system credential store and Settings
-  may persist or display only the non-secret credential_ref and redacted owner status allowed by Multi-Account,
-  Permissions, and Storage. CLI-owned profiles remain non-secret host-local profile_ref values and their OAuth
+  diagnostics, and search indexes. PM-owned secrets remain only in the operating-system credential store, apart from
+  the separately opted-in whole-server PortableSecretEnvelope BRS-003 defines (DL-2609), and Settings may persist
+  or display only the non-secret credential_ref and redacted owner status allowed by Multi-Account, Permissions,
+  and Storage. CLI-owned profiles remain non-secret host-local profile_ref values and their OAuth
   material is never copied. Transfer and mutation receipts do not duplicate raw ordinary values; they retain setting
   IDs, revisions, before/after hashes, redacted summaries, and owner evidence refs. No level snapshot, Everywhere
   follower copy, mirror, differences index, export or copy preview may hold credential bytes. MA-074 permits reuse

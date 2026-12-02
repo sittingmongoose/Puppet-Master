@@ -247,7 +247,7 @@ ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Decisio
 
 
 - **Help Entry Architecture** -- the dedicated help-entry architecture with related-concept linking. Each help entry is keyed by canonical concern/state terms and can expose related concepts without renaming the underlying canon.
-- **Project `activity_state`** -- the project-wide activity summary (`planning`, `running`, `waiting`, `blocked`, `cooling_down`, `archived`) that answers what the project is doing now.
+- **Project `activity_state`** -- the project-wide activity summary (`planning`, `running`, `waiting`, `blocked`, `cooling_down`, `ready`, `archived`) that answers what the project is doing now; `ready` is an open project with nothing running and nothing waiting on anyone.
 - **Project `attention_state`** -- the project-wide urgency summary (`quiet`, `watch`, `needs_attention`, `urgent`) that answers how strongly the project should surface alerts, badges, and resurfacing reminders.
 - **Blocked-owner taxonomy** -- the canonical owner classes for who must act next (`runtime_owner`, `approval_owner`, `account_owner`, `route_owner`, `policy_owner`).
 - **Escalation ladder** -- the deterministic progression from inline help to context help to canonical help entry to owner-targeted remediation to explicit human escalation.
@@ -304,7 +304,7 @@ ContractRef: SchemaID:evidence.schema.json
 
 
 - **Secret** -- any credential/token or material that could authenticate/authorize.
-- **Credential store** -- OS-backed keychain/credential manager; the only allowed persistence for secrets.
+- **Credential store** -- OS-backed keychain/credential manager; the only allowed persistence for secrets apart from the separately opted-in whole-server backup envelope (BRS-003, DL-2609).
 
 ContractRef: Invariant:INV-002
 
@@ -1040,6 +1040,7 @@ preserved_exact_tokens:
 - waiting
 - blocked
 - cooling_down
+- ready
 - archived
 - attention_state
 - quiet
@@ -1055,7 +1056,8 @@ preserved_exact_tokens:
 - Escalation ladder
 - Resurfacing / aging rules
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The project summary words idle, active, background_active, historical_only, none, advisory and attention_required, and blocked used as an urgency word, are retired since 2026-12-01 (CEN3, DL-2610); project activity and urgency use the doing-words this section defines, and the retired token lists in F3-123, SP-045 and DPP-015 need their owners' migration notes."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -1239,7 +1241,7 @@ plan_unit_id: G-018
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Glossary.md
-canonical_text: Secret handling vocabulary defines Secret and Credential store and keeps OS-backed credential storage as the only allowed persistence for secrets.
+canonical_text: Secret handling vocabulary defines Secret and Credential store and keeps OS-backed credential storage as the only allowed persistence for secrets, apart from the separately opted-in whole-server backup envelope BRS-003 defines.
 gui_related: false
 gui_classification_reason: This unit defines canonical terminology, runtime/storage/search/evidence/security semantics, or owner boundaries, not GUI presentation.
 split_recommended: false
@@ -1269,8 +1271,9 @@ preserved_exact_tokens:
 - OS-backed keychain/credential manager
 - only allowed persistence for secrets
 negative_constraints:
-- OS-backed credential store is the only allowed persistence for secrets.
-compatibility_only_notes: []
+- OS-backed credential store is the only allowed persistence for secrets, apart from the separately opted-in whole-server backup envelope BRS-003 defines.
+compatibility_only_notes:
+- "The token only allowed persistence for secrets is retired lineage since 2026-12-01 (CEN2, DL-2609); the credential store remains the only ordinary persistence and the one exception is BRS-003. The token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
