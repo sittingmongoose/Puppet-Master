@@ -23,7 +23,7 @@ process.exit(Number(process.env.STRUCTURAL_EXIT));
 	const fx = {};
 	for (const [k, v] of [['clean', {}], ['dropB', { dropB: true }], ['uncalB', { uncalB: true }]]) fx[k] = await makeFixture(root, k, v);
 	const invalid = path.join(root, 'invalid.mp4'); fs.writeFileSync(invalid, 'not a movie');
-	const run = (args, env) => spawnSync(process.execPath, [gate, ...args], { encoding: 'utf8', env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH, ...env } });
+	const run = (args, env) => spawnSync(process.execPath, [gate, ...args], { windowsHide: true, encoding: 'utf8', env: { ...process.env, PATH: bin + path.delimiter + process.env.PATH, ...env } });
 	const cases = [
 		['clean', { FILM: fx.clean.film, LOG: fx.clean.log, STRUCTURAL_EXIT: '0' }, 0],
 		['structural failure', { FILM: fx.clean.film, LOG: fx.clean.log, STRUCTURAL_EXIT: '1' }, 1],

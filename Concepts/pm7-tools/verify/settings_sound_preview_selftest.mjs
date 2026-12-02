@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const factorySource = execFileSync('python3', [fileURLToPath(new URL('../settings_sound_preview_source.py', import.meta.url))], {encoding:'utf8'});
+const factorySource = execFileSync('python3', [fileURLToPath(new URL('../settings_sound_preview_source.py', import.meta.url))], {windowsHide:true,encoding:'utf8'});
 const createPreview = new Function(`${factorySource}; return createSettingsSoundPreview;`)();
 const tone = {id:'attention',name:'Attention chime',source:'Built-in',duration:'0:02.1',volume:75};
 function fixture(config={}) {

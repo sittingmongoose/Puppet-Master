@@ -1704,7 +1704,7 @@ function pngSize(bytes) {
 function shellQuoteForConcat(path) { return path.replace(/'/g, "'\\''"); }
 function findExecutable(name) {
   if (args[name] && existsSync(args[name])) return args[name];
-  const found = spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf8' });
+  const found = spawnSync('sh', ['-c', `command -v ${name}`], { windowsHide: true, encoding: 'utf8' });
   return found.status === 0 ? found.stdout.trim() : null;
 }
 function mediaEnvironment() {
@@ -1726,8 +1726,8 @@ function makeMedia(frameRows) {
     report.media.disposition = 'no_frames';
     return;
   }
-  const versionRun = spawnSync(ffmpeg, ['-version'], { encoding: 'utf8', env: mediaEnv });
-  const encoderRun = spawnSync(ffmpeg, ['-hide_banner', '-encoders'], { encoding: 'utf8', env: mediaEnv });
+  const versionRun = spawnSync(ffmpeg, ['-version'], { windowsHide: true, encoding: 'utf8', env: mediaEnv });
+  const encoderRun = spawnSync(ffmpeg, ['-hide_banner', '-encoders'], { windowsHide: true, encoding: 'utf8', env: mediaEnv });
   const supportsFfv1 = encoderRun.status === 0 && /\bffv1\b/.test(encoderRun.stdout || '');
   report.media.encoder_identity = {
     sha256: existsSync(ffmpeg) ? hashFile(ffmpeg) : null,
@@ -1755,14 +1755,14 @@ function makeMedia(frameRows) {
   const master = join(outdir, 'pmconcept7-final-campaign-ffv1.mkv');
   const review = join(outdir, 'pmconcept7-final-campaign-review.mp4');
   const common = ['-y', '-hide_banner', '-loglevel', 'error', '-safe', '0', '-f', 'concat', '-i', concatPath, '-vf', pad, '-fps_mode', 'vfr'];
-  const masterRun = spawnSync(ffmpeg, [...common, '-c:v', 'ffv1', '-level', '3', master], { encoding: 'utf8', env: mediaEnv });
+  const masterRun = spawnSync(ffmpeg, [...common, '-c:v', 'ffv1', '-level', '3', master], { windowsHide: true, encoding: 'utf8', env: mediaEnv });
   report.media.ffv1_master = {
     path: basename(master), success: masterRun.status === 0,
     sha256: masterRun.status === 0 && existsSync(master) ? hashFile(master) : null,
     bytes: masterRun.status === 0 && existsSync(master) ? statSync(master).size : null,
     stderr: masterRun.stderr?.slice(0, 3000) || ''
   };
-  const reviewRun = spawnSync(ffmpeg, [...common, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', review], { encoding: 'utf8', env: mediaEnv });
+  const reviewRun = spawnSync(ffmpeg, [...common, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', review], { windowsHide: true, encoding: 'utf8', env: mediaEnv });
   report.media.review_mp4 = {
     path: basename(review), success: reviewRun.status === 0,
     sha256: reviewRun.status === 0 && existsSync(review) ? hashFile(review) : null,
@@ -1773,7 +1773,7 @@ function makeMedia(frameRows) {
   if (masterRun.status === 0) {
     const probeArgs = ['-v', 'error', '-show_entries', 'format=format_name,duration,size:stream=index,codec_name,codec_long_name,pix_fmt,width,height', '-of', 'json', master];
     if (ffprobe) {
-      const probeRun = spawnSync(ffprobe, probeArgs, { encoding: 'utf8', env: mediaEnv });
+      const probeRun = spawnSync(ffprobe, probeArgs, { windowsHide: true, encoding: 'utf8', env: mediaEnv });
       let parsed = null;
       try { parsed = probeRun.status === 0 ? JSON.parse(probeRun.stdout) : null; } catch (_error) {}
       report.media.ffv1_master.probe = {
@@ -1782,7 +1782,7 @@ function makeMedia(frameRows) {
         stderr: probeRun.stderr?.slice(0, 3000) || ''
       };
     } else {
-      const probeRun = spawnSync(ffmpeg, ['-hide_banner', '-i', master, '-f', 'null', '-'], { encoding: 'utf8', env: mediaEnv });
+      const probeRun = spawnSync(ffmpeg, ['-hide_banner', '-i', master, '-f', 'null', '-'], { windowsHide: true, encoding: 'utf8', env: mediaEnv });
       report.media.ffv1_master.probe = {
         ffprobe: null, success: probeRun.status === 0,
         fallback: 'ffmpeg decode/probe', stderr: probeRun.stderr?.slice(0, 5000) || ''

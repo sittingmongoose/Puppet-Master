@@ -33,13 +33,13 @@ for (const s of rescan ? before.surfaces.map((r) => r.sandbox) : surfaces) {
 	if (rescan) structuralExit = before.surfaces.find((r) => r.sandbox === s).structuralExit;
 	else {
 		const set = [['page', page], ['sandbox', s], ['reps', opt('reps', '1')], ...['looks', 'phases'].filter((k) => opt(k)).map((k) => [k, opt(k)])].flatMap(([k, v]) => ['--set', `${k}=${v}`]);
-		const run = spawnSync('browser-check', ['run', path.join(kit, 'checks/pip-steady.check.mjs'), ...set, '--record', film, '--out', runDir, ...extra], { stdio: 'inherit' });
+		const run = spawnSync('browser-check', ['run', path.join(kit, 'checks/pip-steady.check.mjs'), ...set, '--record', film, '--out', runDir, ...extra], { windowsHide: true, stdio: 'inherit' });
 		structuralExit = run.status;
 	}
 	/* scan even when the structural run failed: the two halves are independent observations */
 	const log = path.join(runDir, `pip-witness-${name}.jsonl`);
 	let scan = { status: 2, stdout: '', stderr: '' };
-	if (fs.existsSync(log) && fs.existsSync(film)) scan = spawnSync(process.execPath, [scanner, film, '--witness', log, '--out', path.join(out, `scan-${s}.json`), '--counts', path.join(out, `frames-${s}.csv`), '--min-coverage', opt('min-coverage', '0.9')], { encoding: 'utf8', maxBuffer: 1 << 26 });
+	if (fs.existsSync(log) && fs.existsSync(film)) scan = spawnSync(process.execPath, [scanner, film, '--witness', log, '--out', path.join(out, `scan-${s}.json`), '--counts', path.join(out, `frames-${s}.csv`), '--min-coverage', opt('min-coverage', '0.9')], { windowsHide: true, encoding: 'utf8', maxBuffer: 1 << 26 });
 	fs.writeFileSync(path.join(out, `scan-${s}.stderr`), scan.stderr || '');
 	let data = null;
 	try { data = JSON.parse(fs.readFileSync(path.join(out, `scan-${s}.json`), 'utf8')); } catch { /* absent or malformed: a failure */ }

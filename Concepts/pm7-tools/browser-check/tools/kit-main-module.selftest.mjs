@@ -40,7 +40,7 @@ test('usage-hover-pause-pix-judge run through a symlinked kit path still judges 
 	writeFileSync(join(shots, name + '-A1.png'), png(0));
 	writeFileSync(join(shots, name + '-A2.png'), png(0));
 	writeFileSync(join(shots, name + '-B.png'), png(255));
-	const r = spawnSync(process.execPath, [join(link, 'usage-hover-pause-pix-judge.mjs'), shots], { encoding: 'utf8' });
+	const r = spawnSync(process.execPath, [join(link, 'usage-hover-pause-pix-judge.mjs'), shots], { windowsHide: true, encoding: 'utf8' });
 	const out = r.stdout + r.stderr;
 	assert.equal(r.status, 1, `exit ${r.status}, output: ${JSON.stringify(out)}`);
 	assert.ok(out.trim().length > 0, 'the judge printed nothing');
@@ -48,7 +48,7 @@ test('usage-hover-pause-pix-judge run through a symlinked kit path still judges 
 
 test('pip-steady-mutants run through a symlinked kit path without arguments prints its usage (exit 2)', (t) => {
 	const { link } = linked(t);
-	const r = spawnSync(process.execPath, [join(link, 'pip-steady-mutants.mjs')], { encoding: 'utf8' });
+	const r = spawnSync(process.execPath, [join(link, 'pip-steady-mutants.mjs')], { windowsHide: true, encoding: 'utf8' });
 	assert.equal(r.status, 2, `exit ${r.status}, output: ${JSON.stringify(r.stdout + r.stderr)}`);
 	assert.match(r.stderr, /usage: pip-steady-mutants/);
 });

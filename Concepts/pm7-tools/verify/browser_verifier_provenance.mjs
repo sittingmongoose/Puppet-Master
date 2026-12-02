@@ -671,7 +671,7 @@ export async function prepareProvenanceRun(options) {
       throw new Error('Retired SW-43 provenance launcher: use browser-check; this contract has no GPU admission.');
       if (!state.playwrightApi?.chromium) throw fail('loadPlaywright must run before launch', null, 'browser_launch'); if (state.browser) throw fail('browser already launched', null, 'browser_launch');
       browserExecutable.revalidate(); browserTree.revalidate(); const executablePath = `/proc/self/fd/${browserExecutable.fd}`, environment = sanitizedBrowserEnvironment();
-      const cliProbe = spawnSync(executablePath, ['--version'], { encoding: 'utf8', timeout: 15000, env: environment });
+      const cliProbe = spawnSync(executablePath, ['--version'], { windowsHide: true, encoding: 'utf8', timeout: 15000, env: environment });
       if (cliProbe.error || cliProbe.status !== 0) throw fail('bound browser CLI probe failed', { status: cliProbe.status, error: String(cliProbe.error || '') }, 'browser_launch');
       const cliVersionText = `${cliProbe.stdout || ''}\n${cliProbe.stderr || ''}`.trim(), cliVersion = normalizeVersion(cliVersionText); if (!cliVersion) throw fail('bound browser CLI version is unavailable', null, 'browser_launch');
       const launchOptions = deepFreeze({ headless: true, executablePath, env: environment, args: [...BROWSER_LAUNCH_ARGUMENTS] });

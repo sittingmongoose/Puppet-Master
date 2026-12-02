@@ -28,7 +28,7 @@ const FPS = 60;
 function frames(t0, t1, box) {
 	const [x, y, w, h] = box;
 	const p = spawnSync('ffmpeg', ['-v', 'info', '-ss', Math.max(0, t0).toFixed(3), '-to', t1.toFixed(3), '-i', video, '-vf', `crop=${w}:${h}:${x}:${y},showinfo`,
-		'-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 1 << 30 });
+		'-fps_mode', 'passthrough', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { windowsHide: true, maxBuffer: 1 << 30 });
 	if (p.status) { console.error(String(p.stderr).slice(-2000)); process.exit(2); }
 	const ts = [...String(p.stderr).matchAll(/pts_time:([0-9.]+)/g)].map((m) => Number(m[1])), n = w * h * 3, list = [];
 	for (let i = 0, k = 0; i + n <= p.stdout.length; i += n, k++) list.push({ t: Math.max(0, t0) + (ts[k] ?? k / FPS), img: { width: w, height: h, channels: 3, data: p.stdout.subarray(i, i + n) } });

@@ -61,7 +61,7 @@ function run({ matrix, index, files, pics, dom }) {
 	if (matrix) fs.writeFileSync(path.join(dir, 'matrix.json'), JSON.stringify(matrix));
 	return dir;
 }
-const compare = (...args) => { const r = spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8' }); return { code: r.status, out: (r.stdout || '') + (r.stderr || '') }; };
+const compare = (...args) => { const r = spawnSync(process.execPath, [TOOL, ...args], { windowsHide: true, encoding: 'utf8' }); return { code: r.status, out: (r.stdout || '') + (r.stderr || '') }; };
 
 // the matrix the diagnostic writes for one request (settings beside the expected captures)
 const request = { looks: ['basic-dark'], screens: ['welcome', 'ready'], variants: ['base', 'blink'], frames: 90, cssT: 1500, motion: '', repaint: false, nudge: false, live: false };

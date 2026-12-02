@@ -49,7 +49,7 @@ const results = [];
 for (const j of jobs) {
 	const dir = path.join(out, j.name), surface = j.sandbox === '1' ? 'sandbox' : 'normal';
 	if (rejudge && !fs.existsSync(path.join(dir, 'gate.json'))) { results.push({ name: j.name, look: j.look, kind: j.kind, surface, ok: false, problems: ['not run'] }); continue; }
-	const g = rejudge ? { status: null } : spawnSync(process.execPath, [gate, '--page', j.page, '--out', dir, '--sandbox', j.sandbox, '--looks', j.look, '--phases', j.phases, '--', ...extra], { stdio: 'inherit' });
+	const g = rejudge ? { status: null } : spawnSync(process.execPath, [gate, '--page', j.page, '--out', dir, '--sandbox', j.sandbox, '--looks', j.look, '--phases', j.phases, '--', ...extra], { windowsHide: true, stdio: 'inherit' });
 	const r = { name: j.name, look: j.look, kind: j.kind, surface, gateExit: g.status, problems: [], losses: [] };
 	try {
 		const gj = JSON.parse(fs.readFileSync(path.join(dir, 'gate.json'), 'utf8')), s = gj.surfaces[0];

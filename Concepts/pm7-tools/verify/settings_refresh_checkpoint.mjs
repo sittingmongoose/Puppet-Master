@@ -107,7 +107,7 @@ try {
     await page.send('Animation.setPlaybackRate', { playbackRate: 1 }); await sleep(900);
     const settled = await page.screenshot(null, { format: 'png', clip });
     writeFileSync(join(out, 'flash-first.png'), first); writeFileSync(join(out, 'flash-settled.png'), settled);
-    const lum = async b => { const { stdout } = await import('node:child_process').then(m => new Promise((res, rej) => { const p = m.spawn('ffprobe', ['-v', 'error', '-f', 'lavfi', '-i', 'movie=' + join(out, b) + ',signalstats', '-show_entries', 'frame_tags=lavfi.signalstats.YAVG', '-of', 'csv=p=0']); let o = ''; p.stdout.on('data', d => o += d); p.on('close', () => res({ stdout: o })); p.on('error', rej); })); return parseFloat(stdout.split('\n')[0]); };
+    const lum = async b => { const { stdout } = await import('node:child_process').then(m => new Promise((res, rej) => { const p = m.spawn('ffprobe', ['-v', 'error', '-f', 'lavfi', '-i', 'movie=' + join(out, b) + ',signalstats', '-show_entries', 'frame_tags=lavfi.signalstats.YAVG', '-of', 'csv=p=0'], { windowsHide: true }); let o = ''; p.stdout.on('data', d => o += d); p.on('close', () => res({ stdout: o })); p.on('error', rej); })); return parseFloat(stdout.split('\n')[0]); };
     const a = await lum('flash-first.png'), b = await lum('flash-settled.png');
     if (!(a >= 0.85 * b)) throw new Error(`first frame ${a.toFixed(1)} vs settled ${b.toFixed(1)}`);
     return { first: a, settled: b, ratio: +(a / b).toFixed(3) };

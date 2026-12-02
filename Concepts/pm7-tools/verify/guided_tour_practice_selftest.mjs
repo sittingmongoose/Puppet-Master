@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-const source=execFileSync('python3',[fileURLToPath(new URL('../guided_tour_practice_source.py',import.meta.url))],{encoding:'utf8'});
+const source=execFileSync('python3',[fileURLToPath(new URL('../guided_tour_practice_source.py',import.meta.url))],{windowsHide:true,encoding:'utf8'});
 const create=new Function(`${source}; return createGuidedPlanningPractice;`)();
 const model=create({goal:'Create a book-club website.'});
 let passed=0;

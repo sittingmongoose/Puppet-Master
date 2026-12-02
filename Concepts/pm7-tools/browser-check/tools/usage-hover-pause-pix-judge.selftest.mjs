@@ -20,7 +20,7 @@ function run(t, tags, receipt, candidate = png(255), opts = {}) {
 	const old = Date.now() / 1000 - 60;
 	for (const tag of opts.stale || []) utimesSync(join(dir, name + '-' + tag + '.png'), old, old);
 	if (opts.staleReceipt && receipt) utimesSync(join(dir, 'normal-summary.json'), old, old);
-	const result = spawnSync(process.execPath, [judge, dir], { encoding: 'utf8' });
+	const result = spawnSync(process.execPath, [judge, dir], { windowsHide: true, encoding: 'utf8' });
 	return { ...result, output: result.stdout + result.stderr };
 }
 

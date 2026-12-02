@@ -17,7 +17,7 @@ export async function launch({ width = 1600, height = 1000, scale = 1, profile, 
     '--no-first-run', '--no-default-browser-check', '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding', '--disable-features=TranslateUI', '--mute-audio',
     `--user-data-dir=${profile}`, `--window-size=${width},${height}`, ...safeArgs, 'about:blank'
-  ], { stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'], env: { ...process.env, DISPLAY: process.env.DISPLAY || ':0', XAUTHORITY: process.env.XAUTHORITY || '/home/sittingmongoose/.Xauthority' } });
+  ], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'], env: { ...process.env, DISPLAY: process.env.DISPLAY || ':0', XAUTHORITY: process.env.XAUTHORITY || '/home/sittingmongoose/.Xauthority' } });
   const wr = chrome.stdio[3], rd = chrome.stdio[4];
   let buf = '', id = 0;
   const pending = new Map();

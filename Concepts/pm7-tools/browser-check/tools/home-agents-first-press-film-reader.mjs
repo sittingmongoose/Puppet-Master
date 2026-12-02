@@ -14,7 +14,7 @@ if (!video || !runDir || !observations || !output) {
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const cmd = (name, args) => {
-	const r = spawnSync(name, args, { maxBuffer: 64 * 1024 * 1024 });
+	const r = spawnSync(name, args, { windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
 	if (r.error || r.status !== 0) throw new Error(r.error?.message || r.stderr.toString().trim());
 	return r.stdout;
 };

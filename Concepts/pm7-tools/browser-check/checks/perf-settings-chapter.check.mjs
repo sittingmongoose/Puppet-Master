@@ -460,7 +460,7 @@ const CAPTURE_GAPS = 'capture gaps (host load or renderer stall)';
 const execFileAsync = promisify(execFile);
 
 async function readBrowserSlots(host) {
-	const { stdout } = await execFileAsync('browser-check', ['slots', '--host', host, '--json'], { timeout: 8000, maxBuffer: 256 * 1024 });
+	const { stdout } = await execFileAsync('browser-check', ['slots', '--host', host, '--json'], { windowsHide: true, timeout: 8000, maxBuffer: 256 * 1024 });
 	return JSON.parse(stdout);
 }
 
