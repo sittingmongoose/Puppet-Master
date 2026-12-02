@@ -1,5 +1,5 @@
 {
- "_about": "Permissions (audit C, 2026-09-26): profiles own the safety level, the rule list owns the inventory rule list, per-tool answers are fixed tables; approvals and limits are the inventory rows in groups of four to six. DL-2608 (CEN1, Jared 2026-12-02) retires safety.protection.interview-relax: no stored setting relaxes a guard for an interview, so it is drawn nowhere, found by no search, and left out of the Settings reference and the Permissions transfer list.",
+ "_about": "Permissions (audit C, 2026-09-26): profiles own the safety level, the rule list owns the inventory rule list, per-tool answers are fixed tables; approvals and limits are the inventory rows in groups of four to six. DL-2608 (CEN1, Jared 2026-12-01) retires safety.protection.interview-relax: a sensitive file read during an interview needs one approval per read, and strict_file_guard can only soften advisory write reporting once a valid baseline exists, so the switch is drawn nowhere, found by no search, and left out of the Settings reference and the Permissions transfer list.",
  "retire_ids": ["safety.protection.interview-relax"],
  "sections": {
   "permissions-approvals": null,

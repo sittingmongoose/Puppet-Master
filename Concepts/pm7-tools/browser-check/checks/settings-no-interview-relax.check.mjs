@@ -1,4 +1,5 @@
-// ASTRA-CEN-03 (DL-2608, Jared's CEN1 answer = C, 2026-12-01): no stored setting relaxes a guard for an interview, so
+// ASTRA-CEN-03 (DL-2608, Jared's CEN1 answer = C, 2026-12-01): a sensitive file read during an interview needs one
+// approval per read, and strict_file_guard can only soften advisory write reporting once a valid baseline exists, so
 // safety.protection.interview-relax ("Relax Guards During Interviews") is retired. Plans lists it in
 // settings_inventory.json retired_input_ids; the concept dropped its placement line, but its hand-kept Settings reference
 // (window.PM12_REFERENCE) and the Permissions transfer list still held it, so the subgroup fallback drew the switch on
@@ -12,9 +13,12 @@
 // an older project whose saved Settings still hold the switch (On, with its change marker), made the active project, both
 // as a supplied project fixture and as a projection this page stored before the retirement: no value and no change marker
 // when it opens, after a real save (clicking a live Permissions switch) and after it is reopened; the stored projection
-// is cleared on first read and every save writes it without the id; a supplied fixture is input and keeps it.
-// Both surfaces. Fails on main 3be76104bb (the row is drawn and copied, and an older project opens with it On); passes
-// on concept/c-cen-gui-20261202.
+// is cleared on first read and every save writes it without the id; a supplied fixture is input and keeps it; (7)
+// CEN-SCOPED-01: History › Roll back of a Settings copy whose restore point was saved by the copy flow before the fix
+// (it captured the live Settings while they still held the switch On and marked) restores the copied live switch and
+// never the retired one, and keeps the history record; the restore point itself is input and is not rewritten.
+// Both surfaces. Fails on main 3be76104bb (the row is drawn and copied, an older project opens with it On, and a roll
+// back restores it); passes on concept/c-cen-gui-20261202.
 const ID = 'safety.protection.interview-relax';
 const LIVE = 'safety.protection.write-conflict-detection'; /* a Permissions switch that does copy (Catch Overlapping Edits) */
 const SOURCE = 'cen1-old-guard';
@@ -215,5 +219,103 @@ for (const surface of ['normal', 'sandbox']) {
 		}
 		await open(home);
 		await f.evaluate(([src, stored, prefix]) => { delete PM_SETTINGS_PROJECT_SNAPSHOTS[src]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(stored)); PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(src)); }, [SOURCE, STORED, PREFIX]);
+	});
+	T('CEN1 rolling back an older Settings copy never brings the retired switch back', async (t) => {
+		const f = await settings(t, surface);
+		const home = await f.evaluate(() => (PM7_SETTINGS_TOME.project() || {}).id || null);
+		await t.check('(7) the page opens on a project (the walk is real)', !!home, String(home), { hard: true });
+		const open = (pid) => f.evaluate((p) => { window.PM_ACTIVE_PROJECT_ID = p; PM12_KIMI.reloadProject(); }, pid).then(() => sleep(700));
+		const look = () => f.evaluate(([id, live, p, prefix]) => {
+			const st = PM12_KIMI.getState();
+			const has = (o, k) => !!(o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k));
+			let kept = null; try { kept = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + encodeURIComponent(p)) || 'null'); } catch (_) { kept = 'unreadable'; }
+			const ref = st.settingsSourceSnapshot ? st.settingsSourceSnapshot.rollback_ref : null;
+			const rp = ref && st.settingsTransferRollbacks ? st.settingsTransferRollbacks[ref] : null;
+			const h0 = (st.settingsTransferHistory || [])[0] || null;
+			return {
+				project: (PM7_SETTINGS_TOME.project() || {}).id || null, stored: has(st.settings, id), changed: has(st.changed, id),
+				value: PM51.value(id) === undefined ? null : PM51.value(id), live: PM51.value(live), ref,
+				restorePoint: rp ? { id: has(rp.settings, id) ? rp.settings[id] : 'absent', idChanged: has(rp.changed, id), live: rp.settings ? rp.settings[live] : undefined } : null,
+				history: h0 ? { action: h0.action, rollback_ref: h0.rollback_ref || null, available: !!h0.rollback_available, result: h0.result || '' } : null,
+				kept: kept && typeof kept === 'object' ? { settings: has(kept.settings, id), changed: has(kept.changed, id) } : kept,
+			};
+		}, [ID, LIVE, STORED, PREFIX]);
+		const none = (r) => r.stored === false && r.changed === false && r.value === null;
+		/* the destination: an older project this page stored with the switch On and marked changed */
+		await f.evaluate(([id, stored, prefix]) => { PM7_SETTINGS_STORE.setItem(prefix + encodeURIComponent(stored), JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [id]: true }, changed: { [id]: true } })); }, [ID, STORED, PREFIX]);
+		await open(STORED);
+		const before = await look();
+		t.log(`${STORED} opened: ${JSON.stringify(before)}`);
+		await t.check(`(7) ${STORED} is the active project (the walk is real)`, before.project === STORED && before.live !== null && before.live !== undefined, JSON.stringify(before), { hard: true });
+		/* the source: a supplied fixture whose live switch differs (and which also holds the retired one, as the kit's does) */
+		await f.evaluate(([id, live, src, label, now]) => {
+			const flip = (v) => (typeof v === 'boolean' ? !v : v === 'on' ? 'off' : 'on');
+			window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
+			PM_SETTINGS_PROJECT_SNAPSHOTS[src] = { label, settings: { [id]: true, [live]: flip(now) }, example: true };
+		}, [ID, LIVE, SOURCE, SOURCE_LABEL, before.live]);
+		/* Copy settings: Copy from another project › the source › Permissions & security only › Use theirs › Copy settings */
+		await go(t, f, 'system', 'settings-transfer');
+		const start = f.locator('[data-continuous-workspace-body="settings-transfer"] [data-action="pm51-transfer-start"][data-mode="copy"]').first();
+		await start.scrollIntoViewIfNeeded();
+		await start.click({ timeout: 10000 });
+		await f.locator('.o55g-pane').last().waitFor({ timeout: 15000 });
+		const card = f.locator(`.o55g-card[data-action="pm51-transfer-w-source"][data-source="${SOURCE}"]`).first();
+		await t.check(`(7) the copy wizard offers ${SOURCE_LABEL} as a source`, (await card.count()) > 0, '', { hard: true });
+		await card.click();
+		await f.locator('.o55-xfer-cats').first().waitFor({ timeout: 15000 });
+		const allBtn = f.locator('[data-action="pm51-transfer-w-all"]').first();
+		if (/clear all/i.test((await allBtn.innerText()).trim())) { await allBtn.click(); await sleep(400); }
+		await f.locator('.o55g-card[data-action="pm51-transfer-w-cat"]').filter({ hasText: 'Permissions & security' }).first().click();
+		await sleep(400);
+		for (let i = 0; i < 4; i++) { await f.locator('.o55g-primary').last().click(); await sleep(i < 3 ? 800 : 0); }
+		await f.locator('.o55g-pane').first().waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+		await sleep(900);
+		const copied = await look();
+		t.log(`after the copy: ${JSON.stringify(copied)}`);
+		await t.check(`(7) the copy changed ${LIVE}, saved a restore point and listed it in History (the walk is real)`, String(copied.live) !== String(before.live) && !!copied.ref && !!copied.restorePoint && copied.history && copied.history.rollback_ref === copied.ref && copied.history.available, JSON.stringify(copied), { hard: true });
+		/* the restore point as the copy flow saved it before the fix: it captured the live Settings while they still held the
+		   switch On and marked changed (main 3be76104bb's flow does exactly this; on this page the live Settings no longer hold
+		   it, so the saved bytes are given what that flow wrote) */
+		const aged = await f.evaluate(([id, stored, prefix, ref]) => {
+			const k = prefix + encodeURIComponent(stored), saved = JSON.parse(PM7_SETTINGS_STORE.getItem(k) || 'null');
+			const rp = saved && saved.settingsTransferRollbacks && saved.settingsTransferRollbacks[ref];
+			if (!rp || !rp.settings) return { ok: false };
+			const had = Object.prototype.hasOwnProperty.call(rp.settings, id);
+			rp.settings[id] = true; rp.changed = rp.changed || {}; rp.changed[id] = true;
+			PM7_SETTINGS_STORE.setItem(k, JSON.stringify(saved));
+			return { ok: true, alreadyHeld: had };
+		}, [ID, STORED, PREFIX, copied.ref]);
+		t.log(`restore point ${copied.ref}: ${JSON.stringify(aged)}`);
+		await t.check('(7) the saved projection holds the restore point (the walk is real)', aged.ok === true, JSON.stringify(aged), { hard: true });
+		/* open the saved bytes again */
+		await open(home);
+		await open(STORED);
+		const reread = await look();
+		t.log(`${STORED} reopened: ${JSON.stringify(reread)}`);
+		await t.check(`(7) ${STORED} reopened with the copy and its restore point (the walk is real)`, reread.project === STORED && String(reread.live) === String(copied.live) && reread.ref === copied.ref && reread.restorePoint && reread.restorePoint.id === true && reread.history && reread.history.available, JSON.stringify(reread), { hard: true });
+		await t.check(`(7) reopened, the live Settings hold no value or change marker for ${ID}`, none(reread), JSON.stringify(reread));
+		/* History › Roll back, confirmed */
+		await go(t, f, 'system', 'settings-transfer');
+		const back = f.locator('[data-continuous-workspace-body="settings-transfer"] [data-action="pm51-transfer-rollback"][data-index="0"]').first();
+		await t.check('(7) History offers Roll back for the copy', (await back.count()) > 0, '', { hard: true });
+		await back.scrollIntoViewIfNeeded();
+		await back.click({ timeout: 10000 });
+		const confirm = f.locator('section.dialog[role="dialog"] .dialog-footer button.primary').filter({ hasText: 'Roll back' }).first();
+		await confirm.waitFor({ timeout: 10000 });
+		await confirm.click();
+		await sleep(1000);
+		const rolled = await look();
+		t.log(`after Roll back: ${JSON.stringify(rolled)}`);
+		await t.check(`(7) Roll back restored ${LIVE} and marked the copy rolled back (the walk is real)`, String(rolled.live) === String(before.live) && rolled.history && /rolled back/i.test(rolled.history.result) && rolled.history.available === false, JSON.stringify(rolled), { hard: true });
+		await t.check(`(7) after Roll back, the live Settings hold no value or change marker for ${ID}`, none(rolled), JSON.stringify(rolled));
+		await t.check(`(7) after Roll back, the saved projection holds neither`, rolled.kept && rolled.kept.settings === false && rolled.kept.changed === false, JSON.stringify(rolled.kept));
+		await t.check('(7) the history record is kept', rolled.history && rolled.history.action === copied.history.action, JSON.stringify(rolled.history));
+		await open(home);
+		await open(STORED);
+		const last = await look();
+		t.log(`${STORED} reopened after Roll back: ${JSON.stringify(last)}`);
+		await t.check(`(7) reopened after Roll back: ${LIVE} as restored, no value or change marker for ${ID}`, String(last.live) === String(before.live) && none(last), JSON.stringify(last));
+		await open(home);
+		await f.evaluate(([src, stored, prefix]) => { delete PM_SETTINGS_PROJECT_SNAPSHOTS[src]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(stored)); }, [SOURCE, STORED, PREFIX]);
 	});
 }

@@ -2136,10 +2136,12 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   var continuations=new Map();
   var credentialSettingIds=new Set(['ai.accounts.anthropic-api-key','ai.accounts.openai-api-key','ai.accounts.gemini-api-key','ai.accounts.cursor-api-key','ai.accounts.minimax-api-key','ai.accounts.github-token','ai.accounts.opencode-server-auth','code.execution.dockerhub-token','web.providers.firecrawl-api-key','web.fetch.proxy-credentials','system.mcp.remote-headers']);
   function scrubCredentialSettings(snapshot){var copy=clone(snapshot||{});copy.settings=copy.settings||{};credentialSettingIds.forEach(function(id){delete copy.settings[id];});return copy;}
-  /* DL-2608 (CEN1, Jared 2026-12-01): no stored setting relaxes a guard for an interview. Relax Guards During Interviews
-     is retired (Plans/settings_inventory.json retired_input_ids), so it is never a current value: a stored one and its
-     change marker are dropped when a project's Settings are read (load) and when they are written (save). Nothing
-     reads it once first: the decision has no replacement setting to carry it to. */
+  /* DL-2608 (CEN1, Jared 2026-12-01): a sensitive file read during an interview needs one approval per read (the file, a
+     reason, an expiry and a receipt), so no standing switch allows it; strict_file_guard stays and can only soften advisory
+     write reporting once a valid baseline exists. Relax Guards During Interviews is retired (Plans/settings_inventory.json
+     retired_input_ids), so it is never a current value: a stored one and its change marker are dropped when a project's
+     Settings are read (load), when they are written (save) and when a History roll back makes a restore point current
+     (PM7_SETTINGS_TOME.scrubRetired). Nothing reads it once first: the decision has no replacement setting to carry it to. */
   var retiredSettingIds=['safety.protection.interview-relax'];
   function scrubRetiredSettings(snapshot){var gone=false;if(!snapshot)return gone;retiredSettingIds.forEach(function(id){if(snapshot.settings&&Object.prototype.hasOwnProperty.call(snapshot.settings,id)){delete snapshot.settings[id];gone=true;}if(snapshot.changed&&Object.prototype.hasOwnProperty.call(snapshot.changed,id)){delete snapshot.changed[id];gone=true;}});return gone;}
   function projectRecord(){
@@ -2390,7 +2392,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     document.addEventListener('page.changed',closeIfInactive);
     new MutationObserver(function(){closeIfInactive({page:panel.classList.contains('active')?'settings':'inactive'});}).observe(panel,{attributes:true,attributeFilter:['class']});
   }
-  window.PM7_SETTINGS_TOME={load:load,save:save,reset:reset,restoreProjectDefaults:restoreProjectDefaults,wallpaperSnapshot:wallpaperSnapshot,writeWallpaper:writeProjectWallpaper,migrateGlassWallpaper:migrateGlassWallpaper,projectSnapshot:projectSnapshot,dispatch:dispatch,consumeCommandResult:consumeCommandResult,applyPaint:applyPaint,clampGlassAlpha:clampGlassAlpha,configuredThemeSlug:configuredThemeSlug,setChromeThemeFamily:setChromeThemeFamily,setChromeThemeMode:setChromeThemeMode,project:projectRecord,projectLabel:function(){var p=projectRecord();return p?p.label:'No project';},portal:function(){return document.getElementById('pm-settings-portals')||document.getElementById('panel-settings')||document.body;},ownsEvent:function(target){var root=document.getElementById('pm-settings-root'),portal=document.getElementById('pm-settings-portals');return !!(target&&((root&&root.contains(target))||(portal&&portal.contains(target))));},openBloom:openBloom};
+  window.PM7_SETTINGS_TOME={load:load,save:save,reset:reset,restoreProjectDefaults:restoreProjectDefaults,wallpaperSnapshot:wallpaperSnapshot,writeWallpaper:writeProjectWallpaper,migrateGlassWallpaper:migrateGlassWallpaper,projectSnapshot:projectSnapshot,scrubRetired:scrubRetiredSettings,dispatch:dispatch,consumeCommandResult:consumeCommandResult,applyPaint:applyPaint,clampGlassAlpha:clampGlassAlpha,configuredThemeSlug:configuredThemeSlug,setChromeThemeFamily:setChromeThemeFamily,setChromeThemeMode:setChromeThemeMode,project:projectRecord,projectLabel:function(){var p=projectRecord();return p?p.label:'No project';},portal:function(){return document.getElementById('pm-settings-portals')||document.getElementById('panel-settings')||document.body;},ownsEvent:function(target){var root=document.getElementById('pm-settings-root'),portal=document.getElementById('pm-settings-portals');return !!(target&&((root&&root.contains(target))||(portal&&portal.contains(target))));},openBloom:openBloom};
   window.PM7_SETTINGS_OPEN_BLOOM=openBloom;
   document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){redirectProjectModal();reloadOnProjectChange();installPanelLifecycle();window.addEventListener('pm7.settings.runtime-context.changed',function(){if(window.PM12_KIMI&&typeof window.PM12_KIMI.renderApp==='function')window.PM12_KIMI.renderApp({soft:true});});if(window.PM12_KIMI)applyPaint(window.PM12_KIMI.getState());},0);});
 })();
@@ -2968,7 +2970,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       const nextSettings=clone(state.settings),nextChanged=clone(state.changed);for(const [id,value] of entries){nextSettings[id]=clone(value);nextChanged[id]=true;}state.settings=nextSettings;state.changed=nextChanged;receiptId=result.receipt_id;
     }else{
       const prior=state.settingsTransferRollbacks?.[item.rollback_ref];if(!prior)return {ok:false,reason:'The concept fixture rollback snapshot is unavailable.'};
-      state.settings=clone(prior.settings);state.changed=clone(prior.changed);delete state.settingsTransferRollbacks[item.rollback_ref];receiptId=item.rollback_ref;
+      /* DL-2608: a restore point saved before the retirement may hold the retired interview switch; it never becomes current */
+      state.settings=clone(prior.settings);state.changed=clone(prior.changed);window.PM7_SETTINGS_TOME.scrubRetired(state);delete state.settingsTransferRollbacks[item.rollback_ref];receiptId=item.rollback_ref;
     }
     saveState();renderApp();window.PM7_SETTINGS_TOME.applyPaint(state);return {ok:true,receiptId};
   }
