@@ -427,7 +427,6 @@ def binding_failures(document, corpus, *, whole=True):
             errors.append('finite tool census')
         # 494 -> 493 (DL-335): cmd.chat.worktree.bind_existing is retired as a non-alias because UCC-058
         # forbids exposing it; it was not a new primary, so the 28 new primaries are unchanged.
-        # 493 -> 492 (APR-002): cmd.chat.plan_thoroughness is retired as a non-alias.
         if len(document['commands']) != 492 or sum(bool(r['new_primary']) for r in document['commands']) != 28:
             errors.append('finite primary command census')
         if len(document['local_actions']) != 62 or len(document['non_dispatch_controls']) != 1:

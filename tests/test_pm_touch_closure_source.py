@@ -935,13 +935,6 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         production_actions = {entry["ui_command_id"] for entry in matrix["entries"].values()}
         registry = json.loads((ROOT / "Plans/touch_closure.json").read_text(encoding="utf-8"))
         kinds = {row[3]: row[2] for row in registry["rows"]}
-        # 1300, +32 DL-333 resolution 9b History/Vision bridge/Teacher rows, -1 DL-335
-        # catalog.chat_worktree_bind_existing (retired; UCC-058 forbids exposing it).
-        # The old pin (1331) was already stale: the matrix held 1338 entries before TS-Q6 added
-        # catalog.backup_history_complete (1339) and DL-2612 / TS-CON4 added
-        # catalog.git_worktree_cleanup_assistant (1340). APR-002 retires
-        # catalog.chat_plan_thoroughness (1339), matching scripts/pm7-qa2-alignment-check.py
-        # and Plans/pm7_build_contracts.fixtures.json.
         self.assertEqual(len(matrix["entries"]), 1339)
         for action in self.ALL:
             with self.subTest(action=action):
