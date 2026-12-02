@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-02T06:32:53Z",
+  "generated_at_utc": "2026-12-02T07:13:14Z",
   "index_path": "Plans/_shards/shared_integration_runtime/00-index.md",
-  "index_sha256": "b235957d1d3fc6e7689d7da8e6965305cf46a9ab072e41ec0868b17d13707341",
+  "index_sha256": "6360f970961bf06841083614c667c8b2cea88ae3a34539f759eca60d21e774ff",
   "manifest_path": "Plans/_shards/shared_integration_runtime/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/shared_integration_runtime/001-preamble.md",
-      "sha256": "53de06bda3862f75e8d9c220508fb5656abbf34415cd55324062de16a7659b39",
+      "sha256": "bdde8441c5238f003987666e9cfacc491d15c763e84ed308809ca06b8c330067",
       "shard_id": "001",
       "source_line_end": 3,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "1. Authority and scope",
       "path": "Plans/_shards/shared_integration_runtime/002-1.-authority-and-scope.md",
-      "sha256": "cdebc03c3fd8753d6edff49a3351fb74b1bae69b5e923f0db9d4961e983225ac",
+      "sha256": "b56d740ceec61b8655a734b471000f4db5737974f17236eee013c15b4baf605a",
       "shard_id": "002",
       "source_line_end": 32,
       "source_line_start": 5,
@@ -26,7 +26,7 @@
     {
       "heading": "2. Platform invariants",
       "path": "Plans/_shards/shared_integration_runtime/003-2.-platform-invariants.md",
-      "sha256": "241e28c786cb2f2508737d6770b9ad51f50a686f54d932e19df856a3cf57cbae",
+      "sha256": "10c87bd2642664fc9b3a159a998bb66b47e82f15481d3c25fbe50346b1b44a0b",
       "shard_id": "003",
       "source_line_end": 47,
       "source_line_start": 34,
@@ -35,7 +35,7 @@
     {
       "heading": "3. Canonical shared identities",
       "path": "Plans/_shards/shared_integration_runtime/004-3.-canonical-shared-identities.md",
-      "sha256": "f0da1a59c83078620f5f4276d777c462f9c8c5592ee2916498503658a4e36102",
+      "sha256": "0e6183d1228295bc3d65c82043d6e9807e82d558dfae5450ad740cec6bc19454",
       "shard_id": "004",
       "source_line_end": 76,
       "source_line_start": 49,
@@ -44,7 +44,7 @@
     {
       "heading": "4. Installation and capability lifecycle",
       "path": "Plans/_shards/shared_integration_runtime/005-4.-installation-and-capability-lifecycle.md",
-      "sha256": "d42e241dde359e4b4972d667f74f6fe5a0c2ac1e1adfbed7b41666def3135d2a",
+      "sha256": "8b79d4c246cd5fe80f0ecaa44c40ccad8ab14040e5168fa8a1f5e21b79e826fa",
       "shard_id": "005",
       "source_line_end": 165,
       "source_line_start": 78,
@@ -53,7 +53,7 @@
     {
       "heading": "5. Durable environment connection and domain synchronization",
       "path": "Plans/_shards/shared_integration_runtime/006-5.-durable-environment-connection-and-domain-synchronization.md",
-      "sha256": "6429e282514db9b8e39c22a724c4b843db322014a852698bbaf7f658135e387e",
+      "sha256": "f2a6ca1e0491690f89ae23b17b980e253244856956917c95884118ee46080235",
       "shard_id": "006",
       "source_line_end": 175,
       "source_line_start": 167,
@@ -62,7 +62,7 @@
     {
       "heading": "6. Durable command outbox",
       "path": "Plans/_shards/shared_integration_runtime/007-6.-durable-command-outbox.md",
-      "sha256": "5953551ea1eec53d92475f1809452f6baee47b62cf7c34539bba29838fe93a14",
+      "sha256": "2b9a9e59a82fd265b85474594271c9b46f94bf6e423d9a44383247e2a5c4c376",
       "shard_id": "007",
       "source_line_end": 187,
       "source_line_start": 177,
@@ -71,7 +71,7 @@
     {
       "heading": "7. Cursor replay, snapshot, live buffering, and coalescing",
       "path": "Plans/_shards/shared_integration_runtime/008-7.-cursor-replay-snapshot-live-buffering-and-coalescing.md",
-      "sha256": "77bea23f517f92c0cf858af6e7a39df8ed45630a3b3275077161c93da5eca8dc",
+      "sha256": "0531d8a5e4e2a47a137cf26b02c66beb40fb7feaf7978f2179d7cea8a1eca2a9",
       "shard_id": "008",
       "source_line_end": 209,
       "source_line_start": 189,
@@ -80,7 +80,7 @@
     {
       "heading": "8. RuntimeResourceGovernor and ObservableWork",
       "path": "Plans/_shards/shared_integration_runtime/009-8.-runtimeresourcegovernor-and-observablework.md",
-      "sha256": "d93dd1e7be0d637a45bf91bcdbc4f92d01ee93cb165b5c7791e6fb4ce9e78130",
+      "sha256": "2973270e1364918d8650e6b5f136a8fa19bbda25f4bb0690411c61f1c5f60f1a",
       "shard_id": "009",
       "source_line_end": 229,
       "source_line_start": 211,
@@ -89,7 +89,7 @@
     {
       "heading": "9. Leases and operational awareness",
       "path": "Plans/_shards/shared_integration_runtime/010-9.-leases-and-operational-awareness.md",
-      "sha256": "06af655214d16519fe2a31470258792612193305a637552badd881344ac4444a",
+      "sha256": "5f40e4aa5018d01813e5fa58352e35eaf9396b7454561aceaa6f87471930084a",
       "shard_id": "010",
       "source_line_end": 249,
       "source_line_start": 231,
@@ -98,7 +98,7 @@
     {
       "heading": "10. DebugSession and EvalSession shared lifecycle",
       "path": "Plans/_shards/shared_integration_runtime/011-10.-debugsession-and-evalsession-shared-lifecycle.md",
-      "sha256": "87dd14cf4103f7d6656a0118dc822819009311c0b55e9175ebad24718d646303",
+      "sha256": "4b02a8cbc2b6f10b055af3759fafec0b164d39d546d0b293e459df68e27378f3",
       "shard_id": "011",
       "source_line_end": 271,
       "source_line_start": 251,
@@ -107,7 +107,7 @@
     {
       "heading": "11. Provider dispatch admission",
       "path": "Plans/_shards/shared_integration_runtime/012-11.-provider-dispatch-admission.md",
-      "sha256": "4019ace6b89466afcb4327d5dbe55f14415643389f04e4f10232c937e7cbe53c",
+      "sha256": "32398fa85b7278857715b233a26466de47a9178e1433a0ee7744caee5059858f",
       "shard_id": "012",
       "source_line_end": 279,
       "source_line_start": 273,
@@ -116,7 +116,7 @@
     {
       "heading": "12. Time-Traveling conditional rules",
       "path": "Plans/_shards/shared_integration_runtime/013-12.-time-traveling-conditional-rules.md",
-      "sha256": "e3f2ff5836e06633ecb2323161458ea0050720a188f216fcba4283df4eec6438",
+      "sha256": "057d8cd7b593d9dd208c3472c3b5da5e2bff22c0ccc8e12a495bd4c682946cb4",
       "shard_id": "013",
       "source_line_end": 291,
       "source_line_start": 281,
@@ -125,7 +125,7 @@
     {
       "heading": "13. Back Seat Driver",
       "path": "Plans/_shards/shared_integration_runtime/014-13.-back-seat-driver.md",
-      "sha256": "a87465bbace61b563ec351ebc8ede714e4d1fe5c92e38d3d2e91cb4bd7caa2c4",
+      "sha256": "4b1b7c5e4d2d49f15a5c3d3c4dd89b99179bf3720ec8643cc79b3ec4b0af595d",
       "shard_id": "014",
       "source_line_end": 313,
       "source_line_start": 293,
@@ -134,7 +134,7 @@
     {
       "heading": "14. Persistence, recovery, and migration",
       "path": "Plans/_shards/shared_integration_runtime/015-14.-persistence-recovery-and-migration.md",
-      "sha256": "f4d335735570f135742a3c37f209c24cda385c8a5ed4f9033f8eba2816c5271b",
+      "sha256": "ab1c6889684fa4cff46e390e1a9e70dcd3c028e31a75025685127e488a1d551b",
       "shard_id": "015",
       "source_line_end": 337,
       "source_line_start": 315,
@@ -143,7 +143,7 @@
     {
       "heading": "15. Commands, wiring, DRY, GUI, and Usage",
       "path": "Plans/_shards/shared_integration_runtime/016-15.-commands-wiring-dry-gui-and-usage.md",
-      "sha256": "cff3aee6093bfb10138d6b7e07799d35b27b4d924bc8b684294968894be2b208",
+      "sha256": "104efe51d6dca85b083b8ff0613c25f9e311696603164e827021e5f5fda5b228",
       "shard_id": "016",
       "source_line_end": 381,
       "source_line_start": 339,
@@ -152,7 +152,7 @@
     {
       "heading": "16. Verification contract",
       "path": "Plans/_shards/shared_integration_runtime/017-16.-verification-contract.md",
-      "sha256": "7d43246e01c5139eb660f17f517002ea53fbf45d4ceb31452cf5f4ca4797d751",
+      "sha256": "ec8aeafc2c0f8d62e7eba955c0460791b1df0662543b82ff12c9d99feae144e2",
       "shard_id": "017",
       "source_line_end": 405,
       "source_line_start": 383,
@@ -161,7 +161,7 @@
     {
       "heading": "17. Conflict dispositions",
       "path": "Plans/_shards/shared_integration_runtime/018-17.-conflict-dispositions.md",
-      "sha256": "c71ee533bee8fe5e60376861a9c0184951ca890a630dec58243233dbcb69661b",
+      "sha256": "cc285a007d996de3553127f2c7bc18688221d156f86beb9ef3ef491d445f1c46",
       "shard_id": "018",
       "source_line_end": 419,
       "source_line_start": 407,
@@ -170,7 +170,7 @@
     {
       "heading": "18. Owner / consumer map",
       "path": "Plans/_shards/shared_integration_runtime/019-18.-owner-consumer-map.md",
-      "sha256": "89fcf7f6f3e0096301bd8af97709297560774a77931259c73c4bc98acd459702",
+      "sha256": "206cc7c21c78ba301c5005a7c02cd7ca5345dfe3c15fbab0050ee7d641d629ac",
       "shard_id": "019",
       "source_line_end": 435,
       "source_line_start": 421,
@@ -179,7 +179,7 @@
     {
       "heading": "19. PlanUnits",
       "path": "Plans/_shards/shared_integration_runtime/020-19.-planunits.md",
-      "sha256": "ff2c2e313e22d64a9a7440926157d376e06d91ebfcaa4dfc465f318d7e483aa3",
+      "sha256": "801f03988183130230533f84939f6d1a40982b80ad9ff3b08c8386fe9936cafc",
       "shard_id": "020",
       "source_line_end": 817,
       "source_line_start": 437,
@@ -188,7 +188,7 @@
     {
       "heading": "20. Migration coverage",
       "path": "Plans/_shards/shared_integration_runtime/021-20.-migration-coverage.md",
-      "sha256": "920211d4a642e17ebd65f747d3cc1550bcbfec39c65424f89f626c8c6117f5a2",
+      "sha256": "71b54e05b24a94efe08f252cb9536713567f7b1b6310f6f3a067f89b96115eeb",
       "shard_id": "021",
       "source_line_end": 837,
       "source_line_start": 819,
@@ -197,7 +197,7 @@
     {
       "heading": "Full-Thread Performance And Continuity Addendum - 2026-08-31",
       "path": "Plans/_shards/shared_integration_runtime/022-full-thread-performance-and-continuity-addendum-2026-08-31.md",
-      "sha256": "ea1d25a6083a8de0a5eafd9265175822166004c16094ccd0d2b67edf0d583c26",
+      "sha256": "44e81db4f54fddc48691fb392c090aa21d011f1698a7f21c2e612d2d5f428625",
       "shard_id": "022",
       "source_line_end": 1113,
       "source_line_start": 839,
@@ -206,7 +206,7 @@
     {
       "heading": "Command Contract Closure Addendum - Connection Profiles And Installation Selection",
       "path": "Plans/_shards/shared_integration_runtime/023-command-contract-closure-addendum-connection-profiles-and-instal.md",
-      "sha256": "fb447cda88c9e56a169c8daae1060f45ff2919dc197735a96ddaed1591c6683e",
+      "sha256": "58725110f6ec0bc7b2e05eaf2bfcc16e7fd95a46ae264e46886ad04e7f417a95",
       "shard_id": "023",
       "source_line_end": 1205,
       "source_line_start": 1115,
@@ -215,7 +215,7 @@
     {
       "heading": "Retained PKT-04 Candidate Inventory (Deferred, Non-Emitting, Non-Canonical)",
       "path": "Plans/_shards/shared_integration_runtime/024-retained-pkt-04-candidate-inventory-deferred-non-emitting-non-ca.md",
-      "sha256": "2c0f305e55f96c3dc3d65e3674b379ecb1189ff7a6d97269c04123d0d165aac7",
+      "sha256": "fc48554159d774c5e0f1f8c1e781c4f21c96b276f9af28399a2f4cc41e5368a8",
       "shard_id": "024",
       "source_line_end": 1318,
       "source_line_start": 1207,
@@ -224,7 +224,7 @@
     {
       "heading": "Server/WAN exact-command owner closure addendum",
       "path": "Plans/_shards/shared_integration_runtime/025-server-wan-exact-command-owner-closure-addendum.md",
-      "sha256": "9fa062f7e1ff9b279f9d1266b01dd83cbbb908adb485f84c44db663a14bbdcfe",
+      "sha256": "13900999035e726ee926f9071a012dac0931fae787e152187b3f0a5bc5419624",
       "shard_id": "025",
       "source_line_end": 1584,
       "source_line_start": 1320,
@@ -233,7 +233,7 @@
     {
       "heading": "Shared Connection Central-Route Binding Addendum - 2026-09-01",
       "path": "Plans/_shards/shared_integration_runtime/026-shared-connection-central-route-binding-addendum-2026-09-01.md",
-      "sha256": "f233647c0ab48c54340d539e793467b40453516e3880458c51022f0345e301b0",
+      "sha256": "560cb0e4b5b4759dfbb0c6f00cc34e2c17d426a24ab38ef1a0b814d5efbdc28f",
       "shard_id": "026",
       "source_line_end": 1616,
       "source_line_start": 1586,
@@ -242,7 +242,7 @@
     {
       "heading": "Central Sole Future Handler Binding Addendum - 2026-09-01",
       "path": "Plans/_shards/shared_integration_runtime/027-central-sole-future-handler-binding-addendum-2026-09-01.md",
-      "sha256": "24dcd14c078b82966691e1ce7fcb76f1bf01863a7ad6c8b5ca8ebb2f65f3bf81",
+      "sha256": "519f465f2715f0c3516eec9dad587a8198eea6baec5d3595543f4a6e4b0fed5c",
       "shard_id": "027",
       "source_line_end": 1679,
       "source_line_start": 1618,
@@ -251,7 +251,7 @@
     {
       "heading": "Expansion Compatibility Materialization Addendum - 2026-09-01",
       "path": "Plans/_shards/shared_integration_runtime/028-expansion-compatibility-materialization-addendum-2026-09-01.md",
-      "sha256": "ff9d5af1425427f04ebb32dab591a03b0742f3d1080d5df44ab7f5592eef5570",
+      "sha256": "69d030a21720a7ddf0068295e482a1869bb018f24e1600aad278d801cb69005b",
       "shard_id": "028",
       "source_line_end": 1751,
       "source_line_start": 1681,
@@ -260,7 +260,7 @@
     {
       "heading": "Forge, Backup, Automation, And Embedded-Connector Consumer Addendum - 2026-09-01",
       "path": "Plans/_shards/shared_integration_runtime/029-forge-backup-automation-and-embedded-connector-consumer-addendum.md",
-      "sha256": "f1284d9470c1cf8c96e21db1e5d948b4f56e0611b25f1a94d7b2af723a545fc2",
+      "sha256": "0327e6b0e7cb97da720a16b4420941689debef2ff0576e236ccf73caa30ec5c9",
       "shard_id": "029",
       "source_line_end": 1939,
       "source_line_start": 1753,
@@ -269,7 +269,7 @@
     {
       "heading": "ConnectionDraft Candidate Closure Addendum - 2026-09-02",
       "path": "Plans/_shards/shared_integration_runtime/030-connectiondraft-candidate-closure-addendum-2026-09-02.md",
-      "sha256": "d879d8e816adccb38027662b66408eb4e0082848ae278d280bb43cb270f56748",
+      "sha256": "700dbb22e095c931e581279d93a44fc8348f2fedc7c232c4e3680c957a558cd3",
       "shard_id": "030",
       "source_line_end": 2019,
       "source_line_start": 1941,
@@ -278,7 +278,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Provisioning Only After Start (2026-09-03)",
       "path": "Plans/_shards/shared_integration_runtime/031-additive-correction-v4-provisioning-only-after-start-2026-09-03.md",
-      "sha256": "ff219505e6c11f8f64b92a2772ca40fedfa31b3c3aeea430b1f5f0179b3dc0be",
+      "sha256": "b1e14bebcc27c0f2173b235316791abdc95429b70e008dde2436e45f9389e226",
       "shard_id": "031",
       "source_line_end": 2030,
       "source_line_start": 2021,
@@ -287,7 +287,7 @@
     {
       "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
       "path": "Plans/_shards/shared_integration_runtime/032-working-notebook-transition-runtime-addendum-2026-09-05.md",
-      "sha256": "9173c78a2c21a454ee5f6b59087095ad5995d2792664f7328f5ad93b0abe1531",
+      "sha256": "b855b1c24bc355cd6f59cd898a4b6cf588b4eb3ec366798e4d03a6b6a93330a2",
       "shard_id": "032",
       "source_line_end": 2114,
       "source_line_start": 2032,
@@ -296,7 +296,7 @@
     {
       "heading": "Compaction completion replay binding (DL-040)",
       "path": "Plans/_shards/shared_integration_runtime/033-compaction-completion-replay-binding-dl-040.md",
-      "sha256": "98b514ce56b3ef438cb0b3b997d0f722ea69522c9bd37028816991781eb56ddf",
+      "sha256": "5514be60b4f12e77025044b35a8f9e781a4a1ea1eb1ccb6cf91cc606a7acc366",
       "shard_id": "033",
       "source_line_end": 2496,
       "source_line_start": 2116,
@@ -305,7 +305,7 @@
     {
       "heading": "Original delete-command delegated custody",
       "path": "Plans/_shards/shared_integration_runtime/034-original-delete-command-delegated-custody.md",
-      "sha256": "1dbe0be1fffdd0aae3fc881fa03137def45376fe41dfed13447d4500e6b029b6",
+      "sha256": "7caedf321189be6732ecd9e599864d0c84a87a2c3f90e0284153c95e4aac17b0",
       "shard_id": "034",
       "source_line_end": 2565,
       "source_line_start": 2499,
@@ -314,7 +314,7 @@
     {
       "heading": "Original legal-hold command and pending outcome custody",
       "path": "Plans/_shards/shared_integration_runtime/035-original-legal-hold-command-and-pending-outcome-custody.md",
-      "sha256": "e97635cdcd204f154968c03d20e19926650828f47536e653502df22a84af600a",
+      "sha256": "bb99ee8892de2fdede8c09fdb90fbc485e8b706114ab9235eb04bd20910121f5",
       "shard_id": "035",
       "source_line_end": 2662,
       "source_line_start": 2567,
@@ -323,7 +323,7 @@
     {
       "heading": "Original Goal start pending and terminal source custody",
       "path": "Plans/_shards/shared_integration_runtime/036-original-goal-start-pending-and-terminal-source-custody.md",
-      "sha256": "e6d9fccf802ea176163443bb2192742bf764fe28501aad156bba82f6ee5f9cd7",
+      "sha256": "54b50a13e172cdfe4132867f6eea3ba459e94bc9f8265bf00e0ee35901f8a54f",
       "shard_id": "036",
       "source_line_end": 2678,
       "source_line_start": 2664,
@@ -332,7 +332,7 @@
     {
       "heading": "SIR-048 - Original Goal start pending and terminal source custody",
       "path": "Plans/_shards/shared_integration_runtime/037-sir-048-original-goal-start-pending-and-terminal-source-custody.md",
-      "sha256": "1da6b1c1c0bb72946f3ab707afcd4d51d97443f03cde88d6a2e9ad64423fd5fc",
+      "sha256": "39a216f6578058493f70feabdfa471f6f66cd8db9966f4db37f711b1869f8d05",
       "shard_id": "037",
       "source_line_end": 2741,
       "source_line_start": 2680,
@@ -341,25 +341,25 @@
     {
       "heading": "Original Goal update source and terminal custody",
       "path": "Plans/_shards/shared_integration_runtime/038-original-goal-update-source-and-terminal-custody.md",
-      "sha256": "e78520aff0b2871ba2887596068b4be7079f4f3a6413f224d8a9c487200137e4",
+      "sha256": "e76ae79a83df06a1f6d9f6c6bd1c80135a40fdc2f623eb03b54f219744631dbe",
       "shard_id": "038",
-      "source_line_end": 3494,
+      "source_line_end": 3499,
       "source_line_start": 2742,
       "split_rule": "heading-##"
     },
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/shared_integration_runtime/039-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "d6ef51c306cea2295e889a8e9564b5c073e9bc4c23973e059627744c3161735d",
+      "sha256": "30fc14ade024f8ab8caf03ff3de2958ca74806f687e627a169bfa8f3f76e91e2",
       "shard_id": "039",
-      "source_line_end": 3607,
-      "source_line_start": 3496,
+      "source_line_end": 3612,
+      "source_line_start": 3501,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 3607,
+    "line_count": 3612,
     "path": "Plans/Shared_Integration_Runtime.md",
-    "sha256": "938a4950ce6a1f27e475a591fa11ccbe189c6601efab01180f286ae33aa3e249"
+    "sha256": "9737f10ae16cb54bda0aebc5b8a67ad62237f7e2c6648ed6a66025ca93c28a22"
   }
 }

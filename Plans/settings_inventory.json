@@ -40281,7 +40281,7 @@
       "label":
         "When someone is using this Computer",
       "desc":
-        "Choose how protected activity affects Auto. At claim the first interactive Computer starts at Use it less and later interactive Computers ask, with Don't use it preselected. Headless Computers start at Carry on. An existing Computer without an explicit newer or legacy value starts at Use it less if interactive or Carry on if headless. Puppet Master's own activity never counts as a person.",
+        "Choose how protected activity affects Auto. If your first work Computer is interactive, it starts at Use it less. When you add an interactive Computer after any work Computer, including a headless one, we'll ask with Don't use it preselected. Headless Computers start at Carry on. An existing Computer without an explicit newer or legacy value starts at Use it less if interactive or Carry on if headless. Puppet Master's own activity never counts as a person.",
       "type": "select",
       "default": null,
       "scope": [
@@ -40506,7 +40506,7 @@
       "label":
         "Costs money while on",
       "desc":
-        "Cloud claims start with this on. Auto uses a paid Computer only when no free Computer can take the work, or when you choose it. You'll get a notice after 30 idle minutes.",
+        "Cloud claims start with this on. For an older Computer, Puppet Master checks how it was claimed before treating it as free or paid. Your saved choice takes precedence. Auto uses a paid Computer only when no free Computer can take the work, or when you choose it. You'll get a notice after 30 idle minutes.",
       "type": "toggle",
       "default": false,
       "scope": [

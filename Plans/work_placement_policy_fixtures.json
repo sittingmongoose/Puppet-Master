@@ -229,6 +229,7 @@
           "host-a",
           "host-b"
         ],
+        "allowed_computers_policy": "explicit",
         "preset_override": null
       },
       "expected_schema_valid": true,
@@ -247,6 +248,7 @@
           "host-a",
           "host-b"
         ],
+        "allowed_computers_policy": "explicit",
         "preset_override": "fastest"
       },
       "expected_schema_valid": true,
@@ -287,10 +289,16 @@
           "host-a",
           "host-b"
         ],
+        "allowed_computers_policy": "explicit",
         "preset_override": "balanced"
       },
       "expected_schema_valid": true,
-      "semantic_checks": []
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.project_policy_edit",
+          "expected": "matches"
+        }
+      ]
     },
     {
       "case_id": "placement-project-retired-preset-save-refused",
@@ -305,10 +313,20 @@
           "host-a",
           "host-b"
         ],
+        "allowed_computers_policy": "explicit",
         "preset_override": "keep_my_computer_free"
       },
       "expected_schema_valid": false,
-      "semantic_checks": []
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.project_policy_edit",
+          "expected": "refuse"
+        }
+      ],
+      "stored_policy_case_id": "placement-project-retired-preset-read",
+      "requested_changes": {
+        "preset_override": "keep_my_computer_free"
+      }
     },
     {
       "case_id": "placement-duplicate-allowed-computer",
@@ -1105,6 +1123,585 @@
       },
       "expected_schema_valid": false,
       "semantic_checks": []
+    },
+    {
+      "case_id": "placement-project-legacy-allowed-policy-absent",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/project_policy",
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "preset_override": null
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.project_allowed_policy_read",
+          "expected": "explicit"
+        }
+      ]
+    },
+    {
+      "case_id": "placement-project-current-save-missing-allowed-policy",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "preset_override": null
+      },
+      "expected_schema_valid": false,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "placement-project-allowed-policy-save-reopen-explicit",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
+      "stored_policy_case_id": "placement-project-legacy-allowed-policy-absent",
+      "requested_changes": {
+        "allowed_computers_policy": "explicit"
+      },
+      "later_computer": {
+        "id": "host-c",
+        "verified_confirmation_with_current_authority": true
+      },
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "allowed_computers_policy": "explicit",
+        "preset_override": null
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.project_policy_edit",
+          "expected": "matches"
+        },
+        {
+          "predicate_id": "placement.project_allowed_after_confirmation",
+          "expected": [
+            "host-a",
+            "host-b"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "placement-project-allowed-policy-save-reopen-all_my_computers",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
+      "stored_policy_case_id": "placement-project-legacy-allowed-policy-absent",
+      "requested_changes": {
+        "allowed_computers_policy": "all_my_computers"
+      },
+      "later_computer": {
+        "id": "host-c",
+        "verified_confirmation_with_current_authority": true
+      },
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "allowed_computers_policy": "all_my_computers",
+        "preset_override": null
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.project_policy_edit",
+          "expected": "matches"
+        },
+        {
+          "predicate_id": "placement.project_allowed_after_confirmation",
+          "expected": [
+            "host-a",
+            "host-b",
+            "host-c"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "placement-project-allowed-policy-discovery-alone",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
+      "later_computer": {
+        "id": "host-c",
+        "verified_confirmation_with_current_authority": false
+      },
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "allowed_computers_policy": "all_my_computers",
+        "preset_override": null
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.project_allowed_after_confirmation",
+          "expected": [
+            "host-a",
+            "host-b"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "placement-paid-older-cloud-claim",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/paid_computer",
+      "paid_facts": {
+        "verified_claim_route": "cloud",
+        "own_value": null
+      },
+      "record": true,
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.paid_classification",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "case_id": "placement-paid-older-local-claim",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/paid_computer",
+      "paid_facts": {
+        "verified_claim_route": "non_cloud",
+        "own_value": null
+      },
+      "record": false,
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.paid_classification",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-paid-explicit-free-on-cloud",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/paid_computer",
+      "paid_facts": {
+        "verified_claim_route": "cloud",
+        "own_value": false
+      },
+      "record": false,
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.paid_classification",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-paid-explicit-paid-on-local",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/paid_computer",
+      "paid_facts": {
+        "verified_claim_route": "non_cloud",
+        "own_value": true
+      },
+      "record": true,
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.paid_classification",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "case_id": "placement-new-claim-interactive-first",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "claim_facts": {
+        "interactive": true,
+        "previously_claimed_work_computers": 0
+      },
+      "record": "use_it_less",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.new_claim_activity",
+          "expected": {
+            "choice_matches": true,
+            "ask": false
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-new-claim-headless-first",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "claim_facts": {
+        "interactive": false,
+        "previously_claimed_work_computers": 0
+      },
+      "record": "carry_on",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.new_claim_activity",
+          "expected": {
+            "choice_matches": true,
+            "ask": false
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-new-claim-interactive-after-headless-first",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "claim_facts": {
+        "interactive": true,
+        "previously_claimed_work_computers": 1
+      },
+      "record": "hands_off",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.new_claim_activity",
+          "expected": {
+            "choice_matches": true,
+            "ask": true
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-new-claim-headless-after-first",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "claim_facts": {
+        "interactive": false,
+        "previously_claimed_work_computers": 1
+      },
+      "record": "carry_on",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.new_claim_activity",
+          "expected": {
+            "choice_matches": true,
+            "ask": false
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-hands-off-verified-lock-clears-residual-media",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "screen_sessions": [
+        {
+          "verified_locked": true,
+          "seconds_without_human_input": 0,
+          "active_signal_origins": [
+            "human"
+          ]
+        }
+      ],
+      "record": "hands_off",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.hands_off_available",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "case_id": "placement-hands-off-other-screen-remains-active",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "screen_sessions": [
+        {
+          "verified_locked": true,
+          "seconds_without_human_input": 0,
+          "active_signal_origins": [
+            "human"
+          ]
+        },
+        {
+          "verified_locked": false,
+          "seconds_without_human_input": 600,
+          "active_signal_origins": [
+            "human"
+          ]
+        }
+      ],
+      "record": "hands_off",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.hands_off_available",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-hands-off-unlocked-human-idle-timer",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "screen_sessions": [
+        {
+          "verified_locked": false,
+          "seconds_without_human_input": 599,
+          "active_signal_origins": []
+        }
+      ],
+      "record": "hands_off",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.hands_off_available",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-hands-off-own-activity-after-idle-timer",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "screen_sessions": [
+        {
+          "verified_locked": false,
+          "seconds_without_human_input": 600,
+          "active_signal_origins": [
+            "puppet_master"
+          ]
+        }
+      ],
+      "record": "hands_off",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.hands_off_available",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "case_id": "placement-hands-off-unattributed-activity-remains-unknown",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/computer_in_use",
+      "screen_sessions": [
+        {
+          "verified_locked": false,
+          "seconds_without_human_input": 600,
+          "active_signal_origins": [
+            "unknown"
+          ]
+        }
+      ],
+      "record": "hands_off",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.hands_off_available",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-quiet-stall-wins-over-ratio",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/work_kind",
+      "quiet_facts": {
+        "verified_five_minute_cpu_stall": 0.07,
+        "verified_five_minute_runnable_ratio": 0.9,
+        "isolation_lease": true
+      },
+      "record": "quiet_check",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.quiet_check_admitted",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-quiet-ratio-fallback",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/work_kind",
+      "quiet_facts": {
+        "verified_five_minute_cpu_stall": null,
+        "verified_five_minute_runnable_ratio": 0.9,
+        "isolation_lease": true
+      },
+      "record": "quiet_check",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.quiet_check_admitted",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "case_id": "placement-quiet-stall-path-needs-lease",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/work_kind",
+      "quiet_facts": {
+        "verified_five_minute_cpu_stall": 0.04,
+        "verified_five_minute_runnable_ratio": 0.9,
+        "isolation_lease": false
+      },
+      "record": "quiet_check",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.quiet_check_admitted",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-quiet-ratio-path-needs-lease",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/work_kind",
+      "quiet_facts": {
+        "verified_five_minute_cpu_stall": null,
+        "verified_five_minute_runnable_ratio": 0.9,
+        "isolation_lease": false
+      },
+      "record": "quiet_check",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.quiet_check_admitted",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-quiet-valid-low-stall-wins-over-ratio",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/work_kind",
+      "quiet_facts": {
+        "verified_five_minute_cpu_stall": 0.04,
+        "verified_five_minute_runnable_ratio": 1.2,
+        "isolation_lease": true
+      },
+      "record": "quiet_check",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.quiet_check_admitted",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "case_id": "placement-quiet-unverified-pressure",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/work_kind",
+      "quiet_facts": {
+        "verified_five_minute_cpu_stall": null,
+        "verified_five_minute_runnable_ratio": null,
+        "isolation_lease": true
+      },
+      "record": "quiet_check",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.quiet_check_admitted",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "case_id": "placement-source-locality-ready-before-preparation",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/source_locality_at_start",
+      "source_facts": {
+        "verified_present_at_start": true,
+        "current_source_ready": true
+      },
+      "record": "verified_present",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.source_locality_measure",
+          "expected": {
+            "observation_matches": true,
+            "measure": 1
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-source-locality-ready-after-preparation",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/source_locality_at_start",
+      "source_facts": {
+        "verified_present_at_start": false,
+        "current_source_ready": true
+      },
+      "record": "verified_missing",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.source_locality_measure",
+          "expected": {
+            "observation_matches": true,
+            "measure": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-source-locality-pending-preparation",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/source_locality_at_start",
+      "source_facts": {
+        "verified_present_at_start": false,
+        "current_source_ready": false
+      },
+      "record": "verified_missing",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.source_locality_measure",
+          "expected": {
+            "observation_matches": true,
+            "measure": null
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "placement-source-locality-ready-after-unknown-locality",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/source_locality_at_start",
+      "source_facts": {
+        "verified_present_at_start": null,
+        "current_source_ready": true
+      },
+      "record": "unknown",
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "placement.source_locality_measure",
+          "expected": {
+            "observation_matches": true,
+            "measure": 0
+          }
+        }
+      ]
     }
   ]
 }

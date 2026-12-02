@@ -122,6 +122,37 @@ class SettingsLayeringRefreshTests(unittest.TestCase):
             with self.subTest(level=forbidden), self.assertRaises(ValueError):
                 self.resolve(row, {forbidden: 'fastest'})
 
+    def test_layering_check_refuses_retired_preset_as_new_placement_result(self):
+        from pm_projects_refresh_contracts import Corpus
+
+        corpus = Corpus()
+        pack = corpus.document('Plans/settings_system_contract_fixtures.json')
+        for case in pack['projects_refresh_cases']:
+            if case['case_id'] in {'placement-effective-preset-project-retired',
+                                  'placement-effective-preset-everywhere-retired'}:
+                case['semantic_checks'][0]['expected'] = 'keep_my_computer_free'
+        errors, _ = self.check(corpus=corpus)
+        self.assertEqual(len(errors), 2)
+        for case_id in ('placement-effective-preset-project-retired',
+                        'placement-effective-preset-everywhere-retired'):
+            self.assertIn(f"{case_id}: expected 'keep_my_computer_free', got 'balanced'", errors)
+
+    def test_default_only_edit_requires_new_default_and_explicit_balanced_override(self):
+        from pm_projects_refresh_contracts import Corpus, semantic_outcome
+
+        corpus = Corpus()
+        pack = corpus.document('Plans/work_placement_policy_fixtures.json')
+        case = next(case for case in pack['projects_refresh_cases']
+                    if case['case_id'] == 'placement-project-default-only-edit-with-stored-retired-override')
+        predicate = case['semantic_checks'][0]['predicate_id']
+        record = case['record']
+        self.assertEqual(semantic_outcome(predicate, record, corpus, pack, case), 'matches')
+        for key, wrong_value in (('default_computer', 'host-a'), ('preset_override', None)):
+            with self.subTest(field=key):
+                wrong = {**record, key: wrong_value}
+                self.assertTrue(corpus.validator(case['schema_ref']).is_valid(wrong))
+                self.assertEqual(semantic_outcome(predicate, wrong, corpus, pack, case), 'mismatch')
+
     def test_placement_levels_are_host_specific_and_not_project_overrides(self):
         row = self.rows['code.execution.computer-level']
         self.assertEqual(row['layering']['computer_key'], 'execution_host')

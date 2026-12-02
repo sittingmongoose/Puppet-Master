@@ -11323,6 +11323,108 @@
       "native_runtime_executed": false
     },
     {
+      "case_id": "placement-effective-preset-project-retired",
+      "schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/SettingsResolutionScenarioV1",
+      "record": {
+        "setting_id": "code.execution.auto-preset",
+        "everywhere_own": "fastest",
+        "computer_own": null,
+        "device_own": null,
+        "project_own": "keep_my_computer_free",
+        "requested_value": null,
+        "os_reduce_motion": false,
+        "expected_setting_revision": 1,
+        "actual_setting_revision": 1,
+        "selected_ids": [],
+        "eligible_ids": [],
+        "theme_pair_revisions": {
+          "theme": 1,
+          "theme_mode": 1
+        },
+        "selected_account_id": null,
+        "authenticated_account_id": null,
+        "source_host_id": "host-a",
+        "destination_host_id": "host-a",
+        "credential_bytes_present": false
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "settings.resolve",
+          "expected": "balanced"
+        }
+      ],
+      "native_runtime_executed": false
+    },
+    {
+      "case_id": "placement-effective-preset-everywhere-retired",
+      "schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/SettingsResolutionScenarioV1",
+      "record": {
+        "setting_id": "code.execution.auto-preset",
+        "everywhere_own": "keep_my_computer_free",
+        "computer_own": null,
+        "device_own": null,
+        "project_own": null,
+        "requested_value": null,
+        "os_reduce_motion": false,
+        "expected_setting_revision": 1,
+        "actual_setting_revision": 1,
+        "selected_ids": [],
+        "eligible_ids": [],
+        "theme_pair_revisions": {
+          "theme": 1,
+          "theme_mode": 1
+        },
+        "selected_account_id": null,
+        "authenticated_account_id": null,
+        "source_host_id": "host-a",
+        "destination_host_id": "host-a",
+        "credential_bytes_present": false
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "settings.resolve",
+          "expected": "balanced"
+        }
+      ],
+      "native_runtime_executed": false
+    },
+    {
+      "case_id": "placement-effective-preset-current-project-over-retired-everywhere",
+      "schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/SettingsResolutionScenarioV1",
+      "record": {
+        "setting_id": "code.execution.auto-preset",
+        "everywhere_own": "keep_my_computer_free",
+        "computer_own": null,
+        "device_own": null,
+        "project_own": "fastest",
+        "requested_value": null,
+        "os_reduce_motion": false,
+        "expected_setting_revision": 1,
+        "actual_setting_revision": 1,
+        "selected_ids": [],
+        "eligible_ids": [],
+        "theme_pair_revisions": {
+          "theme": 1,
+          "theme_mode": 1
+        },
+        "selected_account_id": null,
+        "authenticated_account_id": null,
+        "source_host_id": "host-a",
+        "destination_host_id": "host-a",
+        "credential_bytes_present": false
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [
+        {
+          "predicate_id": "settings.resolve",
+          "expected": "fastest"
+        }
+      ],
+      "native_runtime_executed": false
+    },
+    {
       "case_id": "fix-b-f16-projects-folder-selected-computer-own",
       "schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/SettingsResolutionScenarioV1",
       "record": {

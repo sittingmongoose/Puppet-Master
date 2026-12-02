@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T06:40:15Z",
+  "generated_at_utc": "2026-12-02T07:20:54Z",
   "gui_related_units": {
     "count": 3948,
     "units": [
@@ -12657,9 +12657,9 @@
       },
       {
         "owner_doc": "Plans/Decision_Log.md",
-        "plan_unit_id": "DL-2608",
+        "plan_unit_id": "DL-2613",
         "source_location": {
-          "heading": "DL-2608 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)",
+          "heading": "DL-2613 - Versioned Auto Computer Choice (DL-473 follow-up, 2026-12-02)",
           "heading_level": 3,
           "heading_line": 63937,
           "line": 63939,
@@ -37510,8 +37510,8 @@
         "source_location": {
           "heading": "SSYS-026 - Provider, backup, and connector owner projections",
           "heading_level": 3,
-          "heading_line": 2476,
-          "line": 2478,
+          "heading_line": 2478,
+          "line": 2480,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37521,8 +37521,8 @@
         "source_location": {
           "heading": "SSYS-027 - Assistant Redesign Settings Managers And Ownership Split",
           "heading_level": 3,
-          "heading_line": 2732,
-          "line": 2734,
+          "heading_line": 2734,
+          "line": 2736,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37532,8 +37532,8 @@
         "source_location": {
           "heading": "SSYS-028 - Assistant Redesign Setting Registration And Packet Spelling Reconciliation",
           "heading_level": 3,
-          "heading_line": 2780,
-          "line": 2782,
+          "heading_line": 2782,
+          "line": 2784,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37543,8 +37543,8 @@
         "source_location": {
           "heading": "Working Notebook Settings Addendum (2026-09-05)",
           "heading_level": 2,
-          "heading_line": 2918,
-          "line": 2922,
+          "heading_line": 2920,
+          "line": 2924,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37554,8 +37554,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3008,
-          "line": 3086,
+          "heading_line": 3010,
+          "line": 3088,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37565,8 +37565,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3008,
-          "line": 3133,
+          "heading_line": 3010,
+          "line": 3135,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37576,8 +37576,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3008,
-          "line": 3178,
+          "heading_line": 3010,
+          "line": 3180,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37587,8 +37587,8 @@
         "source_location": {
           "heading": "22. Settings Manager Layout Principles Across All 38 Managers (APR-062, APR-064, APR-065)",
           "heading_level": 3,
-          "heading_line": 3008,
-          "line": 3230,
+          "heading_line": 3010,
+          "line": 3232,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37598,8 +37598,8 @@
         "source_location": {
           "heading": "SSYS-034 - Terminal Capability Remote Setup And Launch Provenance Projection",
           "heading_level": 3,
-          "heading_line": 3310,
-          "line": 3312,
+          "heading_line": 3312,
+          "line": 3314,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37609,8 +37609,8 @@
         "source_location": {
           "heading": "SSYS-034 - Terminal Capability Remote Setup And Launch Provenance Projection",
           "heading_level": 3,
-          "heading_line": 3310,
-          "line": 3397,
+          "heading_line": 3312,
+          "line": 3399,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37620,8 +37620,8 @@
         "source_location": {
           "heading": "SSYS-036 - Settings Transfer To An Uncreated Project Draft",
           "heading_level": 3,
-          "heading_line": 3464,
-          "line": 3466,
+          "heading_line": 3466,
+          "line": 3468,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37631,8 +37631,8 @@
         "source_location": {
           "heading": "SSYS-037 - External Research Limit Values",
           "heading_level": 3,
-          "heading_line": 3542,
-          "line": 3546,
+          "heading_line": 3544,
+          "line": 3548,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37642,8 +37642,8 @@
         "source_location": {
           "heading": "SSYS-038 - Commands Manager Layout And Palette Preferences",
           "heading_level": 3,
-          "heading_line": 3604,
-          "line": 3606,
+          "heading_line": 3606,
+          "line": 3608,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37653,8 +37653,8 @@
         "source_location": {
           "heading": "SSYS-039 - Chat Sound On By Default And Queue As The Busy Send Default",
           "heading_level": 3,
-          "heading_line": 3652,
-          "line": 3654,
+          "heading_line": 3654,
+          "line": 3656,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37664,8 +37664,8 @@
         "source_location": {
           "heading": "10. Guided set-ups, profiles, keys and transfer (2026-09-28)",
           "heading_level": 3,
-          "heading_line": 3870,
-          "line": 3919,
+          "heading_line": 3872,
+          "line": 3921,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37675,8 +37675,8 @@
         "source_location": {
           "heading": "10. Guided set-ups, profiles, keys and transfer (2026-09-28)",
           "heading_level": 3,
-          "heading_line": 3870,
-          "line": 4006,
+          "heading_line": 3872,
+          "line": 4008,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37686,8 +37686,8 @@
         "source_location": {
           "heading": "10. Guided set-ups, profiles, keys and transfer (2026-09-28)",
           "heading_level": 3,
-          "heading_line": 3870,
-          "line": 4064,
+          "heading_line": 3872,
+          "line": 4066,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37697,8 +37697,8 @@
         "source_location": {
           "heading": "SSYS-043 - NieR Theme Family, Adjust Parts, Background And Load Migration",
           "heading_level": 3,
-          "heading_line": 4171,
-          "line": 4173,
+          "heading_line": 4173,
+          "line": 4175,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37708,8 +37708,8 @@
         "source_location": {
           "heading": "SSYS-044 - Settings Controls Hosted Outside Settings",
           "heading_level": 3,
-          "heading_line": 4301,
-          "line": 4303,
+          "heading_line": 4303,
+          "line": 4305,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37719,8 +37719,8 @@
         "source_location": {
           "heading": "SSYS-050 - Panels, Tabs, Editor And Chat Column Rows, And The Rows The Redesign Retires",
           "heading_level": 3,
-          "heading_line": 4599,
-          "line": 4601,
+          "heading_line": 4601,
+          "line": 4603,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37730,8 +37730,8 @@
         "source_location": {
           "heading": "SSYS-051 - Terminal Look Rows On The One Appearance Model",
           "heading_level": 3,
-          "heading_line": 4780,
-          "line": 4782,
+          "heading_line": 4782,
+          "line": 4784,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37741,8 +37741,8 @@
         "source_location": {
           "heading": "SSYS-052 - Editor Look Rows And Shared Customize Entry",
           "heading_level": 3,
-          "heading_line": 5001,
-          "line": 5003,
+          "heading_line": 5003,
+          "line": 5005,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37752,8 +37752,8 @@
         "source_location": {
           "heading": "SSYS-053 - Settings Preserves The Reader And Opens Chapters At The Top",
           "heading_level": 3,
-          "heading_line": 5082,
-          "line": 5084,
+          "heading_line": 5084,
+          "line": 5086,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37763,8 +37763,8 @@
         "source_location": {
           "heading": "SSYS-054 - Wallpaper Setting And Replacement Of Old Glass Backgrounds",
           "heading_level": 3,
-          "heading_line": 5185,
-          "line": 5187,
+          "heading_line": 5187,
+          "line": 5189,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37774,8 +37774,8 @@
         "source_location": {
           "heading": "SSYS-055 - Chat Preferences In The Hosted Surface",
           "heading_level": 3,
-          "heading_line": 5278,
-          "line": 5280,
+          "heading_line": 5280,
+          "line": 5282,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37785,8 +37785,8 @@
         "source_location": {
           "heading": "SSYS-056 - Pip Parts And One Editor",
           "heading_level": 3,
-          "heading_line": 5348,
-          "line": 5350,
+          "heading_line": 5350,
+          "line": 5352,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37796,8 +37796,8 @@
         "source_location": {
           "heading": "SSYS-057 - Status Bar Numbers Or Words",
           "heading_level": 3,
-          "heading_line": 5471,
-          "line": 5473,
+          "heading_line": 5473,
+          "line": 5475,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37807,8 +37807,8 @@
         "source_location": {
           "heading": "SSYS-058 - Storage Health, Free Up Space And Backup Status In Settings",
           "heading_level": 3,
-          "heading_line": 5539,
-          "line": 5541,
+          "heading_line": 5541,
+          "line": 5543,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37829,8 +37829,8 @@
         "source_location": {
           "heading": "SSYS-060 - Single Writers, Following Copies, Join And History",
           "heading_level": 3,
-          "heading_line": 1668,
-          "line": 1670,
+          "heading_line": 1670,
+          "line": 1672,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37840,8 +37840,8 @@
         "source_location": {
           "heading": "SSYS-061 - Manager Home, Reach, Project Switches And Whole Versions",
           "heading_level": 3,
-          "heading_line": 1782,
-          "line": 1784,
+          "heading_line": 1784,
+          "line": 1786,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37851,8 +37851,8 @@
         "source_location": {
           "heading": "SSYS-062 - Detached Layered Copy And Destination Account Readiness",
           "heading_level": 3,
-          "heading_line": 1868,
-          "line": 1870,
+          "heading_line": 1870,
+          "line": 1872,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37862,8 +37862,8 @@
         "source_location": {
           "heading": "SSYS-063 - Changed, Origin Details, Targeted Edits And Undo",
           "heading_level": 3,
-          "heading_line": 1984,
-          "line": 1986,
+          "heading_line": 1986,
+          "line": 1988,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37873,8 +37873,8 @@
         "source_location": {
           "heading": "SSYS-065 - Agent Targets, Limited Devices, Onboarding And Updated Defaults",
           "heading_level": 3,
-          "heading_line": 2177,
-          "line": 2179,
+          "heading_line": 2179,
+          "line": 2181,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37884,8 +37884,8 @@
         "source_location": {
           "heading": "SSYS-076 - Settings Route Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 5601,
-          "line": 5603,
+          "heading_line": 5603,
+          "line": 5605,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -37895,8 +37895,8 @@
         "source_location": {
           "heading": "SSYS-077 - One Model Defaults List And Retired Input Handling",
           "heading_level": 3,
-          "heading_line": 5826,
-          "line": 5828,
+          "heading_line": 5828,
+          "line": 5830,
           "path": "Plans/Settings_System.md"
         }
       },
@@ -48116,7 +48116,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "df0c873864d9cdf4863687059e77277d268cfa2ece178784742e5e2f191a8f2e"
+        "recomputed_sha256": "bc6851d79117c4cf0d4035671ed499d6038bd147341837f03a5b00d6573a1019"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

@@ -662,6 +662,81 @@ def pause_transition(before, desired, *, server_id, actor_ref, actor_kind, chang
     return after
 
 
+def project_policy_edit(record, corpus, pack, case):
+    """Model an authorized edit of the versioned topology policy fixture."""
+    from pm_settings_layering import effective_placement_preset
+
+    base = 'Plans/work_placement_policy.schema.json#/$defs/'
+    source = next((source for source in pack['projects_refresh_cases']
+                   if source['case_id'] == case['stored_policy_case_id']), None)
+    if source is None or not corpus.validator(base + 'project_policy').is_valid(source['record']):
+        raise ValueError('missing or invalid stored Project policy fixture')
+
+    changes = case['requested_changes']
+    if changes.keys() - {'requested_mode', 'default_computer', 'allowed_computers',
+                         'allowed_computers_policy', 'preset_override'}:
+        return 'refuse'
+    saved = {**source['record'], **changes}
+    saved.setdefault('allowed_computers_policy', 'explicit')
+    if 'preset_override' not in changes:
+        saved['preset_override'] = effective_placement_preset(saved['preset_override'])
+    if not corpus.validator(base + 'active_project_policy').is_valid(saved):
+        return 'refuse'
+    return 'matches' if saved == record else 'mismatch'
+
+
+def placement_outcome(predicate, record, corpus, pack, case):
+    """Replay reviewed fixture facts without authenticating native evidence."""
+    if predicate == 'placement.project_policy_edit':
+        return project_policy_edit(record, corpus, pack, case)
+    if predicate == 'placement.project_allowed_policy_read':
+        return record.get('allowed_computers_policy', 'explicit')
+    if predicate == 'placement.project_allowed_after_confirmation':
+        allowed = list(record['allowed_computers'])
+        candidate = case['later_computer']
+        if (record['allowed_computers_policy'] == 'all_my_computers'
+                and candidate['verified_confirmation_with_current_authority'] and candidate['id'] not in allowed):
+            allowed.append(candidate['id'])
+        return allowed
+    if predicate == 'placement.paid_classification':
+        facts = case['paid_facts']
+        own_value = facts['own_value']
+        paid = own_value if own_value is not None else {'cloud': True, 'non_cloud': False}.get(
+            facts['verified_claim_route'])
+        if paid is not record:
+            raise ValueError('cost classification does not match the recorded value')
+        return paid
+    if predicate == 'placement.new_claim_activity':
+        facts = case['claim_facts']
+        ask = facts['interactive'] and facts['previously_claimed_work_computers'] > 0
+        choice = 'carry_on'
+        if facts['interactive']:
+            choice = 'hands_off' if ask else 'use_it_less'
+        return {'choice_matches': choice == record, 'ask': ask}
+    if predicate == 'placement.hands_off_available':
+        for session in case['screen_sessions']:
+            if session['verified_locked']:
+                continue
+            seconds = session['seconds_without_human_input']
+            if (seconds is None or seconds < 600
+                    or set(session['active_signal_origins']) - {'puppet_master'}):
+                return False
+        return True
+    if predicate == 'placement.quiet_check_admitted':
+        facts = case['quiet_facts']
+        stall = facts['verified_five_minute_cpu_stall']
+        ratio = facts['verified_five_minute_runnable_ratio']
+        quiet = stall < 0.05 if stall is not None else ratio is not None and ratio < 1
+        return facts['isolation_lease'] and quiet
+    if predicate == 'placement.source_locality_measure':
+        facts = case['source_facts']
+        observation = {True: 'verified_present', False: 'verified_missing', None: 'unknown'}[
+            facts['verified_present_at_start']]
+        measure = int(observation == 'verified_present') if facts['current_source_ready'] else None
+        return {'observation_matches': observation == record, 'measure': measure}
+    raise ValueError('unknown placement predicate: ' + predicate)
+
+
 def semantic_outcome(predicate, record, corpus, pack, case):
     """Evaluate static cases. The returned outcome never admits native sources."""
     if predicate in ('bindings.selected_request', 'bindings.selected_result'):
@@ -678,6 +753,8 @@ def semantic_outcome(predicate, record, corpus, pack, case):
         rows = {r['id']: r for r in corpus.document('Plans/settings_inventory.json')['settings']}
         rule = next(r for r in case['semantic_checks'] if r['predicate_id'] == predicate)
         return settings_predicate(predicate, record, rows, rule['expected'])
+    if predicate.startswith('placement.'):
+        return placement_outcome(predicate, record, corpus, pack, case)
     if predicate.startswith(('project.', 'scm.', 'backup.')):
         from pm_project_forge_contract import setup_scenario_outcome
         return setup_scenario_outcome(predicate, record)

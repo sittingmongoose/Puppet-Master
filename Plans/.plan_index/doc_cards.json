@@ -8232,7 +8232,7 @@
         "DL-2605",
         "DL-2606",
         "DL-2607",
-        "DL-2608"
+        "DL-2613"
       ],
       "reasoning_tiers": [
         "high",
@@ -8443,7 +8443,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "cc1e405e7b3a8f4782283fa5155e9aafeb355a07d3e5e3904657511d08d82b82",
+      "sha256": "6c4e9f6679e85d14729b8d24d5014674564441c34dbed6759a1ba9a45ff1b543",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1013
@@ -20571,7 +20571,7 @@
         "future shared Rust interface model and sole owner services; no implementation claimed",
         "future typed Settings owner projections"
       ],
-      "line_count": 5889,
+      "line_count": 5891,
       "path": "Plans/Settings_System.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -20696,7 +20696,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "855f01657ed6e1fc43fdaf169df555eb90a01d56ffe9a9a753d1117856956c41",
+      "sha256": "3f064428b6e00a7b23007b5329dabc407b7a64599d44024ad676fc68ba4a250c",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -20871,7 +20871,7 @@
         "future owner-local UI controllers",
         "tests"
       ],
-      "line_count": 3607,
+      "line_count": 3612,
       "path": "Plans/Shared_Integration_Runtime.md",
       "plan_unit_count": 58,
       "plan_unit_ids": [
@@ -20996,7 +20996,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "938a4950ce6a1f27e475a591fa11ccbe189c6601efab01180f286ae33aa3e249",
+      "sha256": "9737f10ae16cb54bda0aebc5b8a67ad62237f7e2c6648ed6a66025ca93c28a22",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -25333,7 +25333,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T06:35:52Z",
+  "generated_at_utc": "2026-12-02T07:15:58Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

@@ -136,6 +136,11 @@ def snapshot_failures(record, rows):
     return errors
 
 
+def effective_placement_preset(stored):
+    """Read the retired preset for new placement without changing stored history."""
+    return 'balanced' if stored == 'keep_my_computer_free' else stored
+
+
 def resolve_setting(row, own_values, *, os_reduce_motion=False):
     layering = row['layering']
     levels = layering['may_differ_by']
@@ -144,6 +149,8 @@ def resolve_setting(row, own_values, *, os_reduce_motion=False):
     values = [own_values[level] for level in ('everywhere', 'computer', 'device', 'project')
               if level in levels and own_values.get(level) is not None]
     requested = values[-1] if values else row['default']
+    if row['id'] == 'code.execution.auto-preset':
+        return effective_placement_preset(requested)
     combine = layering['combine']
     if combine == 'computer_ceiling':
         if not values:
