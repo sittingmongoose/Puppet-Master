@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T07:20:54Z",
+  "generated_at_utc": "2026-12-02T07:45:12Z",
   "gui_related_units": {
     "count": 3948,
     "units": [
@@ -34188,8 +34188,8 @@
         "source_location": {
           "heading": "SIR-027 - Installation Ownership Extension Commands",
           "heading_level": 3,
-          "heading_line": 1528,
-          "line": 1530,
+          "heading_line": 1531,
+          "line": 1533,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34199,8 +34199,8 @@
         "source_location": {
           "heading": "SIR-028 - Local Action And Compatibility Normalization Boundary",
           "heading_level": 3,
-          "heading_line": 1557,
-          "line": 1559,
+          "heading_line": 1560,
+          "line": 1562,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34210,8 +34210,8 @@
         "source_location": {
           "heading": "SIR-029 - Shared Connection Sole Future Handlers",
           "heading_level": 3,
-          "heading_line": 1590,
-          "line": 1592,
+          "heading_line": 1593,
+          "line": 1595,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34221,8 +34221,8 @@
         "source_location": {
           "heading": "SIR-030 - Central Sole Future Handler Bindings",
           "heading_level": 3,
-          "heading_line": 1632,
-          "line": 1634,
+          "heading_line": 1635,
+          "line": 1637,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34232,8 +34232,8 @@
         "source_location": {
           "heading": "SIR-031 - DRY Expansion Compatibility And Local-Action Materialization",
           "heading_level": 3,
-          "heading_line": 1683,
-          "line": 1685,
+          "heading_line": 1686,
+          "line": 1688,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34243,8 +34243,8 @@
         "source_location": {
           "heading": "SIR-032 - Post-Integration Shared Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 1792,
-          "line": 1794,
+          "heading_line": 1795,
+          "line": 1797,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34254,8 +34254,8 @@
         "source_location": {
           "heading": "SIR-034 - Backup Shared Primitives And Common External-Effect Envelope",
           "heading_level": 3,
-          "heading_line": 1897,
-          "line": 1899,
+          "heading_line": 1900,
+          "line": 1902,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34265,8 +34265,8 @@
         "source_location": {
           "heading": "SIR-035 - ConnectionDraft Lifecycle And ACT-148..153 Reconciliation",
           "heading_level": 3,
-          "heading_line": 1964,
-          "line": 1966,
+          "heading_line": 1967,
+          "line": 1969,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34276,8 +34276,8 @@
         "source_location": {
           "heading": "SIR-040 - Staged Native Startup And Selected-Surface Hydration",
           "heading_level": 3,
-          "heading_line": 2224,
-          "line": 2226,
+          "heading_line": 2227,
+          "line": 2229,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34287,8 +34287,8 @@
         "source_location": {
           "heading": "SIR-041 - Hot Warm Cold Residency And Bounded Representations",
           "heading_level": 3,
-          "heading_line": 2255,
-          "line": 2257,
+          "heading_line": 2258,
+          "line": 2260,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -34298,8 +34298,8 @@
         "source_location": {
           "heading": "SIR-056 - Where Work Runs: Auto, Pins And Safe Reassignment",
           "heading_level": 3,
-          "heading_line": 3382,
-          "line": 3384,
+          "heading_line": 3385,
+          "line": 3387,
           "path": "Plans/Shared_Integration_Runtime.md"
         }
       },
@@ -48116,7 +48116,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "bc6851d79117c4cf0d4035671ed499d6038bd147341837f03a5b00d6573a1019"
+        "recomputed_sha256": "555f5a9fc90623e68440cd74235d57eb4cfb8fc434a3a7dadbfc03117f790c61"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

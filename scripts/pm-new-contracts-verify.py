@@ -394,6 +394,91 @@ def offline_schema_registry() -> Registry:
     return registry
 
 
+def validate_project_policy_saves(
+    spec: dict[str, Any], command: dict[str, Any], schema: dict[str, Any], registry: Registry,
+) -> tuple[list[dict[str, Any]], Counter[str]]:
+    """Replay the request, settlement and placement readback using static owner facts."""
+    from pm_projects_refresh_contracts import allowed_computers_after_confirmation
+
+    validators = {
+        field: validator_for(schema, {"$ref": f"#/$defs/{command[f'{field}_schema_def']}"}, registry)
+        for field in ("request", "result", "error")
+    }
+    placement = load_json(ROOT / "Plans/work_placement_policy_fixtures.json")
+    placement_cases = {case["case_id"]: case for case in placement["projects_refresh_cases"]}
+    binding = spec["current_binding"]
+    findings: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter()
+    choices: list[str] = []
+    starting_ids: set[tuple[str, ...]] = set()
+    effective_refs: set[str] = set()
+    for case in spec["cases"]:
+        counts["project_policy_save_cases_checked"] += 1
+        try:
+            request = remove_paths(
+                dotted_patch(command["request"], case.get("request_patch", {})),
+                case.get("request_remove", []),
+            )
+            refusal = None
+            if not validators["request"].is_valid(request):
+                refusal = "invalid_request"
+            elif (request["target_refs"]["project_topology_ref"] != binding["project_topology_ref"]
+                  or request["project_policy"]["project_id"] != binding["project_id"]):
+                refusal = "identity_mismatch"
+            elif (request["expected_owner_generation"] != binding["policy_generation"]
+                  or request["expected_topology_generation"] != binding["topology_generation"]):
+                refusal = "stale_generation"
+
+            if "error_patch" in case:
+                error = dotted_patch(command["error"], case["error_patch"], require_existing=True)
+                if (not validators["error"].is_valid(error) or error["code"] != refusal
+                        or error["effect_state"] != "known_not_applied"
+                        or error["request_id"] != request["request_id"]
+                        or error["return_settlement"]["return_context_ref"] != request["return_context_ref"]):
+                    raise ValueError("refusal did not settle the exact request without effects")
+                counts["project_policy_save_refusals_verified"] += 1
+                continue
+
+            if refusal is not None:
+                raise ValueError(f"expected a settled save, got {refusal}")
+            result = dotted_patch(command["result"], case.get("result_patch", {}), require_existing=True)
+            readback = case["readback"]
+            if (not validators["result"].is_valid(result) or result["outcome"] != "succeeded"
+                    or result["operation_generation"] != result["observed_operation_generation"]
+                    or result["request_id"] != request["request_id"]
+                    or result["invocation_id"] != request["invocation_id"]
+                    or result["return_settlement"]["return_context_ref"] != request["return_context_ref"]
+                    or result["requested_state"] != case["requested_state_ref"]
+                    or result["effective_state"] != readback["state_ref"]
+                    or result["owner_generation"] != readback["policy_generation"]
+                    or result["topology_generation"] != readback["topology_generation"]
+                    or readback["policy_generation"] <= binding["policy_generation"]
+                    or readback["topology_generation"] < binding["topology_generation"]):
+                raise ValueError("settlement did not identify the reviewed request and committed revision")
+
+            placement_case = placement_cases[readback["placement_case_id"]]
+            saved = placement_case["record"]
+            if saved != request["project_policy"]:
+                raise ValueError("the policy read back differs from the exact reviewed value")
+            later_computer = placement_case["later_computer"]
+            if (not later_computer["verified_confirmation_with_current_authority"]
+                    or later_computer["id"] in saved["allowed_computers"]
+                    or allowed_computers_after_confirmation(saved, later_computer)
+                    != case["expected_allowed_after_confirmation"]):
+                raise ValueError("verified later Computer membership differs from the expected result")
+            choices.append(saved["allowed_computers_policy"])
+            starting_ids.add(tuple(saved["allowed_computers"]))
+            effective_refs.add(readback["state_ref"])
+            counts["project_policy_save_readbacks_verified"] += 1
+        except (KeyError, TypeError, ValueError) as exc:
+            findings.append({"code": "project_policy_save_fixture_failed", "case": case.get("id"), "detail": str(exc)})
+
+    if (sorted(choices) != ["all_my_computers", "explicit"] or len(effective_refs) != 2
+            or len(starting_ids) != 1 or len(next(iter(starting_ids))) != 2):
+        findings.append({"code": "project_policy_save_choice_pair_missing"})
+    return findings, counts
+
+
 def validate_expansion_fixture_pack(registry: Registry) -> tuple[list[dict[str, Any]], Counter[str]]:
     """Validate the DRY expansion owner and every owner-local compatibility ref."""
 
@@ -524,6 +609,16 @@ def validate_expansion_fixture_pack(registry: Registry) -> tuple[list[dict[str, 
                     counts["owner_compat_command_records_valid"] += 1
                 else:
                     findings.append({"code": "owner_compat_command_record_invalid", "owner_schema": owner_rel, "command_id": command_id, "definition": definition_name})
+
+        if command_id == "cmd.project.execution_policy.set":
+            try:
+                policy_findings, policy_counts = validate_project_policy_saves(
+                    fixtures["project_policy_save_cases"], case, schema, registry,
+                )
+            except (KeyError, OSError, TypeError, ValueError) as exc:
+                policy_findings, policy_counts = [{"code": "project_policy_save_fixtures_invalid", "detail": str(exc)}], Counter()
+            findings.extend(policy_findings)
+            counts.update(policy_counts)
 
     if len(command_ids) != len(set(command_ids)):
         findings.append({"code": "expansion_duplicate_command_ids"})

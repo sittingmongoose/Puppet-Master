@@ -685,6 +685,14 @@ def project_policy_edit(record, corpus, pack, case):
     return 'matches' if saved == record else 'mismatch'
 
 
+def allowed_computers_after_confirmation(record, candidate):
+    allowed = list(record['allowed_computers'])
+    if (record['allowed_computers_policy'] == 'all_my_computers'
+            and candidate['verified_confirmation_with_current_authority'] and candidate['id'] not in allowed):
+        allowed.append(candidate['id'])
+    return allowed
+
+
 def placement_outcome(predicate, record, corpus, pack, case):
     """Replay reviewed fixture facts without authenticating native evidence."""
     if predicate == 'placement.project_policy_edit':
@@ -692,12 +700,7 @@ def placement_outcome(predicate, record, corpus, pack, case):
     if predicate == 'placement.project_allowed_policy_read':
         return record.get('allowed_computers_policy', 'explicit')
     if predicate == 'placement.project_allowed_after_confirmation':
-        allowed = list(record['allowed_computers'])
-        candidate = case['later_computer']
-        if (record['allowed_computers_policy'] == 'all_my_computers'
-                and candidate['verified_confirmation_with_current_authority'] and candidate['id'] not in allowed):
-            allowed.append(candidate['id'])
-        return allowed
+        return allowed_computers_after_confirmation(record, case['later_computer'])
     if predicate == 'placement.paid_classification':
         facts = case['paid_facts']
         own_value = facts['own_value']

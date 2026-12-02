@@ -165509,7 +165509,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T07:15:58Z",
+  "generated_at_utc": "2026-12-02T07:39:15Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -295418,8 +295418,8 @@
       "source_location": {
         "heading": "SIR-027 - Installation Ownership Extension Commands",
         "heading_level": 3,
-        "heading_line": 1528,
-        "line": 1530,
+        "heading_line": 1531,
+        "line": 1533,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295435,8 +295435,8 @@
       "source_location": {
         "heading": "SIR-028 - Local Action And Compatibility Normalization Boundary",
         "heading_level": 3,
-        "heading_line": 1557,
-        "line": 1559,
+        "heading_line": 1560,
+        "line": 1562,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295452,8 +295452,8 @@
       "source_location": {
         "heading": "SIR-029 - Shared Connection Sole Future Handlers",
         "heading_level": 3,
-        "heading_line": 1590,
-        "line": 1592,
+        "heading_line": 1593,
+        "line": 1595,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295469,8 +295469,8 @@
       "source_location": {
         "heading": "SIR-030 - Central Sole Future Handler Bindings",
         "heading_level": 3,
-        "heading_line": 1632,
-        "line": 1634,
+        "heading_line": 1635,
+        "line": 1637,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295486,8 +295486,8 @@
       "source_location": {
         "heading": "SIR-031 - DRY Expansion Compatibility And Local-Action Materialization",
         "heading_level": 3,
-        "heading_line": 1683,
-        "line": 1685,
+        "heading_line": 1686,
+        "line": 1688,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295503,8 +295503,8 @@
       "source_location": {
         "heading": "SIR-032 - Post-Integration Shared Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 1792,
-        "line": 1794,
+        "heading_line": 1795,
+        "line": 1797,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295520,8 +295520,8 @@
       "source_location": {
         "heading": "SIR-033 - Post-Integration Auth Candidate Normalization",
         "heading_level": 3,
-        "heading_line": 1863,
-        "line": 1865,
+        "heading_line": 1866,
+        "line": 1868,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295537,8 +295537,8 @@
       "source_location": {
         "heading": "SIR-034 - Backup Shared Primitives And Common External-Effect Envelope",
         "heading_level": 3,
-        "heading_line": 1897,
-        "line": 1899,
+        "heading_line": 1900,
+        "line": 1902,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295554,8 +295554,8 @@
       "source_location": {
         "heading": "SIR-035 - ConnectionDraft Lifecycle And ACT-148..153 Reconciliation",
         "heading_level": 3,
-        "heading_line": 1964,
-        "line": 1966,
+        "heading_line": 1967,
+        "line": 1969,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295571,8 +295571,8 @@
       "source_location": {
         "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2032,
-        "line": 2040,
+        "heading_line": 2035,
+        "line": 2043,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295588,8 +295588,8 @@
       "source_location": {
         "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2032,
-        "line": 2075,
+        "heading_line": 2035,
+        "line": 2078,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295605,8 +295605,8 @@
       "source_location": {
         "heading": "SIR-038 - Compaction Completion Replay Binding",
         "heading_level": 3,
-        "heading_line": 2125,
-        "line": 2127,
+        "heading_line": 2128,
+        "line": 2130,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295622,8 +295622,8 @@
       "source_location": {
         "heading": "SIR-039 - Adaptive Physical-Core And Multi-Resource Admission",
         "heading_level": 3,
-        "heading_line": 2193,
-        "line": 2195,
+        "heading_line": 2196,
+        "line": 2198,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295639,8 +295639,8 @@
       "source_location": {
         "heading": "SIR-040 - Staged Native Startup And Selected-Surface Hydration",
         "heading_level": 3,
-        "heading_line": 2224,
-        "line": 2226,
+        "heading_line": 2227,
+        "line": 2229,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295656,8 +295656,8 @@
       "source_location": {
         "heading": "SIR-041 - Hot Warm Cold Residency And Bounded Representations",
         "heading_level": 3,
-        "heading_line": 2255,
-        "line": 2257,
+        "heading_line": 2258,
+        "line": 2260,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295673,8 +295673,8 @@
       "source_location": {
         "heading": "SIR-042 - Full Thread Typed Result Binding And Central Response Projection",
         "heading_level": 3,
-        "heading_line": 2291,
-        "line": 2293,
+        "heading_line": 2294,
+        "line": 2296,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295690,8 +295690,8 @@
       "source_location": {
         "heading": "SIR-043 - Profile-First Optimization And Portable Kernels",
         "heading_level": 3,
-        "heading_line": 2163,
-        "line": 2165,
+        "heading_line": 2166,
+        "line": 2168,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295707,8 +295707,8 @@
       "source_location": {
         "heading": "SIR-044 - Original create-command outcome delegated custody",
         "heading_level": 3,
-        "heading_line": 2327,
-        "line": 2329,
+        "heading_line": 2330,
+        "line": 2332,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295724,8 +295724,8 @@
       "source_location": {
         "heading": "SIR-045 — Original delete-command delegated custody",
         "heading_level": 3,
-        "heading_line": 2509,
-        "line": 2511,
+        "heading_line": 2512,
+        "line": 2514,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295741,8 +295741,8 @@
       "source_location": {
         "heading": "Original Home command outcome custody",
         "heading_level": 3,
-        "heading_line": 2405,
-        "line": 2422,
+        "heading_line": 2408,
+        "line": 2425,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295758,8 +295758,8 @@
       "source_location": {
         "heading": "SIR-047 - Original Legal Hold Pending And Terminal Delegated Custody",
         "heading_level": 3,
-        "heading_line": 2597,
-        "line": 2599,
+        "heading_line": 2600,
+        "line": 2602,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295775,8 +295775,8 @@
       "source_location": {
         "heading": "SIR-048 - Original Goal start pending and terminal source custody",
         "heading_level": 2,
-        "heading_line": 2680,
-        "line": 2682,
+        "heading_line": 2683,
+        "line": 2685,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295792,8 +295792,8 @@
       "source_location": {
         "heading": "SIR-049 - Original Goal Update Capture And Immutable Terminal Join",
         "heading_level": 3,
-        "heading_line": 2759,
-        "line": 2760,
+        "heading_line": 2762,
+        "line": 2763,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295809,8 +295809,8 @@
       "source_location": {
         "heading": "SIR-050 - Original Cancel acknowledgement terminal and replay",
         "heading_level": 3,
-        "heading_line": 2840,
-        "line": 2842,
+        "heading_line": 2843,
+        "line": 2845,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295826,8 +295826,8 @@
       "source_location": {
         "heading": "SIR-051 - Original bound Plan acknowledgement, terminal and retained replay custody",
         "heading_level": 3,
-        "heading_line": 2910,
-        "line": 2932,
+        "heading_line": 2913,
+        "line": 2935,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295843,8 +295843,8 @@
       "source_location": {
         "heading": "SIR-052 - Original Workflow cancellation acceptance, terminal and retained replay",
         "heading_level": 3,
-        "heading_line": 2986,
-        "line": 3008,
+        "heading_line": 2989,
+        "line": 3011,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295860,8 +295860,8 @@
       "source_location": {
         "heading": "SIR-053 - Explicit private Workflow cancellation inspector selection",
         "heading_level": 3,
-        "heading_line": 3081,
-        "line": 3091,
+        "heading_line": 3084,
+        "line": 3094,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295877,8 +295877,8 @@
       "source_location": {
         "heading": "SIR-054 - Process Facts And Server Resource Projection",
         "heading_level": 3,
-        "heading_line": 3165,
-        "line": 3167,
+        "heading_line": 3168,
+        "line": 3170,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295894,8 +295894,8 @@
       "source_location": {
         "heading": "SIR-055 - Application Execution Custody Attribution And Fairness",
         "heading_level": 3,
-        "heading_line": 3267,
-        "line": 3269,
+        "heading_line": 3270,
+        "line": 3272,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295911,8 +295911,8 @@
       "source_location": {
         "heading": "SIR-056 - Where Work Runs: Auto, Pins And Safe Reassignment",
         "heading_level": 3,
-        "heading_line": 3382,
-        "line": 3384,
+        "heading_line": 3385,
+        "line": 3387,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295928,8 +295928,8 @@
       "source_location": {
         "heading": "SIR-1120 - Original approved exception invocation and immutable result",
         "heading_level": 3,
-        "heading_line": 3336,
-        "line": 3338,
+        "heading_line": 3339,
+        "line": 3341,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295945,8 +295945,8 @@
       "source_location": {
         "heading": "SIR-1130 - Goal update approval source and result joins",
         "heading_level": 3,
-        "heading_line": 3503,
-        "line": 3505,
+        "heading_line": 3506,
+        "line": 3508,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295962,8 +295962,8 @@
       "source_location": {
         "heading": "SIR-1131 - Goal cancellation migration of original pending command custody",
         "heading_level": 3,
-        "heading_line": 3558,
-        "line": 3560,
+        "heading_line": 3561,
+        "line": 3563,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",

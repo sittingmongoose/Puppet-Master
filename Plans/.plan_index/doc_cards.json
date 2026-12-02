@@ -20871,7 +20871,7 @@
         "future owner-local UI controllers",
         "tests"
       ],
-      "line_count": 3612,
+      "line_count": 3615,
       "path": "Plans/Shared_Integration_Runtime.md",
       "plan_unit_count": 58,
       "plan_unit_ids": [
@@ -20996,7 +20996,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "9737f10ae16cb54bda0aebc5b8a67ad62237f7e2c6648ed6a66025ca93c28a22",
+      "sha256": "897147abf61fea39156be34336920b27dbe210489573fde0e9036649bf13708d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -25333,7 +25333,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T07:15:58Z",
+  "generated_at_utc": "2026-12-02T07:39:15Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

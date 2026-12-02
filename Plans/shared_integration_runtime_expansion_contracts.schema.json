@@ -282,6 +282,9 @@
         "parameters": {
           "$ref": "#/$defs/SafeParameters"
         },
+        "project_policy": {
+          "$ref": "https://puppetmaster.local/schemas/work_placement_policy/1.0.0/work_placement_policy.schema.json#/$defs/active_project_policy"
+        },
         "confirmation_ref": {
           "$ref": "#/$defs/NullableSafeRef"
         },
@@ -309,6 +312,15 @@
         },
         "requested_at_utc": {
           "$ref": "#/$defs/Timestamp"
+        }
+      },
+      "dependentSchemas": {
+        "project_policy": {
+          "properties": {
+            "command_id": {
+              "const": "cmd.project.execution_policy.set"
+            }
+          }
         }
       }
     },
@@ -2195,6 +2207,35 @@
           "properties": {
             "record_kind": {
               "const": "project_topology_command_request"
+            }
+          },
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "cmd.project.execution_policy.set"
+              }
+            },
+            "required": [
+              "command_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "project_policy"
+            ],
+            "properties": {
+              "target_refs": {
+                "required": [
+                  "project_topology_ref"
+                ]
+              },
+              "parameters": {
+                "properties": {
+                  "project_policy": false,
+                  "allowed_computers_policy": false,
+                  "allowed_computers": false
+                }
+              }
             }
           }
         }

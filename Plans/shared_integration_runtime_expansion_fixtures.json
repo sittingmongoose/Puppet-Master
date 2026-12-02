@@ -5093,7 +5093,7 @@
       "packet_source_ref": "PM_Server_First_Backbone_Delivery_Bundle_FINAL_WAN_MVP_2026-08-14/PM_Server_First_Backbone_Implementation_Packet_FINAL_WAN_MVP_2026-08-14.zip.contents/PM_Server_First_Backbone_Implementation_Packet_FINAL_WAN_MVP_2026-08-14/machine/command_census.json:1242",
       "packet_source_sha256": "f9be848f2cb80eaf5e05df338392279b454e5c23d4b7fc4be6ed32326c87064b",
       "command_id": "cmd.project.execution_policy.set",
-      "intended_semantics": "Set the exact Project execution policy value under current identity, topology, policy, and generation fences.",
+      "intended_semantics": "Set the reviewed Project policy, including the allowed-Computer choice and IDs, under current Project identity, policy generation, and topology generation.",
       "canonical_owner": "Plans/Shared_Integration_Runtime.md",
       "owner_component": "ProjectHostBinding/SourceLocationRegistry",
       "schema_family": "project_topology",
@@ -5126,11 +5126,24 @@
         "expected_owner_generation": 7,
         "expected_topology_generation": 11,
         "target_refs": {
-          "project_topology_ref": "target:project-execution-policy-set"
+          "project_topology_ref": "topology:project-a"
         },
         "parameters": {
           "reason_ref": "reason:project-execution-policy-set",
           "force": false
+        },
+        "project_policy": {
+          "schema_id": "pm.work_placement.project_policy.v1",
+          "schema_version": "1.0.0",
+          "project_id": "project-a",
+          "requested_mode": "auto",
+          "default_computer": "host-a",
+          "allowed_computers": [
+            "host-a",
+            "host-b"
+          ],
+          "allowed_computers_policy": "explicit",
+          "preset_override": null
         },
         "confirmation_ref": null,
         "raw_secret_material_present": false,
@@ -5148,8 +5161,8 @@
         "request_id": "req:project-execution-policy-set",
         "invocation_id": "inv:project-execution-policy-set",
         "outcome": "succeeded",
-        "requested_state": "state:requested-execution_policy_set",
-        "effective_state": "state:effective-execution_policy_set",
+        "requested_state": "policy:project-a:explicit:reviewed",
+        "effective_state": "policy:project-a:explicit:8",
         "owner_generation": 8,
         "topology_generation": 12,
         "operation_generation": 1,
@@ -6569,6 +6582,80 @@
       }
     }
   ],
+  "project_policy_save_cases": {
+    "current_binding": {
+      "project_topology_ref": "topology:project-a",
+      "project_id": "project-a",
+      "policy_generation": 7,
+      "topology_generation": 11
+    },
+    "cases": [
+      {
+        "id": "project_policy_explicit_save_and_readback",
+        "requested_state_ref": "policy:project-a:explicit:reviewed",
+        "readback": {
+          "state_ref": "policy:project-a:explicit:8",
+          "policy_generation": 8,
+          "topology_generation": 12,
+          "placement_case_id": "placement-project-allowed-policy-save-reopen-explicit"
+        },
+        "expected_allowed_after_confirmation": ["host-a", "host-b"]
+      },
+      {
+        "id": "project_policy_all_my_computers_save_and_readback",
+        "request_patch": {
+          "project_policy.allowed_computers_policy": "all_my_computers"
+        },
+        "result_patch": {
+          "requested_state": "policy:project-a:all-my-computers:reviewed",
+          "effective_state": "policy:project-a:all-my-computers:8"
+        },
+        "requested_state_ref": "policy:project-a:all-my-computers:reviewed",
+        "readback": {
+          "state_ref": "policy:project-a:all-my-computers:8",
+          "policy_generation": 8,
+          "topology_generation": 12,
+          "placement_case_id": "placement-project-allowed-policy-save-reopen-all_my_computers"
+        },
+        "expected_allowed_after_confirmation": ["host-a", "host-b", "host-c"]
+      },
+      {
+        "id": "project_policy_missing_value_refused",
+        "request_remove": ["project_policy"],
+        "error_patch": {"code": "invalid_request"}
+      },
+      {
+        "id": "project_policy_missing_computers_choice_refused",
+        "request_remove": ["project_policy.allowed_computers_policy"],
+        "error_patch": {"code": "invalid_request"}
+      },
+      {
+        "id": "project_policy_unknown_computers_choice_refused",
+        "request_patch": {"project_policy.allowed_computers_policy": "unknown"},
+        "error_patch": {"code": "invalid_request"}
+      },
+      {
+        "id": "project_policy_generic_computers_choice_refused",
+        "request_patch": {"parameters.allowed_computers_policy": "all_my_computers"},
+        "error_patch": {"code": "invalid_request"}
+      },
+      {
+        "id": "project_policy_wrong_project_refused",
+        "request_patch": {"project_policy.project_id": "project-b"},
+        "error_patch": {"code": "identity_mismatch"}
+      },
+      {
+        "id": "project_policy_stale_policy_generation_refused",
+        "request_patch": {"expected_owner_generation": 6},
+        "error_patch": {"code": "stale_generation"}
+      },
+      {
+        "id": "project_policy_stale_topology_generation_refused",
+        "request_patch": {"expected_topology_generation": 10},
+        "error_patch": {"code": "stale_generation"}
+      }
+    ]
+  },
   "local_action_cases": [
     {
       "row_index": 7,
