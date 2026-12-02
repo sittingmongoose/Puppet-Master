@@ -13036,11 +13036,13 @@ status: accepted
 owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   For each WorkNode compiled from a plan with the build-practice records, the Executor runs PWIZ-124's loop on its
-  runnable PNC-040 acceptance-item checks. Run PNC-038's bound rule fixtures under their existing contract. The journey's
+  runnable acceptance-item checks that Plans/Plan_To_Node_Compilation.md binds. Run PNC-038's bound rule fixtures
+  under their existing contract. The journey's
   completion proof is PG-062's independent replay on the joined build. EP-101 owns test binding intake, with EP-104
   and EP-106 for the existing handoff. Use PNC-013's request binding and the source-control baseline from EP-100.
 
-  For an item PNC-040 binds as not run because its required surface is unreachable, retain that result and follow
+  For an item the compile binding in Plans/Plan_To_Node_Compilation.md records as not run because its required
+  surface is unreachable, retain that result and follow
   PWIZ-117's capability blocker or exact approved verification exception. For each runnable item, write the
   requirement-derived check through the real surface before building the change. For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names. On a new surface,
@@ -13059,7 +13061,7 @@ canonical_text: >-
   and the final result and second look alongside the applicable check and evidence.
 gui_related: false
 gui_classification_reason: The loop defines runtime verification on existing surfaces and adds no visual presentation.
-depends_on: ["DL-2615", "EP-100", "EP-101", "PNC-040", "PWIZ-117", "PWIZ-124", "ATS-003"]
+depends_on: ["DL-2615", "EP-100", "EP-101", "PWIZ-117", "PWIZ-124", "ATS-003"]
 unblocks: []
 acceptance_criteria:
   - "Save a note or setting through real controls, close the app, start a fresh session and reopen the saved value. The unchanged build fails for the missing behaviour and the fixed build passes both reads. Evidence from trials with a wrong saved row, a cache-only value and a success message without a saved record each fails."
@@ -13092,7 +13094,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Plan_To_Node_Compilation.md", "Plans/Planning_Wizard.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404
 
 ### EP-3103 - Feature folders, walls and file rules during the build
 
@@ -13102,7 +13104,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
-  The Executor applies the feature layout bound by PNC-040 wherever the plan applies PWIZ-118. It keeps each feature
+  The Executor applies the feature layout that Plans/Plan_To_Node_Compilation.md binds wherever the plan applies
+  PWIZ-118. It keeps each feature
   in one folder and registers it through the product's framework. Use reserved file names for discovery only when
   that framework supplies no registration route, so adding a feature needs no central list in that case. Keep the
   walls around the parts that must stay fast. Give each piece of saved or shared state one writer. Put types both
@@ -13121,7 +13124,7 @@ canonical_text: >-
   deliverable and goes where the user asks.
 gui_related: false
 gui_classification_reason: This unit defines how the Executor applies a plan's layout and file policy to a build.
-depends_on: ["DL-2615", "PNC-040", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PG-062", "SSYS-078", "POA-002"]
+depends_on: ["DL-2615", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PG-062", "SSYS-078", "POA-002"]
 unblocks: []
 acceptance_criteria:
   - "Build a second feature in an app with framework registration, then in a fixture whose framework has no route for it. Verify the feature folders are discoverable through their respective routes and the fallback edits no central list."
@@ -13154,7 +13157,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Progression_Gates.md", "Plans/Settings_System.md", "Plans/Project_Output_Artifacts.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Project_Output_Artifacts.md#POA-002
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Project_Output_Artifacts.md#POA-002
 
 ### EP-3104 - A repeated mistake climbs to a stronger guard
 

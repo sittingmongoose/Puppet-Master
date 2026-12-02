@@ -5906,7 +5906,7 @@ canonical_text: >-
   the SSYS-009 transaction. It has no manager scope under SSYS-061. Only the user can change it through the SSYS-063
   owner-routed edit. The general agent mutation route in SSYS-065 supplies no authority for this choice. Puppet
   Master never changes it by itself (AI-070). The planning run (PWIZ-121), Executor (EP-3103) and gate (PG-062) read
-  the effective rule. The plan and its build consumers use the rule and paths bound for that work under PNC-040. A
+  the effective rule. The plan and its build consumers use the rule and paths bound for that work by Plans/Plan_To_Node_Compilation.md. A
   change affects only the selected project. The document rule remains in force independently. A user who asks for a
   document gets it.
 gui_related: true
@@ -5944,4 +5944,4 @@ negative_constraints:
 owner_hints: ["Plans/Settings_System.md", "Plans/Planning_Wizard.md", "Plans/Executor_Protocol.md", "Plans/Progression_Gates.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Settings_System.md#SSYS-001, ContractName:Plans/Settings_System.md#SSYS-002, ContractName:Plans/Settings_System.md#SSYS-004, ContractName:Plans/Settings_System.md#SSYS-005, ContractName:Plans/Settings_System.md#SSYS-009, ContractName:Plans/Settings_System.md#SSYS-059, ContractName:Plans/Settings_System.md#SSYS-060, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/Settings_System.md#SSYS-063, ContractName:Plans/Settings_System.md#SSYS-065, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Executor_Protocol.md#EP-3103, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Settings_System.md#SSYS-001, ContractName:Plans/Settings_System.md#SSYS-002, ContractName:Plans/Settings_System.md#SSYS-004, ContractName:Plans/Settings_System.md#SSYS-005, ContractName:Plans/Settings_System.md#SSYS-009, ContractName:Plans/Settings_System.md#SSYS-059, ContractName:Plans/Settings_System.md#SSYS-060, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/Settings_System.md#SSYS-063, ContractName:Plans/Settings_System.md#SSYS-065, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Executor_Protocol.md#EP-3103, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Architecture_Invariants.md#AI-070, ContractName:Plans/Plan_To_Node_Compilation.md
