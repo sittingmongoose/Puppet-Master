@@ -63,8 +63,6 @@ def check():
     # (see scripts/pm-touch-closure-verify.py production_wiring_entry_count).
     # 2026-11-30 thin-spec TS-Q6: +1 production-intent row (1338 -> 1339),
     # catalog.backup_history_complete for the minted cmd.backup.history.complete.
-    # 2026-12-01 DL-2612 / TS-CON4: +1 production-intent row (1339 -> 1340),
-    # catalog.git_worktree_cleanup_assistant for cmd.git.worktree.cleanup_assistant.
     require(len(read("Wiring_Matrix.production.json")["entries"]) == 1340, "QA2/DL-270 plus refresh plus DL-333 less DL-335 plus DL-471 plus DL-475 plus C-FIX79 (DL-2602) plus TS-Q6 plus DL-2612 production wiring union differs")
     actor = read("glyph_catalog.json")["qa2_actor_presentation"]
     require(actor["you"]["silhouette"] == "person_alone" and not actor["you"]["marionette_cross"]
