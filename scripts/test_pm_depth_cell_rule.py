@@ -15,11 +15,14 @@ from pm_pnc019_currentness import _depth_cell_passes
 REPO = Path(__file__).resolve().parents[1]
 ASSESSMENT_PIN = "d40290457bdba327929cb21ac0f7de55131971b7"
 STORAGE_PLAN = "Plans/storage-plan.md"
+S8_ASSESSMENT = "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json"
+S8_ASSESSMENT_COMMIT = "8321d79d3b5ad9fba50f9b244e1bfb585062ba1c"
+S8_REPLACEMENT_COMMIT = "fedc623635baa65d0002cdfa4794c924118b3de8"
 
 
-@lru_cache(maxsize=4)
-def historical_file(path):
-    return subprocess.check_output(["git", "show", f"{ASSESSMENT_PIN}:{path}"], cwd=REPO)
+@lru_cache(maxsize=8)
+def historical_file(path, revision=ASSESSMENT_PIN):
+    return subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=REPO)
 
 
 class DepthCellRuleTests(unittest.TestCase):
@@ -72,6 +75,40 @@ class DepthCellRuleTests(unittest.TestCase):
                     REPO, cell, criterion=criterion, event_type=event_type, family_id=family_id,
                 ))
 
+    def check_s8_replacement(self, event_type, criterion, old_unit, old_line, unit, line, phrase):
+        assessment = json.loads(historical_file(S8_ASSESSMENT, S8_ASSESSMENT_COMMIT))
+        row, = [row for row in assessment["rows"] if row["event_type"] == event_type]
+        cell = row["cells"][criterion]
+        locator, = cell["evidence"]
+        self.assertEqual((locator["path"], locator["unit"]), (STORAGE_PLAN, old_unit))
+        self.assertEqual((locator["line_start"], locator["line_end"]), (old_line, old_line))
+        pin = assessment["reanchored_at_head"]
+        storage = historical_file(STORAGE_PLAN, pin)
+        self.assertEqual(hashlib.sha256(storage).hexdigest(), locator["file_sha256"])
+        self.assertIn(locator["quote"].encode(), storage.splitlines()[old_line - 1])
+        storage = historical_file(STORAGE_PLAN, S8_REPLACEMENT_COMMIT)
+        quote = storage.decode().splitlines()[line - 1]
+        self.assertIn(phrase, quote)
+        replacement = {
+            "path": STORAGE_PLAN, "unit": unit, "line_start": line, "line_end": line, "quote": quote,
+            "file_sha256": hashlib.sha256(storage).hexdigest(), "reanchor": {"head": S8_REPLACEMENT_COMMIT},
+        }
+        kwargs = dict(criterion=criterion, event_type=event_type, family_id=row["family_id"], assessment_revision=pin)
+        self.assertTrue(_depth_cell_passes(REPO, dict(cell, evidence=[replacement]), **kwargs))
+        self.assertFalse(_depth_cell_passes(REPO, cell, **kwargs))
+
+    def test_verified_workflow_cancellation_quote_does_not_prove_goal_blocked_replay(self):
+        self.check_s8_replacement(
+            "goal.blocked", "replay_idempotency", "SP-310", 31643,
+            "SP-429", 56370, "goal.blocked.lifecycle.v1:{D}",
+        )
+
+    def test_verified_thread_blocked_quote_is_outside_declared_goal_evidence_unit(self):
+        self.check_s8_replacement(
+            "goal.evidence_captured", "retention", "SP-431", 35458,
+            "SP-431", 56495, "RP-AUTHORITY-INDEFINITE",
+        )
+
     def test_verified_predecessor_assignment_is_a_reference(self):
         event_type = "wizard.deferred_payload.loaded"
         cell, family_id = self.historical_storage_locator(
@@ -111,6 +148,7 @@ class DepthCellRuleTests(unittest.TestCase):
         related = "Retain the receipt even when preceded by `catalog.install.failed`."
         sibling = "Only `catalog.install.failed` retains a failure receipt."
         cite = self.cite("Plans/catalog.md", f"## Catalog install custody\n{related}\n{sibling}\n"
+                         "This custody rule applies to `catalog.install.completed`.\n"
                          "## `catalog.install.completed`\nKeep the completion receipt.\n")
         self.assertTrue(self.passes(dict(cite, line_start=2, quote=related)))
         self.assertFalse(self.passes(dict(cite, line_start=3, quote=sibling)))
