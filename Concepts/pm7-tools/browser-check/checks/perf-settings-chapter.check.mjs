@@ -672,7 +672,7 @@ export const clippedRows = (rows, end) => rows.filter((r) => r.top < -1 || r.bot
 /* The page's scale is a ratio of two reads (544.578125 / 544.578), so at 100% it is 1.0000002: print it only when it is
    visibly off 1, or every unchanged cell says "app scale 1" and a real UI Scale looks like the normal case. Nothing is
    judged on it. Exported for tools/settings-chapter.selftest.mjs. */
-export const scaleNote = (scale) => (Math.abs(scale - 1) > 1e-3 ? `app scale ${Math.round(scale * 1000) / 1000}` : '');
+export const scaleNote = (scale) => (Number.isFinite(scale) && scale > 0 && Math.abs(scale - 1) > 1e-3 ? `app scale ${Math.round(scale * 1000) / 1000}` : '');
 const ARM_MORE = () => {
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
 	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), attempts: [] };

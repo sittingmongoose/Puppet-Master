@@ -105,3 +105,7 @@ test('perf settings refuses a bad look knob before opening the page', async () =
 		await assert.rejects(() => tests[name](t), /unknown look name nope/, name);
 	}
 });
+
+test('a null argument object fails by name', () => {
+	assert.throws(() => lookFilter(null), { name: 'Error', message: /^lookFilter: / });
+});

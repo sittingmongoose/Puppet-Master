@@ -1454,6 +1454,7 @@ const modeSpread = (img, rect) => {
 	assert.equal(scaleNote(1.0000002), '', 'the ratio a 100% page reads says nothing');
 	assert.equal(scaleNote(1), '', 'and neither does an exact 1');
 	assert.equal(scaleNote(undefined), '', 'nor a scale the page did not read');
+	for (const invalid of [null, 0, -1, NaN, Infinity, '1.2']) assert.equal(scaleNote(invalid), '');
 	assert.equal(scaleNote(1.2), 'app scale 1.2', 'a UI Scale of 120% is named');
 	assert.equal(scaleNote(0.8), 'app scale 0.8', 'and 80% too');
 	assert.equal(scaleNote(1.0005), '', 'and a scale within a thousandth of 1 is not a UI Scale');

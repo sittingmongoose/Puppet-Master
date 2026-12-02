@@ -18,6 +18,7 @@ const namesOf = (key, value, all) => {
 
 // One look filter for kit checks: canonical `--set looks=`, with a check's old name kept as its alias.
 export function lookFilter(args = {}, { fallback = [], legacy = [], all = LOOKS } = {}) {
+	if (args === null || typeof args !== 'object' || Array.isArray(args)) throw new Error('lookFilter: expected a look arguments object');
 	let chosen;
 	for (const key of ['looks', ...legacy]) {
 		if (args[key] === undefined || args[key] === null) continue;
