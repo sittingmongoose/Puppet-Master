@@ -2499,12 +2499,18 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
 HOLDER_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$")
 HOLDER_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 HOLDER_CLOCK_KEYS = frozenset({"time", "utc", "updated", "renewed", "timestamp", "heartbeat"})
+# What a holder rewrites while it still holds the lock: its clock, and the batch times a batch appends.
+HOLDER_PROGRESS_KEYS = HOLDER_CLOCK_KEYS | {"batch-landing", "batch-first-push"}
+# The keys that name who holds it. A holder that writes one of these is identified by its keyed lines alone.
+HOLDER_OWNER_KEYS = ("agent", "branch")
+# The reseal holder's milestone line, which only progress means beside explicit owner lines (review ASTRA62MAX B2).
+HOLDER_OWNER_PROGRESS_KEYS = frozenset({"phase"})
 HOLDER_RENEWAL_TIMESTAMP = re.compile(
     r"\b(?:"
-    r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]00:?00)"
+    r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]00:?00)"
     r"|\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})? UTC"
     r"|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)"
-    r" +\d{1,2} \d{2}:\d{2}:\d{2} UTC \d{4}"
+    r" +\d{1,2} \d{2}:\d{2}:\d{2}(?: [AP]M)? UTC \d{4}"
     r")\b"
 )
 
@@ -2699,17 +2705,27 @@ def hold_creation(lock_dir: Path) -> Optional[str]:
 
 
 def holder_identity_lines(text: str) -> list[str]:
-    """Include alternate field names and free-text identity used by hand holders."""
+    """The holder lines that identify the hold, never the lines a live holder rewrites.
+
+    A holder that names its owner (`agent:` and/or `branch:`) is identified by its keyed lines, minus the keys
+    it may update while it still holds: its clock fields, the reseal holder's `phase:` milestone and the batch
+    bookkeeping a batch appends. Free text is whatever the holder writes there — a `date -u` spelling on one
+    host, a note on another — and a renewal rewrites it, so it cannot bind an identity that has to survive one
+    (review ASTRA62MAX B1, B2). A holder that names no owner has only its text to go on, so there the whole text
+    minus recognised clock values identifies it, as in the B9 rule (review NEONXHIGH).
+    """
+    owner = any(match.group(1).lower() in HOLDER_OWNER_KEYS
+                for match in (HOLDER_LINE.match(line) for line in text.splitlines()) if match)
     lines = []
     for line in text.splitlines():
         match = HOLDER_LINE.match(line)
         if match:
             key, value = match.group(1).lower(), match.group(2)
-            # Only clock fields can change on renewal, even if another field looks like a clock.
-            if key in HOLDER_CLOCK_KEYS or key in ("batch-landing", "batch-first-push"):
+            # Only progress fields can change on renewal, even if another field looks like a clock.
+            if key in HOLDER_PROGRESS_KEYS or (owner and key in HOLDER_OWNER_PROGRESS_KEYS):
                 continue
             lines.append(f"{key}: {value}")
-        else:
+        elif not owner:
             stable_text = HOLDER_RENEWAL_TIMESTAMP.sub("", line).strip()
             if stable_text:
                 lines.append(stable_text)
