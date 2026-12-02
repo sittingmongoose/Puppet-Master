@@ -13036,10 +13036,13 @@ status: accepted
 owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   For each WorkNode compiled from a plan with the build-practice records, the Executor runs PWIZ-124's loop on its
-  bound checks. EP-101 owns test binding intake, with EP-104 and EP-106 for the existing handoff. Use the bindings
-  from PNC-013, PNC-038 and PNC-040 and the source-control baseline from EP-100.
+  runnable PNC-040 acceptance-item checks. Run PNC-038's bound rule fixtures under their existing contract. The journey's
+  completion proof is PG-062's independent replay on the joined build. EP-101 owns test binding intake, with EP-104
+  and EP-106 for the existing handoff. Use PNC-013's request binding and the source-control baseline from EP-100.
 
-  Write the requirement-derived check through the real surface before building the change. For behaviour that
+  For an item PNC-040 binds as not run because its required surface is unreachable, retain that result and follow
+  PWIZ-117's capability blocker or exact approved verification exception. For each runnable item, write the
+  requirement-derived check through the real surface before building the change. For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names. On a new surface,
   first prove the driver from ATS-402 reaches the intended target under PWIZ-117. The check has to distinguish
   missing behaviour from a target that could not start or be reached. For behaviour that must stay the same, show

@@ -4508,8 +4508,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
 canonical_text: >-
-  When ATS-403 routes a visual or motion claim for a user's build, use TestCaptureService with the exact
-  admitted target under TCME-001. BrowserRuntimeService supplies Puppet Master's native browser capture;
+  When a bound check for a user's build requires visual or motion proof, including the parity route in
+  ATS-403, use TestCaptureService with the exact admitted target under TCME-001. BrowserRuntimeService
+  supplies Puppet Master's native browser capture;
   other targets use their admitted producers. A user's external suite may attach generic artifacts under
   TCME-005 and gains no browser or capture ownership.
 
@@ -4538,7 +4539,7 @@ implementation_surfaces: [Plans/Test_Capture_and_Motion_Evidence.md, Plans/Autom
 node_compile_hint: {mode: acceptance_evidence_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9 and A12; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9 and A12; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "TestCaptureService"

@@ -10700,8 +10700,8 @@ canonical_text: >-
   decides whether the evidence shows the stated consequence. Reject a command whose output says nothing about the
   claimed fault as evidence. A blocking claim without evidence cannot start a repair loop.
 
-  List style comments and unproven hypotheticals once as non-blocking. A clean change has no blocking
-  findings.
+  List style, naming and structure suggestions and unproven hypotheticals once as non-blocking. A clean
+  change has no blocking findings.
 gui_related: false
 gui_classification_reason: Defines evidence and admission for Auditor findings. It adds no model setting or interface.
 depends_on: [MS-110, MS-112, PWIZ-126]
@@ -10720,7 +10720,7 @@ implementation_surfaces: [Plans/Models_System.md, Plans/Executor_Protocol.md, Pl
 node_compile_hint: {mode: model_settings_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Auditor audit-to-repair loop"

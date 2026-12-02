@@ -3756,8 +3756,9 @@ canonical_text: >-
   under PWIZ-117 and ATS-402.
 
   5. Evidence presence. Before an Auditor finding can block or start a repair loop, check that it carries one of
-  MS-200's three evidence kinds. A claim without evidence cannot block or start repair. This check establishes
-  presence only. The judge named by MS-200 decides whether the evidence shows the claimed consequence.
+  MS-200's three evidence kinds. Exclude a claim without evidence from blocking and repair. This check passes when
+  unsupported claims have been excluded from blocking and repair. The role that accepts findings into the repair loop
+  decides whether the evidence shows the claimed consequence, as MS-200 specifies.
 gui_related: false
 gui_classification_reason: The gate produces machine-readable verification evidence and defines no visual surface.
 depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PNC-040", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078"]
@@ -3767,10 +3768,10 @@ acceptance_criteria:
   - "Drive the same heavy action with its handler on the drawing thread and on the allowed worker. Its wall evidence fails the first run and passes the second. Verify one writer per piece of saved or shared state and read old saved data through the build."
   - "Run the gate on a simple CLI whose plan declines the layout and on an existing app with an untouched legacy feature. The wall evidence gives the CLI's reason and shows no wall machinery was added, and confines the existing-app check to new and touched features."
   - "Join two separately green units with a broken integration. The independent replay catches the break on the joined build, including a re-open and a two-client case that reads the expected state on the second client and detects wrong routing, stale state or duplicate effects."
-  - "In an ordinary user project, run the journey with one model in a fresh session after the build and check the same-model note in the feature summary. Remove a required capability and check for ATS-004's blocker and a non-pass. An ATS-005 verification exception never produces a passing receipt or passing replay."
+  - "Before enabling independent replay by default, demonstrate both paths in an ordinary user project. With one model, run the journey in a fresh session after the build and verify the feature summary identifies the same model. Remove a required capability and verify the ATS-004 blocker and non-pass. An ATS-005 verification exception never produces a passing receipt or passing replay."
   - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It accepts an eligible switch named in the frozen plan or approved by a non-builder during the build with their identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
   - "Run a normal build with a planted disallowed comment and an unasked notes file. Check both failures, then check the clean build, a requested README or plan export and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
-  - "Give the gate a blocking claim without evidence and check that no repair begins. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
+  - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
   - "Observe the five machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

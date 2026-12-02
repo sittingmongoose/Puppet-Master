@@ -16632,7 +16632,7 @@ canonical_text: >-
   driver-first route in PWIZ-117.
 
   Keep the feature map and thin driver command that PWIZ-117 names beside the project's checks. The map has
-  one entry per user flow with its entry point, steps, telling result and read-back. Add or correct entries
+  one entry per user flow with its entry point, steps, telling result, read-back and known traps. Add or correct entries
   only for flows the work touches. The driver exposes drive, capture and state. A fresh agent can run a flow
   from its map entry alone. Keep that run's evidence after cleanup of the throwaway profile. PWIZ-121 allows
   these plan-named files.
@@ -16665,7 +16665,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Planning_Wiza
 node_compile_hint: {mode: test_capability_discovery_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Test Strategy v2"
@@ -16700,8 +16700,8 @@ canonical_text: >-
   Apply the routes recorded under PWIZ-120 through Test Strategy v2 (ATS-003). Use ATS-405's cheapest proof
   that matches the item's risk when the risk sort and the claim call for no extra testing.
 
-  For a parser or a saved or exchanged data format that changes, run property-based and fuzz checks with
-  generated inputs.
+  When work adds or changes a parser or a saved or exchanged data format, run property-based and fuzz
+  checks with generated inputs.
 
   For a restyle or move that promises it looks the same, require an exact picture match on a frozen
   viewport, theme, data, scale and fonts. Check the real consumers of the changed styles. Use TCME-009 for
@@ -16723,9 +16723,9 @@ depends_on: [ATS-003, PWIZ-120]
 unblocks: []
 acceptance_criteria:
   - "Change a parser or data format and inspect its run evidence. It shows property-based and fuzz checks using generated inputs under that requirement's route."
-  - "Run a promised unchanged restyle on the frozen viewport, theme, data, scale and fonts. The exact image comparison and real consumer results are present, and TCME-009 refuses proof with the wrong capture window, dropped frames or no pixels."
-  - "Compare a speed claim on both builds. The report records the workload, baseline variation first, alternating runs with equal completed work, flat measures and an inconclusive result for a difference inside the variation."
-  - "Run the named retry case on a deliberately broken variant and on the fix. The counterexample check fails on the broken variant, and the fix commits once."
+  - "Run a promised unchanged restyle on the frozen viewport, theme, data, scale and fonts. The comparison receipt shows an exact image match and passing checks through the real style consumers. A pixel mismatch, a failed consumer or evidence TCME-009 rejects fails the claim."
+  - "Compare a speed claim on both builds. The report records the workload and measure, baseline variation first, alternating runs with equal completed work, flat measures and an inconclusive result for a difference inside the variation."
+  - "Run the named retry case on a deliberately broken variant and on the fix. The evidence pairs a bounded model check or deterministic replay with the code counterexample check, which fails on the broken variant and shows one commit on the fix."
   - "Fix a bug and inspect the paired receipts. They show the unfixed symptom and a failing regression check on its input, followed by the same path and input passing on the fix. Any repeat of the initial symptom has an intermittent or unclear result to explain it."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
@@ -16736,7 +16736,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Test_Capture_
 node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Test Strategy v2"
@@ -16765,9 +16765,11 @@ owner_doc: Plans/Automated_Testing_System.md
 canonical_text: >-
   Use the ATS-001 test result owner and the ATS-026 TestRunReceipt under ATS-027. Every user-facing rollup
   keeps failed, cancelled, inconclusive and skipped distinct, from WorkNode to feature to summary. A missing
-  required capability follows ATS-402 and the ATS-004 blocker path, keeping the WorkNode blocked. EP-101
-  owns the Executor intake and EP-012 owns the verified transition. The user-project gate uses these results
-  under PG-062.
+  required capability follows ATS-402 and the ATS-004 blocker path. The WorkNode stays blocked unless the
+  exact user-approved exception described in ATS-402 applies. Report that completion as
+  completed_with_approved_verification_exception while keeping the unrun check out of passing results.
+  EP-101 owns the Executor intake and EP-012 owns the verified transition. The user-project gate uses these
+  results under PG-062.
 
   Keep raw captures and logs and the files derived from them, including any frame sheets. The TestRunReceipt
   links both kinds of evidence to the exact tested commit. Use TCME-009 for visual and motion provenance.
@@ -16796,7 +16798,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Test_Capture_
 node_compile_hint: {mode: cozy_shelves_test_status_adjudication, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "TestRunReceipt"
@@ -16828,8 +16830,9 @@ canonical_text: >-
   large skill bundles for user agents, a formal proof or a full video pass for every small change, extra
   bots or dashboards, and moving untouched old code into new folders stay off by default.
 
-  Run an optional practice only when the user asks for it or an ATS-403 risk route calls for it on a named
-  item. A small task uses a lean brief and the cheapest proof that matches its risk. Preserve every required
+  Run optional testing for named work when the plan records the user's choice and its cost under PWIZ-122,
+  or when the plan records an ATS-403 risk route for that item. A small task uses a lean brief and the
+  cheapest proof that matches its risk. Preserve every required
   approval. The evidence requirement for blocking Auditor findings in MS-200 still applies.
 gui_related: false
 gui_classification_reason: Defines task and proof defaults without adding a user interface.
@@ -16847,7 +16850,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Models_System
 node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "off by default"
