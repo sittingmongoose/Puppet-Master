@@ -19,9 +19,6 @@
 // (--set sandbox=0 and --set sandbox=1).
 //   browser-check run Concepts/pm7-tools/browser-check/checks/settings-confirm-once.check.mjs --set page=<build>
 // --set buttons=5 --set menus=2 --set items=4 bound the walk per workspace tab.
-// The default of 5 direct buttons per tab (was 3): DL-2612's "Clean up workspaces now" row put a fourth confirm-labelled
-// button ahead of "Remove all workspaces" in source/source-manager/repos, and at 3 the walk stopped short of it with no
-// failure (settings-confirm-once) or as an unreached base dialog (settings-dialog-lines).
 const DIALOG = '.overlay section.dialog[role="dialog"]';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -10,9 +10,6 @@
 //   find   — the dialogs are found by real clicks: every chapter, workspace and manager tab, its danger and
 //            confirm-labelled buttons and the danger/confirm rows of its "More …" menus (settings-confirm-once's walk,
 //            bounded by --set buttons=5 menus=2 items=4). Each one found is measured as the click drew it.
-// The default of 5 direct buttons per tab (was 3): DL-2612's "Clean up workspaces now" row put a fourth confirm-labelled
-// button ahead of "Remove all workspaces" in source/source-manager/repos, and at 3 the walk stopped short of it with no
-// failure (settings-confirm-once) or as an unreached base dialog (settings-dialog-lines).
 //   replay — every look and size then reopens each found dialog through the product's own confirm (PM51.confirm,
 //            which every Settings confirm goes through: confirmDialog -> openDialog), so the matrix does not repeat a
 //            ten-minute walk per cell. At the walk's own cell the replayed dialog must draw the same words on the
