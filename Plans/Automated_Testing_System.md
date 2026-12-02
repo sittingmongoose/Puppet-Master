@@ -16722,7 +16722,7 @@ gui_classification_reason: The visual route checks exact picture parity and real
 depends_on: [ATS-003, PWIZ-120]
 unblocks: []
 acceptance_criteria:
-  - "Change a parser or data format and inspect its run evidence. It shows property-based and fuzz checks using generated inputs under that requirement's route."
+  - "Add a new parser or data format, then change an existing one, and inspect each run's evidence. It shows property-based and fuzz checks using generated inputs under that requirement's route."
   - "Run a promised unchanged restyle on the frozen viewport, theme, data, scale and fonts. The comparison receipt shows an exact image match and passing checks through the real style consumers. A pixel mismatch, a failed consumer or evidence TCME-009 rejects fails the claim."
   - "Compare a speed claim on both builds. The report records the workload and measure, baseline variation first, alternating runs with equal completed work, flat measures and an inconclusive result for a difference inside the variation."
   - "Run the named retry case on a deliberately broken variant and on the fix. The evidence pairs a bounded model check or deterministic replay with the code counterexample check, which fails on the broken variant and shows one commit on the fix."
@@ -16784,7 +16784,7 @@ gui_classification_reason: Defines reporting semantics across existing user-faci
 depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128]
 unblocks: []
 acceptance_criteria:
-  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state."
+  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with the exact user-approved exception recorded for that check: the WorkNode, feature and summary report completed_with_approved_verification_exception, and the unrun check appears in no passing result or total."
   - "Produce failed, skipped, cancelled and inconclusive checks in one build. Each status stays distinct in the WorkNode, feature and user summary, and none counts as passed."
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
