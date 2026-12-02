@@ -514,7 +514,7 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, Primitive:Seglog
 - `auto_decisions` → `.puppet-master/project/auto_decisions.jsonl`
 - `ui_wiring_matrix` → `.puppet-master/project/ui/wiring_matrix.json` (optional GUI)
 - `ui_command_catalog` → `.puppet-master/project/ui/ui_command_catalog.json` (optional GUI)
-- `auditor_cycle_report` / legacy `validation_pass_report` → `.puppet-master/project/validation/auditor_cycle_<N>_report.json` (legacy imports/exports may also expose `.puppet-master/project/validation/pass_<N>_report.json`; Pass 1 / Pass 2 / Pass 3 are compatibility aliases only; see §10 for lineage, History/Ledger, and export requirements)
+- `auditor_cycle_report` / legacy `validation_pass_report` → `.puppet-master/project/validation/auditor_cycle_<N>_report.json` (legacy imports/exports may also expose `.puppet-master/project/validation/pass_<N>_report.json`; Pass 1 / Pass 2 / Pass 3 are compatibility aliases only; see [§10](#auditor-cycle-report-lineage) for lineage, History/Ledger, and export requirements)
 - `requirements_quality_report` → `.puppet-master/project/traceability/requirements_quality_report.json` (derived verification output; see §11)
 - `requirements_coverage_json` → `.puppet-master/project/traceability/requirements_coverage.json` (derived verification output; see §11)
 - `requirements_coverage_md` → `.puppet-master/project/traceability/requirements_coverage.md` (derived verification output; see §11)
@@ -552,7 +552,7 @@ ContractRef: Gate:GATE-001, Gate:GATE-005, Gate:GATE-009
    - `.puppet-master/project/plan_graph/exports/plan_graph.monolithic.json` validates (`pm.project-plan-graph.v1`)
    - it is consistent with the canonical sharded graph (same node IDs, same node fields, same `entrypoints`)
 
-8) **Auditor validation loop artifact completeness (see §10)**
+8) **Auditor validation loop artifact completeness (see [§10](#auditor-cycle-report-lineage))**
    - One or more Auditor cycle report events exist in seglog for each validation sweep run, sharing the same `workflow_run_id` and recording audit, bounded repair, re-audit, and certified or critical-block terminal state
    - Legacy `validation_pass_report`, `pass_number`, and Pass 1 / Pass 2 / Pass 3 names may be mirrored only as compatibility aliases for import/export/search with `compatibility_only: true` and `cycle_report_ref`
    - Certification-cycle `changes_applied_summary` contains no write-protected artifact paths (no requirements.md, plan.md); derived outputs such as `quickstart.md` may be regenerated
@@ -581,6 +581,8 @@ ContractRef: SchemaID:pm.project-plan-graph-index.v1, ContractName:Plans/Project
     - `quickstart.md` command count MUST be <= 20 and file size MUST be <= 16384 bytes
 
 ContractRef: SchemaID:pm.requirements_quality_report.schema.v1, SchemaID:pm.requirements_coverage.schema.v1, SchemaID:pm.acceptance_manifest.schema.v1, Gate:GATE-011, ContractName:Plans/Project_Output_Artifacts.md
+
+<a id="auditor-cycle-report-lineage"></a>
 
 **10. Auditor cycle report lineage**
 

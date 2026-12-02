@@ -77,7 +77,7 @@ Status recording rule (2026-11-25). Each row records one status, `pass`, `fail`,
 
 ## Command Catalog Coverage Check
 
-The following command groups introduced by the 2026-02-23 docs are now listed in the canonical command registry:
+Verify the following current command groups and IDs in the canonical command registry.
 
 - `cmd.widget.*`
 - `cmd.graph.*`
@@ -88,7 +88,8 @@ The following command groups introduced by the 2026-02-23 docs are now listed in
 - `cmd.orchestrator.build_run`
 - `cmd.orchestrator.open_build_artifact`
 - `cmd.chat.compact_context`
-- `cmd.chat.open_usage_popout`, `cmd.chat.close_usage_popout` are retired, not registered (the detached usage pop-out is retired by `Plans/assistant-chat-design.md#ACD-252` and `Plans/UI_Command_Catalog.md` holds no such rows)
+
+`Plans/assistant-chat-design.md#ACD-252` retires the detached usage pop-out and its former `cmd.chat.open_usage_popout` and `cmd.chat.close_usage_popout` command IDs.
 
 REF: `Plans/UI_Command_Catalog.md` sections 2.3 through 2.6.
 
@@ -129,7 +130,7 @@ Stale checklist proof text is not a readiness signal. Checklist consumers must u
 
 
 - [ ] Artifacts panel in view inventory and panel system (FinalGUISpec §7.1, §4.1, §5).
-- [ ] Panel toggling: Git, Docker, Source Control, Unraid, Artifacts, Chat, Files (single side-panel slot, last-click wins).
+- [ ] Git, Docker, Source Control, Unraid, Artifacts and Files share the single side-panel slot with last-click wins. The Chat entry shows or hides the chat column on every page (DL-187, D40).
 - [ ] Usage/Ledger linkage from cost_usage artifact (Show in Ledger / Show in Usage actions).
 
 ## Concern lifecycle verification checklist
@@ -856,7 +857,7 @@ plan_unit_id: GRRC-014
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The command groups introduced by the 2026-02-23 docs must remain listed in the canonical command registry, including widget, graph, Orchestrator preview/open/build, and chat usage popout commands, with coverage in UI_Command_Catalog sections 2.3 through 2.6.
+canonical_text: Verify the current widget, Run Graph, Orchestrator preview/open/build, and chat compact-context IDs against UI_Command_Catalog sections 2.3 through 2.6. ACD-252 retires the detached usage pop-out and its cmd.chat.open_usage_popout and cmd.chat.close_usage_popout command IDs.
 gui_related: true
 gui_classification_reason: This unit covers user-facing command palette, shortcut, context-menu, and command registry behavior.
 split_recommended: false
@@ -896,7 +897,8 @@ preserved_exact_tokens:
 - 2.3 through 2.6
 negative_constraints: []
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- ACD-252 retires cmd.chat.open_usage_popout and cmd.chat.close_usage_popout. Both IDs document detached usage pop-out lineage.
 owner_boundary_notes:
 - Plans/UI_Command_Catalog.md owns command registry details; this checklist verifies coverage.
 owner_hints:
@@ -2221,7 +2223,7 @@ negative_constraints:
 compatibility_only_notes: []
 stale_retired_dispositions:
   - "Superseded 2026-10-09 (DL-180, DL-181): the 2026-08-04 PMConcept7 Home Workspace checklist, including its more-options popup, surface movement, terminal caps, collapse chevron, Move Workgroup and kebab rows."
-  - "Amended 2026-10-10 (DL-186, DL-187, DL-188): rows GUI-PNL-003, 007, 009, 010 and 017 and GUI-TRM-002, 003 and 008 carry the 2026-10-10 answers; GUI-PNL-009's centre floor reads 960 px as F3-637 says."
+  - "Amended 2026-10-10 (DL-186, DL-187, DL-188): rows GUI-PNL-003, 007, 009, 010 and 017 and GUI-TRM-002, 003 and 008 carry the 2026-10-10 answers; DL-254 superseded GUI-PNL-009's former 960 px floor wording on 2026-10-29. F3-637 follows the active centre or page floor."
 owner_hints:
   - Plans/GUI_Rebuild_Requirements_Checklist.md
   - Plans/Automated_Testing_System.md

@@ -181,7 +181,7 @@ A finding may be cited by a Review workflow, an audit, or a certification record
 
 ## 10. Read-only tool profile
 
-The BSD tool profile is a fixed read-only grant identified by `read_only_tool_profile_id`. It permits:
+The BSD tool profile is the Tools-owned canonical read-only tool profile (`Plans/Tools.md` §15.3), consumed by `read_only_tool_profile_id`. The lists below restate that profile for the advisor; the item marked as a BSD advisor-binding addition goes beyond it. It permits:
 
 - project and file search and read;
 - grep and language-server diagnostics;
@@ -197,7 +197,7 @@ The profile forbids, without exception:
 - any mutating shell or process execution;
 - installation, package provisioning, or MCP mutation;
 - approval, permission, or policy mutation;
-- credential read, write, or exfiltration;
+- credential mutation, and, as a BSD advisor-binding addition outside the shared Tools profile, credential read or exfiltration;
 - publish, deploy, merge, commit, tag, or push;
 - protected `AuthBrowserSession` access of any kind;
 - direct control of the primary run, including start, stop, pause, resume, retry, rewind, and queue manipulation.

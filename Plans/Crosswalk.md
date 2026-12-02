@@ -447,7 +447,7 @@ ContractRef: ContractName:Plans/interview-subagent-integration.md, ContractName:
 ---
 
 ### 3.16 FinalReviewGate
-**Owner:** Workflow semantics in `Plans/chain-wizard-flexibility.md`, `Plans/PRD_Builder.md#PRDB-014`, and `Plans/interview-subagent-integration.md`; artifact taxonomy and restore semantics in `Plans/storage-plan.md`.
+**Owner.** Workflow semantics route through `Plans/PRD_Builder.md#PRDB-014` and `Plans/interview-subagent-integration.md`. Artifact taxonomy and restore semantics route through `Plans/storage-plan.md`. `Plans/chain-wizard-flexibility.md` supplies historical source lineage.
 
 Rules:
 - Multi-Pass Review is final-review only: enabled only when all bundle docs are Approved/Done and no durable annotations remain open.
@@ -2398,8 +2398,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  FinalReviewGate routes final-review-only Multi-Pass Review through workflow
-  and storage owners; it is enabled only when all bundle docs are Approved/Done
+  FinalReviewGate routes final-review-only Multi-Pass Review through PRDB-014 and
+  interview-subagent-integration for workflow and storage-plan for artifact taxonomy
+  and restore semantics. It is enabled only when all bundle docs are Approved/Done
   and no durable annotations remain open, pending Send selection to chat chips
   do not satisfy or bypass it, reruns are explicit, and the gate decision is
   Accept, Reject, or Edit.
@@ -2420,7 +2421,6 @@ reasoning_tier: high
 context_scope: final_review_gate_boundary
 implementation_surfaces:
   - Plans/Crosswalk.md
-  - Plans/chain-wizard-flexibility.md
   - Plans/PRD_Builder.md
   - Plans/interview-subagent-integration.md
   - Plans/storage-plan.md
@@ -2429,6 +2429,7 @@ node_compile_hint:
   create_worknodes: false
 source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Crosswalk-S0027
+  - Plans/chain-wizard-flexibility.md (historical workflow lineage under DL-472)
 preserved_exact_tokens:
   - "`Multi-Pass Review`"
   - "`Approved/Done`"
@@ -2438,7 +2439,6 @@ negative_constraints:
   - "Pending Send selection to chat chips do not satisfy or bypass the final review gate."
 owner_hints:
   - Plans/Crosswalk.md
-  - Plans/chain-wizard-flexibility.md
   - Plans/PRD_Builder.md
   - Plans/interview-subagent-integration.md
   - Plans/storage-plan.md
@@ -2692,9 +2692,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  Git/diff command anchors are owned by GitHub_Integration, chat rollback and
-  recovery anchors remain owned by UI_Command_Catalog, and compatibility
-  shorthands such as local-git and worktree/push route through
+  Source_Control_System (SCS-024) owns Git adapter semantics. UI_Command_Catalog
+  owns the registered Git/diff command rows and chat rollback and recovery anchors.
+  Compatibility shorthands such as local-git and worktree/push route through
   Primitive:PatchPipeline and Source Control owners without letting consumer
   help text define conflict precedence.
 gui_related: true
@@ -2704,7 +2704,7 @@ split_recommendation_reason: Crosswalk-S0031 is split across Source Control oper
 depends_on: [C-039, C-040]
 unblocks: [C-042]
 acceptance_criteria:
-  - "Git/diff commands remain owned by GitHub_Integration."
+  - "Source_Control_System SCS-024 owns Git adapter semantics. UI_Command_Catalog owns the registered Git/diff command rows."
   - "Chat rollback/recovery commands remain owned by UI_Command_Catalog."
   - "Compatibility shorthands route through Primitive:PatchPipeline and Source Control owner docs."
 validation_surfaces:
@@ -2715,7 +2715,7 @@ reasoning_tier: high
 context_scope: git_diff_commands_chat_recovery_boundary
 implementation_surfaces:
   - Plans/Crosswalk.md
-  - Plans/GitHub_Integration.md
+  - Plans/Source_Control_System.md
   - Plans/UI_Command_Catalog.md
 node_compile_hint:
   mode: git_diff_commands_chat_recovery_boundary
@@ -2737,9 +2737,11 @@ preserved_exact_tokens:
 negative_constraints:
   - "Chat rollback/recovery anchors remain owned by UI_Command_Catalog."
   - "Consumer help text must not define conflict precedence."
+stale_retired_dispositions:
+  - "The former Plans/GitHub_Integration.md Git/diff attribution and cmd.git.discard spelling are source lineage. The registered discard command is cmd.git.discard_hunks."
 owner_hints:
   - Plans/Crosswalk.md
-  - Plans/GitHub_Integration.md
+  - Plans/Source_Control_System.md
   - Plans/UI_Command_Catalog.md
 ```
 

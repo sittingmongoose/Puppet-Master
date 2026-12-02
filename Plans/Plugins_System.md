@@ -176,7 +176,15 @@ ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md
 
 The following hook events are defined. Each event specifies its input shape and the allowed return actions.
 
-Rule: Every hook event MUST be listed in this table. New events require an update to this document. The table therefore also lists the two execution-boundary events `attempt.start.before` and `node.dispatch.before` (section 4.8): the manifest alias criterion maps `pre_attempt_start` and `pre_node_dispatch` to them, and the Hook Blocked Specification Addendum makes them blocking hooks. Each returns `Continue`, `Continue(modified)` or `Block(reason)`; its input shape is the execution-flow hook input for that boundary.
+Rule: Every hook event MUST be listed in section 4. New events require an update to this document.
+
+| Hook event | Manifest alias | Execution role |
+|---|---|---|
+| `attempt.start.before` | `pre_attempt_start` | Attempt-start execution-flow hook. Returns `Continue`, `Continue(modified)` or `Block(reason)`. |
+| `node.dispatch.before` | `pre_node_dispatch` | Node-dispatch execution-flow hook. Returns `Continue`, `Continue(modified)` or `Block(reason)`. |
+| `attempt.complete.after` | `post_attempt_complete` | Observation-only hook. |
+
+The before hooks use the execution-flow hook input for their boundary. The Hook Blocked Specification Addendum governs which results can block execution.
 
 ContractRef: PolicyRule:Decision_Policy.md§2, ContractName:Plans/Tools.md
 
@@ -466,7 +474,7 @@ Plugin activity persists through plugin-owned typed receipts/results/errors and 
 
 ### 8.2 Log format
 
-Current plugin activity records use the typed request/result/error/receipt contracts owned by this document and expose only redacted projections. Plugin producers MUST NOT set the EventRecord `event_type` to any `plugin.*` value above while those identities' producers remain unadopted. If Event Authority later admits one, `Plans/Contracts_V0.md#EventRecord` continues to own the canonical envelope and the admission must close that identity's payload schema, producers, scope, redaction, retention, and consumers rather than inferring authority from this prose.
+Current plugin activity records use the typed request/result/error/receipt contracts owned by this document and expose only redacted projections. Plugin producers MUST NOT set the EventRecord `event_type` to any `plugin.*` value above while those identities' producers remain unadopted. `Plans/Contracts_V0.md#EventRecord` owns the canonical envelope. Each producer must satisfy adoption for its exact registered edition, including the selected payload, scope, redaction, retention and consumer bindings, before it may append.
 
 Legacy/source-lineage tuple notation such as `timestamp`, `plugin_id`, `event_type`, `payload`, and `source: "plugin:<plugin_id>"` is compatibility shorthand for older notes only; it is not normative EventRecord field canon.
 
@@ -2735,7 +2743,7 @@ plan_unit_id: PLUG-041
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; all eight plugin.* EventRecord families are registered at revision 1.0.0 (DL-2348..DL-2355) though no plugin.* producer is adopted, and any future Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
+canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; all eight plugin.* EventRecord families are registered at revision 1.0.0 (DL-2348..DL-2355) though no plugin.* producer is adopted, and append under a registered edition requires adoption of its producer, the canonical EventRecord envelope owned by Contracts_V0, and its closed payload, scope, redaction, retention, and consumer contracts."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -4299,7 +4307,7 @@ The plugin owner owns the following exact semantic commands, now centrally regis
 
 Central identity and production-intent wiring do not make a command executable. No native Plugins lifecycle handler is admitted, so every exact command remains unavailable with `handler_unavailable` and no GUI control may claim an effect. The Plugins owner defines command request/result semantics in `pm.plugin.command_contracts.v1` and package/conformance/migration/update-diff/receipt relations in `pm.plugins.package_contracts.v1`: exact package/plugin identity, Project and Host/Environment where applicable, expected package/manifest/permission/topology generations, idempotency, confirmation/approval refs, `ObservableWork` ref, result/receipt/error, and stale-generation behavior.
 
-No new `agent_plugin.*` EventRecord family is admitted here. New lifecycle effects use `event_effect_policy = receipt_only_no_eventrecord_pending_event_authority`. The eight historical `plugin.*` hook/log identifiers (`plugin.loaded`, `plugin.load_failed`, `plugin.hook.invoked`, `plugin.hook.error`, `plugin.hook.blocked`, `plugin.permission.override`, `plugin.tool.registered`, and `plugin.tool.collision`) are individual registered Event Authority families at revision 1.0.0 (admission merge 2 of PNC-019): the live registry holds one row for each, with closed payload schemas, scope, redaction, retention and consumers, and no producer is adopted, so they stay non-emitting. This current addendum supersedes every earlier unqualified statement that those names are already ledger events or registrations. A prose token, schema enum, or GUI copy is not Event Authority.
+No new `agent_plugin.*` EventRecord family is admitted here. New lifecycle effects use `event_effect_policy = receipt_only_no_eventrecord_pending_event_authority`. The eight historical `plugin.*` hook/log identifiers (`plugin.loaded`, `plugin.load_failed`, `plugin.hook.invoked`, `plugin.hook.error`, `plugin.hook.blocked`, `plugin.permission.override`, `plugin.tool.registered`, and `plugin.tool.collision`) are individual registered Event Authority families at revision 1.0.0 (admission merge 2 of PNC-019): the live registry holds one row for each, with closed payload schemas, scope, redaction, retention and consumers, and no producer is adopted, so they stay non-emitting. The registered rows establish membership. Ledger append remains gated on adoption of the exact producer. A prose token, schema enum, or GUI copy is not Event Authority.
 
 Each registered production-intent control must still prove its native route, visible role/name, one exact command dispatch, typed request/result/error, state selector and disabled reason, Permissions/FileSafe/provenance checks, receipt persistence, idempotency/CAS/generation fencing, `ObservableWork`, route/focus/return context, keyboard/focus/accessibility, restart/reconnect/rollback, and redacted Details/Logs before enablement. Schema aliases preserve the same contract identity and do not receive a second handler or wiring row.
 

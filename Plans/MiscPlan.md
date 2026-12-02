@@ -457,12 +457,12 @@ Rust: `CleanupConfig { untracked: bool, clean_ignored: bool, clear_agent_output:
 
 ### 7.5 GUI gaps and updates (consolidated)
 
-The Config view is not a tab bar; FinalGUISpec §7.4.4 specifies the search-first Settings surface, which has no visible tab bar, and the legacy `8-tab` Config list is retired compatibility/source-lineage only. Cleanup and evidence controls live in the existing **Advanced** settings category instead of a cleanup-only surface; Doctor is a separate view. The following GUI updates are required or recommended so cleanup, evidence, and related behavior are visible and wired.
+Settings uses the SSYS-003 category-document shell with workspace tabs. The legacy `8-tab` Config list is retired compatibility lineage. Cleanup and evidence controls live in the existing **Advanced** settings category instead of a cleanup-only surface; Doctor is a separate view. The following GUI updates are required or recommended so cleanup, evidence, and related behavior are visible and wired.
 
 **Where to put cleanup and evidence UI**
 
 - **Option A (recommended):** Add a **"Workspace" or "Cleanup" subsection** inside the **Advanced** settings category. Advanced already has Execution, Checkpointing, Loop Guard, Network; add a collapsible section "Workspace / Cleanup" with toggles and the optional "Clean workspace now" action. No new tab; the retired `8-tab` count no longer applies. **GuiConfig** would gain `advanced.cleanup` (or a top-level `cleanup` block if preferred for YAML clarity) and `advanced.evidence` (or top-level `evidence`).
-- **Option B (retired with the tabbed Config view):** a **ninth tab "Workspace"** (or "Cleanup") was the alternative for cleanup and evidence only; FinalGUISpec §7.4.4's Settings surface has no visible tab bar, so this fallback is no longer available.
+- **Option B (retired with the tabbed Config view):** a **ninth tab "Workspace"** (or "Cleanup") was the alternative for cleanup and evidence only; the Settings owner places cleanup within Advanced, so this fallback is retired Settings lineage.
 - **Recommendation:** Use Option A: add `CleanupGuiConfig` and `EvidenceRetentionGuiConfig` (or nest under `AdvancedConfig` as `advanced.cleanup` and `advanced.evidence`). When building run config from GuiConfig (Option B in Worktree §5), map these into `CleanupConfig` and evidence retention config so the run sees them.
 
 **Concrete GUI elements to add**
@@ -2536,7 +2536,7 @@ depends_on:
 - M-019
 unblocks: []
 acceptance_criteria:
-- Config is not a tabbed surface; live Settings follows FinalGUISpec §7.4.4's search-first model with no visible tab bar, and the legacy `8-tab` Config list is retired compatibility/source-lineage only.
+- Settings follows the SSYS-003 workspace tabs and category document, with the legacy `8-tab` Config list preserved as retired compatibility lineage.
 - The recommended placement is Advanced -> Workspace / Cleanup with cleanup/evidence toggles and optional worktree cleanup controls.
 - The UI uses existing widgets from docs/gui-widget-catalog.md and runs catalog checks after widget changes.
 - GUI controls map into CleanupConfig and evidence retention config through the shared run-config build path.
@@ -2580,7 +2580,7 @@ negative_constraints:
 - Do not create a cleanup-only config file.
 - Do not create a cleanup-only Settings surface; cleanup and evidence controls live in the Advanced settings category.
 compatibility_only_notes:
-- The documented ninth tab is retired with the tabbed Config view and is not a placement option under FinalGUISpec §7.4.4.
+- The documented ninth tab is retired legacy Config placement; live Settings routing follows SSYS-003.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/MiscPlan.md owns cleanup UX requirements; FinalGUISpec and UI catalog docs own final widget implementation conventions.

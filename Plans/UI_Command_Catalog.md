@@ -10043,8 +10043,7 @@ command_payload_definition_map:
       doc: Plans/Contracts_V0.md
       unit: CV-160
       field: acceptance_criteria
-      quote: cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree
-        commands.
+      quote: cmd.chat.worktree.create_pr normalizes to cmd.chat.worktree.pr.
     note: CV-160 names the alias's target as cmd.chat.worktree.pr, the six's Create PR
       command (UCC-058 row; Contracts_V0 section 7.1 registration table). Recorded by DL-341 max_review_changes.
   - token: cmd.chat.worktree.open_files
@@ -10055,8 +10054,7 @@ command_payload_definition_map:
       doc: Plans/Contracts_V0.md
       unit: CV-160
       field: acceptance_criteria
-      quote: cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree
-        commands.
+      quote: cmd.chat.worktree.open_files normalizes to the project-scope cmd.git.worktree.open under UCC-058 and DL-341.
     note: DL-341 resolved the target conflict. No canonical assistant worktree command opens files, while
       UCC-058 routes Open Files through the project-scope cmd.git.worktree.open and the
       section 2.5C rules let the thread-scoped family normalize to project-scope worktree operations. The catalog keeps
@@ -11280,7 +11278,7 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Contracts_V0
 
 ### Chat composer selector, queue, thread, and web-operation commands
 
-`cmd.chat.platform` registers the requested-platform selection owned by the assistant chat surface per ACD-437: applies-next-turn semantics over the account-bound Provider -> models registry; no status-bar chip exists for platform selection and the chat header re-introduces no standalone platform dropdown. `cmd.chat.plan_thoroughness` registers the Plan Thoroughness selector per ACD-035/ACD-438: enum Light, Balanced, Comprehensive, default Balanced, distinct from effort High/Medium/Low, recorded as `requested_plan_thoroughness` / `effective_plan_thoroughness`. The web-operation rows extend the `cmd.chat.web` family; approve/decline stay on `cmd.runtime.approve` / `cmd.runtime.decline` per the UCC-082 do-not-overfit boundary.
+`cmd.chat.platform` registers the requested-platform selection owned by the assistant chat surface per ACD-437: applies-next-turn semantics over the account-bound Provider -> models registry; no status-bar chip exists for platform selection and the chat header re-introduces no standalone platform dropdown. The live Plan strategy selector uses `cmd.chat.plan.strategy.set` in the Assistant redesign command addendum. The web-operation rows extend the `cmd.chat.web` family; approve/decline stay on `cmd.runtime.approve` / `cmd.runtime.decline` per the UCC-082 do-not-overfit boundary.
 
 | Command ID | Label | Description | Preconditions | command_kind |
 |------------|-------|-------------|----------------|--------------|
@@ -11289,7 +11287,10 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Contracts_V0
 | `cmd.chat.switch_thread` | Switch Chat Thread | Focuses an existing chat thread from the thread list by `thread_id`; no thread mutation. Amended 2026-10-31 (DL-270): opening the thread reads thread_head, the hot tail and the newest page and never replays its events (ACD-242, SP-338); older pages load only through `cmd.chat.load_older` (UCC-212). | `thread_exists` | `navigation_wrapper` |
 | `cmd.chat.queue.remove` | Remove Queued Message | Removes a queued, not-yet-dispatched composer message from the send queue; dispatched messages are unaffected. | `queued_message_exists` | `domain_action` |
 | `cmd.chat.platform` | Set Requested Platform | Sets the requested platform for the thread from the assistant chat surface; applies next turn. No status-bar chip and no standalone chat-header platform dropdown. | `platform_registry_loaded` | `domain_action` |
-| `cmd.chat.plan_thoroughness` | Set Plan Thoroughness | Retired: the Light/Balanced/Comprehensive control it set is replaced by `cmd.chat.plan.strategy.set` (six strategies, `Plans/Assistant_Plan_Runtime.md` section 3). Three labels do not map one-to-one onto six strategies, so the id is retired rather than aliased and sets nothing any more (APR-002, APR section 7). | `plan_mode_selected` | `domain_action` |
+
+Retired source lineage (APR-002 and Assistant Plan Runtime §7). `cmd.chat.plan_thoroughness` formerly used
+`plan_mode_selected` and `domain_action`. Its Light, Balanced and Comprehensive labels remain migration-read
+labels. The retired command has no dispatch alias.
 
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Contracts_V0.md
 
@@ -12032,33 +12033,27 @@ canonical_text: >-
   `cmd.chat.switch_thread` (thread-list focus by thread_id completing the UCC-056 thread lifecycle family),
   `cmd.chat.queue.remove` (removes a queued, not-yet-dispatched composer message), `cmd.chat.platform` (requested
   platform owned by the assistant chat surface, no status-bar chip; applies next turn over the account-bound
-  Provider -> models registry per ACD-437), and
-  `cmd.chat.plan_thoroughness` (retired: the Light, Balanced, Comprehensive control it set is replaced by
-  `cmd.chat.plan.strategy.set`, whose row is registered in this catalog's Assistant redesign command addendum;
-  distinct from effort High, Medium, Low per ACD-438; the recorded fields requested_plan_thoroughness and
-  effective_plan_thoroughness stay as recorded).
-  All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
-  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
-  as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  Provider -> models registry per ACD-437). The five live additions use UCC-056's required
+  ChatOwnerCommandResultV3 successor to ChatOwnerCommandResultV2. A rejected outcome uses the shared owner
+  error kind and any applicable detail under UCC-056 (2026-11-28 spec completeness repair). cmd.chat.web.cancel returns target_not_found for an
   unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
   cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
   precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or
   precondition_failed with no detail for a terminal operation that was neither declined nor cancelled (such as one
   that completed or failed); cmd.chat.switch_thread returns target_not_found for a missing or deleted thread;
   cmd.chat.queue.remove returns target_not_found for an entry that is no longer in the queue and precondition_failed
-  with detail already_dispatched for one already sent; cmd.chat.platform and cmd.chat.plan_thoroughness return
-  invalid_request for a value the owner refuses as outside the platform registry or the three levels, and
-  precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of the six may also return
-  permission_denied.
+  with detail already_dispatched for one already sent. cmd.chat.platform returns invalid_request for a value
+  outside the platform registry and precondition_failed while platform_registry_loaded is unmet. Any of the
+  five may also return permission_denied.
 gui_related: true
-gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
+gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, and requested platform commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]
 unblocks: []
 acceptance_criteria:
   - Web-op cancel and request-again preserve web_operation_id provenance and never bypass the approval gate.
   - switch_thread focuses an existing thread without mutating it.
   - queue.remove affects only queued, not-yet-dispatched messages.
-  - Platform and Plan Thoroughness selections apply next turn and stay distinct controls with distinct labels.
+  - Requested platform selection applies next turn. The live Plan strategy control dispatches cmd.chat.plan.strategy.set under its own owner contract.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -12087,10 +12082,16 @@ preserved_exact_tokens:
   - "cmd.chat.plan_thoroughness"
   - "requested_plan_thoroughness"
   - "effective_plan_thoroughness"
+  - "Light"
+  - "Balanced"
+  - "Comprehensive"
+  - "plan_mode_selected"
+  - "domain_action"
 negative_constraints:
   - Do not mint web-specific approve/decline commands; decisions stay on cmd.runtime.approve and cmd.runtime.decline.
-  - Do not merge Plan Thoroughness with effort or re-introduce a chat-header platform dropdown.
+  - Keep Plan strategy separate from effort and keep requested platform on the assistant chat surface per ACD-437.
 stale_retired_dispositions:
+  - "APR-002 retires cmd.chat.plan_thoroughness and its Set Plan Thoroughness control. The former Light, Balanced (then the default) and Comprehensive labels are migration-read lineage distinct from effort High, Medium and Low under ACD-438. The former plan_mode_selected precondition and domain_action kind are historical. Keep requested_plan_thoroughness and effective_plan_thoroughness as recorded."
   - "Status-bar platform chip anchoring for cmd.chat.platform retired per PMConcept7 status-bar trim; the assistant chat surface owns requested-platform selection with applies-next-turn semantics (command ID, payload, and events unchanged)."
 owner_hints:
   - Plans/UI_Command_Catalog.md
@@ -12970,7 +12971,7 @@ ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md, ContractName:
 
 ### cmd.panel.switch destination vocabulary (route-owner proof)
 
-`cmd.panel.switch` remains a `shell_view` side-panel command with a controlled destination vocabulary. The closed canonical `panel_id` set is exactly: `search`, `chat`, `files`, `source_control`, `github_actions`, `docker_manager`, `testing`, `agents`, `artifacts`, `run_debug`. Any other destination value is a dispatch error; object-targeting contexts continue to use route-consuming wrapper commands per the existing `cmd.panel.switch` boundary rule, and prototype tokens `panels.show` and `panels.open_chat` retire into `cmd.panel.switch` with `panel_id: artifacts` and `panel_id: chat` respectively. `cmd.panel.undock` / `cmd.panel.redock` remain the canonical float/dock pair with `cmd.panel.detach` recorded as a compatibility alias of `cmd.panel.undock`.
+`cmd.panel.switch` remains a `shell_view` side-panel command with a controlled destination vocabulary. The closed canonical `panel_id` set is exactly: `search`, `chat`, `files`, `source_control`, `github_actions`, `docker_manager`, `testing`, `agents`, `artifacts`, `run_debug`. Any other destination value is a dispatch error; object-targeting contexts continue to use route-consuming wrapper commands per the existing `cmd.panel.switch` boundary rule, and prototype tokens `panels.show` and `panels.open_chat` retire into `cmd.panel.switch` with `panel_id: artifacts` and `panel_id: chat` respectively. `cmd.panel.undock` and `cmd.panel.redock` dispatch desktop Chat Pop out and Dock back with `panel_id: chat` under UCC-203. `cmd.panel.detach` remains a compatibility alias of `cmd.panel.undock` and inherits that target constraint.
 
 ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Wiring_Matrix.md
 
@@ -13628,20 +13629,25 @@ canonical_text: >-
   search, chat, files, source_control, github_actions, docker_manager, testing, agents, artifacts, and
   run_debug; other values are dispatch errors and object targeting stays in route-consuming wrappers.
   Prototype tokens panels.show and panels.open_chat retire into cmd.panel.switch with panel_id artifacts and
-  chat. cmd.panel.undock and cmd.panel.redock remain the canonical float/dock pair with cmd.panel.detach a
-  recorded compatibility alias of cmd.panel.undock. For the Cozy Shelves rail terminal-focus control,
+  chat. Under UCC-203, cmd.panel.undock and cmd.panel.redock dispatch desktop Chat Pop out and Dock back
+  with panel_id chat. The recorded cmd.panel.detach compatibility alias of cmd.panel.undock inherits that
+  target constraint. For the Cozy Shelves rail terminal-focus control,
   cmd.terminal.show is the canonical dispatch target and the prototype's cmd.terminal.open usage in that
   bare-focus context is recorded as an alias mapping for markup migration only; the cmd.terminal.open catalog
   row itself stays a live, distinct row and the two rows never collapse into one normalized target, per the
   existing non-collapse rule.
-  Amended 2026-10-09 (DL-180): the word panel in cmd.panel.* stays the rail's side panels and the chat; home panels are named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and never join this vocabulary; from the home layout undock and redock are the chat's Pop out and Dock back (UCC-203), and the rail's own side panels keep cmd.panel.undock and cmd.panel.redock for their own windows (F3-060, F3-527).
+  Amended 2026-10-09 (DL-180): cmd.panel.switch covers the rail's side panels and chat. Home panels are
+  named panel_id in cmd.panel_tab.* and cmd.workspace_layout.* and stay outside the switch vocabulary.
+  F3-060 describes detachable Search and File Manager side panels. The command and event binding for those
+  windows awaits owner resolution. F3-527 keeps the generic-panel v1 event payloads as historical reader inputs.
 gui_related: true
 gui_classification_reason: Fixes user-visible panel switching, undock naming, and terminal focus dispatch for the rail shell.
 depends_on: [UCC-014, UCC-108, DL-180]
 unblocks: []
 acceptance_criteria:
   - cmd.panel.switch rejects panel_id values outside the closed ten-id set.
-  - cmd.panel.detach dispatches only as a recorded alias normalizing to cmd.panel.undock.
+  - cmd.panel.undock and cmd.panel.redock use panel_id chat under UCC-203.
+  - cmd.panel.detach dispatches only as a recorded alias normalizing to cmd.panel.undock with panel_id chat.
   - The rail terminal-focus control dispatches cmd.terminal.show; cmd.terminal.open remains a live distinct row and does not normalize to cmd.terminal.show.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -21156,7 +21162,7 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.chat.memory.prune_archive, cmd.chat.memory.rebuild_lexical_index, cmd.chat.memory.rebuild_semantic_index,
   cmd.chat.memory.summarize_monthly, cmd.chat.memory.toggle_auto_save_unverified, cmd.chat.memory.verification_sweep,
   cmd.chat.memory.verify, cmd.chat.mode, cmd.chat.model, cmd.chat.new, cmd.chat.open_debug_target_picker,
-  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin, cmd.chat.plan_thoroughness,
+  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin,
   cmd.chat.platform, cmd.chat.queue.remove, cmd.chat.rename, cmd.chat.resend_last_user_message, cmd.chat.retry_message,
   cmd.chat.revoke_investigation_item, cmd.chat.rewind, cmd.chat.run_user_command, cmd.chat.search, cmd.chat.send,
   cmd.chat.settings, cmd.chat.stop, cmd.chat.switch_thread, cmd.chat.toggle_message_details, cmd.chat.web.cancel,
@@ -21289,6 +21295,8 @@ source_lineage:
 - D-F05
 - projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#phase-2-owner-corrections
 - Plans/Tools.md#T-186 executable tool census, version 1.0.0
+stale_retired_dispositions:
+- cmd.chat.plan_thoroughness is a retired application-scope command identity preserved as source lineage. APR-002 routes the Plan strategy control to cmd.chat.plan.strategy.set under its own contract.
 preserved_exact_tokens:
 - handler_unavailable
 - project_id=null
@@ -21430,7 +21438,6 @@ preserved_exact_tokens:
 - cmd.chat.open_thread
 - cmd.chat.open_thread_context_details
 - cmd.chat.pin
-- cmd.chat.plan_thoroughness
 - cmd.chat.platform
 - cmd.chat.queue.remove
 - cmd.chat.rename

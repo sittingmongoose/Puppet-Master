@@ -2779,7 +2779,7 @@ This section consumes the linked owner contract and stays aligned with it.
 Core rules:
 - The PM-owned web cache contract must preserve two-phase lookup, state vocabulary, and per-project cache sizing.
 - Cache routing must skip read-time cache for requests with actions, may still store the post-action result, and must preserve PM-cache precedence over Firecrawl cache with diff-reuse audit states.
-- Web cache persistence is per-project with a 500 MB default cache budget, plus a separate application-partition cache bucket per Computer shared by its no-project chats with the same 500 MB default, per-operation TTL defaults, LRU eviction for bounded storage, stable cache key ordering, and change detection persistence for future `change_tracking` comparison.
+- Web cache persistence is per-project with a 500 MB default cache budget, plus one separate Server-wide application-partition cache bucket keyed by `storage_instance_id` and `server_id`, shared by the no-project chats on that Server with the same 500 MB default, per-operation TTL defaults, LRU eviction for bounded storage, stable cache key ordering, and change detection persistence for future `change_tracking` comparison.
 - Each cache entry stores `cache_key: string` as the hash of `(url, formats, adapter_id)`, `url: string` as normalized `URL`, `formats_requested: string[]`, `adapter_id`, `content_hash`, `content_ref: string` as a pointer to cached content and not inline content, `metadata: { title?: string, status_code?: number, content_type?: string, content_length?: number }`, `fetched_at` as ISO time, `expires_at` as `fetched_at` plus TTL, `access_count`, and `last_accessed_at`; eviction is LRU and TTL-driven.
 
 Fields:

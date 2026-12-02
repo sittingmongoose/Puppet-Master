@@ -1215,10 +1215,12 @@ preserved_exact_tokens:
 - Open in Docker Manager
 - publish/runtime/template
 - Kubernetes rollout linkage
-- ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md
+- "ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions: []
+compatibility_only_notes:
+- Open in GitHub Actions is a migration-read label that normalizes to Open in Actions & Pipelines with the exact GitHub binding (C-042).
+stale_retired_dispositions:
+- Open in GitHub Actions is retired as an active pivot label (C-042).
 owner_boundary_notes:
 - Orchestrator_Page, Run_Graph_View, and storage-plan own detailed lineage and pivot behavior.
 owner_hints:

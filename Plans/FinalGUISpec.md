@@ -1785,7 +1785,7 @@ Boundary rules:
 - The broad `universal-search` surface is `Ctrl+K` / command-palette search over settings, pages, commands, files, symbols, recent items, runs, artifacts, and chat threads; `Open setting: {name}` remains settings deep-link copy. Dedicated editor `/code-intelligence` keeps `Ctrl+Shift+O`, symbol/ref navigation, and `/repair` flows separate; Assistant Chat owns `Chat History Search`, `chatsearch`, `codesearch`, and `logsearch` rather than turning the Search side panel into a chat-domain index.
 - The command palette (`Ctrl+K`) may list files and searches across the full project navigation targets, not scoped to the active worktree. `Ctrl+P` is not the palette's key: it is the panels' Open a file picker, the same picker as the "+" menu's File..., which places through F3-634 into the panel it was opened from, Alt+Enter a new panel (F3-632; amended 2026-10-17, DL-228). This is distinct from File Manager search, which follows the current file manager root, and from chat `@file` resolution, which resolves relative to the thread's `working_directory` when a worktree is bound.
 - Auto-retrieval (Tantivy search, `@file` resolution) remains project-scoped, not worktree-scoped; GUI search surfaces may expose the results, but they must not imply that the retrieval corpus was narrowed to only the active worktree.
-- The Search command-family is canonical at the GUI shell boundary: `cmd.search.show { project_id, focus?: "query"|"results"|"replace", workspace_tab_id? }`; `cmd.search.find_in_files { project_id, query, include_globs?, exclude_globs?, regex?, case_sensitive?, whole_word? }`; `cmd.search.replace_in_files` as the `- canonical replace-in-files action -`; `cmd.search.open_result` with `result_ref` that `- opens the file/location through the canonical open-file contract -`; plus `cmd.search.next_result`, `cmd.search.previous_result`, `cmd.search.toggle_regex`, `cmd.search.toggle_case`, `cmd.search.toggle_word`, `cmd.search.clear_scope`, `cmd.search.expand_all`, `cmd.search.collapse_all`, `cmd.search.replace_selected`, and `cmd.search.replace_all`.
+- The Search command-family is canonical at the GUI shell boundary: `cmd.search.show { project_id, focus?: "query"|"results"|"replace", workspace_tab_id? }`; `cmd.search.find_in_files { project_id, query, include_globs?, exclude_globs?, regex?, case_sensitive?, whole_word? }`; `cmd.search.replace_in_files` as the `- canonical replace-in-files action -`; `cmd.search.open_result` with `result_ref` that `- opens the file/location through the canonical open-file contract -`; plus `cmd.search.next_result`, `cmd.search.previous_result`, `cmd.search.toggle_regex`, `cmd.search.toggle_case`, `cmd.search.toggle_word`, `cmd.search.replace_selected`, and `cmd.search.replace_all`. The historical spellings `cmd.search.clear_scope`, `cmd.search.expand_all`, and `cmd.search.collapse_all` are source lineage only.
 - Search-domain GUI taxonomy stays explicit: Command Palette owns project-scoped broad-search / universal navigation, including recent-file and quick-open targeting for `/commands/files`; Search side panel owns find-in-files, replace-in-files, regex/case/whole-word (`/case/whole-word`) toggles, include/exclude scope, persistent result trees, and replace preview/confirmation; File Manager search stays local type-ahead; LSP search owns semantic symbols/refs; Chat-domain search owns `/history/message` retrieval. These are all shell-wide discoverable surfaces, but they are not one vague search box.
 
 ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/LSPSupport.md, ContractName:Plans/Wiring_Matrix.md
@@ -2374,7 +2374,7 @@ The Indexing settings subsection exposes the project search index as an admin su
 
 Settings provider and web rows must preserve row-level health/error disclosure, last-failure messaging, availability plus support-tier visibility in Settings, and availability plus support-tier visibility in /web help/autocomplete. The row contract includes provider identity, support tier, readiness state, last failure, and contextual help without moving provider routing ownership out of `Plans/Tools.md`.
 
-Canonical Settings surface (search-first, per F3-432 and the Settings System addendum - 2026-07-16): the Settings home is the s4 search-first one-box model — a single search box with fuzzy multi-token relevance (F3-433), twelve category chips with derived-status attention dots opening per-category bloom panels (F3-434), and a shelves home of Fix These, Recents, and Suggested (F3-435, F3-436, F3-437). Rows render per the setting-row contract (F3-438) from the canonical inventory registry `Plans/settings_inventory.json` (F3-441), apply instantly (F3-439), and live-apply through the wiring map (F3-440). There is no visible tab bar.
+The Settings shell follows SSYS-001 and SSYS-003: workspace tabs open the continuous category document with its page index and details inspector. Settings search follows F3-433 where incorporated by the Settings owner. Rows come from Plans/settings_inventory.json (F3-441) and apply through the Settings owner and each row’s wiring. The s4 search-first one-box, category-chip blooms and Fix These, Recents and Suggested shelves are historical F3-432 lineage.
 
 Settings Tab Registry (owner-routing and search lineage):
 
@@ -2402,7 +2402,7 @@ The registry below is preserved as an owner-routing and search/migration lineage
 | Skills | Skill registry visibility, readiness, source, and persona references | Skills_System and Agent Config |
 | Plugins | Plugin registry visibility, readiness, source, and capability disclosure | Plugins_System and MCP/Tools owners |
 
-This table is preserved as owner-routing and search lineage; the visible Settings surface is the search-first model (F3-432). Older `24 tabs across 5 groups` risk rows and the legacy `Nodes, Branching, Verification, Memory, Budgets, Advanced, Interview, YAML` migration list are stale migration/source-lineage notes only.
+This table is preserved as owner-routing and search lineage; the live Settings shell follows SSYS-001 and SSYS-003. Older `24 tabs across 5 groups` risk rows and the legacy `Nodes, Branching, Verification, Memory, Budgets, Advanced, Interview, YAML` migration list are stale migration/source-lineage notes only.
 
 Settings is the tooltip-heavy `/help` surface for explaining what a setting does and what wins when multiple settings apply; it links to owner docs rather than duplicating runtime policy.
 
@@ -4023,7 +4023,7 @@ cargo check
 | **Font family change requires restart** (retired 2026-10-17, DL-230) | Low | Retired: no restart prompt is shown, because a family switch is live under the look's cover (DL-216, F3-077); the earlier mitigation "Detect font family change in settings. Show restart prompt." is lineage only. Pre-load fonts for all themes on startup so within-family switches (Dark <-> Light) and cross-family switches are drawn without a restart. Auto-mode transitions are equally instant: an OS appearance change resolves the selected family to its other variant with no restart. |
 | **4-split terminal performance** (amended 2026-10-09, DL-181: now the performance of many visible terminal tabs, one session per tab) | Medium | Live terminal panes use native screen/buffer state, diff-based painting, and off-UI-thread PTY/buffer ingestion and processing per SMPFS-073 (Native Buffer Render Performance Model). Keep bounded ring buffers per pane (max 10k retained rows) and one PTY per pane. `VecModel`/`ListView` holds only bounded transcript/plain-log projection windows (~500 visible rows plus small overscan), not the terminal core. Batch/throttle projection updates (max 30fps). Since DL-181 each terminal tab holds one session with one PTY and one bounded ring buffer, several terminals show at once only as several panels, a hidden terminal tab stops its animation work, and there is no four-pane grid to budget for (F3-245). |
 | **Platform-specific window manager issues** | Medium | Test: macOS window snapping with floating panels, Linux compositing with overlay effects, Windows DPI scaling. Handle gracefully with fallback behaviors. |
-| **Large Settings page complexity** | Medium | The old tab counts and two-level-sidebar mandate are retired migration lineage. F3-432 owns one search-first Settings surface with category blooms, shelves, command-palette deep links, and real-data testing. |
+| **Large Settings page complexity** | Medium | The old tab counts and two-level-sidebar mandate are retired migration lineage. SSYS-001 and SSYS-003 own the workspace tabs and category document. Use owner-routed search, deep links, and real-data testing. |
 | **Migration scope** | High | 18 existing views + 5 new = 23 total. Prioritize: (1) Theme system + shell layout, (2) Dashboard + Settings, (3) Chat + File Manager, (4) remaining views. Each view can be migrated independently. |
 | **invoke_from_event_loop saturation** | High | High-frequency terminal output (1000+ lines/sec) can saturate the event loop if treated as line-widget churn. Mitigation: keep PTY/buffer ingestion and diff computation off the UI thread; push bounded paint/projection deltas to the GUI with a 33ms (30fps) throttle timer. Do not model the live terminal core as raw lines pushed into `VecModel` per frame. |
 | **Chat message memory bounds** | Medium | No cap on messages per thread could cause memory issues with very long sessions. Mitigation (amended 2026-10-31, DL-270): no soft cap and no separate disk archive. Chat opens from the derived render-page store (`thread_head`, hot tail, sealed 50-item pages of at most 256 KiB), the list holds only the loaded pages, and older pages load through the mandatory load-older paging (SP-338, ACD-242, F3-667). CI gates a 100k-event thread's first page at 150 ms at p95, warm or cold. This replaces the former soft cap (e.g., 5000 messages per thread). |
@@ -4428,7 +4428,7 @@ Chat messages that contain renderable Markdown/Mermaid content must support:
 
 Chat must not execute arbitrary HTML from message content.
 
-Context Lens placement is fixed in the Chat panel: the control lives in the top-right of the chat window immediately to the right of the search bar, renders as an icon plus dropdown arrow, supports multi-select in all modes, and exposes `Mute`, `Focus`, `Subcompact`, and `Turn Off`.
+Context Lens placement is fixed in the Chat panel: the control lives in the top-right of the chat window immediately to the left of Thread Search per F3-531, renders as an icon plus dropdown arrow, supports multi-select in all modes, and exposes `Mute`, `Focus`, `Subcompact`, and `Turn Off`.
 
 ### File editor behavior
 
@@ -11489,8 +11489,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The unified Settings surface is the search-first one-box model (F3-432) with category chips,
-  bloom panels, and shelves; the former 19-tab registry is preserved as owner-routing and
+  The unified Settings surface uses the SSYS-001 and SSYS-003 workspace tabs and continuous category document.
+  The former 19-tab registry is preserved as owner-routing and
   search/migration lineage so run-touched settings content keeps a resolvable owner mapping,
   unsupported or hidden items remain searchable and command-addressable, and placement routes to
   owner docs instead of copying their detailed behavior.
@@ -19167,9 +19167,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Large Settings page complexity` risk preserves the stale `24 tabs across 5 groups` label
-  only as migration lineage; the live Settings surface is the search-first one-box model over the
-  19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, command-palette deep links, and real-data testing. Superseded mitigation
+  only as migration lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links, the category document’s page index, and real-data testing. Superseded mitigation
   lineage (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible group
   headers, sidebar search, deep links.
 gui_related: true
@@ -20029,9 +20028,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Settings page tab count (24 tabs)` risk preserves the stale `24 tabs across 5 groups`
-  label only as risk-lineage; the live Settings surface is the search-first one-box model over
-  the 19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, and command-palette deep links. Superseded mitigation lineage
+  label only as risk-lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links and the category document’s page index. Superseded mitigation lineage
   (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible groups, top
   search/filter.
 gui_related: true
@@ -22464,7 +22462,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Context Lens placement is fixed in the top-right of Chat immediately to the right of search,
+  Context Lens placement is fixed in the top-right of Chat immediately to the left of Thread Search (F3-531),
   renders as icon plus dropdown arrow, supports multi-select in all modes, and exposes Mute,
   Focus, Subcompact, and Turn Off.
 gui_related: true
@@ -29726,7 +29724,7 @@ PMConcept7 trim (2026-07-23): the former `work` group (Orchestrator, Run Graph, 
 
 Repairs rows `sfk-66fc2872ed5f759cc6aaa0f5`, `sfk-832d3cce203e9e0009e0b90b`, and `sfk-affcf9f0d9b8260854b1bfc4`.
 
-- The former 19-entry Settings table remains owner-routing and migration lineage only. F3-432 owns the search-first visible surface; Catalog, Sync, SSH, and Debug route to their named subsections or owner panels rather than becoming new tabs.
+- The former 19-entry Settings table remains owner-routing and migration lineage only. SSYS-001 and SSYS-003 own the current Settings shell. Catalog, Sync, SSH, and Debug retain their named subsection or owner-panel routes.
 - `Settings > Terminal` is owned by the terminal settings subsection; `Agent Config Skills` is owned by Agent Config and Skills owner docs.
 - The duplicate promoted-widget `## 15` heading is superseded by the named promoted-widget addendum anchor. Any "Section 15 terminal-core architecture" reference resolves to the terminal-core screen/buffer section, not the promoted-widget catalog. Clarified 2026-11-26 (DL-2602): no separate addendum anchor exists; the promoted-widget heading stays as the declared alias below and is cited by its full heading name. The terminal-core screen/buffer section is `Terminal-Core Section Anchor`, and its model is SMPFS-073 (Native Buffer Render Performance Model).
 - New citations must use explicit heading names instead of bare `§7.4` or `§15` when more than one migration-era alias exists.
@@ -31411,17 +31409,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The Settings home surface is the s4 search-first one-box model: a single settings search
-  box at the top of the surface, a row of category chips with attention dots, a per-category
-  bloom modal opened from a chip, and a shelves home beneath the search box composed of the
-  Fix These, Recents, and Suggested shelves. This model supersedes the 19-tab two-level-sidebar
-  Settings registry as the visible Settings surface; the registry table in the Settings
-  (Unified) panel specification is preserved as owner-routing and search/migration lineage
-  only, so its owner-doc mappings continue to route settings detail ownership while no visible
-  tab bar or two-level sidebar renders. Every setting remains searchable and
-  command-addressable: hidden or unsupported settings surface unavailable or unsupported state
-  instead of disappearing silently, and command-palette deep links resolve into the
-  search-first surface.
+  The current Settings shell and information architecture follow SSYS-001 and SSYS-003, with workspace tabs,
+  a continuous category document, a page index and a details inspector. Owner mappings in the former 19-tab
+  registry remain resolvable as routing and search/migration lineage. Every setting remains searchable and
+  command-addressable, including unavailable and unsupported results. Owner-routed deep links open the current
+  Settings shell. The s4 search-first one-box, category-chip bloom and Fix These, Recents and Suggested shelves
+  describe the superseded 2026-07-16 presentation (F3-434 through F3-437).
 gui_related: true
 gui_classification_reason: This unit defines the visible Settings home surface model of search box, category chips, bloom modals, and shelves.
 split_recommended: false
@@ -31462,7 +31455,7 @@ stale_retired_dispositions:
 - "The 19-tab two-level-sidebar Settings registry is superseded as the visible Settings surface per the 2026-07-16 theme and settings canon promotion; its table in the Settings (Unified) panel specification is preserved as owner-routing and search/migration lineage only."
 owner_boundary_notes:
 - "Owner-doc mappings in the preserved registry table continue to route settings detail ownership; this unit changes surface presentation, not owner boundaries."
-- "The tooltip, scope, origin-badge, and override-display grammar prose of the Settings (Unified) panel specification carries over unchanged to the search-first surface."
+- "The Settings owner controls current tooltip, scope, origin-badge and override presentation. The search-first surface is historical."
 owner_hints:
 - "Plans/FinalGUISpec.md"
 ```
@@ -38059,7 +38052,7 @@ This section is the canonical GUI contract for the approved Puppet Master Assist
 
 ### 1. Header
 
-Header order remains `Thread Search | Context Lens | Worktree | Context Ring`. No Goal chip and no model or mode metadata returns to the header. **Context Lens remains a top-level header control and horizontal strip and is not moved into the wand.** The context-ring compact menu gains a BSD summary row while retaining Compact Now and More Details; that row opens or scrolls Context Details to BSD and does not itself change BSD mode.
+Header order remains `Context Lens | Thread Search | Worktree | Context Ring`. No Goal chip and no model or mode metadata returns to the header. **Context Lens remains a top-level header control and horizontal strip and is not moved into the wand.** The context-ring compact menu gains a BSD summary row while retaining Compact Now and More Details; that row opens or scrolls Context Details to BSD and does not itself change BSD mode.
 
 ### 2. Primary mode menu
 

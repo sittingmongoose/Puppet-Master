@@ -743,7 +743,7 @@ acceptance_criteria:
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - node tests/assistant-plan-verify.mjs
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: silent_plan_divergence
 reasoning_tier: standard
 context_scope: assistant_plan_adherence

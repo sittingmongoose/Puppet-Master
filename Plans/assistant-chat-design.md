@@ -3523,7 +3523,7 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Wiring
 
 | Command | Visible when | Enabled when |
 |---------|-------------|-------------|
-| `cmd.chat.worktree.create` | No binding AND project has git | Always (when visible) |
+| `cmd.chat.worktree.create` | No binding and an admitted backend worktree route under CV-159 | Always (when visible) |
 | `cmd.chat.worktree.unbind` | Has binding | No active run |
 | `cmd.chat.worktree.remove` | Has binding | No active run |
 | `cmd.chat.worktree.merge` | Has binding (or SC row) | No active run AND no merge lock AND not dirty AND no conflicts AND not detached HEAD |
@@ -3966,7 +3966,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Assistant exposes stable Ask, Agent, Debug, Plan, and Deep Plan choices.
+  Assistant exposes stable Ask, Agent, Debug, Plan, Deep Plan, and Review choices. Review opens the Single Agent and Multi-Pass Review sidecar under F3-531.
   Specialized Interview, BrainStorm, and Crew workflows remain overlays or
   routed flows that normalize through the shared requested/effective runtime
   and overlay model.
@@ -3975,7 +3975,7 @@ gui_classification_reason: The Assistant mode strip and workflow choices are vis
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, and Deep Plan as stable choices.
+  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, Deep Plan, and Review as stable choices. Review exposes Single Agent and Multi-Pass Review under F3-531.
   - Specialized workflows remain overlays rather than replacements for the primary mode strip.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5481,7 +5481,7 @@ gui_classification_reason: Plan Thoroughness is a visible Assistant Chat GUI con
 depends_on: [ACD-032]
 unblocks: [ACD-036, ACD-037]
 acceptance_criteria:
-  - The strategy choices are the closed set owned by `Plans/Assistant_Plan_Runtime.md` section 3: Quick, Standard and Thorough under Plan, Thorough, Exhaustive and BrainStorm under Deep Plan.
+  - 'The strategy choices are the closed set owned by `Plans/Assistant_Plan_Runtime.md` section 3: Quick, Standard and Thorough under Plan, Thorough, Exhaustive and BrainStorm under Deep Plan.'
   - Plan defaults to Standard and Deep Plan defaults to Thorough.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -13156,7 +13156,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Context Lens is a top-right chat control immediately right of chat search,
+  Context Lens is a top-right chat control immediately to the left of Thread Search (F3-531),
   rendered as an icon plus dropdown exposing `Mute`, `Focus`, `Subcompact`,
   and `Turn Off`. The dropdown is a click-to-open corner-origin sprout popover
   per the header chrome menu contract (ACD-442); hover does not open it and
@@ -13167,7 +13167,7 @@ depends_on: [ACD-191]
 unblocks: [ACD-193]
 acceptance_criteria:
   - Context Lens lives in the top-right of the chat window.
-  - The control appears immediately to the right of chat search.
+  - The control appears immediately to the left of Thread Search.
   - Dropdown exposes Mute, Focus, Subcompact, and Turn Off.
   - The popover opens on click as a corner-origin sprout with aria-expanded tracked on the trigger; hover alone does not open it.
 validation_surfaces:
@@ -25163,7 +25163,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: |-
-  Chat transient popouts - the combined model/depth picker and the mode, persona, and thoroughness selector popouts, the header chrome menus, and the context status module - share one corner-origin sprout motion contract: each popout sprouts from and collapses into the corner or edge nearest its trigger, opening in roughly 300ms with overshoot easing from a non-uniform closed scale and closing in roughly 220ms with opacity held until late followed by a short fade. Search-driven size changes in the model and persona popouts spring the height with overshoot and a brief size-bounce. The modes popout opens directly on its Ask, Agent, Debug, Plan, and Deep Plan options with no search field, while model and persona popouts keep search. Under reduced motion, open and close render as instant show/hide. The single-overlay invariant of ACD-438 is preserved. L8 B, Jared 2026-10-30: DR-079 is the single menu sprout lifecycle for chat, Usage, Home and every other menu consumer. Chat retains this unit's visible motion, search, focus and single-overlay contracts and delegates origin/fade, timely painted entrance completion, close completion with cancellation/reopen guards and bounded fallback, instant/Reduced Motion settle, in-flight drag/hidden gates, resize/morph and teardown to DR-079. No chat-specific lifecycle, script registration, selector, class or JavaScript signature is required. Shared presentation creates no new product command or saved key.
+  Chat transient popouts - the combined model/depth picker and the mode, persona, and thoroughness selector popouts, the header chrome menus, and the context status module - share one corner-origin sprout motion contract: each popout sprouts from and collapses into the corner or edge nearest its trigger, opening in roughly 300ms with overshoot easing from a non-uniform closed scale and closing in roughly 220ms with opacity held until late followed by a short fade. Search-driven size changes in the model and persona popouts spring the height with overshoot and a brief size-bounce. The modes popout opens directly on its Ask, Agent, Debug, Plan, Deep Plan, and Review options with no search field, while model and persona popouts keep search. Under reduced motion, open and close render as instant show/hide. The single-overlay invariant of ACD-438 is preserved. L8 B, Jared 2026-10-30: DR-079 is the single menu sprout lifecycle for chat, Usage, Home and every other menu consumer. Chat retains this unit's visible motion, search, focus and single-overlay contracts and delegates origin/fade, timely painted entrance completion, close completion with cancellation/reopen guards and bounded fallback, instant/Reduced Motion settle, in-flight drag/hidden gates, resize/morph and teardown to DR-079. No chat-specific lifecycle, script registration, selector, class or JavaScript signature is required. Shared presentation creates no new product command or saved key.
 gui_related: true
 gui_classification_reason: Defines visible open/close motion and search behavior for chat popouts.
 split_recommended: false
@@ -30184,21 +30184,21 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (assistant-chat-design.md:3518); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
+          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (W.11 cmd.chat.worktree.create row); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
         branch_name:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name branch_name? is canon (W.11, assistant-chat-design.md:3518); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name branch_name? is canon (W.11 cmd.chat.worktree.create); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         base_ref:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name base_ref? is canon (W.11, assistant-chat-design.md:3518); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
+          gap_note: "The name base_ref? is canon (W.11 cmd.chat.worktree.create); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30225,7 +30225,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3519); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.unbind row); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30252,7 +30252,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3520); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.remove row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         confirmation_ref:
           type: ref
           required: false
@@ -30285,28 +30285,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (assistant-chat-design.md:3521); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (W.11 cmd.chat.worktree.merge row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         strategy:
           type: enum
           values: [squash, merge, rebase]
           required: false
           default: squash
           provenance: canon
-          source: "W.11 strategy? (assistant-chat-design.md:3521); values squash|merge|rebase in the W.8.7 structured action (assistant-chat-design.md:3415); W.8.1 merge dialog Strategy Squash / Merge / Rebase with default Squash (assistant-chat-design.md:3318)"
+          source: "W.11 strategy? (W.11 cmd.chat.worktree.merge row); values squash|merge|rebase in the W.8.7 structured merge action; W.8.1 Strategy row (Squash / Merge / Rebase, default Squash)"
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3521; W.8.7 :3415 types it string); W.8.1 (:3319) says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11 cmd.chat.worktree.merge; W.8.7 structured merge action types it string). The W.8.1 Target branch row says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
         message:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 4096}
           provenance: gap
-          gap_note: "The name message? is W.11's (assistant-chat-design.md:3521) and W.8.7's (:3415); W.8.1 (:3320) auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
+          gap_note: "The W.11 cmd.chat.worktree.merge row and W.8.7 structured merge action name message?. The W.8.1 Commit message row auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30333,28 +30333,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (assistant-chat-design.md:3522); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (W.11 cmd.chat.worktree.pr row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         title:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name title? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name title? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         body:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 65536}
           provenance: gap
-          gap_note: "The name body? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
+          gap_note: "The name body? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3522); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30386,7 +30386,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3523); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.info row); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json

@@ -223,19 +223,19 @@ Single Agent Review creates one fresh-context reviewer with the selected model, 
 
 Multi-Pass Review supports 1 to 8 reviewers with a default of 3. The same model may be selected for more than one reviewer slot; each slot still receives a unique attempt identity and an independent isolated session, and two slots on the same model are never collapsed. The modal configures target selector, strategy, reviewer count, per-reviewer model and Persona, fresh-context disclosure, inclusion of Plan, diff, artifacts, tests, and constraints, focus areas, which become reviewer roles, and the coordinator or adjudicator (CWR-025).
 
-All initial passes are admitted concurrently and run blind against the same frozen pack. A reviewer's initial prompt and context contain no other reviewer's findings, partial output, or identity. Sequential contamination, where a later pass sees an earlier pass, is a defect.
+With multiple reviewers, all initial passes are admitted concurrently and run blind against the same frozen pack. With one reviewer, run one fresh independent review and report a single-pass result under PART-007..010. A reviewer's initial prompt and context contain no other reviewer's findings, partial output, or identity. Sequential contamination, where a later pass sees an earlier pass, is a defect.
 
 ### 7.5 Normalization, corroboration, and adjudication
 
 After the initial passes complete, findings are structured and normalized for likely duplicates. Normalization groups candidate findings under a `finding_key` without losing any originating reviewer identity or evidence reference; the origin set is preserved on `originating_reviewer_ids` and every original evidence ref is retained.
 
-Reviewers then receive the normalized candidate findings — not necessarily the full reports, which limits anchoring and context cost — and mark each with a disposition drawn from `confirmed | rejected | duplicate | uncertain`, together with evidence and confidence. Review severity, closed to `critical | major | minor | suggestion`, is a separate axis from disposition; a confirmed finding may be minor and a rejected finding may have been proposed as critical.
+When the run has multiple reviewers, reviewers then receive the normalized candidate findings — not necessarily the full reports, which limits anchoring and context cost — and mark each with a disposition drawn from `confirmed | rejected | duplicate | uncertain`, together with evidence and confidence. Review severity, closed to `critical | major | minor | suggestion`, is a separate axis from disposition; a confirmed finding may be minor and a rejected finding may have been proposed as critical.
 
 The coordinator or adjudicator produces the final disposition per finding and preserves unresolved material disagreement as recorded dissent. Manufacturing consensus by discarding a dissenting reviewer is forbidden. Vote counts inform adjudication; they do not replace reasoning, and a finding supported by evidence is not dismissed for being in the minority.
 
 ### 7.6 Output and follow-on actions
 
-Review produces one versioned Review artifact rendered in Rich Text with a Markdown toggle, from the same version, containing target identity and hash, configuration and reviewer identities, executive result, confirmed findings, rejected and duplicate findings, uncertain findings, the agreement matrix and dissent, evidence, and suggested next actions. The artifact is read-only. A concise summary appears in the thread and links the artifact and the card.
+Review produces one versioned Review artifact rendered in Rich Text with a Markdown toggle, from the same version, containing target identity and hash, configuration and reviewer identities, executive result, confirmed findings, rejected and duplicate findings, uncertain findings, the agreement matrix and dissent when applicable, evidence, and suggested next actions. A single-pass result omits reviewer agreement and consensus sections. The artifact is read-only. A concise summary appears in the thread and links the artifact and the card.
 
 Review never automatically repairs the target, never edits files, and never starts remediation on its own. Follow-on actions are explicit: `Send Findings To Agent`, `Create To-Dos`, `Run Another Review`, `Export`, and `Open Panel`. `Send Findings To Agent` fills the empty message box with a fix request and never sends it (CWR-031, DL-125, 2026-09-27). `Create To-Dos` converts selected confirmed findings into bounded To-Do items through the To-Do owner with lineage back to the finding; its default selection, the display-only re-run comparison and the partial and stale actions are specified by CWR-026 (2026-09-27). The `assistant.multi_agent.review.auto_repair` setting is locked off for this feature and is not a user-reachable escape hatch.
 
@@ -817,14 +817,14 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Review is a primary mode with Single Agent and Multi-Pass strategies; the retirement of Multi-Pass Review is reversed and it is restored as a user-facing capability. Single Agent creates a fresh-context reviewer subagent with the selected model and Persona. Multi-Pass supports one to eight reviewers with a default of three, and repeated model choices are allowed. Initial reviews run concurrently and blind against the same frozen target pack; findings are then normalized and exchanged for corroboration and disagreement. Mixed target versions cannot form one consensus, and a pass run against a different frozen pack is excluded from corroboration and reported as such. The final result is a Rich Text and Markdown review artifact plus a concise thread summary. Review is read-only and never automatically repairs; follow-on actions such as creating To-Dos or sending findings to the agent are explicit.
+  Review is a primary mode with Single Agent and Multi-Pass strategies; the retirement of Multi-Pass Review is reversed and it is restored as a user-facing capability. Single Agent creates a fresh-context reviewer subagent with the selected model and Persona. Multi-Pass supports one to eight reviewers with a default of three, and repeated model choices are allowed. With multiple reviewers, initial reviews run concurrently and blind against the same frozen target pack. Findings are normalized and exchanged for corroboration and disagreement. With one reviewer, run one fresh independent review, skip corroboration, and report a single-pass result (PART-007..010). Mixed target versions cannot form one consensus, and a pass run against a different frozen pack is excluded from corroboration and reported as such. The final result is a Rich Text and Markdown review artifact plus a concise thread summary. Review is read-only and never automatically repairs; follow-on actions such as creating To-Dos or sending findings to the agent are explicit.
 gui_related: true
 gui_classification_reason: This defines the Review submenu, both modals, the reviewer count control, and the review artifact surface.
 depends_on: [CWR-002]
 unblocks: []
 acceptance_criteria:
   - Multi-Pass Review is available with 1-8 reviewers defaulting to 3 and repeated models allowed.
-  - Initial passes are concurrent, blind, and share one frozen target pack.
+  - With multiple reviewers, initial passes are concurrent, blind, and share one frozen target pack. With one reviewer, perform one fresh independent review with no peer corroboration.
   - Mixed target versions cannot form one consensus.
   - Review performs no automatic repair.
 validation_surfaces:
@@ -1501,8 +1501,9 @@ APR-021, APR-022, APR-029, APR-030, APR-051, APR-052, APR-053, APR-054, and APR-
 - **State Preservation on Toggle:** If the user toggles back from Single Agent to Multi-Pass Review,
   the previous multi-reviewer roster configuration is restored intact without requiring re-entry of
   reviewer parameters and without resurrecting deleted rows.
-- **Pass Pipeline Independent of Reviewer Count:** Multi-Pass Review (§7.4) runs the same multi-pass
-  pipeline across 1 to 8 reviewers; a one-reviewer run labels itself a single-pass result (PART-007..010). Single Agent Review strategy
+- **Reviewer Count and Pass Behavior:** Multi-Pass Review (§7.4) supports 1 to 8 reviewers.
+  A run with one reviewer performs one fresh independent review and reports a single-pass result
+  without corroboration or consensus under PART-007..010. Single Agent Review strategy
   execution renders as a single-reviewer result omitting consensus or agreement sections in transcript
   cards and Activity Detail.
 
@@ -1615,7 +1616,7 @@ canonical_text: >-
   reduces the active draft reviewer roster to exactly one reviewer. Switching back to Multi-Pass restores
   the prior multi-reviewer roster without loss of choices and without resurrecting deleted rows. Single
   Agent Review strategy execution renders as a single-reviewer result omitting consensus sections,
-  whereas Multi-Pass Review runs the same multi-pass pipeline across 1 to 8 reviewers, and a Multi-Pass Review configured with one reviewer still labels itself a single-pass result and omits agreement and consensus sections (PART-007..010).
+  whereas Multi-Pass Review supports 1 to 8 reviewers. With one reviewer, it performs one fresh independent review, skips peer corroboration, and reports a single-pass result without agreement or consensus sections (PART-007..010).
 gui_related: true
 gui_classification_reason: Governs the reactive reviewer roster count and single-pass rendering invariant in Review configuration.
 depends_on: [CWR-015]
@@ -1623,7 +1624,7 @@ unblocks: []
 acceptance_criteria:
   - Single Agent Review immediately sets active draft reviewer roster to exactly 1.
   - Toggling back to Multi-Pass restores the multi-reviewer roster without resurrecting deleted rows.
-  - Multi-Pass Review supports 1 to 8 reviewers, and a one-reviewer run still labels itself a single-pass result without agreement or consensus sections.
+  - Multi-Pass Review supports 1 to 8 reviewers. With one reviewer, it performs one fresh independent review and labels it a single-pass result, with no peer corroboration, agreement, or consensus.
   - Single Agent Review execution renders as a single-reviewer result omitting agreement and consensus sections.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates

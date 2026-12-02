@@ -899,7 +899,7 @@ The following durable event families are registered in `Plans/event_family_regis
 
 | Planned event_type | Payload minima | Disposition |
 |---|---|---|
-| `notebook.entry_committed` | notebook_id, entry_id, revision, explicit place/nullable project_id, actual Computer/thread, scope kind (candidate only) | registered (WN-1516) |
+| `notebook.entry_committed` | notebook_id, entry_id, revision, explicit place/nullable project_id, actual Computer/thread, notebook_scope_kind | registered (WN-1516) |
 | `notebook.entry_superseded` | notebook_id, entry_id, old/new revisions, actor | registered (WN-1517) |
 | `notebook.checkpoint_committed` | checkpoint_id, notebook_id, required revisions hash, commit receipt ref | registered (WN-1514) |
 | `notebook.checkpoint_failed` | checkpoint_id, typed failure reason | registered (WN-1515) |

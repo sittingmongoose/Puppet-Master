@@ -199,7 +199,7 @@ Stale local worker identity names such as `requested_persona_id`, `effective_per
 
 `execution_unit_context` is the node-native execution-core handoff between scheduler, worker spawn, verification, remediation, recovery, and UI projections. It replaces `TierContext` on that handoff. A compatibility adapter may derive a local `TierContext` only for legacy selector translation or decomposition, as specified by EP-075.
 
-ContractRef: ContractName:Plans/execution_unit_context.schema.json, Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership
+ContractRef: ContractName:Plans/execution_unit_context.schema.json, Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership
 
 ### 5.1 Unified `DispatchContext` projection
 The canonical dispatch view is the unified `DispatchContext` projection over one `execution_unit_context` instance. `DispatchContext` reads the required, optional, type, nullability, and enum rules from `Plans/execution_unit_context.schema.json`; it does not own a second required-field list.
@@ -248,7 +248,7 @@ Compatibility/source-lineage disposition: older smallest-lexical-node dispatch w
 1. Evaluate readiness, blocked, backoff, graph-integrity, and capacity predicates over all candidate nodes.
 2. Build the ready set.
 3. Score the ready set with the canonical scheduler tuple.
-4. Select up to available capacity.
+4. Select exactly `min(ready count, available_slots)` in canonical score order (EP-225).
 5. Dispatch selected node workers.
 6. On worker completion, route verification, receipt, blocked, retry, remediation, or replan outcomes through the canonical runtime outcome taxonomy.
 7. Repeat on scheduler wake reasons until no ready nodes remain.
@@ -283,7 +283,7 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 3. Recompute blocked/backoff/capacity state.
 4. Build the ready set.
 5. Score ready nodes using the canonical ordered tuple.
-6. Select as many nodes as available capacity permits.
+6. Select exactly `min(ready count, available_slots)` in canonical score order (EP-225).
 7. Emit queue-analysis observability before dispatch.
 8. Dispatch selected nodes.
 
@@ -296,6 +296,7 @@ A node is ready only if all of the following are true:
 - node is not in active backoff
 - node is not blocked on HITL, clarification, external side-effect confirmation, permission denial, FileSafe, auth refresh, or replan-required state
 - the node's plan/spec generation is still valid for the active `replan_generation`
+- every referenced `spec_lock_requirements.schema_versions` key exists in `Plans/Spec_Lock.json.schema_versions` and matches its version exactly
 - runtime capacity allows another dispatch in the applicable lane / pool
 
 Invalid blocker IDs remain invalid graph input and MUST keep the node non-ready.
@@ -508,7 +509,7 @@ ContractRef: ContractName:Plans/Run_Modes.md, ContractName:Plans/storage-plan.md
 #### 8.1 Worktree snapshot in safe-point payloads
 
 
-When an execution unit runs inside a worktree (thread-owned or orchestrator-owned), the safe-point event payload MUST include:
+The recovery projection exposes the following worktree snapshot context for thread-owned or orchestrator-owned execution. The selected `safe_point.created` schema defines the event payload.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/assistant-chat-design.md
 
@@ -516,7 +517,7 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0
 |---|---|---|
 | `worktree_id` | string? | ID of bound worktree, null if running in main repo |
 | `worktree_path` | string? | Absolute path of worktree on disk |
-| `worktree_branch` | string? | Branch checked out in worktree |
+| `worktree_branch` | string? | Projection alias for the event field `branch_name` |
 | `HEAD_sha` | string? | `git rev-parse HEAD` captured from the worktree when the safe point or recovery snapshot is created |
 | `worktree_dirty` | bool | Whether worktree has uncommitted changes at snapshot time |
 
@@ -533,8 +534,8 @@ Required properties:
 - `run_id`
 - `node_id`
 - `attempt_id`
-- `worktree_path` or equivalent execution root
-- `worktree_id`, `worktree_branch`, and `HEAD_sha` for worktree-bound attempts, with `HEAD_sha` captured from `git rev-parse HEAD` in the worktree
+- execution root for attempts outside a worktree
+- `worktree_id`, `worktree_path`, `branch_name`, and `HEAD_sha` for the worktree-bound safe-point record, with `HEAD_sha` captured from `git rev-parse HEAD` in the worktree
 - refs to the relevant pre-attempt artifact/workspace baseline
 - active `replan_generation`
 
@@ -589,12 +590,12 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 1. refresh candidate runtime state for the active `replan_generation`
 2. recompute readiness, blocked state, and backoff state
 3. recompute lane and score terms for every ready candidate
-4. select up to available capacity
+4. select exactly `min(ready count, available_slots)` in canonical score order (EP-225)
 5. emit queue-analysis state before dispatch
 6. dispatch selected attempts
 
 ### Readiness contract
-A node is ready only when all blockers are satisfied, the generation is current, the node is not blocked, the node is not in backoff, and capacity rules permit dispatch in its lane. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or replan-required state are not ready.
+Apply the full readiness predicate in EP-063, including the exact Spec Lock schema-version match for every referenced key. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or replan-required state are not ready.
 
 ### Runtime recovery score tuple
 The canonical selection tuple is `(scheduler_lane, manual_priority, transitive_unblock_count, ready_since_utc, node_id)`.
@@ -752,6 +753,7 @@ A node is ready only when all of the following are true:
 6. the node's `replan_generation` matches the active run generation
 7. no worktree/conflict rule forbids dispatch
 8. lane/pool capacity permits dispatch
+9. every referenced `spec_lock_requirements.schema_versions` key exists in `Plans/Spec_Lock.json.schema_versions` and matches its version exactly
 
 Invalid blocker IDs are `graph_integrity` problems and keep the node non-ready.
 
@@ -947,9 +949,9 @@ For Assistant Chat, turn-start resolves `thread_state:{thread_id}:worktree_bindi
 
 ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/LSPSupport.md, ContractName:Plans/Commands_System.md
 
-ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
+ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor
 
-Required fields, from the anchor this handoff consumes (`Plans/Contracts_V0.md#6.1`):
+Required fields for this handoff come from HITLRequest (`Plans/Contracts_V0.md#6-hitlrequest`):
 - run_id
 - node_id
 - blocked_sequence
@@ -1624,7 +1626,7 @@ preserved_exact_tokens:
 - reviewer
 - corroborator
 - recovery_actor
-- 'ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
+- 'ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
 negative_constraints:
 - No consumer may redefine the execution_unit_context required or optional field set.
 - No persisted execution_unit_context payload is valid without schema_version.
@@ -2217,7 +2219,7 @@ plan_unit_id: EP-025
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Under the scheduler addendum, ready nodes must be schedulable, dependency-satisfied, graph-integrity-clean, not in backoff or blocked on listed conditions, valid for active replan_generation, and allowed by lane/pool capacity.
+canonical_text: Under the scheduler addendum, ready nodes must be schedulable, dependency-satisfied, graph-integrity-clean, not in backoff or blocked on listed conditions, valid for active replan_generation, and allowed by lane/pool capacity. They must also satisfy the exact Spec Lock schema-version check in EP-063.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -3212,7 +3214,7 @@ plan_unit_id: EP-044
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Worktree safe-point payloads include worktree_id, worktree_path, worktree_branch, HEAD_sha, worktree_dirty and use redb projection from seglog events as canonical binding source for remediation/resume context.
+canonical_text: Worktree-bound safe_point.created payloads carry worktree_id, worktree_path, branch_name and HEAD_sha under the selected Contracts schema. The redb recovery projection from seglog events is the canonical binding source for remediation and resume. Its snapshot context includes worktree_dirty and the worktree_branch compatibility alias for branch_name.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -3239,6 +3241,7 @@ source_lineage:
 preserved_exact_tokens:
 - worktree_id
 - worktree_path
+- branch_name
 - worktree_branch
 - HEAD_sha
 - git rev-parse HEAD
@@ -3506,7 +3509,7 @@ plan_unit_id: EP-050
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Runtime recovery scheduler pass refreshes candidate runtime state for active replan_generation, recomputes readiness/blocked/backoff/lane/score terms, selects up to capacity, emits queue-analysis, and dispatches attempts.
+canonical_text: Runtime recovery scheduler pass refreshes candidate runtime state for active replan_generation, recomputes readiness/blocked/backoff/lane/score terms, selects exactly min(ready count, available_slots) in canonical score order (EP-225), emits queue-analysis, and dispatches attempts.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -3556,7 +3559,7 @@ plan_unit_id: EP-051
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Recovery readiness requires all blockers satisfied, current generation, no blocked state, no backoff, and lane capacity; permission denial, FileSafe, auth refresh, confirmation, and replan-required states are non-ready.
+canonical_text: Recovery uses the full EP-063 readiness predicate, including exact Spec Lock schema-version matching. Permission denial, FileSafe, auth refresh, confirmation, and replan-required states are non-ready.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -4143,7 +4146,7 @@ plan_unit_id: EP-063
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Canonical runtime scheduler readiness requires ready-eligible lifecycle, existing canonical blockers, dependency-satisfying blockers, no active backoff/block projection, matching replan_generation, no worktree conflict, and lane/pool capacity.
+canonical_text: Canonical runtime scheduler readiness requires ready-eligible lifecycle, existing canonical blockers, dependency-satisfying blockers, no active backoff/block projection, matching replan_generation, no worktree conflict, and lane/pool capacity. In addition, every referenced spec_lock_requirements.schema_versions key exists in Plans/Spec_Lock.json.schema_versions and matches its version exactly.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -5709,7 +5712,7 @@ preserved_exact_tokens:
 - created_at_utc
 - execution unit context
 - blocked episode
-- 'ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor'
+- 'ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor'
 negative_constraints:
 - No consumer may redefine the execution_unit_context required or optional field set.
 - No persisted execution_unit_context payload is valid without schema_version.
@@ -9252,7 +9255,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "UI_Command_Catalog.md:1204 approve minimum args; required by both OrchestratorNodeApprovalRequestV1 and RuntimeApproveV3ToolRequest (Plans/projects_refresh_fix_contracts.schema.json); overlay UCC-089..095 required identity (UCC-230 row_groups)"
+          source: "UI_Command_Catalog.md:1208 approve minimum args; required by both OrchestratorNodeApprovalRequestV1 and RuntimeApproveV3ToolRequest (Plans/projects_refresh_fix_contracts.schema.json); overlay UCC-089..095 required identity (UCC-230 row_groups)"
         node_id:
           type: id
           required: false
@@ -10621,9 +10624,9 @@ command_payload_definitions:
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "durable dispatch or owner receipt; no typed result schema exists"}
     RuntimeRestoreSafePointThenRetryResult:
       fields:
-        restore_outcome: {type: enum, values: [restored_clean, restored_with_conflicts, restore_failed, restore_skipped, restore_refused, restore_recovery_required], required: true, default: none, provenance: gap, gap_note: "the closed restore_outcome enum is canon (Contracts_V0 safe_point.restored, Plans/Contracts_V0.md:7632-7643) but no typed command-result schema places it; only restored_clean or zero-mutation restore_skipped with target equality admits a successor (UI_Command_Catalog.md:1216). restored_with_conflicts is kept only because the enum is closed: safe-point restore never emits it (Plans/Contracts_V0.md:7639), and if an owner returns it anyway the result can carry it only as an owner-contract violation that keeps dispatch fenced and routes to recovery diagnostics (Plans/Executor_Protocol.md:701)"}
+        restore_outcome: {type: enum, values: [restored_clean, restored_with_conflicts, restore_failed, restore_skipped, restore_refused, restore_recovery_required], required: true, default: none, provenance: gap, gap_note: "the closed restore_outcome enum is canon (Contracts_V0 safe_point.restored, Plans/Contracts_V0.md:7636-7647) but no typed command-result schema places it; only restored_clean or zero-mutation restore_skipped with target equality admits a successor (UI_Command_Catalog.md:1216). restored_with_conflicts is kept only because the enum is closed: safe-point restore never emits it (Plans/Contracts_V0.md:7643), and if an owner returns it anyway the result can carry it only as an owner-contract violation that keeps dispatch fenced and routes to recovery diagnostics (Plans/Executor_Protocol.md#result-to-lifecycle-mapping)"}
         attempt_id: {type: id, required: false, default: none, forbidden_when: {field: restore_outcome, in: [restored_with_conflicts, restore_failed, restore_refused, restore_recovery_required]}, provenance: gap, gap_note: "The successor attempt, present only when Executor durably admitted one. restore_outcome is the baseline preparation result, not admission: the FileSafe restore reaches its terminal result (Plans/Executor_Protocol.md:686, restore-before-rerun step 3), that result and its receipt refs are persisted before any runnable successor state (:687, step 4), and only then may the proved-ready baseline mint the new attempt_id and bind the successor at the durable admission point (:688, step 5). restored_clean or restore_skipped with the equality proof continues to that admission (:697) but does not prove it committed, so either may come back without attempt_id, and the terminal owner_operation response still carries this typed result (Plans/ui_command_response.schema.json:460-487). restore_refused, restore_failed, restore_recovery_required and restored_with_conflicts mint no successor attempt (Plans/Executor_Protocol.md:698-701), so the field is forbidden on them. No field of this result records admission and canon names none, so presence follows durable admission rather than a required_when condition, as on RuntimeRetryNowResult and RuntimeStartFreshAttemptResult; no typed result schema places the field."}
-        restore_transaction_id: {type: id, required: true, default: none, provenance: gap, gap_note: "the exact restore transaction linked at admission; the field is named in the safe_point.restored event payload (Plans/Contracts_V0.md:7616-7630), no typed command-result schema"}
+        restore_transaction_id: {type: id, required: true, default: none, provenance: gap, gap_note: "the exact restore transaction linked at admission; the field is named in the safe_point.restored event payload (Plans/Contracts_V0.md:7620-7634), no typed command-result schema"}
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "the durable baseline receipt required for successor-attempt admission (UI_Command_Catalog.md:1216); no typed result schema exists"}
     RuntimeStartFreshAttemptResult:
       fields:
@@ -12226,7 +12229,7 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-224, ContractName:Plans/
 
 ## EP-225 — scheduler.pass prepared Event Authority contract
 
-Newly authored owner contract under DL-045, after the per-family search in reports/event-authority-20261104/DX.md. This unit governs only `scheduler.pass@1.0.0`, prepared without admission. `executor.scheduler_pass.emitter.v1@1.0.0` is the exact Executor emitter for this transition: one pending wake set -> one scored pass, before dispatch; first recovery wake is startup_recovered. Select at most available_slots using the canonical score order, retain every nonselected ready node and its exclusion reason. Legacy non_selected is import-only.
+Newly authored owner contract under DL-045, after the per-family search in reports/event-authority-20261104/DX.md. This unit governs only `scheduler.pass@1.0.0`, prepared without admission. `executor.scheduler_pass.emitter.v1@1.0.0` is the exact Executor emitter for this transition: one pending wake set -> one scored pass, before dispatch; first recovery wake is startup_recovered. Select exactly min(ready count, available_slots) using the canonical score order and retain every nonselected ready node and its exclusion reason. Legacy non_selected is import-only.
 
 Current registration (2026-11-19): Plans/Decision_Log.md#DL-549 registers only scheduler.pass; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 

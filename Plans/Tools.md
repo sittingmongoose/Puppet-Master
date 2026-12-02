@@ -2382,7 +2382,7 @@ Forbidden under the profile, with no per-run widening:
 - mutating shell;
 - installation or MCP mutation;
 - approval or permission mutation;
-- credential read, write, or exfiltration;
+- credential mutation;
 - publish, deploy, merge, or commit;
 - the protected authentication browser;
 - direct control of the primary run.

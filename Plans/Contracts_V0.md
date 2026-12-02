@@ -7503,7 +7503,7 @@ Minimum payload:
 - `available_slots`
 - `ready_nodes[]`
 - `selected_nodes[]` with per-node `{ node_id, score_tuple, lane }`
-- `non_selected_nodes[]` with per-node `{ node_id, exclusion_reason_code, ready_state }`
+- `non_selected_nodes[]` with per-node `{ node_id, exclusion_reason_code, ready_state, dependency_ref? }`
 - `ts`
 
 ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md
@@ -7787,8 +7787,9 @@ Required fields:
 - `available_slots`
 - `ready_nodes[]` with score breakdown terms
 - `selected_nodes[]`
-- `non_selected_nodes[]` with `exclusion_reason_code`
-- capacity summary
+- `non_selected_nodes[]` with per-node `{ node_id, exclusion_reason_code, ready_state, dependency_ref? }`
+
+The original addendum's capacity summary wording is source lineage. The registered payload schema defines `available_slots` and the node arrays.
 
 ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing
 
@@ -13659,6 +13660,9 @@ preserved_exact_tokens:
   - "`answered`"
   - "`dismissed`"
   - "`timed_out`"
+  - "`expired`"
+stale_retired_dispositions:
+  - "The original expired timeout spelling is historical source lineage. The live runtime outcome is timed_out."
 owner_hints:
   - Plans/Contracts_V0.md
 ```
@@ -16321,7 +16325,8 @@ split_recommended: true
 depends_on: [CV-159]
 unblocks: []
 acceptance_criteria:
-  - "cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree commands. For cmd.chat.worktree.create_pr the target is cmd.chat.worktree.pr, the six's Create PR command; for cmd.chat.worktree.open_files it is the project-scope cmd.git.worktree.open that UCC-058 routes Open Files through (DL-341). Neither alias is a replacement for the canonical six command IDs."
+  - "cmd.chat.worktree.create_pr normalizes to cmd.chat.worktree.pr."
+  - "cmd.chat.worktree.open_files normalizes to the project-scope cmd.git.worktree.open under UCC-058 and DL-341."
   - "cmd.chat.worktree.bind_existing does not route: it is retired as a non-alias (DL-335; UCC-058 forbids exposing it)."
   - "Aliases normalize through canonical command IDs."
   - "Aliases are not replacements for the canonical six command IDs."
@@ -18465,8 +18470,8 @@ depends_on: [CV-201]
 unblocks: []
 acceptance_criteria:
   - "OAuth and API key modes remain distinct in usage and account wording."
-  - "Provider-settings/auth UI exposes OAuth login, re-auth/logout, status, unlocks, bucket use, and precedence."
-  - "GUI/spec copy does not over-focus API key or under-specify OAuth."
+  - "Gemini Direct exposes API-key setup only."
+  - "On routes that verify Google OAuth, provider-settings/auth UI exposes OAuth login, re-auth/logout, status, what each mode unlocks, which bucket it uses, and precedence when both modes are present."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -19165,7 +19170,7 @@ unblocks: []
 acceptance_criteria:
   - "scheduler_pass_id is the canonical identity and analysis_id is a legacy alias."
   - "selected_nodes entries include node_id, score_tuple, and lane."
-  - "non_selected_nodes entries include node_id and exclusion_reason_code."
+  - "Each closed non_selected_nodes entry requires node_id, exclusion_reason_code, and ready_state. dependency_ref is optional."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -19189,8 +19194,11 @@ preserved_exact_tokens:
   - "`score_tuple`"
   - "`lane`"
   - "`exclusion_reason_code`"
+  - "`non_selected_reason`"
   - "ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
+stale_retired_dispositions:
+  - "non_selected_reason is historical source lineage. Current entries carry exclusion_reason_code."
 owner_hints:
   - Plans/Contracts_V0.md
   - Plans/Executor_Protocol.md
@@ -20162,15 +20170,17 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Runtime scheduler addendum fields preserve run_id, thread_id,
   replan_generation, wake_reason, available_slots, ready_nodes with score
-  breakdown terms, selected_nodes, non_selected_nodes with exclusion_reason_code, and
-  capacity summary.
+  breakdown terms, selected_nodes, and non_selected_nodes. The closed
+  non_selected_nodes entries require node_id, exclusion_reason_code, and ready_state,
+  with optional dependency_ref.
 gui_related: false
 gui_classification_reason: This unit defines scheduler event payload fields.
 split_recommended: false
 depends_on: [CV-215, CV-216]
 unblocks: [CV-238, CV-239]
 acceptance_criteria:
-  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, non_selected_nodes, exclusion_reason_code, and capacity summary."
+  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, and non_selected_nodes."
+  - "Each closed non_selected_nodes entry requires node_id, exclusion_reason_code, and ready_state. dependency_ref is optional."
   - "Wake reason semantics remain aligned with Executor Protocol."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20196,9 +20206,14 @@ preserved_exact_tokens:
   - "`selected_nodes[]`"
   - "`non_selected_nodes[]`"
   - "`exclusion_reason_code`"
+  - "`non_selected[]`"
+  - "`non_selected_reason`"
   - "capacity summary"
   - "ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing"
 negative_constraints: []
+stale_retired_dispositions:
+  - "non_selected[] and non_selected_reason are historical source spellings. The non_selected alias is migration-reader-only."
+  - "capacity summary is historical addendum wording. The registered payload has available_slots and node arrays."
 owner_hints:
   - Plans/Contracts_V0.md
   - Plans/Executor_Protocol.md
@@ -23146,7 +23161,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  Contracts_V0 registers concrete persisted Goal Runtime event names and cross-contract payload minima. Canonical goal events are goal.created, goal.updated, goal.paused, goal.resumed, goal.blocked, goal.completed, goal.cancelled, and goal.continuation_evaluated; goal.progressed, goal.replanned and goal.stopped were already read-only history under GRS-069 to GRS-072, goal.evidence_captured, goal.receipt_recorded and goal.tool_check_recorded become read-only history under DL-079, and goal.degraded keeps the historical-only registration qualified below. Canonical Orchestrator GoalRun events are goal_run.started, goal_run.replanned, goal_run.blocked, goal_run.certified, goal_run.cancelled, and goal_run.stopped. Existing transactional-outbox tokens GoalRunStarted and BuildStarted remain aliases for producer/outbox integration and must normalize into the canonical persisted event family before projection. Goal Runtime owns behavior and event semantics; storage-plan owns persistence, replay, projection keys, retention, and concrete stored payload schemas; Executor remains the producer/consumer boundary for scheduler, safe-point, WorkNode, and remediation events and is not re-owned by this goal event family. Every goal event payload carries event_name, schema_version, occurred_at_utc, project_id, optional thread_id, goal_id, optional parent_goal_id, goal_revision, optional expected_goal_revision, actor_ref, execution_role, requested and effective provider/model/account refs, correlation_id, optional causation_event_ref, optional idempotency_key, evidence_refs, artifact_refs, approval refs, and block refs. goal.created additionally carries objective, acceptance criteria, scope, constraints, budget, attachment refs, and model policy. goal.updated carries previous revision and objective/scope/constraint deltas. goal.replanned carries interruption class, impact, affected child goals or WorkNodes, stale/re-steer/cancel decisions, remaining evidence, new revision, and next action. goal.blocked carries blocker class, cause, affected scope, last attempted recovery, why autonomous recovery stopped, next safe action, and allowed_action_ids. Receipt events carry receipt kind, certification tier, validator outputs, child/worknode receipt refs, unresolved risks, and final certifier decision.
+  Contracts_V0 registers concrete persisted Goal Runtime event names and cross-contract payload minima. Canonical goal events are goal.created, goal.updated, goal.paused, goal.resumed, goal.blocked, goal.completed, goal.cancelled, and goal.continuation_evaluated; goal.progressed, goal.replanned and goal.stopped were already read-only history under GRS-069 to GRS-072, goal.evidence_captured, goal.receipt_recorded and goal.tool_check_recorded become read-only history under DL-079, and goal.degraded keeps the historical-only registration qualified below. Canonical Orchestrator GoalRun events are goal_run.started, goal_run.replanned, goal_run.blocked, goal_run.certified, goal_run.cancelled, and goal_run.stopped. Existing transactional-outbox tokens GoalRunStarted and BuildStarted remain aliases for producer/outbox integration and must normalize into the canonical persisted event family before projection. Goal Runtime owns behavior and event semantics; storage-plan owns persistence, replay, projection keys, retention, and concrete stored payload schemas; Executor remains the producer/consumer boundary for scheduler, safe-point, WorkNode, and remediation events and is not re-owned by this goal event family. Current writers use the exact Event Authority payload schema and scope edition for their own family and follow its producer-admission policy. The common and family-specific minima that follow describe original v2 resources only where those resources define them. The original common v2 payload carries event_name, schema_version, occurred_at_utc, project_id, optional thread_id, goal_id, optional parent_goal_id, goal_revision, optional expected_goal_revision, actor_ref, execution_role, requested and effective provider/model/account refs, correlation_id, optional causation_event_ref, optional idempotency_key, evidence_refs, artifact_refs, approval refs, and block refs. goal.created additionally carries objective, acceptance criteria, scope, constraints, budget, attachment refs, and model policy. goal.updated carries previous revision and objective/scope/constraint deltas. goal.replanned carries interruption class, impact, affected child goals or WorkNodes, stale/re-steer/cancel decisions, remaining evidence, new revision, and next action. goal.blocked carries blocker class, cause, affected scope, last attempted recovery, why autonomous recovery stopped, next safe action, and allowed_action_ids. Receipt events carry receipt kind, certification tier, validator outputs, child/worknode receipt refs, unresolved risks, and final certifier decision.
 
   For exactly goal.degraded, the registered payload is authoritative historical validation only under GRS-061/CV-335; this registration does not admit its retired current lifecycle transition. Existing other-row qualifications remain unchanged.
 
@@ -23164,7 +23179,8 @@ depends_on:
 unblocks: [CV-288, SP-214, SP-215, GRS-012, GRS-019]
 acceptance_criteria:
   - Concrete persisted goal and goal_run event names are enumerated and distinguish transactional-outbox aliases from canonical persisted names.
-  - Payload minima include revision/CAS, actor/execution role, provider/model/account refs, correlation/causation/idempotency, evidence/artifact refs, approval/block refs, and family-specific fields for created, updated, replanned, blocked, and receipt events.
+  - Current writers use the exact registered family payload schema and scope edition and meet its producer-admission policy.
+  - Readers of original v2 resources enforce the revision/CAS, actor/execution role, provider/model/account refs, correlation/causation/idempotency, evidence/artifact refs, approval/block refs, and family-specific minima where the retained resource defines them.
   - Storage projection and replay responsibilities are owned by storage-plan; Goal_Runtime_System remains semantic owner; Executor scheduler/safe-point/WorkNode/remediation events are not re-owned here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -24771,7 +24787,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   HostCapabilityCommand is the PM-owned command envelope for containerized hosts. It carries command_id,
   command_kind, host_capability_ref, host_profile_id, optional host instance/runtime ids as backend facts,
-  execution_unit_context_ref, approval_scope_key, permission_snapshot_id, FileSafe scope, network_access_policy,
+  execution_unit_context, approval_scope_key, permission_snapshot_id, FileSafe scope, network_access_policy,
   secret_access_policy, destructive_command_policy, transcript policy, cleanup policy, and required receipt refs.
   HostOperationRequest may remain the dispatch/request payload produced from this envelope. GUI commands,
   assistant requests, orchestrator/executor dispatch, tool calls, terminal-like actions, and file/artifact access

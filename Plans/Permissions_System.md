@@ -380,7 +380,7 @@ The characters `~` and `$HOME` are expanded to the user's home directory **only 
 
 An **external directory allowlist** defines paths that are pre-approved for external access. The allowlist is stored in the permissions config (§9). Paths on the allowlist bypass the `external_directory` guard.
 
-Allowlist entries support wildcard syntax (§3.1). Example:
+Allowlist entries support wildcard syntax (§3.1). This options-only example uses the default guard action `ask`:
 
 ```toml
 [guards.external_directory]
@@ -735,19 +735,19 @@ Durable approvals use `cmd.permissions.create_project_rule`, `cmd.permissions.cr
 
 ### 9.1 TOML format
 
-Permission config files use the following TOML structure:
+Each block below is a separate TOML example. Simple per-tool permissions use scalar actions:
 
 ```toml
-# Simple per-tool permissions
 [tools]
 read = "allow"
 edit = "ask"
 bash = "ask"
 webfetch = "allow"
+```
 
-# Granular rules (object syntax)
+Granular per-tool rules use tables:
 
-
+```toml
 [tools.bash]
 "*" = "ask"
 "git *" = "allow"
@@ -759,21 +759,26 @@ webfetch = "allow"
 "*.env" = "deny"
 "*.env.*" = "deny"
 "*.env.example" = "allow"
+```
 
-# Special guards
+Special guard actions without options:
+
+```toml
 [guards]
 doom_loop = "ask"
 external_directory = "ask"
 external_publish_side_effect = "ask"
+```
 
-# External directory allowlist
+Special guard options using the default `ask` action for both guards:
+
+```toml
 [guards.external_directory]
 allowlist = [
   "~/.cargo/**",
   "/usr/local/include/**",
 ]
 
-# Doom loop threshold override
 [guards.doom_loop]
 threshold = 3
 ```
@@ -1210,23 +1215,24 @@ After any approval, policy, mode, or project change, a retry creates a new permi
 6. `actor_surface_context` identifies the actor and surface that requested the snapshot so approval, blocked, and audit surfaces can distinguish Assistant, Interviewer, builder, Orchestrator, subagent, user, and system requests without inferring that context from prose.
 7. `permission_decision_context` records the target, mode, preflight, and policy context used to make the permission decision; consumers may index those refs but must not collapse them into the runtime identity block.
 8. `transport_host_ref` names the host or transport boundary that carried the operation, while `upstream_provider_ref` names the provider or adapter whose policy/account state influenced execution. They may match for local providers but remain separate when a bridge, proxy, tunnel, or hosted provider is involved.
-9. `Plans/storage-plan.md` owns the durable key family and joins for this record, but this document owns the payload schema, enum sets (`/enums`), and interpretation rules.
+9. `Plans/storage-plan.md` owns the durable key family and joins for this record. This document owns the permission snapshot payload schema, its permission-specific enum sets (`/enums`), and its interpretation rules. Contracts_V0 owns the shared runtime enum families.
 10. Chat, provider, and storage surfaces may reference these fields, but they MUST NOT redefine the nested snapshot schema locally.
 
 ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md
 
-ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
+ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor
 
 Required fields:
 - run_id
 - node_id
 - blocked_sequence
-- attempt_id
 - execution_entity_id
 - lane_id
 - package_id
 - account_id
 - allowed_action_ids
+
+Carry `attempt_id` only if the blocked episode has an attempt.
 
 Canonical terms and values:
 - run_id
@@ -4467,7 +4473,7 @@ plan_unit_id: PS-057
 unit_type: reference
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permissions TOML format examples preserve simple per-tool permissions, granular object syntax, special guard actions, external directory allowlist, and doom loop threshold override."
+canonical_text: "Permissions TOML format shows separate examples for simple per-tool scalar permissions, granular tool tables, scalar guard actions, and the external directory allowlist and doom loop threshold using default guard actions."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, compatibility, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -6970,7 +6976,7 @@ preserved_exact_tokens:
 negative_constraints:
 - "Permission snapshots must not separate blocked-episode identity from scoped approval dimensions."
 preserved_contractrefs:
-- "ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor"
+- "ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor"
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_hints:

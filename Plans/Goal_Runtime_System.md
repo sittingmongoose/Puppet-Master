@@ -2913,7 +2913,7 @@ Event-specific minima:
 
 Routing note, 2026-09-24: the `goal_run.certified` row of `Plans/event_family_registry.json` keeps this section as its `semantic_owner_doc` and SP-214 as its `payload_owner_doc`, while its version and source refs have advanced to v3 under GRS-084. The `goal_run.certified` row above therefore names the units that govern v3, and the `goal_run.started` and `goal_run.cancelled` rows name theirs as the `goal.cancelled` row does. For these three `goal_run` rows the listed event-specific fields are unchanged inside the active v3 payloads; v3 changes the envelope (required `expected_goal_run_revision`, `goal_run_revision` and `idempotency_key`; no `expected_goal_revision` or `parent_goal_id`) under GRS-079, GRS-080 and the schema GRS-084 selects. This note changes no payload, schema, registry row, admission or behavior.
 
-Runtime records (`CertificationReceipt`, `AuditCycle`, `AuditFinding` and `AuditClosure` belong to the owning workflow and Auditor rather than Goal Runtime, PWIZ-011, GRS-041, DL-478; their Event Authority field names stay exactly as the rows below list them):
+Runtime records and Goal event fields. The `CertificationReceipt`, `AuditCycle`, `AuditFinding` and `AuditClosure` rows describe the fields carried by Goal-specific Event Authority payloads. The workflow and Auditor define the underlying records for their own scopes (PWIZ-011, GRS-041, DL-478).
 
 | Record | Spec-level minimum |
 | --- | --- |
@@ -3792,7 +3792,7 @@ Hashes are SHA-256 over canonical bytes defined by the owning artifact contract.
 
 #### 6. Machine-oriented 21-row materialization table
 
-The original v2 materialization below remains authoritative for the whole retained `goal.created` v2 resource and for the other twenty rows under their individual dispositions. Only active `goal.created` instead selects family `3.0.0`, root `pm.goal_runtime_event.goal_created.schema.v3`, CV-341's content-free payload and SP-294's complete original producer recipe; the old row identity tuple does not apply to that successor. The original v2 rows use family revision `2.0.0`, registry `scope_policy=project_only`, payload root pointer `#` (the retained goal.created resource is now at `#/$defs/legacy_v2_reader`), event payload pointer `#/$defs/event_payload`, registry redaction `{mode:"reject_unhandled_secrets",transform_id:null,transform_version:null}`, and replay `dedupe_by_idempotency_key`. `identity` supplies the ordered event-semantic tuple appended after the common identity tuple in Section 7.
+The original v2 materialization below remains authoritative for the retained resources under each row’s disposition. Active `goal.created` selects family `3.0.0`, root `pm.goal_runtime_event.goal_created.schema.v3`, CV-341’s content-free payload and SP-294’s complete original producer recipe. Current `goal.updated` and `goal.cancelled` use their separately specified v3 owners. The original v2 rows use family revision `2.0.0`, registry `scope_policy=project_only`, resource-relative payload root pointer `#`, and event payload pointer `#/$defs/event_payload`. Locate the whole retained resource at `#/$defs/legacy_v2_reader` in the `goal.created` and `goal.updated` schema files and at `#/legacy_v2_reader` in the `goal.cancelled` schema file. The original v2 rows use registry redaction `{mode:"reject_unhandled_secrets",transform_id:null,transform_version:null}`, and replay `dedupe_by_idempotency_key`. `identity` supplies the ordered event-semantic tuple appended after the common identity tuple in Section 7.
 
 | Obligation | Event / alias | Family ID | Row schema ID | Row path | Ordered semantic identity |
 | --- | --- | --- | --- | --- | --- |
@@ -3840,7 +3840,7 @@ idempotency_key =
   ])))
 ```
 
-`JCS` means RFC 8785 JSON canonicalization. `scope_partition` is the reversible Storage-owned partition resolved from the exact `project_id`; this matrix does not create a second partition algorithm. Optional identity positions use the literal empty string when absent, never null. The inner `idempotency_key`, when present, must byte-equal the outer key. A row whose semantic owner has moved it to an active v3 payload uses that owner's v3 family instead — `pm.goal-runtime-event.v3:` with `pm.goal-runtime-event-idempotency.v3` over the same JCS recipe and that owner's v3 identity positions (GRS-079 for `goal_run.started`, GRS-080 for `goal_run.cancelled`, GRS-3100 and EP-3101 for `goal_run.replanned`) — and one write never carries both prefixes.
+`JCS` means RFC 8785 JSON canonicalization. `scope_partition` is the reversible Storage-owned partition resolved from the exact `project_id`; this matrix does not create a second partition algorithm. Optional identity positions use the literal empty string when absent, never null. The inner `idempotency_key`, when present, must byte-equal the outer key. Each active v3 row uses its exact producer recipe. The GRS-079 goal_run.started, GRS-080 goal_run.cancelled and GRS-3100/EP-3101 goal_run.replanned recipes use the `pm.goal-runtime-event.v3:` prefix with `pm.goal-runtime-event-idempotency.v3` over the JCS recipe and the respective v3 identity positions. Goal creation, update and cancellation use the separate Storage-owned `goal.created.command.v1:{D}` (SP-294), `goal.updated.command.v1:{D}` (SP-421) and `goal.cancelled.command.v1:{D}` (SP-422) keys. A write uses one producer recipe.
 
 The lifetime identity domain is `(scope_partition,event_type,idempotency_key)`:
 
@@ -5368,8 +5368,7 @@ unblocks: []
 acceptance_criteria:
   - >-
     Exactly 21 authoritative v2 resources remain at the approved Section 6 paths
-    and `$id` values, with exactly goal.created retained whole at its nested
-    legacy_v2_reader resource and active-v3 separately selected under CV-341/GRS-066.
+    and `$id` values. The whole v2 resources are at `#/$defs/legacy_v2_reader` for goal.created and goal.updated and at `#/legacy_v2_reader` for goal.cancelled. CV-341/GRS-066, CV-342/GRS-068 and CV-366/GRS-073 select the respective active-v3 contracts.
     Each complete v2 resource is a self-contained Draft 2020-12 root with only local
     `#/$defs/...` references, exact row const discriminators, closed root/common
     objects and event payload, and no external schema dependency.

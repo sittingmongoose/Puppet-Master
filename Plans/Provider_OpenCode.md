@@ -315,7 +315,7 @@ OpenCode MUST emit `auth_state` events and follow the canonical bridged-provider
 - In-run — **provider auth realm (inside OpenCode)**:
   - `ProviderAuthError` (from upstream provider inside OpenCode) → `AuthExpired`
   - upstream rate-limit/outage errors → emit diagnostics (e.g. `rate_limited`, `provider_outage_or_network`) and/or `done.stop_reason`; MUST NOT expand the auth state enum.
-  - in-run failover uses the required PM failover reason codes of `Plans/Run_Modes.md` in the requested/effective runtime snapshot: `hard_exhaustion_failover`, `auth_failure_failover`, `workspace_deactivated_failover`, `model_unsupported_failover`, and `provider_unhealthy_failover`. A rate limit, transport failure, or provider outage is recorded as the diagnostics above (`rate_limited`, `provider_outage_or_network`) plus the normalized PM reason, and adds no failover code of its own.
+  - in-run failover persists the normalized account-selection reason from `Plans/Multi-Account.md` section 5 in the requested/effective runtime snapshot. Keep the original provider condition as evidence, including `rate_limited` or `provider_outage_or_network` where applicable. Run Modes preserves the original attempt’s runtime/audit classification across mode changes.
 
 ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Contracts_V0.md#AuthState
 
@@ -1592,7 +1592,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Provider_OpenCode.md
 canonical_text: >-
-  OpenCode emits canonical auth_state events from server and provider auth realms, maps health and provider auth failures to LoggedOut, LoggedIn, AuthFailed, or AuthExpired as appropriate, and uses PM failover reason codes without expanding the auth state enum.
+  OpenCode emits canonical auth_state events from server and provider auth realms, maps health and provider auth failures to LoggedOut, LoggedIn, AuthFailed, or AuthExpired as appropriate, and uses the normalized account-selection reason from Multi-Account.md §5 when persisting the requested/effective runtime snapshot. The auth state enum remains closed.
 gui_related: false
 gui_classification_reason: This unit defines auth state and failover mappings rather than visual presentation.
 split_recommended: false
@@ -1634,6 +1634,8 @@ preserved_exact_tokens:
   - "provider_unhealthy_failover"
 negative_constraints:
   - "Upstream rate-limit/outage errors must not expand the auth state enum."
+stale_retired_dispositions:
+  - "auth_failure_failover, workspace_deactivated_failover, model_unsupported_failover, and provider_unhealthy_failover are retained as Run Modes attempt-classification lineage here. Multi-Account.md §5 owns persisted account-selection reasons."
 preserved_contractrefs:
   - "ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Contracts_V0.md#AuthState"
 owner_hints:
