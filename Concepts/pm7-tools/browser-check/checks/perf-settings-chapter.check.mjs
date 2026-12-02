@@ -17,7 +17,7 @@
 //
 // Navigation saves immediately, as on main (C3 retired by the owner, 2026-11-18). Save counts are logged, and the
 // Project-switch/restore-all guards retain the correctness checks.
-// Looks: Basic Dark, Friendly Light, Retro Dark, Glass Dark, NieR Light by default (`--set looks=`, `all` for ten), each
+// Looks: Basic Dark, Friendly Light, Retro Dark, Glass Dark, NieR Light by default (`--set looks=a,b`, or `all` for ten), each
 // set through Settings' Theme rows and guarded as painted (helpers/settings-look.mjs). Switches: General, AI & Providers
 // and Code & Tools, both ways (`--set seq=a:b,...`). Both surfaces (`--set sandbox=0` and `1`). `--set motion=reduce`
 // runs under Reduced Motion. `--set appReduce=1` exercises the app preference; combine with `motion=reduce` to cover both sources in More options.
@@ -26,6 +26,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
+import { lookFilter } from '../helpers/look-filter.mjs';
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const ALL = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
@@ -654,7 +655,24 @@ async function restoredFocusRow(t, f, surface, dir) {
    sections in the opening's first frame, requires every one of them borderless there whether or not it is adopted,
    and in Glass requires the opening to have been taken while at least one was still unadopted: a page that let every
    section adopt first (d567723d68, Glass-only order) opened 4 px too tall and passed as though it were fixed.
-   Main is the eager control; a page with the first-screen wrapper must prove pending groups at the click. */
+   Main is the eager control; a page with the first-screen wrapper must prove pending groups at the click.
+   PM7KIT-R92P1-SCALE-COORDS: the rows are viewport rects while the clip box -- the opening's final keyframe, or a
+   native opening's computed height -- is a number in the body's own CSS pixels. The app's UI Scale zooms the body
+   (120% draws a 751 px body 902 px tall, 80% draws the 460 px cap 368 px), so the two are the same box in different
+   units: comparing them directly flagged two rows that fit at 120% on the unchanged page, and passed 63 px of
+   clipping under the review's 460 px cap at 80%. The box is converted into the rows' rects with the body's own
+   scale, and the clipping test is on rects at both ends. */
+/* The clip box in the rows' rect pixels. The opening's endpoint, or a native opening's computed height, is a number in
+   the body's own CSS pixels; the rows are viewport rects; the body's own scale (its rect height over that computed
+   height, read in the page as `A.scale`: UI Scale sets `zoom` on the body) converts one into the other. Both are
+   exported for tools/settings-chapter.selftest.mjs. */
+export const clipEndInRects = (cssEnd, scale) => cssEnd * (Number.isFinite(scale) && scale > 0 ? scale : 1);
+/* Rows whose offsets from the box's own top leave the clip box: both are rect pixels. The box's top is inclusive. */
+export const clippedRows = (rows, end) => rows.filter((r) => r.top < -1 || r.bottom > end + 1);
+/* The page's scale is a ratio of two reads (544.578125 / 544.578), so at 100% it is 1.0000002: print it only when it is
+   visibly off 1, or every unchanged cell says "app scale 1" and a real UI Scale looks like the normal case. Nothing is
+   judged on it. Exported for tools/settings-chapter.selftest.mjs. */
+export const scaleNote = (scale) => (Math.abs(scale - 1) > 1e-3 ? `app scale ${Math.round(scale * 1000) / 1000}` : '');
 const ARM_MORE = () => {
 	const root = document.getElementById('pm-settings-root'), animate = Element.prototype.animate;
 	const R = window.__pscMore = { deferred: /o55fs\.pending/.test(String(window.PM51.revealSetting)), attempts: [] };
@@ -701,14 +719,19 @@ const ARM_MORE = () => {
 		   tall enough to draw them, so a native opening that cut rows read as clipped [] (FKITREAD: body 120 px tall with
 		   545 px of rows passed "no row is clipped"). */
 		A.nativeEnd = A.reduced && !(A.animations && Number.isFinite(A.endpoint)) ? parseFloat(getComputedStyle(body).height) : null;
-		const b = body.getBoundingClientRect(), end = A.nativeEnd ?? A.endpoint ?? A.natural;
+		const b = body.getBoundingClientRect(), ch = parseFloat(getComputedStyle(body).height);
+		/* How much bigger the body is drawn than its own CSS pixels: UI Scale sets `zoom` on it, so at 120% a 751 px
+		   body's rect is 902 px and at 80% the 460 px cap's is 368 px (PM7KIT-R92P1-SCALE-COORDS). Read off the two
+		   reads, so a page that scales with a transform measures the same. */
+		A.scale = b.height > 0 && ch > 0 ? b.height / ch : 1;
 		A.bodyHeight = b.height;
 		const rows = [...body.querySelectorAll('.setting-row')].filter(n => n.getBoundingClientRect().height > 0);
 		A.rows = rows.length;
 		/* The endpoint is the opening's final clip box, so a row past it is clipped even if the box later grows; but a
 		   section the reveal has not finished showing is drawn that much lower, and the opening's end (245-255 ms) can
-		   come before the reveal's 260 ms, so the shift is taken off before a row is called clipped. */
-		A.clipped = rows.map(n => { const r = n.getBoundingClientRect(), ty = revealShift(n); return {id:n.id, top:r.top-ty-b.top, bottom:r.bottom-ty-b.top}; }).filter(r => r.top < -1 || r.bottom > end + 1);
+		   come before the reveal's 260 ms, so the shift is taken off before a row is called clipped. Both the shift and
+		   the offsets are in the rows' rect pixels; the box is brought into them by the driver (clipEndInRects). */
+		A.rowOffsets = rows.map(n => { const r = n.getBoundingClientRect(), ty = revealShift(n) * A.scale; return {id:n.id, top:r.top-ty-b.top, bottom:r.bottom-ty-b.top}; });
 		/* What the opening's last frame paints: its final keyframe applied to the body, which keeps that height once the
 		   animation has finished (a running animation overrides the element's own height). */
 		if (A.animations && Number.isFinite(A.endpoint)) A.endBox = boxAt(body, A.endpoint);
@@ -788,7 +811,12 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		const couldMeasure = !glass || !!(measured(r) && r.sections && r.sections.unadopted > 0);
 		const sections = (r.sections && r.sections.cards) || [];
 		const tall = (b) => b ? `${Math.round(b.width * 100) / 100} x ${Math.round(b.height * 100) / 100}` : 'none';
-		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}${r.nativeEnd != null ? ` (native: ${Math.round(r.nativeEnd * 100) / 100} px tall)` : ''}, at rest ${tall(r.rest)}, clipped ${JSON.stringify(r.clipped)}`);
+		/* One coordinate system for the clip box and the rows (PM7KIT-R92P1-SCALE-COORDS): the box the opening judges
+		   is a CSS-px number and the rows are the rects read in the page, so the driver converts the box into those
+		   rects with the scale the page read off the body, then filters. */
+		const end = clipEndInRects(r.nativeEnd ?? r.endpoint ?? r.natural, r.scale);
+		const clipped = clippedRows(r.rowOffsets || [], end);
+		t.log(`${label}: opening ${r.n ?? '-'} of ${tried.length} tried (${tried.join('; ')}), deferred ${r.deferred}, pending at click ${r.pendingClick}, animations ${r.animations}, endpoint ${r.endpoint ?? 'native'}, natural ${r.natural}, body height ${r.bodyHeight}${scaleNote(r.scale) ? ` (${scaleNote(r.scale)})` : ''}, rows ${r.rows}, pending end ${r.pendingEnd}, sections ${sections.map(c => `${c.id}${c.adopted ? '' : ' unadopted'} ${c.borders.join('/')}px`).join('; ') || 'none'}, the opening's last frame paints the body ${tall(r.endBox)}${r.nativeEnd != null ? ` (native: ${Math.round(r.nativeEnd * 100) / 100} px tall)` : ''}, at rest ${tall(r.rest)}, the box judged ${Math.round(end * 100) / 100} px in the rows' rects, clipped ${JSON.stringify(clipped)}`);
 		await t.check(`${label}: More options was closed and ${r.deferred ? 'held pending sections' : 'was fully drawn on eager main'} at the click`, !!r.closedClick && (r.deferred ? r.pendingClick > 0 : r.pendingClick === 0), JSON.stringify({ opening: r.n, tried, pendingClick: r.pendingClick, closedClick: r.closedClick }));
 		await t.check(`${label}: all rows are filled before the summary's native default`, r.pendingBeforeDefault === 0, JSON.stringify({ opening: r.n, pendingBeforeDefault: r.pendingBeforeDefault }));
 		await t.check(`${label}: the opening finished with all rows filled`, r.done && !r.cancelled && r.pendingEnd === 0 && r.rows > 0, JSON.stringify({ opening: r.n, done: r.done, cancelled: r.cancelled, pendingEnd: r.pendingEnd, rows: r.rows }));
@@ -806,8 +834,8 @@ async function moreOptionsRow(t, f, label, expectedReduced, glass) {
 		   section's translateY(10px) is in scrollHeight but not in either box, so the row no longer follows the reveal's
 		   timing. On main and this branch the opening ends 10 px taller than the body ever is, so it fails every run. */
 		await t.check(`${label}: ${r.reduced ? 'Reduced Motion uses native opening' : 'the animation ends at the filled body\'s natural height'}`, r.reduced ? r.animations === 0 : r.animations === 1 && !!r.endBox && !!r.rest && Math.abs(r.endBox.height - r.rest.height) <= 1, r.reduced ? `animations ${r.animations}` : `the opening's last frame paints the body ${r.endBox ? Math.round(r.endBox.height * 100) / 100 : 'never'} px tall, and it rests at ${r.rest ? Math.round(r.rest.height * 100) / 100 : 'never'} px; endpoint ${r.endpoint ?? 'native'}, scrollHeight at rest ${r.natural}, animations ${r.animations}`);
-		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && r.clipped?.length === 0,
-			JSON.stringify(r.clipped || []) + (r.done ? '' : '; opening did not finish') + `; the box judged ${r.nativeEnd != null ? `the body's native height, ${Math.round(r.nativeEnd * 100) / 100} px` : `the opening's endpoint ${r.endpoint ?? 'none'}`} (natural ${r.natural} px)`);
+		await t.check(`${label}: no row is clipped by the opening's final height`, r.done && r.rows > 0 && clipped.length === 0,
+			JSON.stringify(clipped) + (r.done ? '' : '; opening did not finish') + `; the box judged ${r.nativeEnd != null ? `the body's native height, ${Math.round(r.nativeEnd * 100) / 100} px` : `the opening's endpoint ${r.endpoint ?? 'none'}`} (natural ${r.natural} px)${scaleNote(r.scale) ? `, drawn at ${scaleNote(r.scale)}: ${Math.round(end * 100) / 100} px in the rows' rects` : ''}`);
 	} finally { await f.evaluate(() => window.__pscMore.stop()); }
 }
 // PM7PERF-SETCHAPTER-SELECTALL-MAC-KEY-REMOTE: Playwright resolves ControlOrMeta on the DRIVER's platform, so a
@@ -1055,10 +1083,17 @@ for (const surface of ['normal','sandbox']) {
 	};
 }
 /* FO-245 round 3: the looks every fling route runs in. Glass Dark and Glass Light are in by default (A245 high finding 2:
-   their wallpaper passed the round 1 reading with no row on screen); `--set flingLooks=all` runs all ten looks,
-   `--set flingLooks=a,b` any of them. */
+   their wallpaper passed the round 1 reading with no row on screen); `--set looks=all` runs all ten looks, `--set looks=a,b` any of them;
+   the old `--set flingLooks=` name still works. */
 export const FLING_LOOKS = ['basic-dark', 'nier-light', 'glass-dark', 'glass-light'];
-export const flingLooks = (arg) => !arg ? FLING_LOOKS.slice() : String(arg) === 'all' ? ALL.slice() : String(arg).split(',').map((s) => s.trim()).filter((l) => ALL.includes(l));
+export const flingLooks = (arg) => lookFilter(arg && typeof arg === 'object' ? arg : { flingLooks: arg }, { fallback: FLING_LOOKS, legacy: ['flingLooks'], all: ALL });
+/* PM7KIT-LOOK-KNOB-NAMES: R92 P1's More options row ran its own list, so `--set looks=` never bounded it: it ran all
+   four looks whatever was asked, and an unknown name was never refused. Its own four are Basic Dark, NieR Light and
+   both Glass looks (Glass is in them because a 4 px snap from the Glass card border adopting a frame late is only
+   visible there, KIT-1); the row now takes the shared filter, with its old `--set moreLooks=` name, so a name no look
+   has is refused instead of filtering to nothing. */
+export const MORE_LOOKS = ['basic-dark', 'nier-light', 'glass-dark', 'glass-light'];
+export const moreLooks = (args) => lookFilter(args, { fallback: MORE_LOOKS, legacy: ['moreLooks'], all: ALL });
 /* FO-245 round 4 (R143 medium 2, exported for tools/settings-chapter.selftest.mjs): End on a focused tab of a fresh
    AI & Providers belongs to the tab list, as on main: the last tab is selected and focused, still in view, and the
    document does not move. Round 3's End/Home listener ran in the capture phase before the tab list and jumped the
@@ -1506,7 +1541,7 @@ export async function pgdnRoute(t, surface) {
 	const f = await t.app.open({sandbox:surface === 'sandbox'});
 	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
 	const holds = [], per = Number(t.args.pgdnHolds || PGDN.holds);
-	for (const look of flingLooks(t.args.flingLooks)) {
+	for (const look of flingLooks(t.args)) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
 		for (let n = 1; n <= per; n++) {
@@ -1571,7 +1606,7 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		composited = true;
 		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
 	}};
-	for (const look of flingLooks(t.args.flingLooks)) {
+	for (const look of flingLooks(t.args)) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
 		await runFlingLook(t, f, look, surface, route, hooks);
@@ -2137,7 +2172,7 @@ for (const surface of ['normal', 'sandbox']) {
 		}));
 		await t.check(`${surface}: motion sources match app=${appReduced}, system=${systemReduced}`,
 			sources.app === appReduced && sources.system === systemReduced && (!appReduced || sources.attribute), JSON.stringify(sources));
-		for (const look of String(t.args.moreLooks || 'basic-dark,nier-light,glass-dark,glass-light').split(',')) {
+		for (const look of moreLooks(t.args)) {
 			await setLookBySetting(t, f, look);
 			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
 			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced, look.startsWith('glass'));
@@ -2191,8 +2226,7 @@ for (const surface of ['normal', 'sandbox']) {
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-196 a Settings chapter switch leaves what can wait until the new chapter is on screen (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
-		const want = String(t.args.looks || LOOKS.join(','));
-		const looks = want === 'all' ? ALL : want.split(',').map((s) => s.trim()).filter(Boolean);
+		const looks = lookFilter(t.args, { fallback: LOOKS, all: ALL });
 		const seq = String(t.args.seq || SEQ).split(',').map((p) => p.split(':'));
 		await t.viewport(1920, 1080);
 		await muteSound(t.page);

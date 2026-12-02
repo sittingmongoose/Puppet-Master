@@ -159,8 +159,8 @@
     },
     "current_requirement_amendments": {
       "type": "array",
-      "minItems": 16,
-      "maxItems": 16,
+      "minItems": 17,
+      "maxItems": 17,
       "items": {
         "$ref": "#/$defs/currentRequirementAmendment"
       }
@@ -438,6 +438,7 @@
             "TSN-005",
             "TSN-006",
             "TSN-009",
+            "AUTH-002",
             "AUTH-003",
             "SCM-001",
             "SCM-003",
@@ -456,7 +457,8 @@
         "decision_ref": {
           "enum": [
             "Plans/Decision_Log.md#DL-259",
-            "Plans/Decision_Log.md#DL-273"
+            "Plans/Decision_Log.md#DL-273",
+            "Plans/Decision_Log.md#DL-473"
           ]
         },
         "owner_plan_units": {
@@ -501,7 +503,39 @@
           "else": {
             "properties": {
               "decision_ref": {
-                "const": "Plans/Decision_Log.md#DL-273"
+                "enum": [
+                  "Plans/Decision_Log.md#DL-273",
+                  "Plans/Decision_Log.md#DL-473"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "requirement_id": {
+                "const": "AUTH-002"
+              }
+            },
+            "required": [
+              "requirement_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decision_ref": {
+                "const": "Plans/Decision_Log.md#DL-473"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "decision_ref": {
+                "enum": [
+                  "Plans/Decision_Log.md#DL-259",
+                  "Plans/Decision_Log.md#DL-273"
+                ]
               }
             }
           }

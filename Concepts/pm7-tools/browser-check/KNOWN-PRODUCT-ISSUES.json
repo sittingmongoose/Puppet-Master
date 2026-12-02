@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "realBuildList": "/mnt/Cursor/share/puppet-master/2026-11-04-program/PM7-REAL-BUILD-LIST.md",
+  "issues": [
+    {
+      "entry": "RB-TL-1",
+      "check": "chat-sweep",
+      "test": "SW01 first click in short window",
+      "rowLabel": "SW01 \"leaves a Theme row that already holds Basic Dark unmarked\" (dark system preference, Light or dark > Match my computer)",
+      "rowPattern": "^SW01 leaves a Theme row that already holds Basic Dark unmarked in this project$",
+      "expected": "fails: the unchanged Basic Dark Theme shows Changed, edit flags [true,true], after reload too",
+      "match": {
+        "type": "json-detail",
+        "paths": [
+          { "path": ["before", "theme"], "value": "Basic Dark" },
+          { "path": ["before", "mode"], "value": "Auto" },
+          { "path": ["before", "changed"], "value": [true, true] },
+          { "path": ["changed"], "value": [true, false] },
+          { "path": ["writes"], "value": ["general.visual.theme-mode"] }
+        ]
+      }
+    },
+    {
+      "entry": "RB-TL-2",
+      "check": "settings-base-words",
+      "testPattern": "^settings-base-words › FO-134 controls are named by their row \\((?:normal|sandbox)\\)$",
+      "rowLabel": "Models naming (every exposed value control)",
+      "rowPattern": "^Models: (?<controls>\\d+) exposed controls have a row or purpose name$",
+      "expected": "fails on exactly four buttons named \"Set a number\": Randomness, Word-choice focus, Longest answer, Largest request (both surfaces)",
+      "match": {
+        "type": "naming-offenders",
+        "rowGroups": { "controls": 42 },
+        "offenders": [
+          { "id": "ai.models.temperature", "accessibleName": "Set a number", "own": "Randomness", "why": "generic name" },
+          { "id": "ai.models.top-p", "accessibleName": "Set a number", "own": "Word-choice focus", "why": "generic name" },
+          { "id": "ai.models.max-output-tokens", "accessibleName": "Set a number", "own": "Longest answer", "why": "generic name" },
+          { "id": "ai.models.max-payload-size", "accessibleName": "Set a number", "own": "Largest request", "why": "generic name" }
+        ]
+      }
+    },
+    {
+      "entry": "RB-TL-3",
+      "check": "glass-pin-steady",
+      "test": null,
+      "rowLabel": "Glass Dark rail steadiness (0 px)",
+      "rowPattern": "^(?<look>glass-dark|glass-light) (?<surface>normal|sandbox) wheel-rail: pixels behind left panels stay steady during wheel pin \\((?<changed>\\d+) px <= 20\\)$",
+      "expected": "fails: Glass Dark about 6189 px changed, maxD about 185, both surfaces; Glass Light about 1701 px changed, maxD about 237 in sandbox",
+      "match": {
+        "type": "pixel-diff",
+        "variants": [
+          {
+            "look": "glass-dark",
+            "surface": "normal",
+            "changed": 6189,
+            "changedTolerance": 75,
+            "maxD": 185,
+            "maxDTolerance": 10,
+            "detailPaths": [
+              { "path": ["files-panel", "pinVsSettled"], "value": 0 },
+              { "path": ["files-panel", "maxD"], "value": 0 }
+            ]
+          },
+          {
+            "look": "glass-dark",
+            "surface": "sandbox",
+            "changed": 6189,
+            "changedTolerance": 75,
+            "maxD": 185,
+            "maxDTolerance": 10,
+            "detailPaths": [
+              { "path": ["files-panel", "pinVsSettled"], "value": 0 },
+              { "path": ["files-panel", "maxD"], "value": 0 }
+            ]
+          },
+          {
+            "look": "glass-light",
+            "surface": "sandbox",
+            "changed": 1701,
+            "changedTolerance": 75,
+            "maxD": 237,
+            "maxDTolerance": 10,
+            "detailPaths": [
+              { "path": ["files-panel", "pinVsSettled"], "value": 0 },
+              { "path": ["files-panel", "maxD"], "value": 0 }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -570,7 +570,9 @@ export default async function (t) {
 			let pinSnapshot = null;
 			let settledScrolls = null;
 			let pinnedWitness = null;
+	let t0Shot = 0, shotMs = 0;
 			let settledWitness = null;
+			let platePin = null;
 
 			for (let attempt = 1; attempt <= MAX_CAPTURE_ATTEMPTS; attempt++) {
 				await resetScrollAndWaitSettle(f, target, isGlass);
@@ -603,6 +605,15 @@ export default async function (t) {
 						scrolled: false,
 						pinnedAt: 0,
 						unpinnedAt: 0,
+						/* where the pin's two-panel state came from (PM7KIT-GLASS-PIN-WHEEL-WITNESS): the plate must photograph the
+						   pin the trusted wheel started and none a test dispatched a scroll for. The gesture's own events are
+						   timestamped and the pin is counted as an episode; which one caused it is decided when the plate is read,
+						   because a MutationObserver callback can run between two listeners of the same wheel task. */
+						episodes: 0,
+						pinned: false,
+						firstWheelAt: 0,
+						firstUntrustedAt: 0,
+						firstScrollAt: 0,
 						_pinWaiters: [],
 						_unpinWaiters: [],
 						cleanup() {
@@ -612,25 +623,59 @@ export default async function (t) {
 							document.getElementById('bc-fo242-witness')?.remove();
 						}
 					};
-					rec.onWheel = () => { rec.wheeled = true; };
-					rec.onScroll = () => { rec.scrolled = true; };
+					rec.onWheel = (ev) => { rec.wheeled = true; if (ev.isTrusted && !rec.firstWheelAt) rec.firstWheelAt = Math.round(performance.now()); };
+					/* the hold's own dispatches carry __bcHold and are not the test hiding a pin: any other untrusted scroll is */
+					rec.onScroll = (ev) => {
+						rec.scrolled = true;
+						if (!rec.firstScrollAt) rec.firstScrollAt = Math.round(performance.now());
+						if (!ev.isTrusted && !ev.__bcHold && !rec.firstUntrustedAt) rec.firstUntrustedAt = Math.round(performance.now());
+					};
 					document.addEventListener('wheel', rec.onWheel, { capture: true, passive: true });
 					document.addEventListener('scroll', rec.onScroll, { capture: true, passive: true });
 					rec.mo = new MutationObserver(() => {
 						const both = syncBadge();
 						const n = els.filter((e) => e.hasAttribute('data-lg-fixed')).length;
-						if (both && !rec.pinnedAt) {
-							rec.pinnedAt = performance.now();
+						/* an episode is one two-panel pin: a lift and a later pin are two, so a re-pin after the wheel's pin lifted
+						   is counted rather than hidden behind the first */
+						if (both && !rec.pinned) {
+							rec.pinned = true;
+							if (!rec.pinnedAt) rec.pinnedAt = Math.round(performance.now());
+							rec.episodes++;
 							rec._pinWaiters.splice(0).forEach((fn) => fn());
 						}
-						if (rec.pinnedAt && n === 0) {
-							if (!rec.unpinnedAt) rec.unpinnedAt = performance.now();
+						if (rec.pinned && n === 0) {
+							rec.pinned = false;
+							if (!rec.unpinnedAt) rec.unpinnedAt = Math.round(performance.now());
 							rec._unpinWaiters.splice(0).forEach((fn) => fn());
 						}
 					});
 					for (const e of els) rec.mo.observe(e, { attributes: true, attributeFilter: ['data-lg-fixed'] });
 				});
 
+				/* SOL62MAX/ASTRA62MAX-pm7kitday: the settle hold is armed before the wheel, so the wheel's own pin never has
+				   to survive a round trip to the browser host to be photographed, and it dispatches its scroll event on a
+				   DETACHED element: the product indexes sheets by the event's target and its ancestors (glass.js
+				   scrollSheets), so a document event maps to documentElement, an ancestor of both left panels, and pinned
+				   them again after the wheel's pin had lifted — the plate then photographed that pin. A detached target
+				   indexes no sheet at all, so the hold can only extend the pin the wheel started, never create one. */
+				const keep = await f.evaluate(() => {
+/* a scroll event the product's own settle listens for. It must reach the document listener (that is what re-arms the
+   160 ms settle) but must not be indexed to any sheet: the product keys scrollSheets by the event's target and its
+   ancestors, so the event goes to an empty, display:none leaf added for it, which no sheet is a descendant of and
+   which is an ancestor of nothing. No scroller position changes, so the pinned and settled plates show the same
+   content, and the only pin that can exist while it runs is the one the wheel started. */
+	window.__bcPinKeepTarget = document.createElement('div');
+	window.__bcPinKeepTarget.id = 'bc-pin-hold';
+	window.__bcPinKeepTarget.style.cssText = 'display:none';
+	document.body.appendChild(window.__bcPinKeepTarget);
+	window.__bcPinKeep = setInterval(() => {
+		const ev = new Event('scroll');
+		ev.__bcHold = true;
+		window.__bcPinKeepTarget.dispatchEvent(ev);
+	}, 60);
+	return 'scroll events on an empty display:none leaf every 60 ms';
+});
+				t.log(`${tag}: the pinned plate is held while it is captured (${keep})`);
 				try {
 					await t.page.mouse.wheel(0, pt.deltaY);
 
@@ -683,7 +728,31 @@ export default async function (t) {
 						rec._pinWaiters.push(() => { if (!done) { done = true; clearTimeout(tm); afterPin(); } });
 					}), isGlass);
 
+					/* The pin lives 160 ms after the last scroll event, and a full-resolution plate of this page costs about
+					   300 ms on the 1070 Ti: the "pinned" shot came back lifted and identical to the settled one, so both
+					   non-vacuity witnesses read magenta and the 0 px rows compared two unpinned frames
+					   (PM7KIT-GLASS-PIN-RAIL-WITNESS). The hold armed before the wheel (PM7KIT-GLASS-PIN-WHEEL-WITNESS) keeps the
+					   wheel's pin up across the plate and cannot create one, so the pin photographed here is the wheel's; its
+					   provenance is read while the hold still holds it, not after a lift. */
+					t0Shot = Date.now();
 					pinnedPngBuf = await t.page.screenshot({ clip });
+					shotMs = Date.now() - t0Shot;
+					platePin = await f.evaluate(() => {
+						const rec = window.__fo242;
+						const WATCH = ['div.left-panel', '#pm-settings-root aside.domain-rail'];
+						/* the wheel started the pin when it arrived no later than the pin did, and no scroll the test dispatched
+						   arrived before it (a pin a test-induced scroll started is not the wheel's, whatever it paints) */
+						const wheelFirst = rec.firstWheelAt > 0 && rec.firstWheelAt <= rec.pinnedAt;
+						const testScrollFirst = rec.firstUntrustedAt > 0 && rec.firstUntrustedAt <= rec.pinnedAt;
+						return {
+							pinBy: wheelFirst && !testScrollFirst ? 'the wheel' : testScrollFirst ? 'a scroll the test dispatched' : 'neither (no input beside it)',
+							episodes: rec.episodes, wheeled: rec.wheeled,
+							firstWheelAt: rec.firstWheelAt, firstScrollAt: rec.firstScrollAt, firstUntrustedAt: rec.firstUntrustedAt,
+							pinnedAt: rec.pinnedAt, unpinnedAt: rec.unpinnedAt,
+							stillUp: WATCH.every((s) => document.querySelector(s)?.hasAttribute('data-lg-fixed'))
+						};
+					});
+					await f.evaluate(() => { clearInterval(window.__bcPinKeep); delete window.__bcPinKeep; window.__bcPinKeepTarget?.remove(); delete window.__bcPinKeepTarget; });
 
 					const afterInfo = await f.evaluate(() => {
 						const rec = window.__fo242;
@@ -733,7 +802,11 @@ export default async function (t) {
 					});
 					settledPngBuf = await t.page.screenshot({ clip });
 				} finally {
-					await f.evaluate(() => { window.__fo242?.cleanup(); delete window.__fo242; }).catch(() => {});
+					await f.evaluate(() => {
+						if (window.__bcPinKeep) { clearInterval(window.__bcPinKeep); delete window.__bcPinKeep; }
+						window.__bcPinKeepTarget?.remove(); delete window.__bcPinKeepTarget;
+						window.__fo242?.cleanup(); delete window.__fo242;
+					}).catch(() => {});
 				}
 
 				const pImg = decodePng(pinnedPngBuf);
@@ -742,9 +815,13 @@ export default async function (t) {
 				const sy = pImg.height / clip.height;
 				pinnedWitness = readWitnessPixel(pImg, sx, sy);
 				settledWitness = readWitnessPixel(sImg, sx, sy);
-				const frameValid = isGlass ? (pinnedWitness.pinned && settledWitness.unpinned) : (pinnedWitness.unpinned && settledWitness.unpinned);
+				/* PM7KIT-GLASS-PIN-WHEEL-WITNESS: a pinned frame is not enough, it must be the wheel's own pin — still up when the
+				   plate was taken, the first (and only) pin of the attempt, and started by the trusted wheel, not by a scroll the
+				   test dispatched. A capture that fails this is invalid and retried, never measured. */
+				const wheelPin = !!platePin && platePin.pinBy === 'the wheel' && platePin.episodes === 1 && platePin.stillUp && !platePin.unpinnedAt;
+				const frameValid = isGlass ? (pinnedWitness.pinned && settledWitness.unpinned && wheelPin) : (pinnedWitness.unpinned && settledWitness.unpinned);
 				if (frameValid) break;
-				t.log(`${tag}: attempt ${attempt}/${MAX_CAPTURE_ATTEMPTS} witness mismatch (pinned=${JSON.stringify(pinnedWitness)}, settled=${JSON.stringify(settledWitness)}); retrying`);
+				t.log(`${tag}: attempt ${attempt}/${MAX_CAPTURE_ATTEMPTS} capture invalid (pinned=${JSON.stringify(pinnedWitness)}, settled=${JSON.stringify(settledWitness)}, plate ${shotMs} ms, pin ${Math.round(pinSnapshot.pinnedAt)} -> lift ${Math.round(pinSnapshot.unpinnedAt)}, provenance=${JSON.stringify(platePin)}); retrying`);
 			}
 
 			const pinnedImg = decodePng(pinnedPngBuf);
@@ -758,6 +835,15 @@ export default async function (t) {
 					`${tag}: captured frame painted with data-lg-fixed active on both left panels and settled frame unpinned (non-vacuous)`,
 					pinnedWitness.pinned && settledWitness.unpinned,
 					`pinnedWitness=${JSON.stringify(pinnedWitness)}, settledWitness=${JSON.stringify(settledWitness)}`
+				);
+				/* SOL62MAX/ASTRA62MAX-pm7kitday: the green witness only says the attribute was painted, not which pin painted
+				   it. This row names the plate's provenance: the first two-panel pin of the attempt, started by the trusted
+				   wheel, still up when the plate was taken. A pin a test-dispatched scroll started fails here instead of
+				   counting as the wheel's. */
+				await t.check(
+					`${tag}: the plate photographs the pin the wheel started, still up when it was taken`,
+					!!platePin && platePin.pinBy === 'the wheel' && platePin.episodes === 1 && platePin.stillUp && !platePin.unpinnedAt,
+					JSON.stringify(platePin)
 				);
 
 				const badLayers = [];

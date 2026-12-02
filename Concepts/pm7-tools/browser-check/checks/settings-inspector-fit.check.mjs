@@ -102,13 +102,30 @@ const SEGMENTS = (d) => {
   }
   return segs.filter((s) => Math.hypot(s[2] - s[0], s[3] - s[1]) > 0.01);
 };
+/* The head's end, read from the strokes themselves: the point two or more segments share is where the two head
+   strokes meet the shaft, and the shaft's other end is the tail. A vertical shaft alone said nothing about up
+   versus down, so a swapped pair of real paths passed (ASTRA-B10-K2, SOL-MAX-B10-H1). */
+const HEAD_END = (segs) => {
+  const seen = new Map();
+  for (const s of segs) for (const p of [`${s[0]},${s[1]}`, `${s[2]},${s[3]}`]) seen.set(p, (seen.get(p) || 0) + 1);
+  let tip = null, best = 0;
+  for (const [k, c] of seen) if (c > best) { best = c; tip = k.split(',').map(Number); }
+  return best >= 2 ? tip : null;
+};
 const SHAPE = (d) => {
   const segs = SEGMENTS(d);
   const len = (s) => Math.hypot(s[2] - s[0], s[3] - s[1]);
   const longest = segs.reduce((a, b) => (len(b) > len(a) ? b : a), [0, 0, 0, 0]);
   const vertical = Math.abs(longest[2] - longest[0]) < 0.01 && Math.abs(longest[3] - longest[1]) > 1;
   const horizontal = Math.abs(longest[3] - longest[1]) < 0.01 && Math.abs(longest[2] - longest[0]) > 1;
-  return { n: segs.length, chevron: segs.length === 2, arrow: segs.length >= 3 && (vertical || horizontal), vertical, horizontal, shaft: len(longest) };
+  const tip = HEAD_END(segs);
+  let points = '';
+  if (tip) {
+    const midY = (longest[1] + longest[3]) / 2, midX = (longest[0] + longest[2]) / 2;
+    if (vertical) points = tip[1] < midY ? 'up' : 'down';
+    else if (horizontal) points = tip[0] < midX ? 'left' : 'right';
+  }
+  return { n: segs.length, chevron: segs.length === 2, arrow: segs.length >= 3 && (vertical || horizontal), vertical, horizontal, shaft: len(longest), points };
 };
 
 /* One open inspector, judged: every ticked choice's tick within 0.5 px of its mark's centre, the tile's svg
@@ -273,7 +290,7 @@ export const tests = {
       for (const [name, mv, vertical] of [['Move up', up, true], ['Move down', down, true]]) {
         const s = mv ? SHAPE(mv.d) : null;
         await t.check(`${name}'s icon is an arrow, not a chevron`, !!s && s.arrow, !!s ? `${s.n} strokes, shaft ${s.shaft.toFixed(1)} (a chevron is 2 strokes with no shaft): ${mv.d}` : 'missing');
-        await t.check(`${name}'s arrow points the way it moves`, !!s && s.arrow && s.vertical === vertical, !!s ? `${mv.d}` : 'missing');
+        await t.check(`${name}'s arrow points the way it moves`, !!s && s.arrow && s.vertical === vertical && s.points === (mv.dir === '-1' ? 'up' : 'down'), !!s ? `head ${s.points || 'unread'}: ${mv.d}` : 'missing');
         await t.check(`${name}'s icon differs from the expand chevron's`, !!mv && before.chevrons.every((c) => c !== mv.d), !!mv ? `${mv.d} vs ${before.chevrons.join(' | ')}` : 'missing');
       }
       await t.check('Move up and Move down use different icons', !!up && !!down && up.d !== down.d, `${up && up.d} vs ${down && down.d}`);

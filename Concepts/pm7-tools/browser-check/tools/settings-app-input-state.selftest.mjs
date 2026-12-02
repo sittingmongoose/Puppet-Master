@@ -5,6 +5,12 @@
 // and every listed entry in that cell then failed as "state not reached" on a correct page.
 //
 // This is the lookup's contract on the recorded baseline and on the other cuts a width can produce.
+//
+// PM7KIT-SETTINGS-RAIL-LABEL-SELFTEST (3, 2026-11-30): the first test used to pin the exact set of two names the
+// committed baseline holds, so a baseline re-recorded at another width -- a third valid cut of the rail label --
+// failed a helper that accepts it. The two spellings stay here as examples, spelled out; what the recorded
+// baseline is held to is uniqueness per cell: a cell names its App & Input workspace at most once, whatever its
+// label was cut to, and every name a cell does hold resolves to itself.
 // node tools/settings-app-input-state.selftest.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,12 +19,19 @@ import { APP_INPUT, appInputState } from '../helpers/settings-states.mjs';
 
 const lines = JSON.parse(fs.readFileSync(new URL('../checks/settings-min-text.lines.json', import.meta.url), 'utf8'));
 
-test('both names the committed baseline holds resolve to themselves', () => {
-	const cells = Object.values(lines.cells);
-	const names = [...new Set(cells.flatMap((c) => Object.keys(c)))].filter((k) => k.endsWith(APP_INPUT));
-	assert.deepEqual([...names].sort(), ['General Appearance, desktop  › App & Input', 'General › App & Input'].sort());
-	for (const name of names) assert.equal(appInputState({ [name]: [] }), name);
-	assert.equal(appInputState({ [names[0]]: [], [names[1]]: [] }), names[0], 'the first of the two today');
+test('the historical spellings resolve, kept as examples', () => {
+	// the two cuts the committed baseline happens to hold: not the set a rerecorded one must copy
+	const examples = ['General Appearance, desktop  › App & Input', 'General › App & Input'];
+	for (const name of examples) assert.equal(appInputState({ [name]: [] }), name);
+	assert.equal(appInputState({ [examples[0]]: [], [examples[1]]: [] }), examples[0], 'the first key in insertion order, as the lookup reads it');
+});
+
+test('a recorded cell names its App & Input workspace at most once, however its rail label was cut', () => {
+	for (const [cell, recorded] of Object.entries(lines.cells)) {
+		const names = Object.keys(recorded).filter((k) => k.endsWith(APP_INPUT));
+		assert.ok(names.length <= 1, `${cell} names the workspace ${names.length} times: ${names.join(' | ')}`);
+		for (const name of names) assert.equal(appInputState({ [name]: [] }), name, `${cell}: ${name}`);
+	}
 });
 
 test('a cut the committed baseline does not hold resolves too, not only the two names it happens to hold', () => {

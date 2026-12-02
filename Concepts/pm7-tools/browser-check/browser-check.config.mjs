@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pageHref } from './helpers/page-path.mjs';
+import { wrapKnownProductIssueRecords } from './helpers/known-product-issues.mjs';
 
 export const LOOKS = ['basic', 'friendly', 'retro', 'glass', 'nier'].flatMap((f) => [`${f}-dark`, `${f}-light`]);
 export const WIDTHS = [860, 1024, 1280, 1390, 1920];
@@ -24,6 +25,14 @@ export function paintedLookHeld(name, got) {
 	if (!got) return false;
 	const [family, mode] = String(name || '').split('-');
 	return family === 'nier' ? !!(got.nier && String(got.theme || '').endsWith('-' + mode)) : !got.nier && got.theme === name;
+}
+
+export function appOpenUrl(pageUrl, { onboarding = false, query = '', stamp = Date.now(), count = 1 } = {}) {
+	const hashAt = String(pageUrl).indexOf('#');
+	const base = hashAt < 0 ? String(pageUrl) : String(pageUrl).slice(0, hashAt);
+	const hash = hashAt < 0 ? '' : String(pageUrl).slice(hashAt);
+	const sep = base.includes('?') ? '&' : '?';
+	return `${base}${sep}cb=${stamp}-${count}${onboarding ? '' : '&o55=off'}${query ? '&' + query : ''}${hash}`;
 }
 
 export default (ctx) => {
@@ -145,6 +154,7 @@ export default (ctx) => {
 		// t.emulate persists run-wide and is re-applied after every navigation, and a leaked Reduced Motion
 		// removes the onboarding transition's hold (screen-change-hold). A check requests its own motion itself.
 		beforeEach: async (t) => {
+			wrapKnownProductIssueRecords(t);
 			await silence(t.context);
 			viewportChosen = false;
 			firstOpen = true;
@@ -181,10 +191,11 @@ export default (ctx) => {
 			}
 		},
 		helpers: {
-			// Whether this check runs in the sandbox: the switch when it is given, else the check's own default
-			sandboxed(t, own = false) { return sandboxArg === null ? own : sandboxArg; },
-			// The surfaces a check that covers both runs: both unless the switch picks one
-			surfaces() { return sandboxArg === null ? ['normal', 'sandbox'] : sandboxArg ? ['sandbox'] : ['normal']; },
+			// Whether this check runs in the sandbox: browser-check's own --sandbox always means yes (its t.goto
+			// already opens T3's preview frame); otherwise the kit switch when given, else the check's own default
+			sandboxed(t, own = false) { return !!(t && t.sandboxed) || (sandboxArg === null ? own : sandboxArg); },
+			// The surfaces a check that covers both runs: both unless the runner or the switch picks one
+			surfaces(t) { return t && t.sandboxed ? ['sandbox'] : sandboxArg === null ? ['normal', 'sandbox'] : sandboxArg ? ['sandbox'] : ['normal']; },
 			// Load the page fresh: cache-buster, onboarding off unless asked, settled. In the sandbox when the switch says so,
 			// or when the check asks (sandbox: true, its own sandbox case; sandbox: false, its normal-page case, which the
 			// switch at 1 also puts in the sandbox). Returns the frame the app is in, which t.root (what t.until, t.css and the
@@ -198,8 +209,7 @@ export default (ctx) => {
 					if (!viewportChosen) await t.viewport(defaultViewport.width, defaultViewport.height);
 					await armFresh(t);
 				}
-				const sep = url.includes('?') ? '&' : '?';
-				const u = `${url}${sep}cb=${Date.now()}-${++cb}${onboarding ? '' : '&o55=off'}${query ? '&' + query : ''}`;
+				const u = appOpenUrl(url, { onboarding, query, stamp: Date.now(), count: ++cb });
 				if (sandbox === true || sandboxArg === true) await t.openInSandbox(u, { settleMs });
 				else await t.goto(u, { settleMs });
 				await t.until('page ready', () => document.documentElement.getAttribute('data-pmr-ready') === '1' && !!window.PM_THEME, null, { timeout: 60000, hard: true });

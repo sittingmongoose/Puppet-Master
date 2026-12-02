@@ -5906,6 +5906,20 @@
       "acceptance": "Prove owner-isolated native-app connection, protected sign-in continuity and the browser boundary; static contract fixtures do not prove runtime behavior."
     },
     {
+      "requirement_id": "AUTH-002",
+      "decision_ref": "Plans/Decision_Log.md#DL-473",
+      "owner_plan_units": [
+        "Plans/Server_System.md#SRV-013",
+        "Plans/storage-plan.md#SP-254",
+        "Plans/Backup_Restore_System.md#BRS-002",
+        "Plans/Server_System.md#SRV-006",
+        "Plans/Shared_Integration_Runtime.md#SIR-056",
+        "Plans/Decision_Log.md#DL-473"
+      ],
+      "requirement": "Retain seglog/redb/Tantivy/CAS and the absolute no-SQLite rule; small Server Catalog plus physical Project Vaults, one canonical Home Server/writer per Project. The Home Server remains the records home and is not the Execution Host by default: new Project work defaults to Auto among the Project's person-allowed Computers under SRV-006/SIR-056 (DL-473); a person's pin to a chosen Computer wins over Auto and over an agent's choice, and the Project's default Computer is used only for equal-ranked choices. Source Location, execution environment, client connection and Project Move remain distinct. No writable Client replicas, multi-master DB sync, backup-driven live replication or public-plane Project storage. Cross-project operations are typed and permissioned, not arbitrary cross-vault database writes.",
+      "acceptance": "Diff invariant owners and verify new backup/catalog and transport designs do not move canonical authority, add a forbidden datastore, or infer a default Execution Host from the records home. Placement follows SRV-006/SIR-056: Auto by default, a person's pin wins, and placement chooses location but never grants authority; no amendment sentence or fixture counts as native placement proof."
+    },
+    {
       "requirement_id": "AUTH-003",
       "decision_ref": "Plans/Decision_Log.md#DL-273",
       "owner_plan_units": [

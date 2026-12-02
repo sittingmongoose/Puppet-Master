@@ -293,15 +293,24 @@ export default async function (t) {
 		// the rail's panels: as the overlay of a narrow window, then docked
 		for (const [w, h, mode] of [[1390, 900, 'overlay'], [1920, 1080, 'docked']]) {
 			await t.viewport(w, h); relive();
-			await click('#tab-dashboard');
+			if (!(await click('#tab-dashboard'))) bad.push(`${look} rail (${mode}): the Dashboard tab press did not land, so the rail was never shown`);
 			await t.app.look(look);
 			await f.waitForTimeout(1200);
 			const targets = await f.evaluate(() => [...document.querySelectorAll('#activityBar .icon[data-target]')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.getAttribute('data-target')));
 			for (const target of targets) {
-				await click(`#activityBar .icon[data-target="${target}"]`);
+				/* 91241310f7's click answers false and presses nothing when the element has no box (the live frame it took
+				   over after a recording's t.viewport); a false answer used to be discarded, so the rail row below could be
+				   measured on whatever panel the miss left behind. A press that did not land fails the row. */
+				if (!(await click(`#activityBar .icon[data-target="${target}"]`))) { const why = `${look} rail ${target} (${mode}): the press did not land`; bad.push(why); rows.push(why); continue; }
 				await f.waitForTimeout(800);
 				const fold = await f.evaluate(() => document.getElementById('sidePanelSlot').getAttribute('data-pm-rail-fold') || 'docked');
-				if ((mode === 'overlay') !== (fold === 'overlay')) { rows.push(`${look} rail ${target} (${mode}): the rail is ${fold}`); if (mode === 'overlay') bad.push(`${look} rail ${target}: no overlay at ${w}x${h} (${fold})`); continue; }
+				/* a fold the mode did not ask for fails the row in both passes: the docked pass only logged it, so a rail
+				   that never docked at 1920x1080 read as a note while its panel was judged anyway */
+				if ((mode === 'overlay') !== (fold === 'overlay')) { const why = `${look} rail ${target} (${mode}): the rail is ${fold}`; bad.push(why); rows.push(why); continue; }
+				/* the slot holds every rail panel and draws one: a press that landed somewhere else leaves the panel from
+				   before it, and measuring the slot would name that panel under this target's name */
+				const drawn = await f.evaluate(() => { const a = document.querySelector('#sidePanelSlot > .side-panel-view.active'); return a ? a.id : ''; });
+				if (drawn !== target) { const why = `${look} rail ${target} (${mode}): the slot draws ${drawn || 'no panel'}, so the press did not open it`; bad.push(why); rows.push(why); continue; }
 				const rerenderAgents = t.args.selftest === 'rerender' && target === 'panel-agents';
 				judge(look, `rail ${target.replace('panel-', '')} (${mode})`, await measure('#sidePanelSlot', { rerenderAgents }));
 			}
@@ -331,7 +340,7 @@ export default async function (t) {
 		await escape();
 		await opened(look, 'Settings dialog', () => click('[data-action="pm51-source-add-service"]'));
 		await escape();
-		await click('#tab-dashboard');
+		if (!(await click('#tab-dashboard'))) { const why = `${look}: the Dashboard tab press that ends this look did not land`; bad.push(why); rows.push(why); }
 		await f.waitForTimeout(1200);
 	}
 	await t.viewport(1920, 1080); relive();

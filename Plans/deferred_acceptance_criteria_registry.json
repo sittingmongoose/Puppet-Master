@@ -20581,9 +20581,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-080"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-080",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-080: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) retired the unit after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -20610,9 +20613,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-081"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-081",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-081: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) retired the unit after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -20639,9 +20645,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-084"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-084",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-084: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -21483,9 +21492,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-125"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-125",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-125: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -22997,9 +23009,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-208"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-208",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-208: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -23986,9 +24001,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-263"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-263",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-263: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) retired the unit after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -24073,9 +24091,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-268"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#F3-268",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/FinalGUISpec.md#F3-268: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -42393,9 +42414,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-151"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-151",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/orchestrator-subagent-integration.md#OSI-151: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -42654,9 +42678,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-163"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-163",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/orchestrator-subagent-integration.md#OSI-163: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
@@ -43208,9 +43235,12 @@
         "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-199"
       ],
       "approval_id": "dac-approval-001",
-      "state": "approved",
+      "state": "lapsed",
       "completeness_finding_ref": "/mnt/Cursor/PuppetMaster-Evidence/scratch/thin-spec-scan-20261126/step2/COUNT.md kind 4 at scan base 8abe253554#OSI-199",
-      "lapse": null,
+      "lapse": {
+        "reason": "unit_changed",
+        "ref": "Plans/orchestrator-subagent-integration.md#OSI-199: the OPEN13 landing (main 10a703cb5e..3be76104bb, merge d6e11cdd09, DL-2607) changed the unit canonical_text after dac-approval-001; Plans/Planning_Wizard.md#PWIZ-112"
+      },
       "closure": null,
       "criteria_added": null
     },
