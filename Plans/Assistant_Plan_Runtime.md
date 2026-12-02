@@ -1035,10 +1035,13 @@ plan_unit_id: APR-1500
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
   prepared without admission. The current Plan control build becomes building after exact-version admission. Exactly
   one new PlanRun freezes the approved version/hash; Crew, Goal association and To-Dos commit under their existing
   atomic owners. An existing paused/waiting run resuming is not another build_started.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-555 registers only assistant_plan.build_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1092,11 +1095,14 @@ plan_unit_id: APR-1501
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
   without admission. An unfinished control build or building becomes canceled. If a run exists, its safe-stop, cancelled
   state, epoch fence and exact schedule/quota invalidation must be settled by their original owners before publication.
   A pre-Build cancellation has no fabricated PlanRun. A waiting safe stop, failed attempt or unknown cancellation
   is not completed cancellation.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-556 registers only assistant_plan.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1150,10 +1156,13 @@ plan_unit_id: APR-1502
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
   without admission. The original building control becomes completed only when the exact frozen Plan completion
   predicate, required To-Dos, admitted work and any scoped PlanUnits are resolved. Failed, paused, blocked, waiting
   and cancelled work cannot supply completion. No provider final message is a completion receipt.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-557 registers only assistant_plan.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1207,10 +1216,13 @@ plan_unit_id: APR-1503
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
   without admission. Birth is version 1 with the selected legal strategy/backend. The retained thread has at most
   one unfinished Plan across both scopes. Explicit replacement first settles its predecessor cancellation; no two
   current slots. Creation does not build, create a NamedPlan or admit product planning.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-558 registers only assistant_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1264,10 +1276,13 @@ plan_unit_id: APR-1504
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
   without admission. Export records the exact version/hash and actual produced artifact. It changes neither the
   source revision nor Build control. Opening a print window, a failed PDF, cancellation and an unusable temporary
   window produce no exported success event (DL-259 FX-1).
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-559 registers only assistant_plan.exported; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1321,11 +1336,14 @@ plan_unit_id: APR-1505
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
   prepared without admission. The same Plan gets version previous_version+1 and an exact parent revision/hash link.
   Approved prior bytes, Plan/thread/Project/creation identity, strategy and backend remain immutable. Building work
   first reaches its owner safe stop; pending exact-version schedules are invalidated through Scheduling without
   retargeting.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-561 registers only assistant_plan.version_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1379,11 +1397,14 @@ plan_unit_id: APR-1506
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
   (DL-450); prepared without admission. An explicit person-started exact-version handoff records the genuine Wizard
   intake identity. An application source requires explicit real-Project selection/conversion and fresh destination
   permission. Cancel leaves the source intact. Intake bypasses PRD Builder and starts no Orchestrator before Wizard
   approval and compilation.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-562 registers only assistant_plan.wizard_handoff_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -2691,7 +2712,7 @@ The complete newly authored contract is `Plans/goal_own_c_contracts/protocol.md`
 
 ContractRef: ContractName:Plans/goal_own_c_contracts/protocol.md, ContractName:Plans/goal_own_c_contracts/contracts.schema.json
 
-## APR-1550 — `assistant_plan.schedule_invalidated`: newly authored owner contract, prepared without admission
+## APR-1550 — `assistant_plan.schedule_invalidated`: newly authored owner contract
 
 ```yaml
 plan_unit_id: APR-1550
@@ -2703,7 +2724,9 @@ canonical_text: 'For exactly assistant_plan.schedule_invalidated@1.0.0, the adja
   binding. Preserve the old binding as audit; never silently rebind to the new version. This records the Plan-side
   fact, not the Scheduling owner’s distinct execution_window.invalidated. No timer, schedule opening, unchanged
   revision or Build completion emits it. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented
-  exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-560 registers only assistant_plan.schedule_invalidated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2714,7 +2737,7 @@ depends_on:
 - SQR-003
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-560 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

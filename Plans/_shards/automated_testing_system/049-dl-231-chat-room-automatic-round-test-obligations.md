@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L6726-L7547
+Source lines: L6726-L7551
 
-Source SHA256: `c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635`
+Source SHA256: `c5c489c04663023fd897fd7381a30fc3c603e96b61552b18b9f9805eaa2a7b73`
 
 ---
 
@@ -667,6 +667,8 @@ status: accepted
 owner_doc: Plans/Automated_Testing_System.md
 canonical_text: >-
   DG6B per-family oracle obligations. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current selected assignment (2026-11-19): every auth.github.* family this unit covers is individually registered in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2145, Plans/Decision_Log.md#DL-2146, Plans/Decision_Log.md#DL-2147, Plans/Decision_Log.md#DL-2148 and Plans/Decision_Log.md#DL-2149. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [CV-690, SP-670, SP-671]
@@ -714,6 +716,8 @@ owner_doc: Plans/Automated_Testing_System.md
 canonical_text: >-
   DG6B Persona exact-family oracle obligations. Newly authored exact-family technical contracts under DL-045, prepared without admission;
   existing P-060, UCC-214, CV-365 and canonical runtime identity govern behavior.
+
+  Current selected assignment (2026-11-19): every persona.* family this unit covers is individually registered in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2341, Plans/Decision_Log.md#DL-2342, Plans/Decision_Log.md#DL-2343, Plans/Decision_Log.md#DL-2344, Plans/Decision_Log.md#DL-2345 and Plans/Decision_Log.md#DL-2346. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted owner contracts, not new visual presentation.
 depends_on: [DL-045, SP-672, CV-691]

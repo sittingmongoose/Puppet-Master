@@ -2155,7 +2155,7 @@ The complete newly authored contract is `Plans/goal_own_c_contracts/protocol.md`
 
 ContractRef: ContractName:Plans/goal_own_c_contracts/protocol.md, ContractName:Plans/goal_own_c_contracts/contracts.schema.json
 
-## SQR-1555 — `execution_window.created`: newly authored owner contract, prepared without admission
+## SQR-1555 — `execution_window.created`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1555
@@ -2165,8 +2165,9 @@ owner_doc: Plans/Scheduling_and_Quota_Resume.md
 canonical_text: 'For exactly execution_window.created@1.0.0, the adjacent twelve-criterion contract binds the already
   specified fact: A cmd.execution_window.create or the atomic cmd.chat.plan.schedule_build transaction creates one
   exact ExecutionSchedule. Build At never emits a second create command. Window creation alone starts no work. Newly
-  authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership
-  stays absent; criterion 12 remains PARTIAL until phase 2.'
+  authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-576 registers only execution_window.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2177,7 +2178,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-576 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2222,7 +2223,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1555, ContractName:Plans/storage-plan.md#SP-1555, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1556 — `execution_window.invalidated`: newly authored owner contract, prepared without admission
+## SQR-1556 — `execution_window.invalidated`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1556
@@ -2234,8 +2235,9 @@ canonical_text: 'For exactly execution_window.invalidated@1.0.0, the adjacent tw
   or exact-version-change invalidation result, preserving the exact original nonempty invalidated_reason without
   a local reason-code translation. The invalidated record retains its exact former target and reason; it never binds
   latest or retries a dead target. This is the window-side fact distinct from Assistant Plan’s version-change fact.
-  Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry
-  membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-577 registers only execution_window.invalidated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2246,7 +2248,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-577 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2291,7 +2293,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1556, ContractName:Plans/storage-plan.md#SP-1556, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1557 — `execution_window.updated`: newly authored owner contract, prepared without admission
+## SQR-1557 — `execution_window.updated`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1557
@@ -2302,7 +2304,9 @@ canonical_text: 'For exactly execution_window.updated@1.0.0, the adjacent twelve
   specified fact: An accepted cmd.execution_window.update changes the original schedule against its expected revision.
   Narrowing an in-flight window takes effect at the next safe wind-down boundary; it never interrupts an atomic
   write or silently changes admission. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented
-  exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-578 registers only execution_window.updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2313,7 +2317,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-578 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2358,7 +2362,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1557, ContractName:Plans/storage-plan.md#SP-1557, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1566 — `runtime.quota_resume_attempted`: newly authored owner contract, prepared without admission
+## SQR-1566 — `runtime.quota_resume_attempted`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1566
@@ -2370,8 +2374,10 @@ canonical_text: 'For exactly runtime.quota_resume_attempted@1.0.0, the adjacent 
   including refusal and its exact failed clauses; this is an attempt, never an assertion that work ran. Revalidate
   SQR-006 at decision and final dispatch; a pre-Stop decision delivered afterwards refuses. Accepted eligibility
   resumes only the same unfinished binding and never redoes committed work. Newly authored technical bindings follow
-  deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent; criterion 12 remains
-  PARTIAL until phase 2.'
+  deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains
+  PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-636 registers only runtime.quota_resume_attempted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2381,7 +2387,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-636 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2426,7 +2432,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1566, ContractName:Plans/storage-plan.md#SP-1566, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1567 — `runtime.quota_resume_consent_changed`: newly authored owner contract, prepared without admission
+## SQR-1567 — `runtime.quota_resume_consent_changed`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1567
@@ -2438,7 +2444,9 @@ canonical_text: 'For exactly runtime.quota_resume_consent_changed@1.0.0, the adj
   to run/provider/account; enabled defaults false only at genuine creation, never by a new global Settings write.
   Record exact reset truth and source; unchanged consent is no change. Stop/pause remains higher priority and consent
   never clears it. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
-  search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-637 registers only runtime.quota_resume_consent_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2448,7 +2456,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-637 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2493,7 +2501,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1567, ContractName:Plans/storage-plan.md#SP-1567, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1568 — `runtime.quota_wait_started`: newly authored owner contract, prepared without admission
+## SQR-1568 — `runtime.quota_wait_started`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1568
@@ -2505,7 +2513,9 @@ canonical_text: 'For exactly runtime.quota_wait_started@1.0.0, the adjacent twel
   Record the genuine run wait entry and reset truth; unknown stays unknown and a local estimate never becomes provider
   fact. Goal remains active and Plan remains Building; there is no Goal/To-Do blocked transition merely because
   of quota. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search.
-  Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-638 registers only runtime.quota_wait_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2515,7 +2525,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-638 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2560,7 +2570,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1568, ContractName:Plans/storage-plan.md#SP-1568, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1569 — `scheduled_dispatch.cancelled`: newly authored owner contract, prepared without admission
+## SQR-1569 — `scheduled_dispatch.cancelled`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1569
@@ -2571,7 +2581,9 @@ canonical_text: 'For exactly scheduled_dispatch.cancelled@1.0.0, the adjacent tw
   already specified fact: cmd.chat.schedule_message.cancel makes a pending scheduled/held dispatch cancelled; retain
   the snapshot for audit and never dispatch it. Cancellation is terminal for that pending snapshot; it is not a
   Stop command for already admitted work. Newly authored technical bindings follow deck-1 4b A (DL-411) and the
-  documented exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-639 registers only scheduled_dispatch.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2582,7 +2594,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-639 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2627,7 +2639,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1569, ContractName:Plans/storage-plan.md#SP-1569, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1570 — `scheduled_dispatch.created`: newly authored owner contract, prepared without admission
+## SQR-1570 — `scheduled_dispatch.created`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1570
@@ -2638,8 +2650,10 @@ canonical_text: 'For exactly scheduled_dispatch.created@1.0.0, the adjacent twel
   already specified fact: cmd.chat.schedule_message freezes exactly the Schedule Message sheet’s text, attachments,
   destination and chosen runtime/model/account route in one durable snapshot. Empty sheet text fails regardless
   of composer text. Commit acknowledges the snapshot and starts no run, Goal, Plan or To-Do. Newly authored technical
-  bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent;
-  criterion 12 remains PARTIAL until phase 2.'
+  bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
+  criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-640 registers only scheduled_dispatch.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2650,7 +2664,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-640 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2695,7 +2709,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1570, ContractName:Plans/storage-plan.md#SP-1570, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1571 — `scheduled_dispatch.dispatched`: newly authored owner contract, prepared without admission
+## SQR-1571 — `scheduled_dispatch.dispatched`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1571
@@ -2707,7 +2721,9 @@ canonical_text: 'For exactly scheduled_dispatch.dispatched@1.0.0, the adjacent t
   receipt after both eligibility checks and exact snapshot admission. Carry the original dispatch idempotency identity
   and revalidation result. It proves dispatch, never response/build completion. Duplicate timer or restart returns
   the original result without sending again. Newly authored technical bindings follow deck-1 4b A (DL-411) and the
-  documented exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-641 registers only scheduled_dispatch.dispatched; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2718,7 +2734,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-641 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2763,7 +2779,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1571, ContractName:Plans/storage-plan.md#SP-1571, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1572 — `scheduled_dispatch.failed`: newly authored owner contract, prepared without admission
+## SQR-1572 — `scheduled_dispatch.failed`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1572
@@ -2774,8 +2790,9 @@ canonical_text: 'For exactly scheduled_dispatch.failed@1.0.0, the adjacent twelv
   specified fact: The server Scheduling owner records a genuine failed dispatch result with its original typed failure/reason.
   It never records ordinary hold as failure, success exit code as failure, or success-shaped run admission for a
   refused operation. Missing or uncertain original outcome is unavailable and never a fresh send. Newly authored
-  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays
-  absent; criterion 12 remains PARTIAL until phase 2.'
+  technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-642 registers only scheduled_dispatch.failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2786,7 +2803,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-642 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2831,7 +2848,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1572, ContractName:Plans/storage-plan.md#SP-1572, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1573 — `scheduled_dispatch.held`: newly authored owner contract, prepared without admission
+## SQR-1573 — `scheduled_dispatch.held`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1573
@@ -2842,8 +2859,10 @@ canonical_text: 'For exactly scheduled_dispatch.held@1.0.0, the adjacent twelve-
   specified fact: The server Scheduling owner records entry into held with the exact failed clause or saved missed-time
   hold decision. The pending exact snapshot stays unchanged. Project/application pause remains distinct and unknown
   custody is unavailable, never off. Re-observing the same hold is no new change. Newly authored technical bindings
-  follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent; criterion
-  12 remains PARTIAL until phase 2.'
+  follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion
+  12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-643 registers only scheduled_dispatch.held; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2854,7 +2873,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-643 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2899,7 +2918,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1573, ContractName:Plans/storage-plan.md#SP-1573, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1574 — `scheduled_dispatch.updated`: newly authored owner contract, prepared without admission
+## SQR-1574 — `scheduled_dispatch.updated`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1574
@@ -2911,7 +2930,9 @@ canonical_text: 'For exactly scheduled_dispatch.updated@1.0.0, the adjacent twel
   before dispatch starts. Edit/send/reschedule and Send now reuse this command. Send now is reschedule_to now for
   this one user dispatch only; scope pause remains on and every other predicate still applies. No implicit destination
   or route substitution. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
-  search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-644 registers only scheduled_dispatch.updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2922,7 +2943,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-644 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2967,7 +2988,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1574, ContractName:Plans/storage-plan.md#SP-1574, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## SQR-1565 — `runtime.automation_pause_changed`: newly authored owner contract, prepared without admission
+## SQR-1565 — `runtime.automation_pause_changed`: newly authored owner contract
 
 ```yaml
 plan_unit_id: SQR-1565
@@ -2981,8 +3002,10 @@ canonical_text: 'For exactly runtime.automation_pause_changed@1.0.0, the adjacen
   clears only that scope and preserves per-run Stop. No Settings default, missing-as-off, automatic clear, no-op
   event or backlog dispatch. Project request still has no expected_revision; application uses its existing internal
   whole-value CAS and unavailable/null-pause branch. Newly authored technical bindings follow deck-1 4b A (DL-411)
-  and the documented exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase
-  2.'
+  and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase
+  2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-635 registers only runtime.automation_pause_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2995,7 +3018,7 @@ depends_on:
 - SP-352
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

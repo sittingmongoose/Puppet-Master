@@ -11251,7 +11251,7 @@ command_payload_definitions:
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "dispatch receipt (catalog.debug_collect_snapshot)"}
 ```
 
-## CS-1565 — Automation pause event route (newly authored, no admission)
+## CS-1565 — Automation pause event route (newly authored)
 
 ```yaml
 plan_unit_id: CS-1565
@@ -11269,7 +11269,7 @@ depends_on:
 - SQR-1565
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

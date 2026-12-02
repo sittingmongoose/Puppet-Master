@@ -1,14 +1,14 @@
-# Shard 118: Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+# Shard 118: Event Authority W3F Phase 1 (2026-11-05)
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L72462-L73428
+Source lines: L72564-L73530
 
-Source SHA256: `95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d`
+Source SHA256: `1f94f9ead91ff9a8810c38ed7ac4231c6b739d1ac4c3907355ddc83b6c157c8e`
 
 ---
 
-## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+## Event Authority W3F Phase 1 (2026-11-05)
 
 Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
 
@@ -54,7 +54,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-563; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -124,7 +124,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-564; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -187,7 +187,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-565; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -250,7 +250,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-566; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -313,7 +313,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-567; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -376,7 +376,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-568; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -439,7 +439,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-569; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -502,7 +502,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-570; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -565,7 +565,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-571; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -628,7 +628,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-634; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -691,7 +691,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-645; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -754,7 +754,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-646; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -817,7 +817,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-647; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -880,7 +880,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-648; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
@@ -945,7 +945,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-633; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json

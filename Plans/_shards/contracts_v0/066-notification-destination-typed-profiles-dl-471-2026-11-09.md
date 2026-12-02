@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L33354-L33635
+Source lines: L33358-L33641
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `e71a86583bd9e74d148af06b1fee90aa061b94c384c7dd538e1bf55de4b16d87`
 
 ---
 
@@ -204,7 +204,7 @@ owner_hints: [Plans/Contracts_V0.md]
 
 
 <a id="CV-690"></a>
-### CV-690 - DG6B exact payload routes prepared without admission
+### CV-690 - DG6B exact payload routes
 
 ```yaml
 plan_unit_id: CV-690
@@ -213,6 +213,8 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   DG6B exact payload routes prepared without admission. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current selected assignment (2026-11-19): every auth.github.* family this unit covers is individually registered in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2145, Plans/Decision_Log.md#DL-2146, Plans/Decision_Log.md#DL-2147, Plans/Decision_Log.md#DL-2148 and Plans/Decision_Log.md#DL-2149. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670, SP-671]

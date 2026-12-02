@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L12792-L12884
+Source lines: L12824-L12916
 
-Source SHA256: `5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c`
+Source SHA256: `4bcae529b1772790d83a6026d226782fbf9a37d58314fd3f5357ec270458d38f`
 
 ---
 
@@ -20,7 +20,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
 canonical_text: |-
-  Newly authored owner contract for `run.graph_canonical_locked@1.0.0`; search/reuse evidence: `reports/event-authority-20261105/W3F-search.json` entry `run.graph_canonical_locked`, base `f9c5de6561dff0a53a48e530f2a5c6804a7e941d`. Existing definitions reused: Executor graph-lock boundary; replan generation lifecycle; EP-088; Wiring_Matrix canonical graph wiring; Project_Output_Artifacts canonical graph. The family is prepared without admission; membership is ABSENT, never inferred from this unit or its schema. The family candidate id is `event-family-run-graph-canonical-locked`.
+  Newly authored owner contract for `run.graph_canonical_locked@1.0.0`; search/reuse evidence: `reports/event-authority-20261105/W3F-search.json` entry `run.graph_canonical_locked`, base `f9c5de6561dff0a53a48e530f2a5c6804a7e941d`. Existing definitions reused: Executor graph-lock boundary; replan generation lifecycle; EP-088; Wiring_Matrix canonical graph wiring; Project_Output_Artifacts canonical graph. The family is prepared without admission; membership was absent at preparation, never inferred from this unit or its schema. The family candidate id is `event-family-run-graph-canonical-locked`.
 
   2. Owner and semantic boundary. Reuse the canonical Executor graph-lock boundary and generation lifecycle. Only project scope is supported for this Project canonical graph; app operation support elsewhere is not inherited. Validate the exact genuine approved canonical graph (all node/edge/dependency IDs, graph digest and approval refs) through its existing graph owner before lock commit. A graph digest is checked from the actual canonical artifact bytes under that artifact owner recipe, not a new serializer here. Original canonical graph body commit and graph_commit_receipt_ref precede event append. The original event first receipt precedes new dispatch acceptance. Initial generation is 0 with null previous_generation and previous_lock_event_id. Applied structural replan increments once (u32 domain, no wrap) and joins prior lock/run/approved graph; stale attempts/safe points/blocked projections are queryable but never resumable. Invalid post-lock structure stops new dispatch as graph_integrity; no flattening or silent degraded execution. The event is evidence of an existing graph commit, never authority to reconstruct or change the canonical graph.
 
@@ -54,7 +54,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-634; no native append, runtime enablement or readiness claim.
 - Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json

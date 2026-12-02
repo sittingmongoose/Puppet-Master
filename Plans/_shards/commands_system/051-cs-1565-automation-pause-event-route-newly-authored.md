@@ -1,14 +1,14 @@
-# Shard 051: CS-1565 — Automation pause event route (newly authored, no admission)
+# Shard 051: CS-1565 — Automation pause event route (newly authored)
 
 Source: `Plans/Commands_System.md`
 
 Source lines: L11254-L11306
 
-Source SHA256: `7dc4ae67795974dd220ea1b43f30268cc90919bcb0af4506c4614e3c34a2e189`
+Source SHA256: `b70ca50b124002f6b3f882173205b6b7575799a2970a8c6261096c9e5da4d5f6`
 
 ---
 
-## CS-1565 — Automation pause event route (newly authored, no admission)
+## CS-1565 — Automation pause event route (newly authored)
 
 ```yaml
 plan_unit_id: CS-1565
@@ -26,7 +26,7 @@ depends_on:
 - SQR-1565
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

@@ -10232,7 +10232,7 @@ negative_constraints:
 
 ContractRef: ContractName:Plans/goal_run_projection_reference_contracts/certified.md
 
-## GRS-1558 — `goal.continuation_evaluated`: newly authored owner contract, prepared without admission
+## GRS-1558 — `goal.continuation_evaluated`: newly authored owner contract
 
 ```yaml
 plan_unit_id: GRS-1558
@@ -10257,7 +10257,7 @@ depends_on:
 - SQR-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-619 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

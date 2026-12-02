@@ -1,14 +1,14 @@
-# Shard 119: W3G event authority phase 1 - prepared without admission (2026-11-05)
+# Shard 119: W3G event authority phase 1 (2026-11-05)
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L73431-L75027
+Source lines: L73533-L75178
 
-Source SHA256: `95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d`
+Source SHA256: `1f94f9ead91ff9a8810c38ed7ac4231c6b739d1ac4c3907355ddc83b6c157c8e`
 
 ---
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 ### SP-1500 - assistant_plan.build_started: Storage adoption and value reuse
 
@@ -17,7 +17,8 @@ plan_unit_id: SP-1500
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. assistant_plan.build_started uses existing EventRecord seglog,
@@ -42,6 +43,8 @@ canonical_text: Newly authored owner contract for assistant_plan.build_started a
   this exact event requires a real admitted PlanRun and its original completion anchor. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-555 registers only assistant_plan.build_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -99,7 +102,8 @@ plan_unit_id: SP-1501
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.cancelled uses existing EventRecord seglog, event_record_index,
@@ -128,6 +132,8 @@ canonical_text: Newly authored owner contract for assistant_plan.cancelled alone
   checkpoint RP-PROJECTION-3GEN@1.0.0
   and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not
   extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-556 registers only assistant_plan.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -185,7 +191,8 @@ plan_unit_id: SP-1502
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.completed uses existing EventRecord seglog, event_record_index,
@@ -210,6 +217,8 @@ canonical_text: Newly authored owner contract for assistant_plan.completed alone
   the required real PlanRun terminal record supplies the original run-completion anchor. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-557 registers only assistant_plan.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -267,7 +276,8 @@ plan_unit_id: SP-1503
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.created uses existing EventRecord seglog, event_record_index,
@@ -296,6 +306,8 @@ canonical_text: Newly authored owner contract for assistant_plan.created alone u
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-558 registers only assistant_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -352,7 +364,8 @@ plan_unit_id: SP-1504
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.exported uses existing EventRecord seglog, event_record_index,
@@ -380,6 +393,8 @@ canonical_text: Newly authored owner contract for assistant_plan.exported alone 
   native record, receipt and source keep their own lifetimes. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-559 registers only assistant_plan.exported; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -435,7 +450,8 @@ plan_unit_id: SP-1505
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. assistant_plan.version_created uses existing EventRecord seglog,
@@ -464,6 +480,8 @@ canonical_text: Newly authored owner contract for assistant_plan.version_created
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-561 registers only assistant_plan.version_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -520,7 +538,8 @@ plan_unit_id: SP-1506
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
   (DL-450); prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload
   store, SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value
   resolution, and SP-336/SP-347 durability-class boundaries. assistant_plan.wizard_handoff_created uses existing
@@ -549,6 +568,8 @@ canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-562 registers only assistant_plan.wizard_handoff_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -604,7 +625,8 @@ plan_unit_id: SP-1507
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.budget_denied alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.budget_denied alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.budget_denied uses existing EventRecord seglog,
@@ -634,6 +656,8 @@ canonical_text: Newly authored owner contract for external_research.budget_denie
   restore never restart it. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-579 registers only external_research.budget_denied; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -688,7 +712,8 @@ plan_unit_id: SP-1508
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.finding_classified alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for external_research.finding_classified alone under deck-2 9.a A
   (DL-450); prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload
   store, SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value
   resolution, and SP-336/SP-347 durability-class boundaries. external_research.finding_classified uses existing
@@ -716,6 +741,8 @@ canonical_text: Newly authored owner contract for external_research.finding_clas
   and source keep their own lifetimes. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-580 registers only external_research.finding_classified; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -770,7 +797,8 @@ plan_unit_id: SP-1509
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.job_terminal alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.job_terminal alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.job_terminal uses existing EventRecord seglog,
@@ -801,6 +829,8 @@ canonical_text: Newly authored owner contract for external_research.job_terminal
   RP-PROJECTION-3GEN@1.0.0 and append identity/result custody
   RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime or
   authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-581 registers only external_research.job_terminal; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -855,7 +885,8 @@ plan_unit_id: SP-1510
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.packet_delivered alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.packet_delivered alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.packet_delivered uses existing EventRecord seglog,
@@ -884,6 +915,8 @@ canonical_text: Newly authored owner contract for external_research.packet_deliv
   RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-582 registers only external_research.packet_delivered; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -938,7 +971,8 @@ plan_unit_id: SP-1511
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.topic_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.topic_started alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.topic_started uses existing EventRecord seglog,
@@ -967,6 +1001,8 @@ canonical_text: Newly authored owner contract for external_research.topic_starte
   RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-583 registers only external_research.topic_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1021,8 +1057,7 @@ plan_unit_id: SP-1512
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for goal.paused alone under deck-2 9.a A (DL-450); prepared without
-  admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
+canonical_text: Newly authored owner contract for goal.paused alone under deck-2 9.a A (DL-450); registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-620. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
   EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and SP-336/SP-347
   durability-class boundaries. goal.paused uses existing EventRecord seglog, event_record_index, event_record_index_checkpoint,
   event_append_receipt_custody and existing domain values only. It introduces no durable filtered cache, new operation-result
@@ -1108,8 +1143,7 @@ plan_unit_id: SP-1513
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for goal.resumed alone under deck-2 9.a A (DL-450); prepared without
-  admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
+canonical_text: Newly authored owner contract for goal.resumed alone under deck-2 9.a A (DL-450); registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-621. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
   EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and SP-336/SP-347
   durability-class boundaries. goal.resumed uses existing EventRecord seglog, event_record_index, event_record_index_checkpoint,
   event_append_receipt_custody and existing domain values only. It introduces no durable filtered cache, new operation-result
@@ -1195,7 +1229,8 @@ plan_unit_id: SP-1514
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.checkpoint_committed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.checkpoint_committed alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. notebook.checkpoint_committed uses existing EventRecord seglog,
@@ -1224,6 +1259,8 @@ canonical_text: Newly authored owner contract for notebook.checkpoint_committed 
   checkpoint RP-PROJECTION-3GEN@1.0.0
   and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not
   extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-628 registers only notebook.checkpoint_committed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1279,7 +1316,8 @@ plan_unit_id: SP-1515
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.checkpoint_failed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.checkpoint_failed alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. notebook.checkpoint_failed uses existing EventRecord seglog, event_record_index,
@@ -1311,6 +1349,8 @@ canonical_text: Newly authored owner contract for notebook.checkpoint_failed alo
   first successful save that survives a restart, 220,752,000 seconds). Event index rows keep
   RP-EVENT-INDEX-SOURCE@1.0.0, generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-629 registers only notebook.checkpoint_failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1366,7 +1406,8 @@ plan_unit_id: SP-1516
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.entry_committed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for notebook.entry_committed alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. notebook.entry_committed uses existing EventRecord seglog, event_record_index,
@@ -1395,6 +1436,8 @@ canonical_text: Newly authored owner contract for notebook.entry_committed alone
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append
   identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the
   event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-630 registers only notebook.entry_committed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1449,7 +1492,8 @@ plan_unit_id: SP-1517
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.entry_superseded alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for notebook.entry_superseded alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. notebook.entry_superseded uses existing EventRecord seglog, event_record_index,
@@ -1478,6 +1522,8 @@ canonical_text: Newly authored owner contract for notebook.entry_superseded alon
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-631 registers only notebook.entry_superseded; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1532,7 +1578,8 @@ plan_unit_id: SP-1518
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.transition_state_changed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.transition_state_changed alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. notebook.transition_state_changed uses existing EventRecord seglog,
@@ -1558,6 +1605,8 @@ canonical_text: Newly authored owner contract for notebook.transition_state_chan
   window or provider-session identity. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0, generic checkpoint RP-PROJECTION-3GEN@1.0.0
   and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not
   extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-632 registers only notebook.transition_state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:

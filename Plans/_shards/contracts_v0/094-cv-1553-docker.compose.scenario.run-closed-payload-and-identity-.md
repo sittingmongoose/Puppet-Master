@@ -1,14 +1,14 @@
-# Shard 094: CV-1553 — `docker.compose.scenario.run` closed payload and identity (newly authored, no admission)
+# Shard 094: CV-1553 — `docker.compose.scenario.run` closed payload and identity (newly authored)
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L54884-L54940
+Source lines: L54969-L55025
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `e71a86583bd9e74d148af06b1fee90aa061b94c384c7dd538e1bf55de4b16d87`
 
 ---
 
-## CV-1553 — `docker.compose.scenario.run` closed payload and identity (newly authored, no admission)
+## CV-1553 — `docker.compose.scenario.run` closed payload and identity (newly authored)
 
 ```yaml
 plan_unit_id: CV-1553
@@ -18,7 +18,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: Exactly docker.compose.scenario.run@1.0.0 uses Plans/event_payloads/w3h/docker_compose_scenario_run.schema.json#/$defs/payload
   under CRAU-1553; this is prepared payload materialization only. Original EventRecord/CV-317 envelope and CV-339
   full-value receipt recipes remain authoritative. The exact selected app edition, if any, has its own application.v1
-  payload identity; no Project codec is relaxed. Registry membership remains absent.
+  payload identity; no Project codec is relaxed. Registry membership was absent at preparation.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -28,7 +28,7 @@ depends_on:
 - CRAU-1553
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-574 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L47055-L48381
+Source lines: L47091-L48417
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `e71a86583bd9e74d148af06b1fee90aa061b94c384c7dd538e1bf55de4b16d87`
 
 ---
 
@@ -43,7 +43,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.backend
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -52,7 +52,7 @@ depends_on:
 - SCS-1250
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-649.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -111,7 +111,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.backend
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -120,7 +120,7 @@ depends_on:
 - SCS-1251
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-650.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -180,7 +180,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.checkpo
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -189,7 +189,7 @@ depends_on:
 - SCS-1252
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-651.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -250,7 +250,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.checkpo
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -259,7 +259,7 @@ depends_on:
 - SCS-1253
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-652.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -320,7 +320,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.remote.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -329,7 +329,7 @@ depends_on:
 - SCS-1254
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-653.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -389,7 +389,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.remote.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -398,7 +398,7 @@ depends_on:
 - SCS-1255
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-654.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -460,7 +460,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.remote.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -469,7 +469,7 @@ depends_on:
 - SCS-1256
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-655.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -530,7 +530,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.remote.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -539,7 +539,7 @@ depends_on:
 - SCS-1257
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-656.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -604,7 +604,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.remote.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -613,7 +613,7 @@ depends_on:
 - SCS-1258
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-657.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -677,7 +677,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.remote.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -686,7 +686,7 @@ depends_on:
 - SCS-1259
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-658.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -746,7 +746,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.reposit
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -755,7 +755,7 @@ depends_on:
 - SCS-1260
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-659.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -815,7 +815,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.reposit
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -824,7 +824,7 @@ depends_on:
 - SCS-1261
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-660.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -884,7 +884,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.status.
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -893,7 +893,7 @@ depends_on:
 - SCS-1262
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-661.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -953,7 +953,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.workspa
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -962,7 +962,7 @@ depends_on:
 - SCS-1263
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-662.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1022,7 +1022,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.workspa
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -1031,7 +1031,7 @@ depends_on:
 - SCS-1264
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-663.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1091,7 +1091,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.workspa
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -1100,7 +1100,7 @@ depends_on:
 - SCS-1265
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-664.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1160,7 +1160,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.workspa
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -1169,7 +1169,7 @@ depends_on:
 - SCS-1266
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-665.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1229,7 +1229,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.writer_
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -1238,7 +1238,7 @@ depends_on:
 - SCS-1267
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-666.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1298,7 +1298,7 @@ canonical_text: 'Newly authored payload owner for exactly source_control.writer_
   sequence/time. History selects only authenticated original editions and cannot choose weaker rules from caller
   metadata. No local number/date-time implementation is authored: phase 2 (scripts/pm_w3b_event_oracles.py) applies the shared
   CV-1100/SP-1100 calls at every integer slot and the shared CV-1101 date_time with each field owner profile, and
-  full-matches every identifier pattern in every copy. Membership remains ABSENT.'
+  full-matches every identifier pattern in every copy. Membership was absent at preparation.'
 gui_related: false
 gui_classification_reason: Defines saved-history contracts and verification, without changing product presentation.
 depends_on:
@@ -1307,7 +1307,7 @@ depends_on:
 - SCS-1268
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-667.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:

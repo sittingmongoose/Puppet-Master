@@ -2,9 +2,9 @@
 
 Source: `Plans/orchestrator-subagent-integration.md`
 
-Source lines: L32613-L35250
+Source lines: L32613-L35256
 
-Source SHA256: `da1b5e1a81f80f9ac9b4a154ad4369cbcd80b6f96a759b099ba808f97efb105b`
+Source SHA256: `afd8cee16f6889c50eeda590ab37631b4cf4a6787aa30b02b40e531c54dbe893`
 
 ---
 
@@ -13,6 +13,8 @@ Source SHA256: `da1b5e1a81f80f9ac9b4a154ad4369cbcd80b6f96a759b099ba808f97efb105b
 ### OSI-680 — config.validation.failed
 
 **OSI-680: `config.validation.failed@1.0.0` — newly authored owner contract (DL-045), prepared without admission.** This exact family alone adopts the contract below. No current append is allowed until its own registry admission and required native gates. Current payload minima remain in Contracts; this closed definition refines them without admitting a sibling.
+
+Current selected assignment (2026-11-19): config.validation.failed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2275. Its event history selects RP-RUNTIME-365D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 
 **Payload and scope.** `Plans/orchestrator_event_payloads.schema.json#/$defs/config_validation_failed` (`pm.event_payload.config_validation_failed.v1@1.0.0`) is the closed payload. Project scope only; use the actual Orchestrator/interview Project. Envelope scope, project_id, run_id, thread_id and occurred_at_utc equal payload values; actor_ref identifies the actual producer. No invented Project/root, null partition or focus-derived scope. Parent/child/crew identities join their original admitted canonical records, not text labels. Requested/effective runtime references resolve retained immutable snapshots when different.
 
@@ -414,6 +416,8 @@ Current selected assignment (2026-11-19): crew.board_messages_archived@1.0.0 is 
 
 **OSI-684: `parser.error@1.0.0` — newly authored owner contract (DL-045), prepared without admission.** This exact family alone adopts the contract below. No current append is allowed until its own registry admission and required native gates. Current payload minima remain in Contracts; this closed definition refines them without admitting a sibling.
 
+Current selected assignment (2026-11-19): parser.error@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2340. Its event history selects RP-RUNTIME-365D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
+
 **Payload and scope.** `Plans/orchestrator_event_payloads.schema.json#/$defs/parser_error` (`pm.event_payload.parser_error.v1@1.0.0`) is the closed payload. Project scope only; use the actual Orchestrator/interview Project. Envelope scope, project_id, run_id, thread_id and occurred_at_utc equal payload values; actor_ref identifies the actual producer. No invented Project/root, null partition or focus-derived scope. Parent/child/crew identities join their original admitted canonical records, not text labels. Requested/effective runtime references resolve retained immutable snapshots when different.
 
 **Raw-output reconciliation (technical owner binding).** raw_output_preview is the first 500 Unicode characters of the sanitized output (or all if shorter); raw_output_ref addresses the entire sanitized original in SP-337 custody. Both retain DL-086’s one-year lifetime. The raw output is never duplicated into a giant inline body. Original secret handling applies before either representation; preserve all permitted output, not secret bytes.
@@ -488,6 +492,8 @@ This paragraph supersedes earlier pending statements only for the exact assigned
 ### OSI-685 — phase.force_completed
 
 **OSI-685: `phase.force_completed@1.0.0` — newly authored owner contract (DL-045), prepared without admission.** This exact family alone adopts the contract below. No current append is allowed until its own registry admission and required native gates. Current payload minima remain in Contracts; this closed definition refines them without admitting a sibling.
+
+Current selected assignment (2026-11-19): phase.force_completed@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2347. Its event history selects RP-RUNTIME-365D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
 
 **Payload and scope.** `Plans/orchestrator_event_payloads.schema.json#/$defs/phase_force_completed` (`pm.event_payload.phase_force_completed.v1@1.0.0`) is the closed payload. Project scope only; use the actual Orchestrator/interview Project. Envelope scope, project_id, run_id, thread_id and occurred_at_utc equal payload values; actor_ref identifies the actual producer. No invented Project/root, null partition or focus-derived scope. Parent/child/crew identities join their original admitted canonical records, not text labels. Requested/effective runtime references resolve retained immutable snapshots when different.
 

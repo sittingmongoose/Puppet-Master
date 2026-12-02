@@ -1,14 +1,14 @@
-# Shard 138: SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored, no admission)
+# Shard 138: SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored)
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L76289-L76357
+Source lines: L76443-L76511
 
-Source SHA256: `95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d`
+Source SHA256: `1f94f9ead91ff9a8810c38ed7ac4231c6b739d1ac4c3907355ddc83b6c157c8e`
 
 ---
 
-## SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored, no admission)
+## SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1568
@@ -29,7 +29,7 @@ depends_on:
 - CV-1568
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-638 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

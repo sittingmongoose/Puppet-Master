@@ -4,7 +4,7 @@ Source: `Plans/GitHub_API_Auth_and_Flows.md`
 
 Source lines: L823-L833
 
-Source SHA256: `fd52a7262fec3af2cb9c01bc9c9e37eb643c4a1d146bd05617d04107cdd8c5e5`
+Source SHA256: `ecb6e3fe21035c822f7c89d05ed41d445d9dd743d32acb8e6af2a6d972187bad`
 
 ---
 

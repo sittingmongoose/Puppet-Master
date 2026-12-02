@@ -1145,6 +1145,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.bookmarked@1
   bindings. Saved fact: The exact session received a durable bookmark at the requested service clock position,
   with its safe label reference.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-668 registers only testing.capture.bookmarked; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 
   Producer: `handlers::test_capture::testing_capture_bookmark` under the existing TestCaptureService or Testing
   owner; no dispatcher/handler exists by virtue of this binding. Scope is `application_or_project`. Capture
@@ -1299,7 +1301,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -1341,6 +1343,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.clip_saved@1
   reuses sections 1-9 and the exact `capture_derivation_manifest` record definition, not another event family''s
   bindings. Saved fact: A separately identified immutable clip was saved with exact source raw identity and
   span lineage; raw media was not trimmed in place.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-669 registers only testing.capture.clip_saved; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Producer: `handlers::test_capture::testing_capture_save_clip` under the existing TestCaptureService or Testing
@@ -1495,7 +1499,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -1537,6 +1541,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.effective_qu
   or alias. This contract reuses sections 1-9 and the exact `capture_health_receipt` record definition, not
   another event family''s bindings. Saved fact: The service committed a real requested/effective capture-quality
   change under the RuntimeResourceGovernor permit without degrading already retained evidence.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-670 registers only testing.capture.effective_quality_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Producer: `TestCaptureService.commit_effective_quality` under the existing TestCaptureService or Testing
@@ -1694,7 +1700,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -1730,8 +1736,7 @@ plan_unit_id: TCME-1306
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.health_degraded@1.0.0`, prepared without
-  admission under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.health_degraded@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-671 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
   The current exact-name search found only the registration requirement, no full event definition or alias.
   This contract reuses sections 1-9 and the exact `capture_health_receipt` record definition, not another event
   family''s bindings. Saved fact: A detector observation committed a worsening health interval and preserved
@@ -1893,7 +1898,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -1929,8 +1934,7 @@ plan_unit_id: TCME-1307
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.health_recovered@1.0.0`, prepared without
-  admission under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.health_recovered@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-672 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
   The current exact-name search found only the registration requirement, no full event definition or alias.
   This contract reuses sections 1-9 and the exact `capture_health_receipt` record definition, not another event
   family''s bindings. Saved fact: The service committed recovery of a previously degraded health interval,
@@ -2091,7 +2095,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -2133,6 +2137,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.interrupted@
   reuses sections 1-9 and the exact `test_capture_session` record definition, not another event family''s bindings.
   Saved fact: Capture continuity was interrupted by crash, disconnection or producer loss, with the original
   gap and recoverable/partial outcome retained.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-673 registers only testing.capture.interrupted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Producer: `TestCaptureService.commit_interruption` under the existing TestCaptureService or Testing owner;
@@ -2290,7 +2296,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -2331,6 +2337,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.paused@1.0.0
   exact-name search found only the registration requirement, no full event definition or alias. This contract
   reuses sections 1-9 and the exact `test_capture_session` record definition, not another event family''s bindings.
   Saved fact: An authorized pause committed the exact existing capture session into paused state.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-674 registers only testing.capture.paused; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Producer: `handlers::test_capture::testing_capture_pause` under the existing TestCaptureService or Testing
@@ -2488,7 +2496,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -2524,8 +2532,7 @@ plan_unit_id: TCME-1310
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.provenance_rejected@1.0.0`, prepared without
-  admission under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.provenance_rejected@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-675 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
   The current exact-name search found only the registration requirement, no full event definition or alias.
   This contract reuses sections 1-9 and the exact `capture_provenance_selection` record definition, not another
   event family''s bindings. Saved fact: The exact provenance request committed rejected_identity_mismatch,
@@ -2685,7 +2692,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -2721,8 +2728,7 @@ plan_unit_id: TCME-1311
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.provenance_verified@1.0.0`, prepared without
-  admission under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.provenance_verified@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-676 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
   The current exact-name search found only the registration requirement, no full event definition or alias.
   This contract reuses sections 1-9 and the exact `capture_provenance_selection` record definition, not another
   event family''s bindings. Saved fact: Exact subject identity, original availability and continuity checks
@@ -2882,7 +2888,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -2918,8 +2924,7 @@ plan_unit_id: TCME-1312
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.redaction_applied@1.0.0`, prepared without
-  admission under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.redaction_applied@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-677 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
   The current exact-name search found only the registration requirement, no full event definition or alias.
   This contract reuses sections 1-9 and the exact `capture_artifact` record definition, not another event family''s
   bindings. Saved fact: A source or encoder masking operation was applied and receipted against exact retained/exported
@@ -3079,7 +3084,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -3121,6 +3126,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.resumed@1.0.
   reuses sections 1-9 and the exact `test_capture_session` record definition, not another event family''s bindings.
   Saved fact: An authorized resume committed the same paused capture session back to recording with truthful
   continuity.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-678 registers only testing.capture.resumed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Producer: `handlers::test_capture::testing_capture_resume` under the existing TestCaptureService or Testing
@@ -3278,7 +3285,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -3314,8 +3321,7 @@ plan_unit_id: TCME-1314
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
-canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.segment_corrupt@1.0.0`, prepared without
-  admission under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
+canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.segment_corrupt@1.0.0`, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-679 under deck-2 item 9.a A (DL-450 reference; answer bytes and premise evidence in the W3C report).
   The current exact-name search found only the registration requirement, no full event definition or alias.
   This contract reuses sections 1-9 and the exact `capture_segment_manifest` record definition, not another
   event family''s bindings. Saved fact: The service detected a corrupt/incomplete segment and committed quarantine/discard/gap
@@ -3476,7 +3482,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -3911,6 +3917,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.started@1.0.
   Saved fact: The shared TestCaptureService began recording the exact permitted target with a governor permit
   and one declared encoder stream per admitted target stream.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-682 registers only testing.capture.started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 
   Producer: `handlers::test_capture::testing_capture_start` under the existing TestCaptureService or Testing
   owner; no dispatcher/handler exists by virtue of this binding. Scope is `application_or_project`. Capture
@@ -4068,7 +4076,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json
@@ -4110,6 +4118,8 @@ canonical_text: 'NEWLY AUTHORED owner contract for `testing.capture.stopped@1.0.
   reuses sections 1-9 and the exact `test_capture_session` record definition, not another event family''s bindings.
   Saved fact: The explicit stop operation finalized its capture session with the exact complete, partial_with_gaps,
   failed_no_media, cancelled_with_evidence or interrupted_recoverable result.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-683 registers only testing.capture.stopped; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Producer: `handlers::test_capture::testing_capture_stop` under the existing TestCaptureService or Testing
@@ -4268,7 +4278,7 @@ acceptance_criteria:
 - All enumerated joins, lifecycle predicates, custody and withdrawal guards are required; no runtime proof
   is inferred.
 - Criterion 12 is met by the phase-2 executable synthetic oracles and gated guard-tool proof named in
-  ATS-1221; native execution stays NOT_RUN and membership ABSENT.
+  ATS-1221; native execution stays NOT_RUN; membership was absent at preparation.
 validation_surfaces:
 - Plans/w3c_test_capture_event_contracts.schema.json
 - Plans/w3c_test_capture_event_oracle_plan.json

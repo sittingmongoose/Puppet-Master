@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L64972-L67134
+Source lines: L65074-L67236
 
-Source SHA256: `95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d`
+Source SHA256: `1f94f9ead91ff9a8810c38ed7ac4231c6b739d1ac4c3907355ddc83b6c157c8e`
 
 ---
 
@@ -95,7 +95,7 @@ depends_on:
 - SCS-1250
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-649.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -208,7 +208,7 @@ depends_on:
 - SCS-1251
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-650.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -321,7 +321,7 @@ depends_on:
 - SCS-1252
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-651.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -434,7 +434,7 @@ depends_on:
 - SCS-1253
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-652.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -549,7 +549,7 @@ depends_on:
 - SCS-1254
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-653.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -663,7 +663,7 @@ depends_on:
 - SCS-1255
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-654.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -778,7 +778,7 @@ depends_on:
 - SCS-1256
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-655.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -893,7 +893,7 @@ depends_on:
 - SCS-1257
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-656.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1007,7 +1007,7 @@ depends_on:
 - SCS-1258
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-657.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1121,7 +1121,7 @@ depends_on:
 - SCS-1259
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-658.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1234,7 +1234,7 @@ depends_on:
 - SCS-1260
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-659.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1347,7 +1347,7 @@ depends_on:
 - SCS-1261
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-660.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1461,7 +1461,7 @@ depends_on:
 - SCS-1262
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-661.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1574,7 +1574,7 @@ depends_on:
 - SCS-1263
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-662.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1688,7 +1688,7 @@ depends_on:
 - SCS-1264
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-663.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1801,7 +1801,7 @@ depends_on:
 - SCS-1265
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-664.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -1915,7 +1915,7 @@ depends_on:
 - SCS-1266
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-665.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2028,7 +2028,7 @@ depends_on:
 - SCS-1267
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-666.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2141,7 +2141,7 @@ depends_on:
 - SCS-1268
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-667.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:

@@ -473,7 +473,7 @@ owner_hints:
 
 Q22 appearance amendment (Jared, 2026-10-30; Plans/Decision_Log.md#DL-257): current appearance contracts use five ordered families and ten variants. Earlier override-only or eight-theme evidence is historical, not current acceptance. Settings_System SSYS-043 owns the retired-key migration and retained NieR Adjust rows.
 
-## NPLAN-1559 — `named_plan.archived`: newly authored owner contract, prepared without admission
+## NPLAN-1559 — `named_plan.archived`: newly authored owner contract
 
 ```yaml
 plan_unit_id: NPLAN-1559
@@ -483,8 +483,10 @@ owner_doc: Plans/Named_Plan_System.md
 canonical_text: 'For exactly named_plan.archived@1.0.0, the adjacent twelve-criterion contract binds the already
   specified fact: cmd.named_plan.archive commits active to archived. Active child work requires the existing explicit
   warning/confirmation and preserve_unchanged disposition; no child is cancelled or deleted. Newly authored technical
-  bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent;
-  criterion 12 remains PARTIAL until phase 2.'
+  bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
+  criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-622 registers only named_plan.archived; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -494,7 +496,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-622 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -539,7 +541,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1559, ContractName:Plans/storage-plan.md#SP-1559, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## NPLAN-1560 — `named_plan.child_refs_changed`: newly authored owner contract, prepared without admission
+## NPLAN-1560 — `named_plan.child_refs_changed`: newly authored owner contract
 
 ```yaml
 plan_unit_id: NPLAN-1560
@@ -551,8 +553,10 @@ canonical_text: 'For exactly named_plan.child_refs_changed@1.0.0, the adjacent t
   a genuine child-owner publication at a consistent snapshot. NPLAN-006 validates child kind/ref/revision/hash and
   Project+NamedPlan parent edges; preserve historical refs and zero-or-one current primary PRD. No bare focus, opaque
   ref, history read or lifecycle claim proves a join. Newly authored technical bindings follow deck-1 4b A (DL-411)
-  and the documented exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase
-  2.'
+  and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase
+  2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-623 registers only named_plan.child_refs_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -562,7 +566,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-623 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -607,7 +611,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1560, ContractName:Plans/storage-plan.md#SP-1560, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## NPLAN-1561 — `named_plan.created`: newly authored owner contract, prepared without admission
+## NPLAN-1561 — `named_plan.created`: newly authored owner contract
 
 ```yaml
 plan_unit_id: NPLAN-1561
@@ -617,8 +621,9 @@ owner_doc: Plans/Named_Plan_System.md
 canonical_text: 'For exactly named_plan.created@1.0.0, the adjacent twelve-criterion contract binds the already
   specified fact: cmd.named_plan.create atomically commits the minimal revision-1 shell, Project membership, thread
   group and creation receipt. No child runtime is created; duplicate names are allowed and never merge identity.
-  Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry
-  membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-624 registers only named_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -628,7 +633,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-624 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -673,7 +678,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1561, ContractName:Plans/storage-plan.md#SP-1561, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## NPLAN-1562 — `named_plan.priority_changed`: newly authored owner contract, prepared without admission
+## NPLAN-1562 — `named_plan.priority_changed`: newly authored owner contract
 
 ```yaml
 plan_unit_id: NPLAN-1562
@@ -683,8 +688,10 @@ owner_doc: Plans/Named_Plan_System.md
 canonical_text: 'For exactly named_plan.priority_changed@1.0.0, the adjacent twelve-criterion contract binds the
   already specified fact: cmd.named_plan.set_priority commits an actual change among low/normal/high/urgent; scheduling
   owners may consume it but retain scheduling authority. Unchanged priority emits nothing. Newly authored technical
-  bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent;
-  criterion 12 remains PARTIAL until phase 2.'
+  bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
+  criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-625 registers only named_plan.priority_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -694,7 +701,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-625 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -739,7 +746,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1562, ContractName:Plans/storage-plan.md#SP-1562, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## NPLAN-1563 — `named_plan.renamed`: newly authored owner contract, prepared without admission
+## NPLAN-1563 — `named_plan.renamed`: newly authored owner contract
 
 ```yaml
 plan_unit_id: NPLAN-1563
@@ -749,8 +756,9 @@ owner_doc: Plans/Named_Plan_System.md
 canonical_text: 'For exactly named_plan.renamed@1.0.0, the adjacent twelve-criterion contract binds the already
   specified fact: cmd.named_plan.rename commits an actual human-name change against aggregate revision/currentness.
   named_plan_id, Project and all child refs/approval/runtime state remain unchanged; an identical name emits nothing.
-  Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry
-  membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-626 registers only named_plan.renamed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -760,7 +768,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-626 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -805,7 +813,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1563, ContractName:Plans/storage-plan.md#SP-1563, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
-## NPLAN-1564 — `named_plan.restored`: newly authored owner contract, prepared without admission
+## NPLAN-1564 — `named_plan.restored`: newly authored owner contract
 
 ```yaml
 plan_unit_id: NPLAN-1564
@@ -815,8 +823,10 @@ owner_doc: Plans/Named_Plan_System.md
 canonical_text: 'For exactly named_plan.restored@1.0.0, the adjacent twelve-criterion contract binds the already
   specified fact: cmd.named_plan.restore commits archived to active and preserves every child owner’s state, current/historical
   refs and immutable identity. Opening an archived Plan does not restore it. Newly authored technical bindings follow
-  deck-1 4b A (DL-411) and the documented exact-family search. Registry membership stays absent; criterion 12 remains
-  PARTIAL until phase 2.'
+  deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains
+  PARTIAL until phase 2.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-627 registers only named_plan.restored; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -826,7 +836,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-627 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

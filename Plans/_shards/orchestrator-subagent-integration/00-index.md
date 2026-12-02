@@ -1,70 +1,70 @@
 # Shard Index: Plans/orchestrator-subagent-integration.md
 
-Generated: 2026-12-02T00:20:23Z
+Generated: 2026-12-02T06:09:15Z
 
-Source SHA256: `da1b5e1a81f80f9ac9b4a154ad4369cbcd80b6f96a759b099ba808f97efb105b`
+Source SHA256: `afd8cee16f6889c50eeda590ab37631b4cf4a6787aa30b02b40e531c54dbe893`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `328e0d12b074c135b5ed46ab5e8422124a57a5760271e42b6c23c2999c2f3266`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L14 `2e9aa920ccf7c51010cc66072da1294385226583e34f2c97a5b4e35c793765f7`
-- [003 - Plan Document Status](003-plan-document-status.md) L17-L28 `ee76bdbf473b7148aee3c0c2840db79fc554eb7a1dc5c5734dea097d79321994`
-- [004 - Executive Summary](004-executive-summary.md) L30-L79 `e7ec105c644dd79be38f917fa93baf299e607e08888e4844a6d326a6d57a5336`
-- [005 - Runtime scheduler, identity, and worktree reconciliation](005-runtime-scheduler-identity-and-worktree-reconciliation.md) L81-L126 `ac663858aa53d412707cd14e795912357f51f5645f1763aad2ca3274452f5ece`
-- [006 - Rewrite alignment (2026-02-21)](006-rewrite-alignment-2026-02-21.md) L127-L163 `934c2a2f7c2a397980297667705c4aaa0abf68c04712643c6b6b34c197ac60a8`
-- [007 - Relationship Between the Two Plans](007-relationship-between-the-two-plans.md) L165-L181 `05a08c447a2d9c2c8ff24c8524216410ab003972b6bf7b57807cf7f9a188f776`
-- [008 - Compatibility Tier-Level Subagent Strategy](008-compatibility-tier-level-subagent-strategy.md) L182-L204 `0810ccdffe3e99630ba3b0e3389d7f4f450fd4d8c541fe3d2413e996fc21e4d4`
-- [009 - Debug-capable investigation orchestration](009-debug-capable-investigation-orchestration.md) L205-L216 `d47f4334239d59afa158e3fa148ad657d13fbb0b60f9163f02bd81a1631a0640`
-- [010 - Dynamic Subagent Selection Architecture](010-dynamic-subagent-selection-architecture.md) L218-L258 `b6e93019749ca3384ec2f9e0111d969d824d7cea4caa6895387192ce3b66afcb`
-- [011 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](011-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L260-L349 `3dd85231169a8de770aaa66be252f271625722246c15dd6967f7dbc7526c99f5`
-- [012 - Integration with Orchestrator](012-integration-with-orchestrator.md) L350-L652 `a9a382848db2b5dc941d82b7cf272bb72d6fc25703d14232a6abc77492fae7c7`
-- [013 - Configuration](013-configuration.md) L654-L758 `101a61e364d2ce60d72b9d17327a9a48387048aaf1d40cf4ad62f100301956b4`
-- [014 - Execution unit context and worktree allocation strategy](014-execution-unit-context-and-worktree-allocation-strategy.md) L760-L794 `6027a74d621f86a4d8dba9cc3ed5f79c8805c0db1557cb4cf7d382b41688fae6`
-- [015 - Benefits](015-benefits.md) L796-L803 `1fd8f9128168bc64c5398d343569dfd564b3ea5a466a0fc38c2c5ac4e031c09e`
-- [016 - Implementation Phases](016-implementation-phases.md) L805-L836 `ee391a50af915bae1d0a6e33c3d8792d99ca46a85bef9fe1b684b2dd09e13b6d`
-- [017 - Provider Connectivity Smoke Tests & Subagent Invocation Testing](017-provider-connectivity-smoke-tests-subagent-invocation-testing.md) L838-L1047 `9f4c8c1b585761066dd113e69ecea19005443b152e3b76e953663af367371a4e`
-- [018 - Plan Mode Strategy & Defaults](018-plan-mode-strategy-defaults.md) L1049-L1064 `ad04451537a68323dc3253603ee161ae69110c925f18241a2a6457cc9e1b56a7`
-- [019 - GUI and Backend Scope (All In-Scope Now)](019-gui-and-backend-scope-all-in-scope-now.md) L1065-L1129 `9376e6178427aa7b55086c188c3e3ea6498731a6b49f1a8981a046873ee6b689`
-- [020 - Gaps and Clarifications](020-gaps-and-clarifications.md) L1131-L1240 `eee48aa70d7b4908d2cb2bafa916b10271175de2f4eb2ad996350164fdac9128`
-- [021 - DRY Method Compliance](021-dry-method-compliance.md) L1242-L1313 `79ba5f8a47891238902a6ce8158fbaa404232c1e78837ffad220f25a6b96ca80`
-- [022 - Potential Issues](022-potential-issues.md) L1315-L1404 `16af23d7e5aa2f20dbbf43abb19d33025714a730d179dc5ef23194480a3e1f2a`
-- [023 - Interviewer Enhancements and Config Wiring](023-interviewer-enhancements-and-config-wiring.md) L1406-L1476 `e580e5ab7c5eef6ff8cae104fd29abd882f0056414a3193aad15d3a437d8f160`
-- [024 - Avoiding "Built but Not Wired"](024-avoiding-built-but-not-wired.md) L1478-L1545 `e5409b96630b75f413476e7950e6796f899ab325bdd74fb6390b8172cc28511f`
-- [025 - Start and End Verification at Phase, Task, and Subtask](025-start-and-end-verification-at-phase-task-and-subtask.md) L1547-L3546 `db0fadd26fc5f579f3a275b7230fd2c547d6a8df5e3e02bd255aea22de646cb0`
-- [026 - Considerations](026-considerations.md) L3548-L3555 `1bfe047bc86af27b28a28a7454ea6e4758ef52a0c7bb525c4feb330cb9a636e4`
-- [027 - Platform capability next steps](027-platform-capability-next-steps.md) L3557-L3573 `dd686aff6b40e4adc8c5616a08c23509debae5aa525cdba88e09bf814b5bb0c7`
-- [028 - Considerations](028-considerations.md) L3575-L3582 `7b27d0b81ac6da85d365e4f098891d8b881ef054824532dd2716dd2fcd6694fb`
-- [029 - Platform capability next steps](029-platform-capability-next-steps.md) L3584-L3592 `a20d724e7357e5d8e63264b6c727a362dd546d8980236a2709ae1253cd88046f`
-- [030 - Implementation Notes (Where Code Lives and What to Add)](030-implementation-notes-where-code-lives-and-what-to-add.md) L3594-L3651 `ecbf4fc549092b74276cc106e9e94809fe4164e94a494fdd98898f0a02beba78`
-- [031 - Parallel Execution & Subagent Integration](031-parallel-execution-subagent-integration.md) L3653-L5731 `6cf3699b04331ebc44c4d23feae18aed90dfe4229c0ce1f2612c56e51eb5aa6e`
-- [032 - Platform-Specific Capabilities & Extensions](032-platform-specific-capabilities-extensions.md) L5734-L5780 `518b62f317374ad417ffdf25093f68eaecf110a68113bf7a5e989ff56b3f5dbb`
-- [033 - Leveraging Platform Capabilities for Subagent Integration](033-leveraging-platform-capabilities-for-subagent-integration.md) L5781-L5797 `52a9fa94e209ffc21bcf66c24debc7600d182beb49ca3f3dee98d88f5917a391`
-- [034 - Updated Implementation Architecture](034-updated-implementation-architecture.md) L5799-L5857 `0a8e37bc8bdd036491479c8f53b501b6cf5940cec8f6b1a1a1c16fab935a3ea6`
-- [035 - Benefits of Platform Capabilities](035-benefits-of-platform-capabilities.md) L5859-L5866 `7f25f0e37484894621e800c67d653b6a3568a5a4fa860901c83ff407dfce4f5e`
-- [036 - Implementation Considerations](036-implementation-considerations.md) L5868-L5875 `165ef629b338efba2b767fc5cbf59a69f29123de33725c370c43bcf44c3f1a26`
-- [037 - Next Steps](037-next-steps.md) L5877-L5883 `d71733e0bae70fd002bb645dcff396dd22a24301b62da8f4ee08a720c70ad3a3`
-- [038 - Autonomous QA Loop Pattern Integration](038-autonomous-qa-loop-pattern-integration.md) L5885-L6276 `c815a0d1b08d81a7cb3d8946e250851892f66fad01b6b01835443a707fe49cbf`
-- [039 - Change Summary](039-change-summary.md) L6278-L6284 `cd33e9039a8283f20fddb90568bbfefbe4afc09a34859a7a80cc9ed0dc40c286`
-- [040 - Persona and Effective Runtime Resolution Addendum (2026-03-06)](040-persona-and-effective-runtime-resolution-addendum-2026-03-06.md) L6285-L6398 `78340b189447ee10355f197c98d8dcabc60247ab6a9aba564457eb34c615d574`
-- [041 - Runtime Scheduler, Parallelism, and Remediation Addendum (2026-03-08)](041-runtime-scheduler-parallelism-and-remediation-addendum-2026-03-0.md) L6400-L6555 `54925f2efbbb0517eb377f6511a5df40f96ba99a9c1c11edd825d2c8cd572f38`
-- [042 - Runtime Scheduler Consumer / Subagent Canonical Alignment (2026-03-09)](042-runtime-scheduler-consumer-subagent-canonical-alignment-2026-03-.md) L6556-L6595 `82cce996f6d9d9be469f1ae86c4f41f7bb9854bb4ac2d26b8cca4a706d12f8ea`
-- [043 - Orchestrator Runtime Consumer and Remediation Execution Canonical Alignment (2026-03-09)](043-orchestrator-runtime-consumer-and-remediation-execution-canonica.md) L6596-L6619 `775e5634e85d5f7bd30c889c42a5e17f7c3820c331731c24d906bf04cc88b5ae`
-- [044 - Runtime Enum and Counter Alignment Addendum](044-runtime-enum-and-counter-alignment-addendum.md) L6621-L6633 `a47c0d821849dbd47a21e1a84ffe1020e7d3caee04406e95ee8baecd0b49f7fe`
-- [045 - Owner / Consumer Map](045-owner-consumer-map.md) L6635-L6639 `9d819eea8162eb1a6c53722896cf9ae7db33bbde1b3af3d4adf7adea3c0375d0`
-- [046 - PlanUnits](046-planunits.md) L6641-L31423 `4c4ee6a6bc200b3ef06ac9956b4c5d9e112a0a4647a2ffcdf265cb87fb346c0c`
-- [047 - Migration Coverage](047-migration-coverage.md) L31425-L31441 `9540ef27999c7fdb1d75d55c411539d2536c310dfe7748093081424ce9bf1d1f`
-- [048 - Ledger Compile Addendum - pldg-20260614-001](048-ledger-compile-addendum-pldg-20260614-001.md) L31444-L31538 `ebc8d9c528031b2f29a416f206d4c6d12a21d8421f9c581acb9d11654ff9429b`
-- [049 - Ledger Compile Addendum - pldg-20260614-002](049-ledger-compile-addendum-pldg-20260614-002.md) L31540-L31586 `2ea0c20f69f8d0ea043821259b7c86398fb47c619a00f6897741244dde1a51a1`
-- [050 - Ledger Compile Addendum - pldg-20260616-002](050-ledger-compile-addendum-pldg-20260616-002.md) L31588-L31692 `52bbcf6329fb4b0d6b01266408fc87053319d7f3540e62017859bc4f0e297476`
-- [051 - Ledger Compile Addendum - pldg-20260622-001-fff](051-ledger-compile-addendum-pldg-20260622-001-fff.md) L31694-L31742 `71fc747e7ee41f03be7d803e2bc659f80e6ab7f46dc9fdb64d6447c7f658764e`
-- [052 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](052-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L31744-L31803 `da38e16730cf0e14901b1817fdb38c9adde885addd164b9ea46ff11a4bdd334a`
-- [053 - FABLE Repair Addendum - storage coordination canon](053-fable-repair-addendum-storage-coordination-canon.md) L31805-L31878 `a3d37e18d3612162b56988d847c5326d9bd1476ac8117c42877c99db23c8f38f`
-- [054 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](054-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L31880-L32194 `43994d191f80f4df102122b8959417c4784de0fca8fc598bc17580255d706d88`
-- [055 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](055-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L32195-L32204 `b7d278c812fa569b8f3fbcf6438092b69ce4245e3dfb1a934e85592a8b80a96b`
-- [056 - Platform Capability Manager - Known-37 owner materialization](056-platform-capability-manager-known-37-owner-materialization.md) L32207-L32215 `b9019f40abc495e09be32bca57b70fb107512e02ff7b61761c756bb7a44c8b4f`
-- [057 - Durable orchestration and sustainable-capacity addendum (2026-08-13)](057-durable-orchestration-and-sustainable-capacity-addendum-2026-08-.md) L32217-L32349 `8ef8326b6f26c8ae28c9ad1bbc04d39a048da291a6330efd33326e2004a012b0`
-- [058 - Working Notebook Scopes Addendum (2026-09-05)](058-working-notebook-scopes-addendum-2026-09-05.md) L32351-L32611 `99c36df1b1ae7b57dc98fb8d438af3301f92fdfc26d36a3ecddd74b0b41f216d`
-- [059 - Event Authority DO contracts — 2026-11-04](059-event-authority-do-contracts-2026-11-04.md) L32613-L35250 `0413804629b396844842dbef7034a9bfbc82839b9e63dc67001203bd555d1614`
-- [060 - Closure Re-audit Repair Addendum - 2026-11-25](060-closure-re-audit-repair-addendum-2026-11-25.md) L35252-L35290 `a5fd2160b0e4ea3246bd67b101931438d2b37d3eeeb902abdedb38de6007c31a`
+- [001 - Preamble](001-preamble.md) L1-L1 `305e74a7835bc2ddadc1838c60583a3443642775638971ec8666152fb6341494`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L14 `82439723f9f47e65e742fc31bbb65429a983a8aab4735d7cf5ac3195c6962c78`
+- [003 - Plan Document Status](003-plan-document-status.md) L17-L28 `fdb5b746eedee0252aafcba27d90fcc205663c6414efa9dbf34f97031d083bd6`
+- [004 - Executive Summary](004-executive-summary.md) L30-L79 `238e29cf5126eef1cedd14640d360eea400859dd555579d68b6c71313b05f890`
+- [005 - Runtime scheduler, identity, and worktree reconciliation](005-runtime-scheduler-identity-and-worktree-reconciliation.md) L81-L126 `8db7108f37579f86abd5fb0cd456784760c1d4a2c47b27bbcd618d8dd2255cad`
+- [006 - Rewrite alignment (2026-02-21)](006-rewrite-alignment-2026-02-21.md) L127-L163 `22e05446388b7b68a0a59dea54d5b8a8c603a8bae6b72a8af38497e36aba354d`
+- [007 - Relationship Between the Two Plans](007-relationship-between-the-two-plans.md) L165-L181 `8150d09597af1d393b7c950fa9843858c43d50ebbe8d66bd261a71c8f3ab2364`
+- [008 - Compatibility Tier-Level Subagent Strategy](008-compatibility-tier-level-subagent-strategy.md) L182-L204 `4d1102fde00f1e43647a4f5741ad7200699c3301f36bd24ee43887fec1167a79`
+- [009 - Debug-capable investigation orchestration](009-debug-capable-investigation-orchestration.md) L205-L216 `13fff8c99261fbe4c874d1e25b1b0a9565b62b4446c56669de06c0a177515bf6`
+- [010 - Dynamic Subagent Selection Architecture](010-dynamic-subagent-selection-architecture.md) L218-L258 `df75231077bb1d9a3fbe16309863917b4c843f29c8f136e4c2067b14a1201086`
+- [011 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](011-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L260-L349 `8996b3e56b774bdaacccdfc419a7d5fbd59a9d71d194606d35bb4eb4c2e04b98`
+- [012 - Integration with Orchestrator](012-integration-with-orchestrator.md) L350-L652 `97cf9ec4e1bda55556b88af0cda110c3341e6ce81d1d443c6b80183a4a8e8acd`
+- [013 - Configuration](013-configuration.md) L654-L758 `6a90b3705b18e98dfd4f213a65131dc0bd80403e93bb18d18cad01f18ba6b2a0`
+- [014 - Execution unit context and worktree allocation strategy](014-execution-unit-context-and-worktree-allocation-strategy.md) L760-L794 `09985341e846661818975a550f3c759100101f71fccba0463e45e0c86204c85a`
+- [015 - Benefits](015-benefits.md) L796-L803 `f71b43912aaaa7c6b9d5c31d125d4b2c59a05afbb7a38f4154452440d5a292a8`
+- [016 - Implementation Phases](016-implementation-phases.md) L805-L836 `ebd07578a93aff8f7c48859648a05fb0579259092a87c6f27940491d80674763`
+- [017 - Provider Connectivity Smoke Tests & Subagent Invocation Testing](017-provider-connectivity-smoke-tests-subagent-invocation-testing.md) L838-L1047 `ff6ff4c6ca7bd6b3ef65228ea1b17b0d17009847bc53e05550f65c3992d23e03`
+- [018 - Plan Mode Strategy & Defaults](018-plan-mode-strategy-defaults.md) L1049-L1064 `d6d9bbe90c3e2b63da58a26830d94a0fd58bce560789cfb182d903a0a413b6da`
+- [019 - GUI and Backend Scope (All In-Scope Now)](019-gui-and-backend-scope-all-in-scope-now.md) L1065-L1129 `d9518bd8be15f2a46eef374ad3b840e58ceca69141f335187246779bf1744321`
+- [020 - Gaps and Clarifications](020-gaps-and-clarifications.md) L1131-L1240 `8b96937d24b5d064c0574b29e3118dd0fcf2d2795dad422ec4d58f4098841715`
+- [021 - DRY Method Compliance](021-dry-method-compliance.md) L1242-L1313 `018414619d689719ac944a9adf0396aae86e4cc87d0c035a5823710ed0b41c04`
+- [022 - Potential Issues](022-potential-issues.md) L1315-L1404 `8f90ea14645d1865a9f91aa2b6669c1fff898abfbea1ad6f26a608bc1b8afc4a`
+- [023 - Interviewer Enhancements and Config Wiring](023-interviewer-enhancements-and-config-wiring.md) L1406-L1476 `f00158f25b6c820add86051a72865c4348d6e3b051d057b0e5384a0e8d79fc14`
+- [024 - Avoiding "Built but Not Wired"](024-avoiding-built-but-not-wired.md) L1478-L1545 `f9f54d57b0bf36c526ab7f3279f7d52e90da482532a8f66163e03144367f57ed`
+- [025 - Start and End Verification at Phase, Task, and Subtask](025-start-and-end-verification-at-phase-task-and-subtask.md) L1547-L3546 `83d13dc691ef419b7bb28cc62dde06d19b363cadd8c93d17fee590ef7c6845af`
+- [026 - Considerations](026-considerations.md) L3548-L3555 `88a8192ce64e0fd66b2d24e8ce3a9f07f0fea7da87c74fc2a246ef533d07b354`
+- [027 - Platform capability next steps](027-platform-capability-next-steps.md) L3557-L3573 `9c194442907e89cbe4f7c8a12106846022994903f2d6681394e347eac55e5232`
+- [028 - Considerations](028-considerations.md) L3575-L3582 `cecb90eafcedbd5f23e224d98b4f79ed3063afba9d717a68cd6d5ce96d6759f9`
+- [029 - Platform capability next steps](029-platform-capability-next-steps.md) L3584-L3592 `ad200f9bc30ec2c77bd4731f3df43c4c808f7771859cdcd74460ccec1bfd4794`
+- [030 - Implementation Notes (Where Code Lives and What to Add)](030-implementation-notes-where-code-lives-and-what-to-add.md) L3594-L3651 `3bd955dc288d98f3844c52d702f1ac47f2758cc70b0d5f0215ca433b123f5b86`
+- [031 - Parallel Execution & Subagent Integration](031-parallel-execution-subagent-integration.md) L3653-L5731 `31d4cebb720796c6a09e0583b317f3b205ee4fdfa3a4f11b36dd77a0c9bbdad2`
+- [032 - Platform-Specific Capabilities & Extensions](032-platform-specific-capabilities-extensions.md) L5734-L5780 `cacfa6dfc251d2b756fefc741920869e334381d1077c37187e602651585bb461`
+- [033 - Leveraging Platform Capabilities for Subagent Integration](033-leveraging-platform-capabilities-for-subagent-integration.md) L5781-L5797 `36aad22e5d481e3c1d780de1343d664ac4ced0798722a7dfff4b936be52f455b`
+- [034 - Updated Implementation Architecture](034-updated-implementation-architecture.md) L5799-L5857 `6e5dd3fc929762dfc7eb01ac7ff985fa2da916b9db9a27c2ede1671b04520ebb`
+- [035 - Benefits of Platform Capabilities](035-benefits-of-platform-capabilities.md) L5859-L5866 `dbd2a7d8304e15897c586d348ab9fb88abbba72cc50a405071733bc014a54ba3`
+- [036 - Implementation Considerations](036-implementation-considerations.md) L5868-L5875 `3c6c50c6f2e82b6015de92f82a2a55bf089d74a097910dbc26d4091b70c67134`
+- [037 - Next Steps](037-next-steps.md) L5877-L5883 `c7af261d54018538df032b76a803c2050b10ac6963c47946842a5fe5e3234621`
+- [038 - Autonomous QA Loop Pattern Integration](038-autonomous-qa-loop-pattern-integration.md) L5885-L6276 `efd133b6b3d6ef38c93d36c5eda991b062e89b4a66e6336b4e8dec7a2c366741`
+- [039 - Change Summary](039-change-summary.md) L6278-L6284 `6605b11296be2d6ad1ecc7c746f6db20898512dece363e062438c77e0d3ffd8d`
+- [040 - Persona and Effective Runtime Resolution Addendum (2026-03-06)](040-persona-and-effective-runtime-resolution-addendum-2026-03-06.md) L6285-L6398 `2640996661b903070b7d738dbce3ce2fefb5369082b5f1067aeafe870e2a8190`
+- [041 - Runtime Scheduler, Parallelism, and Remediation Addendum (2026-03-08)](041-runtime-scheduler-parallelism-and-remediation-addendum-2026-03-0.md) L6400-L6555 `01326daa501c187acbaff7b2bbe733a5907e235015d834054c7f69624aac5bf7`
+- [042 - Runtime Scheduler Consumer / Subagent Canonical Alignment (2026-03-09)](042-runtime-scheduler-consumer-subagent-canonical-alignment-2026-03-.md) L6556-L6595 `2139929f7cfa6711d0d064f5c242feb4660144cc7a9128959318d9d3d6e2a2bd`
+- [043 - Orchestrator Runtime Consumer and Remediation Execution Canonical Alignment (2026-03-09)](043-orchestrator-runtime-consumer-and-remediation-execution-canonica.md) L6596-L6619 `6c25df1d50f8c6333970ba1545d1926cbee2c2b263804b05546e828405713e01`
+- [044 - Runtime Enum and Counter Alignment Addendum](044-runtime-enum-and-counter-alignment-addendum.md) L6621-L6633 `9e79799f26ee3b171fed5fb22debe4f333bbef1cb028a9ac6caa70e00ba20876`
+- [045 - Owner / Consumer Map](045-owner-consumer-map.md) L6635-L6639 `a6b82f0e1b8625a9611ea476c85def2ce0ab0c463dbe768cbd534e1757893d72`
+- [046 - PlanUnits](046-planunits.md) L6641-L31423 `fb9dbc2a5bdca000f6e753e5746ab6807876a4e770afb895da6f823d6a38bbc5`
+- [047 - Migration Coverage](047-migration-coverage.md) L31425-L31441 `a48a577a33567d9dfa16e78e9a6c96c34ff1bb93c5f62f455aa04085edbf4e15`
+- [048 - Ledger Compile Addendum - pldg-20260614-001](048-ledger-compile-addendum-pldg-20260614-001.md) L31444-L31538 `b9daa56c105ad95b7b1dd540d229a7115f17b95f1b0ce4162608037df0687251`
+- [049 - Ledger Compile Addendum - pldg-20260614-002](049-ledger-compile-addendum-pldg-20260614-002.md) L31540-L31586 `3746bc4fc2e467c5bd6be2c5d3e12ed721b2121e18ebeaa18ad9323dcf8a3000`
+- [050 - Ledger Compile Addendum - pldg-20260616-002](050-ledger-compile-addendum-pldg-20260616-002.md) L31588-L31692 `e676637579ae983537ec038858885a68289a7fade2c912bc953659930e4631d8`
+- [051 - Ledger Compile Addendum - pldg-20260622-001-fff](051-ledger-compile-addendum-pldg-20260622-001-fff.md) L31694-L31742 `e4f76de0b6828dcfc9fb99e58c9f9749a558940433beb5dafa575de34f357e9d`
+- [052 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](052-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L31744-L31803 `18055bc845e484b4e18918ba1e78dd884cf5d6f31cd13f1606e1c4aae182aac3`
+- [053 - FABLE Repair Addendum - storage coordination canon](053-fable-repair-addendum-storage-coordination-canon.md) L31805-L31878 `d3e69d47763c99ddc5174180827a23eab23631d55cfdf3b46e36894ece787243`
+- [054 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](054-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L31880-L32194 `caedc723697e7255d4ca56d2d57cdb13ae84758621b44c6f53f442a74e8f9f01`
+- [055 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](055-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L32195-L32204 `0347dfe8bb4774855de3f4cf42b7d19246f2b8fec7b1b6feb28b1c06f782d2dd`
+- [056 - Platform Capability Manager - Known-37 owner materialization](056-platform-capability-manager-known-37-owner-materialization.md) L32207-L32215 `775bea1009758028e61c071ca8193162a5713ac2177bd85e6cb091ea1fc7961c`
+- [057 - Durable orchestration and sustainable-capacity addendum (2026-08-13)](057-durable-orchestration-and-sustainable-capacity-addendum-2026-08-.md) L32217-L32349 `3ff80c4c6deb22b1dd6fc1ebae55e3d3634ad01a54706b631d7f304f4c2ece18`
+- [058 - Working Notebook Scopes Addendum (2026-09-05)](058-working-notebook-scopes-addendum-2026-09-05.md) L32351-L32611 `2326adaff2eeeb1c25013ea8fd569c3dcaa4b19bd353a9cd16952dfde2e192f9`
+- [059 - Event Authority DO contracts — 2026-11-04](059-event-authority-do-contracts-2026-11-04.md) L32613-L35256 `14e7dfb466933aa0468dc09f76c3c33c1a9a038ed763223b706b8ee998fdbc05`
+- [060 - Closure Re-audit Repair Addendum - 2026-11-25](060-closure-re-audit-repair-addendum-2026-11-25.md) L35258-L35296 `e76be225de63b7bff023bd285bee0e6bb9a6ca3b9fa0fdc7f3a1cc12cfba8f48`
