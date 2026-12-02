@@ -8,12 +8,19 @@
 // Files with every More options open draws no row of it and no interview-guard words; (4) Settings Search, typed, finds
 // it under none of its old words; (5) a real Settings copy through the transfer wizard, from a project whose saved value
 // for the id differs from this one (and that also differs in one live Permissions switch, so the copy is real), copies
-// that switch and never the retired id: not in the preview, not in the receipt, not in the Settings state.
-// Both surfaces. Fails on main 3be76104bb (the row is drawn and copied); passes on concept/c-cen-gui-20261202.
+// that switch and never the retired id: not in the preview, not in the receipt, not in the Settings state; (6) CEN-FINAL-06:
+// an older project whose saved Settings still hold the switch (On, with its change marker), made the active project, both
+// as a supplied project fixture and as a projection this page stored before the retirement: no value and no change marker
+// when it opens, after a real save (clicking a live Permissions switch) and after it is reopened; the stored projection
+// is cleared on first read and every save writes it without the id; a supplied fixture is input and keeps it.
+// Both surfaces. Fails on main 3be76104bb (the row is drawn and copied, and an older project opens with it On); passes
+// on concept/c-cen-gui-20261202.
 const ID = 'safety.protection.interview-relax';
 const LIVE = 'safety.protection.write-conflict-detection'; /* a Permissions switch that does copy (Catch Overlapping Edits) */
 const SOURCE = 'cen1-old-guard';
 const SOURCE_LABEL = 'Old guard project';
+const STORED = 'cen1-old-stored'; /* a project whose projection this page wrote before the retirement */
+const PREFIX = 'pm7:settings:tome-tabs:v1:';
 const PHRASES = ['Relax Guards During Interviews', 'relax guards', 'sensitive filter relax', 'destructive during interview'];
 /* the retired switch's words, as its row and search terms put them */
 const WORDS = /relax(es|ing)? (the )?guards?|guards? during interviews?|sensitive filter relax|destructive during interview/i;
@@ -152,5 +159,61 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check(`(5) the copy ran from ${SOURCE} and copied the live switch ${LIVE}`, after.source === SOURCE && Array.isArray(after.copied) && after.copied.includes(LIVE) && String(after.live) !== String(seed.was.live), JSON.stringify(after), { hard: true });
 		await t.check(`(5) the copy receipt does not list ${ID}`, !after.copied.includes(ID), JSON.stringify(after.copied));
 		await t.check(`(5) the Settings state holds no value for ${ID} after the copy`, after.stored === false && after.value === null, JSON.stringify({ stored: after.stored, storedValue: after.storedValue, value: after.value }));
+	});
+	T('CEN1 an older project that saved the switch opens, saves and reopens without it', async (t) => {
+		const f = await settings(t, surface);
+		const home = await f.evaluate(() => (PM7_SETTINGS_TOME.project() || {}).id || null);
+		await t.check('(6) the page opens on a project (the walk is real)', !!home, String(home), { hard: true });
+		/* two older projects with the switch saved On and marked changed: a supplied fixture, and a projection stored here */
+		await f.evaluate(([id, src, label, stored, prefix]) => {
+			window.PM_SETTINGS_PROJECT_SNAPSHOTS = window.PM_SETTINGS_PROJECT_SNAPSHOTS || {};
+			PM_SETTINGS_PROJECT_SNAPSHOTS[src] = { label, settings: { [id]: true }, changed: { [id]: true }, example: true };
+			PM7_SETTINGS_STORE.setItem(prefix + encodeURIComponent(stored), JSON.stringify({ schema_version: 'pm7.settings.project_projection.v1', settings: { [id]: true }, changed: { [id]: true } }));
+		}, [ID, SOURCE, SOURCE_LABEL, STORED, PREFIX]);
+		const open = (pid) => f.evaluate((p) => { window.PM_ACTIVE_PROJECT_ID = p; PM12_KIMI.reloadProject(); }, pid).then(() => sleep(700));
+		const look = (pid) => f.evaluate(([id, live, p, prefix, src]) => {
+			const st = PM12_KIMI.getState();
+			let kept = null; try { kept = JSON.parse(PM7_SETTINGS_STORE.getItem(prefix + encodeURIComponent(p)) || 'null'); } catch (_) { kept = 'unreadable'; }
+			const has = (o, k) => !!(o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k));
+			const fx = (window.PM_SETTINGS_PROJECT_SNAPSHOTS || {})[src];
+			return {
+				project: (PM7_SETTINGS_TOME.project() || {}).id || null, source: st.settingsProjectionSource,
+				stored: has(st.settings, id), changed: has(st.changed, id), value: PM51.value(id) === undefined ? null : PM51.value(id),
+				live: PM51.value(live), kept: kept && typeof kept === 'object' ? { settings: has(kept.settings, id), changed: has(kept.changed, id), live: kept.settings ? kept.settings[live] : undefined } : kept,
+				fixture: fx ? has(fx.settings, id) && has(fx.changed, id) : null,
+			};
+		}, [ID, LIVE, pid, PREFIX, SOURCE]);
+		const none = (r) => r.stored === false && r.changed === false && r.value === null;
+		for (const [pid, src, name] of [[SOURCE, 'supplied_concept_fixture', 'a supplied project fixture'], [STORED, 'local_concept_fixture', 'a projection this page stored']]) {
+			await open(pid);
+			const opened = await look(pid);
+			t.log(`${pid} opened: ${JSON.stringify(opened)}`);
+			await t.check(`(6) ${name} (${pid}) is the active project, read from its saved Settings (the walk is real)`, opened.project === pid && opened.source === src, JSON.stringify(opened), { hard: true });
+			await t.check(`(6) ${pid} opens with no value and no change marker for ${ID}`, none(opened), JSON.stringify(opened));
+			if (pid === STORED) await t.check(`(6) ${pid}: its stored projection no longer holds ${ID} once read`, opened.kept && opened.kept.settings === false && opened.kept.changed === false, JSON.stringify(opened.kept));
+			else await t.check(`(6) ${pid}: the supplied fixture is input and keeps what it held`, opened.fixture === true, JSON.stringify(opened));
+			/* a real save: click the live Permissions switch on Protected Files */
+			await go(t, f, 'safety', 'permissions', 'protected');
+			await f.evaluate(() => { document.querySelectorAll('[data-continuous-workspace-body="permissions"] details').forEach((x) => { x.open = true; }); });
+			await sleep(500);
+			const sw = f.locator(`[data-continuous-workspace-body="permissions"] .toggle[role="switch"][data-setting="${LIVE}"]`).first();
+			await t.check(`(6) ${pid}: Protected Files draws the ${LIVE} switch`, (await sw.count()) > 0, '', { hard: true });
+			await sw.scrollIntoViewIfNeeded();
+			await sw.click({ timeout: 10000 });
+			await sleep(900);
+			const saved = await look(pid);
+			t.log(`${pid} after the save: ${JSON.stringify(saved)}`);
+			await t.check(`(6) ${pid}: the click changed and saved ${LIVE} (the save is real)`, String(saved.live) !== String(opened.live) && saved.kept && typeof saved.kept === 'object' && String(saved.kept.live) === String(saved.live), JSON.stringify(saved), { hard: true });
+			await t.check(`(6) ${pid}: after the save, no value or change marker for ${ID}, and the saved projection holds neither`, none(saved) && saved.kept.settings === false && saved.kept.changed === false, JSON.stringify(saved));
+			/* reopen: another project, then this one again */
+			await open(home);
+			await open(pid);
+			const again = await look(pid);
+			t.log(`${pid} reopened: ${JSON.stringify(again)}`);
+			await t.check(`(6) ${pid} reopened from its saved Settings (the walk is real)`, again.project === pid && again.source === src && (pid !== STORED || String(again.live) === String(saved.live)), JSON.stringify(again), { hard: true });
+			await t.check(`(6) ${pid}: reopened, no value or change marker for ${ID}, and the stored projection holds neither`, none(again) && again.kept && again.kept.settings === false && again.kept.changed === false, JSON.stringify(again));
+		}
+		await open(home);
+		await f.evaluate(([src, stored, prefix]) => { delete PM_SETTINGS_PROJECT_SNAPSHOTS[src]; PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(stored)); PM7_SETTINGS_STORE.removeItem(prefix + encodeURIComponent(src)); }, [SOURCE, STORED, PREFIX]);
 	});
 }

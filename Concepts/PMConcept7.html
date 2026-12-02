@@ -115076,6 +115076,12 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1023,"inventory_sha256":"be85
   var continuations=new Map();
   var credentialSettingIds=new Set(['ai.accounts.anthropic-api-key','ai.accounts.openai-api-key','ai.accounts.gemini-api-key','ai.accounts.cursor-api-key','ai.accounts.minimax-api-key','ai.accounts.github-token','ai.accounts.opencode-server-auth','code.execution.dockerhub-token','web.providers.firecrawl-api-key','web.fetch.proxy-credentials','system.mcp.remote-headers']);
   function scrubCredentialSettings(snapshot){var copy=clone(snapshot||{});copy.settings=copy.settings||{};credentialSettingIds.forEach(function(id){delete copy.settings[id];});return copy;}
+  /* DL-2608 (CEN1, Jared 2026-12-01): no stored setting relaxes a guard for an interview. Relax Guards During Interviews
+     is retired (Plans/settings_inventory.json retired_input_ids), so it is never a current value: a stored one and its
+     change marker are dropped when a project's Settings are read (load) and when they are written (save). Nothing
+     reads it once first: the decision has no replacement setting to carry it to. */
+  var retiredSettingIds=['safety.protection.interview-relax'];
+  function scrubRetiredSettings(snapshot){var gone=false;if(!snapshot)return gone;retiredSettingIds.forEach(function(id){if(snapshot.settings&&Object.prototype.hasOwnProperty.call(snapshot.settings,id)){delete snapshot.settings[id];gone=true;}if(snapshot.changed&&Object.prototype.hasOwnProperty.call(snapshot.changed,id)){delete snapshot.changed[id];gone=true;}});return gone;}
   function projectRecord(){
     if(typeof window.PM_ACTIVE_PROJECT_ID==='string'){
       var explicit=window.PM_ACTIVE_PROJECT_ID.trim();
@@ -115177,6 +115183,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1023,"inventory_sha256":"be85
       /* Chat Layout is retired (D3, D32): a stored value is ignored and cleared on first read */
       var retiredChat='general.visual.chat-layout-mode';
       if(projection&&projection.settings&&Object.prototype.hasOwnProperty.call(projection.settings,retiredChat)){delete projection.settings[retiredChat];if(projection.changed)delete projection.changed[retiredChat];if(Object.prototype.hasOwnProperty.call(base.settings,retiredChat))saved.settings[retiredChat]=base.settings[retiredChat];else delete saved.settings[retiredChat];if(saved.changed)delete saved.changed[retiredChat];if(source==='local_concept_fixture')try{projectStore.setItem(k,JSON.stringify(scrubCredentialSettings(projection)));}catch(_e){}}
+      /* DL-2608: the retired interview switch is never a current value or change. A copy this page stored is cleared on
+         first read; a supplied fixture or the owner's projection is input and is kept as it was */
+      scrubRetiredSettings(saved);if(source==='local_concept_fixture'&&scrubRetiredSettings(projection))try{projectStore.setItem(k,JSON.stringify(scrubCredentialSettings(projection)));}catch(_e){}
       var priorAlpha=saved.settings['general.visual.glass-transparency'],alpha=clampGlassAlpha(saved.settings,priorAlpha);saved.settings['general.visual.glass-transparency']=alpha;
       if(source==='local_concept_fixture'&&projection&&projection.settings&&Number(priorAlpha)!==alpha){var repaired=scrubCredentialSettings(projection);repaired.settings['general.visual.glass-transparency']=alpha;try{projectStore.setItem(k,JSON.stringify(repaired));}catch(_e){}}
       return saved;
@@ -115207,6 +115216,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":1023,"inventory_sha256":"be85
       }
     }
     if(Object.keys(accModels).length)owned.accountModels=accModels;
+    scrubRetiredSettings(owned);
     if(k&&!window.PM_SETTINGS_REGISTRY&&CONCEPT_FIXTURE_MODE)try{projectStore.setItem(k,JSON.stringify(owned));}catch(_e){}
     if(!bridgeDepth)applyPaint(snapshot);
   }
