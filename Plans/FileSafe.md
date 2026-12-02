@@ -322,6 +322,9 @@ pub enum GuardError {
     },
     CommandDenied {
         command_preview: String,
+        // The whole scrubbed rejected segment; logs derive the bounded preview and the
+        // normalized command identity from it, never from the preview.
+        rejected_segment: String,
         denial_code: String,
     },
     FileNotInPlan {
@@ -338,6 +341,21 @@ pub enum GuardError {
     ParseError {
         message: String,
     },
+}
+
+impl GuardError {
+    // The whole rejected segment a command denial carries (F2-041/F2-107); empty for other errors.
+    pub fn rejected_segment(&self) -> &str {
+        match self {
+            GuardError::DestructiveCommand { command, .. } => command,
+            GuardError::CommandDenied { rejected_segment, .. } => rejected_segment,
+            _ => "",
+        }
+    }
+    pub fn rejected_segment_or<'a>(&'a self, fallback: &'a str) -> &'a str {
+        let segment = self.rejected_segment();
+        if segment.is_empty() { fallback } else { segment }
+    }
 }
 
 impl BashGuard {
@@ -371,34 +389,46 @@ impl BashGuard {
             }
         });
         
-        // 3. Always load the mandatory bundled or approved fallback baseline first, then append local additions
-        let patterns = if bundled_path.exists() {
-            match load_patterns_with_merge(&bundled_path, additive_path.as_deref()) {
-                Ok(merged) => merged,
-                Err(e) if additive_path.is_some() => {
-                    // Missing/unreadable optional custom file must not disable or replace the bundled baseline (§2.4/§12.6)
-                    warn!("Ignoring unreadable optional custom patterns; keeping bundled baseline: {}", e);
-                    load_patterns(&bundled_path)
-                        .context(format!("Failed to load patterns from {}", bundled_path.display()))?
+        // 3. Admit a trusted, non-empty baseline first (the bundled file, else the approved embedded
+        //    fallback, else fail closed), then append optional local additions to it
+        let bundled = if bundled_path.exists() {
+            match load_patterns(&bundled_path) {
+                Ok(loaded) if !loaded.is_empty() => Some(loaded),
+                Ok(_) => {
+                    warn!("Bundled pattern file {} holds no patterns; it is not a usable baseline", bundled_path.display());
+                    None
                 }
-                Err(e) => return Err(e),
-            }
-        } else if let Some(mut fallback) = Self::load_embedded_fallback_baseline()? {
-            // §4.1: emit filesafe.policy_degraded (authoritative_enforcement_intact = true) and append readable local additions
-            if let Some(ref extra) = additive_path {
-                if extra.exists() {
-                    if let Ok(local_patterns) = load_patterns(extra) {
-                        fallback.extend(local_patterns);
-                    }
+                Err(e) => {
+                    warn!("Bundled pattern file {} cannot be loaded: {}", bundled_path.display(), e);
+                    None
                 }
             }
-            fallback
         } else {
-            return Err(anyhow!(
-                "Pattern file not found: {}. Fail closed until a trustworthy baseline is available.",
-                bundled_path.display()
-            ));
+            None
         };
+        let mut patterns = match bundled {
+            Some(baseline) => baseline,
+            None => match Self::load_embedded_fallback_baseline()? {
+                // §4.1: emit filesafe.policy_degraded (authoritative_enforcement_intact = true)
+                Some(fallback) if !fallback.is_empty() => fallback,
+                _ => {
+                    return Err(anyhow!(
+                        "No trustworthy destructive-command baseline (bundled file {}). Fail closed until one is available.",
+                        bundled_path.display()
+                    ));
+                }
+            },
+        };
+        // Optional project/custom additions only extend the admitted baseline; a missing or unreadable
+        // optional file never disables or replaces it (§2.4/§12.6)
+        if let Some(ref extra) = additive_path {
+            if extra.exists() {
+                match load_patterns(extra) {
+                    Ok(local_patterns) => patterns.extend(local_patterns),
+                    Err(e) => warn!("Ignoring unreadable optional custom patterns; keeping the baseline: {}", e),
+                }
+            }
+        }
         
         // 4. Check config file for bash_guard setting (if config available)
         // This will be wired when config system is integrated
@@ -474,8 +504,10 @@ impl BashGuard {
             if self.approved_commands.iter().any(|approved| commands_match(approved, command)) {
                 return Ok(());
             }
+            let scrubbed = scrub_secrets(command);
             return Err(GuardError::CommandDenied {
-                command_preview: scrub_secrets(command).chars().take(100).collect(),
+                command_preview: scrubbed.chars().take(100).collect(),
+                rejected_segment: scrubbed,
                 denial_code: "approved_command_identity_mismatch".to_string(),
             });
         }
@@ -819,6 +851,7 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
     // the file, binds each approved sensitive read to immutable bytes or a reference to
     // an immutable copy (never passing the live original path to the adapter), and requires
     // fresh CEN1 approval for each sensitive interview read and any later read of the original.
+    // In accepted No guards (§10a) it skips only the sensitivity filter during admission.
     // Refusal stops compilation and provider send.
     effective_request.prompt =
         append_prompt_attachments(request, &self.base.security_filter, "").await?;
@@ -994,7 +1027,7 @@ rm\s+(-rf?\s+)?/var/lib/(mysql|postgresql|mongodb)
 
 ### 4.1 Embedded Minimal Fallback Baseline
 
-The embedded fallback baseline is a compiled-in emergency baseline used when the bundled pattern file cannot be loaded (custom/project-specific patterns remain additive on top of it and never replace the baseline). It is not a disabled guard state and it is not a weaker runtime mode. PM emits `filesafe.policy_degraded` with `degraded_component = destructive_pattern_source` and `authoritative_enforcement_intact = true` when this baseline is used.
+The embedded fallback baseline is a compiled-in emergency baseline used when the bundled pattern file cannot be loaded (custom/project-specific patterns remain additive on top of it and never replace the baseline). It is not a disabled guard state and it is not a weaker runtime mode. PM emits `filesafe.policy_degraded` with `degraded_component = destructive_pattern_source` and `authoritative_enforcement_intact = true` when this baseline is used. A bundled file that is present but holds no patterns, or fails to parse, counts as one that cannot be loaded.
 
 Minimum fallback patterns:
 
@@ -1180,7 +1213,7 @@ mod tests {
 
     #[test]
     fn test_blocks_migrate_fresh_with_project_addition_and_no_grant() {
-        // Project additions append to the mandatory baseline via load_patterns_with_merge and never replace it.
+        // Project additions append to the admitted mandatory baseline and never replace it.
         let dir = tempfile::tempdir().unwrap();
         let local = dir.path().join("destructive-commands.local.txt");
         std::fs::write(&local, "custom_dangerous_script\\b\n").unwrap();
@@ -1684,7 +1717,7 @@ impl SecurityFilter {
 - `id_rsa`, `id_ed25519`, `\.pub$` (SSH keys)
 - `config/secrets\.`, `secrets/` (secrets dir or config secrets files)
 
-**Owner contract:** default_sensitive_patterns() -> Vec<Regex> remains mandatory baseline; Computer-owned additive patterns cover cloud/service/AI sign-in roots, browser profiles, mail, keychains and password stores. Optional .puppet-master/security-filter.local.txt adds Project restrictions only. F2-097/213 own resolution; baseline exclusions are never removed by a Project, a home-read grant or YOLO.
+**Owner contract:** default_sensitive_patterns() -> Vec<Regex> remains mandatory baseline; Computer-owned additive patterns cover cloud/service/AI sign-in roots, browser profiles, mail, keychains and password stores. Optional .puppet-master/security-filter.local.txt adds Project restrictions only. F2-097/213 own resolution; baseline exclusions are never removed by a Project, a home-read grant or a guarded YOLO run. Accepted No guards (§10a, DL-2612) suspends the sensitivity filter for that run only: jail containment still keeps every Computer-owned root outside the jail unreachable, and an interview never suspends it.
 
 ### 11.3 Prompt Content Checking & Context Compilation
 
@@ -1705,8 +1738,11 @@ pub async fn append_prompt_attachments(
     security_filter: &SecurityFilter,
     token_prefix: &str,  // "" for Cursor/Codex/Claude, "@" for Gemini/Copilot (non-sensitive paths only)
 ) -> Result<String> {
-    // 1. Canonicalize each context_file and check security_filter.check_file_access() BEFORE opening
-    //    (interviews are outside YOLO and always require a fresh CEN1 approval per sensitive read).
+    // 1. Canonicalize each context_file, enforce jail containment and independent read authorization,
+    //    then, unless the request has accepted No guards (§10a), check
+    //    security_filter.check_file_access() BEFORE opening. Accepted No guards skips only that
+    //    sensitivity check; a sensitive file it admits is still bound to immutable content (step 2).
+    //    Interviews are outside YOLO and always require a fresh CEN1 approval per sensitive read.
     // 2. For any approved sensitive read, read the file once and bind that approval to immutable content:
     //    either the approved bytes compiled directly into the prompt or a reference to a read-only
     //    immutable snapshot copy. Never pass the live original path to any provider adapter.
@@ -1739,7 +1775,7 @@ pub async fn append_prompt_attachments(
 | **Codex** | `""` (empty) | Non-sensitive file paths appended as text (do not rely on `--add-dir` for prompt attachment semantics); approved sensitive reads pass immutable bytes or an immutable copy reference | `"\n\nReference attachments:\n- /path/to/file.rs"` |
 | **Claude** | `""` (empty) | Non-sensitive file paths appended as text (use `--append-system-prompt-file` only as an implementation detail when needed); approved sensitive reads pass immutable bytes or an immutable copy reference | `"\n\nReference attachments:\n- /path/to/file.rs"` |
 
-**Approved sensitive attachment binding (Amended 2026-12-01, DL-2612):** `append_prompt_attachments()` authorizes every context file before opening it (per F2-043 and F2-102). Each approved sensitive read—including every CEN1-approved sensitive interview read—is bound once to immutable content (the approved bytes or a reference to a read-only immutable copy). Provider adapters (including Gemini and Copilot, whose CLIs open `@path` references after host prompt inspection) receive only those approved bytes or that immutable copy reference, never the live original path. Any subsequent read of the original path requires a fresh approval.
+**Approved sensitive attachment binding (Amended 2026-12-01, DL-2612):** `append_prompt_attachments()` authorizes every context file before opening it (per F2-043 and F2-102). In an accepted No guards run (§10a) admission skips only the sensitivity filter: canonical path resolution, jail containment and independent read authorization still run, and each sensitive file admitted that way is bound to immutable content as below. Each approved sensitive read—including every CEN1-approved sensitive interview read—is bound once to immutable content (the approved bytes or a reference to a read-only immutable copy). Provider adapters (including Gemini and Copilot, whose CLIs open `@path` references after host prompt inspection) receive only those approved bytes or that immutable copy reference, never the live original path. Any subsequent read of the original path requires a fresh approval.
 
 **FileSafe integration point:**
 
@@ -1856,6 +1892,7 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
     // the file, binds each approved sensitive read to immutable bytes or a reference
     // to an immutable copy (never passing the live original path to the adapter), and
     // requires fresh CEN1 approval for each sensitive interview read and any later read.
+    // In accepted No guards (§10a) it skips only the sensitivity filter during admission.
     // Refusal stops compilation and provider send.
     effective_request.prompt =
         append_prompt_attachments(request, &self.base.security_filter, self.token_prefix()).await?;
@@ -1943,7 +1980,12 @@ impl BashGuard {
             event_type: "filesafe.command_denied".to_string(),
             guard_type: "bash_guard".to_string(),
             decision: "denied".to_string(),
-            denial_code: Some("destructive_pattern_match".to_string()),
+            // Emit the denial's own code: approved_command_identity_mismatch and
+            // sql_injection_pattern_match keep theirs (F2-116); pattern matches use destructive_pattern_match.
+            denial_code: Some(match error {
+                GuardError::CommandDenied { denial_code, .. } => denial_code.clone(),
+                _ => "destructive_pattern_match".to_string(),
+            }),
             command_preview: Some(scrubbed_segment.chars().take(100).collect()),
             normalized_command_identity: Some(normalize_command_identity(&scrubbed_segment)),
             pattern_matched: match error {
@@ -2065,7 +2107,7 @@ Detect SQL injection attempts in prompts:
 pub fn check_sql_injection(prompt: &str) -> Result<(), GuardError> {
     // Check for common SQL injection patterns
     // UNION SELECT, DROP TABLE, etc.
-    // On a match: Err(GuardError::CommandDenied { command_preview, denial_code: "sql_injection_pattern_match" })
+    // On a match: Err(GuardError::CommandDenied { command_preview, rejected_segment, denial_code: "sql_injection_pattern_match" })
 }
 ```
 

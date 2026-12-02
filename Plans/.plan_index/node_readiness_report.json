@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T07:04:33Z",
+  "generated_at_utc": "2026-12-02T07:36:40Z",
   "gui_related_units": {
     "count": 3948,
     "units": [
@@ -14982,8 +14982,8 @@
         "source_location": {
           "heading": "F2-003 - DRY Implementation Compliance",
           "heading_level": 3,
-          "heading_line": 3002,
-          "line": 3004,
+          "heading_line": 3044,
+          "line": 3046,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -14993,8 +14993,8 @@
         "source_location": {
           "heading": "F2-008 - Projection Trust And Hostability Context",
           "heading_level": 3,
-          "heading_line": 3290,
-          "line": 3292,
+          "heading_line": 3332,
+          "line": 3334,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15004,8 +15004,8 @@
         "source_location": {
           "heading": "F2-016 - Effective Runtime Configuration Rendering",
           "heading_level": 3,
-          "heading_line": 3752,
-          "line": 3754,
+          "heading_line": 3794,
+          "line": 3796,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15015,8 +15015,8 @@
         "source_location": {
           "heading": "F2-020 - Account Instruction Runtime Override Policy",
           "heading_level": 3,
-          "heading_line": 3968,
-          "line": 3970,
+          "heading_line": 4010,
+          "line": 4012,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15026,8 +15026,8 @@
         "source_location": {
           "heading": "F2-035 - Backward Compatible FileSafe Config Keys And GUI Labels",
           "heading_level": 3,
-          "heading_line": 4831,
-          "line": 4833,
+          "heading_line": 4873,
+          "line": 4875,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15037,8 +15037,8 @@
         "source_location": {
           "heading": "F2-053 - Unified FileSafe YAML And GUI Toggle Surface",
           "heading_level": 3,
-          "heading_line": 5828,
-          "line": 5830,
+          "heading_line": 5870,
+          "line": 5872,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15048,8 +15048,8 @@
         "source_location": {
           "heading": "F2-065 - FileSafe Settings Configuration Checklist",
           "heading_level": 3,
-          "heading_line": 6523,
-          "line": 6525,
+          "heading_line": 6565,
+          "line": 6567,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15059,8 +15059,8 @@
         "source_location": {
           "heading": "F2-072 - YOLO FileSafe Visible State And Explicit Override Surface",
           "heading_level": 3,
-          "heading_line": 6939,
-          "line": 6941,
+          "heading_line": 6981,
+          "line": 6983,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15070,8 +15070,8 @@
         "source_location": {
           "heading": "F2-091 - Assistant Chat Context Display Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 8045,
-          "line": 8047,
+          "heading_line": 8087,
+          "line": 8089,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15081,8 +15081,8 @@
         "source_location": {
           "heading": "F2-106 - Attachment Gate Persistence And Visible Recovery",
           "heading_level": 3,
-          "heading_line": 8925,
-          "line": 8927,
+          "heading_line": 8967,
+          "line": 8969,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15092,8 +15092,8 @@
         "source_location": {
           "heading": "F2-121 - FileSafe GUI Single Entry Toggle Surface",
           "heading_level": 3,
-          "heading_line": 9777,
-          "line": 9779,
+          "heading_line": 9819,
+          "line": 9821,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15103,8 +15103,8 @@
         "source_location": {
           "heading": "F2-122 - Assistant Approved Commands UX And Settings List",
           "heading_level": 3,
-          "heading_line": 9842,
-          "line": 9844,
+          "heading_line": 9884,
+          "line": 9886,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15114,8 +15114,8 @@
         "source_location": {
           "heading": "F2-132 - FinalGUISpec Authority And Advanced Card Placement",
           "heading_level": 3,
-          "heading_line": 10435,
-          "line": 10437,
+          "heading_line": 10477,
+          "line": 10479,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15125,8 +15125,8 @@
         "source_location": {
           "heading": "F2-133 - FileSafe Advanced Card Controls And Tooltip Keys",
           "heading_level": 3,
-          "heading_line": 10495,
-          "line": 10497,
+          "heading_line": 10537,
+          "line": 10539,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15136,8 +15136,8 @@
         "source_location": {
           "heading": "F2-135 - Assistant Chat YOLO Approval And Terminal Block Output",
           "heading_level": 3,
-          "heading_line": 10618,
-          "line": 10620,
+          "heading_line": 10660,
+          "line": 10662,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15147,8 +15147,8 @@
         "source_location": {
           "heading": "F2-136 - Dashboard Status And FileSafe Message Flow",
           "heading_level": 3,
-          "heading_line": 10683,
-          "line": 10685,
+          "heading_line": 10725,
+          "line": 10727,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15158,8 +15158,8 @@
         "source_location": {
           "heading": "F2-147 - Config Wiring Gap Closure",
           "heading_level": 3,
-          "heading_line": 11316,
-          "line": 11318,
+          "heading_line": 11358,
+          "line": 11360,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15169,8 +15169,8 @@
         "source_location": {
           "heading": "F2-158 - FileSafe Metrics Dashboard Projection",
           "heading_level": 3,
-          "heading_line": 11876,
-          "line": 11878,
+          "heading_line": 11918,
+          "line": 11920,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15180,8 +15180,8 @@
         "source_location": {
           "heading": "F2-165 - GUI Config And Derived Event Projection Checklist",
           "heading_level": 3,
-          "heading_line": 12251,
-          "line": 12253,
+          "heading_line": 12293,
+          "line": 12295,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15191,8 +15191,8 @@
         "source_location": {
           "heading": "F2-167 - Phase 2 Config Wiring And Advanced GUI Sequence",
           "heading_level": 3,
-          "heading_line": 12362,
-          "line": 12364,
+          "heading_line": 12404,
+          "line": 12406,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15202,8 +15202,8 @@
         "source_location": {
           "heading": "F2-168 - Phase 3 Assistant Chat YOLO Recovery Sequence",
           "heading_level": 3,
-          "heading_line": 12417,
-          "line": 12419,
+          "heading_line": 12459,
+          "line": 12461,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15213,8 +15213,8 @@
         "source_location": {
           "heading": "F2-173 - Recovery Command Normalization And UI Projection",
           "heading_level": 3,
-          "heading_line": 12681,
-          "line": 12683,
+          "heading_line": 12723,
+          "line": 12725,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15224,8 +15224,8 @@
         "source_location": {
           "heading": "F2-175 - Nonblocking Pressure And Bulk Recovery Preview Constraints",
           "heading_level": 3,
-          "heading_line": 12787,
-          "line": 12789,
+          "heading_line": 12829,
+          "line": 12831,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15235,8 +15235,8 @@
         "source_location": {
           "heading": "F2-192 - Vision Bridge Image Source Safety",
           "heading_level": 3,
-          "heading_line": 13812,
-          "line": 13814,
+          "heading_line": 13854,
+          "line": 13856,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15246,8 +15246,8 @@
         "source_location": {
           "heading": "F2-195 - P1-SECURITY-CREDENTIAL-LOGGING",
           "heading_level": 3,
-          "heading_line": 14075,
-          "line": 14077,
+          "heading_line": 14117,
+          "line": 14119,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15257,8 +15257,8 @@
         "source_location": {
           "heading": "F2-197 - P0-LOG-REDACTION-BEFORE-WRITE",
           "heading_level": 3,
-          "heading_line": 14247,
-          "line": 14249,
+          "heading_line": 14289,
+          "line": 14291,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15268,8 +15268,8 @@
         "source_location": {
           "heading": "F2-198 - filesystem_boundary_regressions",
           "heading_level": 3,
-          "heading_line": 14341,
-          "line": 14343,
+          "heading_line": 14383,
+          "line": 14385,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15279,8 +15279,8 @@
         "source_location": {
           "heading": "F2-205 - Trash-First File Manager Delete Decision",
           "heading_level": 3,
-          "heading_line": 14855,
-          "line": 14857,
+          "heading_line": 14897,
+          "line": 14899,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15290,8 +15290,8 @@
         "source_location": {
           "heading": "F2-206 - File Manager Rail Blocked-Episode Consumption",
           "heading_level": 3,
-          "heading_line": 14915,
-          "line": 14917,
+          "heading_line": 14957,
+          "line": 14959,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -23727,8 +23727,8 @@
         "source_location": {
           "heading": "GI-035 - Rail Run-Job-Step Drill-Down Depth And Failure-First Expansion",
           "heading_level": 3,
-          "heading_line": 2232,
-          "line": 2234,
+          "heading_line": 2234,
+          "line": 2236,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23738,8 +23738,8 @@
         "source_location": {
           "heading": "GI-036 - Typed Workflow Dispatch Form Contract",
           "heading_level": 3,
-          "heading_line": 2300,
-          "line": 2302,
+          "heading_line": 2302,
+          "line": 2304,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23749,8 +23749,8 @@
         "source_location": {
           "heading": "GI-037 - Actions Blocked-Reason Taxonomy Reconciliation",
           "heading_level": 3,
-          "heading_line": 2363,
-          "line": 2365,
+          "heading_line": 2365,
+          "line": 2367,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23760,8 +23760,8 @@
         "source_location": {
           "heading": "GI-038 - Queued-Reason Sublabel Vocabulary",
           "heading_level": 3,
-          "heading_line": 2427,
-          "line": 2429,
+          "heading_line": 2429,
+          "line": 2431,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23771,8 +23771,8 @@
         "source_location": {
           "heading": "GI-039 - GitHub Actions Narrow-Width Rail IA",
           "heading_level": 3,
-          "heading_line": 2476,
-          "line": 2478,
+          "heading_line": 2478,
+          "line": 2480,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23782,8 +23782,8 @@
         "source_location": {
           "heading": "GI-040 - Scheduled-Workflow Observation Rule Consumption In Rail Rendering",
           "heading_level": 3,
-          "heading_line": 2536,
-          "line": 2538,
+          "heading_line": 2538,
+          "line": 2540,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -23793,8 +23793,8 @@
         "source_location": {
           "heading": "GI-041 - Worktree Prune Command Duality Resolution",
           "heading_level": 3,
-          "heading_line": 2588,
-          "line": 2590,
+          "heading_line": 2590,
+          "line": 2592,
           "path": "Plans/GitHub_Integration.md"
         }
       },
@@ -47958,6 +47958,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/GitHub_Integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/MCP_Integration.md"
       },
       {
@@ -48123,7 +48127,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "5c46ab661bfff0b215b794f2bf4e3537845a19b2aa47e0fa8f8cf9b7197eb39f"
+        "recomputed_sha256": "4908b7eaebdae6c6b5f8eab4c121dd21c4f9b8f47dd7f943f7407eda74b7918c"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48131,7 +48135,7 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 4531,
+        "count": 4534,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {

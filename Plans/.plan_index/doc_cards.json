@@ -9814,7 +9814,7 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15439,
+      "line_count": 15481,
       "path": "Plans/FileSafe.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -10067,7 +10067,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "43b6ac801894b29b0a628146ad47f0712d88545da2aafe844b986f5ee2bbd497",
+      "sha256": "ec36c939bf34109db1af7feb3a0947a37f6103c6bcd0fc4d116d3a1db6faf701",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -11729,7 +11729,7 @@
         "Plans/event_family_registry.json",
         "future remote Git cache adapter"
       ],
-      "line_count": 2753,
+      "line_count": 2755,
       "path": "Plans/GitHub_Integration.md",
       "plan_unit_count": 42,
       "plan_unit_ids": [
@@ -11789,7 +11789,7 @@
         "p1_security_release_supply_chain_hardening",
         "remote_cache_consumer_drift"
       ],
-      "sha256": "519547dabae0f94bb05309b14807c737a5fb5212974a1423a2070923635993e2",
+      "sha256": "74f61f410f96eb2703b21a6d1184ab3134a2e5d140a5717c715966b3521af7c9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 42
@@ -25329,7 +25329,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T07:02:00Z",
+  "generated_at_utc": "2026-12-02T07:34:09Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
