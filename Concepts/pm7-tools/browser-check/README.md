@@ -26,8 +26,6 @@ browser-check run "$K/providers" --set page="$OUT/build.html" --out "$OUT/provid
 - Use **durable jobs** for runs longer than the agent's command window. Judge the completed exit code and `summary.json`. Keep native failure evidence, and remove working outputs you do not cite.
 - The kit supplies a **cache-buster** on each load and uses `?o55=off` unless the check opens onboarding. Live sound is silent by default while sound checks still measure audio. `--set audible=1` sends audio to the speakers.
 
-Run the static child-process check with `node "$K/tools/windows-hide.selftest.mjs"`. It scans all of `Concepts/pm7-tools` without launching a browser or running a scanned script.
-
 ## Browser surfaces
 
 `--set sandbox=0` selects the normal page. `--set sandbox=1` selects T3's preview conditions through `t.openInSandbox` with `allow-scripts allow-forms allow-popups allow-downloads`, an opaque origin with no storage or modals. Without the switch, a check uses its own default. Provider checks default to the sandbox, checks with both cases run both, and the dedicated `sandbox` check always runs in the sandbox.

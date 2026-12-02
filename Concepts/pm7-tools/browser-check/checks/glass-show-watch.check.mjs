@@ -309,7 +309,6 @@ export const PROBE = () => {
 			this.wakeOn = false;
 			const now = performance.now();
 			const out = this.out();
-			// The close's own read can see an out state before the next frame.
 			if (this.tWake === null && this.t0 && out && now <= this.wakeDeadline) this.tWake = now - this.t0;
 			const ms = this.t0 ? Math.min(now, this.wakeDeadline) - this.t0 : -1;
 			return { ok: this.tWake !== null, ms: this.tWake ?? ms, out };

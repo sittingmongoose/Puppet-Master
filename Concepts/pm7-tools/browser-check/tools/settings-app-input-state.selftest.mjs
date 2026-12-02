@@ -5,12 +5,6 @@
 // and every listed entry in that cell then failed as "state not reached" on a correct page.
 //
 // This is the lookup's contract on the recorded baseline and on the other cuts a width can produce.
-//
-// PM7KIT-SETTINGS-RAIL-LABEL-SELFTEST (3, 2026-11-30): the first test used to pin the exact set of two names the
-// committed baseline holds, so a baseline re-recorded at another width -- a third valid cut of the rail label --
-// failed a helper that accepts it. The two spellings stay here as examples, spelled out; what the recorded
-// baseline must contain cells and each cell must name its App & Input workspace exactly once, whatever its label
-// was cut to. Resolve each name from its full cell.
 // node tools/settings-app-input-state.selftest.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

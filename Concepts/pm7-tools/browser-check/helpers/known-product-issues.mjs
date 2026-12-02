@@ -20,7 +20,6 @@ const deepEqual = (a, b) => {
 	return false;
 };
 
-// Every recorded path is required and every observed key must belong to one of those paths.
 const pathsMatch = (object, paths = []) => {
 	if (!object || typeof object !== 'object' || Array.isArray(object) || !paths.length) return false;
 	const children = Map.groupBy(paths, ({ path }) => path[0]);
@@ -118,7 +117,6 @@ export function annotateKnownProductIssue(testName, rowName, detail, data) {
 	if (!hit) return detail;
 	const text = String(detail ?? '');
 	if (hit.status === 'known') return `known product issue, real-build list ${hit.entry}: ${text}`;
-	// browser-check clips the summary at 500 characters and saves the original detail separately.
 	const names = hit.issue.match?.type === 'naming-offenders'
 		? text.split('; ').map((line) => {
 			const match = readOffender(line);

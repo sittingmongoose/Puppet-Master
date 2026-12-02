@@ -1,4 +1,3 @@
-// Scan the kit without starting any of the tools it inspects.
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -16,7 +15,6 @@ function hidden(call, method) {
 	const options = method === 'exec' || method === 'execSync' || second?.type === 'ObjectExpression' ? second : third;
 	if (options?.type !== 'ObjectExpression' || call.arguments.some((arg) => arg.type === 'SpreadElement')) return false;
 	for (const prop of options.properties.toReversed()) {
-		// An unknown key or spread can override an earlier property.
 		if (prop.type === 'SpreadElement') return false;
 		const name = key(prop.key, prop.computed);
 		if (name === undefined) return false;
@@ -105,7 +103,6 @@ function inspect(tree, report) {
 }
 
 if (process.execArgv.includes('--expose-internals')) {
-	// Node ships Acorn. Parse real argument lists and option objects without a kit dependency or npm install.
 	const { parse } = createRequire(import.meta.url)('internal/deps/acorn/acorn/dist/acorn');
 	const problems = [];
 	for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
