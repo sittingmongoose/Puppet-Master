@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T05:31:43Z",
+  "generated_at_utc": "2026-12-02T06:29:44Z",
   "gui_related_units": {
     "count": 3947,
     "units": [
@@ -47866,7 +47866,7 @@
       {
         "actual": "2d22ebca8047c4b25ec50bb9d7c4a4b4aea049f226e2ad5836a6c86257533846",
         "error": "pnc019_source_hash_stale",
-        "expected": "67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7",
+        "expected": "be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {

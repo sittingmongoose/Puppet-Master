@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L4959-L5261
+Source lines: L4959-L5267
 
-Source SHA256: `67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7`
+Source SHA256: `be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142`
 
 ---
 
@@ -277,6 +277,12 @@ canonical_text: >-
   finding. This repository's own Plans keep their deferral list as Plans/deferred_acceptance_criteria_registry.json,
   typed by Plans/deferred_acceptance_criteria_registry.schema.json, with each approval recorded beside the items it
   names.
+
+  Open question (owner): PWIZ-112 and PNC-039 require test binding in every WorkNodeRequest drafted from a split unit,
+  and PNC-039 requires closure to record each request's binding receipt. The registry schema gives
+  closure.test_binding_receipt_ref a single string for test-binding evidence, and the checker resolves that string
+  to one passing JSON evidence file when an evidence root is supplied. Should that field point to one evidence record
+  that references each request's receipt, or should the registry and checker carry the receipt references directly?
 gui_related: false
 gui_classification_reason: Backend planning gate; the user approves the deferral list through a plain decision card.
 depends_on: [PWIZ-012, PWIZ-110, PWIZ-111]
