@@ -4,7 +4,7 @@ Source: `Plans/Executor_Protocol.md`
 
 Source lines: L13026-L13218
 
-Source SHA256: `28cd29381d0336af11cd9b89d8f2ad9caf1372e615b5415f2e7c6a4c2721b853`
+Source SHA256: `c98f00adf7c96592f9ed3bc895a757e6c745e50825a3a3a98ab076d110f2f037`
 
 ---
 
@@ -109,7 +109,7 @@ canonical_text: >-
   projects this layout applies to new and touched features. Move old code only in its own task with a failing
   example that shows why. Where the plan declines the layout, add no walls or layout machinery.
   Each unit works in the place it names under PWIZ-118: its feature folder where the layout applies, otherwise the
-  existing directory or files it changes, with no new folders. Cross a wall only where the plan records that
+  directories or files it changes or creates, adding no folder for the layout's sake. Cross a wall only where the plan records that
   decision and its reason.
 
   Apply the effective comment rule recorded under PWIZ-121 from SSYS-078. Put what a comment would say into a name,
