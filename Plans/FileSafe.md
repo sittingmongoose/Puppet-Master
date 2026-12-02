@@ -2237,8 +2237,9 @@ impl BaseRunner {
         // Extract mutation candidates from the original prompt, excluding compiled attachment references.
         // Patterns: "create FILE", "write to FILE", "edit FILE", "FILE:", etc.
         let file_patterns = vec![
-            r"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?([^\s]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))",
+            r#"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?[`"']?([^\s`"']+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))"#,
         ];
+        // A path quoted or backticked after a mutation verb is captured without its delimiters.
         // A bare "file:", "path:" or "location:" mention, or a quoted or backticked file name
         // with no mutation verb, is a read reference, not a write candidate. Structured tool
         // arguments and extra_args stay write candidates and keep every write check.

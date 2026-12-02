@@ -776,7 +776,7 @@ Kubernetes `Secret` resources are never rendered back in full, never indexed, an
 
 | Scope | Store | What belongs here |
 |---|---|---|
-| Secret | OS credential store only | GitHub API tokens, Docker PATs, browser-login derived credentials, registry/helper secrets |
+| Secret | OS credential store only | GitHub API tokens, Docker PATs, browser-login derived credentials, registry/helper secrets, for ordinary application persistence; the one backup exception is the separately opted-in whole-server encrypted envelope owned by Plans/Backup_Restore_System.md BRS-003 (DL-2609). Never in redb or seglog. |
 | Global app state | redb | shared Source Control defaults, Actions defaults, Docker Manager defaults, hidden-subview policy |
 | Project state | redb | selected repo/worktree, panel subviews, pinned workflows, selected runtime/context, requested auth mode, template repo state |
 | Event ledger | seglog | auth validation, blocked/recovery outcomes, workflow actions, publish results, runtime receipts, cross-surface linkage |
@@ -926,7 +926,7 @@ Pause-when-hidden behavior is explicit on watchable streams. A surface declares 
 
 | Scope | Store | What belongs here |
 |---|---|---|
-| Secret | OS credential store only | GitHub API tokens, Docker PATs, browser-login derived credentials, registry/helper secrets |
+| Secret | OS credential store only | GitHub API tokens, Docker PATs, browser-login derived credentials, registry/helper secrets, for ordinary application persistence; the one backup exception is the separately opted-in whole-server encrypted envelope owned by Plans/Backup_Restore_System.md BRS-003 (DL-2609). Never in redb or seglog. |
 | Global app state | redb | shared Source Control defaults, Actions defaults, Docker Manager defaults, hidden-subview policy |
 | Project state | redb | selected repo/worktree, panel subviews, pinned workflows, selected runtime/context, requested auth mode, template repo state |
 | Event ledger | seglog | auth validation, blocked/recovery outcomes, workflow actions, publish results, runtime receipts, cross-surface linkage |
