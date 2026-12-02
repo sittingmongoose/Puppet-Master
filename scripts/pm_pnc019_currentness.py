@@ -1534,8 +1534,6 @@ class _DepthPlanWindows:
         shared = _DEPTH_SHARED_UNIT.fullmatch(self.headings[unit][2].strip().lower())
         if shared is None:
             return frozenset() if exceptions is not None else None
-        # The enclosing section's preamble declares the complete group. Stop at
-        # its first child heading so another unit cannot supply the scope.
         level = len(self.headings[unit][1])
         parent = next((i for i in range(unit - 1, -1, -1) if len(self.headings[i][1]) < level), None)
         if parent is None:
@@ -1604,8 +1602,6 @@ class _DepthPlanWindows:
                 shared = self.shared_members(unit, exceptions[1] if exceptions else None)
                 yield _DepthPlanContext(heading, window, enclosure, self.units[unit], revision, shared)
             return
-        # Older contracts use titled sections and may end at the compiled
-        # form of the same contract.
         for section in ancestry:
             if len(self.headings[section][1]) == 1:
                 break
@@ -1627,8 +1623,6 @@ class _DepthPlanWindows:
                                             self.units[unit], revision, frozenset() if exceptions else None)
 
     def legacy_references(self, index: int, stop: int) -> tuple[bytes, ...]:
-        # A compiled owner can explicitly adopt a preceding legacy section by
-        # its exact title. Only look at the following units in that same section.
         parents = self.parents[index]
         if not parents:
             return ()
@@ -1681,7 +1675,6 @@ class _DepthCitations:
                 if revision is None:
                     resolved = _contained_file(self.root, path)
                     raw = None
-                    # A script citation identifies the script itself, including its path.
                     if not path.startswith("scripts/") or resolved == self.root.resolve() / path:
                         raw = resolved.read_bytes()
                 elif self.is_commit(revision):
@@ -1743,9 +1736,6 @@ class _DepthCitations:
         return self.head_revision
 
     def maintenance_children(self, source: str | None) -> tuple[str, ...]:
-        # Legacy maintenance records the predecessor rather than the resulting
-        # revision. Only a direct successor on HEAD's ancestry can supply it.
-        # The citation still has to match the successor's file digest and window.
         if not isinstance(source, str) or re.fullmatch(r"[0-9a-f]{40}", source) is None:
             return ()
         if source not in self.maintenance_revisions:
@@ -1765,7 +1755,6 @@ class _DepthCitations:
         self, path: str, item: dict[str, Any], assessment_revision: str | None,
         maintenance_source: str | None = None, assessment_source: str | None = None,
     ) -> Iterable[_DepthPlanContext]:
-        # An older re-anchor can carry its original locator separately.
         for locator in (item, item.get("source_citation")):
             if not isinstance(locator, dict):
                 continue
@@ -1816,8 +1805,6 @@ class _DepthCitations:
         yield self.read(path), None
         if assessment_source is None:
             return
-        # Some older assessments pin their lines at the commit adding the
-        # assessment. The exact quote and its enclosure must still verify.
         if assessment_source not in self.assessment_additions:
             result = subprocess.run(
                 ["git", "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "HEAD",
@@ -1844,8 +1831,6 @@ class _DepthCitations:
             }
         references = self.family_references.get(event_type, ())
         if context.unit_id is None:
-            # An exact registered reference to a standalone protocol gives the
-            # subject of its titled sections.
             return path in references
         return f"{path}#{context.unit_id.decode()}" in references
 
@@ -2057,8 +2042,6 @@ def _depth_cell_passes(
             if citations.plan_names_family(path, forms):
                 return True
             continue
-        # A verified Markdown enclosure supplies its own scope, including
-        # families declared in a shared manifest at the cited revision.
         declared = item.get("unit")
         label = _DEPTH_UNIT_LABEL.search(declared.encode().strip()) if isinstance(declared, str) else None
         declared_id = (label[1] or label[2]) if label else None
