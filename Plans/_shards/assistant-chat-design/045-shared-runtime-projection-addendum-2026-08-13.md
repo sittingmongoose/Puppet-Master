@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3752-L23169
+Source lines: L3748-L23169
 
-Source SHA256: `a7df66759d4e40b8fc92a318a3fad4efe814c8a7220dc486f946850a931eb569`
+Source SHA256: `59d99ac9545762201c7e6e25f5e14b7c4b1fd593370ef33de8c002bb0578a361`
 
 ---
 
@@ -422,10 +422,12 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Assistant workflow identity stays ask, agent, debug, plan and deep_plan; only runtime posture normalizes
-  to the run-envelope mode. ACD-508 and AI-069 admit genuine app chat, Goal, Crew, Plan/Deep Plan and
-  scheduled-message/task workflows. The stored token Requires a project is rendered Needs a project and gates only Planning
-  Wizard, PRD Builder and Orchestrator. Other actions validate their actual permitted
-  folder/file/history/connection/target and capability, never infer a Project from focus.
+  to the run-envelope mode. Amended 2026-12-01 (DL-2612): Interview is excluded from explicit YOLO and
+  always resolves to regular, including when a remembered YOLO default is active. ACD-508 and AI-069 admit
+  genuine app chat, Goal, Crew, Plan/Deep Plan and scheduled-message/task workflows. The stored token
+  Requires a project is rendered Needs a project and gates only Planning Wizard, PRD Builder and
+  Orchestrator. Other actions validate their actual permitted folder/file/history/connection/target and
+  capability, never infer a Project from focus.
 gui_related: true
 gui_classification_reason: Workflow identity, mode display, and project-gated capability disclosure are user-visible chat behavior.
 depends_on: []
@@ -16006,13 +16008,13 @@ plan_unit_id: ACD-334
 unit_type: constraint
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Worktree creation/removal entrypoints are user-initiated or system-initiated by auto-create; the AI agent never invokes worktree creation/removal as a direct tool call.
+canonical_text: Creation uses the existing user actions (chat header dropdown, slash command, or Source Control action) or auto-create setting. Removal uses the chat header dropdown, slash command, Source Control action, chat-delete confirmation, requested Doctor orphan cleanup or requested uninstall cleanup, or one of the four enabled W.7 rules (including Clean up now). AI agents never invoke worktree creation or removal directly.
 gui_related: false
 gui_classification_reason: Tool-call boundary is command/runtime behavior.
 depends_on: [ACD-332]
 unblocks: [ACD-335]
 acceptance_criteria:
-  - Worktree creation/removal starts from chat header dropdown, slash command, Source Control action, or auto-create setting.
+  - Exercise the user entry points (chat header dropdown, slash command, Source Control action), auto-create and all four enabled cleanup rules with W.7 protections.
   - AI agents do not directly invoke worktree creation/removal as tools.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -16183,7 +16185,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  The ten existing worktree preference keys/types/defaults/labels retain their Settings inventory identity
+  The existing worktree preferences, including the DL-2612 boolean delete preference, retain their Settings inventory identity
   and exact admitted level classification. Each uses the one resolver/transaction for
   Everywhere/Computer/Project/owner levels where allowed; no universal config:project:{pid}: writer
   remains. Actual backend/repo/base-ref/path/resource prerequisites and Computer ceilings still govern.
@@ -16194,9 +16196,9 @@ gui_classification_reason: The settings registry includes visible labels and pro
 depends_on: [ACD-335]
 unblocks: [ACD-339, ACD-340, ACD-369]
 acceptance_criteria:
-  - "All ten logical keys retain their types/defaults and exact inventory-declared levels."
+  - "Use the inventory types, defaults and admitted levels for the worktree preferences."
   - "No feature-local physical Settings write, fake Project worktree or main-Project fallback occurs."
-  - "Cleanup ask/keep/remove and pre-merge merged_result/branch_only remain unchanged."
+  - "Cleanup uses a boolean, default false. Legacy ask/keep/remove read as false/false/true. Pre-merge merged_result/branch_only retain their existing meanings."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -16417,13 +16419,14 @@ plan_unit_id: ACD-343
 unit_type: constraint
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Cleanup choices belong to thread delete only; there is no automatic completed-thread cleanup; keep unbinds and leaves disk state, while remove unbinds and prunes after dirty/active-run safeguards.
+canonical_text: |-
+  Amended 2026-12-01 (DL-2612). Deleting a thread offers to keep or remove its bound worktree under W.7. Keep unbinds and leaves the folder on disk. Remove unbinds and prunes the folder. The chat header Remove, Source Control row Remove, Doctor orphan cleanup and app uninstall remove worktrees only when the person asks. The four optional rules remove an assistant worktree after its thread is deleted, after its pull request merges, when its thread is settled or archived with no new commits, or after N days of inactivity. All start off. Automatic cleanup skips worktrees with uncommitted edits, running work or an open terminal. Cleanup always keeps the branch and its commits. Clean up now applies only enabled rules.
 gui_related: false
 gui_classification_reason: Cleanup lifecycle scope and disk semantics are workflow/storage behavior.
 depends_on: [ACD-325]
 unblocks: [ACD-344, ACD-346]
 acceptance_criteria:
-  - Cleanup choices are part of thread delete confirmation only.
+  - Thread deletion offers the safe keep choice and an explicit remove choice when the delete rule is off or edits are uncommitted.
   - Keep unbinds and leaves the worktree on disk.
   - Remove unbinds and prunes the worktree after dirty and active-run safeguards.
 validation_surfaces:
@@ -16445,8 +16448,7 @@ preserved_exact_tokens:
   - "branching.assistant_worktree_cleanup_default"
   - "chat.thread_worktree_unbound"
 negative_constraints:
-  - "Cleanup is not part of archive/unarchive lifecycle changes."
-  - "There is no automatic completed-thread cleanup path."
+  - "Archiving or settling alone cannot remove a worktree while its cleanup rule is off."
 owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/storage-plan.md
@@ -16459,7 +16461,8 @@ plan_unit_id: ACD-344
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Existing delete confirmation extends with keep/remove choices, dirty warning, exact button labels, tertiary cancel default focus, and default choice from settings.
+canonical_text: |-
+  Amended 2026-12-01 (DL-2612). Use the W.7 delete confirmation, including the uncommitted-edits warning when applicable. Focus Delete chat, keep workspace by default. Delete chat and workspace explicitly removes the folder. Escape or close cancels deletion. The former copy Delete thread?, Delete and keep worktree, Delete and remove worktree and Cancel is retained for lineage.
 gui_related: true
 gui_classification_reason: Extended thread delete confirmation is visible modal UI.
 depends_on: [ACD-343]
@@ -16467,7 +16470,7 @@ unblocks: [ACD-345]
 acceptance_criteria:
   - Cleanup options are embedded into the existing delete confirmation dialog.
   - The extended confirmation preserves title, body, dirty warning, and button copy.
-  - Default choice follows `branching.assistant_worktree_cleanup_default`.
+  - The keep button has default focus.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -16502,13 +16505,14 @@ plan_unit_id: ACD-345
 unit_type: constraint
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Dirty destructive removal uses `git worktree remove --force <path>` plus `git branch -D <branch>` only after warning; unbind has no dedicated MVP undo.
+canonical_text: |-
+  Amended 2026-12-01 (DL-2612). Only explicit dirty removal after the W.7 warning uses `git worktree remove --force <path>`. Preserve the branch and its commits. The retired instruction `git branch -D <branch>` is retained for lineage. Unbind has no dedicated MVP undo.
 gui_related: false
 gui_classification_reason: Destructive cleanup command and no-undo behavior are workflow/runtime constraints.
 depends_on: [ACD-344]
 unblocks: []
 acceptance_criteria:
-  - Dirty destructive removal uses forced worktree removal and branch deletion after warning.
+  - Explicit dirty removal after warning removes the folder and keeps the branch and commits.
   - Unbind leaves the worktree on disk as a manual worktree.
   - Dedicated unbind undo is post-MVP.
 validation_surfaces:
@@ -16542,13 +16546,13 @@ plan_unit_id: ACD-346
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Completed or failed threads with bound worktrees do not auto-unbind or clean up; dirty completed/failed worktrees surface in Source Control and may toast merge/cleanup guidance.
+canonical_text: Amended 2026-12-01 (DL-2612). Completion or failure alone does not unbind or clean up a worktree. Manual removal or an enabled Workspace cleanup rule may later remove an eligible worktree; for the settled-or-archived rule only a verified archive qualifies now, and the settled-only case remains unavailable as a named open owner item in W.8 until Chat defines an explicit settle action and durable record. Dirty completed/failed worktrees surface in Source Control and may toast merge/cleanup guidance.
 gui_related: true
 gui_classification_reason: Completed/failed worktree status and toast guidance are visible UI behavior.
 depends_on: [ACD-343]
 unblocks: [ACD-347]
 acceptance_criteria:
-  - Completed or failed threads keep their bound worktree unless the user explicitly deletes, unbinds, merges, or creates a PR.
+  - Completed or failed threads keep their bound worktree until manual cleanup or an enabled rule finds it eligible.
   - Dirty completed or failed worktrees surface combined status in Source Control.
   - Completion may toast merge or cleanup guidance.
 validation_surfaces:
@@ -16571,7 +16575,7 @@ preserved_exact_tokens:
   - "dirty · failed"
   - "Thread completed. Worktree has uncommitted changes — merge or clean up when ready."
 negative_constraints:
-  - "There is no auto-cleanup for `completed` or `failed` threads."
+  - "Completion or failure alone never authorizes automatic removal."
 owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/FinalGUISpec.md
@@ -17121,7 +17125,7 @@ plan_unit_id: ACD-360
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Post-merge modal offers `Keep worktree`, `Remove worktree`, and `Cancel`, defaults from cleanup setting, and has no undo for completed merge.
+canonical_text: Post-merge modal offers `Keep worktree`, `Remove worktree`, and `Cancel`, defaults to `Keep worktree` independently of the delete rule, and has no undo for completed merge.
 gui_related: true
 gui_classification_reason: Post-merge modal and no-undo guidance are visible UI.
 depends_on: [ACD-359]
@@ -17129,7 +17133,7 @@ unblocks: []
 acceptance_criteria:
   - Post-merge modal shows merged branch and target branch.
   - Modal offers Keep worktree, Remove worktree, and Cancel.
-  - Default follows cleanup setting and completed merge has no undo.
+  - Default focus stays on Keep worktree for either delete preference. Completed merge has no undo.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -18804,7 +18808,7 @@ gui_classification_reason: Backend/lifecycle non-goals constrain runtime and own
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - Worktree backend/lifecycle scope excludes orchestrator worktree changes, submodules, undo, per-merge command override, uninstall cleanup, special terminal management, and orchestrator-to-assistant transfer.
+  - Worktree backend/lifecycle scope excludes orchestrator worktree changes, submodules, undo, per-merge command override, unsolicited uninstall cleanup, special terminal management, and orchestrator-to-assistant transfer.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

@@ -118,13 +118,15 @@ Assistant-owned worktrees (identified by `owner_thread_id`) are NOT subject to t
 
 **Cleanup triggers for assistant worktrees:**
 - User clicks Remove in chat header dropdown → confirmation dialog if worktree is dirty
-- User deletes thread → cleanup behavior follows `branching.assistant_worktree_cleanup_default` setting: `ask` (show dialog), `keep` (unbind only, keep worktree on disk as manual), `remove` (remove worktree from disk)
+- User deletes thread → offer to keep or remove the worktree as specified in assistant-chat-design W.7. Amended 2026-12-01 (DL-2612). The delete rule can remove an eligible worktree automatically only after the person enables it.
 - User clicks Remove in Source Control worktree row → confirmation dialog if dirty or thread-bound
-- Force-remove via Doctor (orphan cleanup) — only for worktrees with no matching binding and no owner_thread_id
+- Requested Doctor orphan cleanup requires no matching binding and no owner_thread_id. Apply the common removal checks below.
 
-**App uninstall:** Worktree directories under `.puppet-master/worktrees/` are cleaned up by the uninstall process. Branches created in the main repo remain (git data is preserved).
+**App uninstall:** The uninstall process removes worktree directories under `.puppet-master/worktrees/` only when the person requests cleanup. Branches created in the main repo remain (git data is preserved).
 
-**Completed threads:** When a thread reaches terminal/completed state, its worktree binding remains intact. The user can still merge, create PR, or remove. This allows completed work to be reviewed and integrated at the user's pace.
+Before any removal, WorktreeManager rechecks ownership, running work, open terminals, local edits (including untracked files) and commit reachability. Automatic cleanup skips protected folders. Manual removal of local edits requires a folder-specific loss warning and explicit confirmation. If HEAD is detached, retain the folder until its commits are reachable from a surviving branch or other durable ref. If protection or reachability cannot be verified, keep the folder. The legacy branching.assistant_worktree_cleanup_default values ask, keep and remove are read under Chat W.5.
+
+**Completed threads:** When a thread reaches terminal/completed state, its worktree binding remains intact. The user can still merge, create PR, or remove. The four optional rules remove an assistant worktree after its thread is deleted, after its pull request merges, when its thread is settled or archived with no new commits, or after N days of inactivity. All start off. Automatic cleanup skips worktrees with uncommitted edits, running work or an open terminal. Cleanup always keeps the branch and its commits. Clean up now runs the enabled rules with the same protections.
 
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/storage-plan.md, ContractName:Plans/WorktreeGitImprovement.md
 
@@ -1696,7 +1698,8 @@ plan_unit_id: M-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Assistant-owned worktrees identified by owner_thread_id are persistent by default; chat header Remove, thread delete, Source Control row Remove, Doctor orphan cleanup, app uninstall, and completed-thread behavior each have explicit cleanup semantics and confirmations.
+canonical_text: |-
+  Amended 2026-12-01 (DL-2612). Assistant-owned worktrees identified by owner_thread_id are persistent by default. The earlier branching.assistant_worktree_cleanup_default enum is read through the W.5 boolean migration. Thread delete offers to keep or remove the worktree. The chat header Remove, Source Control row Remove, Doctor orphan cleanup and app uninstall remove worktrees only when the person asks. The four optional rules remove an assistant worktree after its thread is deleted, after its pull request merges, when its thread is settled or archived with no new commits, or after N days of inactivity. All start off. Automatic cleanup skips worktrees with uncommitted edits, running work or an open terminal. Cleanup always keeps the branch and its commits. Clean up now applies the enabled rules with the same safeguards.
 gui_related: true
 gui_classification_reason: The unit covers user-visible cleanup configuration, confirmation, tooltip, or interaction behavior.
 split_recommended: true

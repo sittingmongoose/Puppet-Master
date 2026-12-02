@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L494-L613
+Source lines: L494-L614
 
-Source SHA256: `4b986f0a014ca1916348e5d2ed7cf5f5ddd3a0f018c2b2f8354558f1d1c73d61`
+Source SHA256: `66919abdf5296e1adbd4a28c10ab8fc05fddafe4bda334ccb2c9fccf08591b68`
 
 ---
 
@@ -25,6 +25,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Git
 | Chat merge dialog | WorktreeManager `merge_worktree` | User confirms merge | worktree_id, target_branch, strategy → result |
 | Chat merge dialog | WorktreeManager `create_pr` | User clicks Create PR | worktree_id, branch, target → pr_url |
 | Auto-create (thread creation) | WorktreeManager `create_worktree` | `branching.assistant_auto_worktree` is true | thread_id, auto-generated branch name |
+| Settings `Clean up now` (`branching.worktrees.cleanup-now`) | WorktreeManager `cleanup_assistant_worktrees` (`handlers::git::worktree_cleanup_assistant`) | User clicks Clean up now (`cmd.git.worktree.cleanup_assistant`) with at least one Workspace cleanup rule enabled | repo_id, permission_snapshot_id → recheck enabled rules & W.7/W.8 protections → removed, kept, unlinked, receipt_ref |
 
 Retired 2026-11-05 (DL-335): the former `Chat dropdown Bind Existing` → WorktreeManager `list_worktrees` row (open a bind dialog, return the unbound worktree list) is removed and is not wired. UCC-058 says Bind Existing must not be exposed as `cmd.chat.worktree.bind_existing`, and assistant-chat-design W.17 keeps Bind Existing out of the MVP; no surface offers it.
 

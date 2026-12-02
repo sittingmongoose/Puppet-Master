@@ -538,7 +538,7 @@ Canonical Gemini usage/source expectations:
 
 ContractRef: ContractName:Plans/usage-feature.md, ContractName:Plans/FinalGUISpec.md, ContractName:Plans/rewrite-tie-in-memo.md
 
-Priority, GUI ordering, and stickiness rules:
+Before priority ranking, a new run with no provider default and no explicit account choice waits for the person to pick, even with eligible accounts. For admitted runs, priority, GUI ordering, and stickiness rules apply:
 - lower numeric priority wins (`1` before `2` before `3`)
 - prefer the current effective account if it remains healthy enough
 - otherwise choose the highest-priority eligible account inside the highest-ranked viable auth surface
@@ -636,8 +636,8 @@ Provider settings MUST expose account lifecycle controls in a consistent locatio
 Required flows:
 - **Add account:** `Settings -> Providers -> [Provider] -> Add Account`.
 - **Edit account:** allow `display_name` changes and credential rotation; rotating a credential MUST trigger the provider's re-auth or revalidation flow before the updated row returns to `Ready`.
-- **Remove account/profile:** present a confirmation dialog with `Remove from PM only` and `Remove and archive PM-managed data` choices. Both choices remove the account/profile record and reassign any threads or defaults pointing at that account/profile; only the archive choice captures PM-managed artifacts first.
-- **Default account:** each provider has exactly one default account. PM uses that default whenever no explicit account selection is made by policy, role, or manual override.
+- **Remove account/profile:** present a confirmation dialog with `Remove from PM only` and `Remove and archive PM-managed data` choices. Both choices remove the account/profile record and reassign live references when an eligible replacement is selected or clear them when none exists, preserving historical run identity; only the archive choice captures PM-managed artifacts first.
+- **Default account:** Amended 2026-12-01 (DL-2612): each provider may have at most one default account. PM uses the default when policy, role, or manual override makes no explicit selection. If the provider has no default, new runs on it wait for the person to pick an account.
 
 Registration rules:
 - account creation mints a stable `account_id` as a ULID.
@@ -3152,7 +3152,7 @@ plan_unit_id: MA-036
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Multi-Account.md
-canonical_text: Priority, GUI ordering, and stickiness rules use lower numeric priority first, prefer the current effective
+canonical_text: A new run waits for an explicit account choice when the provider has no default. After admission, priority, GUI ordering, and stickiness rules use lower numeric priority first, prefer the current effective
   account when healthy enough, otherwise choose the highest-priority eligible account inside the highest-ranked viable
   auth surface, and avoid bouncing back to a recovered higher-priority account unless policy and health justify it.
 gui_related: true

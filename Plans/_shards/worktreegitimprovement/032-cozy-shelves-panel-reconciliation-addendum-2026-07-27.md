@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5403-L5663
+Source lines: L5403-L5666
 
-Source SHA256: `c2ddab928a242660ba6faa69d6e17ad63fd87a678f5114d0f0d903019c2a5798`
+Source SHA256: `0d57c33889921984a9efc5d6d813e8b97b508581cb834729a21ad2639cb0aceb`
 
 ---
 
@@ -180,7 +180,10 @@ status: accepted
 owner_doc: Plans/WorktreeGitImprovement.md
 canonical_text: >-
   cmd.git.worktree.remove follows a graduated escalation ladder. A clean, unowned worktree removes after a single
-  confirmation. A dirty worktree requires a confirmation that previews the dirty paths before removal. A run-owned or
+  confirmation. At the common removal step, keep a detached checkout until its HEAD is reachable from a surviving
+  durable ref. Recheck before removal, including for Doctor, uninstall and enabled assistant cleanup rules.
+  Automatic cleanup skips dirty worktrees. Manual dirty removal requires explicit acceptance of the loss after
+  the dirty-path preview. A run-owned or
   blocked_preserved worktree is not removable through the normal flow: the row presents the blocked_preserved posture
   with an explicit owner reference, and removal requires the recorded override policy with a double confirmation that
   names the owner and the consequence. The main worktree is never removable at any ladder step. All confirmations

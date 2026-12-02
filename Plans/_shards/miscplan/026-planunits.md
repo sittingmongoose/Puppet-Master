@@ -2,9 +2,9 @@
 
 Source: `Plans/MiscPlan.md`
 
-Source lines: L1381-L6366
+Source lines: L1383-L6369
 
-Source SHA256: `419fadb04a7ecd8b7a500791324a901641eb5c703af7ee57f17f9a69e358d5ca`
+Source SHA256: `476dc3df9dfe588e60bb3f4b154844c7245c6a20922b529b8fd50a6825fb6d32`
 
 ---
 
@@ -326,7 +326,8 @@ plan_unit_id: M-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Assistant-owned worktrees identified by owner_thread_id are persistent by default; chat header Remove, thread delete, Source Control row Remove, Doctor orphan cleanup, app uninstall, and completed-thread behavior each have explicit cleanup semantics and confirmations.
+canonical_text: |-
+  Amended 2026-12-01 (DL-2612). Assistant-owned worktrees identified by owner_thread_id are persistent by default. The earlier branching.assistant_worktree_cleanup_default enum is read through the W.5 boolean migration. Thread delete offers to keep or remove the worktree. The chat header Remove, Source Control row Remove, Doctor orphan cleanup and app uninstall remove worktrees only when the person asks. The four optional rules remove an assistant worktree after its thread is deleted, after its pull request merges, when its thread is settled or archived with no new commits, or after N days of inactivity. All start off. Automatic cleanup skips worktrees with uncommitted edits, running work or an open terminal. Cleanup always keeps the branch and its commits. Clean up now applies the enabled rules with the same safeguards.
 gui_related: true
 gui_classification_reason: The unit covers user-visible cleanup configuration, confirmation, tooltip, or interaction behavior.
 split_recommended: true

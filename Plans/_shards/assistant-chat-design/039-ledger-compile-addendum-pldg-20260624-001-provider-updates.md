@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L2996-L3638
+Source lines: L2997-L3634
 
-Source SHA256: `a7df66759d4e40b8fc92a318a3fad4efe814c8a7220dc486f946850a931eb569`
+Source SHA256: `59d99ac9545762201c7e6e25f5e14b7c4b1fd593370ef33de8c002bb0578a361`
 
 ---
 
@@ -184,7 +184,7 @@ ContractRef: ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/st
 7. On failure: dialog stays open with inline error (e.g. "Branch already exists", "Git error: ..."); retry or cancel
 8. Thread selector icon appears immediately on binding
 
-Worktree creation and removal entrypoints are always user-initiated (chat header dropdown, slash command, or Source Control action) or system-initiated through the auto-create setting. The AI agent never invokes worktree creation or removal as a direct tool call.
+Creation uses the existing user actions (chat header dropdown, slash command, or Source Control action) or auto-create setting. Removal uses the chat header dropdown, slash command, Source Control action, chat-delete confirmation, requested Doctor orphan cleanup or requested uninstall cleanup, or one of the four enabled W.7 rules (including Clean up now). AI agents never initiate removal directly.
 
 **Branch name collision in create dialog:** Warning in dialog: "Branch '{name}' already exists. Creating a worktree on the same branch as another worktree may cause interference." Buttons: "Create Anyway" (proceeds) / "Use Different Branch" (clears field, focuses input). Advisory only.
 
@@ -226,7 +226,7 @@ Title-less threads keep the temporary branch name `assistant/thread-{short_id}` 
 | Setting key (redb) | Type | Default | UI label | Description |
 |-----|------|---------|----------|-------------|
 | `config:project:{pid}:branching.assistant_auto_worktree` | bool | `false` | "Auto-create worktree for new assistant threads" | When true, new threads auto-create a worktree |
-| `config:project:{pid}:branching.assistant_worktree_cleanup_default` | enum(`ask`, `keep`, `remove`) | `ask` | "When deleting a thread with a worktree" | Default cleanup behavior; `ask` shows modal |
+| `config:project:{pid}:branching.assistant_worktree_cleanup_default` | bool | `false` | "After a chat is deleted" | Read legacy `ask` and `keep` as false, `remove` as true. Write the boolean through `branching.worktrees.worktree-cleanup`. W.7 protects dirty and active worktrees for either value. |
 | `config:project:{pid}:branching.assistant_worktree_base_ref` | string | `""` (empty = use `base_branch`) | "Base branch for assistant worktrees" | Override base ref; empty inherits from branching.base_branch |
 | `config:project:{pid}:file_manager.worktree_follow_thread` | bool | `true` | "File manager follows active thread's worktree" | When true, file manager switches on thread focus |
 | `config:project:{pid}:branching.worktree_warning_threshold` | integer | `10` | "Worktree count warning threshold" | Show advisory toast when total worktrees exceed this count; 0 = disabled |
@@ -272,11 +272,7 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/storage-plan
 
 ### W.7 Cleanup flow (thread delete)
 
-**Cleanup-on-delete canon:** Cleanup choices are part of the existing thread-delete confirmation path, not an automatic completed-thread cleanup path. Delete first checks `thread_state:{thread_id}:worktree_binding`; when no binding exists, the standard delete confirmation applies, and when a binding exists, keep/remove behavior follows `branching.assistant_worktree_cleanup_default`. Keep unbinds the thread and leaves the worktree on disk, while remove unbinds and prunes the worktree through `WorktreeManager` after dirty/active-run safeguards.
-
-Thread worktree cleanup is scoped to thread delete, not archive/unarchive lifecycle changes. The extended delete confirmation presents `Keep worktree on disk` and `Remove worktree` choices; dirty worktrees include a dirty-check confirmation sublabel, the default choice is configured in Settings > Branching by `branching.assistant_worktree_cleanup_default`, and after cleanup action completes the system emits `chat.thread_worktree_unbound` with the appropriate `reason`.
-
-When the extended delete confirmation uses explicit button copy, `Delete and keep worktree` deletes the thread, unbinds it, and leaves the worktree on disk as orphaned/manual Source Control inventory. `Delete and remove worktree` deletes the thread, unbinds it, and prunes the worktree; if the worktree is dirty and the user chooses that destructive option, PM uses `git worktree remove --force <path>` plus `git branch -D <branch>` after the warning label has been shown.
+**Cleanup on delete.** Amended 2026-12-01 (DL-2612). Check `thread_state:{thread_id}:worktree_binding`. A chat without a binding uses the standard delete confirmation. Keeping a bound worktree unbinds it and leaves the folder in Source Control. Removing it unbinds and prunes the worktree through `WorktreeManager` after the dirty and active-run checks. Both choices keep the branch and its commits. The chat header Remove, Source Control row Remove, Doctor orphan cleanup and app uninstall remove worktrees only when the person asks. The four optional rules remove an assistant worktree after its thread is deleted, after its pull request merges, when its thread is settled or archived with no new commits, or after N days of inactivity. All start off. Automatic cleanup skips worktrees with uncommitted edits, running work or an open terminal. Cleanup always keeps the branch and its commits.
 
 Unbind has no dedicated undo in MVP: the worktree remains on disk as a manual worktree, and any future undo toast is post-MVP rather than part of the initial cleanup flow.
 
@@ -293,25 +289,24 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/storag
 1. User initiates thread delete
 2. System checks `thread_state:{thread_id}:worktree_binding`
 3. If no binding: standard delete confirmation, proceed normally
-4. If binding exists, check `branching.assistant_worktree_cleanup_default` setting:
-   - `ask` (default): show extended delete confirmation
-   - `keep`: standard confirmation; on confirm, silently unbind, keep worktree on disk
-   - `remove`: standard confirmation; on confirm, silently remove worktree if clean; if dirty, fall through to `ask` behavior
-5. **Extended delete confirmation (when `ask`):**
-   - Title: "Delete thread?"
-   - Body: "This thread is bound to worktree `assistant/fix-auth-bug`."
-   - If dirty: additional warning line: "This worktree has uncommitted changes."
-   - Button 1: "Delete and keep worktree" (secondary style)
-   - Button 2: "Delete and remove worktree" (destructive style; if dirty, label becomes "Delete and remove worktree (has changes)")
-   - Button 3: "Cancel" (tertiary style, default focus)
-6. Force-remove dirty worktree uses `git worktree remove --force <path>` + `git branch -D <branch>`
-7. After cleanup: `chat.thread_worktree_unbound` seglog event emitted with appropriate `reason`
+4. With a binding, offer the keep/remove prompt when **After a chat is deleted** is off (the default) or the worktree has uncommitted edits. When the rule is on and the person confirms thread deletion, remove only an eligible worktree. Keep the folder if another thread uses it, work is running or a terminal is open.
+5. Use the existing delete confirmation. Default focus is on **Delete chat, keep workspace**. Closing the dialog or pressing Esc cancels deletion.
+   - Title: `Delete this chat?`
+   - Body: This chat has its own workspace (`{branch}`). Your branch and commits are always kept, even if you remove the workspace folder.
+   - Show only for uncommitted edits: `This workspace has uncommitted edits that will be lost if you remove it.`
+   - Buttons: `Delete chat, keep workspace` and `Delete chat and workspace`.
+6. Only a person who chooses the destructive button after the dirty warning can force removal of that folder. Keep its branch and commits.
+7. Commit the unbinding and its `chat.thread_worktree_unbound` reason together. Policy-initiated removal under an enabled Workspace cleanup rule has no registered `reason` value yet (provenance: gap; gap_note: no registered unbind reason describes a policy-initiated removal; admitting one is an Event Authority request after S11).
+
+Before any removal, WorktreeManager rechecks ownership, running work, open terminals, local edits (including untracked files) and commit reachability. Automatic cleanup skips protected folders. Manual removal of local edits requires a folder-specific loss warning and explicit confirmation. If HEAD is detached, retain the folder until its commits are reachable from a surviving branch or other durable ref. If protection or reachability cannot be verified, keep the folder.
+
+Amended 2026-12-01 (DL-2612). The former delete labels and branch-deletion instruction are retained for lineage in ACD-344 and ACD-345.
 
 ### W.8 Merge-back flow
 
-When a thread reaches `completed` or `failed` status while it still has a bound worktree, Assistant Chat performs no automatic unbind or cleanup. The worktree remains available for Merge and PR creation; dirty completed or failed worktrees surface in Source Control with combined status such as `dirty · completed` or `dirty · failed`, while the thread selector keeps the standard worktree icon. Users release the worktree only through explicit thread delete cleanup or unbind, and completion may toast: "Thread completed. Worktree has uncommitted changes — merge or clean up when ready."
+When a thread reaches `completed` or `failed` status while it still has a bound worktree, Assistant Chat performs no automatic unbind or cleanup. The worktree remains available for Merge and PR creation; dirty completed or failed worktrees surface in Source Control with combined status such as `dirty · completed` or `dirty · failed`, while the thread selector keeps the standard worktree icon. Completion may toast: "Thread completed. Worktree has uncommitted changes — merge or clean up when ready."
 
-There is no auto-cleanup for `completed` or `failed` threads.
+Amended 2026-12-01 (DL-2612). Completion or failure alone does not trigger cleanup. An enabled Workspace cleanup rule may later remove an eligible worktree. For the settled-or-archived rule, require the current verified archived state from `chat.thread_archived` (Chat's closed lifecycle has `archive` and `unarchive`, with no explicit settle action yet). **Open owner item (Chat explicit settlement):** the settled-only cleanup case is unavailable until Chat defines an explicit settle action and a durable settlement record; only a verified archive qualifies now (no new Chat action or event is added here). Completion, failure, suspension, elapsed time, and a finished turn alone do not prove settlement. Require the current worktree HEAD to be an ancestor of the repository’s resolved default-branch tip, including equality. Skip this rule when either verified archive evidence or default-branch ancestry cannot be established.
 
 **Four access paths (all equivalent in outcome):**
 
@@ -397,7 +392,7 @@ Modal: "Branch `assistant/{title}` has been merged into `{target}`."
 - "Remove worktree" — unbind + prune
 - "Cancel" — dismiss, worktree stays
 
-Default follows `branching.assistant_worktree_cleanup_default` setting.
+Default focus is on **Keep worktree** regardless of the chat-delete preference.
 
 **No undo for completed merge.** User can `git reset`/`git revert` via terminal or agent bash.
 
@@ -513,7 +508,7 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Executor_Pro
 | Event type | Fields | Description |
 |------------|--------|-------------|
 | `chat.thread_worktree_bound` | `thread_id`, `worktree_id`, `branch_name`, `worktree_path`, `binding_origin` (`manual` \| `auto_create`) | Thread bound to worktree |
-| `chat.thread_worktree_unbound` | `thread_id`, `worktree_id`, `reason` (`user_unbind`, `user_remove`, `thread_delete`, `path_missing`) | Thread unbound from worktree |
+| `chat.thread_worktree_unbound` | `thread_id`, `worktree_id`, `reason` (`user_unbind`, `user_remove`, `thread_delete`, `path_missing`) | Thread unbound from worktree (policy-initiated removal: provenance: gap; gap_note: no registered unbind reason describes a policy-initiated removal; admitting one is an Event Authority request after S11) |
 | `chat.thread_worktree_renamed` | `thread_id`, `worktree_id`, `old_branch_name`, `new_branch_name` | Branch renamed after title generation |
 | `chat.thread_worktree_create_failed` | `thread_id`, `error`, `binding_origin` | Worktree creation failed |
 | `chat.thread_worktree_merged` | `thread_id`, `worktree_id`, `branch_name`, `target_branch`, `strategy`, `result_commit_sha` | Worktree branch merged |
@@ -623,7 +618,7 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Execut
 
 **Chat header worktree button:** (AC-1) Button visible in all modes; (AC-2) Dropdown correct per binding state; (AC-3) Create dialog works; (AC-4) Unbind detaches without deleting; (AC-5) Remove detaches and prunes; (AC-6) Icon state updates reactively; (AC-7) Binding change applies next turn; (AC-8) Read-only during in-flight turn.
 
-**Settings:** (AC-9) Auto-create toggle works; (AC-10) Cleanup default controls modal; (AC-11) FM follow setting works; (AC-12) Settings persist across restart.
+**Settings:** (AC-9) Auto-create toggle works; (AC-10) The delete rule controls whether eligible workspace removal needs a separate choice on chat deletion; (AC-11) FM follow setting works; (AC-12) Settings persist across restart.
 
 **Thread selector icon:** (AC-13) Appears on bind; (AC-14) Disappears on unbind; (AC-15) Color reflects status; (AC-16) Tooltip shows info.
 

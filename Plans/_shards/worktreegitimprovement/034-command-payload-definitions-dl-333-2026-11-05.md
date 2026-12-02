@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5902-L7839
+Source lines: L5905-L7892
 
-Source SHA256: `c2ddab928a242660ba6faa69d6e17ad63fd87a678f5114d0f0d903019c2a5798`
+Source SHA256: `0d57c33889921984a9efc5d6d813e8b97b508581cb834729a21ad2639cb0aceb`
 
 ---
 
@@ -41,6 +41,7 @@ canonical_text: >-
   Plans/Decision_Log.md#DL-471, Q-ID7b decided by the owner: [cmd.git.worktree.repair], command_kind = "domain_action". conservatively mutation-capable; refuse handler_unavailable without mutation until its exact owner repair operation is admitted.
   Plans/Decision_Log.md#DL-471, Q-ID7b decided by the owner: [cmd.git.worktree.repair], disabled_reason_codes = ["blocked_state_required", "stale_projection", "permission_required"]. reuse the existing UCC-230 worktree state mappings and stale/permission fences.
   Plans/Decision_Log.md#DL-471, Q-ID7b decided by the owner: [cmd.git.worktree.repair], owner_request = "none". no fabricated owner request; return handler_unavailable until an admitted exact repair operation exists.
+  Amended 2026-12-01 (DL-2612): manual cmd.git.worktree.remove admits explicit folder-specific confirmed-loss removal (dirty_loss_confirmed = true after the W-078 dirty-path preview for the exact target_worktree_id, expected_path, and expected_branch), so dirty_worktree and untracked_files are not unconditional disabled states for manual remove; unconfirmed dirty dispatch, automatic dirty removal, changed targets (stale_projection), detached-HEAD reachability failures, and unresolved ownership or activity remain refused. The same block defines cmd.git.worktree.cleanup_assistant (UCC-054, UCC-055; command_kind = domain_action, response_kind = owner_operation, owner_request = none, disabled_reason_codes = [not_configured, permission_required, blocked_state_required, stale_projection]) for Settings Clean up now (branching.worktrees.cleanup-now), sweeping eligible assistant worktrees after rechecking enabled rules, W.7 protections, W.8 archive/ancestry evidence, and detached-HEAD reachability, keeping branches and commits, and returning WorktreeCleanupAssistantResultV1 {removed, kept, unlinked, receipt_ref}.
 gui_related: true
 gui_classification_reason: Defines the arguments of user-visible project-scope worktree commands (Worktrees rows, Review mode, destructive confirmations, lock actions).
 depends_on: [UCC-230, UCC-054, UCC-055, UCC-058, GI-041, W-007, W-075, W-077, W-078, W-082, W-084, CV-160, CS-066, UCC-145, DL-333, DL-341]
@@ -61,7 +62,7 @@ node_compile_hint: {mode: command_payload_definitions, create_worknodes: false, 
 source_lineage:
   - "T3 thread 1338d738-7bb4-47b2-852e-38a876cb8521, 2026-11-05T02:48:03Z: Jared's answer \"approve all\" to Q5"
   - "/mnt/Cursor/PuppetMaster-Evidence/closure-reaudit-20261104/owner-answers/q5/inventory.jsonl"
-preserved_exact_tokens: [cmd.git.worktree.list, cmd.git.worktree.select, cmd.git.worktree.open, cmd.git.worktree.compare, cmd.git.worktree.create, cmd.git.worktree.remove, cmd.git.worktree.prune, cmd.git.worktree.request_prune, cmd.git.worktree.reuse, cmd.git.worktree.recover, cmd.git.worktree.focus_lineage, cmd.git.worktree.release, cmd.git.worktree.lock, cmd.git.worktree.unlock, cmd.git.worktree.merge, cmd.git.worktree.open_topology, cmd.git.worktree.repair]
+preserved_exact_tokens: [cmd.git.worktree.list, cmd.git.worktree.select, cmd.git.worktree.open, cmd.git.worktree.compare, cmd.git.worktree.create, cmd.git.worktree.remove, cmd.git.worktree.prune, cmd.git.worktree.request_prune, cmd.git.worktree.cleanup_assistant, cmd.git.worktree.reuse, cmd.git.worktree.recover, cmd.git.worktree.focus_lineage, cmd.git.worktree.release, cmd.git.worktree.lock, cmd.git.worktree.unlock, cmd.git.worktree.merge, cmd.git.worktree.open_topology, cmd.git.worktree.repair]
 negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token (cmd.git.worktree.open_files, cmd.git.worktree.switch, cmd.chat.worktree.open_files, cmd.worktree.provision, cmd.worktree.release, retired cmd.git.worktree.open_other).
@@ -808,6 +809,19 @@ command_payload_definitions:
             and W-078 requires run-owned or blocked_preserved removal to go through "the recorded override policy"
             with a double confirmation (WorktreeGitImprovement.md:5464-5465). No field names the recorded override.
             Choice: a ref to the recorded override, present only on the override ladder step.
+        dirty_loss_confirmed:
+          type: boolean
+          required: false
+          default: none
+          provenance: canon
+          source: >-
+            Plans/WorktreeGitImprovement.md#W-078, Plans/assistant-chat-design.md#ACD-345, Plans/UI_Command_Catalog.md
+            section 2.5C (UCC-054/UCC-055), and Plans/Decision_Log.md#DL-2612: manual removal of a dirty worktree
+            (tracked edits or untracked files) is admitted only when dirty_loss_confirmed is true after the
+            folder-specific dirty-path preview for this exact target_worktree_id, expected_path, expected_branch, and
+            confirmation_text; automatic cleanup never sets this and always skips dirty worktrees; absent or false
+            refuses dirty removal with blocked_state_required, changed targets fail with stale_projection, and
+            detached-HEAD reachability failures or unresolved ownership/activity remain blocked_state_required.
       owner_request: none
       result:
         response: Plans/ui_command_response.schema.json
@@ -815,8 +829,6 @@ command_payload_definitions:
       error_codes: [invalid_args, permission_denied, blocked_state_required, stale_projection, handler_unavailable, internal_error]
       disabled_reason_codes: [not_configured, permission_required, blocked_state_required, stale_projection]
       owner_state_codes:
-        - {owner_state: dirty_worktree, code: blocked_state_required}
-        - {owner_state: untracked_files, code: blocked_state_required}
         - {owner_state: protected_branch, code: blocked_state_required}
         - {owner_state: missing_remote, code: not_configured}
         - {owner_state: permission_denied, code: permission_required}
@@ -844,16 +856,48 @@ command_payload_definitions:
         - key: disabled_reason_codes
           choice: [not_configured, permission_required, blocked_state_required, stale_projection]
           gap_note: >-
-            The Worktree Topology Commands disabled states dirty_worktree, untracked_files, protected_branch,
-            missing_remote, permission_denied and operation_in_progress (GitHub_Integration.md:2217) map through the
-            UCC-230 owner_state_code_map to blocked_state_required, not_configured and permission_required (DL-333
-            resolution 6). The choice is the rest: the W-077 locked refusal and the row's other preconditions
-            (UI_Command_Catalog.md:705) are blocked_state_required, git_available false is not_configured, and
-            stale_projection is the 2.0B clause. Canon conflict: W-078 lets a dirty worktree be removed after a
-            confirmation that previews the dirty paths (WorktreeGitImprovement.md:5463), while the row's precondition
-            worktree_clean (UI_Command_Catalog.md:705) and GI's dirty_worktree disabled state
-            (GitHub_Integration.md:2217) block it. The definition takes the
-            row and GI side, so a dirty worktree is blocked_state_required; the owner doc has not reconciled them.
+            The Worktree Topology Commands disabled states protected_branch, missing_remote, permission_denied, and
+            operation_in_progress (GitHub_Integration.md:2217) map through the UCC-230 owner_state_code_map to
+            blocked_state_required, not_configured, and permission_required (DL-333 resolution 6). Reconciled under
+            W-078, ACD-345, UCC-054/UCC-055, and DL-2612: dirty_worktree and untracked_files are not unconditional
+            disabled states for manual cmd.git.worktree.remove because the manual flow opens the folder-specific
+            dirty-path preview and admits explicit confirmed-loss removal (dirty_loss_confirmed: true); unconfirmed
+            dirty dispatch, automatic dirty removal, W-077 locks, active/blocked_preserved state without override,
+            detached-HEAD reachability failures, and unresolved ownership or activity remain blocked_state_required,
+            git_available false is not_configured, and changed targets or stale observations fail with
+            stale_projection.
+      aliases: []
+    - command_id: cmd.git.worktree.cleanup_assistant
+      ucc_units: [UCC-054, UCC-055]
+      command_kind: domain_action
+      response_kind: owner_operation
+      identity_exemptions:
+        - field: worktree_lifecycle_state
+          decision: DL-2612
+      args:
+        repo_id:
+          type: id
+          required: true
+          default: none
+          provenance: canon
+          source: "overlay UCC-054..UCC-055 required identity repo_id (always); UCC-230 envelope common optional repo_id restated required"
+        permission_snapshot_id:
+          type: id
+          required: true
+          default: none
+          provenance: canon
+          source: "Plans/WorktreeGitImprovement.md#W-084 and Plans/UI_Command_Catalog.md section 2.5C (UCC-054/UCC-055): fresh independent Permissions and FileSafe admission for the mutating cleanup sweep"
+      owner_request: none
+      result:
+        response: Plans/ui_command_response.schema.json
+        owner_result: local:WorktreeCleanupAssistantResultV1
+      error_codes: [invalid_args, permission_denied, blocked_state_required, stale_projection, handler_unavailable, internal_error]
+      disabled_reason_codes: [not_configured, permission_required, blocked_state_required, stale_projection]
+      owner_state_codes:
+        - {owner_state: dirty_worktree, code: blocked_state_required}
+        - {owner_state: untracked_files, code: blocked_state_required}
+        - {owner_state: permission_denied, code: permission_required}
+        - {owner_state: operation_in_progress, code: blocked_state_required}
       aliases: []
     - command_id: cmd.git.worktree.prune
       ucc_units: [UCC-054, UCC-055]
@@ -1916,6 +1960,12 @@ command_payload_definitions:
     WorktreeRemoveResultV1:
       fields:
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "dispatch receipt (catalog.git_worktree_remove)"}
+    WorktreeCleanupAssistantResultV1:
+      fields:
+        removed: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of eligible assistant worktree folders removed while preserving branches and commits"}
+        kept: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of assistant worktrees kept because no enabled rule matched or a W.7/W.8 protection applied"}
+        unlinked: {type: integer, required: true, default: none, constraints: {minimum: 0}, provenance: canon, source: "Plans/Settings_System.md Workspace cleanup Clean up now result count and Plans/Decision_Log.md#DL-2612: number of unlinked worktree folders left alone for Source Control or Doctor review"}
+        receipt_ref: {type: ref, required: true, default: none, provenance: canon, source: "Plans/WorktreeGitImprovement.md#W-095 and Plans/Wiring_Matrix.production.json catalog.git_worktree_cleanup_assistant: dispatch receipt for the cleanup sweep"}
     WorktreePruneResultV1:
       fields:
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "dispatch receipt (catalog.git_worktree_prune)"}

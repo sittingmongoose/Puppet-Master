@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L8912-L11046
+Source lines: L8930-L11075
 
-Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
+Source SHA256: `654d2b375cd667c120a03ec72e6cd64ae8c3d992861f726590fa951303c8491f`
 
 ---
 
@@ -345,6 +345,10 @@ command_payload_definition_map:
         evidence:
           doc: Plans/UI_Command_Catalog.md
           quote: '`cmd.git.worktree.prune` | Prune Worktree | Prunes eligible stale worktree metadata'
+      - command_id: cmd.git.worktree.cleanup_assistant
+        evidence:
+          doc: Plans/UI_Command_Catalog.md
+          quote: '`cmd.git.worktree.cleanup_assistant` | Clean Up Assistant Worktrees | Sweeps eligible assistant worktrees in the repository'
       - command_id: cmd.git.worktree.recover
         evidence:
           doc: Plans/UI_Command_Catalog.md
@@ -640,11 +644,12 @@ command_payload_definition_map:
   - unit: UCC-055
     adds: []
     covers:
+    - cmd.git.worktree.cleanup_assistant
     - cmd.git.worktree.prune
     - cmd.git.worktree.recover
     - cmd.git.worktree.remove
     - cmd.git.worktree.reuse
-    basis: Covers cmd.git.worktree.remove, prune and reuse (its tokens) and recover (recovery); no new command.
+    basis: Covers cmd.git.worktree.remove, prune, cleanup_assistant, and reuse (its tokens) and recover (recovery); no new command.
   - unit: UCC-059
     adds: []
     covers:
@@ -2071,6 +2076,12 @@ command_payload_definition_map:
     decision: DL-333
     reason: 'Q5 resolution 8: cmd.chat.new runs before a thread exists (thread_id is minted when the first user
       message commits); it carries draft identity (ChatNewRequestScopeV2).'
+  - command_id: cmd.git.worktree.cleanup_assistant
+    field: worktree_lifecycle_state
+    decision: DL-2612
+    reason: 'TS-CON4: cmd.git.worktree.cleanup_assistant sweeps all eligible assistant worktrees in the repository rather
+      than mutating one pre-selected worktree; WorktreeManager rechecks each candidate worktree lifecycle, current
+      binding, enabled Workspace cleanup rules, W.7 protections, and detached-HEAD reachability before removing it.'
   - command_id: cmd.runtime.approve
     field: allowed_action_id
     decision: DL-341

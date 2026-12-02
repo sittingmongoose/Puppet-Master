@@ -1,5 +1,15 @@
 {
   "$defs": {
+    "run_generation_admission": {
+      "description": "Producer-side pre-dispatch admission rule for a new run, applied before dispatch and before the run.started append. It is not the registered run.started wire contract: the registered root wire schema is unchanged, historical reads use it, and this rule adds no event family and no refusal code.",
+      "allOf": [
+        { "$ref": "#" },
+        {
+          "if": { "properties": { "effective_mode_overlay": { "const": "interview" } } },
+          "then": { "properties": { "runtime_mode": { "const": "regular" }, "requested_runtime_mode": { "const": "regular" } } }
+        }
+      ]
+    },
     "run_started_1_0_0_compatibility_reader": {
       "$id": "https://puppetmaster.local/schemas/event_payloads/run_started/1.0.0",
       "$schema": "https://json-schema.org/draft/2020-12/schema",

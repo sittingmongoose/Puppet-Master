@@ -2011,7 +2011,11 @@ def verify() -> tuple[list[str], dict[str, Any]]:
         # (1337 -> 1338) for the exact Settings generated-media route Verify action.
         # 2026-11-30 thin-spec TS-Q6: +1 production-intent row (1338 -> 1339),
         # catalog.backup_history_complete for the minted cmd.backup.history.complete.
-        "production_wiring_entry_count": 1339,
+        # 2026-12-01 DL-2612 / TS-CON4: +1 production-intent row (1339 -> 1340),
+        # catalog.git_worktree_cleanup_assistant for cmd.git.worktree.cleanup_assistant
+        # (Settings branching.worktrees.cleanup-now Clean up now sweep). No Touch row,
+        # profile, alias, exclusion, native handler or proof is added.
+        "production_wiring_entry_count": 1340,
     }
     observed_resolved_denominators = {
         "row_count": len(rows),

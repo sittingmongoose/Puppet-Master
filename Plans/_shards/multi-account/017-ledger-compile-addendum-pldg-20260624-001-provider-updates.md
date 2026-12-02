@@ -4,7 +4,7 @@ Source: `Plans/Multi-Account.md`
 
 Source lines: L844-L4895
 
-Source SHA256: `e73c57efe8a7d8329ac0168f3b45ee97b98e137cb9936d9b32cb724d5706159c`
+Source SHA256: `91d711454bc3c5d272634cc602a65efca0d4a4421bf5832668042004ad3670c6`
 
 ---
 
@@ -2319,7 +2319,7 @@ plan_unit_id: MA-036
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Multi-Account.md
-canonical_text: Priority, GUI ordering, and stickiness rules use lower numeric priority first, prefer the current effective
+canonical_text: A new run waits for an explicit account choice when the provider has no default. After admission, priority, GUI ordering, and stickiness rules use lower numeric priority first, prefer the current effective
   account when healthy enough, otherwise choose the highest-priority eligible account inside the highest-ranked viable
   auth surface, and avoid bouncing back to a recovered higher-priority account unless policy and health justify it.
 gui_related: true
