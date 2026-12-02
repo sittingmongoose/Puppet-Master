@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L31400-L32309
 
-Source SHA256: `7a3dbee83046020c6a78c0c70aefb32fe7d25c9a17883ebc8e2903b9c0ba74d7`
+Source SHA256: `9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6`
 
 ---
 
@@ -164,7 +164,7 @@ acceptance_criteria:
 - "Historical presentation (F3-432): 12 category chips render, one per registry category, and a chip shows an attention dot exactly when its category contains a setting with non-ok derived status."
 - "Historical presentation (F3-432): Activating a chip opens the category bloom modal with a morph from the chip; reduced motion opens the modal without the morph."
 - "Historical presentation (F3-432): The bloom lists simple-tier rows first with a Show N advanced expander that reveals the category's advanced-tier rows in place."
-- "Per-category Reset is two-step: first activation arms confirmation, a second activation within the confirmation timeout performs the reset, and timeout expiry disarms without resetting."
+- "Historical presentation (F3-432): The bloom's first per-category Reset activation arms confirmation, a second activation within the confirmation timeout performs the reset, and timeout expiry disarms without resetting."
 - "Historical presentation (F3-432): open(category, focusSettingId) opens the category bloom, scrolls the focused row into view, and flash-highlights it."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
@@ -282,7 +282,7 @@ depends_on: [F3-432, F3-444]
 unblocks: []
 acceptance_criteria:
 - "User edits append settings to a most-recent-first deduplicated Recents list capped at 8, persisted at settings_recents:v1; re-editing a listed setting moves it to the front."
-- "A fresh profile starts with an empty Recents shelf; the concept's seeded theme and ui-scale recents rows are not promoted as defaults."
+- "A fresh profile starts with an empty Recents list; the concept's seeded theme and ui-scale recents rows are not promoted as defaults."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -356,8 +356,8 @@ unblocks: []
 acceptance_criteria:
 - "Suggested candidates merge exactly three layers: registry curated flags (24 curated at promotion, ranked by inventory order), available-but-default context signals from the F3-435 status publishers plus project capability detection, and related_features usage signals from local per-project rolling 30-day feature-usage counters."
 - "Ranking is deterministic: layer weights context 300, usage 200, curated 100, plus a usage-recency bonus of 0-50 scaled by days since last use and a curation-rank tiebreak, stable-sorted and capped at 12."
-- "Dedupe precedence Fix These over Recents over Suggested leaves each setting on exactly one shelf, and per-card dismissals persist at settings_suggestions_dismissed:v1 with 90-day expiry, project-scoped when the driving signal was project-scoped and global otherwise."
-- "The service refreshes debounced on settings surface open, subsystem status change, and project switch; empty context and usage layers fall back to the curated baseline only, all-empty layers hide the shelf, and the service collects no telemetry and makes no network calls."
+- "Dedupe precedence Fix These over Recents over Suggested places each included setting in exactly one result list. Dismissals persist at settings_suggestions_dismissed:v1 with 90-day expiry, project-scoped when the driving signal was project-scoped and global otherwise."
+- "The service refreshes debounced on settings surface open, subsystem status change, and project switch; empty context and usage layers fall back to the curated baseline only, three empty layers produce no suggestions, and the service collects no telemetry and makes no network calls."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"

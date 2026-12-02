@@ -11080,7 +11080,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "7a3dbee83046020c6a78c0c70aefb32fe7d25c9a17883ebc8e2903b9c0ba74d7",
+      "sha256": "9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -25334,7 +25334,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T17:30:35Z",
+  "generated_at_utc": "2026-12-02T17:49:29Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
