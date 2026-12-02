@@ -166330,7 +166330,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T22:50:42Z",
+  "generated_at_utc": "2026-12-02T23:05:25Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -291343,8 +291343,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 6132,
-        "line": 6134,
+        "heading_line": 6133,
+        "line": 6135,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291360,8 +291360,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6186,
-        "line": 6188,
+        "heading_line": 6187,
+        "line": 6189,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291377,8 +291377,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6244,
-        "line": 6246,
+        "heading_line": 6245,
+        "line": 6247,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291394,8 +291394,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6291,
-        "line": 6293,
+        "heading_line": 6292,
+        "line": 6294,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",

@@ -5364,12 +5364,12 @@ canonical_text: >-
   surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver, and the journey is accepted
   after it. The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
-  a refactor, passes on the unchanged build and fails on a copy broken on purpose. The journey can pass only after all
-  of the units it crosses are built, so it is part of no individual unit's completion. It is replayed independently
-  before the feature is done, as PWIZ-125 requires. If compilation splits the work of a feature that the plan put in
-  one unit across more than one compiled unit, that feature needs a journey under this rule, written and accepted
-  before those units are built. Plans/Plan_To_Node_Compilation.md owns adding that journey and how every journey is
-  bound to compiled units of work.
+  a refactor, passes on the unchanged build and fails on a copy broken on purpose. The journey counts for the feature
+  only on a run against the build that joins all of the units it crosses, so it is part of no individual unit's
+  completion. That run is the independent replay PWIZ-125 requires before the feature is done. If compilation splits
+  the work of a feature that the plan put in one unit across more than one compiled unit, that feature needs a journey
+  under this rule, written and accepted before those units are built. Plans/Plan_To_Node_Compilation.md owns adding
+  that journey and how every journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
@@ -5641,14 +5641,14 @@ canonical_text: >-
   file read in a drawing path, and for strict compiler and type-checker settings. It applies the project's effective
   comment rule from PWIZ-121, with the comment check on unless the user turned the rule off for the project.
 
-  Each unit of work names the place it owns: its feature folder where the layout applies, and otherwise the existing
-  directory or files it changes, with no new folders. A unit that must cross a wall says so, and the plan records the
-  decision and its reason. A new product's first unit sets up the layout and, unless the user turned the comment rule
-  off, the comment check. In an existing product, the layout applies only to new features and features the work
-  touches. Old code moves only in a unit of its own, planned when a failing example shows why. A folder alone proves
-  nothing about speed. Measure any claim that something got faster as PWIZ-120 specifies. The gates for user projects
-  in Plans/Progression_Gates.md own the checks that enforce the walls. The Planning Wizard records the layout those
-  checks enforce.
+  Each unit of work names the place it owns: its feature folder where the layout applies, and otherwise the
+  directories or files it changes or creates. Where the layout does not apply, the plan adds no folder for the
+  layout's sake. A unit that must cross a wall says so, and the plan records the decision and its reason. A new
+  product's first unit sets up the layout and, unless the user turned the comment rule off, the comment check. In an
+  existing product, the layout applies only to new features and features the work touches. Old code moves only in a
+  unit of its own, planned when a failing example shows why. A folder alone proves nothing about speed. Measure any
+  claim that something got faster as PWIZ-120 specifies. The gates for user projects in Plans/Progression_Gates.md own
+  the checks that enforce the walls. The Planning Wizard records the layout those checks enforce.
 gui_related: false
 gui_classification_reason: The layout is planning output shown in the existing plan review; the only user question uses the existing plain decision cards.
 depends_on: [DL-2615, PWIZ-008, PWIZ-115]
@@ -5658,7 +5658,7 @@ acceptance_criteria:
   - "Where the layout applies, the plan names each feature's folder and its registration, with a build failure and message for a missing piece or a name used twice where features are found by reserved file names, the walls and what they protect, one writer per piece of saved or shared state, the shared place for shared types, the hot paths with a check banning the slow things the language lets it catch there, strict compiler and type-checker settings and the project's effective comment rule."
   - "Each wall in the plan names one crossing example that must fail and one legal neighbour that must pass, and each action whose handler must run away from the drawing part has a check that observes where its handler ran."
   - "In an existing product the layout covers only new and touched features, and old code moves only in a unit of its own with a failing example."
-  - "Every unit of work names the place it owns: its feature folder where the layout applies, otherwise the existing directory or files it changes."
+  - "Every unit of work names the place it owns: its feature folder where the layout applies, otherwise the directories or files it changes or creates."
   - "The user is asked at most whether a named part must stay fast, and only when the evidence cannot tell; never about the layout."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6058,11 +6058,12 @@ canonical_text: >-
   Result and Second look without reading the code or using an observed outcome. The check must be able to fail when
   the behaviour is wrong. Having no check is better than having one that cannot fail. The plan gives these rules with
   the acceptance items, so whoever writes a check writes it to pass them. Each check is accepted before the unit it
-  proves is built. On a surface that needs a driver unit under PWIZ-117, the checks that use the driver are accepted
-  after that unit has proved it. The recording recipe for screen work and any journey checks are accepted with the
-  other checks. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A replacement, or any
-  change that alters what an accepted check proves, including a change to a harness or helper it runs through, goes
-  through the same acceptance.
+  proves is built. This includes the driver unit's own checks under PWIZ-117, which prove the driver inside that unit.
+  On a surface that needs a driver unit, the checks of other units that use the driver, including a journey, are
+  accepted after the driver unit has proved it. The recording recipe for screen work and any journey checks are
+  accepted with the other checks. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
+  replacement, or any change that alters what an accepted check proves, including a change to a harness or helper it
+  runs through, goes through the same acceptance.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where
   the item promises saved state, write through the API and read the saved state back. Where it promises a result that
@@ -6099,7 +6100,7 @@ acceptance_criteria:
   - "Every acceptance item records whether its behaviour changes or must stay the same and has exactly one check, which carries the item's id."
   - "For each acceptance item the plan records the check's id from the item's id, the surface the item's Action names, the inputs, the expected result from its Result and Second look, and the evidence the check must leave."
   - "The plan states that a changes item's check fails first on the unchanged build for the right reason, that on a new surface the driver unit comes first and every other check first shows the driver reaches the target, and that a stays-the-same item's check passes on the unchanged build and fails on a copy broken on purpose, before the change is built and both Result and Second look are verified."
-  - "The plan states the rules a check is accepted by before the unit it proves is built, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; checks that use a driver unit's driver are accepted after that unit has proved it; recording recipes and journey checks are accepted with the others, and a replacement or any change to what an accepted check proves goes through the same acceptance."
+  - "The plan states the rules a check is accepted by before the unit it proves is built, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; a driver unit's own checks are accepted before that unit is built, and checks of other units that use its driver, including a journey, after that unit has proved it; recording recipes and journey checks are accepted with the others, and a replacement or any change to what an accepted check proves goes through the same acceptance."
   - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes frame sheets of every frame; a view kept outside automation on purpose, such as a protected sign-in window, is never driven or filmed, and its handoff and return are filmed instead; a fresh session that did not build the unit runs the recipe unchanged, and a recipe that only films is refused."
   - "No item a user can see is planned with a check that only looks inside the code or uses a stand-in for the thing under test."
   - "A back-end item that promises saved state is checked by writing through the public API and reading the saved state back, and one that promises a result the product does not save is checked through that API."
