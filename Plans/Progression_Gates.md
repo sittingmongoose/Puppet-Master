@@ -3716,10 +3716,11 @@ canonical_text: >-
   run-gates result supplies no result for this gate.
 
   The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
-  the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. Where the
-  plan has no applicable layout or no journey for the feature, the corresponding check can pass by verifying the
-  plan's reason. This records that no wall check or replay was required and claims no test run. An applicable check
-  that could not run remains a blocking non-pass.
+  the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
+  corresponding check can pass as inapplicable if the Verifier confirms and records that the plan declines the
+  layout, the feature has no journey, or the accepted compile assigns that feature's journey binding to a different
+  WorkNode. This records no test run. An applicable check that could not run remains a blocking non-pass for normal
+  progression.
 
   1. Wall check. Apply PWIZ-118's recorded layout, limited to new and touched features in an existing project. An
   import from the shared place passes. An import directly across the wall or passed along through a re-export fails,
@@ -3729,14 +3730,17 @@ canonical_text: >-
   still loads. A handful of scripts or simple command-line tool for which the plan declines the layout gets no wall
   machinery.
 
-  2. Independent replay. For a feature with a PWIZ-114 journey, a fresh Verifier session that built none of the
-  feature's units runs PWIZ-125's replay after the builders finish. It uses the joined build and covers the plan's
-  relevant roles, failure paths, retries and timing, or the journey's own action, result and second look when the
-  plan names none. The feature summary records when the fresh session used the same model because only one model was
+  2. Independent replay. Run PWIZ-125's independent replay on the single WorkNode that carries the PWIZ-114
+  feature journey's compiled check binding under Plans/Plan_To_Node_Compilation.md. A fresh Verifier session that
+  built none of the feature's units runs it on that WorkNode's final build after the builders finish and the
+  completed outputs of all sibling WorkNodes of that feature are joined. The TestRunReceipt identifies the journey
+  check, the final build and every joined sibling output. Cover the plan's relevant roles, failure paths, retries
+  and timing, or the journey's own action, result and second look when the plan names none. The feature summary records when the fresh session used the same model because only one model was
   available. Author self-checks and green unit checks alone cannot pass. If a required capability is truly absent,
-  record ATS-004's test capability blocker and the non-terminal blocked result under ATS-027. The exact
-  user-approved exception route in ATS-005 remains available as PWIZ-117 and PWIZ-125 specify. The exception never
-  supplies a passing receipt or a passing replay.
+  record ATS-004's test capability blocker and the non-terminal blocked result under ATS-027, and keep both for
+  normal progression. An exact ATS-005 exception, as PWIZ-117 and PWIZ-125 specify, may settle the affected work
+  only through the owning exception path and supplies no passing receipt, passing replay or ordinary verified
+  transition.
 
   3. Diff audit. Deterministically check every builder change before accepting test receipts. Fail an edit to a
   protected test harness or helper, an assertion weakened or skipped, an error check disabled, or a new silencing

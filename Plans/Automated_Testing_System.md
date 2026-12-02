@@ -16764,10 +16764,15 @@ status: accepted
 owner_doc: Plans/Automated_Testing_System.md
 canonical_text: >-
   Use the ATS-001 test result owner and the ATS-026 TestRunReceipt under ATS-027. Every user-facing rollup
-  keeps failed, cancelled, inconclusive and skipped distinct, from WorkNode to feature to summary. A missing
-  required capability follows ATS-402 and the ATS-004 blocker path. The WorkNode stays blocked unless the
-  exact user-approved exception described in ATS-402 applies. Report that completion as
-  completed_with_approved_verification_exception while keeping the unrun check out of passing results.
+  keeps failed, cancelled, inconclusive and skipped distinct, from WorkNode to feature to summary. Carry the
+  canonical ATS-026 receipt with its ATS-027 status through the Executor handoff and all result projections.
+  Before enabling this route, its companion must bind that canonical receipt or a lossless reference to it and
+  prove that cancelled and inconclusive survive the handoff separately. A missing required capability follows
+  ATS-402 and the ATS-004 blocker path, which keeps the WorkNode blocked. Keep the check and ordinary WorkNode verification non-passing. When a
+  valid ATS-005 testing_policy_override names the exact affected work and the owning exception path records its
+  completion, project completed_with_approved_verification_exception as the separate completion disposition in
+  the WorkNode, feature and summary. Preserve the actual check status and exclude the unrun check from every
+  passed count.
   EP-101 owns the Executor intake and EP-012 owns the verified transition. The user-project gate uses these
   results under PG-062.
 
@@ -16784,7 +16789,7 @@ gui_classification_reason: Defines reporting semantics across existing user-faci
 depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128]
 unblocks: []
 acceptance_criteria:
-  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with the exact user-approved exception recorded for that check: the WorkNode, feature and summary report completed_with_approved_verification_exception, and the unrun check appears in no passing result or total."
+  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The recorded exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength."
   - "Produce failed, skipped, cancelled and inconclusive checks in one build. Each status stays distinct in the WorkNode, feature and user summary, and none counts as passed."
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
