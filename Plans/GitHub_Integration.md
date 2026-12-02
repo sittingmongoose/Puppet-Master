@@ -2149,7 +2149,7 @@ A local snapshot mismatch, an untracked path becoming tracked, or a conflict sta
 | Field | Type | Rule |
 | --- | --- | --- |
 | `request_id`, `graph_patch_id` | `identity_id` | required; match the request |
-| `state` | enum `validated` \| `applied` \| `rejected` \| `rolled_back` \| `superseded` \| `abandoned` (the Contracts_V0 `graph_patch` states after `requested`) | required; `rolled_back` and `superseded` are reached only from `applied`; `abandoned` is reached only from `requested` or `validated`, when the owning work is cancelled |
+| `state` | enum `validated` \| `applied` \| `rejected` \| `rolled_back` \| `superseded` \| `abandoned` (the Contracts_V0 `graph_patch` states after `requested`) | required; `rolled_back` and `superseded` are reached only from `applied`; `abandoned` is reached only from `requested` or `validated`, when the owning work is cancelled or abandoned (Contracts_V0 CV-315) |
 | `applied` | boolean | required; true only when `state` is `applied` |
 | `resulting_generation_id` | `identity_id` | required when `state` is `applied` |
 | `decision_ref` | string | required for `applied`, `rejected`, `rolled_back` and `superseded` (Contracts_V0 CV-315: `applied -> rolled_back\|superseded` only with a decision and transition report) |
