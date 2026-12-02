@@ -2,9 +2,9 @@
 
 Source: `Plans/Document_Packaging_Policy.md`
 
-Source lines: L352-L1729
+Source lines: L352-L1730
 
-Source SHA256: `c70b4b215f421cf69ac503698088fb46278c038f80df19f94d50ae87d6bd77bd`
+Source SHA256: `627dd78cf22d4e949f61ba7f976a13154d52a96d75d1385ca52cf67126eb39de`
 
 ---
 
@@ -638,7 +638,7 @@ plan_unit_id: DPP-015
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Document_Packaging_Policy.md
-canonical_text: 'Attention and blocked-state evidence remains scoped: a project can be background_active with attention_required without being globally blocked, and blocked_episode does not expand the policy into a blocked-episode-shaped payload family.'
+canonical_text: 'Attention and blocked-state evidence remains scoped: a project can be running with needs_attention without being globally blocked, and blocked_episode does not expand the policy into a blocked-episode-shaped payload family.'
 gui_related: false
 gui_classification_reason: This unit defines backend/governance packaging behavior, not GUI presentation.
 split_recommended: false
@@ -668,8 +668,9 @@ preserved_exact_tokens:
 - blocked_episode
 - blocked-episode-shaped
 negative_constraints:
-- Attention_required must not collapse every attention reason into globally blocked state.
-compatibility_only_notes: []
+- Needs_attention must not collapse every attention reason into globally blocked state.
+compatibility_only_notes:
+- "The tokens background_active and attention_required are retired project-summary vocabulary since 2026-12-01 (CEN3, DL-2610); activity and urgency use the doing-words, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:

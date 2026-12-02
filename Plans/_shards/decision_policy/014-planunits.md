@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Policy.md`
 
-Source lines: L786-L3620
+Source lines: L786-L3621
 
-Source SHA256: `79c1701509e6333d3470add092021dbf424a6992e9cae2ce874abfc7a555a58a`
+Source SHA256: `a0ef1e3fb7cea2a0857a5bcb8214bdd705294382addb61f4605e973f5b3da63c`
 
 ---
 
@@ -1307,15 +1307,16 @@ canonical_text: >-
   Persistent stores, including seglog, redb, Tantivy indexes, payload pack
   files (SP-337), the Parquet archive (SP-341) and render-page stores (SP-338),
   must not contain tokens, passwords, API keys, OAuth refresh tokens,
-  credentials, or other secrets; tokens live only in the OS credential store.
-  Amended 2026-10-31 (DL-270).
+  credentials, or other secrets; tokens live only in the OS credential store,
+  apart from the separately opted-in whole-server envelope BRS-003 defines.
+  Amended 2026-10-31 (DL-270); amended 2026-12-01 (CEN2, DL-2609).
 gui_related: false
 gui_classification_reason: This unit defines storage safety policy.
 split_recommended: false
 depends_on: [DP-023]
 unblocks: []
 acceptance_criteria:
-  - Persistent stores do not contain secrets.
+  - Persistent stores do not contain secrets, apart from the separately opted-in whole-server envelope BRS-003 defines (DL-2609).
   - AuthState tokens are not persisted, and violations are P0 remediation bugs.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -1340,7 +1341,7 @@ preserved_exact_tokens:
   - "`Architecture_Invariants.md#INV-002`"
   - "`<a id=\"6\"></a>`"
 negative_constraints:
-  - "Persistent stores MUST NOT contain secrets."
+  - "Persistent stores MUST NOT contain secrets, apart from the separately opted-in whole-server envelope BRS-003 defines."
   - "Tokens MUST NOT be persisted in AuthState."
 owner_hints:
   - Plans/Decision_Policy.md

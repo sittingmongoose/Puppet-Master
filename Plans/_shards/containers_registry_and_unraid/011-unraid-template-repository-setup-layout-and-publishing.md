@@ -4,7 +4,7 @@ Source: `Plans/Containers_Registry_and_Unraid.md`
 
 Source lines: L724-L839
 
-Source SHA256: `8f62da9268c032d934f7e238b1b140250602c1791391670a904a2227e9af600d`
+Source SHA256: `7465d52ed1cc2b247ced058b5a9d61deceee3f0088de3bff0f1a1ed6ca59ec59`
 
 ---
 
@@ -69,9 +69,10 @@ The template-repo status row MUST use one canonical state model:
 - Auto-commit is allowed only when the working-tree diff is fully contained within the PM-owned path set for the current generation pass.
 - Any unrelated tracked or untracked file change blocks auto-commit and surfaces a `Review repo state` CTA.
 - Auto-commit MUST stop and surface review instead of committing when:
-  - repo status is `config_invalid`, `diverged_remote`, or `needs_review`
+  - repo status is `config_invalid` or `diverged_remote`
   - unrelated uncommitted files exist in the repo
   - required managed paths cannot be updated deterministically
+- `needs_review` is the one status that does not stop the recording: a generated template that still needs review is recorded in the local copy as it is today, the Docker Manager warning stays visible, and only the publish waits.
 - A successful local auto-commit transitions the repo to `committed_local_only`.
 - One-click push transitions `committed_local_only -> push_in_progress -> clean` on success.
 - A failed push transitions `push_in_progress -> push_failed` and MUST preserve the local commit for retry.
@@ -80,7 +81,6 @@ The template-repo status row MUST use one canonical state model:
 `commit_status` enum:
 - `not_attempted`
 - `committed`
-- `skipped_review_required`
 - `skipped_unrelated_changes`
 - `failed`
 

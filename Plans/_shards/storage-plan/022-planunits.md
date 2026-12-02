@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L2837-L15687
+Source lines: L2837-L15688
 
-Source SHA256: `95495bdfadc89267ba30c3967876e163e0fcdd72c27ea4ff281e9d40757bed1d`
+Source SHA256: `d103ebc6496b5cd81d99138fa181f94eb70894fa09450c0b3929e0543539c323`
 
 ---
 
@@ -2704,7 +2704,8 @@ preserved_exact_tokens:
 negative_constraints:
 - "Project attention records MUST NOT collapse user attention into only orchestrator status."
 preserved_contractrefs: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token idle/running/paused is retired lineage since 2026-12-01 (CEN3, DL-2610); the activity values are the doing-words the glossary fixes, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/storage-plan.md"

@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5414-L27037
+Source lines: L5414-L27038
 
-Source SHA256: `3dc13a76515dc668a8a69be7133fc26f4c2cc32c00d2bba364da7a35e69879e0`
+Source SHA256: `102e216c463c20ae0503e9494e63779836237f4ae6c267d1cf5e30b6dcf94889`
 
 ---
 
@@ -6892,8 +6892,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Project summary rows and cards expose activity, attention, health, owner, projection-trust,
-  historical-only, idle, and status-vocabulary rollups with canonical blocked episodes taking
-  precedence over weaker derived warnings.
+  and status-vocabulary rollups with canonical blocked episodes taking precedence over weaker
+  derived warnings; activity and urgency use the doing-words the glossary fixes.
 gui_related: true
 gui_classification_reason: This unit defines visible project cards, badges, status vocabulary, and trust disclosure.
 split_recommended: true
@@ -6930,7 +6930,8 @@ preserved_exact_tokens:
 - "Projects"
 negative_constraints:
 - "Canonical blocked episodes take precedence over weaker derived warnings when summary rollups disagree."
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The tokens historical_only, idle, active, background_active, none, advisory and attention_required, and blocked used as an urgency word, are retired project-summary vocabulary since 2026-12-01 (CEN3, DL-2610); activity and urgency use the doing-words, and the token list needs the owner's migration note."
 stale_retired_dispositions:
 - "Project-summary cards derived from stale or `/degraded` projections downgrade confidence without manufacturing a blocked state."
 owner_boundary_notes:

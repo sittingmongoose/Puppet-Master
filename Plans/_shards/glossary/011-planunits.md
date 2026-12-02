@@ -2,9 +2,9 @@
 
 Source: `Plans/Glossary.md`
 
-Source lines: L367-L1695
+Source lines: L367-L1698
 
-Source SHA256: `a63c96ba124b2bc011958e01d7e7090e71667525faf183296956e1db7cd1d794`
+Source SHA256: `390f736bb4dbef5a72c52756a61f5665f1dfab26120e7170319cb341371abb61`
 
 ---
 
@@ -684,6 +684,7 @@ preserved_exact_tokens:
 - waiting
 - blocked
 - cooling_down
+- ready
 - archived
 - attention_state
 - quiet
@@ -699,7 +700,8 @@ preserved_exact_tokens:
 - Escalation ladder
 - Resurfacing / aging rules
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The project summary words idle, active, background_active, historical_only, none, advisory and attention_required, and blocked used as an urgency word, are retired since 2026-12-01 (CEN3, DL-2610); project activity and urgency use the doing-words this section defines, and the retired token lists in F3-123, SP-045 and DPP-015 need their owners' migration notes."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -883,7 +885,7 @@ plan_unit_id: G-018
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Glossary.md
-canonical_text: Secret handling vocabulary defines Secret and Credential store and keeps OS-backed credential storage as the only allowed persistence for secrets.
+canonical_text: Secret handling vocabulary defines Secret and Credential store and keeps OS-backed credential storage as the only allowed persistence for secrets, apart from the separately opted-in whole-server backup envelope BRS-003 defines.
 gui_related: false
 gui_classification_reason: This unit defines canonical terminology, runtime/storage/search/evidence/security semantics, or owner boundaries, not GUI presentation.
 split_recommended: false
@@ -913,8 +915,9 @@ preserved_exact_tokens:
 - OS-backed keychain/credential manager
 - only allowed persistence for secrets
 negative_constraints:
-- OS-backed credential store is the only allowed persistence for secrets.
-compatibility_only_notes: []
+- OS-backed credential store is the only allowed persistence for secrets, apart from the separately opted-in whole-server backup envelope BRS-003 defines.
+compatibility_only_notes:
+- "The token only allowed persistence for secrets is retired lineage since 2026-12-01 (CEN2, DL-2609); the credential store remains the only ordinary persistence and the one exception is BRS-003. The token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:

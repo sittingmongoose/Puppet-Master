@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L33796-L34501
+Source lines: L33797-L34502
 
-Source SHA256: `3dc13a76515dc668a8a69be7133fc26f4c2cc32c00d2bba364da7a35e69879e0`
+Source SHA256: `102e216c463c20ae0503e9494e63779836237f4ae6c267d1cf5e30b6dcf94889`
 
 ---
 

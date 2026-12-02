@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2952-L13455
+Source lines: L2946-L13461
 
-Source SHA256: `174719e3fe043a9ad4ed2678913ac224cf4dbb671053257c4569b3e70be9faa2`
+Source SHA256: `e4de8e6e87814f6d9f51460faaafd880a31f5e2d8299b5dd1814c6d2d2bd3012`
 
 ---
 
@@ -1948,8 +1948,8 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafeConfig contains BashGuardConfig, FileGuardConfig, SecurityFilterConfig, and
   approved_commands; defaults keep guards enabled, destructive_override_requested false,
-  destructive_override_receipt_ref absent, file guard strict_mode true, and security filter
-  allow_during_interview false.
+  destructive_override_receipt_ref absent, file guard strict_mode true, and a security filter
+  with no interview setting, so a sensitive read is approved one read at a time (F2-129).
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend configuration defaults and strict guard baselines.
@@ -1989,8 +1989,9 @@ preserved_exact_tokens:
 - "Default: strict even during interview"
 negative_constraints:
 - "The default FileGuard mode is block, not warn-only."
-- "The default SecurityFilter posture is strict even during interview unless explicitly configured."
-compatibility_only_notes: []
+- "The default SecurityFilter posture is strict for an interview as for any other run, and no setting relaxes it."
+compatibility_only_notes:
+- "The tokens allow_during_interview: false and Default: strict even during interview are retired lineage since 2026-12-01 (CEN1, DL-2608); the security filter keeps no interview setting and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -2329,9 +2330,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Platform runners check context files separately through the security filter, allowing sensitive
-  context files during interview only when the operation is an interview and
-  allow_during_interview is configured; otherwise sensitive context file access is blocked.
+  Platform runners check context files separately through the security filter; a sensitive
+  context file during an interview is allowed only for the read one approval covers, and
+  otherwise sensitive context file access is blocked.
 gui_related: false
 gui_classification_reason: >-
   This unit defines context file security-filter checks.
@@ -2364,8 +2365,9 @@ preserved_exact_tokens:
 - "Sensitive context file blocked"
 - "context_file.display()"
 negative_constraints:
-- "Interview allowance is explicit/configured and is not general sensitive-file access."
-compatibility_only_notes: []
+- "Interview sensitive-file access is one approved read, never a standing allowance and never general sensitive-file access."
+compatibility_only_notes:
+- "The token allow_during_interview is retired lineage since 2026-12-01 (CEN1, DL-2608); the per-read approval replaces the interview setting and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -5768,7 +5770,8 @@ preserved_exact_tokens:
 - "allow_during_interview"
 - "Key Points"
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token allow_during_interview is retired lineage since 2026-12-01 (CEN1, DL-2608); the ordering example's context-file check now takes one approved read instead. The token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - "This is example/lineage coverage for F2-042 through F2-044 and does not replace their authority."
@@ -5938,7 +5941,7 @@ preserved_exact_tokens:
 - "normal"
 - "Verification gate detection"
 negative_constraints:
-- "Guards may loosen only for verification_gate operations, not normal operations."
+- "Guards may loosen only for verification_gate operations and for one approved sensitive read during an interview, never for normal operations."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -6340,7 +6343,7 @@ canonical_text: >-
   Resolved FileSafe request metadata uses ExecutionRequest.env_vars only, does not add a tags
   field, and PUPPET_MASTER_OPERATION_TYPE values are fixed to normal by default,
   verification_gate, and interview, with guard loosening allowed only for verification_gate and
-  never for normal.
+  for one approved sensitive read during an interview, never for normal.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request metadata and operation type constraints.
@@ -6376,7 +6379,7 @@ preserved_exact_tokens:
 - "puppet-master-rs/src/types/execution.rs"
 negative_constraints:
 - "Do not add a tags field to ExecutionRequest metadata."
-- "Guards may loosen only for verification_gate and never for normal."
+- "Guards may loosen only for verification_gate and for one approved sensitive read during an interview, and never for normal."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -6854,6 +6857,7 @@ negative_constraints:
 compatibility_only_notes:
 - "The earlier dedicated FileSafe tab wording is compatibility-only; F2-132 and FinalGUISpec place FileSafe under Settings > Advanced as a collapsible card."
 - "The phrase easy to turn on or off is retained as source-lineage UI wording only; active canon uses enforcement-state controls and scoped override requests."
+- "The token allow-during-interview is retired lineage since 2026-12-01 (CEN1, DL-2608); no Settings switch relaxes the security filter for interviews, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -7280,10 +7284,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Interview research and architecture phases may allow sensitive reads or relaxed strict file
-  guard only through explicit InterviewGuiConfig and InterviewFileSafeConfig settings, with
-  allow_sensitive_file_read defaulting true for research and strict_file_guard defaulting false
-  when no plan exists.
+  Interview research and architecture phases hold no standing allowance for sensitive reads:
+  each sensitive read is approved once, by a `SensitiveReadApproval` that names the file and
+  the reason, expires, and leaves a receipt in the log; `InterviewFileSafeConfig`, held by
+  `InterviewGuiConfig.filesafe`, keeps only `strict_file_guard`, which defaults false when no plan exists.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend interview FileSafe config boundary rather than visual layout.
@@ -7318,9 +7322,12 @@ preserved_exact_tokens:
 - "Research may need to read `.env`"
 - "Security filter should be more permissive"
 - "interview_"
-negative_constraints: []
+negative_constraints:
+- "No stored setting relaxes the security filter for an interview; each sensitive read needs its own SensitiveReadApproval naming the file and the reason, and that approval expires."
+- "A SensitiveReadApproval never stands in for the destructive-command override in verification, which still needs its scoped operator override (FileSafe section 11.4)."
 compatibility_only_notes:
 - "The starts_with(\"interview_\") helper is source-lineage compatibility only against F2-113 fixed PUPPET_MASTER_OPERATION_TYPE value interview."
+- "The tokens allow_sensitive_file_read, Default: true for research and Security filter should be more permissive are retired lineage since 2026-12-01 (CEN1, DL-2608); the per-read approval replaces them and the token list needs the owner's migration note. InterviewFileSafeConfig remains live for strict_file_guard."
 stale_retired_dispositions:
 - "starts_with(\"interview_\") is stale/compatibility helper wording and must not replace the fixed interview operation value."
 owner_boundary_notes: []
@@ -7704,8 +7711,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: Dashboard/chat show resolved FileSafe status with the existing Settings > Advanced > FileSafe
-  route. Guard edits, strict mode, interview policy and approved-list changes use the Settings owner transaction
-  at an explicit admitted level, with current revisions, origin feedback and Undo. Destructive overrides remain
+  route. Guard edits, strict mode and approved-list changes use the Settings owner transaction
+  at an explicit admitted level, with current revisions, origin feedback and Undo; no Settings toggle
+  relaxes sensitive-file checks for interviews (F2-129). Destructive overrides remain
   Permissions-authenticated operator grants. Event-log viewing consumes the existing inspector; no per-tab/global
   save path creates a second writer.
 gui_related: true
@@ -7752,7 +7760,8 @@ preserved_exact_tokens:
 - FileSafeViewEventLog
 - Save Changes per tab or global
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token FileSafeAllowSensitiveDuringInterviewToggled(bool) is retired lineage since 2026-12-01 (CEN1, DL-2608); no Settings toggle relaxes sensitive-file checks for interviews, and the token list needs the owner's migration note."
 stale_retired_dispositions:
 - 'Amended 2026-10-31 (DL-270): event-log viewing, including the FileSafeViewEventLog message in this unit''s
   tokens, opens the log and audit inspector (F3-148) filtered to FileSafe events, backed by seglog; a row will
@@ -8438,8 +8447,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Interview operations must be explicitly tagged in ExecutionRequest so any security-filter
-  relaxation for research operations is detectable, configured, and scoped.
+  Interview operations must be explicitly tagged in ExecutionRequest so a per-read
+  SensitiveReadApproval during research operations is tied to the interview that asked (F2-129),
+  with no stored security-filter relaxation.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -8472,7 +8482,8 @@ preserved_exact_tokens:
 - "research operations"
 - "check tag in guards"
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token relaxed security filter is retired lineage since 2026-12-01 (CEN1, DL-2608); interviews use per-read SensitiveReadApproval (F2-129) rather than a relaxed security filter, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -9159,8 +9170,8 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Orchestrator verification gates tag operation type, pass allowed-file metadata, and report
-  FileSafe violations, while interview operations tag context explicitly and require scoped
-  relaxation configuration.
+  FileSafe violations, while interview operations tag context explicitly and approve sensitive
+  reads one read at a time via SensitiveReadApproval (F2-129), with no stored relaxation configuration.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -9194,7 +9205,8 @@ preserved_exact_tokens:
 - "explicit configuration"
 - "scoped to the interview flow"
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The token explicit configuration is retired lineage since 2026-12-01 (CEN1, DL-2608); interview sensitive reads use per-read SensitiveReadApproval (F2-129) rather than stored relaxation configuration, and the token list needs the owner's migration note."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractName:Plans/interview-subagent-integration.md, ContractName:Plans/Permissions_System.md"
