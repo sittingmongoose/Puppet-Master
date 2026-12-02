@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L2495-L2676
+Source lines: L2495-L2717
 
-Source SHA256: `79385d5dd0cbc81e3787e41e03f6e72d19d2c2f074cae3acfe42836eeb31699f`
+Source SHA256: `193d13af6d9e06080787ff19f73021121a8e3a61b9b26357decad24666f4f257`
 
 ---
 
@@ -62,6 +62,47 @@ canonical_text: >-
   Approved app artifacts require separate exact scope-aware payload/identity editions and explicit
   per-family registration; absent native writer remains non-emitting. Scope extension never registers or
   certifies an event by itself.
+
+  The Project publish handlers in RAP-100 through RAP-118 use the following closed refusal codes for the existing conditions, including the payload dispatch adopted in CV-520 through CV-538 and Storage adoption in SP-520 through SP-538.
+  Paragraph numbers refer to the seven-paragraph RAP template before any family-specific paragraphs or replacements.
+  `missing_event_registration` (paragraph 1) means the exact family lacks the registry admission required for producer append.
+  `unsupported_schema_version` (paragraph 7) means the schema ID or version is unsupported on the selected route.
+  `invalid_artifact_payload` (paragraph 2) means the resolved logical object fails the selected family's closed schema, including an object valid only under a different family's schema.
+  `permission_denied` (paragraphs 2 and 4) means current producer, source or read permission required for publication fails at validation or final recheck.
+  `artifact_scope_mismatch` (paragraph 2) means the selected edition or scope kind is wrong, or the required nonempty Project identity fails the envelope and payload join.
+  `artifact_source_mismatch` (paragraph 2) means required original attribution is missing or a supplied source reference does not resolve to its original same-Project source.
+  `artifact_envelope_mismatch` (paragraph 2, CV dispatch) means the current writer's EventRecord disagrees with an adopted non-scope payload or producer join, required replay policy or redaction-profile ID.
+  `payload_route_invalid` (paragraph 2, CV dispatch) means the inline/pack selection, threshold, placeholder or inline body bypass violates the adopted CV dispatch.
+  `payload_pack_invalid` (paragraph 2, CV dispatch) means the external reference or its resolved bytes fail the adopted ref syntax, UTF-8/JSON, canonical encoding, size, digest or media checks.
+  `payload_pack_unavailable` (paragraph 2, CV dispatch) means the bytes named by the required external payload reference are missing.
+  `replay_only_not_appendable` (paragraphs 2 and 4) means the append path received a compatibility-only projector_replay_only record.
+  `identity_member_length_overflow` (paragraph 3) means an exact UTF-8 member of the four-member event identity exceeds its uint32 framing length.
+  `idempotency_conflict` (paragraph 3) means the same event identity was already accepted with different producer semantics.
+  `dedupe_unavailable` (paragraph 4) means storage cannot establish authoritative dedupe through the verified seglog tail.
+  `unavailable` (paragraph 4) means the required original source, including any required durable body, or authentic first receipt cannot be established for publication or exact retry.
+  `artifact_redaction_required` (paragraph 6) means the ref or summary still contains content forbidden by the existing redaction rule.
+  `family_withdrawn` (paragraph 7) means the request has been fenced by the exact writer's withdrawal cutoff.
+  RAP-113 uses the shared codes except `identity_member_length_overflow` and defines observation identity through its revision contract.
+  The passive history and read-time availability and authorization dispositions in paragraphs 5 through 7 apply to the reader.
+  Each of the following family sets adds only the codes for its named existing publication checks.
+  `provider_payload_hash_invalid`, shared by Cost and Usage and Tool/LLM Trace, means the current non-null provider payload hash violates the existing full-match lowercase SHA-256 representation.
+  `provider_payload_hash_source_mismatch`, shared by Cost and Usage and Tool/LLM Trace, means the provider payload hash disagrees with the digest recomputed from the exact selected redacted source bytes or with the source's explicit unknown digest.
+  The Browser Recording set is `browser_recording_capture_forbidden`, `browser_recording_source_mismatch`.
+  `browser_recording_capture_forbidden` means the recording source fails the ordinary capturable Browser session requirement, including protected auth_session or transient Computer Use frames.
+  `browser_recording_source_mismatch` means a required agreement among the current recording, action and embedded page source fields fails.
+  The Cost and Usage set is `provider_payload_hash_invalid`, `provider_payload_hash_source_mismatch`, `cost_usage_source_mismatch`.
+  `cost_usage_source_mismatch` means a current Usage/source join, copied field or required cost or usage recomputation disagrees with its authority.
+  The Reasoning Summary set is `reasoning_summary_content_forbidden`.
+  `reasoning_summary_content_forbidden` means the sealed material is outside the agent-authored visible summary, including private chain-of-thought or raw hidden reasoning.
+  The Restore Point set is `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `restore_observation_predecessor_stale`.
+  `restore_observation_revision_invalid` means the proposed revision or parent violates the specified revision and parent rules, including a missing or gapped required predecessor.
+  `restore_point_artifact_mismatch` means the observation changes the established restore-point and artifact association.
+  `restore_observation_source_invalid` means the observation fails the existing Chat-owned source, record hash or Project checks.
+  `restore_observation_proof_unsupported` means the observation has no supported authentic source proof for the claimed lifecycle or availability state.
+  `restore_observation_snapshot_stale` means the selected source snapshot is stale at the observation's append fence.
+  `restore_observation_predecessor_stale` means a parallel observation advanced the predecessor used by this proposed append.
+  The Tool/LLM Trace set is `provider_payload_hash_invalid`, `provider_payload_hash_source_mismatch`, `tool_llm_trace_source_mismatch`.
+  `tool_llm_trace_source_mismatch` means a current trace source join, copied fact or required retry or observation relationship disagrees with the adopted authorities.
 gui_related: false
 gui_classification_reason: This unit closes semantic ownership and machine payload depth without changing the visible Runtime Artifacts surface.
 depends_on: [RAP-004, RAP-043]

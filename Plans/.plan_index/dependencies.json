@@ -165642,7 +165642,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T08:21:37Z",
+  "generated_at_utc": "2026-12-02T14:34:11Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -291267,8 +291267,8 @@
       "source_location": {
         "heading": "RAP-052 - Retention, Pin, And Tombstone Surface",
         "heading_level": 3,
-        "heading_line": 2618,
-        "line": 2620,
+        "heading_line": 2659,
+        "line": 2661,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291284,8 +291284,8 @@
       "source_location": {
         "heading": "RAP-053 - Debug Adapter Model Deferral Closure",
         "heading_level": 3,
-        "heading_line": 2682,
-        "line": 2684,
+        "heading_line": 2723,
+        "line": 2725,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291318,8 +291318,8 @@
       "source_location": {
         "heading": "Notebook Artifact Reference Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2825,
-        "line": 2829,
+        "heading_line": 2866,
+        "line": 2870,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291335,8 +291335,8 @@
       "source_location": {
         "heading": "RAP-056 — Existing Recording Playback and Watch Bindings",
         "heading_level": 2,
-        "heading_line": 2862,
-        "line": 2896,
+        "heading_line": 2903,
+        "line": 2937,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291352,8 +291352,8 @@
       "source_location": {
         "heading": "RAP-058 — Deleted restore-point evidence admission",
         "heading_level": 3,
-        "heading_line": 3041,
-        "line": 3043,
+        "heading_line": 3082,
+        "line": 3084,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291369,8 +291369,8 @@
       "source_location": {
         "heading": "RAP-059 — Restore-point created consumers",
         "heading_level": 3,
-        "heading_line": 2940,
-        "line": 2942,
+        "heading_line": 2981,
+        "line": 2983,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291386,8 +291386,8 @@
       "source_location": {
         "heading": "RAP-060 — Expired restore-point evidence admission",
         "heading_level": 3,
-        "heading_line": 3103,
-        "line": 3105,
+        "heading_line": 3144,
+        "line": 3146,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291403,8 +291403,8 @@
       "source_location": {
         "heading": "RAP-065 - The Artifact Viewer Tab",
         "heading_level": 3,
-        "heading_line": 3170,
-        "line": 3172,
+        "heading_line": 3211,
+        "line": 3213,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291420,8 +291420,8 @@
       "source_location": {
         "heading": "RAP-100 — runtime_artifact.api_web_call",
         "heading_level": 3,
-        "heading_line": 3649,
-        "line": 3651,
+        "heading_line": 3690,
+        "line": 3692,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291437,8 +291437,8 @@
       "source_location": {
         "heading": "RAP-101 — runtime_artifact.artifact_version",
         "heading_level": 3,
-        "heading_line": 3689,
-        "line": 3691,
+        "heading_line": 3730,
+        "line": 3732,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291454,8 +291454,8 @@
       "source_location": {
         "heading": "RAP-102 — runtime_artifact.before_after_snapshot",
         "heading_level": 3,
-        "heading_line": 3729,
-        "line": 3731,
+        "heading_line": 3770,
+        "line": 3772,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291471,8 +291471,8 @@
       "source_location": {
         "heading": "RAP-103 — runtime_artifact.browser_recording",
         "heading_level": 3,
-        "heading_line": 3769,
-        "line": 3771,
+        "heading_line": 3810,
+        "line": 3812,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291488,8 +291488,8 @@
       "source_location": {
         "heading": "RAP-104 — runtime_artifact.code_diff",
         "heading_level": 3,
-        "heading_line": 3811,
-        "line": 3813,
+        "heading_line": 3852,
+        "line": 3854,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291505,8 +291505,8 @@
       "source_location": {
         "heading": "RAP-105 — runtime_artifact.context_snapshot",
         "heading_level": 3,
-        "heading_line": 3851,
-        "line": 3853,
+        "heading_line": 3892,
+        "line": 3894,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291522,8 +291522,8 @@
       "source_location": {
         "heading": "RAP-106 — runtime_artifact.cost_usage",
         "heading_level": 3,
-        "heading_line": 3891,
-        "line": 3893,
+        "heading_line": 3932,
+        "line": 3934,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291539,8 +291539,8 @@
       "source_location": {
         "heading": "RAP-107 — runtime_artifact.document",
         "heading_level": 3,
-        "heading_line": 3934,
-        "line": 3936,
+        "heading_line": 3975,
+        "line": 3977,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291556,8 +291556,8 @@
       "source_location": {
         "heading": "RAP-108 — runtime_artifact.evidence",
         "heading_level": 3,
-        "heading_line": 3974,
-        "line": 3976,
+        "heading_line": 4015,
+        "line": 4017,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291573,8 +291573,8 @@
       "source_location": {
         "heading": "RAP-109 — runtime_artifact.failed_attempts",
         "heading_level": 3,
-        "heading_line": 4014,
-        "line": 4016,
+        "heading_line": 4055,
+        "line": 4057,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291590,8 +291590,8 @@
       "source_location": {
         "heading": "RAP-110 — runtime_artifact.hitl_approval",
         "heading_level": 3,
-        "heading_line": 4054,
-        "line": 4056,
+        "heading_line": 4095,
+        "line": 4097,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291607,8 +291607,8 @@
       "source_location": {
         "heading": "RAP-111 — runtime_artifact.implementation_plan",
         "heading_level": 3,
-        "heading_line": 4095,
-        "line": 4097,
+        "heading_line": 4136,
+        "line": 4138,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291624,8 +291624,8 @@
       "source_location": {
         "heading": "RAP-112 — runtime_artifact.reasoning_summary",
         "heading_level": 3,
-        "heading_line": 4135,
-        "line": 4137,
+        "heading_line": 4176,
+        "line": 4178,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291641,8 +291641,8 @@
       "source_location": {
         "heading": "RAP-113 — runtime_artifact.restore_point",
         "heading_level": 3,
-        "heading_line": 4176,
-        "line": 4178,
+        "heading_line": 4217,
+        "line": 4219,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291658,8 +291658,8 @@
       "source_location": {
         "heading": "RAP-114 — runtime_artifact.screenshot",
         "heading_level": 3,
-        "heading_line": 4219,
-        "line": 4221,
+        "heading_line": 4260,
+        "line": 4262,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291675,8 +291675,8 @@
       "source_location": {
         "heading": "RAP-115 — runtime_artifact.subagent_lineage",
         "heading_level": 3,
-        "heading_line": 4259,
-        "line": 4261,
+        "heading_line": 4300,
+        "line": 4302,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291692,8 +291692,8 @@
       "source_location": {
         "heading": "RAP-116 — runtime_artifact.suggested_next_steps",
         "heading_level": 3,
-        "heading_line": 4299,
-        "line": 4301,
+        "heading_line": 4340,
+        "line": 4342,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291709,8 +291709,8 @@
       "source_location": {
         "heading": "RAP-117 — runtime_artifact.tool_llm_trace",
         "heading_level": 3,
-        "heading_line": 4339,
-        "line": 4341,
+        "heading_line": 4380,
+        "line": 4382,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291726,8 +291726,8 @@
       "source_location": {
         "heading": "RAP-118 — runtime_artifact.validation_test",
         "heading_level": 3,
-        "heading_line": 4381,
-        "line": 4383,
+        "heading_line": 4422,
+        "line": 4424,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
@@ -291743,8 +291743,8 @@
       "source_location": {
         "heading": "RAP-129 - Runtime Artifacts Navigation Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 3281,
-        "line": 3283,
+        "heading_line": 3322,
+        "line": 3324,
         "path": "Plans/Runtime_Artifacts_Panel.md"
       },
       "status": "accepted",
