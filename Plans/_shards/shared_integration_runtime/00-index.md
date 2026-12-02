@@ -1,49 +1,49 @@
 # Shard Index: Plans/Shared_Integration_Runtime.md
 
-Generated: 2026-12-02T05:43:47Z
+Generated: 2026-12-02T06:11:32Z
 
-Source SHA256: `2deb08d85b134a445e740af157bd479f7d570cbcabed2401104074c4ffc5b86a`
+Source SHA256: `3d4cf6c3ca8ad052db72baf78802d36c6b1b36520ab62372c3a6d99e9946125e`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L3 `156157bb250a2dd124ca6f30ff94c17ff66156338a7498e8d71e8f7548257712`
-- [002 - 1. Authority and scope](002-1.-authority-and-scope.md) L5-L32 `902bcff1d2fa9c45067e28c85dbbebbc15502a8ec65f9346b2136921d1c7ce4b`
-- [003 - 2. Platform invariants](003-2.-platform-invariants.md) L34-L47 `d190faf676e2fd3e06af12a6dfd58bbcc58e9af4b8590be0b990f3df37cb5400`
-- [004 - 3. Canonical shared identities](004-3.-canonical-shared-identities.md) L49-L76 `f86abd933cd3966e237e0e82229346c75b1397bd38daf7f88bd23c11ead72f0a`
-- [005 - 4. Installation and capability lifecycle](005-4.-installation-and-capability-lifecycle.md) L78-L165 `35533961a3e1f2380eb051a5621ab64e834008212ee1a4f6881792a2bd7ad142`
-- [006 - 5. Durable environment connection and domain synchronization](006-5.-durable-environment-connection-and-domain-synchronization.md) L167-L175 `3278c0ea1f876c5b2fbbc4bc7f8abe64c6062ef1849416f655ab9bc2605e717c`
-- [007 - 6. Durable command outbox](007-6.-durable-command-outbox.md) L177-L187 `22813ccc6bc9c8dd81822aae8a6688b56133da4077eb23902ff8f53e984bea56`
-- [008 - 7. Cursor replay, snapshot, live buffering, and coalescing](008-7.-cursor-replay-snapshot-live-buffering-and-coalescing.md) L189-L209 `0582bbaf29917da53c40b98d1e5a0c14df20b7002e2efcfe3e2cd2fa99b93e00`
-- [009 - 8. RuntimeResourceGovernor and ObservableWork](009-8.-runtimeresourcegovernor-and-observablework.md) L211-L229 `53af30b411a1898b680b3a080098c9c117bac9c5cfc338573a957a04fc7d55af`
-- [010 - 9. Leases and operational awareness](010-9.-leases-and-operational-awareness.md) L231-L249 `4932802f7afedc60c88ccb5bab59c830c2fad7ec6aa125b637c14b5c3c24bfa1`
-- [011 - 10. DebugSession and EvalSession shared lifecycle](011-10.-debugsession-and-evalsession-shared-lifecycle.md) L251-L271 `cebcf8be8b2ece1cd0c7b9ad4cf2150ae28a5056ee675c963774fdf6b96eba5d`
-- [012 - 11. Provider dispatch admission](012-11.-provider-dispatch-admission.md) L273-L279 `fa343aab2e4ada09cabb845c293e860213324a6ed3c9cd894d1cd9b9a29e3aa4`
-- [013 - 12. Time-Traveling conditional rules](013-12.-time-traveling-conditional-rules.md) L281-L291 `f369d4450c02ff500b9286d583dd238ccdf3f1b8659da24280d1724ac81159db`
-- [014 - 13. Back Seat Driver](014-13.-back-seat-driver.md) L293-L313 `022f8bd24a1a5ce6a2901ddf83d41944e6017840fd77b0e94bea29c2acd90f17`
-- [015 - 14. Persistence, recovery, and migration](015-14.-persistence-recovery-and-migration.md) L315-L337 `4c95fdc1f78c81318f36af923a764960b004431e96491b8a00ec752bccd77e61`
-- [016 - 15. Commands, wiring, DRY, GUI, and Usage](016-15.-commands-wiring-dry-gui-and-usage.md) L339-L381 `e7a48dea99f2f8c67ac009754fceceedd47b962a2c8d383b6dcc3a19727214df`
-- [017 - 16. Verification contract](017-16.-verification-contract.md) L383-L405 `5a039821e3820fd3c433045f4fe887a39166760ba67531950e9f277139faa291`
-- [018 - 17. Conflict dispositions](018-17.-conflict-dispositions.md) L407-L419 `150ccfe99fa834e69e6f835eca40b131a895977d7d1fbeba05a8ec7886c82b78`
-- [019 - 18. Owner / consumer map](019-18.-owner-consumer-map.md) L421-L435 `a613c7715fab9c4a4cc00a8b859adb0022418fe3bf0e86ef635351fecd6ec2f8`
-- [020 - 19. PlanUnits](020-19.-planunits.md) L437-L817 `6a1336e1dfa9df12ad147512726a064998b7222b81b3ff7b1596d23875bf5622`
-- [021 - 20. Migration coverage](021-20.-migration-coverage.md) L819-L837 `ff8608f6cecf66dbbbf79d399beb400be1554c8094d9955e0d069f6829f98aa0`
-- [022 - Full-Thread Performance And Continuity Addendum - 2026-08-31](022-full-thread-performance-and-continuity-addendum-2026-08-31.md) L839-L1113 `f5e70decfd6bcb8a8faf4f50aeb4b0c73f03b61a3c7da08001869793be3c1089`
-- [023 - Command Contract Closure Addendum - Connection Profiles And Installation Selection](023-command-contract-closure-addendum-connection-profiles-and-instal.md) L1115-L1205 `25285089863202f4e0ee7788fa5554a14c62ae9c750f9f804805f635583d7856`
-- [024 - Retained PKT-04 Candidate Inventory (Deferred, Non-Emitting, Non-Canonical)](024-retained-pkt-04-candidate-inventory-deferred-non-emitting-non-ca.md) L1207-L1318 `7275b32060596cd51e7c1f796ccac5aa6fec284dbd3ba4f8db7e584fb7eb703d`
-- [025 - Server/WAN exact-command owner closure addendum](025-server-wan-exact-command-owner-closure-addendum.md) L1320-L1584 `79049054811eaca7c06be7b35ff3a1ac54f3fbabcea1426ae951225133efdf8f`
-- [026 - Shared Connection Central-Route Binding Addendum - 2026-09-01](026-shared-connection-central-route-binding-addendum-2026-09-01.md) L1586-L1616 `bad84400235c68bdefc7ed9e0f7f383f7414adce40a2ce6ddc462bb14bf1f279`
-- [027 - Central Sole Future Handler Binding Addendum - 2026-09-01](027-central-sole-future-handler-binding-addendum-2026-09-01.md) L1618-L1679 `b59a072e9f056c47ddacbb2cf7e0a9ed9ca83fcf6832475adeb8de2553a8e318`
-- [028 - Expansion Compatibility Materialization Addendum - 2026-09-01](028-expansion-compatibility-materialization-addendum-2026-09-01.md) L1681-L1751 `98491c132fc7ecee7f4e26efd777b0777d74a63910ab4a06593dda1840decbc0`
-- [029 - Forge, Backup, Automation, And Embedded-Connector Consumer Addendum - 2026-09-01](029-forge-backup-automation-and-embedded-connector-consumer-addendum.md) L1753-L1939 `18372c47fd73056cdcc770d952b4d6389eede40fc75bbaf90da07e8ef0d1a87a`
-- [030 - ConnectionDraft Candidate Closure Addendum - 2026-09-02](030-connectiondraft-candidate-closure-addendum-2026-09-02.md) L1941-L2019 `b5acc0a9ebeb418b201b55b9344d8ccc9b72034aaf5478714be4137171c93314`
-- [031 - Additive Correction v4 — Provisioning Only After Start (2026-09-03)](031-additive-correction-v4-provisioning-only-after-start-2026-09-03.md) L2021-L2030 `f78a20ff6cec9113aaf3ebcfc8b700d17ae994daad563cf46ee395abd2ad8519`
-- [032 - Working Notebook Transition Runtime Addendum (2026-09-05)](032-working-notebook-transition-runtime-addendum-2026-09-05.md) L2032-L2114 `e6354857fa34323aea9854d84eaf14645949a673ec7472eebfcd75a6c8734071`
-- [033 - Compaction completion replay binding (DL-040)](033-compaction-completion-replay-binding-dl-040.md) L2116-L2496 `77c6ec81224af628897a89f66bd9ea210285747dc9bb3b026e9ba9ea02993086`
-- [034 - Original delete-command delegated custody](034-original-delete-command-delegated-custody.md) L2499-L2565 `5e3467a4569b7d2f6105d97e36c4dd0917cb9050e2c85ea1cb9350f03b9ac22c`
-- [035 - Original legal-hold command and pending outcome custody](035-original-legal-hold-command-and-pending-outcome-custody.md) L2567-L2662 `52a55b793b73596861d2a2aa247c8efda9b82b1d6935cccd3a0edd540e1ae383`
-- [036 - Original Goal start pending and terminal source custody](036-original-goal-start-pending-and-terminal-source-custody.md) L2664-L2678 `d127eb43bc514900fcad270f2bba8254624e512ca2b2a74e14fb4dd5ace41cf7`
-- [037 - SIR-048 - Original Goal start pending and terminal source custody](037-sir-048-original-goal-start-pending-and-terminal-source-custody.md) L2680-L2741 `8d780e619367277ad925201954cd9a3be51f5aea754a0b4a15f1d8537623cd24`
-- [038 - Original Goal update source and terminal custody](038-original-goal-update-source-and-terminal-custody.md) L2742-L3493 `832bdc15ac654a078df814c1f46386f8e00f9af8aac1d77cfd50c8aa2c95e82d`
-- [039 - DG-OWN-C original source and boundary contracts (2026-11-05)](039-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L3495-L3606 `8d7d8eb3da7c0a770a0821bf08e32e733d44d94cbe5350e4a22763f1aad385fb`
+- [001 - Preamble](001-preamble.md) L1-L3 `619d7d5d8f52d1f785a541bdcce1da684cdfc49b0a31062350b0793987fa5f01`
+- [002 - 1. Authority and scope](002-1.-authority-and-scope.md) L5-L32 `f3583e694341305163fd1dafef7062b9f8308953815864d5b2dd0f22dd46976a`
+- [003 - 2. Platform invariants](003-2.-platform-invariants.md) L34-L47 `90d3eebe9b8526d43b15f7c481b03ab983ec81d1fa1498e0669431fd557b34ca`
+- [004 - 3. Canonical shared identities](004-3.-canonical-shared-identities.md) L49-L76 `c5b85dd4c3735743b5102525412775c2b6752316eefb449db62496300a479013`
+- [005 - 4. Installation and capability lifecycle](005-4.-installation-and-capability-lifecycle.md) L78-L165 `b3b57260c305ac417cd5e2f3de513c01efd2493ac8fb3e73398fc8b9a0583e05`
+- [006 - 5. Durable environment connection and domain synchronization](006-5.-durable-environment-connection-and-domain-synchronization.md) L167-L175 `8b0c3d0c8f742dffb2a98b36f670eb496b4dd311da94f297f4c3b1142cc28867`
+- [007 - 6. Durable command outbox](007-6.-durable-command-outbox.md) L177-L187 `f820f3f21690924399bf30745d9126c0d9d3dbf7efaf86f7b0344df167a5eb64`
+- [008 - 7. Cursor replay, snapshot, live buffering, and coalescing](008-7.-cursor-replay-snapshot-live-buffering-and-coalescing.md) L189-L209 `eddda670e1b49e1b66d40525201ed85dcc52c1d1c2717f78e065b196312320a8`
+- [009 - 8. RuntimeResourceGovernor and ObservableWork](009-8.-runtimeresourcegovernor-and-observablework.md) L211-L229 `f4fccff0be2c577c3971ecdcf4ab8f825c64dd57daf7250c874292f861dd27bb`
+- [010 - 9. Leases and operational awareness](010-9.-leases-and-operational-awareness.md) L231-L249 `cb7d430ec55251cf065591528f2120c76a77b435a51b8bd59cfc4cc401230425`
+- [011 - 10. DebugSession and EvalSession shared lifecycle](011-10.-debugsession-and-evalsession-shared-lifecycle.md) L251-L271 `db5bd41d6014f3d2e6242a0db23ff5b28dca0495177df95ba71eae0fc5de8fd8`
+- [012 - 11. Provider dispatch admission](012-11.-provider-dispatch-admission.md) L273-L279 `d220e63d232522412ab1ecd5de2324060b654f107a7033407c6592fc3536f5ad`
+- [013 - 12. Time-Traveling conditional rules](013-12.-time-traveling-conditional-rules.md) L281-L291 `c64a4b602bb471a2c18e6760a1d67145ae262ce99c45e67ab4b63c036848c702`
+- [014 - 13. Back Seat Driver](014-13.-back-seat-driver.md) L293-L313 `371f789df46f11df5501eb4c4b4837f35e2a15c2c9e7057d015a33e451b9c0c0`
+- [015 - 14. Persistence, recovery, and migration](015-14.-persistence-recovery-and-migration.md) L315-L337 `50907a2c5ecd788f3c2baf37d844301a8869cf27da2fca03c9d1b3003ec7db8e`
+- [016 - 15. Commands, wiring, DRY, GUI, and Usage](016-15.-commands-wiring-dry-gui-and-usage.md) L339-L381 `b585a878e609356e111b048e34334061722f3045ec0e8c49438423c2a848e87f`
+- [017 - 16. Verification contract](017-16.-verification-contract.md) L383-L405 `44dbd9f4f95c265545264286d2f0d9edd9ed228482ce9dce73384d9951a063cb`
+- [018 - 17. Conflict dispositions](018-17.-conflict-dispositions.md) L407-L419 `2f78be62baa6454d5393390c47debc78cb82c396a5667c4c6cd93e2b677c3ef0`
+- [019 - 18. Owner / consumer map](019-18.-owner-consumer-map.md) L421-L435 `3cd9a7d8326e4001b315e162500287916f37674b14dcee4b5e5ae5f289ffb430`
+- [020 - 19. PlanUnits](020-19.-planunits.md) L437-L817 `c159119586a6dec7a0f5fedc44b018a436a7e341c22affd7bb672e0d2dde7e02`
+- [021 - 20. Migration coverage](021-20.-migration-coverage.md) L819-L837 `9b9ab852e2719113a3c40e2a547a8da0ce7745400f3746987cd25e7a5b5fa534`
+- [022 - Full-Thread Performance And Continuity Addendum - 2026-08-31](022-full-thread-performance-and-continuity-addendum-2026-08-31.md) L839-L1113 `67af25231c321f84c05fd65a47f40aec17bfe17630f2fe49c5961892f345973f`
+- [023 - Command Contract Closure Addendum - Connection Profiles And Installation Selection](023-command-contract-closure-addendum-connection-profiles-and-instal.md) L1115-L1205 `3e225c7b8e4fa99823759c3204f3724803f3c77fd9e13b95041742cb643ce104`
+- [024 - Retained PKT-04 Candidate Inventory (Deferred, Non-Emitting, Non-Canonical)](024-retained-pkt-04-candidate-inventory-deferred-non-emitting-non-ca.md) L1207-L1318 `3d6e942724aa44268a978f3c8ebae0f86edb7684867812aebbadf3a4751cf22f`
+- [025 - Server/WAN exact-command owner closure addendum](025-server-wan-exact-command-owner-closure-addendum.md) L1320-L1584 `0ca3e041dc1c8b095575aa75351ed4136b36d66dc773d6180a2eee103f712447`
+- [026 - Shared Connection Central-Route Binding Addendum - 2026-09-01](026-shared-connection-central-route-binding-addendum-2026-09-01.md) L1586-L1616 `09365afc19a5e42747599e83862ec70441fd6ad48a77a8c44c16f44c46f805a5`
+- [027 - Central Sole Future Handler Binding Addendum - 2026-09-01](027-central-sole-future-handler-binding-addendum-2026-09-01.md) L1618-L1679 `50178cb09cc6084856752ce7d66595e4e3c9107cd4b63af8326da540ba820077`
+- [028 - Expansion Compatibility Materialization Addendum - 2026-09-01](028-expansion-compatibility-materialization-addendum-2026-09-01.md) L1681-L1751 `7f50b391282fa60c90e70831519b56bc2e62d6413bbe4ebcd8523e31a6c5262c`
+- [029 - Forge, Backup, Automation, And Embedded-Connector Consumer Addendum - 2026-09-01](029-forge-backup-automation-and-embedded-connector-consumer-addendum.md) L1753-L1939 `2b21227e965ca3a9cc29d39d3a497ff62ada212440f7305df35a3304fdef232b`
+- [030 - ConnectionDraft Candidate Closure Addendum - 2026-09-02](030-connectiondraft-candidate-closure-addendum-2026-09-02.md) L1941-L2019 `b3d32fa0b4b4581cf53096c591cedbdc80632dc4893aaff06780f28017780d7f`
+- [031 - Additive Correction v4 — Provisioning Only After Start (2026-09-03)](031-additive-correction-v4-provisioning-only-after-start-2026-09-03.md) L2021-L2030 `d6bdcf6250c2e3a886466e46f6545a810de12c06e41f5801f1d1fdd08f7087f1`
+- [032 - Working Notebook Transition Runtime Addendum (2026-09-05)](032-working-notebook-transition-runtime-addendum-2026-09-05.md) L2032-L2114 `c4b8cba4037a26a8be0d1de95ad45e7111704f7e77c6c6c460c3bd0f108500d7`
+- [033 - Compaction completion replay binding (DL-040)](033-compaction-completion-replay-binding-dl-040.md) L2116-L2496 `a055847e40a3e80764a4b1aab618053806e7f8b02b714295bb8837608275aad3`
+- [034 - Original delete-command delegated custody](034-original-delete-command-delegated-custody.md) L2499-L2565 `3725481ec80067c6d641e86ed49dd8717a0fe66969cd6281854cb463c2e494f9`
+- [035 - Original legal-hold command and pending outcome custody](035-original-legal-hold-command-and-pending-outcome-custody.md) L2567-L2662 `b3f7c147ed37303308f617b6e3ae31a46d02a508b2b2063c389fdc690683abfc`
+- [036 - Original Goal start pending and terminal source custody](036-original-goal-start-pending-and-terminal-source-custody.md) L2664-L2678 `d5507f5f666af3e32b4dbd5f599a3998d413f842a5a6f487173cf7f704b469d5`
+- [037 - SIR-048 - Original Goal start pending and terminal source custody](037-sir-048-original-goal-start-pending-and-terminal-source-custody.md) L2680-L2741 `4e39710773d4fa2d1572567fe38d5c630d7948bef39e357185933dbacb6e1c44`
+- [038 - Original Goal update source and terminal custody](038-original-goal-update-source-and-terminal-custody.md) L2742-L3493 `5957c861c09a45ad5dc7c20f5e0dc2f547b90d97dbfa295ca5a39649856fbf35`
+- [039 - DG-OWN-C original source and boundary contracts (2026-11-05)](039-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md) L3495-L3606 `19d093bda276e0b97c06228ac5c0676ffbf80c28a42e4554ab21b53386543d3c`

@@ -218,7 +218,7 @@
     },
     {
       "case_id": "placement-project-auto",
-      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/project_policy",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
       "record": {
         "schema_id": "pm.work_placement.project_policy.v1",
         "schema_version": "1.0.0",
@@ -236,7 +236,7 @@
     },
     {
       "case_id": "placement-project-preset-override",
-      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/project_policy",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
       "record": {
         "schema_id": "pm.work_placement.project_policy.v1",
         "schema_version": "1.0.0",
@@ -250,6 +250,42 @@
         "preset_override": "fastest"
       },
       "expected_schema_valid": true,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "placement-project-retired-preset-read",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/project_policy",
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "preset_override": "keep_my_computer_free"
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "placement-project-retired-preset-save-refused",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-a",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "preset_override": "keep_my_computer_free"
+      },
+      "expected_schema_valid": false,
       "semantic_checks": []
     },
     {

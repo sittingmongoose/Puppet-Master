@@ -17,11 +17,14 @@ NEW_IDS = frozenset((
     'safety.rules.allow-project-reading', 'safety.rules.incoming-chat-messages',
     'safety.rules.computer-use',
 ))
+RETIRED_PLACEMENT_ID = 'code.execution.in-use-less-often'
+PLACEMENT_ACTIVITY_ID = 'code.execution.computer-in-use'
+
 PLACEMENT_IDS = frozenset((
     'code.execution.auto-preset',
     'code.execution.auto-weights',
     'code.execution.computer-level',
-    'code.execution.computer-in-use',
+    PLACEMENT_ACTIVITY_ID,
     'code.execution.computer-work-kind-overrides',
     'code.execution.computer-resource-floors',
     'code.execution.paid-computer',
@@ -263,6 +266,12 @@ def check(root=ROOT, corpus=None):
                                  managers=len(pack['manager_registry']))
     if len(rows) != len(inventory['settings']) or not rows or not (NEW_IDS | PLACEMENT_IDS) <= rows.keys():
         errors.append('Settings identity census')
+    retired_ids = inventory.get('retired_input_ids', [])
+    activity_read = inventory.get('compatibility_reads', {}).get(RETIRED_PLACEMENT_ID, {})
+    if RETIRED_PLACEMENT_ID not in retired_ids or RETIRED_PLACEMENT_ID in rows:
+        errors.append(RETIRED_PLACEMENT_ID + ': expected retired key absent from active Settings')
+    if activity_read.get('replacement_ids') != [PLACEMENT_ACTIVITY_ID]:
+        errors.append(RETIRED_PLACEMENT_ID + ': missing compatibility read or incorrect activity replacement')
     if len(inventory['categories']) != 12 or len(pack['manager_registry']) != 38:
         errors.append('Settings category/manager census')
     for row in inventory['settings']:

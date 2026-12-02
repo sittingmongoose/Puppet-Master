@@ -214,7 +214,29 @@
           }
         }
       ],
-      "description": "Pending registration may have null default and empty allowed set. Executable Project work requires a person-reviewed default inside the current person-allowed set. This value shape does not prove permission, membership, trust or a person decision."
+      "description": "Read shape for stored Project policies, including historical preset overrides. Current Project policy saves use active_project_policy. Pending registration may have null default and empty allowed set. Executable Project work requires a person-reviewed default inside the current person-allowed set. This value shape does not prove permission, membership, trust or a person decision."
+    },
+    "active_project_policy": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/project_policy"
+        },
+        {
+          "properties": {
+            "preset_override": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/active_auto_preset"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Project policy save shape. A preset override must be a current preset or null to inherit Everywhere."
     },
     "task_minimums": {
       "type": "object",
@@ -298,7 +320,8 @@
       "enum": [
         "balanced",
         "fastest"
-      ]
+      ],
+      "description": "Preset values for Everywhere saves and non-null preset overrides in Project policy saves."
     },
     "auto_weight_slider_save": {
       "type": "object",

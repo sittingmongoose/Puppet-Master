@@ -8443,7 +8443,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "5870f4e06fa592638083ba1c5b2bc23d39d1d3d6ed6bbcfdb9525071dfb8ae27",
+      "sha256": "1429f930b3aee3bf9caba301fde5c912567795cda6856635474a8e3b8ac46d42",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1013
@@ -10247,7 +10247,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 54827,
+      "line_count": 54828,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11078,7 +11078,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "3dc13a76515dc668a8a69be7133fc26f4c2cc32c00d2bba364da7a35e69879e0",
+      "sha256": "e6b0f957837f3c1ad6c28a8d2836cb7dec18064bd517ecee9dcdd55409c215ed",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -18249,7 +18249,7 @@
         "project_identity_or_owner_collapse",
         "project_registration_or_migration_data_loss"
       ],
-      "sha256": "c8facfcf3eb61859d4bd1d12cfbd3fe90283e84a7ae9335b26e208dec1a9eae4",
+      "sha256": "42411ec310afeb89c262f461bb93c256e1d9687d66f5717c479c18b16ec4838f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 14
@@ -20571,7 +20571,7 @@
         "future shared Rust interface model and sole owner services; no implementation claimed",
         "future typed Settings owner projections"
       ],
-      "line_count": 5888,
+      "line_count": 5889,
       "path": "Plans/Settings_System.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -20696,7 +20696,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "e93cedc8e681cbec76fe93cfed62b24c4b9ef5955235f39abca79d8f6ca1e553",
+      "sha256": "f98b78422baa396aa4f471e63e3fb28223dcc89e3e93706492b8409892cee988",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -20996,7 +20996,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "2deb08d85b134a445e740af157bd479f7d570cbcabed2401104074c4ffc5b86a",
+      "sha256": "3d4cf6c3ca8ad052db72baf78802d36c6b1b36520ab62372c3a6d99e9946125e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -25333,7 +25333,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T05:50:01Z",
+  "generated_at_utc": "2026-12-02T06:13:24Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

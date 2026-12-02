@@ -40281,7 +40281,7 @@
       "label":
         "When someone is using this Computer",
       "desc":
-        "Choose how protected activity affects Auto. The first interactive Computer starts at Use it less and later interactive Computers ask, with Don't use it preselected. Headless Computers start at Carry on. Puppet Master's own activity never counts as a person.",
+        "Choose how protected activity affects Auto. At claim the first interactive Computer starts at Use it less and later interactive Computers ask, with Don't use it preselected. Headless Computers start at Carry on. An existing Computer without an explicit newer or legacy value starts at Use it less if interactive or Carry on if headless. Puppet Master's own activity never counts as a person.",
       "type": "select",
       "default": null,
       "scope": [
@@ -40650,7 +40650,7 @@
       "replacement_ids": [
         "code.execution.computer-in-use"
       ],
-      "read_rule": "An explicit legacy true reads as Use it less and false as Carry on on an existing Computer without a newer own choice. Battery still counts as Less often. Keep historical choices in their receipts.",
+      "read_rule": "On an existing Computer, an explicit newer own value wins. Without it, explicit legacy true reads as Use it less and false as Carry on. When neither own value exists, interactive Computers keep Use it less until the owner changes it and headless Computers use Carry on. Battery still counts as Less often. Keep historical choices in their receipts.",
       "write_policy": "omit_retired_key",
       "search_policy": "explain_retirement",
       "transfer_policy": "omit_with_notice",
