@@ -1050,19 +1050,28 @@ redis-cli\s+FLUSH(ALL|DB)
 docker\s+(system|volume)\s+prune
 docker\s+compose\s+down\s+.*-v
 artisan\s+migrate:(fresh|reset|refresh)
-artisan\s+db:wipe
+artisan\s+db:(wipe|seed\s+--force)
 (rails|rake)\s+db:(drop|reset|schema:load)
+bundle\s+exec\s+rake\s+db:(drop|reset)
 manage\.py\s+(flush|sqlflush)
+django-admin\s+flush
 prisma\s+migrate\s+reset
 prisma\s+db\s+push\s+--force-reset
+npx\s+prisma\s+migrate\s+reset
+knex\s+migrate:rollback\s+--all
 sequelize(-cli)?\s+db:drop
+npx\s+sequelize(-cli)?\s+db:drop
 typeorm\s+schema:drop
+drizzle-kit\s+push\s+--force
+migrate\s+.*-database\s+.*drop
 diesel\s+database\s+reset
+diesel\s+migration\s+revert\s+--all
 sqlx\s+database\s+drop
 mix\s+ecto\.(drop|reset)
+mix\s+ecto\.rollback\s+--all
 ```
 
-Amended 2026-12-02 (DL-2612): the embedded fallback keeps the framework database-reset rules of the bundled list, so a reset such as `migrate:fresh` still needs a grant while the fallback is in use. The §8.1 reset regressions run against both baseline sources: the bundled file and this embedded fallback, each with and without a project addition.
+Amended 2026-12-02 (DL-2612): the embedded fallback carries every rule of the bundled list's framework database-reset sections (PHP / Laravel through Elixir / Phoenix / Ecto) unchanged, so a reset such as `migrate:fresh` or `django-admin flush` still needs a grant while the fallback is in use. The §8.1 reset regressions run against both baseline sources: the bundled file and this embedded fallback, each with and without a project addition.
 
 If PM cannot load either the bundled baseline or this embedded fallback, BashGuard initialization fails closed and emits `filesafe.guard_init_failed`.
 
@@ -1242,6 +1251,15 @@ mod tests {
         assert!(guard.check_command("custom_dangerous_script --now", None).is_err());
     }
     
+    #[test]
+    fn test_blocks_framework_resets_on_embedded_fallback_without_project_addition() {
+        // Embedded fallback alone (§4.1): framework database resets still need a grant.
+        let guard = BashGuard::new_with_embedded_fallback_for_test(None).unwrap();
+        assert!(guard.check_command("php artisan migrate:fresh --seed", None).is_err());
+        assert!(guard.check_command("django-admin flush", None).is_err());
+        assert!(guard.check_command("php artisan migrate", None).is_ok());
+    }
+
     #[test]
     fn test_blocks_migrate_fresh_on_embedded_fallback_with_project_addition() {
         // The same reset regression runs against the embedded fallback baseline (§4.1). The test-only
@@ -2356,11 +2374,14 @@ impl BaseRunner {
     }
     
     // DRY:FN:extract_file_paths_from_request — Extract file paths from ExecutionRequest
-    /// Extract file paths that might be written from ExecutionRequest
+    /// Extract the mutation targets of an ExecutionRequest (Amended 2026-12-02, DL-2612)
     ///
     /// Looks for:
-    /// 1. File paths mentioned in prompt (e.g., "create src/auth.rs", "write to config.yaml")
-    /// 2. Context files (already allowed, but check for security filter)
+    /// 1. Structured write targets the invocation supplies, and prompt phrases with an explicit
+    ///    write verb (e.g., "create src/auth.rs", "write to config.yaml")
+    /// 2. Never read references: context files are consumed at attachment admission, and a quoted,
+    ///    backticked or "file:" mention without a write verb (e.g., "Read `Plans/00-plans-index.md`")
+    ///    is not a write target
     /// 3. Files mentioned in extra_args
     /// 4. Common file operation patterns in prompt text
     ///
@@ -2369,16 +2390,15 @@ impl BaseRunner {
         use regex::Regex;
         let mut paths = Vec::new();
         
-        // 1. Add context files (agents may read/write these)
-        paths.extend(request.context_files.iter().cloned());
+        // 1. Structured write targets supplied by the invocation (tool-call or plan write set).
+        //    Read attachments (context_files) were consumed at admission and are never write targets.
+        paths.extend(request.structured_write_targets().iter().cloned());
         
-        // 2. Extract file paths from prompt text
-        // Patterns: "create FILE", "write to FILE", "edit FILE", "FILE:", etc.
+        // 2. Extract file paths from prompt text only after an explicit write verb.
+        // Patterns: "create FILE", "write to FILE", "edit FILE". A quoted, backticked or "file:"
+        // mention without a write verb is a read reference and is not extracted.
         let file_patterns = vec![
-            r"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?([^\s]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))",
-            r"(?i)(?:file|path|location)[:\s]+([^\s]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))",
-            r"`([^\s`]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))`",
-            r#"["']([^\s"']+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))["']"#,
+            r"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?`?([^\s`]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))`?",
         ];
         
         for pattern_str in file_patterns {
@@ -2487,8 +2507,10 @@ impl FileGuard {
             working_dir.join(file_path)
         };
         
-        // §11.1.1 realpath-before-scope-check: fail-closed on resolution error
-        let normalized = resolved_path.canonicalize()
+        // §11.1.1 create-aware realpath-before-scope-check, the same resolver as dispatch: an existing
+        // path canonicalizes; a create target canonicalizes its nearest existing parent and appends one
+        // normalized final segment. Fail closed on resolution error; recheck before mutation.
+        let normalized = resolve_mutation_target(&resolved_path)
             .map_err(|e| GuardError::SymlinkResolution {
                 original: resolved_path.clone(),
                 reason: e.to_string(),
@@ -10245,9 +10267,11 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner helper obligations include detecting interview operations from
-  PUPPET_MASTER_OPERATION_TYPE and extracting candidate file paths from context_files, prompt
-  text patterns, and extra_args while skipping URLs, sorting, and deduplicating the resulting
-  paths.
+  PUPPET_MASTER_OPERATION_TYPE and extracting candidate mutation targets from structured write
+  targets, prompt phrases with an explicit write verb, and extra_args while skipping URLs, sorting,
+  and deduplicating the resulting paths. Amended 2026-12-02 (DL-2612): consumed context_files and
+  read references (a quoted, backticked or "file:" mention without a write verb) are never write
+  targets.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request helper behavior for interview detection and path extraction.

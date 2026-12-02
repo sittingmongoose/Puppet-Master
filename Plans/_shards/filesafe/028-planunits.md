@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L3031-L13598
+Source lines: L3053-L13622
 
-Source SHA256: `00aab00739de8ac66420a24eeeda0955e45e96702bdcffb27ffb2894fc705653`
+Source SHA256: `a905378deae7a456bc6d151ed769510976e90e46a9e8e4d5c613b27fd26bae9a`
 
 ---
 
@@ -7225,9 +7225,11 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner helper obligations include detecting interview operations from
-  PUPPET_MASTER_OPERATION_TYPE and extracting candidate file paths from context_files, prompt
-  text patterns, and extra_args while skipping URLs, sorting, and deduplicating the resulting
-  paths.
+  PUPPET_MASTER_OPERATION_TYPE and extracting candidate mutation targets from structured write
+  targets, prompt phrases with an explicit write verb, and extra_args while skipping URLs, sorting,
+  and deduplicating the resulting paths. Amended 2026-12-02 (DL-2612): consumed context_files and
+  read references (a quoted, backticked or "file:" mention without a write verb) are never write
+  targets.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request helper behavior for interview detection and path extraction.

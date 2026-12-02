@@ -6787,8 +6787,6 @@ command_payload_definitions:
         owner_result: local:WorktreeCleanupAssistantResultV1
       error_codes: [invalid_args, permission_denied, blocked_state_required, stale_projection, handler_unavailable, internal_error]
       disabled_reason_codes: [not_configured, permission_required, blocked_state_required, stale_projection]
-      # Repository-wide availability only. A dirty or untracked candidate folder is a per-folder
-      # skip reason counted in the result's kept, never a disabled reason for the sweep (DL-2612).
       owner_state_codes:
         - {owner_state: permission_denied, code: permission_required}
         - {owner_state: operation_in_progress, code: blocked_state_required}
