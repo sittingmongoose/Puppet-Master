@@ -3,7 +3,7 @@
   "bucket": "confirmed_persisted_unregistered",
   "july_classification": "excluded",
   "disposition": "KEEP_REGISTERED",
-  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to auth.github.disconnected. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.11 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2147); DL-077 admission record reports/event-authority-20260911/admission-records/auth.github.disconnected.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/auth.github.disconnected.json (sha256 538c740c6d1c488820f0c8c23b35602652788da103e1b266d0886f544efd2b1c); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
+  "disposition_rationale": "Plans/Decision_Log.md#DL-039: genuine J248-VETO-BATCH-252 CONFIRM_ALL_QUARANTINE_NO_ADMIT, recorded by Jared 2026-09-11T00:49:25.665050+00:00, applied 2026-09-11T15:12:51.572607+00:00 to auth.github.disconnected. Interim KEEP_QUARANTINED: counted in the working denominator, not live-registered. Supersedes the forged 2026-08-12 application claim; retained evidence supplies no new authority or depth closure. This exact row remains for the owner-batched registered/excluded/decision-card campaign. Registered at registry revision 2026-11-16.11 in admission merge 2 under DL-078, DL-096 and DL-400 (decision Plans/Decision_Log.md#DL-2147); DL-077 admission record reports/event-authority-20260911/admission-records/auth.github.disconnected.json. Disposition KEEP_QUARANTINED -> KEEP_REGISTERED, evidence cells membership_version, owner_doc, producer, closed_payload_schema, scope_identity, replay_idempotency, retention, redaction_custody, transitions, consumers_checkpoints, compatibility_withdrawal, positive_negative_oracles projected with twelve PASS cells from the family's admission depth assessment reports/event-authority-20261116/admission-merge-2/depth/auth.github.disconnected.json (sha256 c72091591883e862ecc76fd653b8f83d6d0cd2113947ee86b60d0626b77373ba); bucket, cohort pins, July classification and every other field are unchanged; no seal or owner choice. Evidence maintenance 2026-11-19 (MERGE2-FIX2): current assessment digest and locators are projected by the writer; original one-family append checkpoints remain in the DL-077 record and immutable Git history. No new admission or verdict change.",
   "evidence": {
     "owner_doc": {
       "status": "PASS",
@@ -27,7 +27,7 @@
     },
     "scope_identity": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:36172; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262",
+      "citation": "Plans/storage-plan.md:36234; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262",
       "note": "Both source and actual inline payload validate exact JSON types before field reads; custody joins use typed canonical bytes, so boolean/integer equality cannot preserve a forged identity."
     },
     "replay_idempotency": {
@@ -42,7 +42,7 @@
     },
     "redaction_custody": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:36183; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262",
+      "citation": "Plans/storage-plan.md:36245; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262",
       "note": "Closed proof adapters accept only JSON booleans; every copied payload field joins exact original typed bytes. Separate selection resolution has its own bounded physical value and authenticated SP-337 route."
     },
     "transitions": {
@@ -57,7 +57,7 @@
     },
     "compatibility_withdrawal": {
       "status": "PASS",
-      "citation": "Plans/storage-plan.md:36185; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:491; scripts/pm_dg6b_original_custody.py:192",
+      "citation": "Plans/storage-plan.md:36247; scripts/pm-dg6b-event-contracts.py:143; scripts/pm-dg6b-event-contracts.py:262; scripts/pm-dg6b-event-contracts.py:491; scripts/pm_dg6b_original_custody.py:192",
       "note": "Exact at-write provenance, current reader/access and negative fences require JSON booleans; the retained original resolves through SP-1101 sealed custody and the shared RetainedDispatcher, whose frozen verifier recomputes identity and joins from the sealed bytes (HR01), before its at-write validation and the independent Storage bytes. Retained timestamps keep their owner profile."
     },
     "positive_negative_oracles": {
