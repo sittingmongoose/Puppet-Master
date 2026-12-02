@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1431-L1575
+Source lines: L1431-L1579
 
-Source SHA256: `7721e309514771cf3e3d3bf310117b01fe7edc0f4abfe5a0200549fbad07a5ac`
+Source SHA256: `15f27d38aab7ff22dd207f6eb4f34e01481af6ee387eea594a631c02ad1b4924`
 
 ---
 
@@ -51,7 +51,10 @@ canonical_text: >-
   epoch), when the current resolution was set, or null in blocked_requires_user_decision; audit_receipt_ref? nullable
   ref, the receipt of the resolution that set the current state. For resolved_by_user it references the resolve
   command's conflict_resolution_receipt. For a resolution set by source reduction it references the reduction_receipt,
-  whose conflict_refs resolve to the ConflictRecord revision written by that run. A reopen that resolves automatically
+  whose conflict_refs resolve to the ConflictRecord revision written by that run. For a resolution the tie-break sets when
+  cmd.prd_builder.answer.upsert changes the record's claims, such as a user answer that gives a conflict with no live
+  claim its next claim, it references that command's ledger_turn_commit_receipt (PRDB-024 PrdAnswerUpsertResultV1), the
+  commit of the turn that wrote that ConflictRecord revision. A reopen that resolves automatically
   binds audit_receipt_ref to the evidence from the new tie-break for that ConflictRecord revision. The evidence identifies
   the claims and the resulting resolution (Plans/prd_planning_runtime_contracts.json prd_builder_runtime quality_terminal_rules
   and cross_record_referential_integrity). selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
@@ -117,6 +120,7 @@ acceptance_criteria:
   - The canonical approval command is cmd.prd_builder.approve_for_planning_wizard; compatibility alias cmd.prd_builder.approve_for_planning must project to the canonical command and emit the same approval receipt.
   - confidence_scores[] has the length and order of competing_values[], each entry null or a number from 0 to 1 inclusive; resolution_state takes only resolved_by_user, resolved_by_source_authority, resolved_by_user_correction, resolved_by_confidence and blocked_requires_user_decision, set only by the tie-break on detection, on a change to competing_values[] or on a reopen, and by an accepted cmd.prd_builder.conflict.resolve, a resolved_by_user resolution standing across a new claim while all its selected claims remain unwithdrawn; selected_claim_refs[] is empty and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are null exactly when the state is blocked_requires_user_decision, and selected_value? is null in that state and otherwise the selected claims' common value (possibly JSON null); an empty resolve selection, or one whose claims carry different values, is refused with invalid_args and writes nothing.
   - When an ordinary claim change leaves only the standing user-selected claim, the user resolution stands. Reopen that same ConflictRecord through reopen_conflict and verify the tie-break replaces the standing resolution, with audit_receipt_ref resolving to evidence of the claims and outcome for that revision. On withdrawal of a selected claim, equally ranked remaining claims with different values instead leave the conflict blocked (Plans/prd_planning_runtime_contracts.json ui_command_contracts and prd_builder_runtime).
+  - When cmd.prd_builder.answer.upsert changes a ConflictRecord's claims and the tie-break resolves it, including a conflict with no live claim that receives its next claim, audit_receipt_ref references that command's ledger_turn_commit_receipt for the turn that wrote the new ConflictRecord revision.
   - Resolve a conflict, reopen it, then redeliver the exact original resolve. CV-333 returns the original result and conflict_resolution_receipt, writes no new resolution and leaves the reopened state intact. The original receipt's outcome join preserves the exact PRDB-024 request and its resolution_reason. A fresh accepted resolve applies to the current conflict.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

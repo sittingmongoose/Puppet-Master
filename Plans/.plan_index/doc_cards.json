@@ -17763,7 +17763,7 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2174,
+      "line_count": 2178,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_ids": [
@@ -17799,7 +17799,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "7721e309514771cf3e3d3bf310117b01fe7edc0f4abfe5a0200549fbad07a5ac",
+      "sha256": "15f27d38aab7ff22dd207f6eb4f34e01481af6ee387eea594a631c02ad1b4924",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 15
@@ -25327,7 +25327,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T06:16:52Z",
+  "generated_at_utc": "2026-12-02T06:57:44Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
