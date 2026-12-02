@@ -224,3 +224,26 @@ console.log('PASS row 13 rejects redundant cancellation and overlapping timers w
 	assert.equal(never.run('__gsw.wakeOn'), false, 'the sampler stopped: the close does not wait on it');
 	console.log('PASS row 9 wake: sampled from the open mark, reported at the first frame that saw the lens out, and read at the close');
 }
+
+{
+	const readWake = async ({ frameMs = 16, timeout = 100, advance = 0, outAtStart = false }) => {
+		const fake = fixture({ ...range, ...sites }, script, frameMs);
+		fake.run(`__gsw.lens = { isConnected: true, style: { opacity: '${outAtStart ? '0' : '1'}' } };
+			__gsw.armWake(${timeout}); __gsw.mark();`);
+		await fake.advance(advance);
+		fake.run('__gsw.lens.style.opacity = "0";');
+		const { ok, ms, out } = fake.run('__gsw.stopWake()');
+		return { ok, ms, out };
+	};
+	const results = [
+		await readWake({ frameMs: 0, outAtStart: true }),
+		await readWake({ advance: 17 }),
+		await readWake({ timeout: 20, advance: 32 }),
+	];
+	assert.deepEqual(results, [
+		{ ok: true, ms: 0, out: true },
+		{ ok: true, ms: 17, out: true },
+		{ ok: false, ms: 20, out: true },
+	], 'a zero delta counts, the last read can see a late flip, and a read beyond the deadline cannot count it');
+	console.log('PASS row 9 wake treats zero, a final read and the timeout as distinct cases');
+}

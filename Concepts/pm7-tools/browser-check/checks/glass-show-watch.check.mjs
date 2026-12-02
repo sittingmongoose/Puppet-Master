@@ -295,18 +295,24 @@ export const PROBE = () => {
 		   the first frame it sees the lens out -- out(): its inline opacity or its removal -- so the figure is the first
 		   observed out state, and it holds nothing: stopWake() reads it wherever the close stands. */
 		armWake(timeout) {
-			const start = performance.now();
-			this.tWake = 0; this.wakeOn = true;
+			this.wakeDeadline = performance.now() + timeout;
+			this.tWake = null; this.wakeOn = true;
 			const tick = () => {
-				if (!this.wakeOn) return;
-				if (!this.tWake && this.t0 && this.out()) { this.tWake = performance.now() - this.t0; return; }
-				if (performance.now() - start <= timeout) requestAnimationFrame(tick);
+				const now = performance.now();
+				if (!this.wakeOn || now > this.wakeDeadline) return;
+				if (this.t0 && this.out()) { this.tWake = now - this.t0; return; }
+				requestAnimationFrame(tick);
 			};
 			requestAnimationFrame(tick);
 		},
 		stopWake() {
 			this.wakeOn = false;
-			return { ok: !!this.tWake, ms: this.tWake || (this.t0 ? performance.now() - this.t0 : -1), out: this.out() };
+			const now = performance.now();
+			const out = this.out();
+			// The close's own read can see an out state before the next frame.
+			if (this.tWake === null && this.t0 && out && now <= this.wakeDeadline) this.tWake = now - this.t0;
+			const ms = this.t0 ? Math.min(now, this.wakeDeadline) - this.t0 : -1;
+			return { ok: this.tWake !== null, ms: this.tWake ?? ms, out };
 		},
 		showTabs(how, timeout) {
 			if (timeout !== undefined) this.arm('back', timeout);
