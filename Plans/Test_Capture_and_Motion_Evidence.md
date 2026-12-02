@@ -4493,3 +4493,67 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not append an unregistered event, claim execution, or infer an undecided retention rule.
 ```
+
+## Build practices addendum (DL-2615, 2026-12-02)
+
+DL-2615 makes the build practices Puppet Master's defaults for the software it builds for users. This
+addendum owns the visual and motion evidence requirements for those builds, including the links from
+original media to derived frames. It creates no WorkNodes, NodeSeeds or build tasks.
+
+### TCME-009 - Visual and motion proof for a user's build
+
+```yaml
+plan_unit_id: TCME-009
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Test_Capture_and_Motion_Evidence.md
+canonical_text: >-
+  When ATS-403 routes a visual or motion claim for a user's build, use TestCaptureService with the exact
+  admitted target under TCME-001. BrowserRuntimeService supplies Puppet Master's native browser capture;
+  other targets use their admitted producers. A user's external suite may attach generic artifacts under
+  TCME-005 and gains no browser or capture ownership.
+
+  Bind the proof to the exact tested commit, the capture target and configuration, and the raw media
+  identity. Record the action timing and, for motion, the requested and effective cadence and the delivered
+  frame range under TCME-002. Link each derived frame to its raw capture and exact source span under
+  TCME-003. Preserve the applicable scenario coverage and capture health under TCME-007. Reject a visual
+  claim with the wrong target or capture window, dropped frames, or a trace with no pixels.
+
+  Keep raw evidence and derived frames as separate artifacts. The TestRunReceipt links captured originals
+  and derived sheets to the same exact tested commit for ATS-404.
+gui_related: true
+gui_classification_reason: Defines visual and motion proof for a user's changed surface.
+depends_on: [ATS-403, TCME-001, TCME-002, TCME-003, TCME-005, TCME-007]
+unblocks: []
+acceptance_criteria:
+  - "Capture a visual or motion claim on the chosen build. The receipt and capture provenance identify its commit, target, raw media, action timing, cadence for motion and the raw spans behind derived frames."
+  - "Submit a capture from the wrong window, a capture with dropped frames and a trace with no pixels in separate visual proof cases. Each case fails the visual claim with its evidence gap recorded."
+  - "Open a TestRunReceipt with a raw capture and a derived frame sheet. Both artifact references resolve to the same exact tested commit, and the sheet traces back to the original frames."
+validation_surfaces:
+  - "python3 scripts/pm-plan-index.py validate"
+risk_class: motion_evidence_gap_or_false_certification
+reasoning_tier: high
+context_scope: capture_scenario_evidence_integrity
+implementation_surfaces: [Plans/Test_Capture_and_Motion_Evidence.md, Plans/Automated_Testing_System.md]
+node_compile_hint: {mode: acceptance_evidence_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Plans/Decision_Log.md#DL-2615"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9 and A12; SHA-256 696261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
+preserved_exact_tokens:
+  - "TestCaptureService"
+  - "BrowserRuntimeService"
+  - "exact tested commit"
+  - "action timing"
+  - "requested and effective cadence"
+  - "raw capture"
+  - "derived frames"
+  - "dropped frames"
+  - "TestRunReceipt"
+negative_constraints:
+  - "Do not accept an external suite as a second browser or capture owner."
+  - "Do not substitute a trace with no pixels or a derived sheet alone for the required raw visual evidence."
+owner_hints: [Plans/Test_Capture_and_Motion_Evidence.md, Plans/Automated_Testing_System.md]
+```
+
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-001, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-002, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-003, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-005, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-007
