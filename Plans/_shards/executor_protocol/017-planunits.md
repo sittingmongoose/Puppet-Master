@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L1008-L5952
+Source lines: L1008-L5956
 
-Source SHA256: `694627f7910324efeb6250f03aef76ce05f71720364776444eb20c895ad53c08`
+Source SHA256: `6fcb040a2c5110c1abe5a8afcd06bedd6ef2c79e1826fe4b529c0ae1834b4ba3`
 
 ---
 
@@ -639,6 +639,8 @@ compatibility_only_notes:
 - Stale local worker identity names and persona slots are compatibility inputs only.
 stale_retired_dispositions:
 - 'Plans/Contracts_V0.md#6.1 is a stale locator retained as source lineage. Active HITLRequest references use Plans/Contracts_V0.md#6-hitlrequest.'
+- 'Original citation retained as source lineage, with the stale HITLRequest locator: ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
+- 'Recorded citation after the HITLRequest locator update: ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
 owner_boundary_notes: []
 owner_hints:
 - Plans/Executor_Protocol.md
@@ -4726,6 +4728,8 @@ negative_constraints:
 compatibility_only_notes: []
 stale_retired_dispositions:
 - 'Plans/Contracts_V0.md#6.1 is a stale locator retained as source lineage. Active HITLRequest references use Plans/Contracts_V0.md#6-hitlrequest.'
+- 'Original citation retained as source lineage, with the stale HITLRequest locator: ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor'
+- 'Recorded citation after the HITLRequest locator update: ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor'
 owner_boundary_notes:
 - Required identity fields align executor runtime scope with the canonical blocked-episode approval anchor.
 - Executor Protocol is the sole owner of the execution_unit_context contract; Prompt Pipeline, Contracts_V0, storage-plan, orchestrator-subagent-integration, Plan_To_Node_Compilation, and Planning_Wizard are consumers.

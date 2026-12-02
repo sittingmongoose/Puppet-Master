@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "6b9fd49dc453cb16df5e45675980dfd50d3030943bebee4274e0ccee9116993b",
+      "sha256": "c30470ddb0a5fe6e5a571d85edb7df634967f694cd6a3e0b77f22eb2f3c64797",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -5041,7 +5041,7 @@
         "unsafe_url_guess",
         "xml_shape_drift"
       ],
-      "sha256": "f14aaf131fc561393ae6eeb643fe1854756dfd1e20599ad6d21f83364dc7ceda",
+      "sha256": "7ecaeec2cba0957e8df35b7385a73c9e0b90a41245290e99dcd0499112c99efc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 110
@@ -9104,7 +9104,7 @@
         "future Executor intake",
         "scripts/pm-implementation-readiness.py"
       ],
-      "line_count": 13067,
+      "line_count": 13071,
       "path": "Plans/Executor_Protocol.md",
       "plan_unit_count": 157,
       "plan_unit_ids": [
@@ -9311,7 +9311,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "694627f7910324efeb6250f03aef76ce05f71720364776444eb20c895ad53c08",
+      "sha256": "6fcb040a2c5110c1abe5a8afcd06bedd6ef2c79e1826fe4b529c0ae1834b4ba3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 156,
@@ -24980,7 +24980,7 @@
         "wiring_matrix_drift",
         "wiring_or_reverse_coverage_false_completion"
       ],
-      "sha256": "e49de0c4580abaf28bdd471e756ccd023c06df67ae63394964b640fbbaabf0ac",
+      "sha256": "29508eae1092c30c775dcf26fdc5564b52e78ba59f119d6dcc3dee5862c9cf5a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 83
@@ -25334,7 +25334,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T16:17:06Z",
+  "generated_at_utc": "2026-12-02T16:37:33Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

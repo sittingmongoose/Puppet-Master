@@ -165678,7 +165678,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T16:17:06Z",
+  "generated_at_utc": "2026-12-02T16:37:33Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -227672,8 +227672,8 @@
       "source_location": {
         "heading": "EP-001 - Executor Protocol Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 5890,
-        "line": 5892,
+        "heading_line": 5894,
+        "line": 5896,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227893,8 +227893,8 @@
       "source_location": {
         "heading": "EP-014 - DispatchContext Required Projection",
         "heading_level": 3,
-        "heading_line": 1644,
-        "line": 1646,
+        "heading_line": 1646,
+        "line": 1648,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227910,8 +227910,8 @@
       "source_location": {
         "heading": "EP-015 - Execution Packet Joins And Blocked Carrythrough",
         "heading_level": 3,
-        "heading_line": 1693,
-        "line": 1695,
+        "heading_line": 1695,
+        "line": 1697,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227927,8 +227927,8 @@
       "source_location": {
         "heading": "EP-016 - Assistant Chat Worktree And Safe-Point Handoff",
         "heading_level": 3,
-        "heading_line": 1741,
-        "line": 1743,
+        "heading_line": 1743,
+        "line": 1745,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227944,8 +227944,8 @@
       "source_location": {
         "heading": "EP-017 - Worktree Lifecycle And Projection Boundary",
         "heading_level": 3,
-        "heading_line": 1796,
-        "line": 1798,
+        "heading_line": 1798,
+        "line": 1800,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227961,8 +227961,8 @@
       "source_location": {
         "heading": "EP-018 - Artifact, Wizard Builder CUP Handoff, And Producer Boundary",
         "heading_level": 3,
-        "heading_line": 1852,
-        "line": 1854,
+        "heading_line": 1854,
+        "line": 1856,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227978,8 +227978,8 @@
       "source_location": {
         "heading": "EP-019 - Operational Queue, Progress, Seams, Source Control, And Routes",
         "heading_level": 3,
-        "heading_line": 1913,
-        "line": 1915,
+        "heading_line": 1915,
+        "line": 1917,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -227995,8 +227995,8 @@
       "source_location": {
         "heading": "EP-020 - Overseer Worker Naming And Removed-Worktree Revert Error",
         "heading_level": 3,
-        "heading_line": 1975,
-        "line": 1977,
+        "heading_line": 1977,
+        "line": 1979,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228012,8 +228012,8 @@
       "source_location": {
         "heading": "EP-021 - Deterministic Overseer Dispatch Loop",
         "heading_level": 3,
-        "heading_line": 2023,
-        "line": 2025,
+        "heading_line": 2025,
+        "line": 2027,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228029,8 +228029,8 @@
       "source_location": {
         "heading": "EP-022 - Run Completion Document Packaging Gate",
         "heading_level": 3,
-        "heading_line": 2075,
-        "line": 2077,
+        "heading_line": 2077,
+        "line": 2079,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228046,8 +228046,8 @@
       "source_location": {
         "heading": "EP-023 - Runtime Scheduler Addendum Supersession",
         "heading_level": 3,
-        "heading_line": 2125,
-        "line": 2127,
+        "heading_line": 2127,
+        "line": 2129,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228063,8 +228063,8 @@
       "source_location": {
         "heading": "EP-024 - Canonical Scheduler Pass",
         "heading_level": 3,
-        "heading_line": 2167,
-        "line": 2169,
+        "heading_line": 2169,
+        "line": 2171,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228080,8 +228080,8 @@
       "source_location": {
         "heading": "EP-025 - Scheduler Readiness Rules Under Addendum",
         "heading_level": 3,
-        "heading_line": 2217,
-        "line": 2219,
+        "heading_line": 2219,
+        "line": 2221,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228097,8 +228097,8 @@
       "source_location": {
         "heading": "EP-026 - Deterministic Score Tuple And Queue Analysis",
         "heading_level": 3,
-        "heading_line": 2273,
-        "line": 2275,
+        "heading_line": 2275,
+        "line": 2277,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228114,8 +228114,8 @@
       "source_location": {
         "heading": "EP-027 - Capacity-Aware Parallel Dispatch",
         "heading_level": 3,
-        "heading_line": 2327,
-        "line": 2329,
+        "heading_line": 2329,
+        "line": 2331,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228131,8 +228131,8 @@
       "source_location": {
         "heading": "EP-028 - Wake Trigger Forward Reference Boundary",
         "heading_level": 3,
-        "heading_line": 2375,
-        "line": 2377,
+        "heading_line": 2377,
+        "line": 2379,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228148,8 +228148,8 @@
       "source_location": {
         "heading": "EP-029 - Blocked-To-Runnable Cascade And Prerequisite Event",
         "heading_level": 3,
-        "heading_line": 2421,
-        "line": 2423,
+        "heading_line": 2423,
+        "line": 2425,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228165,8 +228165,8 @@
       "source_location": {
         "heading": "EP-030 - Failure Class And Blocked-Episode Classification Boundary",
         "heading_level": 3,
-        "heading_line": 2475,
-        "line": 2477,
+        "heading_line": 2477,
+        "line": 2479,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228182,8 +228182,8 @@
       "source_location": {
         "heading": "EP-031 - Search FileManager And SSH Handoff Classification",
         "heading_level": 3,
-        "heading_line": 2537,
-        "line": 2539,
+        "heading_line": 2539,
+        "line": 2541,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228199,8 +228199,8 @@
       "source_location": {
         "heading": "EP-032 - Classified Outcome Matrix And Per-Class Retry Rules",
         "heading_level": 3,
-        "heading_line": 2589,
-        "line": 2591,
+        "heading_line": 2591,
+        "line": 2593,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228216,8 +228216,8 @@
       "source_location": {
         "heading": "EP-033 - Doom-Loop Guard",
         "heading_level": 3,
-        "heading_line": 2654,
-        "line": 2656,
+        "heading_line": 2656,
+        "line": 2658,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228233,8 +228233,8 @@
       "source_location": {
         "heading": "EP-034 - Classification Lifecycle Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 2704,
-        "line": 2706,
+        "heading_line": 2706,
+        "line": 2708,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228250,8 +228250,8 @@
       "source_location": {
         "heading": "EP-035 - Provider Retry Evidence And Doom-Loop Aliases",
         "heading_level": 3,
-        "heading_line": 2756,
-        "line": 2758,
+        "heading_line": 2758,
+        "line": 2760,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228267,8 +228267,8 @@
       "source_location": {
         "heading": "EP-036 - Retry Follow-Up Paths",
         "heading_level": 3,
-        "heading_line": 2806,
-        "line": 2808,
+        "heading_line": 2808,
+        "line": 2810,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228284,8 +228284,8 @@
       "source_location": {
         "heading": "EP-037 - Degraded ListTools Discovery",
         "heading_level": 3,
-        "heading_line": 2853,
-        "line": 2855,
+        "heading_line": 2855,
+        "line": 2857,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228301,8 +228301,8 @@
       "source_location": {
         "heading": "EP-038 - Bridged Provider Preflight Resume Circuit Breaker",
         "heading_level": 3,
-        "heading_line": 2901,
-        "line": 2903,
+        "heading_line": 2903,
+        "line": 2905,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228318,8 +228318,8 @@
       "source_location": {
         "heading": "EP-039 - Storage Usage Budget Receipts",
         "heading_level": 3,
-        "heading_line": 2953,
-        "line": 2955,
+        "heading_line": 2955,
+        "line": 2957,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228335,8 +228335,8 @@
       "source_location": {
         "heading": "EP-040 - Regex Index FSM And Build Slots",
         "heading_level": 3,
-        "heading_line": 3006,
-        "line": 3008,
+        "heading_line": 3008,
+        "line": 3010,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228352,8 +228352,8 @@
       "source_location": {
         "heading": "EP-041 - Helper Background Usage And Context Handoff",
         "heading_level": 3,
-        "heading_line": 3057,
-        "line": 3059,
+        "heading_line": 3059,
+        "line": 3061,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228369,8 +228369,8 @@
       "source_location": {
         "heading": "EP-042 - Idempotent Shutdown",
         "heading_level": 3,
-        "heading_line": 3104,
-        "line": 3106,
+        "heading_line": 3106,
+        "line": 3108,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228386,8 +228386,8 @@
       "source_location": {
         "heading": "EP-043 - Signal Fanout And Subprocess Lifecycle",
         "heading_level": 3,
-        "heading_line": 3148,
-        "line": 3150,
+        "heading_line": 3150,
+        "line": 3152,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228403,8 +228403,8 @@
       "source_location": {
         "heading": "EP-044 - Worktree Snapshot Safe-Point Payload",
         "heading_level": 3,
-        "heading_line": 3212,
-        "line": 3214,
+        "heading_line": 3214,
+        "line": 3216,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228420,8 +228420,8 @@
       "source_location": {
         "heading": "EP-045 - Pre-Mutation Safe-Point Anchor And Restore Boundary",
         "heading_level": 3,
-        "heading_line": 3262,
-        "line": 3264,
+        "heading_line": 3264,
+        "line": 3266,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228437,8 +228437,8 @@
       "source_location": {
         "heading": "EP-046 - Remediation Child Lineage",
         "heading_level": 3,
-        "heading_line": 3316,
-        "line": 3318,
+        "heading_line": 3318,
+        "line": 3320,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228454,8 +228454,8 @@
       "source_location": {
         "heading": "EP-047 - Draft Versus Canonical Degradation Boundary",
         "heading_level": 3,
-        "heading_line": 3366,
-        "line": 3368,
+        "heading_line": 3368,
+        "line": 3370,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228471,8 +228471,8 @@
       "source_location": {
         "heading": "EP-048 - Text-Only Is Not Rich Surface Fallback",
         "heading_level": 3,
-        "heading_line": 3415,
-        "line": 3417,
+        "heading_line": 3417,
+        "line": 3419,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228488,8 +228488,8 @@
       "source_location": {
         "heading": "EP-049 - Auto-Use Draft Plan Panel Review",
         "heading_level": 3,
-        "heading_line": 3461,
-        "line": 3463,
+        "heading_line": 3463,
+        "line": 3465,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228505,8 +228505,8 @@
       "source_location": {
         "heading": "EP-050 - Deterministic Runtime Recovery Scheduler Pass",
         "heading_level": 3,
-        "heading_line": 3507,
-        "line": 3509,
+        "heading_line": 3509,
+        "line": 3511,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228522,8 +228522,8 @@
       "source_location": {
         "heading": "EP-051 - Recovery Readiness Predicate",
         "heading_level": 3,
-        "heading_line": 3557,
-        "line": 3559,
+        "heading_line": 3559,
+        "line": 3561,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228539,8 +228539,8 @@
       "source_location": {
         "heading": "EP-052 - Scheduler Score Tuple And MVP Terms",
         "heading_level": 3,
-        "heading_line": 3608,
-        "line": 3610,
+        "heading_line": 3610,
+        "line": 3612,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228556,8 +228556,8 @@
       "source_location": {
         "heading": "EP-053 - Wake Trigger Forward Reference",
         "heading_level": 3,
-        "heading_line": 3659,
-        "line": 3661,
+        "heading_line": 3661,
+        "line": 3663,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228573,8 +228573,8 @@
       "source_location": {
         "heading": "EP-054 - Multi-Surface Execution Unit Context",
         "heading_level": 3,
-        "heading_line": 3704,
-        "line": 3706,
+        "heading_line": 3706,
+        "line": 3708,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228590,8 +228590,8 @@
       "source_location": {
         "heading": "EP-055 - Browser Debug Pause Resume",
         "heading_level": 3,
-        "heading_line": 3762,
-        "line": 3764,
+        "heading_line": 3764,
+        "line": 3766,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228607,8 +228607,8 @@
       "source_location": {
         "heading": "EP-056 - PM Native Context Summarization",
         "heading_level": 3,
-        "heading_line": 3809,
-        "line": 3811,
+        "heading_line": 3811,
+        "line": 3813,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228624,8 +228624,8 @@
       "source_location": {
         "heading": "EP-057 - Runtime UI Action Families",
         "heading_level": 3,
-        "heading_line": 3859,
-        "line": 3861,
+        "heading_line": 3861,
+        "line": 3863,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228641,8 +228641,8 @@
       "source_location": {
         "heading": "EP-058 - Managed Instruction Projection Compatibility",
         "heading_level": 3,
-        "heading_line": 3907,
-        "line": 3909,
+        "heading_line": 3909,
+        "line": 3911,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228658,8 +228658,8 @@
       "source_location": {
         "heading": "EP-059 - PM Outdated Launch Reprojection",
         "heading_level": 3,
-        "heading_line": 3956,
-        "line": 3958,
+        "heading_line": 3958,
+        "line": 3960,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228675,8 +228675,8 @@
       "source_location": {
         "heading": "EP-060 - GUI Auth Copy And Direct Gemini Policy Boundary",
         "heading_level": 3,
-        "heading_line": 3999,
-        "line": 4001,
+        "heading_line": 4001,
+        "line": 4003,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228692,8 +228692,8 @@
       "source_location": {
         "heading": "EP-061 - Non-Success Classification And Blocked Retry Rules",
         "heading_level": 3,
-        "heading_line": 4046,
-        "line": 4048,
+        "heading_line": 4048,
+        "line": 4050,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228709,8 +228709,8 @@
       "source_location": {
         "heading": "EP-062 - Attempt Identity Safe-Point Precondition And Cleanup Posture",
         "heading_level": 3,
-        "heading_line": 4095,
-        "line": 4097,
+        "heading_line": 4097,
+        "line": 4099,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228726,8 +228726,8 @@
       "source_location": {
         "heading": "EP-063 - Scheduler Readiness Reconciliation",
         "heading_level": 3,
-        "heading_line": 4144,
-        "line": 4146,
+        "heading_line": 4146,
+        "line": 4148,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228743,8 +228743,8 @@
       "source_location": {
         "heading": "EP-064 - Node Lifecycle Versus Runtime Overlays",
         "heading_level": 3,
-        "heading_line": 4194,
-        "line": 4196,
+        "heading_line": 4196,
+        "line": 4198,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228760,8 +228760,8 @@
       "source_location": {
         "heading": "EP-065 - Capacity-Aware Dispatch Cycle",
         "heading_level": 3,
-        "heading_line": 4246,
-        "line": 4248,
+        "heading_line": 4248,
+        "line": 4250,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228777,8 +228777,8 @@
       "source_location": {
         "heading": "EP-066 - Blocked-To-Runnable Same-Wake Cascade",
         "heading_level": 3,
-        "heading_line": 4292,
-        "line": 4294,
+        "heading_line": 4294,
+        "line": 4296,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228794,8 +228794,8 @@
       "source_location": {
         "heading": "EP-067 - Class-Driven Pre-Dispatch Blocker Rules",
         "heading_level": 3,
-        "heading_line": 4336,
-        "line": 4338,
+        "heading_line": 4338,
+        "line": 4340,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228811,8 +228811,8 @@
       "source_location": {
         "heading": "EP-068 - HTE DAE Graph-Lock Write-Scope Safety",
         "heading_level": 3,
-        "heading_line": 4385,
-        "line": 4387,
+        "heading_line": 4387,
+        "line": 4389,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228828,8 +228828,8 @@
       "source_location": {
         "heading": "EP-069 - Blocked Projection Family And Startup Recovery Continuity",
         "heading_level": 3,
-        "heading_line": 4437,
-        "line": 4439,
+        "heading_line": 4439,
+        "line": 4441,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228845,8 +228845,8 @@
       "source_location": {
         "heading": "EP-070 - Diagnostic Attempt Continuity",
         "heading_level": 3,
-        "heading_line": 4492,
-        "line": 4494,
+        "heading_line": 4494,
+        "line": 4496,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228862,8 +228862,8 @@
       "source_location": {
         "heading": "EP-071 - Graph-Lock Dispatch Stop Boundary",
         "heading_level": 3,
-        "heading_line": 4539,
-        "line": 4541,
+        "heading_line": 4541,
+        "line": 4543,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228879,8 +228879,8 @@
       "source_location": {
         "heading": "EP-072 - Retry Resume Restored Rerun Attempt Identity",
         "heading_level": 3,
-        "heading_line": 4586,
-        "line": 4588,
+        "heading_line": 4588,
+        "line": 4590,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228896,8 +228896,8 @@
       "source_location": {
         "heading": "EP-073 - Canonical Runtime Scope Context",
         "heading_level": 3,
-        "heading_line": 4640,
-        "line": 4642,
+        "heading_line": 4642,
+        "line": 4644,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228913,8 +228913,8 @@
       "source_location": {
         "heading": "EP-074 - Shared Context For Worker Recovery Coordination UI Inspection",
         "heading_level": 3,
-        "heading_line": 4696,
-        "line": 4698,
+        "heading_line": 4698,
+        "line": 4700,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228930,8 +228930,8 @@
       "source_location": {
         "heading": "EP-075 - Tier-Era Compatibility Adapter Retirement",
         "heading_level": 3,
-        "heading_line": 4756,
-        "line": 4758,
+        "heading_line": 4758,
+        "line": 4760,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228947,8 +228947,8 @@
       "source_location": {
         "heading": "EP-076 - Blocked Sequence Identity And Restart Recovery",
         "heading_level": 3,
-        "heading_line": 4802,
-        "line": 4804,
+        "heading_line": 4804,
+        "line": 4806,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228964,8 +228964,8 @@
       "source_location": {
         "heading": "EP-077 - Approval Scope And Durable Approver Identity",
         "heading_level": 3,
-        "heading_line": 4851,
-        "line": 4853,
+        "heading_line": 4853,
+        "line": 4855,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228981,8 +228981,8 @@
       "source_location": {
         "heading": "EP-078 - Execution Role Account Usage Carry-Through",
         "heading_level": 3,
-        "heading_line": 4895,
-        "line": 4897,
+        "heading_line": 4897,
+        "line": 4899,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -228998,8 +228998,8 @@
       "source_location": {
         "heading": "EP-079 - Provider Model Precedence And Worktree Assignment",
         "heading_level": 3,
-        "heading_line": 4943,
-        "line": 4945,
+        "heading_line": 4945,
+        "line": 4947,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229015,8 +229015,8 @@
       "source_location": {
         "heading": "EP-080 - Promotion-Aware Provider Records And Legacy Taxonomy Retirement",
         "heading_level": 3,
-        "heading_line": 4993,
-        "line": 4995,
+        "heading_line": 4995,
+        "line": 4997,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229032,8 +229032,8 @@
       "source_location": {
         "heading": "EP-081 - Actor Resolver Inputs And Auto Receipt Basis",
         "heading_level": 3,
-        "heading_line": 5040,
-        "line": 5042,
+        "heading_line": 5042,
+        "line": 5044,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229049,8 +229049,8 @@
       "source_location": {
         "heading": "EP-082 - Run-Level Deferred Rule",
         "heading_level": 3,
-        "heading_line": 5098,
-        "line": 5100,
+        "heading_line": 5100,
+        "line": 5102,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229066,8 +229066,8 @@
       "source_location": {
         "heading": "EP-083 - Attempt Counter Invariant",
         "heading_level": 3,
-        "heading_line": 5149,
-        "line": 5151,
+        "heading_line": 5151,
+        "line": 5153,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229083,8 +229083,8 @@
       "source_location": {
         "heading": "EP-084 - Debug Verification Summary Recurrence Rule",
         "heading_level": 3,
-        "heading_line": 5200,
-        "line": 5202,
+        "heading_line": 5202,
+        "line": 5204,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229100,8 +229100,8 @@
       "source_location": {
         "heading": "EP-085 - Event Ordering Dedupe And Wake Coalescing",
         "heading_level": 3,
-        "heading_line": 5251,
-        "line": 5253,
+        "heading_line": 5253,
+        "line": 5255,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229117,8 +229117,8 @@
       "source_location": {
         "heading": "EP-086 - Replan Generation Lifecycle And Stale Records",
         "heading_level": 3,
-        "heading_line": 5303,
-        "line": 5305,
+        "heading_line": 5305,
+        "line": 5307,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229134,8 +229134,8 @@
       "source_location": {
         "heading": "EP-087 - PM-Native Open With Worktree Handoff Boundary",
         "heading_level": 3,
-        "heading_line": 5353,
-        "line": 5355,
+        "heading_line": 5355,
+        "line": 5357,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229151,8 +229151,8 @@
       "source_location": {
         "heading": "EP-088 - Worktree Execution Context Identity Fields",
         "heading_level": 3,
-        "heading_line": 5408,
-        "line": 5410,
+        "heading_line": 5410,
+        "line": 5412,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229168,8 +229168,8 @@
       "source_location": {
         "heading": "EP-089 - Caller Worktree Handoff Responsibilities",
         "heading_level": 3,
-        "heading_line": 5467,
-        "line": 5469,
+        "heading_line": 5469,
+        "line": 5471,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229185,8 +229185,8 @@
       "source_location": {
         "heading": "EP-090 - Assistant Chat Turn Worktree Freeze And CWD Propagation",
         "heading_level": 3,
-        "heading_line": 5526,
-        "line": 5528,
+        "heading_line": 5528,
+        "line": 5530,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229202,8 +229202,8 @@
       "source_location": {
         "heading": "EP-091 - Executor Worktree Operation Resolution And Removed-Worktree Revert",
         "heading_level": 3,
-        "heading_line": 5590,
-        "line": 5592,
+        "heading_line": 5592,
+        "line": 5594,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229219,8 +229219,8 @@
       "source_location": {
         "heading": "EP-092 - Execution Unit Context Canonical Contract",
         "heading_level": 3,
-        "heading_line": 5647,
-        "line": 5649,
+        "heading_line": 5649,
+        "line": 5651,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229236,8 +229236,8 @@
       "source_location": {
         "heading": "EP-093 - Runtime Scope Blocked Episode And Permission Carry-Through",
         "heading_level": 3,
-        "heading_line": 5733,
-        "line": 5735,
+        "heading_line": 5737,
+        "line": 5739,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229253,8 +229253,8 @@
       "source_location": {
         "heading": "EP-094 - Assistant Chat Mode Worktree Behavior Matrix",
         "heading_level": 3,
-        "heading_line": 5786,
-        "line": 5788,
+        "heading_line": 5790,
+        "line": 5792,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229270,8 +229270,8 @@
       "source_location": {
         "heading": "EP-095 - Thread-Level Worktree Binding Across Mode Transitions",
         "heading_level": 3,
-        "heading_line": 5842,
-        "line": 5844,
+        "heading_line": 5846,
+        "line": 5848,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229287,8 +229287,8 @@
       "source_location": {
         "heading": "EP-096 - Runtime Consumer Header Recovery Compile Addendum",
         "heading_level": 3,
-        "heading_line": 5969,
-        "line": 5971,
+        "heading_line": 5973,
+        "line": 5975,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229304,8 +229304,8 @@
       "source_location": {
         "heading": "EP-097 - Runtime Addenda Consolidation Boundary",
         "heading_level": 3,
-        "heading_line": 6009,
-        "line": 6011,
+        "heading_line": 6013,
+        "line": 6015,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229321,8 +229321,8 @@
       "source_location": {
         "heading": "EP-098 - GoalRun WorkNode Scheduler Boundary",
         "heading_level": 3,
-        "heading_line": 6092,
-        "line": 6094,
+        "heading_line": 6096,
+        "line": 6098,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "retired",
@@ -229338,8 +229338,8 @@
       "source_location": {
         "heading": "EP-099 - Executor Intake For WorkNode Requests",
         "heading_level": 3,
-        "heading_line": 6158,
-        "line": 6160,
+        "heading_line": 6162,
+        "line": 6164,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229355,8 +229355,8 @@
       "source_location": {
         "heading": "EP-100 - Source-Control And Model Preflight Execution Context",
         "heading_level": 3,
-        "heading_line": 6201,
-        "line": 6203,
+        "heading_line": 6205,
+        "line": 6207,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229372,8 +229372,8 @@
       "source_location": {
         "heading": "EP-101 - Automated Test Binding Intake",
         "heading_level": 3,
-        "heading_line": 6264,
-        "line": 6266,
+        "heading_line": 6268,
+        "line": 6270,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229389,8 +229389,8 @@
       "source_location": {
         "heading": "EP-102 - Failure Signatures, Loop Breakers, And Plan Changes",
         "heading_level": 3,
-        "heading_line": 6314,
-        "line": 6316,
+        "heading_line": 6318,
+        "line": 6320,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229406,8 +229406,8 @@
       "source_location": {
         "heading": "EP-103 - Plans-To-Code Execution Receipt Chain",
         "heading_level": 3,
-        "heading_line": 6396,
-        "line": 6398,
+        "heading_line": 6400,
+        "line": 6402,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229423,8 +229423,8 @@
       "source_location": {
         "heading": "EP-104 - Three-Stage Executor Intake And Required Graph Acceptance",
         "heading_level": 3,
-        "heading_line": 6471,
-        "line": 6473,
+        "heading_line": 6475,
+        "line": 6477,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229440,8 +229440,8 @@
       "source_location": {
         "heading": "EP-105 - Runtime WorkNodeRecord Identity, Receipts, And Activation Consumers",
         "heading_level": 3,
-        "heading_line": 6587,
-        "line": 6589,
+        "heading_line": 6591,
+        "line": 6593,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229457,8 +229457,8 @@
       "source_location": {
         "heading": "EP-106 - Executor Discovery Orientation And Verification Handoff",
         "heading_level": 3,
-        "heading_line": 6541,
-        "line": 6543,
+        "heading_line": 6545,
+        "line": 6547,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229474,8 +229474,8 @@
       "source_location": {
         "heading": "EP-107 - Free Models Dispatch Fallback Attempt Bounds And In-Flight Isolation",
         "heading_level": 3,
-        "heading_line": 6682,
-        "line": 6684,
+        "heading_line": 6686,
+        "line": 6688,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229491,8 +229491,8 @@
       "source_location": {
         "heading": "EP-108 - Free Models PM-Owned Runtime Adapter Activation Boundary",
         "heading_level": 3,
-        "heading_line": 6739,
-        "line": 6741,
+        "heading_line": 6743,
+        "line": 6745,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229508,8 +229508,8 @@
       "source_location": {
         "heading": "EP-109 - HostCapabilityCommand Executor Intake Boundary",
         "heading_level": 3,
-        "heading_line": 6800,
-        "line": 6802,
+        "heading_line": 6804,
+        "line": 6806,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229525,8 +229525,8 @@
       "source_location": {
         "heading": "EP-110 - P0-STREAM-HISTORY-COALESCER",
         "heading_level": 3,
-        "heading_line": 6895,
-        "line": 6897,
+        "heading_line": 6899,
+        "line": 6901,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229542,8 +229542,8 @@
       "source_location": {
         "heading": "EP-111 - P0-WEBSOCKET-TRANSPORT-POLICY",
         "heading_level": 3,
-        "heading_line": 6967,
-        "line": 6969,
+        "heading_line": 6971,
+        "line": 6973,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229559,8 +229559,8 @@
       "source_location": {
         "heading": "EP-1110 - Fresh original stop/block all-writers source edition",
         "heading_level": 3,
-        "heading_line": 12413,
-        "line": 12415,
+        "heading_line": 12417,
+        "line": 12419,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229576,8 +229576,8 @@
       "source_location": {
         "heading": "EP-1111 - Original goal_run.stopped source and terminal publication",
         "heading_level": 3,
-        "heading_line": 12477,
-        "line": 12479,
+        "heading_line": 12481,
+        "line": 12483,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229593,8 +229593,8 @@
       "source_location": {
         "heading": "EP-1112 - Original goal_run.blocked source and scheduler result",
         "heading_level": 3,
-        "heading_line": 12539,
-        "line": 12541,
+        "heading_line": 12543,
+        "line": 12545,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229610,8 +229610,8 @@
       "source_location": {
         "heading": "EP-112 - P1-WEBSOCKET-BACKPRESSURE-DIAGNOSTICS",
         "heading_level": 3,
-        "heading_line": 7040,
-        "line": 7042,
+        "heading_line": 7044,
+        "line": 7046,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229627,8 +229627,8 @@
       "source_location": {
         "heading": "EP-1120 - Original approved exception Workflow decision and result mapping",
         "heading_level": 3,
-        "heading_line": 12598,
-        "line": 12600,
+        "heading_line": 12602,
+        "line": 12604,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229644,8 +229644,8 @@
       "source_location": {
         "heading": "EP-113 - P1-STREAM-HISTORY-COALESCER-REPLAY",
         "heading_level": 3,
-        "heading_line": 7109,
-        "line": 7111,
+        "heading_line": 7113,
+        "line": 7115,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229661,8 +229661,8 @@
       "source_location": {
         "heading": "EP-1130 - goal_run.started original producer suite adoption",
         "heading_level": 3,
-        "heading_line": 12672,
-        "line": 12674,
+        "heading_line": 12676,
+        "line": 12678,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229678,8 +229678,8 @@
       "source_location": {
         "heading": "EP-1131 - goal_run.cancelled original producer suite adoption",
         "heading_level": 3,
-        "heading_line": 12727,
-        "line": 12729,
+        "heading_line": 12731,
+        "line": 12733,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229695,8 +229695,8 @@
       "source_location": {
         "heading": "EP-1132 - goal_run.certified original producer suite adoption",
         "heading_level": 3,
-        "heading_line": 12780,
-        "line": 12782,
+        "heading_line": 12784,
+        "line": 12786,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229712,8 +229712,8 @@
       "source_location": {
         "heading": "EP-114 - FABLE Wake Coalescing And Transport Receipt Closure",
         "heading_level": 3,
-        "heading_line": 7194,
-        "line": 7196,
+        "heading_line": 7198,
+        "line": 7200,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229729,8 +229729,8 @@
       "source_location": {
         "heading": "Transition In-Flight Safety Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 7319,
-        "line": 7323,
+        "heading_line": 7323,
+        "line": 7327,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229746,8 +229746,8 @@
       "source_location": {
         "heading": "EP-116 - Run-start identity and recovery consumer",
         "heading_level": 3,
-        "heading_line": 7387,
-        "line": 7389,
+        "heading_line": 7391,
+        "line": 7393,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229763,8 +229763,8 @@
       "source_location": {
         "heading": "Complete later native dependencies remain separately admitted",
         "heading_level": 4,
-        "heading_line": 7529,
-        "line": 7552,
+        "heading_line": 7533,
+        "line": 7556,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229780,8 +229780,8 @@
       "source_location": {
         "heading": "Event and native qualification boundary",
         "heading_level": 4,
-        "heading_line": 7675,
-        "line": 7681,
+        "heading_line": 7679,
+        "line": 7685,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229797,8 +229797,8 @@
       "source_location": {
         "heading": "Event registry, terminal caller and remaining proof boundary",
         "heading_level": 4,
-        "heading_line": 8360,
-        "line": 8370,
+        "heading_line": 8364,
+        "line": 8374,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229814,8 +229814,8 @@
       "source_location": {
         "heading": "EP-120 - Original started Event to native publication custody join",
         "heading_level": 3,
-        "heading_line": 8436,
-        "line": 8450,
+        "heading_line": 8440,
+        "line": 8454,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229831,8 +229831,8 @@
       "source_location": {
         "heading": "EP-121 - Whole original positive D06 event and causal custody consumption",
         "heading_level": 3,
-        "heading_line": 8493,
-        "line": 8511,
+        "heading_line": 8497,
+        "line": 8515,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229848,8 +229848,8 @@
       "source_location": {
         "heading": "EP-122 — Original successful native lifecycle source and prebirth admission (2026-09-20)",
         "heading_level": 2,
-        "heading_line": 8558,
-        "line": 8560,
+        "heading_line": 8562,
+        "line": 8564,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229865,8 +229865,8 @@
       "source_location": {
         "heading": "EP-123 — Original certified producer source hooks and fresh installation boundary (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 8657,
-        "line": 8659,
+        "heading_line": 8661,
+        "line": 8663,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229882,8 +229882,8 @@
       "source_location": {
         "heading": "EP-124 — Fresh all_writers.v7 before-birth installation and exact producer prepare.v2; whole native participants, original source acquisition, Q1–Q4 and joint certification lifecycle (2026-09-21)",
         "heading_level": 2,
-        "heading_line": 8717,
-        "line": 8719,
+        "heading_line": 8721,
+        "line": 8723,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229899,8 +229899,8 @@
       "source_location": {
         "heading": "EP-128 - Assistant Turn Presentation Stream",
         "heading_level": 3,
-        "heading_line": 8798,
-        "line": 8800,
+        "heading_line": 8802,
+        "line": 8804,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229916,8 +229916,8 @@
       "source_location": {
         "heading": "EP-129 - Collaboration Helper Message In Progress",
         "heading_level": 3,
-        "heading_line": 8878,
-        "line": 8880,
+        "heading_line": 8882,
+        "line": 8884,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229933,8 +229933,8 @@
       "source_location": {
         "heading": "EP-130 - One Finished Message Per Helper Message In Progress",
         "heading_level": 3,
-        "heading_line": 8947,
-        "line": 8949,
+        "heading_line": 8951,
+        "line": 8953,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229950,8 +229950,8 @@
       "source_location": {
         "heading": "EP-131 - A Helper Message In Progress That Does Not Finish",
         "heading_level": 3,
-        "heading_line": 9010,
-        "line": 9012,
+        "heading_line": 9014,
+        "line": 9016,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229967,8 +229967,8 @@
       "source_location": {
         "heading": "EP-132 - Application Dispatch And Historical Project Source Boundaries",
         "heading_level": 3,
-        "heading_line": 9082,
-        "line": 9084,
+        "heading_line": 9086,
+        "line": 9088,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -229984,8 +229984,8 @@
       "source_location": {
         "heading": "EP-1460 - Canonical Graph Lock Event Adoption",
         "heading_level": 3,
-        "heading_line": 12839,
-        "line": 12841,
+        "heading_line": 12843,
+        "line": 12845,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230001,8 +230001,8 @@
       "source_location": {
         "heading": "EP-200 - Workflow run stop and block writers",
         "heading_level": 3,
-        "heading_line": 12335,
-        "line": 12337,
+        "heading_line": 12339,
+        "line": 12341,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230018,8 +230018,8 @@
       "source_location": {
         "heading": "attempt.completed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 10704,
-        "line": 10761,
+        "heading_line": 10708,
+        "line": 10765,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230035,8 +230035,8 @@
       "source_location": {
         "heading": "attempt.started source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 10814,
-        "line": 10869,
+        "heading_line": 10818,
+        "line": 10873,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230052,8 +230052,8 @@
       "source_location": {
         "heading": "node.blocked source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 10922,
-        "line": 10980,
+        "heading_line": 10926,
+        "line": 10984,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230069,8 +230069,8 @@
       "source_location": {
         "heading": "node.completed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11033,
-        "line": 11082,
+        "heading_line": 11037,
+        "line": 11086,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230086,8 +230086,8 @@
       "source_location": {
         "heading": "node.started source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11135,
-        "line": 11181,
+        "heading_line": 11139,
+        "line": 11185,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230103,8 +230103,8 @@
       "source_location": {
         "heading": "node.unblocked source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11234,
-        "line": 11280,
+        "heading_line": 11238,
+        "line": 11284,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230120,8 +230120,8 @@
       "source_location": {
         "heading": "plan.decomposition_degraded source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11333,
-        "line": 11375,
+        "heading_line": 11337,
+        "line": 11379,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230137,8 +230137,8 @@
       "source_location": {
         "heading": "remediation.resolved source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11428,
-        "line": 11482,
+        "heading_line": 11432,
+        "line": 11486,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230154,8 +230154,8 @@
       "source_location": {
         "heading": "remediation.spawned source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11535,
-        "line": 11586,
+        "heading_line": 11539,
+        "line": 11590,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230171,8 +230171,8 @@
       "source_location": {
         "heading": "run.completed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11639,
-        "line": 11681,
+        "heading_line": 11643,
+        "line": 11685,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230188,8 +230188,8 @@
       "source_location": {
         "heading": "run.graph_integrity_failed source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11734,
-        "line": 11775,
+        "heading_line": 11738,
+        "line": 11779,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230205,8 +230205,8 @@
       "source_location": {
         "heading": "run.node_backoff_expired source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11828,
-        "line": 11882,
+        "heading_line": 11832,
+        "line": 11886,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230222,8 +230222,8 @@
       "source_location": {
         "heading": "run.node_backoff_started source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 11935,
-        "line": 11991,
+        "heading_line": 11939,
+        "line": 11995,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230239,8 +230239,8 @@
       "source_location": {
         "heading": "run.node_ready source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12044,
-        "line": 12087,
+        "heading_line": 12048,
+        "line": 12091,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230256,8 +230256,8 @@
       "source_location": {
         "heading": "run.node_retry_scheduled source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12140,
-        "line": 12195,
+        "heading_line": 12144,
+        "line": 12199,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230273,8 +230273,8 @@
       "source_location": {
         "heading": "scheduler.pass source-read and transition closure (pass two)",
         "heading_level": 3,
-        "heading_line": 12248,
-        "line": 12297,
+        "heading_line": 12252,
+        "line": 12301,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230290,8 +230290,8 @@
       "source_location": {
         "heading": "EP-236 - Runtime Recovery Command Payload Definitions (UCC-089..UCC-095)",
         "heading_level": 3,
-        "heading_line": 9153,
-        "line": 9155,
+        "heading_line": 9157,
+        "line": 9159,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230307,8 +230307,8 @@
       "source_location": {
         "heading": "EP-3100 - Fresh all_writers.v8 source adoption and installation boundary",
         "heading_level": 3,
-        "heading_line": 12931,
-        "line": 12933,
+        "heading_line": 12935,
+        "line": 12937,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -230324,8 +230324,8 @@
       "source_location": {
         "heading": "EP-3101 - Workflow Replan writer",
         "heading_level": 3,
-        "heading_line": 12999,
-        "line": 13001,
+        "heading_line": 13003,
+        "line": 13005,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
