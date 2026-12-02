@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T09:13:47Z",
+  "generated_at_utc": "2026-12-02T09:34:53Z",
   "gui_related_units": {
     "count": 3948,
     "units": [
@@ -48087,6 +48087,14 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/event_payload_run_started.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/forge_backup_tsnet_acceptance.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/forge_backup_tsnet_acceptance.schema.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
