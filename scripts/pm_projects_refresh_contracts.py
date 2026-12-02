@@ -687,7 +687,7 @@ def project_policy_edit(record, corpus, pack, case):
 
 def allowed_computers_after_confirmation(record, candidate):
     allowed = list(record['allowed_computers'])
-    if (record['allowed_computers_policy'] == 'all_my_computers'
+    if (record.get('allowed_computers_policy', 'explicit') == 'all_my_computers'
             and candidate['verified_confirmation_with_current_authority'] and candidate['id'] not in allowed):
         allowed.append(candidate['id'])
     return allowed

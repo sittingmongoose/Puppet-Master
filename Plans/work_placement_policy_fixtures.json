@@ -1127,6 +1127,10 @@
     {
       "case_id": "placement-project-legacy-allowed-policy-absent",
       "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/project_policy",
+      "later_computer": {
+        "id": "host-c",
+        "verified_confirmation_with_current_authority": true
+      },
       "record": {
         "schema_id": "pm.work_placement.project_policy.v1",
         "schema_version": "1.0.0",
@@ -1144,6 +1148,13 @@
         {
           "predicate_id": "placement.project_allowed_policy_read",
           "expected": "explicit"
+        },
+        {
+          "predicate_id": "placement.project_allowed_after_confirmation",
+          "expected": [
+            "host-a",
+            "host-b"
+          ]
         }
       ]
     },

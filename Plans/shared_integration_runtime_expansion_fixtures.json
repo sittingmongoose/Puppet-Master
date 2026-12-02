@@ -6610,6 +6610,11 @@
           "requested_state": "policy:project-a:all-my-computers:reviewed",
           "effective_state": "policy:project-a:all-my-computers:8"
         },
+        "cross_command_patch": {
+          "command_id": "cmd.project.execution_host.select",
+          "action": "execution_host_select",
+          "sole_handler_target": "handlers::execution_topology::execution_host_select"
+        },
         "requested_state_ref": "policy:project-a:all-my-computers:reviewed",
         "readback": {
           "state_ref": "policy:project-a:all-my-computers:8",
@@ -6618,6 +6623,11 @@
           "placement_case_id": "placement-project-allowed-policy-save-reopen-all_my_computers"
         },
         "expected_allowed_after_confirmation": ["host-a", "host-b", "host-c"]
+      },
+      {
+        "id": "project_policy_permission_denied_refused",
+        "permission_patch": {"decision": "denied"},
+        "error_patch": {"code": "permission_denied"}
       },
       {
         "id": "project_policy_missing_value_refused",
@@ -6642,7 +6652,12 @@
       {
         "id": "project_policy_wrong_project_refused",
         "request_patch": {"project_policy.project_id": "project-b"},
-        "error_patch": {"code": "identity_mismatch"}
+        "error_patch": {"code": "identity_mismatch"},
+        "cross_command_patch": {
+          "command_id": "cmd.project.execution_host.select",
+          "action": "execution_host_select",
+          "sole_handler_target": "handlers::execution_topology::execution_host_select"
+        }
       },
       {
         "id": "project_policy_stale_policy_generation_refused",
