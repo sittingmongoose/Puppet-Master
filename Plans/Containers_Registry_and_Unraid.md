@@ -771,6 +771,7 @@ The template-repo status row MUST use one canonical state model:
 - After successful image publish, Puppet Master generates or updates the managed XML artifacts.
 - If managed publishing is enabled and validation passes, Puppet Master MAY auto-commit the change by default.
 - `needs_review` is entered when required review fields are missing (`support_url`, `overview_markdown`, `icon_source`) or when existing XML cannot be mapped safely without preserving passthrough content.
+- Successful initial setup and revalidation apply the same content review check. Outstanding review selects `needs_review`, preserves any local commit and keeps the Docker Manager warning and the hold on automatic and one-click push. With review clear, use the managed diff and pending managed commit to choose the state as below.
 - `needs_review` is cleared only when a regeneration pass or explicit user save produces a template/profile with all review-required fields present and no unmapped-field warning remains.
 - When `needs_review` clears, the next state is:
   - `dirty_uncommitted` if managed changes are still uncommitted
@@ -6380,12 +6381,12 @@ canonical_text: >-
   auth_required or remote_rejected failure label per error class with the local commit preserved;
   diverged_remote renders the conflict failure label requiring review/reconcile. Transitions into
   and out of unconfigured and config_invalid are defined: enabling managed publishing with no repo
-  enters unconfigured; completing setup validation exits to clean, or dirty_uncommitted if a
-  managed diff already exists; a settings edit or failed revalidation from any state enters
-  config_invalid. After successful revalidation, a template whose review is still outstanding
-  returns to needs_review: any local commit is preserved, the review warning shows again, and
-  automatic and one-click push stay held until CRAU-064 clears review. With review clear,
-  config_invalid exits to the state implied by the working tree and any pending managed commit.
+  enters unconfigured. A settings edit or failed revalidation from any state enters config_invalid.
+  Successful initial setup and successful revalidation both use the content review state. If review
+  is outstanding, the repo enters needs_review, preserves any local commit, shows the Docker Manager
+  warning, and holds automatic and one-click push until CRAU-064 clears review. With review clear,
+  select dirty_uncommitted if there is a managed diff, committed_local_only if there is no managed
+  diff and a managed commit awaits push, or clean if neither is present.
 gui_related: true
 gui_classification_reason: UI label adjudication and the backend-to-label mapping are user-visible template-repo status row behavior.
 depends_on: [CRAU-063, CRAU-070]
@@ -6394,6 +6395,7 @@ acceptance_criteria:
   - Template-repo status rows label states from the FABLE six-state chain plus its failure states, never raw nine-state enum names.
   - Every CRAU-063 state has exactly one mapping into the UI chain as stated in canonical_text.
   - unconfigured and config_invalid have defined entry and exit transitions covering setup, revalidation, and settings edits.
+  - On successful setup and revalidation, outstanding review selects needs_review. Any local commit is preserved and both push routes wait. With review clear, the managed diff and pending managed commit determine the state.
   - The nine-state enum remains the persisted backend vocabulary; neither enum is deleted or edited in place.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

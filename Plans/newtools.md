@@ -4410,7 +4410,7 @@ preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/WorktreeGitImprovement.md, PolicyRule:Decision_Policy.md§2, SchemaID:evidence.schema.json'
 ```
 
-### N2-069 - Credential-Store-Only API Key Storage
+### N2-069 - Ordinary API Key Custody in the OS Credential Store and BRS-003 Backup Exception
 
 ```yaml
 plan_unit_id: N2-069

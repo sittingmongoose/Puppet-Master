@@ -1301,7 +1301,8 @@ ContractRef: ContractName:Plans/FileSafe.md, ContractName:Plans/WorktreeGitImpro
 
 - [ ] **Add configuration**
   - [ ] Add `filesafe.enabled` to settings
-  - [ ] Apply scope and admission checks to read-only verification tools, using §11.4 for any scoped gate override.
+  - [ ] Add `filesafe.verification_gate_exemptions` for read-only verification tools. Use it as configuration input to §11.4 for the narrower verification baseline or test-fixture allowance.
+  - [ ] Apply scope and admission checks to read-only verification tools. A blocked destructive verification command still requires the authenticated, scoped operator grant and current override receipt for that exact command under §11.4.
   - [ ] Consume declared Settings Computer/Project own guard values; filesafe.project_scope_overrides is compatibility input, not a new resolver
   - [ ] Carry exact Project or application working-root/Host/Environment identity under F2-213
 - [ ] **Event logging**
@@ -1982,7 +1983,7 @@ impl BashGuard {
 AutoDecision: Request metadata uses `ExecutionRequest.env_vars` only; do not add a `tags` field.  
 ContractRef: CodePath:puppet-master-rs/src/types/execution.rs, EnvVar:PUPPET_MASTER_OPERATION_TYPE, EnvVar:PUPPET_MASTER_ALLOWED_FILES
 
-AutoDecision: `PUPPET_MASTER_OPERATION_TYPE` values are fixed: `normal` (default), `verification_gate`, `interview`. Guards MAY loosen only for two named cases, `verification_gate` and one approved sensitive read during an interview (F2-129), and never for `normal`; no stored setting relaxes a guard for an interview.
+AutoDecision: `PUPPET_MASTER_OPERATION_TYPE` values are fixed: `normal` (default), `verification_gate`, `interview`. Guard enforcement may loosen only for scoped `verification_gate` allowances (§11.4) or one approved sensitive read during an interview (F2-129), and never for `normal`. During an interview, only the per-read approval grants authority for a sensitive read. Explicit `strict_file_guard` configuration can soften write-scope advisory reporting after a valid enforcement baseline is in place.
 ContractRef: EnvVar:PUPPET_MASTER_OPERATION_TYPE
 
 Allowed write scope uses PUPPET_MASTER_ALLOWED_FILES from finalized canonical request context. Project declarations use their actual worktree/working_directory; planless app declarations use exact task files/directories within admitted chat/granted roots on the actual Host/Environment. Missing/empty input while file_guard.enabled is true remains empty and fail-closed regardless of strict_mode; non-authoritative advisory reporting never widens enforcement.
@@ -2234,28 +2235,31 @@ impl BaseRunner {
         use regex::Regex;
         let mut paths = Vec::new();
 
-        // Extract mutation candidates from the original prompt, excluding compiled attachment references.
-        // Patterns: "create FILE", "write to FILE", "edit FILE", "FILE:", etc.
-        let file_patterns = vec![
-            r#"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?[`"']?([^\s`"']+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))"#,
-        ];
-        // A path quoted or backticked after a mutation verb is captured without its delimiters.
-        // A bare "file:", "path:" or "location:" mention, or a quoted or backticked file name
-        // with no mutation verb, is a read reference, not a write candidate. Structured tool
-        // arguments and extra_args stay write candidates and keep every write check.
-        
-        for pattern_str in file_patterns {
-            if let Ok(pattern_re) = Regex::new(pattern_str) {
-                for cap in pattern_re.captures_iter(&request.prompt) {
-                    let file_str = &cap[1];
-                    // Skip URLs and absolute paths that are clearly not file operations
-                    if !file_str.starts_with("http://") && !file_str.starts_with("https://") {
-                        paths.push(PathBuf::from(file_str));
-                    }
-                }
+        // Infer writes from mutation directives in the original prompt, excluding compiled attachments.
+        // Capture the entire target before checking its extension.
+        let mutation_target = Regex::new(r#"(?i)\b(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?(?:`([^`\r\n]+)`|"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s`"']+))"#)?;
+        for target in mutation_target.captures_iter(&request.prompt) {
+            // Preserve quoted targets verbatim. Strip trailing prose punctuation from bare targets.
+            let file_str = if let Some(bare) = target.get(4) {
+                bare.as_str().trim_end_matches(&['.', ',', ';', ':', '!', '?', ')', ']', '}'][..])
+            } else {
+                target.iter().skip(1).flatten().next().expect("mutation target capture").as_str()
+            };
+            if file_str.starts_with("http://") || file_str.starts_with("https://") {
+                continue;
+            }
+            let path = PathBuf::from(file_str);
+            let extension = path.extension().and_then(|value| value.to_str()).map(str::to_ascii_lowercase);
+            if matches!(extension.as_deref(), Some(
+                "rs" | "ts" | "js" | "py" | "go" | "java" | "cs" | "php" | "rb" | "md"
+                    | "yaml" | "yml" | "json" | "toml" | "txt" | "sql" | "sh" | "bash"
+            )) {
+                paths.push(path);
             }
         }
-        
+
+        // Bare file/path/location references belong to read admission.
+        // Structured tool arguments and extra_args retain their independent write checks.
         // 2. Extract from extra_args (may contain file paths)
         for arg in &request.extra_args {
             // Check if arg looks like a file path
@@ -2303,7 +2307,7 @@ if let Some(allowed_files) = get_allowed_files_for_current_subtask(&tier_state) 
    - Use the exact `interview` operation value from F2-113 to classify the request. The old `starts_with("interview_")` helper is retired source lineage and must not be copied as implementation guidance.
 
 2. **Interview Config:**
-   - Configure `strict_file_guard` explicitly in `InterviewGuiConfig.filesafe` to relax write-scope strictness. Its default is false when no plan exists, and missing authoritative write-scope inputs still fail closed.
+   - Configure `strict_file_guard` explicitly in `InterviewGuiConfig.filesafe` to soften write-scope advisory reporting once a valid enforcement baseline exists. The default is false when no plan exists. Missing authoritative write-scope inputs still fail closed. Each sensitive read requires its own approval.
    ```rust
    pub struct InterviewGuiConfig {
        // ... existing fields ...
@@ -6444,7 +6448,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: FileSafe configuration uses the Settings ladder once, with the one filesafe.enabled/Protect
-  files and commands switch and owner policy subsettings. Existing filesafe.project_scope_overrides is a compatibility
+  files and commands switch and owner policy subsettings. Configure filesafe.verification_gate_exemptions
+  for readonly verification tools as input to section 11.4's narrower baseline or test-fixture allowance,
+  with scope and admission checks still in force. A blocked destructive verification command requires
+  the authenticated, scoped operator grant and a current override receipt bound to that command under
+  section 11.4. Existing filesafe.project_scope_overrides is a compatibility
   input to declared Project own values, not a second precedence engine. Remote Project roots and application
   chat/granted working roots carry actual Host/Environment and scope identity under F2-213.
 gui_related: true
@@ -8816,7 +8824,7 @@ preserved_exact_tokens:
 - "normal"
 - "Verification gate detection"
 negative_constraints:
-- "Guards may loosen only for verification_gate operations and for one approved sensitive read during an interview, never for normal operations."
+- "Guard enforcement may loosen only for scoped verification_gate allowances under section 11.4 and for one approved sensitive read during an interview, never for normal operations."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -9217,8 +9225,8 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Resolved FileSafe request metadata uses ExecutionRequest.env_vars only, does not add a tags
   field, and PUPPET_MASTER_OPERATION_TYPE values are fixed to normal by default,
-  verification_gate, and interview, with guard loosening allowed only for verification_gate and
-  for one approved sensitive read during an interview, never for normal.
+  verification_gate, and interview. Guard enforcement may loosen only for scoped verification_gate
+  allowances under section 11.4 and for one approved sensitive read during an interview, never for normal.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request metadata and operation type constraints.
@@ -9254,7 +9262,7 @@ preserved_exact_tokens:
 - "puppet-master-rs/src/types/execution.rs"
 negative_constraints:
 - "Do not add a tags field to ExecutionRequest metadata."
-- "Guards may loosen only for verification_gate and for one approved sensitive read during an interview, and never for normal."
+- "Guard enforcement may loosen only for scoped verification_gate allowances under section 11.4 and for one approved sensitive read during an interview, and never for normal."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -10165,9 +10173,9 @@ canonical_text: >-
   the reason, with an expiry and a receipt in the log. The actual read boundary consumes the
   approval once under section 11.3. A denial ends that reading. The
   `InterviewGuiConfig.filesafe` field holds `InterviewFileSafeConfig` with only `strict_file_guard`.
-  Relaxing write-scope strictness
-  requires explicit InterviewGuiConfig and InterviewFileSafeConfig configuration, with the existing
-  false default when no plan exists. The write-scope control preserves the fail-closed baseline.
+  Softening write-scope advisory reporting requires explicit InterviewGuiConfig and
+  InterviewFileSafeConfig configuration and a valid enforcement baseline, with the existing false
+  default when no plan exists. Missing authoritative inputs fail closed.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend interview FileSafe config boundary rather than visual layout.
