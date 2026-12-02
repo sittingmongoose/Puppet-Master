@@ -8609,8 +8609,8 @@ acceptance_criteria:
   one manifest/copy-check/cutover/report/Undo engine; stop/fence Goal/Crew/Plan/timers and use linked
   destination records by default. No new work plus seven days bounds chat Undo, not independent canonical
   custody. Screen use is off until exact chat/app/controller/disclosure admission, with one targeted Stop.
-- Pointer/keyboard/agent origins resolve one canonical owner and sole handler with exact selected request/result,
-  per-action state selector and closed disabled reason; new primary identity occurs exactly once in production
+- Pointer/keyboard/agent origins resolve one canonical owner and sole handler with exact selected request/result
+  (request_schema_ref and result_schema_ref), per-action state selector and closed disabled reason; new primary identity occurs exactly once in production
   intent.
 - Stale scope/root/target/revision/source/preview/permission/Stop/return mismatch refuses with zero unadmitted
   effects; matching replay returns authentic original custody and no duplicate effect.
