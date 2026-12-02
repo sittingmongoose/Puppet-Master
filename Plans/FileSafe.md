@@ -221,7 +221,7 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Tools.md, Co
 
 **Fail-closed error handling:**
 - if a guard cannot initialize, PM surfaces a structured startup/runtime error and blocks the affected execution path rather than creating a disabled guard
-- if a configured external pattern source is unreadable, PM may continue only with a bundled canonical baseline; if no trustworthy baseline exists, destructive-command execution remains blocked
+- if a configured external pattern source is unreadable, PM may continue only with a bundled canonical baseline or, when the bundled file cannot be loaded, the approved embedded fallback baseline (§4.1); if no trustworthy baseline exists, destructive-command execution remains blocked
 - if canonical-root or scope resolution fails for a request, that request fails closed rather than guessing a case mode or write scope
 - invalid config may normalize only to a stricter safe default; it MUST NOT silently widen authority
 
@@ -877,7 +877,7 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
 
 **Key Points:**
 - Check **compiled prompt** (after `append_prompt_attachments()`)
-- Authorize each context read before opening the file for compilation (security filter and CEN1)
+- Authorize each context read before opening the file for compilation (security filter and CEN1; accepted No guards skips only the security filter, §10a)
 - Check **before** building CLI args (early failure)
 - Respect verification gate and interview operation type (`PUPPET_MASTER_OPERATION_TYPE`)
 - Log all blocked operations to event log
@@ -1915,7 +1915,7 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
 
 **Key Points:**
 - Check **compiled prompt** (after `append_prompt_attachments()`)
-- Authorize each context read before opening the file for compilation (security filter and CEN1)
+- Authorize each context read before opening the file for compilation (security filter and CEN1; accepted No guards skips only the security filter, §10a)
 - Check **before** building CLI args (early failure)
 - Respect verification gate and interview operation type (`PUPPET_MASTER_OPERATION_TYPE`)
 
@@ -2834,7 +2834,7 @@ Use this section to derive a phased implementation plan. Dependencies are stated
 8. Integrate into **BaseRunner**: add guard fields, init in `new()` (with config from orchestrator when wired), in **execute_command()** call check_command (after building full command string), then compute `allowed_files` from request (§11.1), then check_file_write and check_file_access for extracted file paths.  
 9. **ExecutionRequest:** ensure allowed files and operation type are passed via env_vars (`PUPPET_MASTER_ALLOWED_FILES`, `PUPPET_MASTER_OPERATION_TYPE`).  
 10. Implement **extract_file_paths_from_request** (§15.2), **is_verification_gate_operation**, **is_interview_operation** (§15.2).  
-11. In **platform runners** (e.g. Cursor): apply **security_filter** before each context read, then call **check_prompt** after **append_prompt_attachments**; respect `PUPPET_MASTER_OPERATION_TYPE` (`verification_gate`/`interview`).
+11. In **platform runners** (e.g. Cursor): apply **security_filter** before each context read (skipped only for an accepted No guards YOLO run, §10a), then call **check_prompt** after **append_prompt_attachments** (also skipped only in accepted No guards); respect `PUPPET_MASTER_OPERATION_TYPE` (`verification_gate`/`interview`).
 12. Event logging: **FileSafeEvent** struct (§6), write to seglog only. Build no `filesafe-events.jsonl` mirror (SP-339, DL-270). Test reads through `pm tail`, `pm db dump` and the record inspector; `pm export` covers JSONL on request.  
 13. Pattern file: create `config/destructive-commands.txt` (§4); verify regexes.  
 14. Unit tests: pattern match, commands_match, check_prompt extraction, FileGuard allowed/blocked, SecurityFilter, disabled/override behavior.
@@ -4237,7 +4237,8 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe fail-closed handling blocks affected execution paths when a guard cannot initialize,
-  allows unreadable external pattern sources only when a bundled canonical baseline remains
+  allows unreadable external pattern sources only when a bundled canonical baseline, or the
+  approved embedded fallback baseline of §4.1 when the bundled file cannot be loaded, remains
   trustworthy, fails requests closed when canonical-root or scope resolution fails, and permits
   invalid config to normalize only to stricter safe defaults.
 gui_related: false
@@ -5089,7 +5090,7 @@ preserved_exact_tokens:
 - "do not disable FileSafe"
 - "PolicyRule:Plans/Decision_Policy.md§2"
 negative_constraints:
-- "Optional custom patterns may be ignored only when bundled baseline remains available; missing or unreadable custom paths must not disable FileSafe."
+- "Optional custom patterns may be ignored only when bundled baseline remains available, or the approved embedded fallback baseline (§4.1) when the bundled file cannot be loaded; missing or unreadable custom paths must not disable FileSafe."
 compatibility_only_notes:
 - "Reconcile additive-only customPatternsPath behavior with F2-034 local-pattern failure semantics."
 stale_retired_dispositions: []
@@ -5328,7 +5329,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Apply security_filter.check_file_access before materializing or forwarding each context file.
+  Apply security_filter.check_file_access before materializing or forwarding each context file,
+  except in an accepted No guards YOLO run (§10a, DL-2612), where admission skips only that check
+  and canonical path resolution, jail containment and independent read authorization still run.
   An interview requires the person's approval for each sensitive read under CEN1. Neither
   allow_during_interview nor a previous read grants that approval. Bind each approved sensitive
   read to immutable content (the approved bytes or a reference to a read-only immutable copy) and

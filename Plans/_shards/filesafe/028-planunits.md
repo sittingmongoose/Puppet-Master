@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2987-L13548
+Source lines: L2987-L13551
 
-Source SHA256: `ec36c939bf34109db1af7feb3a0947a37f6103c6bcd0fc4d116d3a1db6faf701`
+Source SHA256: `831990a43a669f3b311d7920f3069f7ac216d0982a5ce02a468889a36e32be04`
 
 ---
 
@@ -1261,7 +1261,8 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe fail-closed handling blocks affected execution paths when a guard cannot initialize,
-  allows unreadable external pattern sources only when a bundled canonical baseline remains
+  allows unreadable external pattern sources only when a bundled canonical baseline, or the
+  approved embedded fallback baseline of §4.1 when the bundled file cannot be loaded, remains
   trustworthy, fails requests closed when canonical-root or scope resolution fails, and permits
   invalid config to normalize only to stricter safe defaults.
 gui_related: false
@@ -2113,7 +2114,7 @@ preserved_exact_tokens:
 - "do not disable FileSafe"
 - "PolicyRule:Plans/Decision_Policy.md§2"
 negative_constraints:
-- "Optional custom patterns may be ignored only when bundled baseline remains available; missing or unreadable custom paths must not disable FileSafe."
+- "Optional custom patterns may be ignored only when bundled baseline remains available, or the approved embedded fallback baseline (§4.1) when the bundled file cannot be loaded; missing or unreadable custom paths must not disable FileSafe."
 compatibility_only_notes:
 - "Reconcile additive-only customPatternsPath behavior with F2-034 local-pattern failure semantics."
 stale_retired_dispositions: []
@@ -2352,7 +2353,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Apply security_filter.check_file_access before materializing or forwarding each context file.
+  Apply security_filter.check_file_access before materializing or forwarding each context file,
+  except in an accepted No guards YOLO run (§10a, DL-2612), where admission skips only that check
+  and canonical path resolution, jail containment and independent read authorization still run.
   An interview requires the person's approval for each sensitive read under CEN1. Neither
   allow_during_interview nor a previous read grants that approval. Bind each approved sensitive
   read to immutable content (the approved bytes or a reference to a read-only immutable copy) and
