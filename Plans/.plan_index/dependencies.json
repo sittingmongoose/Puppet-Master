@@ -165493,7 +165493,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T02:12:10Z",
+  "generated_at_utc": "2026-12-02T05:34:13Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -253803,8 +253803,8 @@
       "source_location": {
         "heading": "ISI-001 - Interview Feature Subagent Integration Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 958,
-        "line": 960,
+        "heading_line": 961,
+        "line": 963,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253854,8 +253854,8 @@
       "source_location": {
         "heading": "ISI-004 - Sharded-Only Plan Graph Output",
         "heading_level": 3,
-        "heading_line": 192,
-        "line": 194,
+        "heading_line": 195,
+        "line": 197,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253871,8 +253871,8 @@
       "source_location": {
         "heading": "ISI-005 - Requirements Quality Reviewer Gate",
         "heading_level": 3,
-        "heading_line": 241,
-        "line": 243,
+        "heading_line": 244,
+        "line": 246,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253888,8 +253888,8 @@
       "source_location": {
         "heading": "ISI-006 - Phase Plan And Contract Unification",
         "heading_level": 3,
-        "heading_line": 294,
-        "line": 296,
+        "heading_line": 297,
+        "line": 299,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253905,8 +253905,8 @@
       "source_location": {
         "heading": "ISI-007 - Shared Runtime Identity Packet",
         "heading_level": 3,
-        "heading_line": 343,
-        "line": 345,
+        "heading_line": 346,
+        "line": 348,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253922,8 +253922,8 @@
       "source_location": {
         "heading": "ISI-008 - Actor Kind Boundary",
         "heading_level": 3,
-        "heading_line": 393,
-        "line": 395,
+        "heading_line": 396,
+        "line": 398,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253939,8 +253939,8 @@
       "source_location": {
         "heading": "ISI-009 - Shared Question Contract Consumption",
         "heading_level": 3,
-        "heading_line": 443,
-        "line": 445,
+        "heading_line": 446,
+        "line": 448,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253956,8 +253956,8 @@
       "source_location": {
         "heading": "ISI-010 - Required Question Submit And Draft State",
         "heading_level": 3,
-        "heading_line": 496,
-        "line": 498,
+        "heading_line": 499,
+        "line": 501,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253973,8 +253973,8 @@
       "source_location": {
         "heading": "ISI-011 - Runtime Identity Visibility",
         "heading_level": 3,
-        "heading_line": 550,
-        "line": 552,
+        "heading_line": 553,
+        "line": 555,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -253990,8 +253990,8 @@
       "source_location": {
         "heading": "ISI-012 - Requested/Effective Interview Alignment",
         "heading_level": 3,
-        "heading_line": 601,
-        "line": 603,
+        "heading_line": 604,
+        "line": 606,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254007,8 +254007,8 @@
       "source_location": {
         "heading": "ISI-013 - Contract Unification Conflict Rules",
         "heading_level": 3,
-        "heading_line": 652,
-        "line": 654,
+        "heading_line": 655,
+        "line": 657,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254024,8 +254024,8 @@
       "source_location": {
         "heading": "ISI-014 - Wizard/Interview Handoff Packet Fields",
         "heading_level": 3,
-        "heading_line": 701,
-        "line": 703,
+        "heading_line": 704,
+        "line": 706,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254041,8 +254041,8 @@
       "source_location": {
         "heading": "ISI-015 - Missing Thread Typed Absence",
         "heading_level": 3,
-        "heading_line": 752,
-        "line": 754,
+        "heading_line": 755,
+        "line": 757,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254058,8 +254058,8 @@
       "source_location": {
         "heading": "ISI-016 - Provider-Native Delegation Boundary",
         "heading_level": 3,
-        "heading_line": 799,
-        "line": 801,
+        "heading_line": 802,
+        "line": 804,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254075,8 +254075,8 @@
       "source_location": {
         "heading": "ISI-017 - Reviewer Cap Boundary",
         "heading_level": 3,
-        "heading_line": 849,
-        "line": 851,
+        "heading_line": 852,
+        "line": 854,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254092,8 +254092,8 @@
       "source_location": {
         "heading": "ISI-018 - Auditor Cycle Report Bridge",
         "heading_level": 3,
-        "heading_line": 900,
-        "line": 902,
+        "heading_line": 903,
+        "line": 905,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -254109,8 +254109,8 @@
       "source_location": {
         "heading": "ISI-019 - Interview Prompt Route DRY Consumer",
         "heading_level": 3,
-        "heading_line": 1031,
-        "line": 1033,
+        "heading_line": 1034,
+        "line": 1036,
         "path": "Plans/interview-subagent-integration.md"
       },
       "status": "accepted",
@@ -280833,8 +280833,8 @@
       "source_location": {
         "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
         "heading_level": 3,
-        "heading_line": 1165,
-        "line": 1167,
+        "heading_line": 1170,
+        "line": 1172,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280850,8 +280850,8 @@
       "source_location": {
         "heading": "PLS-018 - external_issue_closure",
         "heading_level": 3,
-        "heading_line": 1232,
-        "line": 1234,
+        "heading_line": 1237,
+        "line": 1239,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280884,8 +280884,8 @@
       "source_location": {
         "heading": "PLS-020 - Assistant Deep Plan Run-Scoped Ledger Profile",
         "heading_level": 3,
-        "heading_line": 1318,
-        "line": 1320,
+        "heading_line": 1323,
+        "line": 1325,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280901,8 +280901,8 @@
       "source_location": {
         "heading": "PLS-021 - Deep Plan Conversion, Promotion, And Shared Question Registry",
         "heading_level": 3,
-        "heading_line": 1382,
-        "line": 1384,
+        "heading_line": 1387,
+        "line": 1389,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280918,8 +280918,8 @@
       "source_location": {
         "heading": "Working Notebook Boundary Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1469,
-        "line": 1473,
+        "heading_line": 1474,
+        "line": 1478,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280935,8 +280935,8 @@
       "source_location": {
         "heading": "PLS-023 - External Research Landing Boundary",
         "heading_level": 3,
-        "heading_line": 1509,
-        "line": 1511,
+        "heading_line": 1514,
+        "line": 1516,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280952,8 +280952,8 @@
       "source_location": {
         "heading": "PLS-024 - Application Deep Plan Ledger Custody And Lineage",
         "heading_level": 3,
-        "heading_line": 1548,
-        "line": 1550,
+        "heading_line": 1553,
+        "line": 1555,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280969,8 +280969,8 @@
       "source_location": {
         "heading": "PLS-025 - Closure Re-Audit Records And Anchor-Scoped Evidence Hashes",
         "heading_level": 3,
-        "heading_line": 1614,
-        "line": 1616,
+        "heading_line": 1619,
+        "line": 1621,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -280986,8 +280986,8 @@
       "source_location": {
         "heading": "PLS-026 - Legacy Audit Format Rule And Supplemental Closure Passes",
         "heading_level": 3,
-        "heading_line": 1690,
-        "line": 1692,
+        "heading_line": 1695,
+        "line": 1697,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -281003,8 +281003,8 @@
       "source_location": {
         "heading": "PLS-027 - Append-Only Audit Correction Records",
         "heading_level": 3,
-        "heading_line": 1824,
-        "line": 1826,
+        "heading_line": 1829,
+        "line": 1831,
         "path": "Plans/Planning_Ledger_System.md"
       },
       "status": "accepted",
@@ -286358,8 +286358,8 @@
       "source_location": {
         "heading": "Notebook Research Assistance Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 1547,
-        "line": 1551,
+        "heading_line": 1551,
+        "line": 1555,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -286375,8 +286375,8 @@
       "source_location": {
         "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
         "heading_level": 3,
-        "heading_line": 1606,
-        "line": 1608,
+        "heading_line": 1610,
+        "line": 1612,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",
@@ -286409,8 +286409,8 @@
       "source_location": {
         "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 1667,
-        "line": 1669,
+        "heading_line": 1671,
+        "line": 1673,
         "path": "Plans/PRD_Builder.md"
       },
       "status": "accepted",

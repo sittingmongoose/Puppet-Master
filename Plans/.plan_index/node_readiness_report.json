@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T02:14:32Z",
+  "generated_at_utc": "2026-12-02T05:36:39Z",
   "gui_related_units": {
     "count": 3947,
     "units": [
@@ -24805,8 +24805,8 @@
         "source_location": {
           "heading": "ISI-010 - Required Question Submit And Draft State",
           "heading_level": 3,
-          "heading_line": 496,
-          "line": 498,
+          "heading_line": 499,
+          "line": 501,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -24816,8 +24816,8 @@
         "source_location": {
           "heading": "ISI-011 - Runtime Identity Visibility",
           "heading_level": 3,
-          "heading_line": 550,
-          "line": 552,
+          "heading_line": 553,
+          "line": 555,
           "path": "Plans/interview-subagent-integration.md"
         }
       },
@@ -30470,8 +30470,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1165,
-          "line": 1167,
+          "heading_line": 1170,
+          "line": 1172,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -31350,8 +31350,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1606,
-          "line": 1608,
+          "heading_line": 1610,
+          "line": 1612,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31372,8 +31372,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1667,
-          "line": 1669,
+          "heading_line": 1671,
+          "line": 1673,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -48096,7 +48096,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "422b1323872c71997acf80a1a85dbdeb476ffdc1446077d890e925dbec73b86a"
+        "recomputed_sha256": "aef3d8b447a1da3a2dc7a082d9dc390815d04c49159b7e01cbfee7cec9cdec37"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
