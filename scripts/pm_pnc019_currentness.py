@@ -1382,9 +1382,13 @@ def _depth_rows(root: Path, relative: str, cache: dict[str, _DepthAssessment]) -
         if not isinstance(rows, list):
             raise ClosureInputError(f"depth assessment without rows: {relative}")
         maintenance = doc.get("evidence_maintenance")
+        assessed_tree = doc.get("assessed_tree")
+        if not isinstance(assessed_tree, dict):
+            assessed_tree = {}
         cache[relative] = _DepthAssessment(
             _sha256_bytes(raw), [row for row in rows if isinstance(row, dict)],
-            doc.get("reanchored_at_head") or doc.get("base_commit"),
+            doc.get("reanchored_at_head") or doc.get("base_commit")
+            or assessed_tree.get("commit") or assessed_tree.get("base_commit"),
             maintenance.get("source_commit") if isinstance(maintenance, dict) else None,
         )
     return cache[relative]
@@ -1417,7 +1421,16 @@ def _depth_names_family(folded_text: bytes, forms: tuple[bytes, ...]) -> bool:
 _DEPTH_MD_MARKER = re.compile(
     rb"(?m)^ {0,3}(?:(#{1,6})[ \t]+([^\r\n]+)|(`{3,}|~{3,})([^\r\n]*))"
 )
-_DEPTH_UNIT_ID = re.compile(rb"(?m)^plan_unit_id:[ \t]*(['\"]?)([A-Z][A-Z0-9]*-[0-9]+)\1[ \t]*\r?$")
+_DEPTH_UNIT_ID = re.compile(
+    rb"(?m)^ {0,3}(?:`{3,}|~{3,})(?:yaml|yml)[ \t]*\r?\n"
+    rb"plan_unit_id:[ \t]*(['\"]?)([A-Z][A-Z0-9]*-[0-9]+)\1[ \t]*\r?$"
+)
+_DEPTH_UNIT_LABEL = re.compile(rb"^([A-Z][A-Z0-9]*-[0-9]+)(?=\s|:|$)|\(((?!DL-)[A-Z][A-Z0-9]*-[0-9]+)\)$")
+_DEPTH_UNIT_HEADING = re.compile(
+    rb"^([A-Z][A-Z0-9]*-[0-9]+)(?:[ \t]+(?:-|\xe2\x80[\x93\x94])[ \t]+|: |$)"
+    rb"|\(((?!DL-)[A-Z][A-Z0-9]*-[0-9]+)\)$"
+)
+_DEPTH_ANCHOR = re.compile(rb'(?m)^<a id="[a-z0-9_-]+"></a>\s*\Z')
 _DEPTH_WORD = re.compile(rb"[a-z0-9]+")
 _DEPTH_RELATION_PREFIX = re.compile(
     rb"\b(?:(?:preceded by|followed by|triggered by|caused by)[ \t]+"
@@ -1438,13 +1451,18 @@ _DEPTH_GROUP_SCOPE = re.compile(
 _DEPTH_GROUP_EXCEPTIONS = re.compile(
     rb"(?m)^ *(?:\*\*[^*\r\n]+\*\*[ \t]+)?for every family except (" + _DEPTH_EVENT_LIST + rb"),"
 )
+_DEPTH_EXTERNAL_GROUP = re.compile(rb"\bfor the exact ([0-9]+) names in (Plans/[a-zA-Z0-9_/-]+\.json)\b")
 
 
 @dataclass(frozen=True)
 class _DepthPlanContext:
     heading: bytes
     window: bytes
+    enclosure: bytes
+    unit_id: bytes | None
+    revision: str | None
     shared_members: frozenset[bytes] | None = None
+    referenced_by: tuple[bytes, ...] = ()
 
 
 class _DepthPlanWindows:
@@ -1467,14 +1485,32 @@ class _DepthPlanWindows:
                     self.headings.append(marker)
         self.heading_offsets = [heading.start() for heading in self.headings]
         self.unit_lines = {}
+        self.units = {}
+        self.sections = {}
+        self.parents = {}
+        self.anchors = []
+        ancestors = []
+        for index, heading in enumerate(self.headings):
+            while ancestors and len(self.headings[ancestors[-1]][1]) >= len(heading[1]):
+                ancestors.pop()
+            self.parents[index] = tuple(reversed(ancestors))
+            ancestors.append(index)
+            if unit := _DEPTH_UNIT_HEADING.search(heading[2].strip()):
+                self.units[index] = unit[1] or unit[2]
+            if _DEPTH_ANCHOR.search(raw[max(0, heading.start() - 300):heading.start()]):
+                self.anchors.append(index)
         for unit in _DEPTH_UNIT_ID.finditer(raw) if markdown else ():
             index = bisect_right(self.heading_offsets, unit.start()) - 1
-            if index >= 0 and self.headings[index][2].strip().split(None, 1)[0:1] == [unit[2]]:
+            if index >= 0 and self.units.get(index, unit[2]) == unit[2]:
+                self.units[index] = unit[2]
                 self.unit_lines[index] = unit[0]
+        self.unit_offsets = sorted(self.heading_offsets[index] for index in self.units)
+        self.legacy_units = {}
 
-    def shared_members(self, unit: int | None, exceptions: bytes) -> frozenset[bytes]:
-        if unit is None or not (shared := _DEPTH_SHARED_UNIT.fullmatch(self.headings[unit][2].strip().lower())):
-            return frozenset()
+    def shared_members(self, unit: int, exceptions: bytes | None) -> frozenset[bytes] | None:
+        shared = _DEPTH_SHARED_UNIT.fullmatch(self.headings[unit][2].strip().lower())
+        if shared is None:
+            return frozenset() if exceptions is not None else None
         # The enclosing section's preamble declares the complete group. Stop at
         # its first child heading so another unit cannot supply the scope.
         level = len(self.headings[unit][1])
@@ -1487,36 +1523,104 @@ class _DepthPlanWindows:
             return frozenset()
         members = re.findall(_DEPTH_QUOTED_EVENT, scope[3])
         member_set = frozenset(members)
-        excluded = frozenset(re.findall(_DEPTH_QUOTED_EVENT, exceptions))
+        excluded = frozenset(re.findall(_DEPTH_QUOTED_EVENT, exceptions or b""))
         if len(member_set) != len(members) or str(len(members)).encode() != scope[1] or not excluded <= member_set:
             return frozenset()
         return member_set - excluded
 
-    def context(self, first: int, last: int, quote: bytes) -> _DepthPlanContext | None:
+    def section(self, index: int) -> tuple[int, bytes]:
+        if index not in self.sections:
+            level = len(self.headings[index][1])
+            stop = next(
+                (marker.start() for i, marker in enumerate(self.headings[index + 1:], index + 1)
+                 if len(marker[1]) <= level or (index in self.units and i in self.units)),
+                len(self.raw),
+            )
+            self.sections[index] = stop, self.raw[self.heading_offsets[index]:stop]
+        return self.sections[index]
+
+    def legacy_section(self, index: int) -> tuple[int, bytes, bytes | None]:
+        if index not in self.legacy_units:
+            stop, _ = self.section(index)
+            start = self.heading_offsets[index]
+            next_unit = bisect_right(self.unit_offsets, start)
+            compiled = None
+            if next_unit < len(self.unit_offsets):
+                unit_start = self.unit_offsets[next_unit]
+                unit = bisect_right(self.heading_offsets, unit_start) - 1
+                if unit_start < stop:
+                    stop = unit_start
+                    if self.parents[unit][:1] == (index,):
+                        compiled = self.units[unit]
+                elif unit_start == stop:
+                    title = self.headings[index][2].strip().lower()
+                    if self.headings[unit][2].strip().lower().endswith(b" - " + title):
+                        compiled = self.units[unit]
+            self.legacy_units[index] = stop, self.raw[start:stop], compiled
+        return self.legacy_units[index]
+
+    def contexts(
+        self, first: int, last: int, quote: bytes, revision: str | None, *, normalized: bool,
+    ) -> Iterable[_DepthPlanContext]:
         if not 1 <= first <= last < len(self.lines):
-            return None
+            return
         start, end = self.lines[first - 1], self.lines[last]
         window = self.raw[start:end]
-        if quote not in window:
-            return None
+        if quote not in window and not (normalized and b" ".join(quote.split()) in b" ".join(window.split())):
+            return
         exceptions = _DEPTH_GROUP_EXCEPTIONS.search(window.lower())
         index = bisect_right(self.heading_offsets, start) - 1
         if index < 0:
-            return _DepthPlanContext(b"", window, frozenset() if exceptions else None)
-        heading = self.headings[index]
-        unit = None
-        level = len(heading[1])
-        for parent in range(index, -1, -1):
-            parent_level = len(self.headings[parent][1])
-            if parent < index and parent_level >= level:
-                continue
-            if parent in self.unit_lines:
-                unit = parent
+            return
+        ancestry = (index, *self.parents[index])
+        unit = next((i for i in ancestry if i in self.units), None)
+        if unit is not None:
+            stop, enclosure = self.section(unit)
+            if end <= stop:
+                heading = self.headings[index][0] + b"\n" + self.unit_lines.get(unit, b"")
+                shared = self.shared_members(unit, exceptions[1] if exceptions else None)
+                yield _DepthPlanContext(heading, window, enclosure, self.units[unit], revision, shared)
+            return
+        # Older contracts use titled sections and may end at the compiled
+        # form of the same contract.
+        for section in ancestry:
+            if len(self.headings[section][1]) == 1:
                 break
-            level = parent_level
-        unit_line = self.unit_lines.get(unit, b"")
-        shared_members = self.shared_members(unit, exceptions[1]) if exceptions else None
-        return _DepthPlanContext(heading[0] + b"\n" + unit_line, window, shared_members)
+            stop, enclosure, compiled = self.legacy_section(section)
+            if end <= stop:
+                references = self.legacy_references(section, stop) if section == index else ()
+                yield _DepthPlanContext(self.headings[index][0], window, enclosure, compiled, revision,
+                                        frozenset() if exceptions else None, references)
+        anchor_index = bisect_right(self.anchors, index) - 1
+        if anchor_index >= 0:
+            anchor = self.anchors[anchor_index]
+            start = self.heading_offsets[anchor]
+            next_unit = bisect_right(self.unit_offsets, start)
+            if next_unit < len(self.unit_offsets):
+                stop = self.unit_offsets[next_unit]
+                if end <= stop and len(self.headings[anchor][1]) == len(self.headings[index][1]):
+                    unit = bisect_right(self.heading_offsets, stop) - 1
+                    yield _DepthPlanContext(self.headings[index][0], window, self.raw[start:stop],
+                                            self.units[unit], revision, frozenset() if exceptions else None)
+
+    def legacy_references(self, index: int, stop: int) -> tuple[bytes, ...]:
+        # A compiled owner can explicitly adopt a preceding legacy section by
+        # its exact title. Only look at the following units in that same section.
+        parents = self.parents[index]
+        if not parents:
+            return ()
+        parent_stop, _ = self.section(parents[0])
+        first = bisect_right(self.unit_offsets, stop - 1)
+        last = bisect_right(self.unit_offsets, parent_stop - 1)
+        title = self.headings[index][2].strip().lower() + b" above"
+        referring = []
+        for offset in self.unit_offsets[first:last]:
+            unit = bisect_right(self.heading_offsets, offset) - 1
+            if self.parents[unit] == parents:
+                _, body = self.section(unit)
+                if title in body.lower():
+                    referring.append(body)
+        return tuple(referring)
 
 
 class _DepthCitations:
@@ -1527,10 +1631,13 @@ class _DepthCitations:
         self.digests: dict[tuple[str, str | None], str] = {}
         self.commits: dict[str, bool] = {}
         self.maintenance_revisions: dict[str, tuple[str, ...]] = {}
+        self.assessment_additions: dict[str, str | None] = {}
         self.plan_windows: dict[tuple[str, str | None], _DepthPlanWindows] = {}
         self.plan_text: dict[str, bytes] = {}
         self.plan_matches: dict[tuple[str, tuple[bytes, ...]], bool] = {}
         self.registered_spellings: dict[bytes, tuple[bytes, ...]] | None = None
+        self.family_references: dict[str, frozenset[str]] | None = None
+        self.external_groups: dict[tuple[bytes, str | None, int], frozenset[str]] = {}
 
     def is_commit(self, revision: str) -> bool:
         if revision not in self.commits:
@@ -1610,10 +1717,10 @@ class _DepthCitations:
                 self.maintenance_revisions[source] = ()
         return self.maintenance_revisions[source]
 
-    def verified_context(
+    def verified_contexts(
         self, path: str, item: dict[str, Any], assessment_revision: str | None,
-        maintenance_source: str | None = None,
-    ) -> _DepthPlanContext | None:
+        maintenance_source: str | None = None, assessment_source: str | None = None,
+    ) -> Iterable[_DepthPlanContext]:
         # An older re-anchor can carry its original locator separately.
         for locator in (item, item.get("source_citation")):
             if not isinstance(locator, dict):
@@ -1630,28 +1737,82 @@ class _DepthCitations:
                 match = self.matching_revision(
                     path, locator, assessment_revision, maintenance_source if locator is item else None,
                 )
-                if match is None:
-                    continue
-                raw, revision = match
+                candidates = () if match is None else (match,)
             else:
-                raw, revision = self.read(path), None
+                candidates = self.legacy_sources(path, assessment_revision, assessment_source)
+            for raw, revision in candidates:
                 if raw is None:
                     continue
-            key = (path, revision)
-            if key not in self.plan_windows:
-                self.plan_windows[key] = _DepthPlanWindows(raw, path.endswith(".md"))
-            context = self.plan_windows[key].context(first, last, quote.strip().encode())
-            if context is not None:
-                return context
-        return None
+                key = (path, revision)
+                if key not in self.plan_windows:
+                    self.plan_windows[key] = _DepthPlanWindows(raw, path.endswith(".md"))
+                yield from self.plan_windows[key].contexts(
+                    first, last, quote.strip().encode(), revision,
+                    normalized=locator.get("quote_check") == "whitespace_normalized",
+                )
+
+    def legacy_sources(
+        self, path: str, revision: str | None, assessment_source: str | None,
+    ) -> Iterable[tuple[bytes | None, str | None]]:
+        if isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision):
+            yield self.read(path, revision), revision
+        yield self.read(path), None
+        if assessment_source is None:
+            return
+        # Some older assessments pin their lines at the commit adding the
+        # assessment. The exact quote and its enclosure must still verify.
+        if assessment_source not in self.assessment_additions:
+            result = subprocess.run(
+                ["git", "--literal-pathspecs", "log", "-1", "--format=%H", "--diff-filter=A", "HEAD",
+                 "--", assessment_source], cwd=self.root, capture_output=True, text=True,
+            )
+            head = result.stdout.strip()
+            self.assessment_additions[assessment_source] = (
+                head if result.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head) else None
+            )
+        added = self.assessment_additions[assessment_source]
+        if added is not None and added != revision:
+            yield self.read(path, added), added
+
+    def registered_families(self) -> Iterable[dict[str, Any]]:
+        if self.registered is None:
+            raw = self.read(EVENT_FAMILY_REGISTRY_REL_PATH)
+            self.registered = _strict_json(raw)["families"] if raw is not None else ()
+        return self.registered
+
+    def referenced_contract(self, path: str, context: _DepthPlanContext, event_type: str) -> bool:
+        if self.family_references is None:
+            self.family_references = {
+                row["event_type"]: frozenset(row.get("source_refs", ())) for row in self.registered_families()
+            }
+        references = self.family_references.get(event_type, ())
+        if context.unit_id is None:
+            # An exact registered reference to a standalone protocol gives the
+            # subject of its titled sections.
+            return path in references
+        return f"{path}#{context.unit_id.decode()}" in references
+
+    def external_group_applies(self, context: _DepthPlanContext, event_type: str) -> bool:
+        group = _DEPTH_EXTERNAL_GROUP.search(context.enclosure)
+        if group is None:
+            return False
+        count, path = int(group[1]), group[2]
+        key = path, context.revision, count
+        if key not in self.external_groups:
+            raw = self.read(path.decode(), context.revision)
+            try:
+                members = _strict_json(raw)["families"] if raw is not None else ()
+                events = frozenset(row["event_type"] for row in members)
+                valid = len(events) == len(members) == count and all(isinstance(event, str) for event in events)
+            except (TypeError, ValueError, KeyError):
+                events, valid = frozenset(), False
+            self.external_groups[key] = events if valid else frozenset()
+        return event_type in self.external_groups[key]
 
     def foreign_family(self, text: bytes, forms: tuple[bytes, ...], *, prose: bool = False) -> bool:
         if self.registered_spellings is None:
-            if self.registered is None:
-                raw = self.read(EVENT_FAMILY_REGISTRY_REL_PATH)
-                self.registered = _strict_json(raw)["families"] if raw is not None else ()
             by_word: dict[bytes, set[bytes]] = defaultdict(set)
-            for family in self.registered:
+            for family in self.registered_families():
                 for spelling in _depth_family_forms(family["event_type"], family["family_id"]):
                     by_word[_DEPTH_WORD.match(spelling)[0]].add(spelling)
             self.registered_spellings = {word: tuple(spellings) for word, spellings in by_word.items()}
@@ -1690,7 +1851,7 @@ class _DepthCitations:
 def _depth_cell_passes(
     root: Path, cell: Any, *, criterion: str, event_type: str, family_id: str | None,
     assessment_revision: str | None = None, citations: _DepthCitations | None = None,
-    maintenance_source: str | None = None,
+    maintenance_source: str | None = None, assessment_source: str | None = None,
 ) -> bool:
     if not isinstance(cell, dict) or cell.get("status") != "PASS":
         return False
@@ -1708,18 +1869,32 @@ def _depth_cell_passes(
     for path, item in items:
         if not path.startswith("Plans/") or not citations.plan_names_family(path, forms):
             continue
-        context = citations.verified_context(path, item, assessment_revision, maintenance_source)
-        if context is None:
+        if not path.endswith(".md"):
             return True
-        if context.shared_members is not None:
-            if event_type.encode().lower() in context.shared_members:
+        declared = item.get("unit")
+        label = _DEPTH_UNIT_LABEL.search(declared.encode().strip()) if isinstance(declared, str) else None
+        declared_id = (label[1] or label[2]) if label else None
+        for context in citations.verified_contexts(path, item, assessment_revision, maintenance_source, assessment_source):
+            if declared_id is not None and context.unit_id != declared_id:
+                continue
+            if context.shared_members is not None:
+                if event_type.encode().lower() in context.shared_members:
+                    return True
+                continue
+            heading, window = context.heading.lower(), context.window.lower()
+            if _depth_names_family(heading + b"\n" + window, forms):
                 return True
-            continue
-        heading, window = context.heading.lower(), context.window.lower()
-        if _depth_names_family(heading + b"\n" + window, forms):
-            return True
-        if not citations.foreign_family(heading, forms) and not citations.foreign_family(window, forms, prose=True):
-            return True
+            if (
+                not citations.foreign_family(heading, forms)
+                and (declared_id is not None or not citations.foreign_family(window, forms, prose=True))
+                and (
+                    _depth_names_family(context.enclosure.lower(), forms)
+                    or any(_depth_names_family(unit.lower(), forms) for unit in context.referenced_by)
+                    or citations.referenced_contract(path, context, event_type)
+                    or citations.external_group_applies(context, event_type)
+                )
+            ):
+                return True
     oracle_policy = "Plans/Automated_Testing_System.md"
     if criterion != "positive_negative_oracles" or not any(
         path == oracle_policy for path, _ in items
@@ -1789,7 +1964,7 @@ def _closure_depth(
                     if not _depth_cell_passes(
                         root, cells[name], criterion=name, event_type=event_type, family_id=family_id,
                         assessment_revision=cache[source].revision, citations=citations,
-                        maintenance_source=cache[source].maintenance_source,
+                        maintenance_source=cache[source].maintenance_source, assessment_source=source,
                     )
                 ]
                 if non_pass:
