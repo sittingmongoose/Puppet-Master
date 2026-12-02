@@ -4,7 +4,7 @@ Source: `Plans/Commands_System.md`
 
 Source lines: L11254-L11306
 
-Source SHA256: `b70ca50b124002f6b3f882173205b6b7575799a2970a8c6261096c9e5da4d5f6`
+Source SHA256: `269ee622433ec955013c45a6f331d500625ca4c9e3a82e91899b057e50df2e05`
 
 ---
 
@@ -16,7 +16,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: The existing cmd.runtime.automation_pause.set and handlers::scheduling::automation_pause_set remain
-  the only pause command route. SQR-1565 is the sole prepared runtime.automation_pause_changed semantic owner under
+  the only pause command route. SQR-1565 is the sole runtime.automation_pause_changed semantic owner under
   SQR-018/020; CS-1565 is a command routing reference only, grants no event emission and does not own pause lifecycle.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
@@ -26,7 +26,7 @@ depends_on:
 - SQR-1565
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
+- The exact family `runtime.automation_pause_changed@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635. SQR-1565 retains sole semantic ownership and the command route grants no emission.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -58,6 +58,6 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md#SQR-1565
 ```
 
-`cmd.runtime.automation_pause.set` retains its existing sole handler and source/result shapes. `runtime.automation_pause_changed` is prepared only at Scheduling’s SQR-1565; this command index confers no admission, default, automatic clear, per-run Stop release or other pause semantics. Same-value sets still emit nothing.
+`cmd.runtime.automation_pause.set` retains its existing sole handler and source/result shapes. `runtime.automation_pause_changed` is owned solely by Scheduling’s SQR-1565. This command index confers no admission, default, automatic clear, per-run Stop release or other pause semantics. Same-value sets still emit nothing.
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1565, ContractName:Plans/Commands_System.md#CS-114

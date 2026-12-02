@@ -2167,7 +2167,7 @@ canonical_text: 'For exactly execution_window.created@1.0.0, the adjacent twelve
   exact ExecutionSchedule. Build At never emits a second create command. Window creation alone starts no work. Newly
   authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-576 registers only execution_window.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2178,7 +2178,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-576 and retains each original owner boundary.
+- The exact family `execution_window.created@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-576 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2208,7 +2208,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `execution_window.created@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `execution_window.created@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-576 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: A cmd.execution_window.create or the atomic cmd.chat.plan.schedule_build transaction creates one exact ExecutionSchedule. Build At never emits a second create command. Window creation alone starts no work. Reuse SQR-003, SQR-004, SQR-007, SQR-019; payload binding is CV-1555, persistence is SP-1555.
 3. **Producer.** Sole producer `SchedulingService::execution_window_created` calls `storage.w3h.execution_window_created.append.v1@1.0.0`. Source is SQR-003/004/007 ExecutionSchedule original operation and source record; original SP-306 v1/v2 Project custody or SQR-019/SP-352 exact application source. The source adapter methods `prepare_execution_window_created`, `commit_execution_window_created`, `resolve_execution_window_created_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/execution_window_created.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2237,7 +2237,7 @@ canonical_text: 'For exactly execution_window.invalidated@1.0.0, the adjacent tw
   latest or retries a dead target. This is the window-side fact distinct from Assistant Plan’s version-change fact.
   Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-577 registers only execution_window.invalidated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2248,7 +2248,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-577 and retains each original owner boundary.
+- The exact family `execution_window.invalidated@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-577 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2278,7 +2278,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `execution_window.invalidated@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `execution_window.invalidated@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-577 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: The Scheduling owner records its existing target-deleted, target-cancelled, target-already-invalidated or exact-version-change invalidation result, preserving the exact original nonempty invalidated_reason without a local reason-code translation. The invalidated record retains its exact former target and reason; it never binds latest or retries a dead target. This is the window-side fact distinct from Assistant Plan’s version-change fact. Reuse SQR-003, SQR-004, SQR-007, SQR-019; payload binding is CV-1556, persistence is SP-1556.
 3. **Producer.** Sole producer `SchedulingService::execution_window_invalidated` calls `storage.w3h.execution_window_invalidated.append.v1@1.0.0`. Source is SQR-003/004/007 ExecutionSchedule original operation and source record; original SP-306 v1/v2 Project custody or SQR-019/SP-352 exact application source. The source adapter methods `prepare_execution_window_invalidated`, `commit_execution_window_invalidated`, `resolve_execution_window_invalidated_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/execution_window_invalidated.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2306,7 +2306,7 @@ canonical_text: 'For exactly execution_window.updated@1.0.0, the adjacent twelve
   write or silently changes admission. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented
   exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-578 registers only execution_window.updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2317,7 +2317,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-578 and retains each original owner boundary.
+- The exact family `execution_window.updated@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-578 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2347,7 +2347,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `execution_window.updated@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `execution_window.updated@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-578 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: An accepted cmd.execution_window.update changes the original schedule against its expected revision. Narrowing an in-flight window takes effect at the next safe wind-down boundary; it never interrupts an atomic write or silently changes admission. Reuse SQR-003, SQR-004, SQR-007, SQR-019; payload binding is CV-1557, persistence is SP-1557.
 3. **Producer.** Sole producer `SchedulingService::execution_window_updated` calls `storage.w3h.execution_window_updated.append.v1@1.0.0`. Source is SQR-003/004/007 ExecutionSchedule original operation and source record; original SP-306 v1/v2 Project custody or SQR-019/SP-352 exact application source. The source adapter methods `prepare_execution_window_updated`, `commit_execution_window_updated`, `resolve_execution_window_updated_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/execution_window_updated.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2377,7 +2377,7 @@ canonical_text: 'For exactly runtime.quota_resume_attempted@1.0.0, the adjacent 
   deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains
   PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-636 registers only runtime.quota_resume_attempted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2387,7 +2387,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-636 and retains each original owner boundary.
+- The exact family `runtime.quota_resume_attempted@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-636 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2417,7 +2417,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `runtime.quota_resume_attempted@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `runtime.quota_resume_attempted@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-636 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: The server Scheduling owner records each genuine quota-resume eligibility decision, including refusal and its exact failed clauses; this is an attempt, never an assertion that work ran. Revalidate SQR-006 at decision and final dispatch; a pre-Stop decision delivered afterwards refuses. Accepted eligibility resumes only the same unfinished binding and never redoes committed work. Reuse SQR-005, SQR-006, SQR-019; payload binding is CV-1566, persistence is SP-1566.
 3. **Producer.** Sole producer `SchedulingService::quota_resume_attempted` calls `storage.w3h.runtime_quota_resume_attempted.append.v1@1.0.0`. Source is SQR-005/006 original quota wait, QuotaResumeConsent or eligibility decision receipt, actual provider/account and actual run owner; SP-306 Project or SQR-019/SP-352 application source. The source adapter methods `prepare_runtime_quota_resume_attempted`, `commit_runtime_quota_resume_attempted`, `resolve_runtime_quota_resume_attempted_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/runtime_quota_resume_attempted.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2446,7 +2446,7 @@ canonical_text: 'For exactly runtime.quota_resume_consent_changed@1.0.0, the adj
   never clears it. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
   search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-637 registers only runtime.quota_resume_consent_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2456,7 +2456,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-637 and retains each original owner boundary.
+- The exact family `runtime.quota_resume_consent_changed@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-637 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2486,7 +2486,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `runtime.quota_resume_consent_changed@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `runtime.quota_resume_consent_changed@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-637 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.runtime.quota_resume.set commits the actual opt-in consent change scoped to run/provider/account; enabled defaults false only at genuine creation, never by a new global Settings write. Record exact reset truth and source; unchanged consent is no change. Stop/pause remains higher priority and consent never clears it. Reuse SQR-005, SQR-006, SQR-019; payload binding is CV-1567, persistence is SP-1567.
 3. **Producer.** Sole producer `SchedulingService::quota_resume_consent_changed` calls `storage.w3h.runtime_quota_resume_consent_changed.append.v1@1.0.0`. Source is SQR-005/006 original quota wait, QuotaResumeConsent or eligibility decision receipt, actual provider/account and actual run owner; SP-306 Project or SQR-019/SP-352 application source. The source adapter methods `prepare_runtime_quota_resume_consent_changed`, `commit_runtime_quota_resume_consent_changed`, `resolve_runtime_quota_resume_consent_changed_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/runtime_quota_resume_consent_changed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2515,7 +2515,7 @@ canonical_text: 'For exactly runtime.quota_wait_started@1.0.0, the adjacent twel
   of quota. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search.
   Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-638 registers only runtime.quota_wait_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2525,7 +2525,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-638 and retains each original owner boundary.
+- The exact family `runtime.quota_wait_started@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-638 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2555,7 +2555,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `runtime.quota_wait_started@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `runtime.quota_wait_started@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-638 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: Provider usage exhaustion places an existing unfinished run into the shared quota wait. Record the genuine run wait entry and reset truth; unknown stays unknown and a local estimate never becomes provider fact. Goal remains active and Plan remains Building; there is no Goal/To-Do blocked transition merely because of quota. Reuse SQR-005, SQR-006, SQR-019; payload binding is CV-1568, persistence is SP-1568.
 3. **Producer.** Sole producer `SchedulingService::quota_wait_started` calls `storage.w3h.runtime_quota_wait_started.append.v1@1.0.0`. Source is SQR-005/006 original quota wait, QuotaResumeConsent or eligibility decision receipt, actual provider/account and actual run owner; SP-306 Project or SQR-019/SP-352 application source. The source adapter methods `prepare_runtime_quota_wait_started`, `commit_runtime_quota_wait_started`, `resolve_runtime_quota_wait_started_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/runtime_quota_wait_started.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2583,7 +2583,7 @@ canonical_text: 'For exactly scheduled_dispatch.cancelled@1.0.0, the adjacent tw
   Stop command for already admitted work. Newly authored technical bindings follow deck-1 4b A (DL-411) and the
   documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-639 registers only scheduled_dispatch.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2594,7 +2594,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-639 and retains each original owner boundary.
+- The exact family `scheduled_dispatch.cancelled@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-639 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2624,7 +2624,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `scheduled_dispatch.cancelled@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `scheduled_dispatch.cancelled@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-639 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.chat.schedule_message.cancel makes a pending scheduled/held dispatch cancelled; retain the snapshot for audit and never dispatch it. Cancellation is terminal for that pending snapshot; it is not a Stop command for already admitted work. Reuse SQR-002, SQR-006, SQR-007, SQR-019; payload binding is CV-1569, persistence is SP-1569.
 3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_cancelled` calls `storage.w3h.scheduled_dispatch_cancelled.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageSnapshot and its original cancelled source receipt; selected original Project custody or SQR-019/SP-352 application source. The source adapter methods `prepare_scheduled_dispatch_cancelled`, `commit_scheduled_dispatch_cancelled`, `resolve_scheduled_dispatch_cancelled_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_cancelled.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2653,7 +2653,7 @@ canonical_text: 'For exactly scheduled_dispatch.created@1.0.0, the adjacent twel
   bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
   criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-640 registers only scheduled_dispatch.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2664,7 +2664,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-640 and retains each original owner boundary.
+- The exact family `scheduled_dispatch.created@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-640 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2694,7 +2694,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `scheduled_dispatch.created@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `scheduled_dispatch.created@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-640 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.chat.schedule_message freezes exactly the Schedule Message sheet’s text, attachments, destination and chosen runtime/model/account route in one durable snapshot. Empty sheet text fails regardless of composer text. Commit acknowledges the snapshot and starts no run, Goal, Plan or To-Do. Reuse SQR-002, SQR-006, SQR-007, SQR-019; payload binding is CV-1570, persistence is SP-1570.
 3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_created` calls `storage.w3h.scheduled_dispatch_created.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageSnapshot and its original created source receipt; selected original Project custody or SQR-019/SP-352 application source. The source adapter methods `prepare_scheduled_dispatch_created`, `commit_scheduled_dispatch_created`, `resolve_scheduled_dispatch_created_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_created.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2723,7 +2723,7 @@ canonical_text: 'For exactly scheduled_dispatch.dispatched@1.0.0, the adjacent t
   the original result without sending again. Newly authored technical bindings follow deck-1 4b A (DL-411) and the
   documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-641 registers only scheduled_dispatch.dispatched; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2734,7 +2734,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-641 and retains each original owner boundary.
+- The exact family `scheduled_dispatch.dispatched@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-641 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2764,7 +2764,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `scheduled_dispatch.dispatched@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `scheduled_dispatch.dispatched@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-641 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: The server timer/explicit Send now path records the original successful owner dispatch receipt after both eligibility checks and exact snapshot admission. Carry the original dispatch idempotency identity and revalidation result. It proves dispatch, never response/build completion. Duplicate timer or restart returns the original result without sending again. Reuse SQR-002, SQR-006, SQR-007, SQR-019; payload binding is CV-1571, persistence is SP-1571.
 3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_dispatched` calls `storage.w3h.scheduled_dispatch_dispatched.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageSnapshot and its original dispatched source receipt; selected original Project custody or SQR-019/SP-352 application source. The source adapter methods `prepare_scheduled_dispatch_dispatched`, `commit_scheduled_dispatch_dispatched`, `resolve_scheduled_dispatch_dispatched_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_dispatched.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2792,7 +2792,7 @@ canonical_text: 'For exactly scheduled_dispatch.failed@1.0.0, the adjacent twelv
   refused operation. Missing or uncertain original outcome is unavailable and never a fresh send. Newly authored
   technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-642 registers only scheduled_dispatch.failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2803,7 +2803,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-642 and retains each original owner boundary.
+- The exact family `scheduled_dispatch.failed@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-642 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2833,7 +2833,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `scheduled_dispatch.failed@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `scheduled_dispatch.failed@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-642 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: The server Scheduling owner records a genuine failed dispatch result with its original typed failure/reason. It never records ordinary hold as failure, success exit code as failure, or success-shaped run admission for a refused operation. Missing or uncertain original outcome is unavailable and never a fresh send. Reuse SQR-002, SQR-006, SQR-007, SQR-019; payload binding is CV-1572, persistence is SP-1572.
 3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_failed` calls `storage.w3h.scheduled_dispatch_failed.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageSnapshot and its original failed source receipt; selected original Project custody or SQR-019/SP-352 application source. The source adapter methods `prepare_scheduled_dispatch_failed`, `commit_scheduled_dispatch_failed`, `resolve_scheduled_dispatch_failed_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_failed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2862,7 +2862,7 @@ canonical_text: 'For exactly scheduled_dispatch.held@1.0.0, the adjacent twelve-
   follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion
   12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-643 registers only scheduled_dispatch.held; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2873,7 +2873,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-643 and retains each original owner boundary.
+- The exact family `scheduled_dispatch.held@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-643 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2903,7 +2903,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `scheduled_dispatch.held@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `scheduled_dispatch.held@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-643 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: The server Scheduling owner records entry into held with the exact failed clause or saved missed-time hold decision. The pending exact snapshot stays unchanged. Project/application pause remains distinct and unknown custody is unavailable, never off. Re-observing the same hold is no new change. Reuse SQR-002, SQR-006, SQR-007, SQR-019; payload binding is CV-1573, persistence is SP-1573.
 3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_held` calls `storage.w3h.scheduled_dispatch_held.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageSnapshot and its original held source receipt; selected original Project custody or SQR-019/SP-352 application source. The source adapter methods `prepare_scheduled_dispatch_held`, `commit_scheduled_dispatch_held`, `resolve_scheduled_dispatch_held_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_held.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2932,7 +2932,7 @@ canonical_text: 'For exactly scheduled_dispatch.updated@1.0.0, the adjacent twel
   or route substitution. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
   search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-644 registers only scheduled_dispatch.updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2943,7 +2943,7 @@ depends_on:
 - SQR-019
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-644 and retains each original owner boundary.
+- The exact family `scheduled_dispatch.updated@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-644 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -2973,7 +2973,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `scheduled_dispatch.updated@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `scheduled_dispatch.updated@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-644 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.chat.schedule_message.update commits an actual revision of a scheduled or held message before dispatch starts. Edit/send/reschedule and Send now reuse this command. Send now is reschedule_to now for this one user dispatch only; scope pause remains on and every other predicate still applies. No implicit destination or route substitution. Reuse SQR-002, SQR-006, SQR-007, SQR-019; payload binding is CV-1574, persistence is SP-1574.
 3. **Producer.** Sole producer `SchedulingService::scheduled_dispatch_updated` calls `storage.w3h.scheduled_dispatch_updated.append.v1@1.0.0`. Source is SQR-002/006/007 exact ScheduledMessageSnapshot and its original updated source receipt; selected original Project custody or SQR-019/SP-352 application source. The source adapter methods `prepare_scheduled_dispatch_updated`, `commit_scheduled_dispatch_updated`, `resolve_scheduled_dispatch_updated_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/scheduled_dispatch_updated.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -3005,7 +3005,7 @@ canonical_text: 'For exactly runtime.automation_pause_changed@1.0.0, the adjacen
   and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase
   2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-635 registers only runtime.automation_pause_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -3018,7 +3018,7 @@ depends_on:
 - SP-352
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
+- The exact family `runtime.automation_pause_changed@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -3048,7 +3048,7 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md
 ```
 
-1. **Membership/version.** `runtime.automation_pause_changed@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `runtime.automation_pause_changed@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-635 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: Only an authorized user’s real absolute-value change of the named Project or app/Server pause emits once. Same-value set returns the unchanged original result, no event/revision/epoch change. The original source supplies paused, user_stop_epoch, actor and changed time: true advances the selected scope epoch, false clears only that scope and preserves per-run Stop. No Settings default, missing-as-off, automatic clear, no-op event or backlog dispatch. Project request still has no expected_revision; application uses its existing internal whole-value CAS and unavailable/null-pause branch. Reuse SQR-018, SQR-020, CS-114, CV-368, SP-323, SP-352; payload binding is CV-1565, persistence is SP-1565.
 3. **Producer.** Sole producer `handlers::scheduling::automation_pause_set` calls `storage.w3h.runtime_automation_pause_changed.append.v1@1.0.0`. Source is SQR-018/SP-323 Project pause original command result or SQR-020/CV-368/SP-352 application/Server original whole-value CAS receipt. The source adapter methods `prepare_runtime_automation_pause_changed`, `commit_runtime_automation_pause_changed`, `resolve_runtime_automation_pause_changed_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/runtime_automation_pause_changed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.

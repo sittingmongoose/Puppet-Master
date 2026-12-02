@@ -14990,7 +14990,7 @@ depends_on:
 - SP-286
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under its own admitting Plans/Decision_Log.md entry and retains each original owner boundary.
+- Each of the 32 exact W3H families listed in reports/event-authority-20261105/W3H-oracle-plan.json has its own registration in Plans/event_family_registry.json under its admitting Plans/Decision_Log.md entry and retains its original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

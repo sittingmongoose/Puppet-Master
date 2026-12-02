@@ -10700,7 +10700,7 @@ These are already registered UCC identities, not additional new primary IDs. Ref
 | Command | Owner | Sole handler | Request | Result | Effect |
 |---|---|---|---|---|---|
 | `cmd.project.refresh` | Plans/Project_System.md#PJCT-012 | handlers::project::refresh | Plans/project_system_contracts.schema.json#/$defs/project_action_request_v2 | Plans/project_system_contracts.schema.json#/$defs/project_action_result_v2 | Registry/list read with nullable selected Project; no registration or persistence and no fabricated empty success. |
-| `cmd.runtime.automation_pause.set` | Plans/Scheduling_and_Quota_Resume.md#SQR-020 | handlers::scheduling::automation_pause_set | Plans/scheduling_and_quota_resume_contracts.schema.json#/$defs/AutomationPauseSetRequestScopeV2 | Plans/scheduling_and_quota_resume_contracts.schema.json#/$defs/AutomationPauseSetResultScopeV2 | Canonical exact app Server or Project operational record/receipt; app unavailable result has null pause/projection and zero effect. No new EventRecord; runtime.automation_pause_changed remains non-emitting until admitted. |
+| `cmd.runtime.automation_pause.set` | Plans/Scheduling_and_Quota_Resume.md#SQR-020 | handlers::scheduling::automation_pause_set | Plans/scheduling_and_quota_resume_contracts.schema.json#/$defs/AutomationPauseSetRequestScopeV2 | Plans/scheduling_and_quota_resume_contracts.schema.json#/$defs/AutomationPauseSetResultScopeV2 | Canonical exact app Server or Project operational record/receipt; app unavailable result has null pause/projection and zero effect. No new EventRecord from command routing. See SQR-1565 and Plans/Decision_Log.md#DL-635 for membership of runtime.automation_pause_changed; it remains non-emitting pending required producer adoption and native writer enablement. |
 
 ## Command payload definitions (DL-333, 2026-11-05)
 
@@ -11259,7 +11259,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: The existing cmd.runtime.automation_pause.set and handlers::scheduling::automation_pause_set remain
-  the only pause command route. SQR-1565 is the sole prepared runtime.automation_pause_changed semantic owner under
+  the only pause command route. SQR-1565 is the sole runtime.automation_pause_changed semantic owner under
   SQR-018/020; CS-1565 is a command routing reference only, grants no event emission and does not own pause lifecycle.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
@@ -11269,7 +11269,7 @@ depends_on:
 - SQR-1565
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
+- The exact family `runtime.automation_pause_changed@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635. SQR-1565 retains sole semantic ownership and the command route grants no emission.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -11301,6 +11301,6 @@ owner_hints:
 - Plans/Scheduling_and_Quota_Resume.md#SQR-1565
 ```
 
-`cmd.runtime.automation_pause.set` retains its existing sole handler and source/result shapes. `runtime.automation_pause_changed` is prepared only at Scheduling’s SQR-1565; this command index confers no admission, default, automatic clear, per-run Stop release or other pause semantics. Same-value sets still emit nothing.
+`cmd.runtime.automation_pause.set` retains its existing sole handler and source/result shapes. `runtime.automation_pause_changed` is owned solely by Scheduling’s SQR-1565. This command index confers no admission, default, automatic clear, per-run Stop release or other pause semantics. Same-value sets still emit nothing.
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1565, ContractName:Plans/Commands_System.md#CS-114

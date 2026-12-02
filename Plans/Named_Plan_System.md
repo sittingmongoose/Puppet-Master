@@ -486,7 +486,7 @@ canonical_text: 'For exactly named_plan.archived@1.0.0, the adjacent twelve-crit
   bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
   criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-622 registers only named_plan.archived; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -496,7 +496,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-622 and retains each original owner boundary.
+- The exact family `named_plan.archived@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-622 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -526,7 +526,7 @@ owner_hints:
 - Plans/Named_Plan_System.md
 ```
 
-1. **Membership/version.** `named_plan.archived@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `named_plan.archived@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Project row and source edition under DL-622 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.named_plan.archive commits active to archived. Active child work requires the existing explicit warning/confirmation and preserve_unchanged disposition; no child is cancelled or deleted. Reuse NPLAN-001, NPLAN-002, NPLAN-006; payload binding is CV-1559, persistence is SP-1559.
 3. **Producer.** Sole producer `NamedPlanOwner::archived` calls `storage.w3h.named_plan_archived.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-006 genuine child-owner/aggregate snapshot for changed child refs. The source adapter methods `prepare_named_plan_archived`, `commit_named_plan_archived`, `resolve_named_plan_archived_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/named_plan_archived.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -556,7 +556,7 @@ canonical_text: 'For exactly named_plan.child_refs_changed@1.0.0, the adjacent t
   and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase
   2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-623 registers only named_plan.child_refs_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -566,7 +566,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-623 and retains each original owner boundary.
+- The exact family `named_plan.child_refs_changed@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-623 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -596,7 +596,7 @@ owner_hints:
 - Plans/Named_Plan_System.md
 ```
 
-1. **Membership/version.** `named_plan.child_refs_changed@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `named_plan.child_refs_changed@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Project row and source edition under DL-623 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: NamedPlanOwner::commit_child_refs commits an actual current/historical edge change from a genuine child-owner publication at a consistent snapshot. NPLAN-006 validates child kind/ref/revision/hash and Project+NamedPlan parent edges; preserve historical refs and zero-or-one current primary PRD. No bare focus, opaque ref, history read or lifecycle claim proves a join. Reuse NPLAN-001, NPLAN-002, NPLAN-006; payload binding is CV-1560, persistence is SP-1560.
 3. **Producer.** Sole producer `NamedPlanOwner::child_refs_changed` calls `storage.w3h.named_plan_child_refs_changed.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-006 genuine child-owner/aggregate snapshot for changed child refs. The source adapter methods `prepare_named_plan_child_refs_changed`, `commit_named_plan_child_refs_changed`, `resolve_named_plan_child_refs_changed_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/named_plan_child_refs_changed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -623,7 +623,7 @@ canonical_text: 'For exactly named_plan.created@1.0.0, the adjacent twelve-crite
   group and creation receipt. No child runtime is created; duplicate names are allowed and never merge identity.
   Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-624 registers only named_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -633,7 +633,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-624 and retains each original owner boundary.
+- The exact family `named_plan.created@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-624 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -663,7 +663,7 @@ owner_hints:
 - Plans/Named_Plan_System.md
 ```
 
-1. **Membership/version.** `named_plan.created@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `named_plan.created@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Project row and source edition under DL-624 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.named_plan.create atomically commits the minimal revision-1 shell, Project membership, thread group and creation receipt. No child runtime is created; duplicate names are allowed and never merge identity. Reuse NPLAN-001, NPLAN-002, NPLAN-006; payload binding is CV-1561, persistence is SP-1561.
 3. **Producer.** Sole producer `NamedPlanOwner::created` calls `storage.w3h.named_plan_created.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-006 genuine child-owner/aggregate snapshot for changed child refs. The source adapter methods `prepare_named_plan_created`, `commit_named_plan_created`, `resolve_named_plan_created_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/named_plan_created.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -691,7 +691,7 @@ canonical_text: 'For exactly named_plan.priority_changed@1.0.0, the adjacent twe
   bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
   criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-625 registers only named_plan.priority_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -701,7 +701,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-625 and retains each original owner boundary.
+- The exact family `named_plan.priority_changed@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-625 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -731,7 +731,7 @@ owner_hints:
 - Plans/Named_Plan_System.md
 ```
 
-1. **Membership/version.** `named_plan.priority_changed@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `named_plan.priority_changed@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Project row and source edition under DL-625 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.named_plan.set_priority commits an actual change among low/normal/high/urgent; scheduling owners may consume it but retain scheduling authority. Unchanged priority emits nothing. Reuse NPLAN-001, NPLAN-002, NPLAN-006; payload binding is CV-1562, persistence is SP-1562.
 3. **Producer.** Sole producer `NamedPlanOwner::priority_changed` calls `storage.w3h.named_plan_priority_changed.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-006 genuine child-owner/aggregate snapshot for changed child refs. The source adapter methods `prepare_named_plan_priority_changed`, `commit_named_plan_priority_changed`, `resolve_named_plan_priority_changed_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/named_plan_priority_changed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -758,7 +758,7 @@ canonical_text: 'For exactly named_plan.renamed@1.0.0, the adjacent twelve-crite
   named_plan_id, Project and all child refs/approval/runtime state remain unchanged; an identical name emits nothing.
   Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-626 registers only named_plan.renamed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -768,7 +768,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-626 and retains each original owner boundary.
+- The exact family `named_plan.renamed@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-626 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -798,7 +798,7 @@ owner_hints:
 - Plans/Named_Plan_System.md
 ```
 
-1. **Membership/version.** `named_plan.renamed@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `named_plan.renamed@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Project row and source edition under DL-626 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.named_plan.rename commits an actual human-name change against aggregate revision/currentness. named_plan_id, Project and all child refs/approval/runtime state remain unchanged; an identical name emits nothing. Reuse NPLAN-001, NPLAN-002, NPLAN-006; payload binding is CV-1563, persistence is SP-1563.
 3. **Producer.** Sole producer `NamedPlanOwner::renamed` calls `storage.w3h.named_plan_renamed.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-006 genuine child-owner/aggregate snapshot for changed child refs. The source adapter methods `prepare_named_plan_renamed`, `commit_named_plan_renamed`, `resolve_named_plan_renamed_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/named_plan_renamed.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -826,7 +826,7 @@ canonical_text: 'For exactly named_plan.restored@1.0.0, the adjacent twelve-crit
   deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 remains
   PARTIAL until phase 2.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-627 registers only named_plan.restored; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -836,7 +836,7 @@ depends_on:
 - NPLAN-006
 unblocks: []
 acceptance_criteria:
-- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-627 and retains each original owner boundary.
+- The exact family `named_plan.restored@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-627 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -866,7 +866,7 @@ owner_hints:
 - Plans/Named_Plan_System.md
 ```
 
-1. **Membership/version.** `named_plan.restored@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `named_plan.restored@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Project row and source edition under DL-627 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: cmd.named_plan.restore commits archived to active and preserves every child owner’s state, current/historical refs and immutable identity. Opening an archived Plan does not restore it. Reuse NPLAN-001, NPLAN-002, NPLAN-006; payload binding is CV-1564, persistence is SP-1564.
 3. **Producer.** Sole producer `NamedPlanOwner::restored` calls `storage.w3h.named_plan_restored.append.v1@1.0.0`. Source is NPLAN-001/002 NamedPlanRecord and original action receipt; NPLAN-006 genuine child-owner/aggregate snapshot for changed child refs. The source adapter methods `prepare_named_plan_restored`, `commit_named_plan_restored`, `resolve_named_plan_restored_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/named_plan_restored.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
