@@ -4,7 +4,7 @@ Source: `Plans/Models_System.md`
 
 Source lines: L10678-L10739
 
-Source SHA256: `c95f95f0ab9ba0cf245147203d44f9ebafd6c81ec29f057f5e51733f7e4b52d1`
+Source SHA256: `360d9d0c02f54a9b40c155c24d8b6ec1f05d2b619c2b6e82f514285434ab8220`
 
 ---
 
@@ -53,7 +53,7 @@ implementation_surfaces: [Plans/Models_System.md, Plans/Executor_Protocol.md, Pl
 node_compile_hint: {mode: model_settings_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Auditor audit-to-repair loop"

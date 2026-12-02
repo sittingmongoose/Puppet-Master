@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3281,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T23:22:03Z",
+  "generated_at_utc": "2026-12-02T23:49:06Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -5456,8 +5456,8 @@
         "source_location": {
           "heading": "ATS-403 - Extra testing by risk and claim",
           "heading_level": 3,
-          "heading_line": 16695,
-          "line": 16697,
+          "heading_line": 16698,
+          "line": 16700,
           "path": "Plans/Automated_Testing_System.md"
         }
       },
@@ -47951,13 +47951,13 @@
       {
         "actual": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
         "error": "pnc019_source_hash_stale",
-        "expected": "c98f00adf7c96592f9ed3bc895a757e6c745e50825a3a3a98ab076d110f2f037",
+        "expected": "a124e518d017256feb2db9c464f567bda8f8b9d4087bc126fa091d6b70946943",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
         "actual": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
         "error": "pnc019_source_hash_stale",
-        "expected": "96a6b6de31630956f234f524e24e5f6ec1c75e8f4931d493ac6ac2d43490f266",
+        "expected": "83d75bfd7718d56dceaa8718a933845cfd674551b4bfe83aec70efadc4670810",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -47981,7 +47981,7 @@
       {
         "actual": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
         "error": "pnc019_source_hash_stale",
-        "expected": "6dc9a7a7739266e3c3c598476a1063d81ddefd07099f963ed7677a253edf3ffb",
+        "expected": "23d180eaefc5a9d7fda1b9b77427576fc66107408b338314c9a414577dcb2b79",
         "source_path": "Plans/Progression_Gates.md"
       },
       {

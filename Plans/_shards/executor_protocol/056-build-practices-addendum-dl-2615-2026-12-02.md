@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L13026-L13218
+Source lines: L13026-L13220
 
-Source SHA256: `c98f00adf7c96592f9ed3bc895a757e6c745e50825a3a3a98ab076d110f2f037`
+Source SHA256: `a124e518d017256feb2db9c464f567bda8f8b9d4087bc126fa091d6b70946943`
 
 ---
 
@@ -34,10 +34,11 @@ canonical_text: >-
   requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
   change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
   acceptance. For behaviour that
-  changes, run it on the unpatched build and show it failing for the reason the requirement names. On a new surface,
-  first prove the driver from ATS-402 reaches the intended target under PWIZ-117. The check has to distinguish
-  missing behaviour from a target that could not start or be reached. For behaviour that must stay the same, show
-  the check passing on the unpatched build and failing on a copy broken on purpose.
+  changes, run it on the unpatched build and show it failing for the reason the requirement names. For a new
+  surface, accept the first driver unit's own checks before building it and prove the driver inside that unit under
+  PWIZ-117. Every other check that uses the driver, including a journey, is accepted after that proof. Show the
+  driver reaching the intended target before counting a dependent check's failure as missing behaviour. For behaviour
+  that must stay the same, show the check passing on the unpatched build and failing on a copy broken on purpose.
 
   After building, run the same check and verify both the telling result and the second look that only the promised
   behaviour can satisfy. A second look can use a fresh session, close and reopen, or an independent read through
@@ -86,7 +87,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Automated_Testing_System.md", "Plans/Plan_To_Node_Compilation.md", "Plans/Planning_Wizard.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-100, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-104, ContractName:Plans/Executor_Protocol.md#EP-106, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Progression_Gates.md#PG-062
 
 ### EP-3103 - Feature folders, walls and file rules during the build
 
@@ -101,16 +102,17 @@ canonical_text: >-
   in one folder and registers it through the product's framework. Use reserved file names for discovery only when
   that framework supplies no registration route, so adding a feature needs no central list in that case. There, a
   missing piece or a name used twice fails the build with a message. Keep the
-  walls around the parts that must stay fast. Give each piece of saved or shared state one writer. Put types both
-  sides need in a shared place both sides may import. Forbid imports straight across a wall, including re-exports
-  and types. Run the plan's heavy work away from the part that draws. Mark hot paths in their file names, run the
+  walls around the parts that must stay fast. Give each piece of saved or shared state one writer. Put types and contracts
+  both sides need in a shared place that imports neither side and that both sides may import. Forbid imports straight
+  across a wall, including re-exports and types, and imports into the shared place from either side. Run the plan's heavy work away from the part that draws. Mark hot paths in their file names, run the
   plan's check that bans the slow things the language lets it catch there, and keep strict compiler and type
   settings on. Run PG-062's comment check under the project's effective rule. For existing
   projects this layout applies to new and touched features. Move old code only in its own task with a failing
   example that shows why. Where the plan declines the layout, add no walls or layout machinery.
   Each unit works in the place it names under PWIZ-118: its feature folder where the layout applies, otherwise the
-  directories or files it changes or creates, adding no folder for the layout's sake. Cross a wall only where the plan records that
-  decision and its reason.
+  directories or files it changes or creates, adding no folder for the layout's sake. A unit that needs something across a
+  wall goes through the shared place or asks at run time, never by an import; the plan records that decision and its
+  reason.
 
   Apply the effective comment rule recorded under PWIZ-121 from SSYS-078. Put what a comment would say into a name,
   a type, a test or a check. Send lint suppressions through PWIZ-119 and PG-062. Leave comments that predate the
@@ -155,7 +157,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Progression_Gates.md", "Plans/Settings_System.md", "Plans/Project_Output_Artifacts.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Project_Output_Artifacts.md#POA-002
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Project_Output_Artifacts.md#POA-002
 
 ### EP-3104 - A repeated mistake climbs to a stronger guard
 

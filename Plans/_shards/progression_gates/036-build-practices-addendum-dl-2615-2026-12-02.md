@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3697-L3817
+Source lines: L3697-L3835
 
-Source SHA256: `6dc9a7a7739266e3c3c598476a1063d81ddefd07099f963ed7677a253edf3ffb`
+Source SHA256: `23d180eaefc5a9d7fda1b9b77427576fc66107408b338314c9a414577dcb2b79`
 
 ---
 
@@ -20,10 +20,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Progression_Gates.md
 canonical_text: >-
-  The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. It runs
-  during verification before the applicable WorkNode can be marked complete. The diff audit runs before the Verifier
-  accepts TestRunReceipts for the change. Independent replay runs on the joined build at the journey binding owned
-  by Plans/Plan_To_Node_Compilation.md, before the feature is marked done. Use EP-101, EP-104 and EP-106 for the existing verification
+  The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. Checks 1, 3,
+  4 and 5 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
+  for the change. Check 2 runs on the joined build before the feature is marked done. The WorkNode selected under
+  Plans/Plan_To_Node_Compilation.md carries the journey binding and its evidence. Evaluate the replay's PASS or
+  non-pass at feature completion only. Each individual WorkNode can finish from its own checks independently of
+  that replay. Use EP-101, EP-104 and EP-106 for the existing verification
   handoff. Its result is available to package, seam and lane progression (PG-021, PG-022 and PG-023). The
   feature-seam overseer still judges cross-package integration. GATE-005 (PG-028) still owns completion evidence,
   GATE-010 (PG-031) still owns wiring validation, and GATE-011 (PG-033) still owns traceability. A green repo-local
@@ -36,15 +38,19 @@ canonical_text: >-
   WorkNode. This records no test run. An applicable check that could not run remains a blocking non-pass for normal
   progression.
 
-  1. Wall check. Apply PWIZ-118's recorded layout, limited to new and touched features in an existing project. An
-  import from the shared place passes. An import directly across the wall or passed along through a re-export fails,
-  types included, unless the plan records that unit's crossing with its reason. The failure names the right owner.
+  1. Wall check. Apply PWIZ-118's recorded layout, limited to new and touched features in an existing project. The
+  shared place holds only types and contracts and imports neither side, and both sides may import it. An import
+  into the shared place from either side fails. An import straight across the wall fails, direct or passed along
+  through a re-export, types included. Each failure names the right owner. A unit that needs something across the
+  wall goes through the shared place or asks at run time; the plan records that decision and its reason, and the
+  record grants no import.
   Each wall check ships with the failing example and legal neighbour the plan names. For each action the plan
   says runs away from the part that draws, drive it and observe where its handler ran: a handler placed on the
   drawing part on purpose fails, and an allowed call across the wall still passes. Where features are found by
   reserved file names, a missing piece or a name used twice fails the build with a message. A hot-path file fails
-  on the slow things the plan's check bans there. Check the single writer for each piece of saved or shared state and show that old saved data
-  still loads. A handful of scripts or simple command-line tool for which the plan declines the layout gets no wall
+  on the slow things the plan's check bans there. Check the single writer for each piece of saved or shared state. When the project has earlier saved data or
+  a prior persisted format, load that data or a representative prior-format fixture and record the result. When none
+  exists, record that reason for this compatibility check and continue the applicable wall checks. A handful of scripts or simple command-line tool for which the plan declines the layout gets no wall
   machinery.
 
   2. Independent replay. Run PWIZ-125's independent replay on the single WorkNode that carries the PWIZ-114
@@ -64,18 +70,29 @@ canonical_text: >-
   3. Diff audit. Deterministically check every builder change before accepting test receipts. Fail an edit to a
   protected test harness or helper, an assertion weakened or skipped, an error check disabled, or a new silencing
   switch. A lint suppression, type-checker ignore, compiler warning allowance, test skip or expected-failure marker
-  is a silencing switch. A change of this kind passes this check only if the frozen plan named the check it silences
-  and the place before the build and the change's unit names it (PWIZ-119), or a non-builder accepted the exact
-  change during the build and the receipt records who accepted it. For a silencing switch, or a change to an accepted
-  check or to a harness or helper it runs through, that non-builder is the session that accepts checks under
-  PWIZ-124. This acceptance grants no authority to edit or waive a bound rule fixture
-  protected by ATS-401. The Verifier consumes the existing successor-plan route for that fixture. Changes that leave
+  is a silencing switch; a formatter switch is not. A planned change of this kind passes only when the frozen plan
+  and its unit name the exact line, the check it affects and the place under PWIZ-119. A change asked for during the
+  build passes only when the session that accepts checks under PWIZ-124, not the builder, accepts the exact change
+  before receipts are accepted, and the receipt records who accepted it. Any change to what an accepted check
+  proves, including through its harness or helper, goes through that acceptance again. A silencing switch also
+  needs that session's decision that the rule it silences is faulty, pedantic or style-only at that place. For a
+  planned switch the decision is made where the plan's checks are accepted, and the plan says why the rule is wrong
+  there. Naming a switch alone admits nothing, and a switch that hides a real fault, such as an unawaited save, is
+  refused. A during-build approval is recorded with its unit and the feature's summary, and the frozen list stays
+  unchanged. Bound rule fixtures keep ATS-401's protection. The Verifier consumes the existing successor-plan route
+  for that fixture. Changes that leave
   the checks intact pass.
 
-  4. Comment and document check. Judge what the build adds to the user's project under PWIZ-121 and SSYS-078. Apply
-  the kept kinds in the default mode. In the published-API mode, allow doc comments on public functions only inside
-  the project's declared published-API paths, and apply the other kept kinds as usual. In off mode the comment rule
-  permits the new comments for that project. The diff audit still handles lint suppressions. Leave the user's
+  4. Comment and document check. Judge what the build adds to the user's project under PWIZ-121 and SSYS-078. In
+  the default mode apply the kept kinds, with no public API doc comment kept. A legal or license header stays whole,
+  and a one-line copyright notice is a legal header. A comment on behaviour forced by an outside dependency,
+  platform, vendor or protocol, or an issue or RFC link explaining a constraint, stays only when it carries an http
+  or https link to a source outside the project's repository, and only the sentence that carries the link stays.
+  The project's own files, issues and pull requests are not outside sources. Tool-read lines, such as a formatter
+  switch, text the program prints and strings are not comments. In the published-API mode, also allow doc comments
+  that define a public function's API contract, only inside the project's declared published-API paths. In off mode
+  skip the comment inspection for that project. The document check and the diff audit, including silencing
+  switches, apply in all three modes. Leave the user's
   pre-existing comments alone unless the work order asks for cleanup. Fail a change that adds a document file its
   unit does not name under PWIZ-121. A unit names only feature-map entries and driver files under PWIZ-117 and
   ATS-402 and documents the user's request asks for as part of the product, never Puppet Master's own planning and
@@ -90,13 +107,14 @@ gui_classification_reason: The gate produces machine-readable verification evide
 depends_on: ["DL-2615", "PG-017", "PG-018", "PG-021", "PG-022", "PG-023", "PG-028", "PG-031", "PG-033", "PWIZ-114", "PWIZ-117", "PWIZ-118", "PWIZ-119", "PWIZ-121", "PWIZ-123", "PWIZ-125", "PWIZ-126", "ATS-004", "ATS-005", "ATS-027", "ATS-401", "SSYS-078", "EP-1120", "PWIZ-124", "PWIZ-128"]
 unblocks: []
 acceptance_criteria:
-  - "Register a second app feature through the framework route, or through reserved names in a fixture with no framework route. The wall evidence passes a shared import and fails direct and re-exported cross-wall imports of values and types, naming the owner. Each wall check has a failing example and a legal neighbour."
-  - "Drive the same heavy action with its handler on the drawing thread and on the allowed worker. Its wall evidence fails the first run and passes the second. Verify one writer per piece of saved or shared state and read old saved data through the build."
+  - "Register a second app feature through the framework route, or through reserved names in a fixture with no framework route. The wall evidence passes an import from the shared place, fails direct and re-exported cross-wall imports of values and types and an import into the shared place from either side, and names the owner in each failure. Each wall check has a failing example and a legal neighbour."
+  - "Drive the same heavy action with its handler on the drawing thread and on the allowed worker. Its wall evidence fails the first run and passes the second. Verify one writer per piece of saved or shared state and read old saved data, or a representative prior-format fixture, through the build. In a new product with no earlier data, the evidence records why that comparison does not apply."
   - "Run the gate on a simple CLI whose plan declines the layout and on an existing app with an untouched legacy feature. The wall evidence gives the CLI's reason and shows no wall machinery was added, and confines the existing-app check to new and touched features."
-  - "Join two separately green units with a broken integration. The independent replay catches the break on the joined build, including a re-open and a two-client case that reads the expected state on the second client and detects wrong routing, stale state or duplicate effects."
+  - "Join two separately green units with a broken integration. The independent replay catches the break on the joined build and keeps the feature open while both units keep their own results, including a re-open and a two-client case that reads the expected state on the second client and detects wrong routing, stale state or duplicate effects."
   - "Before enabling independent replay by default, demonstrate both paths in an ordinary user project. With one model, run the journey in a fresh session after the build and verify the feature summary identifies the same model. Remove a required capability and verify the ATS-004 blocker and non-pass. An ATS-005 verification exception never produces a passing receipt or passing replay."
-  - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It accepts an eligible switch named in the frozen plan or approved by a non-builder during the build with their identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
+  - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It refuses a named switch that hides an unawaited save, does not flag a formatter switch, accepts a switch whose silenced rule the check-accepting session judged faulty, pedantic or style-only at that place, in the frozen plan or during the build with that session's identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
   - "Run a normal build with a planted disallowed comment and a notes file its unit does not name. Check both failures, then check the clean build, a requested README or plan export its unit names and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
+  - "In the default mode, add a constraint comment linking an outside RFC, one linking the project's own issue and a one-line copyright notice. The RFC sentence and the copyright notice pass and the own-issue comment fails. Switch the project to off and verify the planted comment passes while the unnamed notes file still fails."
   - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
   - "Observe the five machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
 validation_surfaces:

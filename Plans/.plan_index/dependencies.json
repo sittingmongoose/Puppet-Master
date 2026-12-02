@@ -166823,7 +166823,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T23:19:34Z",
+  "generated_at_utc": "2026-12-02T23:46:34Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -184073,8 +184073,8 @@
       "source_location": {
         "heading": "ATS-403 - Extra testing by risk and claim",
         "heading_level": 3,
-        "heading_line": 16695,
-        "line": 16697,
+        "heading_line": 16698,
+        "line": 16700,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184090,8 +184090,8 @@
       "source_location": {
         "heading": "ATS-404 - Honest results for what Puppet Master builds",
         "heading_level": 3,
-        "heading_line": 16764,
-        "line": 16766,
+        "heading_line": 16767,
+        "line": 16769,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -184107,8 +184107,8 @@
       "source_location": {
         "heading": "ATS-405 - Heavy practices stay off by default",
         "heading_level": 3,
-        "heading_line": 16838,
-        "line": 16840,
+        "heading_line": 16841,
+        "line": 16843,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -231605,8 +231605,8 @@
       "source_location": {
         "heading": "EP-3103 - Feature folders, walls and file rules during the build",
         "heading_level": 3,
-        "heading_line": 13106,
-        "line": 13108,
+        "heading_line": 13107,
+        "line": 13109,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -231622,8 +231622,8 @@
       "source_location": {
         "heading": "EP-3104 - A repeated mistake climbs to a stronger guard",
         "heading_level": 3,
-        "heading_line": 13175,
-        "line": 13177,
+        "heading_line": 13177,
+        "line": 13179,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",

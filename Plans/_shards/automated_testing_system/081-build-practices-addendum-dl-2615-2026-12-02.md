@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L16605-L16883
+Source lines: L16605-L16886
 
-Source SHA256: `96a6b6de31630956f234f524e24e5f6ec1c75e8f4931d493ac6ac2d43490f266`
+Source SHA256: `83d75bfd7718d56dceaa8718a933845cfd674551b4bfe83aec70efadc4670810`
 
 ---
 
@@ -33,10 +33,13 @@ canonical_text: >-
   Capability Discovery and the Test Harness Probe (ATS-002) must prove that surface. Use the project's own
   tooling first, research official options when needed (ATS-006), and install a tool only with ATS-007
   authorization. Start a known build on a throwaway profile with separate data and, where the project uses a
-  port, its own port. Refuse a wrong profile or target before performing an action. Prove one real user
-  action through the driver and read back its result, and record that one-time proof. An existing driver without
-  a current record of it proves it before any check on its surface relies on it. A surface with no build or driver
-  yet follows the driver-first route in PWIZ-117. A view the product keeps outside automation on purpose, such as a
+  port, its own port. Refuse a wrong build, instance, account or profile before performing an action. Use the passed
+  route only with a current ATS-010 probe receipt and the current record of PWIZ-117's one-time driver proof.
+  A missing build or driver, or an existing driver without that proof, takes PWIZ-117's first driver unit. That unit
+  builds or proves the driver before dependent checks are accepted. Its proof includes a real action and read-back,
+  a fresh session using one map entry, a wrong-target refusal and evidence retained after cleanup. Where the project
+  supports concurrent copies, run two isolated copies with separate profiles, data and ports where used. Tear down
+  one and show the other finishes its action. A view the product keeps outside automation on purpose, such as a
   protected sign-in window under ATS-004, is not a missing capability: the driver never drives it, and its checks
   prove the permitted handoff into it and the return from it.
 
@@ -74,7 +77,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Planning_Wiza
 node_compile_hint: {mode: test_capability_discovery_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Test Strategy v2"
@@ -148,7 +151,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Test_Capture_
 node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "Test Strategy v2"
@@ -207,11 +210,11 @@ gui_classification_reason: Defines reporting semantics across existing user-faci
 depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120, ATS-005]
 unblocks: []
 acceptance_criteria:
-  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The WorkNode stays blocked until the rest of its work is done, its other checks have run and its acceptance dispositions are recorded. Then the exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength."
+  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The WorkNode stays blocked until the rest of its work is done, its other checks have run and its acceptance dispositions are recorded. Then the exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength. In a separate blocked run, restore the capability before an exception is used and observe the accepted check run on the ordinary path. In another, cancel the waiting work and verify the summary shows cancelled work, an item without passing evidence and zero passes from that check."
   - "Produce failed, skipped, cancelled and inconclusive checks in one build. Each status stays distinct in the WorkNode, feature and user summary, and none counts as passed."
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
-  - "Review the user's summary against the receipts. One summary states the actions, outcomes and every check that did not run with its reason."
+  - "Compare the user's one plain summary with the receipts for two items with the same observed value. Each shown item identifies its action, result and evidence from its own check at the reported build, an unchecked item stays unshown despite a passing gate, and the summary lists every check that did not run and why."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_status_false_positive
@@ -221,7 +224,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Test_Capture_
 node_compile_hint: {mode: cozy_shelves_test_status_adjudication, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "TestRunReceipt"
@@ -262,7 +265,7 @@ gui_classification_reason: Defines task and proof defaults without adding a user
 depends_on: [PWIZ-122, ATS-403]
 unblocks: []
 acceptance_criteria:
-  - "Run a small user task with no risk route or user request for extra testing. Its brief and run evidence show only the cheapest proof that matches the risk, with no swarm, skill bundle, arena, full video, proof obligation, extra bot or dashboard, or move of untouched code."
+  - "Run a small user task with no risk route or user request for extra testing. Its brief and run evidence show only the cheapest proof that matches the risk. Inspect the run setup and repository changes for a swarm, skill bundle, arena, full video, proof obligation, extra bot, dashboard, watcher or store, an integration branch per feature, or a move of untouched code. None was introduced."
   - "Put the small task behind a required merge approval and leave the approval pending. The progression record shows it waiting and no merge takes place."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
@@ -273,7 +276,7 @@ implementation_surfaces: [Plans/Automated_Testing_System.md, Plans/Models_System
 node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
 preserved_exact_tokens:
   - "off by default"
