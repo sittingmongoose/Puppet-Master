@@ -594,7 +594,7 @@ export const tests = {};
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-159 Settings text is 11 px or more (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
-		const looks = lookFilter(t.args, { fallback: LOOKS });
+		const looks = lookFilter(t.args, { fallback: LOOKS, legacy: ['fitLooks'] });
 		const want = (part) => !t.args.only || String(t.args.only).split(',').map((s) => s.trim()).includes(part);
 		const list = !!t.args.list;
 		const f = await openSettings(t, surface);

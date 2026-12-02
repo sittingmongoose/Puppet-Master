@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fullLineMatrix, LINE_SIZES } from '../checks/settings-min-text.check.mjs';
+import { fullLineMatrix, LINE_SIZES, tests } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -34,4 +34,13 @@ test('the retired-entry judgment reads the matrix, not the knobs that were typed
 	assert.doesNotMatch(src, /narrowed = !!\(/, 'the judgment is decided from the command line again');
 	assert.doesNotMatch(src, /t\.args\.fitLooks \|\|/, 'nor from an alias');
 	assert.match(src, /const heldHere = fullLineMatrix\(looks, sizes\) \?/);
+});
+
+test('the size check validates the fitLooks alias before opening Settings', async () => {
+	const t = {
+		args: { only: 'size', fitLooks: 'nope' },
+		app: { surfaces: () => ['normal'], open: () => assert.fail('opened Settings with a bad fitLooks') },
+		viewport() {},
+	};
+	await assert.rejects(() => tests['FO-159 Settings text is 11 px or more (normal)'](t), /unknown look name nope/);
 });
