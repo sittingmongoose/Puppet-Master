@@ -2547,15 +2547,15 @@ canonical_text: >-
   per-family registration; absent native writer remains non-emitting. Scope extension never registers or
   certifies an event by itself.
 
-  The Project publish handlers in RAP-100 through RAP-118 use the following closed refusal codes for the existing conditions, including the payload dispatch adopted in CV-520 through CV-538 and Storage adoption in SP-520 through SP-538.
-  Paragraph numbers refer to the seven-paragraph RAP template before any family-specific paragraphs or replacements.
+  The Project publish handlers in RAP-100 through RAP-118 use the following closed refusal codes for the existing conditions, including the payload dispatch adopted in CV-520 through CV-538 and Storage adoption in SP-520 through SP-538. Paragraph numbers refer to the seven-paragraph RAP template before any family-specific paragraphs or replacements.
+  The generic publish codes `invalid_artifact_payload`, `artifact_scope_mismatch`, `artifact_source_mismatch`, `artifact_envelope_mismatch`, `cost_usage_source_mismatch` and `tool_llm_trace_source_mismatch` cover only failed checks that no other publish code in this list names.
   `missing_event_registration` (paragraph 1) means the exact family lacks the registry admission required for producer append.
   `unsupported_schema_version` (paragraph 7) means the schema ID or version is unsupported on the selected route.
   `invalid_artifact_payload` (paragraph 2) means the resolved logical object fails the selected family's closed schema, including an object valid only under a different family's schema.
   `permission_denied` (paragraphs 2 and 4) means current producer, source or read permission required for publication fails at validation or final recheck.
-  `artifact_scope_mismatch` (paragraph 2) means the selected edition or scope kind is wrong, or the required nonempty Project identity fails the envelope and payload join.
-  `artifact_source_mismatch` (paragraph 2) means required original attribution is missing or a supplied source reference does not resolve to its original same-Project source.
-  `artifact_envelope_mismatch` (paragraphs 2 and 3, CV dispatch) means the current writer's EventRecord fails an adopted outer EventRecord validation predicate that has no other publish refusal code, names the wrong event family, has an idempotency key that differs from the recomputed key for that family, or disagrees with an adopted non-scope payload or producer join, required replay policy or redaction-profile ID.
+  `artifact_scope_mismatch` (paragraph 2) means the selected edition or scope kind is wrong, or the EventRecord and the logical payload root fail to carry the same nonempty Project identity.
+  `artifact_source_mismatch` (paragraph 2) means required original attribution is missing or a supplied source reference is malformed or resolves to a source other than its original same-Project source.
+  `artifact_envelope_mismatch` (paragraphs 2 and 3, CV dispatch) means the current writer's EventRecord fails an adopted outer EventRecord validation predicate that has no other publish refusal code, names the wrong event family, has an idempotency key that differs from the recomputed key for that family, or disagrees with an adopted non-scope payload or producer join, required replay policy for non-compatibility records, or redaction-profile ID.
   `payload_route_invalid` (paragraph 2, CV dispatch) means the inline logical payload fails qualification for the required RFC 8785 canonical JSON encoding before a canonical byte count is available, or the inline/pack selection, threshold, placeholder or inline body bypass violates the adopted CV dispatch.
   `payload_pack_invalid` (paragraph 2, CV dispatch) means the external reference or its resolved bytes fail the adopted ref syntax, UTF-8/JSON, canonical encoding, size, digest or media checks.
   `payload_pack_unavailable` (paragraph 2, CV dispatch) means the bytes named by the required external payload reference are missing.
