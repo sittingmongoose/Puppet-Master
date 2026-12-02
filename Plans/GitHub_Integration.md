@@ -2216,6 +2216,8 @@ Command IDs: `cmd.git.worktree.open_topology`, `cmd.git.worktree.create`, `cmd.g
 
 Destructive commands require confirmation fields `target_worktree_id`, `expected_path`, `expected_branch`, `confirmation_text`, and `permission_snapshot_id`. Disabled states are `dirty_worktree`, `untracked_files`, `protected_branch`, `missing_remote`, `permission_denied`, and `operation_in_progress`.
 
+Amended 2026-12-01 (DL-2612): for a manual `cmd.git.worktree.remove`, `dirty_worktree` and `untracked_files` do not disable the command. Remove opens the W-078 folder-specific dirty-path preview and proceeds only with the explicit manual dirty-loss confirmation bound to that exact preview target (W-095, UCC-055). Those two states still disable `cmd.git.worktree.prune` (GI-041) and every automatic cleanup.
+
 <!-- FABLE_REMAINING_ACTION_PLAN_REPAIR_20260708_BEGIN -->
 ## FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)
 

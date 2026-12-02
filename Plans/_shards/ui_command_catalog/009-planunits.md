@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L1301-L7200
+Source lines: L1304-L7218
 
-Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
+Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
 
 ---
 
@@ -3093,7 +3093,14 @@ plan_unit_id: UCC-054
 unit_type: requirement
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: Project-scope git worktree commands own repository-level inventory, selection, open/focus, compare, create/remove/prune/reuse/recover, lineage focus, release, lock/unlock, and switch aliases while complementing but not replacing assistant thread-scoped worktree wrappers.
+canonical_text: >-
+  Project-scope git worktree commands own repository-level inventory, selection, open/focus,
+  compare, create/remove/prune/cleanup_assistant/reuse/recover, lineage focus, release,
+  lock/unlock, and switch aliases while complementing but not replacing assistant thread-scoped
+  worktree wrappers. Amended 2026-12-01 (DL-2612): cmd.git.worktree.cleanup_assistant registers
+  the Source Control/WorktreeManager sweep for Settings Clean up now
+  (branching.worktrees.cleanup-now), rechecking enabled rules and W.7 protections and reporting
+  removed, kept, and unlinked counts.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false
@@ -3130,6 +3137,7 @@ preserved_exact_tokens:
 - cmd.git.worktree.remove
 - cmd.git.worktree.prune
 - cmd.git.worktree.request_prune
+- cmd.git.worktree.cleanup_assistant
 - cmd.git.worktree.reuse
 - cmd.git.worktree.recover
 - cmd.git.worktree.focus_lineage
@@ -3156,7 +3164,14 @@ plan_unit_id: UCC-055
 unit_type: requirement
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
-canonical_text: Safe worktree lifecycle commands preserve lineage, safe-point, blocked-state, cleanup, reuse, recovery, repo/worktree IDs, lane/run/package refs, blocked reasons, show-unsafe-actions visibility, and destructive confirmation constraints.
+canonical_text: >-
+  Safe worktree lifecycle commands preserve lineage, safe-point, blocked-state, cleanup, reuse,
+  recovery, repo/worktree IDs, lane/run/package refs, blocked reasons, show-unsafe-actions
+  visibility, and destructive confirmation constraints. Amended 2026-12-01 (DL-2612): manual
+  remove on a dirty worktree admits explicit folder-specific confirmed-loss acceptance after the
+  W-078 dirty-path preview while keeping automatic dirty removal, changed targets, detached-HEAD
+  reachability failures, and unresolved ownership or activity refused; the assistant worktree
+  cleanup sweep rechecks enabled rules and W.7 protections and skips protected or dirty folders.
 gui_related: false
 gui_classification_reason: This unit preserves backend/governance command identity, metadata, compatibility, or owner-boundary rules without primary visual presentation.
 split_recommended: false

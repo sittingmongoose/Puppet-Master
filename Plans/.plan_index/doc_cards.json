@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "a7df66759d4e40b8fc92a318a3fad4efe814c8a7220dc486f946850a931eb569",
+      "sha256": "59d99ac9545762201c7e6e25f5e14b7c4b1fd593370ef33de8c002bb0578a361",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -2479,7 +2479,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
+      "sha256": "170c817cc33e4e87d862b83baba75f66d7441c2e833506c9fef661707d330dd9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 207,
@@ -7062,9 +7062,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 772,
-        "True": 244
+        "True": 245
       },
-      "heading_count": 1256,
+      "heading_count": 1257,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7105,6 +7105,7 @@
         "Plans/Jujutsu_Integration.md",
         "Plans/LSPSupport.md",
         "Plans/Media_Generation_and_Capabilities.md",
+        "Plans/MiscPlan.md",
         "Plans/Models_System.md",
         "Plans/Multi-Account.md",
         "Plans/Multi-Account_Connection_Spec.md",
@@ -7216,9 +7217,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64246,
+      "line_count": 64309,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1016,
+      "plan_unit_count": 1017,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8235,7 +8236,8 @@
         "DL-2608",
         "DL-2609",
         "DL-2610",
-        "DL-2611"
+        "DL-2611",
+        "DL-2612"
       ],
       "reasoning_tiers": [
         "high",
@@ -8445,15 +8447,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "363b18b5929c0a1b6dcafb275e8b8cdf4ee7e13abd0f707e48a236d626cdd98f",
+      "sha256": "d658f7cbd0e39370abc8080791173021628da34f87b3cf798b6ad2ef8dab962d",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1016
+        "accepted": 1017
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 900,
+        "decision": 901,
         "decision_record": 24,
         "requirement": 91
       },
@@ -9817,7 +9819,7 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15347,
+      "line_count": 15574,
       "path": "Plans/FileSafe.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -10070,7 +10072,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e",
+      "sha256": "b5010f44fff357984ba5600bff5715d75989616bd03d3773b4bf04e71ffe85fb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -10247,7 +10249,7 @@
         "tests/fixtures/pm7_shared",
         "tests/fixtures/usage_gui"
       ],
-      "line_count": 54830,
+      "line_count": 54832,
       "path": "Plans/FinalGUISpec.md",
       "plan_unit_count": 680,
       "plan_unit_ids": [
@@ -11078,7 +11080,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "cd93264afef6cb6ed889a92ca6b04e538843a45635cd5fca3976c290e0d58f7b",
+      "sha256": "5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -11732,7 +11734,7 @@
         "Plans/event_family_registry.json",
         "future remote Git cache adapter"
       ],
-      "line_count": 2753,
+      "line_count": 2755,
       "path": "Plans/GitHub_Integration.md",
       "plan_unit_count": 42,
       "plan_unit_ids": [
@@ -11792,7 +11794,7 @@
         "p1_security_release_supply_chain_hardening",
         "remote_cache_consumer_drift"
       ],
-      "sha256": "519547dabae0f94bb05309b14807c737a5fb5212974a1423a2070923635993e2",
+      "sha256": "74f61f410f96eb2703b21a6d1184ab3134a2e5d140a5717c715966b3521af7c9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 42
@@ -13454,7 +13456,7 @@
         "Plans/orchestrator-subagent-integration.md",
         "Plans/storage-plan.md"
       ],
-      "line_count": 6549,
+      "line_count": 6552,
       "path": "Plans/MiscPlan.md",
       "plan_unit_count": 84,
       "plan_unit_ids": [
@@ -13634,7 +13636,7 @@
         "temporary_instrumentation_lifecycle_drift",
         "worktree_cleanup_dependency_distinction_drift"
       ],
-      "sha256": "419fadb04a7ecd8b7a500791324a901641eb5c703af7ee57f17f9a69e358d5ca",
+      "sha256": "476dc3df9dfe588e60bb3f4b154844c7245c6a20922b529b8fd50a6825fb6d32",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 84
@@ -14276,7 +14278,7 @@
         "usage_pressure_owner",
         "usage_runtime_visibility"
       ],
-      "sha256": "e73c57efe8a7d8329ac0168f3b45ee97b98e137cb9936d9b32cb724d5706159c",
+      "sha256": "91d711454bc3c5d272634cc602a65efca0d4a4421bf5832668042004ad3670c6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 74
@@ -16405,7 +16407,7 @@
         "future notification credential custody",
         "future permission settings"
       ],
-      "line_count": 11202,
+      "line_count": 11204,
       "path": "Plans/Permissions_System.md",
       "plan_unit_count": 151,
       "plan_unit_ids": [
@@ -16602,7 +16604,7 @@
         "visualizer_sandbox_escape",
         "wholesale_browser_state_or_auth_export"
       ],
-      "sha256": "be22969ddf3b090bd8464c0f95efd24339c98d72d9d44b6f8b7e981be0fac9e3",
+      "sha256": "d292118f6468d1ea4bd9c411c4fe4039c10ec2fe73533f3f3d270a6f9909aa9e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 151
@@ -19288,7 +19290,7 @@
         "Plans/usage-feature.md",
         "future run-mode resolver"
       ],
-      "line_count": 2013,
+      "line_count": 2018,
       "path": "Plans/Run_Modes.md",
       "plan_unit_count": 53,
       "plan_unit_ids": [
@@ -19402,7 +19404,7 @@
         "worktree_binding_drift",
         "worktree_gui_affordance_drift"
       ],
-      "sha256": "bdf8abf7584f28433ed2dc23e8d59d4502295f9a63f19358435f4c0010a27701",
+      "sha256": "2224cdf01e5c1035a2a6c30d216f604a0e5c882e2476bbc6fe1f7c291eb771bc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 52,
@@ -20571,7 +20573,7 @@
         "future shared Rust interface model and sole owner services; no implementation claimed",
         "future typed Settings owner projections"
       ],
-      "line_count": 5884,
+      "line_count": 5922,
       "path": "Plans/Settings_System.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -20696,7 +20698,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "9bc17cd1b7b3a69508fd3615f84407101099e18dff626c080696fafefe881eb9",
+      "sha256": "bfe053b9137d47c1d841714c79af5298747d8a38bb9c41b51ae382c9075b2323",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -23425,7 +23427,7 @@
         "future tool registry and shell/integration command dispatch",
         "future vision_bridge tool"
       ],
-      "line_count": 14089,
+      "line_count": 14090,
       "path": "Plans/Tools.md",
       "plan_unit_count": 191,
       "plan_unit_ids": [
@@ -23702,7 +23704,7 @@
         "workflow_local_tool_registry_drift",
         "write_atomicity_drift"
       ],
-      "sha256": "96b2459874ec77144b97a79e435df9ed8885cd01640a240766633c0973f9b088",
+      "sha256": "58637101325b896f503852e44db4f7d6f443a42a4bc06a6cd44c902d01e1b285",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 190,
@@ -23826,7 +23828,7 @@
         "scripts/pm-command-payload-defs-check.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 22213,
+      "line_count": 22242,
       "path": "Plans/UI_Command_Catalog.md",
       "plan_unit_count": 199,
       "plan_unit_ids": [
@@ -24113,7 +24115,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29",
+      "sha256": "d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -24846,7 +24848,7 @@
         "future UI command dispatcher fixtures",
         "scripts/pm-ui-command-response.py"
       ],
-      "line_count": 9120,
+      "line_count": 9128,
       "path": "Plans/Wiring_Matrix.md",
       "plan_unit_count": 83,
       "plan_unit_ids": [
@@ -24978,7 +24980,7 @@
         "wiring_matrix_drift",
         "wiring_or_reverse_coverage_false_completion"
       ],
-      "sha256": "4b986f0a014ca1916348e5d2ed7cf5f5ddd3a0f018c2b2f8354558f1d1c73d61",
+      "sha256": "66919abdf5296e1adbd4a28c10ab8fc05fddafe4bda334ccb2c9fccf08591b68",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 83
@@ -25183,7 +25185,7 @@
         "future Source Control worktree manager",
         "future worktree lock manager"
       ],
-      "line_count": 7839,
+      "line_count": 7890,
       "path": "Plans/WorktreeGitImprovement.md",
       "plan_unit_count": 85,
       "plan_unit_ids": [
@@ -25297,7 +25299,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "c2ddab928a242660ba6faa69d6e17ad63fd87a678f5114d0f0d903019c2a5798",
+      "sha256": "db49813c612f1804af4975aeeae90119c69b75877adc65541cf04de10814593b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 85
@@ -25332,7 +25334,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T02:20:48Z",
+  "generated_at_utc": "2026-12-02T11:33:12Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25341,12 +25343,12 @@
     "docs_without_plan_units": 0,
     "gui_related_counts": {
       "False": 5694,
-      "True": 3951
+      "True": 3952
     },
-    "plan_unit_count": 9645,
+    "plan_unit_count": 9646,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9362,
+      "accepted": 9363,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25380,7 +25382,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 923,
+      "decision": 924,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,

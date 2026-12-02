@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L15207-L15347
+Source lines: L15434-L15574
 
-Source SHA256: `87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e`
+Source SHA256: `b5010f44fff357984ba5600bff5715d75989616bd03d3773b4bf04e71ffe85fb`
 
 ---
 
@@ -58,11 +58,11 @@ canonical_text: 'One Settings resolver supplies the existing FileSafe switch and
   authority.
 
 
-  Destructive command patterns remain active, including the embedded degraded baseline. Structured Y1 force-with-lease
+  With guards active, destructive command patterns remain active, including the embedded degraded baseline. Structured Y1 force-with-lease
   and PS-147 verified grant-created-resource actions may satisfy the exact authenticated exception after every
   guard; regex matching alone cannot deny all approved Y1 actions or authorize a broader shell segment. It
   never turns --force, broad prune, an unowned object, a lost lease, missing safe-point material or a protected
-  target into an allow. No mode/build grant toggles FileSafe off or clears its own blocked policy.
+  target into an allow. A build grant cannot disable FileSafe. Accepted No guards suspends the destructive-command, sensitive-file and write-root guards for that YOLO run. Jail, pre-write safe points, scans, actual-diff reconciliation, receipts, logs and independent permissions still apply.
 
 
   N25 conversion issues destination roots/permission/override evidence and re-derives allowed files after
@@ -96,9 +96,9 @@ unblocks: []
 acceptance_criteria:
 - Planless app writes within actual roots create the same pre-write evidence and restore exactly by recorded
   identity.
-- Read-only root, symlink escape, excluded Project/PM/secret path, empty allowed scope and missing baseline
-  refuse.
-- Y1 exact authorized branch/lease can pass while other force/prune/delete commands retain blocks or exact
+- Guarded runs refuse read-only roots, symlink escapes, excluded paths, empty allowed scope and missing baselines.
+  Accepted No guards still refuses jail escapes and missing recovery material.
+- With guards active, Y1 exact authorized branch/lease can pass while other force/prune/delete commands retain blocks or exact
   grant requirements.
 - Layer edits persist only at the sole admitted writer; case cache never aliases equal paths on different
   Hosts.

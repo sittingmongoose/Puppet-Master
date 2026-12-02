@@ -695,6 +695,16 @@
   ],
   "type": "object",
   "$defs": {
+    "run_generation_admission": {
+      "description": "Producer-side pre-dispatch admission rule for a new run, applied before dispatch and before the run.started append. It is not the registered run.started wire contract: the registered root wire schema is unchanged, historical reads use it, and this rule adds no event family and no refusal code.",
+      "allOf": [
+        { "$ref": "#" },
+        {
+          "if": { "properties": { "effective_mode_overlay": { "const": "interview" } } },
+          "then": { "properties": { "runtime_mode": { "const": "regular" }, "requested_runtime_mode": { "const": "regular" } } }
+        }
+      ]
+    },
     "ModelPrecedenceAuditV2": {
       "type": "object", "description": "Historical read-only scoped_owner_ladder_v2 audit codec. Numeric tiers and Standard/Conservative/Aggressive retain original bytes; this definition authorizes no current model defaults or emission. Current model selection follows Models_System section 2 and MS-105, never a reinterpretation of these old tiers.",
       "additionalProperties": false,

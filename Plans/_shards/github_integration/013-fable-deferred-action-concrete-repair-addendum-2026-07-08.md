@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_Integration.md`
 
-Source lines: L2075-L2219
+Source lines: L2075-L2221
 
-Source SHA256: `519547dabae0f94bb05309b14807c737a5fb5212974a1423a2070923635993e2`
+Source SHA256: `74f61f410f96eb2703b21a6d1184ab3134a2e5d140a5717c715966b3521af7c9`
 
 ---
 
@@ -151,5 +151,7 @@ Repairs row `sfk-218bd2f9b09b060a43aa18b8`.
 Command IDs: `cmd.git.worktree.open_topology`, `cmd.git.worktree.create`, `cmd.git.worktree.remove`, `cmd.git.worktree.prune`, `cmd.git.worktree.switch`, and `cmd.git.worktree.repair`.
 
 Destructive commands require confirmation fields `target_worktree_id`, `expected_path`, `expected_branch`, `confirmation_text`, and `permission_snapshot_id`. Disabled states are `dirty_worktree`, `untracked_files`, `protected_branch`, `missing_remote`, `permission_denied`, and `operation_in_progress`.
+
+Amended 2026-12-01 (DL-2612): for a manual `cmd.git.worktree.remove`, `dirty_worktree` and `untracked_files` do not disable the command. Remove opens the W-078 folder-specific dirty-path preview and proceeds only with the explicit manual dirty-loss confirmation bound to that exact preview target (W-095, UCC-055). Those two states still disable `cmd.git.worktree.prune` (GI-041) and every automatic cleanup.
 
 <!-- FABLE_REMAINING_ACTION_PLAN_REPAIR_20260708_BEGIN -->

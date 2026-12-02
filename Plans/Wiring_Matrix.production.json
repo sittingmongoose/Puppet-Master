@@ -39665,6 +39665,61 @@
         "Assert cmd.git.worktree records dispatch receipt cmd.git.worktree.dispatch_receipt or explicit route/open disposition and emits no unexpected persisted domain event."
       ]
     },
+    "catalog.git_worktree_cleanup_assistant": {
+      "ui_element_id": "catalog.git_worktree_cleanup_assistant",
+      "ui_location": "Settings > Source Control > Repositories > Workspace cleanup; Source Control surface",
+      "ui_command_id": "cmd.git.worktree.cleanup_assistant",
+      "handler_location": "handlers::git::worktree_cleanup_assistant",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "cmd.git.worktree.cleanup_assistant must be registered in the UICommand dispatcher with typed args and WorktreeCleanupAssistantResultV1 (removed, kept, unlinked, receipt_ref)",
+        "cmd.git.worktree.cleanup_assistant must expose projected state selector and disabled reason before dispatch, disabling with not_configured when all four Workspace cleanup rules are off",
+        "cmd.git.worktree.cleanup_assistant dispatch evidence must preserve command_id, origin, correlation_id, handler target, result, and receipt effect",
+        "cmd.git.worktree.cleanup_assistant must recheck enabled rules, current bindings, W.7 protections (uncommitted edits, running work, open terminals, detached-HEAD reachability), and W.8 archive/ancestry evidence before removing any folder, and always keep branches and commits",
+        "cmd.git.worktree.cleanup_assistant must declare state selector, disabled reason, receipt effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.git.worktree.cleanup_assistant (Settings branching.worktrees.cleanup-now Clean up now); Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.git_worktree_cleanup_assistant.availability",
+      "disabled_reason_projection": "state.commands.git_worktree_cleanup_assistant.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.git.worktree.cleanup_assistant records an explicit no-persist command receipt and returns removed, kept, and unlinked counts; no new EventRecord family or unbind reason enum value is admitted here.",
+        "receipt_or_event_refs": [
+          "cmd.git.worktree.cleanup_assistant.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.git_worktree_cleanup_assistant exposes a stable role/name/description matching cmd.git.worktree.cleanup_assistant.",
+        "keyboard_access": "catalog.git_worktree_cleanup_assistant is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.git_worktree_cleanup_assistant preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.git_worktree_cleanup_assistant surfaces state.commands.git_worktree_cleanup_assistant.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.git_worktree_cleanup_assistant.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.git.worktree.cleanup_assistant reaches handlers::git::worktree_cleanup_assistant with typed args/result contract returning removed, kept, unlinked, and receipt_ref."
+        },
+        {
+          "test_id": "wiring.catalog.git_worktree_cleanup_assistant.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.git_worktree_cleanup_assistant.availability and disabled copy reads state.commands.git_worktree_cleanup_assistant.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.git_worktree_cleanup_assistant.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.git.worktree.cleanup_assistant records an explicit no-persist command receipt with removed, kept, and unlinked counts; placeholder command_applied events are invalid."
+        },
+        {
+          "test_id": "wiring.catalog.git_worktree_cleanup_assistant.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.git.worktree.cleanup_assistant records dispatch receipt cmd.git.worktree.cleanup_assistant.dispatch_receipt with removed, kept, and unlinked counts and emits no unexpected persisted domain event."
+      ]
+    },
     "catalog.git_worktree_compare": {
       "ui_element_id": "catalog.git_worktree_compare",
       "ui_location": "Source Control surface",

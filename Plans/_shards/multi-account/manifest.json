@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T21:18:00Z",
+  "generated_at_utc": "2026-12-02T07:01:01Z",
   "index_path": "Plans/_shards/multi-account/00-index.md",
-  "index_sha256": "2f7a720c2391116b15938e7e3ba69cd91e17a55cc7e460268a1ba8e7f6a847f3",
+  "index_sha256": "d09cd0ae33e4db9a4f302004645e0c7e5569ca12e710b52d4c1b5449198acb30",
   "manifest_path": "Plans/_shards/multi-account/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/multi-account/001-preamble.md",
-      "sha256": "b9b9881542f0e3f26935c9e821645a0b718aaad693b646e79b55d7d4d0a79341",
+      "sha256": "4a3f6f625fe72854d96529410e5b376db4d868065e35b4a5d203555706bbc2d8",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/multi-account/002-canonical-owner-section-requirements.md",
-      "sha256": "af50fba7dbe85d40da6edc81759e9756516343a4851004042830017bcdb77002",
+      "sha256": "af9528a5fba5e95f60ad184aa836f2c1224fa8fb002eacb2c2ea223ea90f4ab6",
       "shard_id": "002",
       "source_line_end": 19,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Purpose and scope",
       "path": "Plans/_shards/multi-account/003-1.-purpose-and-scope.md",
-      "sha256": "cbe0d4ffee991ad77f5cb66004e0def0732022849b2908e263f3c23cf968f663",
+      "sha256": "08038e74348f3a5c130de442fbb30187b4751a540a9ef86406d4ab34d4716985",
       "shard_id": "003",
       "source_line_end": 65,
       "source_line_start": 21,
@@ -35,7 +35,7 @@
     {
       "heading": "2. References",
       "path": "Plans/_shards/multi-account/004-2.-references.md",
-      "sha256": "33d4c4a279230817bef6f267d18d937e1a7b8da8a657dd54c11aeb3b3cbffa29",
+      "sha256": "5e3879a890c694427c2a0feedd00d665eb159d93f90d65e5ab8c1d36cb0ff554",
       "shard_id": "004",
       "source_line_end": 78,
       "source_line_start": 66,
@@ -44,7 +44,7 @@
     {
       "heading": "Canonical data-shape reconciliation",
       "path": "Plans/_shards/multi-account/005-canonical-data-shape-reconciliation.md",
-      "sha256": "ee4ad983d3a2e33a1de9a4e213c20554c0a61704169917623bcfbf5d03e8c0ad",
+      "sha256": "d27d058f35a684cb6b0a3db07490190a6a76c685e0f22cdca01bd66ae649cc9d",
       "shard_id": "005",
       "source_line_end": 107,
       "source_line_start": 80,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Assessment: what we have and gaps (filled)",
       "path": "Plans/_shards/multi-account/006-3.-assessment-what-we-have-and-gaps-filled.md",
-      "sha256": "c6bc2b99e77a44271935dd342dfeb99791d7af735be82847152bc7227478f1df",
+      "sha256": "908b66c514cb66224d763db11eca3aa7955864938482e53c2cba6d9f4158ad23",
       "shard_id": "006",
       "source_line_end": 359,
       "source_line_start": 109,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Auto-rotation",
       "path": "Plans/_shards/multi-account/007-5.-auto-rotation.md",
-      "sha256": "34783477d1bacc7466d244252c8157909ba74bc7f2a032fd4501b270bba9b9d4",
+      "sha256": "059844399d8ba85e226afc4080f0210ef076abcbe255ff2f82d1dfbec735a3a7",
       "shard_id": "007",
       "source_line_end": 425,
       "source_line_start": 360,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Provider-specific behavior",
       "path": "Plans/_shards/multi-account/008-6.-provider-specific-behavior.md",
-      "sha256": "ed8fa7ed880bab49f197ed6eaf17d9002984b66aa31f33debf8b3c4d6f76dedc",
+      "sha256": "feb1df46e76f7bb9ef5e0ec65df0d16e156f937887fb0202bf0f0ba66aa46c17",
       "shard_id": "008",
       "source_line_end": 487,
       "source_line_start": 426,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Runner / orchestration contract",
       "path": "Plans/_shards/multi-account/009-7.-runner-orchestration-contract.md",
-      "sha256": "58fdcb3003008809c9d530c3833ebb7435bacd4ba89a419c8f2517fd951d22a6",
+      "sha256": "fdbbf532dec23e2aff5f61da6c75d5ecd72301363845a69dba7f66fb5ca7eda7",
       "shard_id": "009",
       "source_line_end": 524,
       "source_line_start": 488,
@@ -89,7 +89,7 @@
     {
       "heading": "8. Usage and pick-best",
       "path": "Plans/_shards/multi-account/010-8.-usage-and-pick-best.md",
-      "sha256": "cc718a5d23b3ca7abfecdee62d5524f514b198e1171de0123a4d3f6f0e576b15",
+      "sha256": "e236302df1456c971a9bbbc9c24304e1a4eb86b9a5ce702796682bfd91de5eeb",
       "shard_id": "010",
       "source_line_end": 547,
       "source_line_start": 525,
@@ -98,7 +98,7 @@
     {
       "heading": "9. GUI requirements (UX only)",
       "path": "Plans/_shards/multi-account/011-9.-gui-requirements-ux-only.md",
-      "sha256": "cade41c30c88e905d94894f7f93dd3a56349324fa1ec83d5aad9a4e80a9b14de",
+      "sha256": "fe83758672d029dea82af3a1b64adc0e5c0a70fb288908f1b0ed870890a0d256",
       "shard_id": "011",
       "source_line_end": 743,
       "source_line_start": 548,
@@ -107,7 +107,7 @@
     {
       "heading": "10. Phase 2 (native auth) -- when available",
       "path": "Plans/_shards/multi-account/012-10.-phase-2-native-auth-when-available.md",
-      "sha256": "e2a39a5aa387fa5c6ac7bd5970956f9c047c91725919e762b8173d32cf4fcf36",
+      "sha256": "6712f366f3a52f408c40aad3bbd86b575fde01e9b7de60ee9d049ae684f45a62",
       "shard_id": "012",
       "source_line_end": 753,
       "source_line_start": 744,
@@ -116,7 +116,7 @@
     {
       "heading": "11. Open points for implementer",
       "path": "Plans/_shards/multi-account/013-11.-open-points-for-implementer.md",
-      "sha256": "4e2b3fe45e64f815992800236ebaa6542d2c46bdf86818454487ccc9ee37b9cc",
+      "sha256": "5aebd9d2ac092b71aac44af4ad0210ea790d965ae1103d3f0c09e657b3578338",
       "shard_id": "013",
       "source_line_end": 760,
       "source_line_start": 755,
@@ -125,7 +125,7 @@
     {
       "heading": "Operational Identity Addendum for GitHub Actions and Docker Manager (2026-03-12)",
       "path": "Plans/_shards/multi-account/014-operational-identity-addendum-for-github-actions-and-docker-mana.md",
-      "sha256": "e213cd9836dbe6f300ef7735ea7a9102cb05c2e7aa8560576f0c844f4925b6f9",
+      "sha256": "675d6522f8fad3e513dedad97f501bf8fd8b8622ca6498072874db3fb30042a5",
       "shard_id": "014",
       "source_line_end": 775,
       "source_line_start": 761,
@@ -134,7 +134,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/multi-account/015-owner-consumer-map.md",
-      "sha256": "78f03f43d87acf348e2eab45b3e4fa8d3074b1a9ca8a4f83ad760ab2e4fe1cb7",
+      "sha256": "8b68151e9b0e2058f3d6b5ec18b146f7ddfed172adcace9b8bb341f31caea4c5",
       "shard_id": "015",
       "source_line_end": 781,
       "source_line_start": 777,
@@ -143,7 +143,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/multi-account/016-planunits.md",
-      "sha256": "2c24ad6d4c50a988d28fe420b977fc811a86f533faaf2c7b07ecf573756fc3b9",
+      "sha256": "8178b0ea10a5fd0be6d12212136e53b895e6d7b97c76e17eb8379782240dcb7e",
       "shard_id": "016",
       "source_line_end": 842,
       "source_line_start": 783,
@@ -152,7 +152,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/multi-account/017-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "6180086a3fddf7cd4a714c99c5e27612c0d0a81f8f78cdd2d24a00fcac5a3409",
+      "sha256": "bf42b8d647418173a15a8a2d7441a6b4001d95e2f3a2a16e21ae20b305a66398",
       "shard_id": "017",
       "source_line_end": 4895,
       "source_line_start": 844,
@@ -161,7 +161,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/multi-account/018-migration-coverage.md",
-      "sha256": "183c619509e794e6aa7fea8a1110d846396188a6bfb31f637e467aa553e62ba1",
+      "sha256": "c0e10e829a5d8373a04e70b713154a5b3dfbcd5fddcf9fc644b124726e9fd5ed",
       "shard_id": "018",
       "source_line_end": 4907,
       "source_line_start": 4897,
@@ -170,7 +170,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/multi-account/019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "aa1a004c969809767a70872fb89e57560a410ec819e2f6b063fd9046a9ca8178",
+      "sha256": "c4fd1ff4ccacdaa0b353f2df2ec90ae503b8036b2eb53d5eabee72496ad5bd2f",
       "shard_id": "019",
       "source_line_end": 4962,
       "source_line_start": 4910,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/multi-account/020-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "c428da33a861884191612629322c399076fd6a814b02bb06add81aaf66235468",
+      "sha256": "0c6f09f68bd2e8547aaaab289005c5baf6e3e10390eef63358deea72fb41c6f3",
       "shard_id": "020",
       "source_line_end": 5079,
       "source_line_start": 4964,
@@ -188,7 +188,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260701-001-feature-intake",
       "path": "Plans/_shards/multi-account/021-ledger-compile-addendum-pldg-20260701-001-feature-intake.md",
-      "sha256": "abcea7eee666169893f0823004eac5c1c78b97652cc9778f9a5833fbd24f2e8d",
+      "sha256": "462bdd3d265edbac7ea2db263da71e763845d226ef9dc6abb073faaee0298195",
       "shard_id": "021",
       "source_line_end": 5165,
       "source_line_start": 5081,
@@ -197,7 +197,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/multi-account/022-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "1c3c1a65bec5546643ffe58504e0ab02f72b004de0234b7bc87c5b31a87dfcda",
+      "sha256": "3c9f6633e7f5c0f8534d8d06b04e70588dcdd9ba1b490575d358774fe5a53a53",
       "shard_id": "022",
       "source_line_end": 5236,
       "source_line_start": 5167,
@@ -206,7 +206,7 @@
     {
       "heading": "FABLE Residual Multi-Account Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/multi-account/023-fable-residual-multi-account-contract-cleanup-addendum-2026-07-0.md",
-      "sha256": "ad80fac03135a774113e1dd4c43afd5b79f41670cc97094fd167e4ba7f1a482c",
+      "sha256": "4bbff29631f699fdf71469be081563e5001470c0a3c991e7a042008c8723014d",
       "shard_id": "023",
       "source_line_end": 5310,
       "source_line_start": 5238,
@@ -215,7 +215,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/multi-account/024-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "0304131edd290f855360b98e3ea563eee5b2a177f07e505435e22f0e37014684",
+      "sha256": "8c62d84cf24cee72d736b7a8e6c970e0fb03609e386af8cea4c5f4f0a08a1a52",
       "shard_id": "024",
       "source_line_end": 5316,
       "source_line_start": 5312,
@@ -224,7 +224,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/multi-account/025-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "33a548899565da7e96ffbac967f863964d045e52c39ae14c9fe10c1487abea3e",
+      "sha256": "79888c6918c4a1e23c5ca91fecd597427ec8ea7c276d17f1db0121087330d88a",
       "shard_id": "025",
       "source_line_end": 5387,
       "source_line_start": 5318,
@@ -233,7 +233,7 @@
     {
       "heading": "`run.started` Multi-Account owner join",
       "path": "Plans/_shards/multi-account/026-run.started-multi-account-owner-join.md",
-      "sha256": "ac12c3a24f5b2bffdd7acd517a58dea0c2dcf1fed567ca67e6ac1c0b6fc19c05",
+      "sha256": "577e7565cd056ebc495a96efa249eacb2bca8b57ca53100ff9900afa5eaffe3c",
       "shard_id": "026",
       "source_line_end": 5396,
       "source_line_start": 5390,
@@ -242,7 +242,7 @@
     {
       "heading": "Remaining Runtime Integration Addendum - Provider Installation And Credential Custody (2026-08-13)",
       "path": "Plans/_shards/multi-account/027-remaining-runtime-integration-addendum-provider-installation-and.md",
-      "sha256": "62fb4eae0c0821ab8372b38b3e7be158975ca93aeb5399ee92f64e49d3b8b1f2",
+      "sha256": "468cd68b2110b5e6d1bba19f768351917b668885034ef0022dbe55824332cd19",
       "shard_id": "027",
       "source_line_end": 5525,
       "source_line_start": 5398,
@@ -251,7 +251,7 @@
     {
       "heading": "Server command-gap owner closure - authentication-profile management (2026-09-01)",
       "path": "Plans/_shards/multi-account/028-server-command-gap-owner-closure-authentication-profile-manageme.md",
-      "sha256": "26029870c682d3ca360f8e10d84b1e72eec00dbc1eeb70b04d58000fa57bea56",
+      "sha256": "19808b4611e96d4252d8ce5ae72f3ec1a0c779f11b1281140240bc64603f501c",
       "shard_id": "028",
       "source_line_end": 5567,
       "source_line_start": 5527,
@@ -260,7 +260,7 @@
     {
       "heading": "Notebook Account Boundary Addendum (2026-09-05)",
       "path": "Plans/_shards/multi-account/029-notebook-account-boundary-addendum-2026-09-05.md",
-      "sha256": "0e7911edaa332633daea0f1ace04957a7c2c90f895069c748de49c80c9be98ef",
+      "sha256": "fd739891a0d7b7c78a0b1866c042fd3fb29005650fd2fc7981d9306bd6dbcd13",
       "shard_id": "029",
       "source_line_end": 5612,
       "source_line_start": 5569,
@@ -269,7 +269,7 @@
     {
       "heading": "Per-Provider Auto-Switch Addendum (2026-10-09)",
       "path": "Plans/_shards/multi-account/030-per-provider-auto-switch-addendum-2026-10-09.md",
-      "sha256": "79e0c009cc4c92e7b6a831c1e4867a1d6f31b3d91d9aa3011153c724129255a8",
+      "sha256": "5768b5fdb94ed822abc946a3f7ffafac7b73bbb6753c504650ac4bce2dfcef16",
       "shard_id": "030",
       "source_line_end": 5879,
       "source_line_start": 5614,
@@ -279,6 +279,6 @@
   "source": {
     "line_count": 5879,
     "path": "Plans/Multi-Account.md",
-    "sha256": "e73c57efe8a7d8329ac0168f3b45ee97b98e137cb9936d9b32cb724d5706159c"
+    "sha256": "91d711454bc3c5d272634cc602a65efca0d4a4421bf5832668042004ad3670c6"
   }
 }

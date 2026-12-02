@@ -2,9 +2,9 @@
 
 Source: `Plans/Tools.md`
 
-Source lines: L2627-L11165
+Source lines: L2627-L11166
 
-Source SHA256: `96b2459874ec77144b97a79e435df9ed8885cd01640a240766633c0973f9b088`
+Source SHA256: `58637101325b896f503852e44db4f7d6f443a42a4bc06a6cd44c902d01e1b285`
 
 ---
 
@@ -4600,8 +4600,9 @@ plan_unit_id: T-086
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Tools.md
-canonical_text: YOLO treats all tools as allow for session prompting, removing ask prompts, but does not disable FileSafe
-  or destructive/write-scope/sensitive-file guards.
+canonical_text: YOLO resolves ordinary tool prompting to allow. No pauses does not disable FileSafe.
+  With accepted No guards, destructive commands, write-scope and sensitive-file guards neither ask nor block.
+  Independent permissions, pre-write safe points, receipts, logs and mandatory DAE remain active.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
 split_recommended: false
@@ -4609,7 +4610,7 @@ depends_on: []
 unblocks: []
 acceptance_criteria:
 - Ask prompts are suppressed for the session.
-- FileSafe remains enforced after YOLO allow behavior.
+- Verify the guarded and accepted No guards outcomes in Run Modes AC-05.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

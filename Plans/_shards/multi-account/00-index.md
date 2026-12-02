@@ -1,40 +1,40 @@
 # Shard Index: Plans/Multi-Account.md
 
-Generated: 2026-11-28T21:18:00Z
+Generated: 2026-12-02T07:01:01Z
 
-Source SHA256: `e73c57efe8a7d8329ac0168f3b45ee97b98e137cb9936d9b32cb724d5706159c`
+Source SHA256: `91d711454bc3c5d272634cc602a65efca0d4a4421bf5832668042004ad3670c6`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `b9b9881542f0e3f26935c9e821645a0b718aaad693b646e79b55d7d4d0a79341`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L19 `af50fba7dbe85d40da6edc81759e9756516343a4851004042830017bcdb77002`
-- [003 - 1. Purpose and scope](003-1.-purpose-and-scope.md) L21-L65 `cbe0d4ffee991ad77f5cb66004e0def0732022849b2908e263f3c23cf968f663`
-- [004 - 2. References](004-2.-references.md) L66-L78 `33d4c4a279230817bef6f267d18d937e1a7b8da8a657dd54c11aeb3b3cbffa29`
-- [005 - Canonical data-shape reconciliation](005-canonical-data-shape-reconciliation.md) L80-L107 `ee4ad983d3a2e33a1de9a4e213c20554c0a61704169917623bcfbf5d03e8c0ad`
-- [006 - 3. Assessment: what we have and gaps (filled)](006-3.-assessment-what-we-have-and-gaps-filled.md) L109-L359 `c6bc2b99e77a44271935dd342dfeb99791d7af735be82847152bc7227478f1df`
-- [007 - 5. Auto-rotation](007-5.-auto-rotation.md) L360-L425 `34783477d1bacc7466d244252c8157909ba74bc7f2a032fd4501b270bba9b9d4`
-- [008 - 6. Provider-specific behavior](008-6.-provider-specific-behavior.md) L426-L487 `ed8fa7ed880bab49f197ed6eaf17d9002984b66aa31f33debf8b3c4d6f76dedc`
-- [009 - 7. Runner / orchestration contract](009-7.-runner-orchestration-contract.md) L488-L524 `58fdcb3003008809c9d530c3833ebb7435bacd4ba89a419c8f2517fd951d22a6`
-- [010 - 8. Usage and pick-best](010-8.-usage-and-pick-best.md) L525-L547 `cc718a5d23b3ca7abfecdee62d5524f514b198e1171de0123a4d3f6f0e576b15`
-- [011 - 9. GUI requirements (UX only)](011-9.-gui-requirements-ux-only.md) L548-L743 `cade41c30c88e905d94894f7f93dd3a56349324fa1ec83d5aad9a4e80a9b14de`
-- [012 - 10. Phase 2 (native auth) -- when available](012-10.-phase-2-native-auth-when-available.md) L744-L753 `e2a39a5aa387fa5c6ac7bd5970956f9c047c91725919e762b8173d32cf4fcf36`
-- [013 - 11. Open points for implementer](013-11.-open-points-for-implementer.md) L755-L760 `4e2b3fe45e64f815992800236ebaa6542d2c46bdf86818454487ccc9ee37b9cc`
-- [014 - Operational Identity Addendum for GitHub Actions and Docker Manager (2026-03-12)](014-operational-identity-addendum-for-github-actions-and-docker-mana.md) L761-L775 `e213cd9836dbe6f300ef7735ea7a9102cb05c2e7aa8560576f0c844f4925b6f9`
-- [015 - Owner / Consumer Map](015-owner-consumer-map.md) L777-L781 `78f03f43d87acf348e2eab45b3e4fa8d3074b1a9ca8a4f83ad760ab2e4fe1cb7`
-- [016 - PlanUnits](016-planunits.md) L783-L842 `2c24ad6d4c50a988d28fe420b977fc811a86f533faaf2c7b07ecf573756fc3b9`
-- [017 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](017-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L844-L4895 `6180086a3fddf7cd4a714c99c5e27612c0d0a81f8f78cdd2d24a00fcac5a3409`
-- [018 - Migration Coverage](018-migration-coverage.md) L4897-L4907 `183c619509e794e6aa7fea8a1110d846396188a6bfb31f637e467aa553e62ba1`
-- [019 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L4910-L4962 `aa1a004c969809767a70872fb89e57560a410ec819e2f6b063fd9046a9ca8178`
-- [020 - Ledger Compile Addendum - pldg-20260629-001-feature-name](020-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L4964-L5079 `c428da33a861884191612629322c399076fd6a814b02bb06add81aaf66235468`
-- [021 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](021-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L5081-L5165 `abcea7eee666169893f0823004eac5c1c78b97652cc9778f9a5833fbd24f2e8d`
-- [022 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](022-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L5167-L5236 `1c3c1a65bec5546643ffe58504e0ab02f72b004de0234b7bc87c5b31a87dfcda`
-- [023 - FABLE Residual Multi-Account Contract Cleanup Addendum - 2026-07-07](023-fable-residual-multi-account-contract-cleanup-addendum-2026-07-0.md) L5238-L5310 `ad80fac03135a774113e1dd4c43afd5b79f41670cc97094fd167e4ba7f1a482c`
-- [024 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](024-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L5312-L5316 `0304131edd290f855360b98e3ea563eee5b2a177f07e505435e22f0e37014684`
-- [025 - Usage GUI Propagation Addendum - 2026-07-09](025-usage-gui-propagation-addendum-2026-07-09.md) L5318-L5387 `33a548899565da7e96ffbac967f863964d045e52c39ae14c9fe10c1487abea3e`
-- [026 - `run.started` Multi-Account owner join](026-run.started-multi-account-owner-join.md) L5390-L5396 `ac12c3a24f5b2bffdd7acd517a58dea0c2dcf1fed567ca67e6ac1c0b6fc19c05`
-- [027 - Remaining Runtime Integration Addendum - Provider Installation And Credential Custody (2026-08-13)](027-remaining-runtime-integration-addendum-provider-installation-and.md) L5398-L5525 `62fb4eae0c0821ab8372b38b3e7be158975ca93aeb5399ee92f64e49d3b8b1f2`
-- [028 - Server command-gap owner closure - authentication-profile management (2026-09-01)](028-server-command-gap-owner-closure-authentication-profile-manageme.md) L5527-L5567 `26029870c682d3ca360f8e10d84b1e72eec00dbc1eeb70b04d58000fa57bea56`
-- [029 - Notebook Account Boundary Addendum (2026-09-05)](029-notebook-account-boundary-addendum-2026-09-05.md) L5569-L5612 `0e7911edaa332633daea0f1ace04957a7c2c90f895069c748de49c80c9be98ef`
-- [030 - Per-Provider Auto-Switch Addendum (2026-10-09)](030-per-provider-auto-switch-addendum-2026-10-09.md) L5614-L5879 `79e0c009cc4c92e7b6a831c1e4867a1d6f31b3d91d9aa3011153c724129255a8`
+- [001 - Preamble](001-preamble.md) L1-L1 `4a3f6f625fe72854d96529410e5b376db4d868065e35b4a5d203555706bbc2d8`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L19 `af9528a5fba5e95f60ad184aa836f2c1224fa8fb002eacb2c2ea223ea90f4ab6`
+- [003 - 1. Purpose and scope](003-1.-purpose-and-scope.md) L21-L65 `08038e74348f3a5c130de442fbb30187b4751a540a9ef86406d4ab34d4716985`
+- [004 - 2. References](004-2.-references.md) L66-L78 `5e3879a890c694427c2a0feedd00d665eb159d93f90d65e5ab8c1d36cb0ff554`
+- [005 - Canonical data-shape reconciliation](005-canonical-data-shape-reconciliation.md) L80-L107 `d27d058f35a684cb6b0a3db07490190a6a76c685e0f22cdca01bd66ae649cc9d`
+- [006 - 3. Assessment: what we have and gaps (filled)](006-3.-assessment-what-we-have-and-gaps-filled.md) L109-L359 `908b66c514cb66224d763db11eca3aa7955864938482e53c2cba6d9f4158ad23`
+- [007 - 5. Auto-rotation](007-5.-auto-rotation.md) L360-L425 `059844399d8ba85e226afc4080f0210ef076abcbe255ff2f82d1dfbec735a3a7`
+- [008 - 6. Provider-specific behavior](008-6.-provider-specific-behavior.md) L426-L487 `feb1df46e76f7bb9ef5e0ec65df0d16e156f937887fb0202bf0f0ba66aa46c17`
+- [009 - 7. Runner / orchestration contract](009-7.-runner-orchestration-contract.md) L488-L524 `fdbbf532dec23e2aff5f61da6c75d5ecd72301363845a69dba7f66fb5ca7eda7`
+- [010 - 8. Usage and pick-best](010-8.-usage-and-pick-best.md) L525-L547 `e236302df1456c971a9bbbc9c24304e1a4eb86b9a5ce702796682bfd91de5eeb`
+- [011 - 9. GUI requirements (UX only)](011-9.-gui-requirements-ux-only.md) L548-L743 `fe83758672d029dea82af3a1b64adc0e5c0a70fb288908f1b0ed870890a0d256`
+- [012 - 10. Phase 2 (native auth) -- when available](012-10.-phase-2-native-auth-when-available.md) L744-L753 `6712f366f3a52f408c40aad3bbd86b575fde01e9b7de60ee9d049ae684f45a62`
+- [013 - 11. Open points for implementer](013-11.-open-points-for-implementer.md) L755-L760 `5aebd9d2ac092b71aac44af4ad0210ea790d965ae1103d3f0c09e657b3578338`
+- [014 - Operational Identity Addendum for GitHub Actions and Docker Manager (2026-03-12)](014-operational-identity-addendum-for-github-actions-and-docker-mana.md) L761-L775 `675d6522f8fad3e513dedad97f501bf8fd8b8622ca6498072874db3fb30042a5`
+- [015 - Owner / Consumer Map](015-owner-consumer-map.md) L777-L781 `8b68151e9b0e2058f3d6b5ec18b146f7ddfed172adcace9b8bb341f31caea4c5`
+- [016 - PlanUnits](016-planunits.md) L783-L842 `8178b0ea10a5fd0be6d12212136e53b895e6d7b97c76e17eb8379782240dcb7e`
+- [017 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](017-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L844-L4895 `bf42b8d647418173a15a8a2d7441a6b4001d95e2f3a2a16e21ae20b305a66398`
+- [018 - Migration Coverage](018-migration-coverage.md) L4897-L4907 `c0e10e829a5d8373a04e70b713154a5b3dfbcd5fddcf9fc644b124726e9fd5ed`
+- [019 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L4910-L4962 `c4fd1ff4ccacdaa0b353f2df2ec90ae503b8036b2eb53d5eabee72496ad5bd2f`
+- [020 - Ledger Compile Addendum - pldg-20260629-001-feature-name](020-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L4964-L5079 `0c6f09f68bd2e8547aaaab289005c5baf6e3e10390eef63358deea72fb41c6f3`
+- [021 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](021-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L5081-L5165 `462bdd3d265edbac7ea2db263da71e763845d226ef9dc6abb073faaee0298195`
+- [022 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](022-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L5167-L5236 `3c9f6633e7f5c0f8534d8d06b04e70588dcdd9ba1b490575d358774fe5a53a53`
+- [023 - FABLE Residual Multi-Account Contract Cleanup Addendum - 2026-07-07](023-fable-residual-multi-account-contract-cleanup-addendum-2026-07-0.md) L5238-L5310 `4bbff29631f699fdf71469be081563e5001470c0a3c991e7a042008c8723014d`
+- [024 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](024-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L5312-L5316 `8c62d84cf24cee72d736b7a8e6c970e0fb03609e386af8cea4c5f4f0a08a1a52`
+- [025 - Usage GUI Propagation Addendum - 2026-07-09](025-usage-gui-propagation-addendum-2026-07-09.md) L5318-L5387 `79888c6918c4a1e23c5ca91fecd597427ec8ea7c276d17f1db0121087330d88a`
+- [026 - `run.started` Multi-Account owner join](026-run.started-multi-account-owner-join.md) L5390-L5396 `577e7565cd056ebc495a96efa249eacb2bca8b57ca53100ff9900afa5eaffe3c`
+- [027 - Remaining Runtime Integration Addendum - Provider Installation And Credential Custody (2026-08-13)](027-remaining-runtime-integration-addendum-provider-installation-and.md) L5398-L5525 `468cd68b2110b5e6d1bba19f768351917b668885034ef0022dbe55824332cd19`
+- [028 - Server command-gap owner closure - authentication-profile management (2026-09-01)](028-server-command-gap-owner-closure-authentication-profile-manageme.md) L5527-L5567 `19808b4611e96d4252d8ce5ae72f3ec1a0c779f11b1281140240bc64603f501c`
+- [029 - Notebook Account Boundary Addendum (2026-09-05)](029-notebook-account-boundary-addendum-2026-09-05.md) L5569-L5612 `fd739891a0d7b7c78a0b1866c042fd3fb29005650fd2fc7981d9306bd6dbcd13`
+- [030 - Per-Provider Auto-Switch Addendum (2026-10-09)](030-per-provider-auto-switch-addendum-2026-10-09.md) L5614-L5879 `5768b5fdb94ed822abc946a3f7ffafac7b73bbb6753c504650ac4bce2dfcef16`

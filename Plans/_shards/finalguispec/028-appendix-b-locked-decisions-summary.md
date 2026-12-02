@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L4114-L4136
+Source lines: L4115-L4137
 
-Source SHA256: `cd93264afef6cb6ed889a92ca6b04e538843a45635cd5fca3976c290e0d58f7b`
+Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
 
 ---
 
@@ -22,7 +22,7 @@ These decisions are final and must not be revisited during implementation:
 8. **redb for layout persistence**, seglog for events, Tantivy for search. Amended 2026-10-31 (DL-270): the storage stack is owned by storage-plan SP-335 to SP-345: seglog with sealed-segment zstd, a content-addressed payload store, canonical and derived redb in two files, Tantivy, a Parquet archive read by embedded DuckDB, and SQLite banned for PM-owned stores (SP-342).
 9. **Model/platform selection via dropdowns**, not text entry
 10. **Product name: `Puppet Master`**
-11. **All 12 former future considerations are MVP** was the original decision; DL-2607 (2026-11-28) removed custom themes, so 11 are MVP -- browser, instant project switch, sound effects, hot reload, instructions editor, language detection, catalog, sync, SSH, Debug Mode workflows, and terminal tab management
+11. **All 12 former future considerations are MVP** was the original decision; DL-2607 (2026-11-28) removed custom themes, and DL-2612 (2026-12-01) added search and run/debug configurations, so 13 are MVP -- browser/click-to-context, search, instant project switch, sound effects, hot reload, instructions editor, language/LSP navigation, catalog, sync, SSH, run/debug configurations, Debug Mode workflows, and browser/terminal tabs.
 12. **Bottom runtime zone includes the classical debugger surface** -- Superseded 2026-10-09 (DL-180, DL-181): there is no fixed bottom runtime zone. Terminal, Output, Problems, Ports and Debug Console are tab kinds that open in any panel, the tools landing beside the terminals by kind affinity, and the default Home layout's full-width bottom row is an ordinary panel row (F3-630, F3-634, F3-635); each terminal tab holds one session (F3-640, SMPFS-180). What stands: the Debugger / DAP Debugger stays part of the product (decision 14), and browser-capable preview/browsing is not a debug substitute. Earlier text, kept for lineage: "Terminal, Problems, Output, Ports, and Debugger / DAP Debugger remain runtime-zone occupants; browser-capable preview/browsing is not a bottom-panel debug substitute"
 13. **Browser runtime contract is capability-first, not crate-name-first** -- implementation must satisfy the promoted browser/session model rather than hard-locking the spec to stale `wry` wording
 14. **Classical debugger uses DAP** -- the integrated debugger surface is DAP-based and distinct from Assistant Debug Mode

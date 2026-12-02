@@ -4764,7 +4764,7 @@
       "label":
         "Which account goes first",
       "desc":
-        "Each service's account list is in its page under Services.",
+        "A new run waits for you to pick an account if this service has no default and no account was selected. Priority applies after the run is admitted.",
       "type": "select",
       "options": [
         "Auto (highest priority)",
@@ -9057,23 +9057,25 @@
       "label":
         "New chats start in",
       "desc":
-        "No pauses skips prompts; file and command guards still apply.",
+        "No pauses skips prompts; No guards turns off safety guards too. Changes become your default.",
       "type": "select",
       "options": [
         "Regular",
-        "YOLO"
+        "YOLO",
+        "No guards"
       ],
       "option_labels": {
         "YOLO": "No pauses"
       },
       "default": "Regular",
       "scope": [
-        "run"
+        "global"
       ],
       "tier": "simple",
       "recommended": "Regular",
       "search": [
         "yolo",
+        "unguarded",
         "auto approve",
         "no prompts",
         "per-chat",
@@ -9085,16 +9087,17 @@
         "permissions"
       ],
       "layering": {
-        "home": "thing",
-        "may_differ_by": [],
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere"
+        ],
         "computer_key": null,
         "combine": "most_specific",
         "atomic_group": null,
         "not_offered": {
-          "everywhere": "set_inside_a_thing",
-          "computer": "set_inside_a_thing",
-          "device": "set_inside_a_thing",
-          "project": "set_inside_a_thing"
+          "computer": "same_for_you",
+          "device": "same_for_you",
+          "project": "same_for_you"
         }
       }
     },
@@ -11316,9 +11319,9 @@
       "id":
         "safety.protection.qa-gate-override",
       "label":
-        "Allow resets while tests check work",
+        "Let tests request a reset",
       "desc":
-        "For example resetting a test database.",
+        "Tests can request permission to reset a test database. With guards on, a reset needs approval scoped to that command or an already authorized build cleanup.",
       "type": "toggle",
       "default": "on",
       "scope": [
@@ -15693,13 +15696,14 @@
       "label":
         "New agent runs start in",
       "desc":
-        "Ask and Plan only look; Regular checks before big steps.",
+        "No pauses skips prompts; No guards turns off safety guards too. Changes become your default.",
       "type": "radio",
       "options": [
         "Ask",
         "Plan",
         "Regular",
-        "YOLO"
+        "YOLO",
+        "No guards"
       ],
       "option_labels": {
         "Ask": "Ask first",
@@ -15708,7 +15712,7 @@
       },
       "default": "Regular",
       "scope": [
-        "run"
+        "global"
       ],
       "tier": "simple",
       "recommended": "Regular",
@@ -15716,6 +15720,7 @@
       "search": [
         "run mode",
         "yolo",
+        "unguarded",
         "ask plan",
         "autonomy",
         "approvals",
@@ -15729,16 +15734,17 @@
         "terminal"
       ],
       "layering": {
-        "home": "thing",
-        "may_differ_by": [],
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere"
+        ],
         "computer_key": null,
         "combine": "most_specific",
         "atomic_group": null,
         "not_offered": {
-          "everywhere": "set_inside_a_thing",
-          "computer": "set_inside_a_thing",
-          "device": "set_inside_a_thing",
-          "project": "set_inside_a_thing"
+          "computer": "same_for_you",
+          "device": "same_for_you",
+          "project": "same_for_you"
         }
       }
     },
@@ -23391,26 +23397,16 @@
       "id":
         "branching.worktrees.worktree-cleanup",
       "label":
-        "When a chat is deleted, its workspace",
+        "After a chat is deleted",
       "desc":
-        "What happens to a chat's private workspace when you delete the chat: ask you each time, keep it around, or remove it.",
-      "type": "select",
-      "options": [
-        "ask",
-        "keep",
-        "remove"
-      ],
-      "option_labels": {
-        "ask": "Ask me",
-        "keep": "Is kept",
-        "remove": "Is removed"
-      },
-      "default": "ask",
+        "Removes the chat's workspace automatically instead of asking when you delete it.",
+      "type": "toggle",
+      "default": false,
       "scope": [
         "project"
       ],
       "tier": "simple",
-      "recommended": "ask",
+      "recommended": false,
       "search": [
         "worktree cleanup",
         "thread delete",
@@ -23434,7 +23430,202 @@
         "not_offered": {
           "device": "not_about_the_screen"
         }
+      },
+      "presentation_contract": "Write a boolean. Read earlier ask and keep values as false and remove as true. All automatic removals use the worktree owner protections."
+    },
+    {
+      "id":
+        "branching.worktrees.cleanup-after-merge",
+      "label":
+        "After its pull request merges",
+      "desc":
+        "Removes the workspace once its pull request is merged.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "recommended": false,
+      "search": [
+        "worktree",
+        "thread",
+        "workspace cleanup",
+        "After its pull request merges"
+      ],
+      "related_features": [
+        "worktrees",
+        "source_control"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
       }
+    },
+    {
+      "id":
+        "branching.worktrees.cleanup-settled",
+      "label":
+        "Settled or archived with no new commits",
+      "desc":
+        "Removes the workspace when the chat is settled or archived and its commits are already on the default branch.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "recommended": false,
+      "search": [
+        "worktree",
+        "thread",
+        "workspace cleanup",
+        "Settled or archived with no new commits"
+      ],
+      "related_features": [
+        "worktrees",
+        "source_control"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      },
+      "presentation_contract": "Only a verified archived chat whose commits are already on the default branch qualifies now; the settled-only case remains unavailable until Chat adds an explicit settle action and durable record (assistant-chat-design.md W.8). Until then the row keeps its decided help and shows this note under it: Today only archived chats count. Settled chats will count once Chat can record them."
+    },
+    {
+      "id":
+        "branching.worktrees.cleanup-idle",
+      "label":
+        "Idle for",
+      "desc":
+        "Removes the workspace after a chat has no activity for this many days.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "recommended": false,
+      "search": [
+        "worktree",
+        "thread",
+        "workspace cleanup",
+        "Idle for"
+      ],
+      "related_features": [
+        "worktrees",
+        "source_control"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id":
+        "branching.worktrees.cleanup-idle-days",
+      "label":
+        "Days",
+      "desc":
+        "Number of whole days of inactivity before the enabled idle rule can remove a workspace.",
+      "type": "number",
+      "default": null,
+      "scope": [
+        "project"
+      ],
+      "tier": "simple",
+      "search": [
+        "worktree",
+        "thread",
+        "workspace cleanup",
+        "Days"
+      ],
+      "related_features": [
+        "worktrees",
+        "source_control"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
+      "id":
+        "branching.worktrees.cleanup-now",
+      "label":
+        "Clean up workspaces now",
+      "desc":
+        "Runs your enabled cleanup rules now. Protected workspaces are skipped.",
+      "type": "action",
+      "scope": [
+        "project",
+        "run"
+      ],
+      "tier": "simple",
+      "search": [
+        "worktree",
+        "thread",
+        "workspace cleanup",
+        "Clean up workspaces now"
+      ],
+      "related_features": [
+        "worktrees",
+        "source_control"
+      ],
+      "layering": {
+        "home": "thing",
+        "may_differ_by": [],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "everywhere": "set_inside_a_thing",
+          "computer": "set_inside_a_thing",
+          "device": "set_inside_a_thing",
+          "project": "set_inside_a_thing"
+        }
+      },
+      "presentation_contract": "Clean up now dispatches cmd.git.worktree.cleanup_assistant (handlers::git::worktree_cleanup_assistant) through WorktreeManager to sweep eligible assistant worktrees. Disabled when all four Workspace cleanup rules are off. Rechecks enabled rules, current binding, W.7 protections and commit reachability before removing each folder, keeps branches and commits, and returns removed, kept and unlinked counts."
     },
     {
       "id":

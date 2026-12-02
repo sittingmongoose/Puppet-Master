@@ -1310,7 +1310,7 @@ Analytics scan writes rollups for the Usage page (FinalGUISpec §7.8). For the *
 
 ### 8.5 YOLO and tool permissions
 
-When the user enables **YOLO** (Assistant), treat all tools as **allow** for that session for the purpose of prompting (no "ask" prompts). **FileSafe** still applies: destructive commands and write-scope/sensitive-file guards are still enforced. So: YOLO = "don't ask for tool approval"; it does **not** disable FileSafe.
+YOLO skips ordinary tool approval prompts. No pauses enforces FileSafe. For an accepted No guards run, FileSafe allows destructive commands, sensitive-file access and writes outside task roots. Independent permission decisions, pre-write safe points, receipts, logs and DAE still apply.
 
 ### 8.6 MCP tool name format and wildcard rule
 
@@ -7216,8 +7216,9 @@ plan_unit_id: T-086
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Tools.md
-canonical_text: YOLO treats all tools as allow for session prompting, removing ask prompts, but does not disable FileSafe
-  or destructive/write-scope/sensitive-file guards.
+canonical_text: YOLO resolves ordinary tool prompting to allow. No pauses does not disable FileSafe.
+  With accepted No guards, destructive commands, write-scope and sensitive-file guards neither ask nor block.
+  Independent permissions, pre-write safe points, receipts, logs and mandatory DAE remain active.
 gui_related: false
 gui_classification_reason: This PlanUnit does not primarily concern GUI, UI, layout, styling, or visual presentation.
 split_recommended: false
@@ -7225,7 +7226,7 @@ depends_on: []
 unblocks: []
 acceptance_criteria:
 - Ask prompts are suppressed for the session.
-- FileSafe remains enforced after YOLO allow behavior.
+- Verify the guarded and accepted No guards outcomes in Run Modes AC-05.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

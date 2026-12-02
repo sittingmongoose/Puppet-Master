@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L133-L1187
+Source lines: L133-L1190
 
-Source SHA256: `d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29`
+Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
 
 ---
 
@@ -580,9 +580,10 @@ These commands manage repository-level worktree inventory, ownership, safe actio
 | `cmd.git.worktree.open_files` | Open Worktree Files | Compatibility alias for opening the selected worktree root/files through `cmd.git.worktree.open` plus File Manager focus; does not create a separate assistant-thread worktree command | `git_available && worktree_selected && worktree_path_resolvable` |
 | `cmd.git.worktree.compare` | Compare Worktree | Opens Review mode for the selected worktree against a base branch, another worktree, PR target, or commit range | `git_available && worktree_selected && compare_target_resolvable` |
 | `cmd.git.worktree.create` | Create Worktree | Creates a new git worktree at specified path | `git_available && !worktree_limit_reached` |
-| `cmd.git.worktree.remove` | Remove Worktree | Removes an existing live worktree after confirmation, lineage, safe-point, blocked-state, and cleanup gates pass | `git_available && worktree_selected && worktree_clean && prune_policy_allows && lineage_gate_passed` |
+| `cmd.git.worktree.remove` | Remove Worktree | Removes an existing live worktree after confirmation, lineage, safe-point, blocked-state, and cleanup gates pass | `git_available && worktree_selected && (worktree_clean || manual_dirty_loss_confirmed) && prune_policy_allows && lineage_gate_passed` |
 | `cmd.git.worktree.prune` | Prune Worktree | Prunes eligible stale worktree metadata after active-run, blocked, safe-point, and lineage gates pass | `git_available && worktree_selected && prune_policy_allows && lineage_gate_passed` |
 | `cmd.git.worktree.request_prune` | Request Worktree Prune | Requests an approval-gated prune of the selected worktree without mutating it; `cmd.git.worktree.prune` executes only an approved request (GI-041). Amended 2026-11-05 (DL-333): its own command, not a compatibility alias | `git_available && worktree_selected` |
+| `cmd.git.worktree.cleanup_assistant` | Clean Up Assistant Worktrees | Sweeps eligible assistant worktrees in the repository by rechecking enabled Workspace cleanup rules, current bindings, W.7 protections, W.8 archive/ancestry evidence, and detached-HEAD commit reachability; keeps branches and commits and returns removed, kept, and unlinked counts (DL-2612) | `git_available && cleanup_rule_enabled && permission_allowed` |
 | `cmd.git.worktree.reuse` | Reuse Worktree | Rebinds a clean, lineage-compatible worktree to a new run/lane/package owner after reuse gates pass | `git_available && worktree_selected && ownership_resolvable && worktree_clean && lineage_gate_passed` |
 | `cmd.git.worktree.recover` | Recover Worktree | Reopens or rebinds a worktree from stored lineage; if ownership cannot be resolved after restart, marks `unknown ownership` rather than unlocking silently | `git_available && worktree_selected` |
 | `cmd.git.worktree.focus_lineage` | Focus Worktree Lineage | Focuses the selected worktree's owner run, branch lineage, receipt, or `/orphaned` tombstone context without mutating it | `git_available && worktree_selected` |
@@ -595,6 +596,8 @@ Rules:
 - `cmd.git.worktree.*` owns project-scope worktree inventory, lock state, navigation, ownership release, recovery, prune/remove, and reuse entrypoints.
 - `cmd.chat.worktree.*` remains the thread-scoped wrapper family and MAY normalize internally to project-scope worktree operations.
 - Manual prune/remove/reuse is forbidden while the worktree is `active` or `blocked_preserved` unless explicit override policy allows it and records the override.
+- Manual `cmd.git.worktree.remove` on a dirty worktree (tracked edits or untracked files) is admitted only through the W-078 folder-specific dirty-path preview and explicit confirmed-loss acceptance (`manual_dirty_loss_confirmed`) bound to the exact target path and branch; automatic cleanup and `cmd.git.worktree.cleanup_assistant` always skip dirty worktrees, and changed targets, detached-HEAD reachability failures, or unresolved ownership/activity remain refused (DL-2612).
+- `cmd.git.worktree.cleanup_assistant` is the Settings **Clean up now** (`branching.worktrees.cleanup-now`) and Source Control sweep command; it is disabled (`not_configured`) when all four Workspace cleanup rules are off, rechecks enabled rules and W.7/W.8 protections per folder before removal, skips dirty or untracked folders as per-folder kept results (never a disabled reason for the sweep), keeps branches and commits, and returns `{removed, kept, unlinked}` counts with its receipt (DL-2612).
 - Safe worktree action commands carry enough `repo_id`, `worktree_id`, optional `safe_point_id`, lane/run/package refs, blocked/recovery lineage, and blocked reason payloads to preserve stale-run and crashed-session safety.
 - `show-unsafe-actions` expert mode may reveal disabled choices but must not make them executable while active run, blocked, safe-point, or lineage gates fail.
 - Optional confirmation strictness applies before destructive or ownership-changing actions, including remove, prune, and reuse.

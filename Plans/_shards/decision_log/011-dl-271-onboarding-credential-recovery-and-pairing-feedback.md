@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64246
+Source lines: L28747-L64309
 
-Source SHA256: `363b18b5929c0a1b6dcafb275e8b8cdf4ee7e13abd0f707e48a236d626cdd98f`
+Source SHA256: `d658f7cbd0e39370abc8080791173021628da34f87b3cf798b6ad2ef8dab962d`
 
 ---
 
@@ -35508,3 +35508,66 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-053, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-065, ContractName:Plans/newtools.md#N2-146
+
+### DL-2612 - FileSafe destructive commands and yolo, promoted MVP features, and provider default accounts
+
+```yaml
+plan_unit_id: DL-2612
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  On 2026-12-01 Jared answered TS-CON1, TS-CON2, TS-CON3 and TS-CON4.
+
+  TS-CON1 (A, 18:41 UTC). A verification gate tag alone never authorizes destructive commands. With guards active, FileSafe requires an authenticated, scoped, time-limited operator grant or an exact action already authorized under Y1 (structured force-with-lease) or PS-147 (cleanup of a resource the build itself created). Jared added: "The user should also be able to use a yolo mode(i forget what we call it) that allows all commands." At 1:52 PM EST Jared wrote: "Yes, there needs to be an option for users to have it run unguarded. I expect most people will use it that way." At 1:56 PM EST he wrote: "it should not default to yolo mode, though once the user changes it, it defaults to that. And when the user selects it, it should pop up a warning and then click a button to accept or decline."
+
+  Regular is the new-install default. No pauses is guarded YOLO. For a run using No guards, FileSafe allows all commands without asking or blocking, including destructive commands, access to sensitive files and writes outside the task’s write roots. Pre-write safe points for undo, receipts and logs stay on. Both YOLO choices use the same mandatory DAE strategy. Selecting No guards always opens a warning. Decline keeps the previous mode and default. Accept switches modes, remembers the choice until changed, and records both the choice and acceptance in the log. An interview is outside YOLO. Each sensitive read in an interview still requires its own approval under CEN1.
+
+  TS-CON2 (C). Every promoted feature named in either earlier list is MVP, including search, run/debug configurations and Debug Mode workflows. The card compared the twelve-item and thirteen-item lists over search, run/debug and Debug Mode workflows and did not reopen custom themes, which DL-2607 (2026-11-28) removed. Thirteen promoted features are therefore MVP.
+
+  TS-CON3 (A). A provider may have at most one default account. If it has none, new runs on that provider wait for the person to pick an account.
+
+  TS-CON4 (A, "Like T3 Code"). Jared added: "Have neon xhigh do the wording for settings." Deleting an assistant chat offers to remove its worktree. The chat header Remove, Source Control row Remove, Doctor orphan cleanup and app uninstall remove worktrees only when the person asks. The four optional rules remove an assistant worktree after its thread is deleted, after its pull request merges, when its thread is settled or archived with no new commits, or after N days of inactivity. All start off. Automatic cleanup skips worktrees with uncommitted edits, running work or an open terminal. Cleanup always keeps the branch and its commits. Clean up now applies the enabled rules and skips protected worktrees.
+gui_related: true
+gui_classification_reason: Covers the YOLO picker and warning, worktree cleanup controls, promoted MVP features and provider account selection.
+split_recommended: false
+depends_on: [F2-042, F2-105, F2-118, F2-138, F2-213, PS-147, F3-268]
+unblocks: []
+acceptance_criteria:
+- The compiled-prompt examples and verification gate rules reject gate-only authorization.
+- The locked GUI decision and promoted feature owner matrix list the same thirteen MVP features, with custom themes marked removed by DL-2607.
+- A provider with no default asks for an account before starting a new run.
+- Declining No guards preserves the prior mode and default. Accepting it records the decision and keeps pre-write safe points, receipts and logs active.
+- Automatic worktree cleanup requires an enabled rule and skips uncommitted edits, running work and open terminals. Every cleanup path keeps the branch and commits.
+validation_surfaces:
+- python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: medium
+context_scope: owner_decision_contract
+implementation_surfaces:
+- Plans/FileSafe.md
+- Plans/FinalGUISpec.md
+- Plans/Multi-Account.md
+- Plans/Run_Modes.md
+- Plans/Permissions_System.md
+- Plans/Automated_Testing_System.md
+- Plans/assistant-chat-design.md
+- Plans/MiscPlan.md
+- Plans/Settings_System.md
+node_compile_hint:
+  mode: owner_decision_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/cards-draft-contradictions/TS-CON1.json, SHA-256 76f829ea8f45a44374efdd5ed27052743b43085ce0251cfa752e90d56f4ee22a"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/cards-draft-contradictions/TS-CON2.json, SHA-256 12d491171ee997fec17de7a0f91313b7e7904975daea1810b3a6eaed28aa4ba5"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/cards-draft-contradictions/TS-CON3.json, SHA-256 f8708302ad3c3b1562da5f979c2698090a65294fa64d82e739bd41910c894292"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/cards-draft-contradictions/TS-CON4.json, SHA-256 ef4e8b0a5cf35a4adee66deded0d3ce75f561c8306bd8418357744d742ecd304"
+- "/mnt/Cursor/share/puppet-master/2026-11-28-thin-spec-fix/con-answers/SETTINGS-WORDING.md, SHA-256 b55eb68ff71ede9d8df26d8ad39f5ef59e558952f380f9039c98f3a877714ec8"
+preserved_exact_tokens: [DL-2612, TS-CON1, TS-CON2, TS-CON3, TS-CON4, yolo]
+negative_constraints:
+- A verification gate tag alone never authorizes destructive content.
+owner_hints: [Plans/Decision_Log.md, Plans/FileSafe.md, Plans/FinalGUISpec.md, Plans/Multi-Account.md]
+```
+
+ContractRef: ContractName:Plans/FileSafe.md#F2-042, ContractName:Plans/FileSafe.md#F2-105, ContractName:Plans/FinalGUISpec.md#F3-268, ContractName:Plans/Multi-Account.md

@@ -879,7 +879,7 @@ canonical_text: >-
   and routes to the Browser owner; protected AuthBrowserSession remains human-only, ephemeral, non-capturable,
   non-automatable, and absent as an ordinary tab. Source Control settings show tool/forge/account/environment/worktree/default/safety/repair
   state and route repository, diff, commit, branch, history, graph, provider-neutral Actions & Pipelines, and
-  SSH operations to their owners. Repository hosting and automation bindings remain independent; Forgejo and Gitea
+  SSH operations to their owners. Amended 2026-12-01 (DL-2612). Under Repositories, Workspace cleanup configures the four off-by-default assistant worktree rules. Clean up now dispatches cmd.git.worktree.cleanup_assistant (handlers::git::worktree_cleanup_assistant), which rechecks enabled rules and W.7 protections, skips worktrees with uncommitted edits, running work, open terminals, or unverified reachability, keeps branches and commits, and reports removed, kept, and unlinked counts. Repository hosting and automation bindings remain independent; Forgejo and Gitea
   are distinct provider/instance profiles rather than one API-compatible alias. Container ordinary rows and search
   results redirect to Docker Manager or Docker/Hosts; Settings embeds no Docker, Podman, Kubernetes, registry,
   runtime, log, exec, publish, or workload operational UI. One-time setup is configuration rather than operation
@@ -3755,12 +3755,50 @@ The former 20-row Plan depth & questions group and 26-row Terminal & shell group
 | Goals | Defaults for host continuation, interruption handling, progress and what new Goals may change; Goal evidence under GRS-050, with a read-only evidence receipt; no Active Goals tab. Templates, replan/check policies, certification levels and earned receipt strength are retired by DL-478. |
 | Personas | Personas (Your personas; inside the selected persona: About this persona, How it answers, Spending cap, Tools and instructions; More options: Skipped settings); Crews (Crews; New crews start with; Crew Auto); Group work (BrainStorm: who takes part; BrainStorm: debate and vote; Review; Chat Room); Helpers (Helper agents; Which helpers; Keeping helpers safe; More options: Limits for all agents, Helper contracts); Defaults (Choosing a persona; In a chat) |
 | Back Seat Driver | Overview (one Advisor group; More options: Expert options); Stages (Where the advisor watches); Findings |
-| Source Control | Code Services (each service connected through a guided set-up; GitHub sign-in inside GitHub; push access by SSH key or HTTPS token); Local Tools; Repositories (Create a new repository; Contribute to another project; Workspaces for chats; Before and after each run; More options: Workspace storage); Defaults & Safety (Git on this server: the name and email on changes, how Git signs in and signing changes, set up by Set up Git; Files that need care: big files and files never saved in history; How runs use version history; Safety, with protected branches as an editable list; Recovery; More options: Source Control panel); Actions & Pipelines (Pinned workflows; Keeping checks current) |
+| Source Control | Code Services (each service connected through a guided set-up; GitHub sign-in inside GitHub; push access by SSH key or HTTPS token); Local Tools; Repositories (Create a new repository; Contribute to another project; Workspaces for chats; Workspace cleanup; Before and after each run; More options: Workspace storage); Defaults & Safety (Git on this server: the name and email on changes, how Git signs in and signing changes, set up by Set up Git; Files that need care: big files and files never saved in history; How runs use version history; Safety, with protected branches as an editable list; Recovery; More options: Source Control panel); Actions & Pipelines (Pinned workflows; Keeping checks current) |
 | Built-in browser | Built-in browser; Signing in to websites; Screenshots and developer tools |
 | Notifications & Sounds | The master switch at the top of every tab; Destinations; Events (with Which alerts reach you under the event list); Sounds (play sounds, volume and also-while-using-the-app first); Quiet hours; History |
 | Permissions | Profiles (Profiles, and inside the selected profile What it may do without asking, as one answer each for changing files, running commands, using the internet and publishing, then Rules in that profile; New runs and chats; More options: Who runs the tools); Rules (View and scope; Rules for this project, in order, with the rules the profile in use brings shown beside them; Answers for each tool; More options: Rule details); Protected Files (File protection; Dangerous commands; Folders outside the project; Hide secrets; More options: Exceptions during checks); Approvals (When a run stops to ask; Always ask first; When you're asked; More options: Strictness and records); Limits (Stop runaway work; Limits for one run; More options: Finer limits) |
 | History | Timeline (What the timeline shows, in the filter bar; More options: Export and import); Sessions; Artifacts; Cleanup (Chats; Run records and logs; Storage health; More options: Index and storage tools) |
 | Server & Project Location; Settings Transfer; Readiness & Doctor; Updates | Servers tab: Servers (each server's details, including how it signs in); SSH computers; SSH keys (every key Puppet Master knows, where it is kept and what uses it); Setting up tools on servers. Away From Home: how you reach the server now, and the ways in, in the order they are tried. Move & Copy: moving, copying or importing a workspace, and what was moved. Settings Transfer: Copy, load or save, one guided set-up, and the transfer history (More options: File format and older versions). Readiness & Doctor: Last checkup; Automatic checkups; What you see around the app; Setup and tour (More options: For support). Updates: Puppet Master; Content and catalogs (More options: How often and which releases) |
+
+Amended 2026-12-01 (DL-2612). In **Source Control › Repositories**, **Workspace cleanup** follows **Workspaces for chats**. Show the help “Optionally remove unused chat workspaces automatically. Branches and commits are always kept.”
+
+All rules start off. Automatic cleanup never deletes your branch or commits, and always skips workspaces with uncommitted edits, running work, or an open terminal. Manual cleanup in the chat header, Source Control, Readiness & Doctor, or uninstall only runs when you ask.
+
+| Rule | Label | Help |
+|---|---|---|
+| After thread deleted | `After a chat is deleted` | `Removes the chat's workspace automatically instead of asking when you delete it.` |
+| After PR merges | `After its pull request merges` | `Removes the workspace once its pull request is merged.` |
+| Settled / archived, no new commits | `Settled or archived with no new commits` | `Removes the workspace when the chat is settled or archived and its commits are already on the default branch.` |
+| Idle for N days | `Idle for` *(toggle + `N` `days`, e.g., `14 days`)* | `Removes the workspace after a chat has no activity for this many days.` |
+
+The four rule controls bind respectively to `branching.worktrees.worktree-cleanup`, `branching.worktrees.cleanup-after-merge`, `branching.worktrees.cleanup-settled` and `branching.worktrees.cleanup-idle`. Store the positive whole day count in `branching.worktrees.cleanup-idle-days`; an unset count cannot enable the idle rule. W.8 owns archive/settlement evidence and the default-branch ancestry check; only a verified archive qualifies now, and the settled-only case remains unavailable until Chat adds an explicit settle action and durable record (named open owner item in W.8). Until then the **Settled or archived with no new commits** row keeps its decided help and shows this note under it: `Today only archived chats count. Settled chats will count once Chat can record them.`
+
+**Clean up workspaces now** (`branching.worktrees.cleanup-now`) dispatches `cmd.git.worktree.cleanup_assistant` (`handlers::git::worktree_cleanup_assistant`, `Plans/UI_Command_Catalog.md` §2.5C, `Plans/WorktreeGitImprovement.md#W-095`, `Plans/Wiring_Matrix.md#WM-025`), a typed Source Control/WorktreeManager sweep that rechecks the enabled rules and W.7 protections before removing any eligible assistant worktree. Help: `Runs your enabled cleanup rules now. Protected workspaces are skipped.` The button reads **Clean up now**. With every rule off, disable it (`not_configured`) and show **Turn on at least one rule first.** Recheck eligibility before removal. Report the result using:
+
+- `{removed} removed · {kept} kept · {unlinked} unlinked (left alone)`
+- `Branches and commits were kept. Skipped workspaces had uncommitted edits, running work, or an open terminal.`
+- If unlinked folders exist: `Unlinked folders aren't tied to a chat; review them in Source Control or Readiness & Doctor.`
+- If nothing is eligible: `Nothing to clean up — {kept} kept.`
+
+Amended 2026-12-01 (DL-2612). Under **Permissions › Profiles › New runs and chats**, **New chats start in** and **New agent runs start in** share the composer’s YOLO choices. New installs use **Regular**. The agent-run picker also offers **Ask first** and **Plan only**. Help: `No pauses skips prompts; No guards turns off safety guards too. Changes become your default.`
+
+| Choice | Hint |
+|---|---|
+| Regular | Asks before risky steps; safety guards stay on. |
+| No pauses | Skips prompts; safety guards still block dangerous actions. |
+| No guards | Skips prompts and turns off safety guards. Safe points and logs stay on. |
+
+Every selection of **No guards** opens **Switch to No guards?** with this body:
+
+> In No guards mode, the AI acts without asking and safety guards stop blocking it. It can run destructive commands, touch sensitive files like passwords and keys, and edit files outside this task.
+>
+> Safe points before writes still stay on for undo, along with receipts and logs. This becomes your default until you switch back.
+
+Settings and the composer resolve and update the same Everywhere preference: `safety.rules.chat-mode` for new chats and `code.execution.run-mode` for new agent runs. On Accept, persist the choice with its acceptance and snapshot it for the run. A new interview resolves to Regular without rewriting either preference.
+
+**Decline** has default focus and leaves the current mode and remembered choice intact. **Accept, use No guards** switches the mode, remembers the choice until changed, and logs the selection and its acceptance. **Permissions › Protected Files › File protection** shows the resolved state and links back to the picker. Search terms include `worktree`, `thread`, `yolo` and `unguarded`.
 
 Amended 2026-10-31 (DL-270): Storage health is an everyday, read-only group on the Advanced > Storage & Retention page that `cmd.settings.open_storage_retention` opens (F3-457). It shows each storage group's usage against its budget, its reclaimable bytes and the last compaction, and its free-up-space action dispatches the existing `cmd.storage.compaction.request` (SP-340) and shows the result per group. The `storage-retention-recovery` descriptor carries the same projection. Budgets, the fragmentation threshold, the redb cache size and the compaction schedule are fixed owner values in the storage registry, shown read only; Settings owns no budget value, no compaction and no new setting row (SSYS-058).
 

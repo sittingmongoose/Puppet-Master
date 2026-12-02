@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2886-L13414
+Source lines: L3047-L13641
 
-Source SHA256: `87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e`
+Source SHA256: `b5010f44fff357984ba5600bff5715d75989616bd03d3773b4bf04e71ffe85fb`
 
 ---
 
@@ -1261,7 +1261,8 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe fail-closed handling blocks affected execution paths when a guard cannot initialize,
-  allows unreadable external pattern sources only when a bundled canonical baseline remains
+  allows unreadable external pattern sources only when a bundled canonical baseline, or the
+  approved embedded fallback baseline of §4.1 when the bundled file cannot be loaded, remains
   trustworthy, fails requests closed when canonical-root or scope resolution fails, and permits
   invalid config to normalize only to stricter safe defaults.
 gui_related: false
@@ -1378,10 +1379,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Destructive command pattern sources resolve from custom path, project-specific
-  .puppet-master/destructive-commands.local.txt, then bundled baseline, with
-  bundled/runtime/project-specific locations preserved and fail-closed behavior if no trustworthy
-  baseline exists; mod.rs re-exports BashGuard and GuardError.
+  Destructive command pattern sources always load the mandatory bundled (or approved embedded
+  fallback) baseline first and append optional custom path or project-specific
+  .puppet-master/destructive-commands.local.txt patterns additively to the admitted baseline
+  vector (never replacing the baseline), with bundled/runtime/project-specific locations preserved and
+  fail-closed behavior if no trustworthy baseline exists; mod.rs re-exports BashGuard and
+  GuardError.
 gui_related: false
 gui_classification_reason: >-
   This unit defines pattern source resolution and public guard exports.
@@ -1418,8 +1421,10 @@ preserved_exact_tokens:
 - "FileSafe — guards for preventing destructive operations"
 negative_constraints:
 - "Pattern resolution must fail closed if no trustworthy baseline exists."
+- "Project-specific or custom pattern files append additively to the mandatory baseline and must never replace it."
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- 'The earlier "Custom path → Project-specific → Bundled baseline" single-file replacement order is retired; the mandatory bundled or embedded fallback baseline always loads first.'
 owner_boundary_notes: []
 owner_hints:
 - "Plans/FileSafe.md"
@@ -1493,9 +1498,13 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  BashGuard initialization creates the guard from an optional config path,
-  project-specific or bundled destructive-command patterns, loaded patterns,
-  FileSafeConfig-approved commands, and an optional authenticated destructive-override grant;
+  BashGuard initialization always loads the mandatory bundled destructive-command baseline
+  (puppet-master-rs/config/destructive-commands.txt, or the approved embedded fallback baseline
+  under §4.1 when the bundled file is unavailable) and appends optional config_path or
+  project-specific .puppet-master/destructive-commands.local.txt patterns to the admitted
+  baseline vector; a project or custom file never replaces the baseline, so documented
+  resets such as migrate:fresh still require a grant when a project addition is loaded. It also
+  loads FileSafeConfig-approved commands and an optional authenticated destructive-override grant;
   PUPPET_MASTER_ALLOW_DESTRUCTIVE is only a request signal, and initialization fails closed when
   no trustworthy pattern baseline is available.
 gui_related: false
@@ -1538,6 +1547,7 @@ preserved_exact_tokens:
 negative_constraints:
 - "No trustworthy destructive-command baseline means initialization error and fail-closed behavior."
 - "Environment variables must not be treated as sufficient destructive override authority."
+- "Project-specific or custom pattern files append additively to the mandatory bundled or approved fallback baseline and must never replace it."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes: []
@@ -1669,10 +1679,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  check_command allows execution only when an explicit config-off or destructive override receipt
-  is current, or an exact approved-command match succeeds before blocklist matching; otherwise
-  matching a destructive pattern emits GuardError::DestructiveCommand with the command and pattern
-  and records filesafe.command_denied.
+  With guards active, check_command classifies each normalized segment before consulting approved_commands.
+  For pattern.is_match(command), only a scoped, current destructive_override or exact F2-213 action permits
+  that segment. Otherwise return GuardError::DestructiveCommand with command and pattern and record
+  filesafe.command_denied. After destructive classification, consulting ordinary saved approvals uses exact
+  commands_match against approved_commands; any mismatch returns GuardError::CommandDenied with
+  denial_code approved_command_identity_mismatch and records filesafe.command_denied (F2-116).
 gui_related: false
 gui_classification_reason: >-
   This unit defines command-evaluation behavior and error emission.
@@ -1709,7 +1721,7 @@ preserved_exact_tokens:
 - "command"
 - "pattern"
 negative_constraints:
-- "Commands are allowed only through current override receipt or exact approved-command match before blocklist evaluation succeeds."
+- "Saved commands cannot authorize a destructive match."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes: []
@@ -1839,7 +1851,9 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   load_patterns_with_merge loads default bundled patterns first, optionally loads and appends
   local patterns when a local file exists, keeps duplicate patterns without deduplication, and
-  reports local-pattern loading failures.
+  reports local-pattern loading failures. It is a file-to-file utility: BashGuard::new appends
+  local patterns to the already admitted baseline vector instead, so the same append also works
+  on the embedded fallback (§4.1).
 gui_related: false
 gui_classification_reason: >-
   This unit defines default/local pattern merge behavior.
@@ -2062,8 +2076,11 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe YAML uses bashGuard, fileGuard, securityFilter, and approvedCommands keys;
-  customPatternsPath is additive-only, so missing or unreadable custom pattern files are ignored
-  when bundled patterns remain available and must not disable FileSafe.
+  customPatternsPath and .puppet-master/destructive-commands.local.txt are additive-only
+  (appended to the admitted mandatory bundled or approved fallback baseline vector and
+  never replacing it), so missing or unreadable custom pattern files are ignored when
+  bundled patterns, or the approved embedded fallback (§4.1) when the bundled file cannot be
+  loaded, remain available and must not disable FileSafe.
 gui_related: false
 gui_classification_reason: >-
   This unit defines config file and guard behavior.
@@ -2101,7 +2118,7 @@ preserved_exact_tokens:
 - "do not disable FileSafe"
 - "PolicyRule:Plans/Decision_Policy.md§2"
 negative_constraints:
-- "Optional custom patterns may be ignored only when bundled baseline remains available; missing or unreadable custom paths must not disable FileSafe."
+- "Optional custom patterns may be ignored only when bundled baseline remains available, or the approved embedded fallback baseline (§4.1) when the bundled file cannot be loaded; missing or unreadable custom paths must not disable FileSafe."
 compatibility_only_notes:
 - "Reconcile additive-only customPatternsPath behavior with F2-034 local-pattern failure semantics."
 stale_retired_dispositions: []
@@ -2118,9 +2135,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  BaseRunner attaches BashGuard, initializes it from project-specific destructive-command patterns
-  when present, and also initializes write-scope and security-filter placeholders for per-request
-  population.
+  BaseRunner attaches BashGuard, initializes it from the mandatory bundled or approved fallback
+  destructive-command baseline plus additive project-specific patterns when present (never
+  replacing the baseline), and also initializes write-scope and security-filter placeholders for
+  per-request population.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend runner guard attachment behavior.
@@ -2154,7 +2172,8 @@ preserved_exact_tokens:
 - "Pattern file resolution: try project-specific, then bundled"
 negative_constraints: []
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- 'The earlier "Pattern file resolution: try project-specific, then bundled" replacement order is retired; project-specific patterns append additively on top of the mandatory baseline.'
 owner_boundary_notes:
 - "This unit adds later example details and does not replace F2-021 pre-spawn authority or F2-023 runtime guard construction."
 owner_hints:
@@ -2224,9 +2243,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  BaseRunner builds the full command string, checks BashGuard before spawning, logs blocked
-  destructive commands, records filesafe.command_denied before returning, and returns a
-  destructive-command-blocked error that points to authenticated scoped override receipt flow.
+  BaseRunner builds the full command string, checks BashGuard before spawning when guards are
+  active, logs blocked destructive commands using only the bounded, scrubbed rejected segment and
+  normalized command identity from GuardError (never a full compiled prompt), records
+  filesafe.command_denied before returning, and returns a destructive-command-blocked error that
+  points to authenticated scoped override receipt flow.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend command string guard checks and blocked-command logging.
@@ -2278,10 +2299,17 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Platform runners check the compiled prompt after append_prompt_attachments and before execution.
-  A blocked verification command requires the section 11.4 authenticated, scoped operator grant,
-  current receipt for the same structured command, and audit event. BaseRunner still checks the
-  final command independently before dispatch.
+  Platform runners check the compiled prompt after append_prompt_attachments and before execution
+  when FileSafe guards are active (branching around the blocking prompt check only for an accepted
+  No guards YOLO run under §10a). Amended 2026-12-01 (DL-2612): the verification gate tag alone
+  never authorizes destructive content. With guards active, a destructive command requires an
+  authenticated, scoped, time-limited operator grant under §11.4, with its audit event and current
+  receipt for the same structured command, or an exact action authorized under F2-213 (structured
+  Y1 force-with-lease or PS-147 cleanup of a verified build-created resource). A compiled-prompt
+  denial logs only the bounded, scrubbed preview and normalized identity of the rejected segment
+  from GuardError, never the whole compiled prompt. That log is a diagnostic only: it emits no
+  filesafe.command_denied, whose only producer is the dispatch-time check_command recheck (CV-550).
+  BaseRunner still checks the final command independently before dispatch.
 gui_related: false
 gui_classification_reason: >-
   This unit defines compiled prompt guard behavior at platform runner level.
@@ -2315,10 +2343,10 @@ preserved_exact_tokens:
 - "PUPPET_MASTER_ALLOW_DESTRUCTIVE=1"
 - "Destructive command in prompt blocked"
 negative_constraints:
-- "Destructive prompt content is blocked unless the verification-gate exception in section 11.4 applies to the same structured command."
-compatibility_only_notes:
-- "The phrase allow destructive during QA preserves example lineage. A verification tag alone grants no authority, and the superseded tag-only example is not implementation guidance."
-stale_retired_dispositions: []
+- "The read-only verification exemption cannot authorize destructive prompt content."
+compatibility_only_notes: []
+stale_retired_dispositions:
+- 'The earlier "allow destructive during QA" example is retired by DL-2612.'
 owner_boundary_notes: []
 owner_hints:
 - "Plans/FileSafe.md"
@@ -2335,7 +2363,12 @@ canonical_text: >-
   Platform runners resolve context paths and check read admission at the actual read boundary.
   Interview reads classify sensitivity independently of the general security-filter switch.
   A sensitive interview read requires its own current SensitiveReadApproval, consumed once
-  at that boundary with a receipt. Write and command checks remain independent.
+  at that boundary with a receipt. Write and command checks remain independent. In an accepted
+  No guards YOLO run (§10a, DL-2612) admission skips only the security-filter check; canonical
+  path resolution, jail containment and independent read authorization still run. Bind each
+  approved sensitive read to immutable content (the approved bytes or a reference to a read-only
+  immutable copy) and pass only that to the provider adapter, never the live original path;
+  another read of the original requires a fresh approval.
 gui_related: false
 gui_classification_reason: >-
   This unit defines context file security-filter checks.
@@ -3921,11 +3954,11 @@ plan_unit_id: F2-071
 unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
-canonical_text: YOLO skips ordinary tool prompts under Permissions PS-146/148 and allows ordinary push/publication,
+canonical_text: Guarded YOLO skips ordinary tool prompts under Permissions PS-146/148 and allows ordinary push/publication,
   but uses the same single resolved FileSafe policy as every other run. Root, secret, destructive-command,
   pre-write safe-point, DAE and protected-human checks remain. A build grant never disables FileSafe; exact
   Y1/grant evidence is evaluated by its structured admission path. No Assistant-only bypass or agent-authored
-  relaxation is created.
+  relaxation is created. Amended 2026-12-01 (DL-2612). For a run using No guards, FileSafe allows all commands without asking or blocking, including destructive commands, access to sensitive files and writes outside the task’s write roots. Pre-write safe points for undo, receipts and logs stay on. Both YOLO choices use the same mandatory DAE strategy. An interview is outside YOLO. Each sensitive read in an interview still requires its own approval under CEN1.
 gui_related: false
 gui_classification_reason: This unit defines backend guard primacy and shared config behavior for Assistant
   YOLO mode.
@@ -3995,7 +4028,7 @@ owner_doc: Plans/FileSafe.md
 canonical_text: YOLO shows active resolved FileSafe state and keeps its owner Settings route easy to reach.
   The existing one switch and individual Advanced guard settings use SSYS-059 safety combination; Computer
   On defeats Project Off. Any authenticated human relaxation is explicit, labelled, scoped and audited under
-  the current owner policy, never an automatic per-chat switch or a way for an agent to clear its own block.
+  the current owner policy, never an automatic per-chat switch or a way for an agent to clear its own block. Amended 2026-12-01 (DL-2612). The person can select No guards in the shared mode picker and must accept its warning before FileSafe stops enforcing the guards for that run.
 gui_related: true
 gui_classification_reason: This unit defines GUI-visible FileSafe state, warning, and per-context override
   presentation for YOLO mode.
@@ -4979,10 +5012,13 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Dispatch gating consumes Tools policy application order so validate_tool_args, no-dispatch-on-
-  length, compiled-output safety, and FileSafe write-scope checks block before spawn; listener
-  and child-run supervision consume orchestrator task-envelope, child-runtime, and parent-
-  clamped authority without widening child authority beyond parent policy.
+  Dispatch gating consumes Tools policy application order so validate_tool_args and
+  no-dispatch-on-length always block before spawn, and—when FileSafe guards are active (branching
+  around the blocking filters only for accepted No guards under §10a while keeping path resolution,
+  jail containment, pre-write safe points, independent permissions, and audit on both paths)—
+  compiled-output safety and FileSafe write-scope checks block before spawn; listener and child-run
+  supervision consume orchestrator task-envelope, child-runtime, and parent-clamped authority
+  without widening child authority beyond parent policy.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend dispatch and child-runtime safety inputs.
@@ -5561,10 +5597,15 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  append_prompt_attachments formats context file references with platform-specific token
-  prefixes, using empty prefixes for Cursor, Codex, and Claude text attachments and @ path
-  tokens for Gemini and Copilot, while Codex must not rely on --add-dir for prompt attachment
-  semantics and Claude append-system-prompt-file is only an implementation detail.
+  append_prompt_attachments authorizes each context file before opening it (aligned with F2-043 and
+  F2-102) and formats non-sensitive context file references with platform-specific token prefixes,
+  using empty prefixes for Cursor, Codex, and Claude text attachments and @ path tokens for Gemini
+  and Copilot, while Codex must not rely on --add-dir for prompt attachment semantics and Claude
+  append-system-prompt-file is only an implementation detail. For any approved sensitive read
+  (including sensitive interview reads under CEN1), bind the approval to immutable content (the
+  approved bytes or a reference to a read-only immutable copy) and pass only that to the provider
+  adapter—never the live original path—so provider CLIs such as Gemini and Copilot cannot open the
+  live original after host checks; another read of the original requires a fresh approval.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend platform attachment formatting behavior.
@@ -5607,6 +5648,7 @@ preserved_exact_tokens:
 negative_constraints:
 - "Codex must not rely on --add-dir for prompt attachment semantics."
 - "Claude --append-system-prompt-file usage is an implementation detail only when needed."
+- "Never pass a live original sensitive file path to a provider adapter; pass only approved immutable bytes or a reference to an immutable copy, and require a fresh approval for any later read of the original."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes: []
@@ -5738,9 +5780,17 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   The platform runner example clones the request into effective_request, applies section 11.3
-  at each actual context read, compiles the admitted attachments into the prompt, checks the
-  compiled prompt before building CLI args, and then continues execution. Operation classification
-  selects the applicable policy; section 11.4 governs any destructive-command override.
+  at each actual context read (one SensitiveReadApproval per sensitive interview read, F2-129),
+  binds each approved sensitive read to immutable content (approved bytes or a reference to a
+  read-only immutable copy, never the live original path; another read of the original requires a
+  fresh approval), and compiles the admitted attachments into the prompt with
+  append_prompt_attachments. When FileSafe guards are active (branching around the blocking prompt
+  check only for an accepted No guards YOLO run under §10a), it checks the compiled prompt with
+  request-bound evidence before building CLI args and on denial logs only the bounded, scrubbed
+  preview and normalized identity of the rejected segment from GuardError, never the whole compiled
+  prompt, as a diagnostic only; filesafe.command_denied comes only from the dispatch-time
+  check_command recheck (CV-550). Operation classification selects the applicable policy; section
+  11.4 governs any destructive-command override.
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend guard-ordering example lineage.
@@ -5912,10 +5962,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe guards run before verification gates. PUPPET_MASTER_OPERATION_TYPE == "verification_gate"
-  classifies the operation. A blocked destructive verification command, such as a QA database reset,
-  requires the bounded authenticated operator grant, reason, expiry, audit event and current
-  FileSafe override receipt defined in section 11.4. Normal operations receive no gate exception.
+  FileSafe guards run before verification gates. Amended 2026-12-01 (DL-2612):
+  PUPPET_MASTER_OPERATION_TYPE == "verification_gate" identifies the operation only. With guards active, normal and verification_gate destructive commands,
+  including test database resets during QA, require an authenticated, scoped, time-limited operator
+  grant with its audit event and current FileSafe override receipt under §11.4, or an exact action
+  authorized under F2-213 (structured Y1 force-with-lease or PS-147 cleanup of a verified
+  build-created resource).
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend verification-gate guard exception behavior.
@@ -5949,7 +6001,7 @@ preserved_exact_tokens:
 - "normal"
 - "Verification gate detection"
 negative_constraints:
-- "Guard enforcement may loosen only for scoped verification_gate allowances under section 11.4 and for one approved sensitive read during an interview, never for normal operations."
+- "The verification_gate tag alone never authorizes destructive commands. With guards active, guard enforcement may loosen only for scoped allowances under section 11.4 and for one approved sensitive read during an interview."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -6029,8 +6081,11 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   The BashGuard event logging helper logs blocked commands through EventLogger by building a
-  FileSafeEvent with bash_guard_block event type, a 40-character command preview, matched
-  pattern, optional agent, timestamp, and asynchronous log_filesafe_event call.
+  FileSafeEvent with a bounded, scrubbed command_preview and normalized_command_identity derived
+  strictly from the rejected segment in GuardError (never from a whole compiled prompt or unrelated
+  attachment text), matched pattern, optional agent, timestamp, and asynchronous
+  log_filesafe_event call; the earlier bash_guard_block and 40-character preview example stays
+  lineage only while F2-055 through F2-057 own the canonical event stream.
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend blocked-command logging helper behavior.
@@ -6066,7 +6121,8 @@ preserved_exact_tokens:
 - "agent: None"
 - "Utc::now()"
 - "event_logger.log_filesafe_event(event).await"
-negative_constraints: []
+negative_constraints:
+- "Never log an entire compiled prompt or unrelated attachment text as command_preview or normalized_command_identity; derive both from the bounded, scrubbed rejected segment in GuardError."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -6350,8 +6406,10 @@ owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Resolved FileSafe request metadata uses ExecutionRequest.env_vars only, does not add a tags
   field, and PUPPET_MASTER_OPERATION_TYPE values are fixed to normal by default,
-  verification_gate, and interview. Guard enforcement may loosen only for scoped verification_gate
-  allowances under section 11.4 and for one approved sensitive read during an interview, never for normal.
+  verification_gate, and interview. Operation tags confer no authority. With guards active, guard
+  enforcement may loosen only for scoped allowances under section 11.4 and for one approved
+  sensitive read during an interview. Only accepted No guards suspends the three FileSafe guards
+  for a YOLO run. Interviews stay guarded.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request metadata and operation type constraints.
@@ -6387,7 +6445,7 @@ preserved_exact_tokens:
 - "puppet-master-rs/src/types/execution.rs"
 negative_constraints:
 - "Do not add a tags field to ExecutionRequest metadata."
-- "Guard enforcement may loosen only for scoped verification_gate allowances under section 11.4 and for one approved sensitive read during an interview, and never for normal."
+- "Operation tags alone never loosen guards, including for normal operations. With guards active, guard enforcement may loosen only for scoped allowances under section 11.4 and for one approved sensitive read during an interview."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -7007,8 +7065,13 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner::execute_command integrates FileSafe after circuit breaker, quota, and rate-limit
-  checks and before permission audit and spawn, checking the final command string and file paths
-  while prompt content remains checked at platform-runner level after context compilation.
+  checks and before permission audit and spawn. Both guarded and accepted No guards paths keep
+  canonical path resolution, jail containment, pre-write safe points, independent permissions, and
+  audit; when guards are active, BaseRunner branches into bash_guard.check_command,
+  file_guard.check_file_write, and security_filter.check_file_access on the final command string
+  and resolved file paths while platform runners check compiled prompt content after context
+  compilation, skipping those three blocking filters and their compiled-prompt equivalent only for
+  an accepted No guards YOLO run under §10a.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend BaseRunner pre-spawn guard ordering.
@@ -7181,10 +7244,13 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner helper obligations include detecting interview operations from
-  PUPPET_MASTER_OPERATION_TYPE and extracting write candidates from original prompt text and
-  extra_args while skipping URLs, sorting, and deduplicating the resulting paths. A path in
-  context_files is subject to section 11.3 read admission; independently indicated mutations
-  of the same path still receive the write and security-filter checks.
+  PUPPET_MASTER_OPERATION_TYPE and extracting mutation targets from the invocation's declared
+  structured write targets and extra_args, sorting and deduplicating the resulting paths. Amended
+  2026-12-02 (DL-2612): prompt text is never a source of dispatch write targets; phrases such as
+  create FILE, write to FILE or edit FILE are advisory hints only, a negated instruction never
+  becomes a target, and consumed context_files and read references are never write targets. A
+  path in context_files is subject to section 11.3 read admission; a structured write target
+  naming the same path still receives the write and security-filter checks.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request helper behavior for interview detection and path extraction.
@@ -7662,7 +7728,7 @@ canonical_text: >-
   Assistant Chat shows a persistent warning chip when YOLO is enabled and FileSafe guards are active, renders blocked
   commands as inline approval cards with orange border and actions to approve once or approve and add to list,
   auto-dismisses after 60 seconds, logs blocked commands, and shows terminal blocked output in red with the FileSafe
-  prefix.
+  prefix. Amended 2026-12-01 (DL-2612). When No guards is active, the composer toolbar and active run header show `[!] No guards` on a tinted warning surface with icon and label. On hover or focus show `Safety guards are off for this run. Safe points and logs are still on. Click to change mode.` Selecting it opens the mode picker.
   Amended 2026-10-09 (DL-181, DL-184): the terminal's blocked line is shown for a command an agent sent that FileSafe
   refused, so it never reached the shell; it is drawn in the active terminal scheme's red under the contrast floor
   (`Plans/FinalGUISpec.md#F3-642`), not a fixed RED, and keeps the prefix. The approval card's orange left border is a

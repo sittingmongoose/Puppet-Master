@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L651-L3072
+Source lines: L652-L3080
 
-Source SHA256: `4b986f0a014ca1916348e5d2ed7cf5f5ddd3a0f018c2b2f8354558f1d1c73d61`
+Source SHA256: `66919abdf5296e1adbd4a28c10ab8fc05fddafe4bda334ccb2c9fccf08591b68`
 
 ---
 
@@ -1625,7 +1625,14 @@ plan_unit_id: WM-025
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: Chat-to-WorktreeManager wiring covers create/remove/merge/create-pr flows, auto-create via branching.assistant_auto_worktree, and preservation of thread_id, branch/base refs, worktree_id, and path data flow; the Bind Existing list flow (list_worktrees) is retired by DL-335 and not wired.
+canonical_text: >-
+  Chat-to-WorktreeManager wiring covers create/remove/merge/create-pr flows, auto-create via
+  branching.assistant_auto_worktree, Settings Clean up now (branching.worktrees.cleanup-now)
+  dispatching cmd.git.worktree.cleanup_assistant to WorktreeManager
+  (handlers::git::worktree_cleanup_assistant) to sweep eligible assistant worktrees under enabled
+  rules and W.7 protections and return removed, kept, and unlinked counts, and preservation of
+  thread_id, branch/base refs, worktree_id, and path data flow; the Bind Existing list flow
+  (list_worktrees) is retired by DL-335 and not wired.
 gui_related: true
 gui_classification_reason: The unit covers user-visible chat header, dropdown, merge dialog, PR, and Source Control worktree actions.
 split_recommended: false
