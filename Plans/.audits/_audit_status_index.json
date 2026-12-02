@@ -143,18 +143,6 @@
     {
       "audit_ids": [
         "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0317-f362821405",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B04/review-sol-max-s1b04.jsonl, B04/review-astra-max-s1b04.jsonl). B04/review-sol-max-s1b04.jsonl: GI-025 requires \"patch point, concern refs, structural change summary, affected generation, and requester identity\". The addendum publishes a different graph_patch_request field list and gives no types or explicit owner binding for those required joins, while compare and pinned-workflow records remain untyped lists. B04/review-astra-max-s1b04.jsonl: The addendum lists fields such as \u201cverification_state\u201d and \u201cpinned_ref\u201d, but gives them no wire types or allowed values. Graph patch request/result and pinned workflow remain field inventories, so the typed payload finding is only partly addressed.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-5467cea0ac748953795213ff",
-      "line": 1390
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
         "fable-20260706-pnc019-runtime-certification-currentness"
       ],
       "closure_id": "reopen-fable-20260706-remaining-registry-pnc019-20260810",
@@ -255,18 +243,6 @@
     },
     {
       "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0138-c8855be715",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The addendum names invocation kinds and the separate shell_string/argv/script fields. The bash contract still takes command text and a terminal handle without specifying how that call maps into CommandInvocationContract.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-8edca9229715226a36196dfa",
-      "line": 1333
-    },
-    {
-      "audit_ids": [
         "audit-20260626-001-provider-updates-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
@@ -358,18 +334,6 @@
     },
     {
       "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0222-3bed484f69",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The route row records a verification reference, verification time and optional cache expiry. Cursor admission requires a verified route, but the owner still does not define which generated-image probe establishes verification, its required result fields, or the cache refresh rule.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-db57c1cc2e037bcbcb52266d",
-      "line": 1345
-    },
-    {
-      "audit_ids": [
         "audit-20260623-001-fff-ledger-to-plans-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
@@ -402,7 +366,7 @@
       "line": 1798
     }
   ],
-  "generated_at_utc": "2026-12-02T02:22:16Z",
+  "generated_at_utc": "2026-12-02T07:32:54Z",
   "reports": [
     {
       "audit_id": "audit-20260615-001-part-3-fable-cleanup",
@@ -1767,10 +1731,10 @@
     "reports_glob": "Plans/.audits/audit-*/FINAL_REPORT.md"
   },
   "summary": {
-    "closure_registry_row_count": 1864,
-    "current_blocker_count": 35,
-    "current_open_finding_count": 35,
-    "current_reopened_finding_count": 35,
+    "closure_registry_row_count": 1867,
+    "current_blocker_count": 32,
+    "current_open_finding_count": 32,
+    "current_reopened_finding_count": 32,
     "current_report_blocker_count": 0,
     "historical_blocked_or_fail_report_count": 25,
     "report_count": 71,

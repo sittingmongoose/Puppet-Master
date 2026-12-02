@@ -2,14 +2,14 @@
 
 This generated index separates immutable historical report headers from current presentation status. Old `FINAL_REPORT.md` files are not rewritten; finding-level closure authority remains `Plans/.audits/_semantic_closure_registry.jsonl`.
 
-- Generated: `2026-12-02T02:22:16Z`
+- Generated: `2026-12-02T07:32:54Z`
 - Reports indexed: 71
-- Current blockers: 35
+- Current blockers: 32
 - Current report blockers: 0
-- Open finding blockers: 35
-- Reopened finding blockers: 35
+- Open finding blockers: 32
+- Reopened finding blockers: 32
 - Historical BLOCKED/FAIL reports indexed: 25
-- Closure registry rows: 1864
+- Closure registry rows: 1867
 
 ## Active open findings
 
@@ -29,7 +29,6 @@ Open as `scripts/pm-audit-closure.py validate` reports them: a finding stays ope
 | `sfk-4295336d87f4f0b9df21a400` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260701-003-doctor-onboarding-closed-world-semantic-fidelity-repair-011` | `reopened` | 1800 |
 | `sfk-44fc5bdffa0bcce04abbbff6` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0193-7e4000d7e7` | `reopened` | 1573 |
 | `sfk-47950052a2c183c71b3ec22f` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0111-9fa7a8da50` | `reopened` | 1541 |
-| `sfk-5467cea0ac748953795213ff` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0317-f362821405` | `reopened` | 1390 |
 | `sfk-5e3e2e181221c2aeea675f79` | `reopen-fable-20260706-remaining-registry-pnc019-20260810` | `reopened` | 736 |
 | `sfk-5efdc99245444addb8f240df` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260703-001-external-repo-import-closed-world-semantic-fidelity-repair-005` | `reopened` | 1258 |
 | `sfk-65dd43de0c564ca0c4e7998e` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260627-001-feature-name-closed-world-semantic-fidelity-repair-005` | `reopened` | 1252 |
@@ -39,7 +38,6 @@ Open as `scripts/pm-audit-closure.py validate` reports them: a finding stays ope
 | `sfk-82517a9255593eef1eeb042b` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260617-012-plans-to-code-handoff-deep-fidelity-041` | `reopened` | 1700 |
 | `sfk-8524d65d7ec5c7823b5a5de1` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0210-67af560b63` | `reopened` | 1341 |
 | `sfk-8d83d4bcc29328c680b11986` | `reopen-fable-20260706-pnc019-currentness-20260810` | `reopened` | 737 |
-| `sfk-8edca9229715226a36196dfa` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0138-c8855be715` | `reopened` | 1333 |
 | `sfk-929f4dfbd5cc1201eff2a369` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260626-001-provider-updates-closed-world-semantic-fidelity-repair-005` | `reopened` | 1250 |
 | `sfk-92bf0270fc6a556e5cb9f258` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0136-12f1d4e5e8` | `reopened` | 1331 |
 | `sfk-93891900f1e635b8b3c4b580` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260626-001-provider-updates-closed-world-semantic-fidelity-repair-006` | `reopened` | 1251 |
@@ -48,7 +46,6 @@ Open as `scripts/pm-audit-closure.py validate` reports them: a finding stays ope
 | `sfk-b3ec7b5e5bd3a8899d18d858` | `closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l1173` | `reopened` | 1296 |
 | `sfk-bd12e603e3d781b949823e2e` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260701-001-containerized-hosts-closed-world-semantic-fidelity-repair-001` | `reopened` | 1799 |
 | `sfk-c593ef7870fc7b387e2d92dc` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0320-b435d7d9f4` | `reopened` | 1393 |
-| `sfk-db57c1cc2e037bcbcb52266d` | `closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0222-3bed484f69` | `reopened` | 1345 |
 | `sfk-e1fcd45c960c7c2508038375` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260623-001-fff-ledger-to-plans-semantic-fidelity-repair-003` | `reopened` | 1797 |
 | `sfk-f63df887f2bd12f54e9ae8ea` | `closure-reaudit-20261104--closure-fable-20260706-remaining-registry-l0217-repaired-superseded-22052c2a9f` | `reopened` | 1497 |
 | `sfk-f6f7b1a8d1ba5658b04fb84f` | `closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260629-001-free-models-closed-world-semantic-fidelity-repair-001` | `reopened` | 1798 |
