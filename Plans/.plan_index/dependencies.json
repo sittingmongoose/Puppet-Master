@@ -166330,7 +166330,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T21:47:44Z",
+  "generated_at_utc": "2026-12-02T22:04:05Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -291173,8 +291173,8 @@
       "source_location": {
         "heading": "PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown",
         "heading_level": 3,
-        "heading_line": 5394,
-        "line": 5396,
+        "heading_line": 5393,
+        "line": 5395,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291190,8 +291190,8 @@
       "source_location": {
         "heading": "PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself",
         "heading_level": 3,
-        "heading_line": 5465,
-        "line": 5467,
+        "heading_line": 5464,
+        "line": 5466,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291207,8 +291207,8 @@
       "source_location": {
         "heading": "PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable",
         "heading_level": 3,
-        "heading_line": 5515,
-        "line": 5517,
+        "heading_line": 5514,
+        "line": 5516,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291224,8 +291224,8 @@
       "source_location": {
         "heading": "PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies",
         "heading_level": 3,
-        "heading_line": 5596,
-        "line": 5598,
+        "heading_line": 5595,
+        "line": 5597,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291241,8 +291241,8 @@
       "source_location": {
         "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It",
         "heading_level": 3,
-        "heading_line": 5667,
-        "line": 5669,
+        "heading_line": 5666,
+        "line": 5668,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291326,8 +291326,8 @@
       "source_location": {
         "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
         "heading_level": 3,
-        "heading_line": 6004,
-        "line": 6006,
+        "heading_line": 6005,
+        "line": 6007,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291343,8 +291343,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 6095,
-        "line": 6097,
+        "heading_line": 6099,
+        "line": 6101,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291360,8 +291360,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6147,
-        "line": 6149,
+        "heading_line": 6152,
+        "line": 6154,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291377,8 +291377,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6205,
-        "line": 6207,
+        "heading_line": 6210,
+        "line": 6212,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291394,8 +291394,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6252,
-        "line": 6254,
+        "heading_line": 6257,
+        "line": 6259,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",

@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5263-L6308
+Source lines: L5263-L6314
 
-Source SHA256: `1b07eb9bffbdb1a3474995554df8b17c683d89b968455385a0413ea69c52d5ee`
+Source SHA256: `8153cb3f9333bfe9885f5bc3d9fa75b9e89f008acbaab4710e5786a8e9e26afe`
 
 ---
 
@@ -97,28 +97,27 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  A user feature is a capability named in the user's words or in the Approved PRD Pack. If the plan delivers a feature
-  through more than one requirement, or splits its work across more than one unit of work, it includes one journey.
-  The journey covers the main thing a user does that needs those requirements to work together. It is an acceptance
-  item with its own ID and all four parts from PWIZ-113. It names each requirement it crosses. A feature delivered
-  through one requirement in one unit of work has no separate journey. Its own acceptance items are its proof.
-  PWIZ-110 checks the journey like any other acceptance item. At final integration, the Final Plan Pack audit under
-  PWIZ-007 and PWIZ-011 confirms that each such feature has exactly one journey and that every requirement it names
-  exists in the plan.
+  A user feature is a capability named in the user's words or in the Approved PRD Pack. If the plan splits a feature's
+  work across more than one unit of work, it includes one journey. The journey covers the main thing a user does that
+  needs those units to work together. It is an acceptance item with its own ID and all four parts from PWIZ-113. It
+  names each unit it crosses and, for traceability, the requirements those units deliver. A feature built in one unit
+  of work has no separate journey, however many requirements it has. Its own acceptance items are its proof. PWIZ-110
+  checks the journey like any other acceptance item. At final integration, the Final Plan Pack audit under PWIZ-007
+  and PWIZ-011 confirms that each feature split across more than one unit has exactly one journey and that every unit
+  and requirement it names exists in the plan.
 
   The journey's check is accepted with the feature's other checks before the feature's first unit is built. It fails
-  on the unchanged build under PWIZ-124. If the feature's requirements are built in several units of work, the journey
-  can pass only after all of them are built. In that case it is part of no individual unit's completion. It is
-  replayed independently before the feature is done, as PWIZ-125 requires. Plans/Plan_To_Node_Compilation.md owns how
-  the journey is bound to compiled units of work.
+  on the unchanged build under PWIZ-124. The journey can pass only after all of the units it crosses are built, so it
+  is part of no individual unit's completion. It is replayed independently before the feature is done, as PWIZ-125
+  requires. Plans/Plan_To_Node_Compilation.md owns how the journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
 unblocks: [PWIZ-124, PWIZ-125]
 acceptance_criteria:
-  - "Every feature delivered through more than one requirement, or split across more than one unit of work, has exactly one journey with an id, the four PWIZ-113 parts and the requirements it crosses, and every requirement it names exists in the plan."
-  - "A feature delivered through one requirement in one unit of work has no separate journey."
-  - "A journey's check is accepted with the feature's other checks before the feature's first unit is built, and when the feature is built in more than one unit it is part of no single unit's own completion."
+  - "Every feature whose work the plan splits across more than one unit of work has exactly one journey with an id, the four PWIZ-113 parts, the units it crosses and the requirements they deliver, and every unit and requirement it names exists in the plan."
+  - "A feature built in one unit of work has no separate journey, however many requirements it has."
+  - "A journey's check is accepted with the feature's other checks before the feature's first unit is built and is part of no single unit's own completion."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: spec_gap_escape
@@ -133,7 +132,7 @@ source_lineage:
 preserved_exact_tokens:
   - "journey"
 negative_constraints:
-  - Do not write more than one journey for a feature, and do not write one for a feature delivered through one requirement in one unit of work.
+  - Do not write more than one journey for a feature, and do not write one for a feature built in one unit of work.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
@@ -439,9 +438,10 @@ canonical_text: >-
   Before test receipts are accepted, a deterministic check, not a model, audits every change a builder makes against
   the frozen plan. A change fails the audit when it edits a protected test harness or test helper, weakens or skips an
   assertion, turns off an error check, or adds a silencing switch, unless the frozen plan named that change before the
-  build with the check it affects and its place, or someone who is not its builder accepted it during the build. The
-  plan names the protected test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The
-  gates for user projects in Plans/Progression_Gates.md own this audit.
+  build with the check it affects and its place, or the session that accepts checks under PWIZ-124, never its builder,
+  accepted it during the build. A change that alters what an accepted check proves goes through that acceptance again.
+  The plan names the protected test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through.
+  The gates for user projects in Plans/Progression_Gates.md own this audit.
 
   For an existing project, the planning run records switches found during project discovery as existing and shows them
   in plan review. It does not remove them on a guess or count them as switches the plan requires.
@@ -452,7 +452,7 @@ unblocks: [PWIZ-121, PWIZ-123]
 acceptance_criteria:
   - "Every silencing switch the plan requires is listed before Approve And Build with the check it silences, its unit, file or path and scope, and its reason, and the list is frozen with the ApprovedPlanPack; a plan with none records an empty list."
   - "Each unit of work names the switches the list gives for its places; the plan states that the gate fails a change carrying a switch its unit does not name, and that a switch asked for during the build is admitted only with the yes of the session that accepts checks, never by its builder alone."
-  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an unnamed edit to them, a weakened or skipped assertion, a disabled error check or an unnamed silencing switch."
+  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an unnamed edit to them, a weakened or skipped assertion, a disabled error check or an unnamed silencing switch, unless the frozen plan named it or the session that accepts checks accepted it."
   - "A formatter switch is not listed as a silencing switch, and switches already present in an existing project are recorded as existing and not counted as required by this plan."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -488,10 +488,10 @@ canonical_text: >-
   requirement's risk or an acceptance item's claim calls for it. The plan records, for every requirement, which kinds
   of heavier testing apply and what triggers each one. A requirement with no trigger gets none.
 
-  A requirement that adds or changes a parser, a format for saved or exchanged data, or saved data itself, such as a
-  migration, gets property-based and fuzz checks with generated inputs. An item that promises a restyle or move "looks
-  the same" gets an exact picture match. Freeze the viewport, theme, data, scale and fonts, and check the real
-  consumers of the changed styles too.
+  A requirement that adds or changes a parser, or changes data the product saves or exchanges, whether its format, its
+  saved values, as in a migration, or how values are translated on the way in or out, gets property-based and fuzz
+  checks with generated inputs. An item that promises a restyle or move "looks the same" gets an exact picture match.
+  Freeze the viewport, theme, data, scale and fonts, and check the real consumers of the changed styles too.
 
   For a speed claim, first measure the unchanged build's own variation. Report a difference within that variation as
   inconclusive. Measure both builds in alternating runs and count the work each finishes. Report the measures that
@@ -523,7 +523,7 @@ depends_on: [DL-2615, PWIZ-009, PWIZ-111, PWIZ-113]
 unblocks: [PWIZ-122, PWIZ-123]
 acceptance_criteria:
   - "Each requirement records the heavier testing kinds that apply, each with its trigger, and a requirement with no trigger records none."
-  - "Generated inputs are planned for a requirement that adds or changes a parser, a saved or exchanged data format, or saved data itself."
+  - "Generated inputs are planned for a requirement that adds or changes a parser or changes data the product saves or exchanges, in its format, its saved values or its translation."
   - "A speed claim's plan measures the unchanged build's own variation first, alternates the builds with completed work counted on both, and reports unchanged measures; a bug item's plan shows the symptom with its failing input before the fix, adds a failing regression test first and reruns the same input after."
   - "A bounded model check or deterministic replay is planned only for a concurrency or retry promise the plan names as costly to get wrong."
   - "Visual and motion proof names TestCaptureService with a producer ATS-035 allows for the surface."
@@ -698,7 +698,8 @@ canonical_text: >-
   acceptance item needs a surface the project must drive.
 
   Stage 2 covers the independent replay. It uses the journey replay in PWIZ-125 and runs under the gates for user
-  projects in Plans/Progression_Gates.md. It applies whenever a feature has a journey under PWIZ-114.
+  projects in Plans/Progression_Gates.md. It applies whenever a feature is split across more than one unit of work and
+  so has a journey under PWIZ-114.
 
   Stage 3 keeps people from weakening the tests. It uses the frozen list of every silencing switch and the audit of
   every builder change under PWIZ-119, and the protection for accepted checks under PWIZ-124. The gates for user
@@ -762,11 +763,12 @@ canonical_text: >-
 
   Each acceptance item, including a journey under PWIZ-114, has exactly one check. The check carries the item's ID.
   For behaviour that changes, write the item's check first from the requirement and use the product's real surface.
-  The check must fail on the unchanged build for the right reason. On a new surface, first show that the driver
-  reaches the intended target. The check must fail because the behaviour is missing, with the driver already shown to
-  work. For behaviour that must stay the same, the check must first pass on the unchanged build and must be shown to
-  fail on a copy broken on purpose. Then build the change, run the same check again and verify both Result and Second
-  look.
+  The check must fail on the unchanged build for the right reason. On a surface that is new to the project, the driver
+  unit of PWIZ-117 comes first and proves the driver with its own acceptance items. Every other check on that surface
+  first shows that the driver reaches the intended target, so that it fails because the behaviour is missing, not
+  because nothing starts. For behaviour that must stay the same, the check must first pass on the unchanged build and
+  must be shown to fail on a copy broken on purpose. Then build the change, run the same check again and verify both
+  Result and Second look.
 
   The plan divides the work into units small enough that each can be checked on its own. For each acceptance item, the
   plan records what its check needs: the check's id, taken from the item's id, so that two items keep separate proof
@@ -781,7 +783,8 @@ canonical_text: >-
   the behaviour is wrong. Having no check is better than having one that cannot fail. The plan gives these rules with
   the acceptance items, so whoever writes a check writes it to pass them. The recording recipe for screen work and any
   journey checks are accepted with the other checks before the first build. Once a check is accepted, a builder cannot
-  edit, replace or weaken it alone. A replacement goes through the same acceptance.
+  edit, replace or weaken it alone. A replacement, or any change that alters what an accepted check proves, including
+  a change to a harness or helper it runs through, goes through the same acceptance.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, write through its API and
   read back its saved state. For a command-line tool, check its exit status, output and effects on files. For a
@@ -792,12 +795,13 @@ canonical_text: >-
   Mark a unit of work as screen work if it has an acceptance item seen on a screen. Give it a recording recipe written
   before the build. The recipe first confirms that it is on the intended build and a throwaway profile. In one capture
   it performs Action, asserts in code that Result was reached and Second look holds, and films every affected view and
-  state at 60 fps, the motion cadence that Plans/Test_Capture_and_Motion_Evidence.md requests. It makes the frame
-  sheets and names the film, sheets and assertion results together. Refuse a recipe that only films or lacks either
-  the build and profile confirmation or the assertions in code. Screen evidence counts only if the film, every frame
-  sheet and the passing assertions come from that single capture at the candidate commit and its effective cadence is
-  confirmed at 60 fps. When the target cannot film at that rate, the item follows the missing-capability decision of
-  PWIZ-117 instead of counting a slower film.
+  state at 60 fps, the motion cadence that Plans/Test_Capture_and_Motion_Evidence.md requests. It makes frame sheets
+  that show every frame of the film, with none picked out or dropped, and names the film, sheets and assertion results
+  together. A fresh session that did not build the unit makes the capture and follows the accepted recipe without
+  editing it. Refuse a recipe that only films or lacks either the build and profile confirmation or the assertions in
+  code. Screen evidence counts only if the film, every frame sheet and the passing assertions come from that single
+  capture at the candidate commit and its effective cadence is confirmed at 60 fps. When the target cannot film at
+  that rate, the item follows the missing-capability decision of PWIZ-117 instead of counting a slower film.
 
   Plans/Automated_Testing_System.md owns the test oracle policy and test binding. It,
   Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md and the gates for user projects in
@@ -810,9 +814,9 @@ unblocks: [PWIZ-128]
 acceptance_criteria:
   - "Every acceptance item records whether its behaviour changes or must stay the same and has exactly one check, which carries the item's id."
   - "For each acceptance item the plan records the check's id from the item's id, the surface the item's Action names, the inputs, the expected result from its Result and Second look, and the evidence the check must leave."
-  - "The plan states that a changes item's check fails first on the unchanged build for the right reason, with the driver first shown to reach the target on a new surface, and that a stays-the-same item's check passes on the unchanged build and fails on a copy broken on purpose, before the change is built and both Result and Second look are verified."
-  - "The plan states the rules a check is accepted by before the build, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; recording recipes and journey checks are accepted with the others, and an accepted check changes only through the same acceptance."
-  - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes the frame sheets; a recipe that only films is refused."
+  - "The plan states that a changes item's check fails first on the unchanged build for the right reason, that on a new surface the driver unit comes first and every other check first shows the driver reaches the target, and that a stays-the-same item's check passes on the unchanged build and fails on a copy broken on purpose, before the change is built and both Result and Second look are verified."
+  - "The plan states the rules a check is accepted by before the build, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; recording recipes and journey checks are accepted with the others, and a replacement or any change to what an accepted check proves goes through the same acceptance."
+  - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes frame sheets of every frame; a fresh session that did not build the unit runs the recipe unchanged, and a recipe that only films is refused."
   - "No item a user can see is planned with a check that only looks inside the code or uses a stand-in for the thing under test."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -850,10 +854,11 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   The plan requires an independent replay before any feature with a journey under PWIZ-114 is marked done. A fresh
   agent session that built none of the feature's units replays its journey on the exact joined build under final
-  review, identified by its commit. After any later change to that build, such as a fix, the replay runs again on the
-  changed build before the feature is done. The replay covers the roles, failure paths, retries and timing the plan
-  names for that feature. If the plan names none of those, the replay covers the journey's own Action, Result and
-  Second look. The builders' own checks and passing unit checks alone cannot satisfy the replay requirement.
+  review, identified by its commit. The replay runs before the final review's reviewers read, and it runs again after
+  any later change to that build, such as a fix, and whenever the final review starts over, even on the same commit.
+  The replay covers the roles, failure paths, retries and timing the plan names for that feature. If the plan names
+  none of those, the replay covers the journey's own Action, Result and Second look. The builders' own checks and
+  passing unit checks alone cannot satisfy the replay requirement.
 
   If only one model is available, a fresh session of that model replays the journey after the builders finish. The
   feature's summary says that the verifier used the same model. When a capability the replay needs is truly
@@ -868,7 +873,7 @@ gui_classification_reason: The done condition and what the replay covers are pla
 depends_on: [DL-2615, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
-  - "Every feature with a journey has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, rerun after any later change to that build, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named."
+  - "Every feature with a journey has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build and whenever the final review starts over, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named."
   - "With one model available the plan allows a fresh session of that model after the builders finish and requires the summary to say so; a replay that could not run never makes the feature done."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -1019,10 +1024,11 @@ canonical_text: >-
   decision or accepted Planning Amendment that removed it and count it as skipped. For a unit with several items,
   judge each item on its own evidence. A spot check never closes a batch.
 
-  A check recorded in the plan as not run under PWIZ-117 is reported as not run, or as blocked once its work runs. It
-  never counts as passed. An item completed under an approved testing_policy_override is reported as
-  completed_with_approved_verification_exception, not as shown working, and the feature's summary lists it. The
-  verification section under PWIZ-123 uses these terms for results.
+  A check recorded in the plan as not run under PWIZ-117 is reported as not run, and it never counts as passed. While
+  its work runs without an approved exception, the work is reported as blocked. Once an approved
+  testing_policy_override names the item, the item is reported as completed_with_approved_verification_exception, not
+  as shown working, its check still as not run, and the feature's summary lists it. The verification section under
+  PWIZ-123 uses these terms for results.
 
   Plans/Automated_Testing_System.md (ATS-026 and ATS-027), Plans/Executor_Protocol.md (EP-012 and EP-101),
   Plans/Test_Capture_and_Motion_Evidence.md and the gates for user projects in Plans/Progression_Gates.md own these
@@ -1034,7 +1040,7 @@ unblocks: []
 acceptance_criteria:
   - "The plan states that skipped never counts as passed, that failed, cancelled and inconclusive stay separate, that blocked is never final, that raw and derived evidence are kept and tied to the exact commit, and that harness or selector drift is classified apart from product bugs."
   - "Each acceptance item is reported shown working only from its own check's result at the reported commit, an item whose check did not run is not shown, and a feature with such an item is not done."
-  - "A check recorded as not run is reported as not run, or as blocked once its work runs, never as passed, and the Planning Wizard asks no question and sets no setting for this unit."
+  - "A check recorded as not run is reported as not run and never as passed; its work is reported blocked until an approved testing_policy_override names the item, which is then reported as completed_with_approved_verification_exception; the Planning Wizard asks no question and sets no setting for this unit."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: test_gap_escape

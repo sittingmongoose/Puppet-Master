@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64330
 
-Source SHA256: `e98a4f36b8b97035baed6c455e2939e8dd72145be5cd30bb80242d14e9a38e36`
+Source SHA256: `552f61664107dfee9cd8d1ec42dda549b361130ced1a4690943e7fece05d49c7`
 
 ---
 
@@ -35533,7 +35533,7 @@ canonical_text: |-
 
   These practices apply by default to the software Puppet Master builds for a user. They start in the Planning Wizard, which writes the plan every later stage follows.
 
-  The plan keeps the user's words and restates the goal. Every acceptance item says what action to take through the real surface, what result to expect, what second look only the promised behaviour can satisfy and what must keep working. A feature delivered through more than one requirement has one journey through those requirements. A small throwaway trial settles a technical unknown that shapes the plan. The user is never asked to settle it. Exploratory output never becomes a requirement by itself.
+  The plan keeps the user's words and restates the goal. Every acceptance item says what action to take through the real surface, what result to expect, what second look only the promised behaviour can satisfy and what must keep working. A feature whose work is split across more than one unit of work has one journey across those units. A small throwaway trial settles a technical unknown that shapes the plan. The user is never asked to settle it. Exploratory output never becomes a requirement by itself.
 
   The plan promises screen checks only after the capability probe passes. An unreachable surface stays unreachable. A product with more than one feature and a part that must stay fast gets feature folders and walls. The frozen plan names every required silencing switch, and every builder change is audited against it before test results are accepted. Heavier testing follows the risk sort and what the acceptance item claims. By default, the work adds no comments except the five kept kinds and no unasked documents. The user can loosen the comment rule for a single project through its setting. Plans stay in Puppet Master's storage. The heavy practices are off by default.
 

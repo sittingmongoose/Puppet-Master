@@ -8446,7 +8446,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "e98a4f36b8b97035baed6c455e2939e8dd72145be5cd30bb80242d14e9a38e36",
+      "sha256": "552f61664107dfee9cd8d1ec42dda549b361130ced1a4690943e7fece05d49c7",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -17414,7 +17414,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6308,
+      "line_count": 6314,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 55,
       "plan_unit_ids": [
@@ -17506,7 +17506,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "1b07eb9bffbdb1a3474995554df8b17c683d89b968455385a0413ea69c52d5ee",
+      "sha256": "8153cb3f9333bfe9885f5bc3d9fa75b9e89f008acbaab4710e5786a8e9e26afe",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 54,
@@ -25356,7 +25356,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T21:47:44Z",
+  "generated_at_utc": "2026-12-02T22:04:05Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
