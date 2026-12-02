@@ -8,10 +8,10 @@
       "sha256": "4835c6ce019653686b40073a9131a0ee96cd2f21af0f8df7f07b312535726446"
     },
     {
-      "bytes": 128495,
-      "line_count": 2470,
+      "bytes": 137207,
+      "line_count": 2484,
       "path": "Plans/agent-rules-context.md",
-      "sha256": "64d60448dac0a023b529346f47bff671430f35b8ba26fe20f72985f21483a43e"
+      "sha256": "31e3f30ba930fb9b586555d32a554be37e37afc10f0b7f6a51d1deaf8db268b5"
     },
     {
       "bytes": 236800,
@@ -26,10 +26,10 @@
       "sha256": "a7df66759d4e40b8fc92a318a3fad4efe814c8a7220dc486f946850a931eb569"
     },
     {
-      "bytes": 298874,
-      "line_count": 4950,
+      "bytes": 302844,
+      "line_count": 4961,
       "path": "Plans/assistant-memory-subsystem.md",
-      "sha256": "bd576d4cf560c1353410920e8a6d3eb9c1c1ad09c9354a0e7a8719ffd76b89e2"
+      "sha256": "fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289"
     },
     {
       "bytes": 245858,
@@ -116,10 +116,10 @@
       "sha256": "8f62da9268c032d934f7e238b1b140250602c1791391670a904a2227e9af600d"
     },
     {
-      "bytes": 5024311,
+      "bytes": 5024964,
       "line_count": 57905,
       "path": "Plans/Contracts_V0.md",
-      "sha256": "f31fe539507a551354e4c0809452cf261047fdfd422316f389e4c603344b0aca"
+      "sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc"
     },
     {
       "bytes": 226826,
@@ -134,10 +134,10 @@
       "sha256": "59ff156cb3fc076e506f833e6100d34c2e8828cf53340a0c9169e8ac9b783981"
     },
     {
-      "bytes": 5713119,
-      "line_count": 63808,
+      "bytes": 5726112,
+      "line_count": 63935,
       "path": "Plans/Decision_Log.md",
-      "sha256": "4b43d89305c9499eeea5636d4e87b8d0b182c228087bc0ed44b53294a151269d"
+      "sha256": "89bf7136f2424a7315a719881282d5c16acff061976961db5637db0ac14bea9b"
     },
     {
       "bytes": 183062,
@@ -188,10 +188,10 @@
       "sha256": "174719e3fe043a9ad4ed2678913ac224cf4dbb671053257c4569b3e70be9faa2"
     },
     {
-      "bytes": 3624195,
-      "line_count": 54871,
+      "bytes": 3624224,
+      "line_count": 54827,
       "path": "Plans/FinalGUISpec.md",
-      "sha256": "c6c55eb92cc52d7147f93b5d07dd29e6b38e95ba8194f7e6e782ff8cc932eef8"
+      "sha256": "3dc13a76515dc668a8a69be7133fc26f4c2cc32c00d2bba364da7a35e69879e0"
     },
     {
       "bytes": 605085,
@@ -236,10 +236,10 @@
       "sha256": "459390e9235103074acbe528858e3ebb3aed895608f13756678ceb34bfb71f47"
     },
     {
-      "bytes": 154497,
+      "bytes": 154576,
       "line_count": 2298,
       "path": "Plans/GUI_Rebuild_Requirements_Checklist.md",
-      "sha256": "ef77d6a5fd1af588de375741a0a531c1d20b3510cab95821e02447a18a3a0f40"
+      "sha256": "fa54d28deacb313c7c1ca7c169f563d3e988a23831677867022cb7a8ebbb4b33"
     },
     {
       "bytes": 163863,
@@ -272,10 +272,10 @@
       "sha256": "2bb875b2721403c33269941a460ae1811636cf3b21b24368687209ea626b76a5"
     },
     {
-      "bytes": 400965,
+      "bytes": 401055,
       "line_count": 6915,
       "path": "Plans/Media_Generation_and_Capabilities.md",
-      "sha256": "d097dc922ab59781c1789becd4ad3ec38c2c91c810e1c48ee20ed2b23cd39597"
+      "sha256": "d4fba5ec78d4c5931c807fff3537e04b4fbb78db57eae96814a825406998e4d5"
     },
     {
       "bytes": 409009,
@@ -284,10 +284,10 @@
       "sha256": "419fadb04a7ecd8b7a500791324a901641eb5c703af7ee57f17f9a69e358d5ca"
     },
     {
-      "bytes": 594303,
-      "line_count": 10675,
+      "bytes": 598318,
+      "line_count": 10676,
       "path": "Plans/Models_System.md",
-      "sha256": "1473b017ecaf40f1d928f9419b28e8426a30bc2720c2b974d2471c7868c0521b"
+      "sha256": "922e051f067d033ca2dc80be47f7462ce49e585064f2001ab0e63251126ea040"
     },
     {
       "bytes": 358914,
@@ -332,10 +332,10 @@
       "sha256": "f1e61125d0fea62ee6dc85a0c67a875c0e6feff6f42ffafa1ca0b9eb18e48b7c"
     },
     {
-      "bytes": 2117494,
+      "bytes": 2120825,
       "line_count": 35290,
       "path": "Plans/orchestrator-subagent-integration.md",
-      "sha256": "242c686bf7ef6bca36294f0b5a2b7d77c6d5dc5ea69df7fd59458732b68a507c"
+      "sha256": "da1b5e1a81f80f9ac9b4a154ad4369cbcd80b6f96a759b099ba808f97efb105b"
     },
     {
       "bytes": 223787,
@@ -476,10 +476,10 @@
       "sha256": "550b98edad01fbb2794612660be390ed68426818a9d1ad3b70193f1bed87f845"
     },
     {
-      "bytes": 1651968,
+      "bytes": 1653061,
       "line_count": 19333,
       "path": "Plans/Section15_MVP_Promoted_Features_Spec.md",
-      "sha256": "99353ac63ed50aff8d14e4b7787cf016aa84695c424599552c60c0da79f20d67"
+      "sha256": "a2f912243432bd67a82cb30ddc6556b8a2aeed056b8b254e66eee6fe9bd9aeb6"
     },
     {
       "bytes": 273787,
@@ -488,10 +488,10 @@
       "sha256": "666151a981c7b196b7e506bcec9d5e43c7c076040549022ed385545737f66dc5"
     },
     {
-      "bytes": 532555,
+      "bytes": 532648,
       "line_count": 5883,
       "path": "Plans/Settings_System.md",
-      "sha256": "ec6801f0ab53471c198b6b029ec95ef53c9e7e1024b216e2b7367e4d2487cb9c"
+      "sha256": "21e331a5d42867370bc34ef4bafd192e62af2f50012943e6f22dab8bb1f5c375"
     },
     {
       "bytes": 364644,
@@ -530,16 +530,16 @@
       "sha256": "77cb5a8305f29942bdf0c81695764f4f51578189649d4dd30995c2858ad17d2a"
     },
     {
-      "bytes": 778141,
+      "bytes": 778981,
       "line_count": 14089,
       "path": "Plans/Tools.md",
-      "sha256": "49549c0771a51deaab00b327f6bff228f923ce79afbe2c6743de7be2f87f0cce"
+      "sha256": "96b2459874ec77144b97a79e435df9ed8885cd01640a240766633c0973f9b088"
     },
     {
-      "bytes": 1719896,
+      "bytes": 1721505,
       "line_count": 22213,
       "path": "Plans/UI_Command_Catalog.md",
-      "sha256": "58c008235472b55379b7eba95f78bfb2ef40f7e443522ea46702212497429d15"
+      "sha256": "d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29"
     },
     {
       "bytes": 298732,
@@ -578,9 +578,9 @@
       "sha256": "c2ddab928a242660ba6faa69d6e17ad63fd87a678f5114d0f0d903019c2a5798"
     }
   ],
-  "generated_at_utc": "2026-12-02T00:24:51Z",
-  "plans_manifest_sha256": "679077dcd78f65ad1d6479730c3e70c3d7935bba6b45280c93c1e8ed75be847e",
-  "run_id": "pds-20261202-005-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-02T08:36:36Z",
+  "plans_manifest_sha256": "614eb498c8e014d2201b97d6c8f4c5335c497cd64bf07fa5910ad43b71367b83",
+  "run_id": "pds-20261202-007-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
