@@ -64030,14 +64030,14 @@ canonical_text: |-
 
   What it supersedes: the exclusive wording of the OS-credential-store rule only. BRS-003's PortableSecretEnvelope contract, its RecoveryKeyRecord and ciphertext-integrity requirements, the ordinary placeholder restore path, and the S11 rule that no key, token, CLI-profile or pairing transfer rides Settings copies, Saved setups or Starters are unchanged; the backup plan needs no edit for this answer.
 
-  Affected units: AI-006 and INV-002 in Plans/Architecture_Invariants.md, DP-030 and PolicyRule: no_secrets_in_storage in Plans/Decision_Policy.md, G-018 and the Credential store entry in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, N2-069 in Plans/newtools.md, SP-066 and both store-scope tables in Plans/storage-plan.md, and BRS-003 as the owner of the exception in Plans/Backup_Restore_System.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
+  Affected units: AI-006 and INV-002 in Plans/Architecture_Invariants.md, DP-030 and PolicyRule: no_secrets_in_storage in Plans/Decision_Policy.md, G-018 and the Credential store entry in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, N2-069 in Plans/newtools.md, SP-048, SP-066 and both store-scope tables in Plans/storage-plan.md, and BRS-003 as the owner of the exception in Plans/Backup_Restore_System.md. Every ref is Plans/<Doc>.md:<line> at 8274dddfd040dac6ae98e029a5083a2e4f78507c.
 gui_related: true
 gui_classification_reason: The opt-in envelope, its selection and its recovery-key handling are visible restore and backup choices; nothing new appears.
 split_recommended: false
-depends_on: [BRS-003, AI-006, DP-030, G-018, N2-069, SP-066, SSYS-008]
+depends_on: [BRS-003, AI-006, DP-030, G-018, N2-069, SP-048, SP-066, SSYS-008]
 unblocks: []
 acceptance_criteria:
-- INV-002, AI-006, the no_secrets_in_storage rule, DP-030's canonical_text, negative constraint and acceptance criterion, the Credential store entry, G-018, SSYS-008, N2-069, SP-066 and both store-scope tables all keep the one-place rule and name the separately opted-in whole-server envelope as its only exception.
+- INV-002, AI-006, the no_secrets_in_storage rule, DP-030's canonical_text, negative constraint and acceptance criterion, the Credential store entry, G-018, SSYS-008, N2-069, SP-048, SP-066 and both store-scope tables all keep the one-place rule and name the separately opted-in whole-server envelope as its only exception.
 - The exception applies only to a whole-server backup and requires separate opt-in. A single project's backup cannot carry it, and an ordinary backup never creates it as a side effect.
 - BRS-003 is unchanged and remains the owner of the envelope contract.
 - No earlier Decision_Log entry is rewritten.
