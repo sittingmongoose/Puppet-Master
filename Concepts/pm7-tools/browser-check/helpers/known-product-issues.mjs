@@ -46,11 +46,13 @@ const jsonDetailMatches = (match, detail) => {
 	return pathsMatch(object, match.paths);
 };
 
+const readOffender = (line) => line.match(/^([^\s:]+): "([^"]*)" vs "([^"]*)" \(([^()]*)\)$/);
+
 const namingOffendersMatch = (match, detail) => {
 	const lines = String(detail ?? '').split('; ');
 	if (lines.length !== match.offenders.length) return false;
 	return lines.every((line, i) => {
-		const m = line.match(/^([^\s:]+): "([^"]*)" vs "([^"]*)" \(([^()]*)\)$/);
+		const m = readOffender(line);
 		if (!m) return false;
 		const want = match.offenders[i];
 		return m[1] === want.id && m[2] === want.accessibleName && m[3] === want.own && m[4] === want.why;
@@ -116,7 +118,15 @@ export function annotateKnownProductIssue(testName, rowName, detail, data) {
 	if (!hit) return detail;
 	const text = String(detail ?? '');
 	if (hit.status === 'known') return `known product issue, real-build list ${hit.entry}: ${text}`;
-	return `new failure: numbers differ from the known product issue in real-build list ${hit.entry} (expected ${hit.expected}): ${text}`;
+	// browser-check clips the summary at 500 characters and saves the original detail separately.
+	const names = hit.issue.match?.type === 'naming-offenders'
+		? text.split('; ').map((line) => {
+			const match = readOffender(line);
+			return match ? `${match[1]} (${match[3]})` : line.match(/^[^\s:]+(?=: )/)?.[0];
+		}).filter(Boolean)
+		: [];
+	const offenders = names.length ? ` [${names.join(', ')}]` : '';
+	return `new failure: numbers differ from the known product issue in real-build list ${hit.entry}${offenders} (expected ${hit.expected}): ${text}`;
 }
 
 export function wrapKnownProductIssueRecords(t, data) {

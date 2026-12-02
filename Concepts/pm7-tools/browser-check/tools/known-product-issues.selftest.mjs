@@ -103,3 +103,13 @@ test('unexpected detail keys and unrecorded rest-vs-pin counts classify as new',
 		assert.equal(classifyKnownProductIssue(glassTest, row, changed).status, 'new', changed);
 	}
 });
+
+test('a new Models failure puts all four offender names before the 500-character summary clip', () => {
+	const changed = modelsDetail.replace('vs "Randomness"', 'vs "Randomness control"');
+	const detail = annotateKnownProductIssue(modelsTest, modelsRow, changed);
+	const summary = detail.replace(/\s+/g, ' ').trim().slice(0, 499);
+	assert.ok(summary.startsWith('new failure:'));
+	assert.match(summary, /ai\.models\.max-payload-size.*Largest request/);
+	assert.ok(detail.length > 500, 'browser-check saves the full detail alongside the summary');
+	assert.ok(detail.endsWith(changed), 'the detail file keeps every original offender and reason');
+});
