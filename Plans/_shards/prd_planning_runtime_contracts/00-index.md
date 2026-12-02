@@ -1,12 +1,12 @@
 # Shard Index: Plans/prd_planning_runtime_contracts.json
 
-Generated: 2026-11-25T04:15:00Z
+Generated: 2026-12-02T05:28:20Z
 
-Source SHA256: `3ceaab16ce59b5f67e2c401dfcbe79fc6cc192ff4ded06a23848609450e255c3`
+Source SHA256: `932703035fd0a146272ca397e7bc405b0dd544141fb8f1a74dc7a2b5ec51cab8`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Lines 1-200](001-lines-1-200.md) L1-L200 `e0e2fff2b89a4873ee9348f67f8fd6c587d6d4c3c5dab8659bc972a3542ecdfb`
-- [002 - Lines 201-238](002-lines-201-238.md) L201-L238 `2bd515d7568be0c6a057b687cf4669c653fbae84069f8496673af2bf6de03770`
+- [001 - Lines 1-200](001-lines-1-200.md) L1-L200 `737e63f02c18c653cc533d2ff2112fc9bb7f775a3e9cf01926d0eb84500088c5`
+- [002 - Lines 201-238](002-lines-201-238.md) L201-L238 `abd16640dace6a6255c5d051386cd9ab474f08ce052e796c2b0c489588595458`
