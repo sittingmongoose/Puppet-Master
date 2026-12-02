@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27956,
+    "depends_on_edge_count": 27958,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31194,
-    "node_count": 9645,
+    "edge_count": 31196,
+    "node_count": 9644,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T05:22:22Z",
+  "generated_at_utc": "2026-12-02T06:14:32Z",
   "gui_related_units": {
     "count": 3951,
     "units": [
@@ -6732,8 +6732,8 @@
         "source_location": {
           "heading": "CRAU-002 - Document Scope And Owner Boundaries",
           "heading_level": 3,
-          "heading_line": 977,
-          "line": 979,
+          "heading_line": 978,
+          "line": 980,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6743,8 +6743,8 @@
         "source_location": {
           "heading": "CRAU-003 - First-Class Container Workflow Goals",
           "heading_level": 3,
-          "heading_line": 1034,
-          "line": 1036,
+          "heading_line": 1035,
+          "line": 1037,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6754,8 +6754,8 @@
         "source_location": {
           "heading": "CRAU-004 - Containers And Registry Runtime Settings",
           "heading_level": 3,
-          "heading_line": 1087,
-          "line": 1089,
+          "heading_line": 1088,
+          "line": 1090,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6765,8 +6765,8 @@
         "source_location": {
           "heading": "CRAU-005 - DockerHub Auth And Repository Settings",
           "heading_level": 3,
-          "heading_line": 1138,
-          "line": 1140,
+          "heading_line": 1139,
+          "line": 1141,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6776,8 +6776,8 @@
         "source_location": {
           "heading": "CRAU-006 - Unraid Visibility And Maintainer Profile Settings",
           "heading_level": 3,
-          "heading_line": 1216,
-          "line": 1218,
+          "heading_line": 1217,
+          "line": 1219,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6787,8 +6787,8 @@
         "source_location": {
           "heading": "CRAU-007 - Docker Manager Surface Identity And Subviews",
           "heading_level": 3,
-          "heading_line": 1276,
-          "line": 1278,
+          "heading_line": 1277,
+          "line": 1279,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6798,8 +6798,8 @@
         "source_location": {
           "heading": "CRAU-008 - Docker Manager Surface Rules And Management Baseline",
           "heading_level": 3,
-          "heading_line": 1342,
-          "line": 1344,
+          "heading_line": 1343,
+          "line": 1345,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6809,8 +6809,8 @@
         "source_location": {
           "heading": "CRAU-009 - Unified Asset Explorer And Panel State",
           "heading_level": 3,
-          "heading_line": 1402,
-          "line": 1404,
+          "heading_line": 1403,
+          "line": 1405,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6820,8 +6820,8 @@
         "source_location": {
           "heading": "CRAU-011 - Build Bake And Compose Scenario Contracts",
           "heading_level": 3,
-          "heading_line": 1503,
-          "line": 1505,
+          "heading_line": 1504,
+          "line": 1506,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6831,8 +6831,8 @@
         "source_location": {
           "heading": "CRAU-012 - Registry Promotion And Publish Chain Lineage",
           "heading_level": 3,
-          "heading_line": 1562,
-          "line": 1564,
+          "heading_line": 1563,
+          "line": 1565,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6842,8 +6842,8 @@
         "source_location": {
           "heading": "CRAU-013 - Container Access Drift And Cleanup Safeguards",
           "heading_level": 3,
-          "heading_line": 1621,
-          "line": 1623,
+          "heading_line": 1622,
+          "line": 1624,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6853,8 +6853,8 @@
         "source_location": {
           "heading": "CRAU-014 - Project-Focused Kubernetes Operations",
           "heading_level": 3,
-          "heading_line": 1682,
-          "line": 1684,
+          "heading_line": 1683,
+          "line": 1685,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6864,8 +6864,8 @@
         "source_location": {
           "heading": "CRAU-015 - Receipts Routes Blocked State And Governance",
           "heading_level": 3,
-          "heading_line": 1738,
-          "line": 1740,
+          "heading_line": 1739,
+          "line": 1741,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6875,8 +6875,8 @@
         "source_location": {
           "heading": "CRAU-018 - Lane Package Effective Identity Disclosure",
           "heading_level": 3,
-          "heading_line": 1918,
-          "line": 1920,
+          "heading_line": 1919,
+          "line": 1921,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6886,8 +6886,8 @@
         "source_location": {
           "heading": "CRAU-020 - Compatibility Labels And Remote-First Boundaries",
           "heading_level": 3,
-          "heading_line": 2033,
-          "line": 2035,
+          "heading_line": 2034,
+          "line": 2036,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6897,8 +6897,8 @@
         "source_location": {
           "heading": "CRAU-021 - Identity Drift Indeterminate Outcomes And Row Actions",
           "heading_level": 3,
-          "heading_line": 2095,
-          "line": 2097,
+          "heading_line": 2096,
+          "line": 2098,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6908,8 +6908,8 @@
         "source_location": {
           "heading": "CRAU-022 - Lifecycle Detection And Legacy Navigation",
           "heading_level": 3,
-          "heading_line": 2157,
-          "line": 2159,
+          "heading_line": 2158,
+          "line": 2160,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6919,8 +6919,8 @@
         "source_location": {
           "heading": "CRAU-023 - Registry Lifecycle Command Families And Help Terms",
           "heading_level": 3,
-          "heading_line": 2220,
-          "line": 2222,
+          "heading_line": 2221,
+          "line": 2223,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6930,8 +6930,8 @@
         "source_location": {
           "heading": "CRAU-026 - DockerHub Authentication Inputs UX",
           "heading_level": 3,
-          "heading_line": 2393,
-          "line": 2395,
+          "heading_line": 2394,
+          "line": 2396,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6941,8 +6941,8 @@
         "source_location": {
           "heading": "CRAU-027 - Browser Login Events And Auth Expiry",
           "heading_level": 3,
-          "heading_line": 2440,
-          "line": 2442,
+          "heading_line": 2441,
+          "line": 2443,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6952,8 +6952,8 @@
         "source_location": {
           "heading": "CRAU-028 - Credential Storage Scope And Secret Boundary",
           "heading_level": 3,
-          "heading_line": 2503,
-          "line": 2505,
+          "heading_line": 2504,
+          "line": 2506,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6963,8 +6963,8 @@
         "source_location": {
           "heading": "CRAU-029 - Effective DockerHub Capability Model",
           "heading_level": 3,
-          "heading_line": 2564,
-          "line": 2566,
+          "heading_line": 2565,
+          "line": 2567,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6974,8 +6974,8 @@
         "source_location": {
           "heading": "CRAU-030 - DockerHub Repository Selection And API Boundary",
           "heading_level": 3,
-          "heading_line": 2633,
-          "line": 2635,
+          "heading_line": 2634,
+          "line": 2636,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6985,8 +6985,8 @@
         "source_location": {
           "heading": "CRAU-031 - Protected Missing Repository Creation",
           "heading_level": 3,
-          "heading_line": 2702,
-          "line": 2704,
+          "heading_line": 2703,
+          "line": 2705,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -6996,8 +6996,8 @@
         "source_location": {
           "heading": "CRAU-033 - Build Result Surfacing Contract",
           "heading_level": 3,
-          "heading_line": 2832,
-          "line": 2834,
+          "heading_line": 2833,
+          "line": 2835,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7007,8 +7007,8 @@
         "source_location": {
           "heading": "CRAU-034 - Run Preview Control Actions",
           "heading_level": 3,
-          "heading_line": 2877,
-          "line": 2879,
+          "heading_line": 2878,
+          "line": 2880,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7018,8 +7018,8 @@
         "source_location": {
           "heading": "CRAU-035 - Runtime Access URL Resolution",
           "heading_level": 3,
-          "heading_line": 2921,
-          "line": 2923,
+          "heading_line": 2922,
+          "line": 2924,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7029,8 +7029,8 @@
         "source_location": {
           "heading": "CRAU-036 - Runtime Stream Port Forward And Crash Gap Continuity",
           "heading_level": 3,
-          "heading_line": 2968,
-          "line": 2970,
+          "heading_line": 2969,
+          "line": 2971,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7040,8 +7040,8 @@
         "source_location": {
           "heading": "CRAU-037 - Runtime Alert Ownership And Trust Continuity",
           "heading_level": 3,
-          "heading_line": 3020,
-          "line": 3022,
+          "heading_line": 3021,
+          "line": 3023,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7051,8 +7051,8 @@
         "source_location": {
           "heading": "CRAU-038 - Enterprise Registry And Kubernetes Host Policy",
           "heading_level": 3,
-          "heading_line": 3077,
-          "line": 3079,
+          "heading_line": 3078,
+          "line": 3080,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7062,8 +7062,8 @@
         "source_location": {
           "heading": "CRAU-040 - Kubernetes Enablement And Doctor Checks",
           "heading_level": 3,
-          "heading_line": 3189,
-          "line": 3191,
+          "heading_line": 3190,
+          "line": 3192,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7073,8 +7073,8 @@
         "source_location": {
           "heading": "CRAU-043 - Publish Execution Approval And Blocked Outcome Contract",
           "heading_level": 3,
-          "heading_line": 3351,
-          "line": 3353,
+          "heading_line": 3352,
+          "line": 3354,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7084,8 +7084,8 @@
         "source_location": {
           "heading": "CRAU-044 - Missing Repository Push Resume",
           "heading_level": 3,
-          "heading_line": 3416,
-          "line": 3418,
+          "heading_line": 3417,
+          "line": 3419,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7095,8 +7095,8 @@
         "source_location": {
           "heading": "CRAU-045 - Auto Push Approval Gate",
           "heading_level": 3,
-          "heading_line": 3483,
-          "line": 3485,
+          "heading_line": 3484,
+          "line": 3486,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7106,8 +7106,8 @@
         "source_location": {
           "heading": "CRAU-048 - Post Publish Unraid Follow On Sequence",
           "heading_level": 3,
-          "heading_line": 3655,
-          "line": 3657,
+          "heading_line": 3656,
+          "line": 3658,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7117,8 +7117,8 @@
         "source_location": {
           "heading": "CRAU-049 - Managed Unraid Artifact Classes",
           "heading_level": 3,
-          "heading_line": 3702,
-          "line": 3704,
+          "heading_line": 3703,
+          "line": 3705,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7128,8 +7128,8 @@
         "source_location": {
           "heading": "CRAU-051 - Application Template Round Trip Contract",
           "heading_level": 3,
-          "heading_line": 3797,
-          "line": 3799,
+          "heading_line": 3798,
+          "line": 3800,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7139,8 +7139,8 @@
         "source_location": {
           "heading": "CRAU-052 - ca_profile Editability And Round Trip Contract",
           "heading_level": 3,
-          "heading_line": 3844,
-          "line": 3846,
+          "heading_line": 3845,
+          "line": 3847,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7150,8 +7150,8 @@
         "source_location": {
           "heading": "CRAU-053 - Template Review Gate And needs_review State",
           "heading_level": 3,
-          "heading_line": 3897,
-          "line": 3899,
+          "heading_line": 3898,
+          "line": 3900,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7161,8 +7161,8 @@
         "source_location": {
           "heading": "CRAU-054 - Application Template XML Root And Passthrough Emission",
           "heading_level": 3,
-          "heading_line": 3948,
-          "line": 3950,
+          "heading_line": 3949,
+          "line": 3951,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7172,8 +7172,8 @@
         "source_location": {
           "heading": "CRAU-055 - Config XML Mapping And Review Fallback",
           "heading_level": 3,
-          "heading_line": 4005,
-          "line": 4007,
+          "heading_line": 4006,
+          "line": 4008,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7183,8 +7183,8 @@
         "source_location": {
           "heading": "CRAU-056 - Known XML Field Registry",
           "heading_level": 3,
-          "heading_line": 4061,
-          "line": 4063,
+          "heading_line": 4062,
+          "line": 4064,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7194,8 +7194,8 @@
         "source_location": {
           "heading": "CRAU-058 - Distribution Target Rationale And Local Result UX",
           "heading_level": 3,
-          "heading_line": 4167,
-          "line": 4169,
+          "heading_line": 4168,
+          "line": 4170,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7205,8 +7205,8 @@
         "source_location": {
           "heading": "CRAU-059 - Default Unraid Generation Toggle",
           "heading_level": 3,
-          "heading_line": 4219,
-          "line": 4221,
+          "heading_line": 4220,
+          "line": 4222,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7216,8 +7216,8 @@
         "source_location": {
           "heading": "CRAU-062 - Existing Template Repo Validation",
           "heading_level": 3,
-          "heading_line": 4354,
-          "line": 4356,
+          "heading_line": 4355,
+          "line": 4357,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7227,8 +7227,8 @@
         "source_location": {
           "heading": "CRAU-063 - Template Repo Status State Model",
           "heading_level": 3,
-          "heading_line": 4399,
-          "line": 4401,
+          "heading_line": 4400,
+          "line": 4402,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7238,8 +7238,8 @@
         "source_location": {
           "heading": "CRAU-064 - Template Repo Review Transition Rules",
           "heading_level": 3,
-          "heading_line": 4455,
-          "line": 4457,
+          "heading_line": 4456,
+          "line": 4458,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7249,8 +7249,8 @@
         "source_location": {
           "heading": "CRAU-065 - Auto Commit Containment And Repo Review Gate",
           "heading_level": 3,
-          "heading_line": 4502,
-          "line": 4504,
+          "heading_line": 4503,
+          "line": 4505,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7260,8 +7260,8 @@
         "source_location": {
           "heading": "CRAU-066 - Commit Push Status And Retry Transitions",
           "heading_level": 3,
-          "heading_line": 4552,
-          "line": 4554,
+          "heading_line": 4554,
+          "line": 4556,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7271,8 +7271,8 @@
         "source_location": {
           "heading": "CRAU-068 - Template Repo Setup Choices And Repo Shape",
           "heading_level": 3,
-          "heading_line": 4648,
-          "line": 4650,
+          "heading_line": 4652,
+          "line": 4654,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7282,8 +7282,8 @@
         "source_location": {
           "heading": "CRAU-069 - Template Repo Layout And Maintainer Slug Defaults",
           "heading_level": 3,
-          "heading_line": 4692,
-          "line": 4694,
+          "heading_line": 4696,
+          "line": 4698,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7293,8 +7293,8 @@
         "source_location": {
           "heading": "CRAU-070 - Template Repo Commit Push Defaults And Status UX",
           "heading_level": 3,
-          "heading_line": 4739,
-          "line": 4741,
+          "heading_line": 4743,
+          "line": 4745,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7304,8 +7304,8 @@
         "source_location": {
           "heading": "CRAU-071 - ca_profile Generation Scope And Editability",
           "heading_level": 3,
-          "heading_line": 4784,
-          "line": 4786,
+          "heading_line": 4789,
+          "line": 4791,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7315,8 +7315,8 @@
         "source_location": {
           "heading": "CRAU-072 - ca_profile Image Handling And Public Metadata Reminder",
           "heading_level": 3,
-          "heading_line": 4833,
-          "line": 4835,
+          "heading_line": 4838,
+          "line": 4840,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7326,8 +7326,8 @@
         "source_location": {
           "heading": "CRAU-073 - Docker Manager Scope Split And Migration Alias State",
           "heading_level": 3,
-          "heading_line": 4880,
-          "line": 4882,
+          "heading_line": 4885,
+          "line": 4887,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7337,8 +7337,8 @@
         "source_location": {
           "heading": "CRAU-074 - Implementation State Inventory And Blocked Outcome State",
           "heading_level": 3,
-          "heading_line": 4934,
-          "line": 4936,
+          "heading_line": 4939,
+          "line": 4941,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7348,8 +7348,8 @@
         "source_location": {
           "heading": "CRAU-075 - Orchestrator Vocabulary Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 4985,
-          "line": 4987,
+          "heading_line": 4990,
+          "line": 4992,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7359,8 +7359,8 @@
         "source_location": {
           "heading": "CRAU-076 - Hard Gate And Action-Specific Confirmation Boundary",
           "heading_level": 3,
-          "heading_line": 5039,
-          "line": 5041,
+          "heading_line": 5044,
+          "line": 5046,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7370,8 +7370,8 @@
         "source_location": {
           "heading": "CRAU-077 - Requested Effective Execution Identity Disclosure",
           "heading_level": 3,
-          "heading_line": 5098,
-          "line": 5100,
+          "heading_line": 5103,
+          "line": 5105,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7381,8 +7381,8 @@
         "source_location": {
           "heading": "CRAU-078 - Runtime Projection Scope And Stale Key Disposition",
           "heading_level": 3,
-          "heading_line": 5148,
-          "line": 5150,
+          "heading_line": 5153,
+          "line": 5155,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7392,8 +7392,8 @@
         "source_location": {
           "heading": "CRAU-079 - Route Activation Cross-Surface SCM And Display Labels",
           "heading_level": 3,
-          "heading_line": 5202,
-          "line": 5204,
+          "heading_line": 5207,
+          "line": 5209,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7403,8 +7403,8 @@
         "source_location": {
           "heading": "CRAU-080 - Canonical Help Semantics And Runtime Recovery Vocabulary",
           "heading_level": 3,
-          "heading_line": 5260,
-          "line": 5262,
+          "heading_line": 5265,
+          "line": 5267,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7414,8 +7414,8 @@
         "source_location": {
           "heading": "CRAU-081 - Docker Unraid Safety Constraints",
           "heading_level": 3,
-          "heading_line": 5313,
-          "line": 5315,
+          "heading_line": 5318,
+          "line": 5320,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7425,8 +7425,8 @@
         "source_location": {
           "heading": "CRAU-082 - Initial Non Goals And Review Bounds",
           "heading_level": 3,
-          "heading_line": 5383,
-          "line": 5385,
+          "heading_line": 5388,
+          "line": 5390,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7436,8 +7436,8 @@
         "source_location": {
           "heading": "CRAU-083 - End To End Acceptance Criteria Overlay",
           "heading_level": 3,
-          "heading_line": 5428,
-          "line": 5430,
+          "heading_line": 5433,
+          "line": 5435,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7447,8 +7447,8 @@
         "source_location": {
           "heading": "CRAU-084 - Remote Side Effect Blocked Payload Normalization",
           "heading_level": 3,
-          "heading_line": 5494,
-          "line": 5496,
+          "heading_line": 5499,
+          "line": 5501,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7458,8 +7458,8 @@
         "source_location": {
           "heading": "CRAU-086 - Registry Promotion Operation Contract",
           "heading_level": 3,
-          "heading_line": 5613,
-          "line": 5615,
+          "heading_line": 5618,
+          "line": 5620,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7469,8 +7469,8 @@
         "source_location": {
           "heading": "CRAU-087 - Drift Detection Operation Contract",
           "heading_level": 3,
-          "heading_line": 5652,
-          "line": 5654,
+          "heading_line": 5657,
+          "line": 5659,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7480,8 +7480,8 @@
         "source_location": {
           "heading": "CRAU-088 - Access Intelligence Operation Contract",
           "heading_level": 3,
-          "heading_line": 5696,
-          "line": 5698,
+          "heading_line": 5701,
+          "line": 5703,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7491,8 +7491,8 @@
         "source_location": {
           "heading": "CRAU-089 - Project-Focused Kubernetes Deep Linkage Contract",
           "heading_level": 3,
-          "heading_line": 5741,
-          "line": 5743,
+          "heading_line": 5746,
+          "line": 5748,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7502,8 +7502,8 @@
         "source_location": {
           "heading": "CRAU-092 - Docker/Hosts Routed Detail Destination Boundary",
           "heading_level": 3,
-          "heading_line": 5961,
-          "line": 5963,
+          "heading_line": 5966,
+          "line": 5968,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7513,8 +7513,8 @@
         "source_location": {
           "heading": "CRAU-093 - Compose File Editing Handoff Canon",
           "heading_level": 3,
-          "heading_line": 6127,
-          "line": 6129,
+          "heading_line": 6132,
+          "line": 6134,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7524,8 +7524,8 @@
         "source_location": {
           "heading": "CRAU-094 - Docker/Hosts Compose Subview Successor",
           "heading_level": 3,
-          "heading_line": 6187,
-          "line": 6189,
+          "heading_line": 6192,
+          "line": 6194,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7535,8 +7535,8 @@
         "source_location": {
           "heading": "CRAU-097 - Template-Repo Status Model Adjudication",
           "heading_level": 3,
-          "heading_line": 6355,
-          "line": 6357,
+          "heading_line": 6360,
+          "line": 6362,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7546,8 +7546,8 @@
         "source_location": {
           "heading": "CRAU-098 - Docker Manager Six-Tab And Expander Presentation Consumption",
           "heading_level": 3,
-          "heading_line": 6419,
-          "line": 6421,
+          "heading_line": 6426,
+          "line": 6428,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7557,8 +7557,8 @@
         "source_location": {
           "heading": "CRAU-099 - Daemon Unreachable Diagnosis States Per Context",
           "heading_level": 3,
-          "heading_line": 6488,
-          "line": 6490,
+          "heading_line": 6495,
+          "line": 6497,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7568,8 +7568,8 @@
         "source_location": {
           "heading": "CRAU-104 - Mode-Aware Publication And Build-Granted Deployment",
           "heading_level": 3,
-          "heading_line": 6885,
-          "line": 6887,
+          "heading_line": 6892,
+          "line": 6894,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7579,8 +7579,8 @@
         "source_location": {
           "heading": "CRAU-115 - Docker Registry Kubernetes Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 6988,
-          "line": 6990,
+          "heading_line": 6995,
+          "line": 6997,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -7590,8 +7590,8 @@
         "source_location": {
           "heading": "CRAU-116 - Docker Hosts Run And Container Open Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 9227,
-          "line": 9229,
+          "heading_line": 9234,
+          "line": 9236,
           "path": "Plans/Containers_Registry_and_Unraid.md"
         }
       },
@@ -12683,8 +12683,8 @@
         "source_location": {
           "heading": "DL-2610 - C-CENSUS: a project is described with the doing-words, and the summary-words retire",
           "heading_level": 3,
-          "heading_line": 64088,
-          "line": 64090,
+          "heading_line": 64089,
+          "line": 64091,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -12694,8 +12694,8 @@
         "source_location": {
           "heading": "DL-2611 - C-CENSUS: a template that needs review is recorded in the local copy, and only the publish waits",
           "heading_level": 3,
-          "heading_line": 64175,
-          "line": 64177,
+          "heading_line": 64178,
+          "line": 64180,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -13387,8 +13387,8 @@
         "source_location": {
           "heading": "DP-033 - Pre-Execution Clarification And Start-Run Block",
           "heading_level": 3,
-          "heading_line": 2214,
-          "line": 2216,
+          "heading_line": 2215,
+          "line": 2217,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13398,8 +13398,8 @@
         "source_location": {
           "heading": "DP-038 - Projection-Sensitive Mutation Guard",
           "heading_level": 3,
-          "heading_line": 2459,
-          "line": 2461,
+          "heading_line": 2460,
+          "line": 2462,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13409,8 +13409,8 @@
         "source_location": {
           "heading": "DP-039 - Auth Action Lifecycle Provider Pressure And Config Ownership",
           "heading_level": 3,
-          "heading_line": 2508,
-          "line": 2510,
+          "heading_line": 2509,
+          "line": 2511,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13420,8 +13420,8 @@
         "source_location": {
           "heading": "DP-040 - Question Routing Approval UX And Runtime Display Defaults",
           "heading_level": 3,
-          "heading_line": 2560,
-          "line": 2562,
+          "heading_line": 2561,
+          "line": 2563,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13431,8 +13431,8 @@
         "source_location": {
           "heading": "DP-041 - Debug Context And Reopen Blocking",
           "heading_level": 3,
-          "heading_line": 2611,
-          "line": 2613,
+          "heading_line": 2612,
+          "line": 2614,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13442,8 +13442,8 @@
         "source_location": {
           "heading": "DP-053 - Source Control Recovery CTA Effects",
           "heading_level": 3,
-          "heading_line": 3137,
-          "line": 3139,
+          "heading_line": 3138,
+          "line": 3140,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13453,8 +13453,8 @@
         "source_location": {
           "heading": "DP-055 - GitHub Actions Recovery CTA Effect",
           "heading_level": 3,
-          "heading_line": 3214,
-          "line": 3216,
+          "heading_line": 3215,
+          "line": 3217,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13464,8 +13464,8 @@
         "source_location": {
           "heading": "DP-057 - Docker Manager Kubernetes CTA Effect",
           "heading_level": 3,
-          "heading_line": 3297,
-          "line": 3299,
+          "heading_line": 3298,
+          "line": 3300,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -13475,8 +13475,8 @@
         "source_location": {
           "heading": "DP-064 - Planning Wizard Clarification-Round Limits",
           "heading_level": 3,
-          "heading_line": 3696,
-          "line": 3698,
+          "heading_line": 3697,
+          "line": 3699,
           "path": "Plans/Decision_Policy.md"
         }
       },
@@ -15015,8 +15015,8 @@
         "source_location": {
           "heading": "F2-003 - DRY Implementation Compliance",
           "heading_level": 3,
-          "heading_line": 3003,
-          "line": 3005,
+          "heading_line": 2940,
+          "line": 2942,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15026,8 +15026,8 @@
         "source_location": {
           "heading": "F2-008 - Projection Trust And Hostability Context",
           "heading_level": 3,
-          "heading_line": 3291,
-          "line": 3293,
+          "heading_line": 3228,
+          "line": 3230,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15037,8 +15037,8 @@
         "source_location": {
           "heading": "F2-016 - Effective Runtime Configuration Rendering",
           "heading_level": 3,
-          "heading_line": 3753,
-          "line": 3755,
+          "heading_line": 3690,
+          "line": 3692,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15048,8 +15048,8 @@
         "source_location": {
           "heading": "F2-020 - Account Instruction Runtime Override Policy",
           "heading_level": 3,
-          "heading_line": 3969,
-          "line": 3971,
+          "heading_line": 3906,
+          "line": 3908,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15059,8 +15059,8 @@
         "source_location": {
           "heading": "F2-035 - Backward Compatible FileSafe Config Keys And GUI Labels",
           "heading_level": 3,
-          "heading_line": 4821,
-          "line": 4823,
+          "heading_line": 4758,
+          "line": 4760,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15070,8 +15070,8 @@
         "source_location": {
           "heading": "F2-053 - Unified FileSafe YAML And GUI Toggle Surface",
           "heading_level": 3,
-          "heading_line": 5805,
-          "line": 5807,
+          "heading_line": 5745,
+          "line": 5747,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15081,8 +15081,8 @@
         "source_location": {
           "heading": "F2-065 - FileSafe Settings Configuration Checklist",
           "heading_level": 3,
-          "heading_line": 6500,
-          "line": 6502,
+          "heading_line": 6440,
+          "line": 6442,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15092,8 +15092,8 @@
         "source_location": {
           "heading": "F2-072 - YOLO FileSafe Visible State And Explicit Override Surface",
           "heading_level": 3,
-          "heading_line": 6916,
-          "line": 6918,
+          "heading_line": 6856,
+          "line": 6858,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15103,8 +15103,8 @@
         "source_location": {
           "heading": "F2-091 - Assistant Chat Context Display Consumer Boundary",
           "heading_level": 3,
-          "heading_line": 8019,
-          "line": 8021,
+          "heading_line": 7959,
+          "line": 7961,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15114,8 +15114,8 @@
         "source_location": {
           "heading": "F2-106 - Attachment Gate Persistence And Visible Recovery",
           "heading_level": 3,
-          "heading_line": 8888,
-          "line": 8890,
+          "heading_line": 8829,
+          "line": 8831,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15125,8 +15125,8 @@
         "source_location": {
           "heading": "F2-121 - FileSafe GUI Single Entry Toggle Surface",
           "heading_level": 3,
-          "heading_line": 9736,
-          "line": 9738,
+          "heading_line": 9677,
+          "line": 9679,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15136,8 +15136,8 @@
         "source_location": {
           "heading": "F2-122 - Assistant Approved Commands UX And Settings List",
           "heading_level": 3,
-          "heading_line": 9802,
-          "line": 9804,
+          "heading_line": 9743,
+          "line": 9745,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15147,8 +15147,8 @@
         "source_location": {
           "heading": "F2-132 - FinalGUISpec Authority And Advanced Card Placement",
           "heading_level": 3,
-          "heading_line": 10393,
-          "line": 10395,
+          "heading_line": 10339,
+          "line": 10341,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15158,8 +15158,8 @@
         "source_location": {
           "heading": "F2-133 - FileSafe Advanced Card Controls And Tooltip Keys",
           "heading_level": 3,
-          "heading_line": 10453,
-          "line": 10455,
+          "heading_line": 10399,
+          "line": 10401,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15169,8 +15169,8 @@
         "source_location": {
           "heading": "F2-135 - Assistant Chat YOLO Approval And Terminal Block Output",
           "heading_level": 3,
-          "heading_line": 10576,
-          "line": 10578,
+          "heading_line": 10522,
+          "line": 10524,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15180,8 +15180,8 @@
         "source_location": {
           "heading": "F2-136 - Dashboard Status And FileSafe Message Flow",
           "heading_level": 3,
-          "heading_line": 10641,
-          "line": 10643,
+          "heading_line": 10587,
+          "line": 10589,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15191,8 +15191,8 @@
         "source_location": {
           "heading": "F2-147 - Config Wiring Gap Closure",
           "heading_level": 3,
-          "heading_line": 11276,
-          "line": 11278,
+          "heading_line": 11222,
+          "line": 11224,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15202,8 +15202,8 @@
         "source_location": {
           "heading": "F2-158 - FileSafe Metrics Dashboard Projection",
           "heading_level": 3,
-          "heading_line": 11834,
-          "line": 11836,
+          "heading_line": 11780,
+          "line": 11782,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15213,8 +15213,8 @@
         "source_location": {
           "heading": "F2-165 - GUI Config And Derived Event Projection Checklist",
           "heading_level": 3,
-          "heading_line": 12206,
-          "line": 12208,
+          "heading_line": 12152,
+          "line": 12154,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15224,8 +15224,8 @@
         "source_location": {
           "heading": "F2-167 - Phase 2 Config Wiring And Advanced GUI Sequence",
           "heading_level": 3,
-          "heading_line": 12317,
-          "line": 12319,
+          "heading_line": 12263,
+          "line": 12265,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15235,8 +15235,8 @@
         "source_location": {
           "heading": "F2-168 - Phase 3 Assistant Chat YOLO Recovery Sequence",
           "heading_level": 3,
-          "heading_line": 12372,
-          "line": 12374,
+          "heading_line": 12318,
+          "line": 12320,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15246,8 +15246,8 @@
         "source_location": {
           "heading": "F2-173 - Recovery Command Normalization And UI Projection",
           "heading_level": 3,
-          "heading_line": 12636,
-          "line": 12638,
+          "heading_line": 12582,
+          "line": 12584,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15257,8 +15257,8 @@
         "source_location": {
           "heading": "F2-175 - Nonblocking Pressure And Bulk Recovery Preview Constraints",
           "heading_level": 3,
-          "heading_line": 12742,
-          "line": 12744,
+          "heading_line": 12688,
+          "line": 12690,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15268,8 +15268,8 @@
         "source_location": {
           "heading": "F2-192 - Vision Bridge Image Source Safety",
           "heading_level": 3,
-          "heading_line": 13767,
-          "line": 13769,
+          "heading_line": 13713,
+          "line": 13715,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15279,8 +15279,8 @@
         "source_location": {
           "heading": "F2-195 - P1-SECURITY-CREDENTIAL-LOGGING",
           "heading_level": 3,
-          "heading_line": 14030,
-          "line": 14032,
+          "heading_line": 13976,
+          "line": 13978,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15290,8 +15290,8 @@
         "source_location": {
           "heading": "F2-197 - P0-LOG-REDACTION-BEFORE-WRITE",
           "heading_level": 3,
-          "heading_line": 14202,
-          "line": 14204,
+          "heading_line": 14148,
+          "line": 14150,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15301,8 +15301,8 @@
         "source_location": {
           "heading": "F2-198 - filesystem_boundary_regressions",
           "heading_level": 3,
-          "heading_line": 14296,
-          "line": 14298,
+          "heading_line": 14242,
+          "line": 14244,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15312,8 +15312,8 @@
         "source_location": {
           "heading": "F2-205 - Trash-First File Manager Delete Decision",
           "heading_level": 3,
-          "heading_line": 14810,
-          "line": 14812,
+          "heading_line": 14756,
+          "line": 14758,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -15323,8 +15323,8 @@
         "source_location": {
           "heading": "F2-206 - File Manager Rail Blocked-Episode Consumption",
           "heading_level": 3,
-          "heading_line": 14870,
-          "line": 14872,
+          "heading_line": 14816,
+          "line": 14818,
           "path": "Plans/FileSafe.md"
         }
       },
@@ -43485,13 +43485,13 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9645,
+  "plan_unit_count": 9644,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
       "high": 4950,
       "low": 13,
       "medium": 44,
-      "standard": 4638
+      "standard": 4637
     },
     "risk_class_counts": {
       "a11y_regression": 1,
@@ -44942,7 +44942,7 @@
       "filesafe_block_ui_drift": 1,
       "filesafe_blocked_surface_drift": 1,
       "filesafe_delete_reversibility_overclaim": 1,
-      "filesafe_drift": 181,
+      "filesafe_drift": 180,
       "filesafe_event_payload_drift": 1,
       "filesafe_fail_closed_security_regression": 1,
       "filesafe_fail_open_regression": 1,
@@ -47762,7 +47762,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9362,
+      "accepted": 9361,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47835,7 +47835,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6128,
+      "requirement": 6127,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -48164,7 +48164,7 @@
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "70ecf88fdf9f12820a4b02a915de605dc2f228a242c4d5b0e4951ad101fd90dd"
+        "recomputed_sha256": "b10ada79da99fd85af633a824aefba38c988f8cf8e1a29c9a4ff6f478f033687"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48311,6 +48311,6 @@
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "blocked_runtime_certification_incomplete",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
+  "status": "blocked_plans_incomplete",
+  "status_reason": "PlanUnit coverage or required metadata is incomplete; see missing_required_metadata and coverage_report blockers."
 }
