@@ -5618,10 +5618,10 @@ owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
   The layout applies only to a product with more than one feature and a part that must stay fast, such as a screen
   that draws or a worker that must answer quickly. The layout does not apply to a handful of scripts or a simple
-  command-line tool. In those cases the plan records why it does not apply and plans no folders or walls. The planning
-  run determines whether the layout applies from the project-context snapshot in PWIZ-008 and the plan's requirements.
-  If the evidence cannot tell whether a named part must stay fast, the planning run asks only that plain product
-  question. It never asks the user to choose the layout, as PWIZ-115 requires.
+  command-line tool. In those cases the plan records why it does not apply and plans no feature folders or walls. The
+  planning run determines whether the layout applies from the project-context snapshot in PWIZ-008 and the plan's
+  requirements. If the evidence cannot tell whether a named part must stay fast, the planning run asks only that plain
+  product question. It never asks the user to choose the layout, as PWIZ-115 requires.
 
   Where the layout applies, the plan calls for each feature's code to live in one folder. The product registers
   features the way its own framework does. Only if the product has no such way does it discover features by reserved
