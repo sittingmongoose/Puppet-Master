@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64246
 
-Source SHA256: `cf569e64f42e296dc13db224274e20293f0c5211f12439f79ea74a59c87a6833`
+Source SHA256: `363b18b5929c0a1b6dcafb275e8b8cdf4ee7e13abd0f707e48a236d626cdd98f`
 
 ---
 
@@ -35288,7 +35288,7 @@ canonical_text: |-
 
   The decision in plain words: the encrypted secrets file stays exactly as the backup plan already writes it down. It is separately opted in, chosen by a person, allowed only inside a whole-server backup, never inside a single project's backup, never on by default, and never a side effect of an ordinary backup or of signing in on another machine. Ordinary backups exclude secret bytes. Normal restore creates non-secret profile placeholders and a readiness checklist for sign-in under BRS-003.
 
-  The architecture rule is rewritten to name this one exception rather than to lose its force. The persistence rule keeps its absolute shape and adds the exception with the same three limits. The rewrite lands on every live copy of the rule: INV-002's allowed-persistence line and AI-006's canonical_text and negative constraint in Plans/Architecture_Invariants.md, the no_secrets_in_storage policy rule and DP-030, whose canonical_text, negative constraint and acceptance criterion all carry the exception, in Plans/Decision_Policy.md, the Credential store glossary entry with G-018 in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, which BRS-003 itself depends on, the API Key Storage note with N2-069 in Plans/newtools.md, and both store-scope tables and SP-066 in Plans/storage-plan.md.
+  The architecture rule is rewritten to name this one exception rather than to lose its force. The persistence rule keeps its absolute shape and adds the exception with the same three limits. The rewrite lands on every live copy of the rule: INV-002's allowed-persistence line and AI-006's canonical_text and negative constraint in Plans/Architecture_Invariants.md, the no_secrets_in_storage policy rule and DP-030, whose canonical_text, negative constraint and acceptance criterion all carry the exception, in Plans/Decision_Policy.md, the Credential store glossary entry with G-018 in Plans/Glossary.md, SSYS-008 in Plans/Settings_System.md, which BRS-003 itself depends on, the API Key Storage note with N2-069 in Plans/newtools.md, and both store-scope tables, SP-048 and SP-066 in Plans/storage-plan.md.
 
   Why: this is what the plans already say, and it is the only one of the three options that gains machine recovery without weakening the default. Cost: the absolute rule has to be rewritten, and a stolen backup file becomes a credential risk.
 
