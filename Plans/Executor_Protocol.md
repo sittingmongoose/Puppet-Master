@@ -13124,7 +13124,7 @@ canonical_text: >-
   projects this layout applies to new and touched features. Move old code only in its own task with a failing
   example that shows why. Where the plan declines the layout, add no walls or layout machinery.
   Each unit works in the place it names under PWIZ-118: its feature folder where the layout applies, otherwise the
-  existing directory or files it changes, with no new folders. Cross a wall only where the plan records that
+  directories or files it changes or creates, adding no folder for the layout's sake. Cross a wall only where the plan records that
   decision and its reason.
 
   Apply the effective comment rule recorded under PWIZ-121 from SSYS-078. Put what a comment would say into a name,
