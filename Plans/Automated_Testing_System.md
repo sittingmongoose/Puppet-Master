@@ -16700,8 +16700,10 @@ canonical_text: >-
   Apply the routes recorded under PWIZ-120 through Test Strategy v2 (ATS-003). Use ATS-405's cheapest proof
   that matches the item's risk when the risk sort and the claim call for no extra testing.
 
-  When work adds or changes a parser or a saved or exchanged data format, run property-based and fuzz
-  checks with generated inputs.
+  When work adds or changes a parser, or changes in any way the data the product saves or exchanges, run
+  property-based and fuzz checks with generated inputs. Such a change includes a new or changed format, changed
+  saved values as in a migration, a change to how values are translated on the way in or out, and a change to
+  which records an existing surface returns or accepts.
 
   For a restyle or move that promises it looks the same, require an exact picture match on a frozen
   viewport, theme, data, scale and fonts. Check the real consumers of the changed styles. Use TCME-009 for
@@ -16722,7 +16724,7 @@ gui_classification_reason: The visual route checks exact picture parity and real
 depends_on: [ATS-003, PWIZ-120]
 unblocks: []
 acceptance_criteria:
-  - "Add a new parser or data format, then change an existing one, and inspect each run's evidence. It shows property-based and fuzz checks using generated inputs under that requirement's route."
+  - "Add a new parser or data format, change an existing one, and change which records an existing surface returns, such as making a date filter's end date exclusive. Inspect each run's evidence. It shows property-based and fuzz checks using generated inputs under each requirement's route."
   - "Run a promised unchanged restyle on the frozen viewport, theme, data, scale and fonts. The comparison receipt shows an exact image match and passing checks through the real style consumers. A pixel mismatch, a failed consumer or evidence TCME-009 rejects fails the claim."
   - "Compare a speed claim on both builds. The report records the workload and measure, baseline variation first, alternating runs with equal completed work, flat measures and an inconclusive result for a difference inside the variation."
   - "Run the named retry case on a deliberately broken variant and on the fix. The evidence pairs a bounded model check or deterministic replay with the code counterexample check, which fails on the broken variant and shows one commit on the fix."
@@ -16768,11 +16770,13 @@ canonical_text: >-
   canonical ATS-026 receipt with its ATS-027 status through the Executor handoff and all result projections.
   Before enabling this route, its companion must bind that canonical receipt or a lossless reference to it and
   prove that cancelled and inconclusive survive the handoff separately. A missing required capability follows
-  ATS-402 and the ATS-004 blocker path, which keeps the WorkNode blocked. Keep the check and ordinary WorkNode verification non-passing. When a
-  valid ATS-005 testing_policy_override names the exact affected work and the owning exception path records its
-  completion, project completed_with_approved_verification_exception as the separate completion disposition in
-  the WorkNode, feature and summary. Preserve the actual check status and exclude the unrun check from every
-  passed count.
+  ATS-402 and the ATS-004 blocker path, which keeps the WorkNode blocked. Keep the check and ordinary WorkNode verification non-passing, and report the check's own
+  outcome apart from the work's current state. A valid ATS-005 testing_policy_override that names the exact
+  affected work does not complete it by itself. Only once the controller issues
+  completed_with_approved_verification_exception for otherwise completed work under EP-1120, project it as the
+  separate completion disposition in the WorkNode, feature and summary. Preserve the actual check status and
+  exclude the unrun check from every passed count. If the capability becomes available first, the check runs on
+  the ordinary path and its own result decides the work.
   EP-101 owns the Executor intake and EP-012 owns the verified transition. The user-project gate uses these
   results under PG-062.
 
@@ -16786,10 +16790,10 @@ canonical_text: >-
   as PWIZ-128 requires.
 gui_related: false
 gui_classification_reason: Defines reporting semantics across existing user-facing surfaces and adds no interface.
-depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128]
+depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120]
 unblocks: []
 acceptance_criteria:
-  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The recorded exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength."
+  - "Remove a required UI capability and run the affected WorkNode. The TestRunReceipt, feature result and summary show the capability gap and the WorkNode remains in non-terminal blocked state. Repeat with a valid ATS-005 testing_policy_override recorded for that check. The WorkNode stays blocked until the controller issues the EP-1120 result for the otherwise completed work. Then the exception completion disposition is visible in the WorkNode, feature and summary, while the unrun check remains non-passing, appears in no passed count, and the ordinary verified transition is never taken on its strength."
   - "Produce failed, skipped, cancelled and inconclusive checks in one build. Each status stays distinct in the WorkNode, feature and user summary, and none counts as passed."
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
@@ -16821,7 +16825,7 @@ negative_constraints:
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Progression_Gates.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Executor_Protocol.md#EP-1120
 
 ### ATS-405 - Heavy practices stay off by default
 

@@ -4511,7 +4511,7 @@ canonical_text: >-
   When a bound check for a user's build requires visual or motion proof, including the parity route in
   ATS-403, use TestCaptureService with the exact admitted target under TCME-001. BrowserRuntimeService
   supplies Puppet Master's native browser capture;
-  other targets use their admitted producers. A user's external suite may attach generic artifacts under
+  other targets use the producers ATS-035 allows for them. A user's external suite may attach generic artifacts under
   TCME-005 and gains no browser or capture ownership.
 
   Bind the proof to the exact tested commit, the capture target and configuration, and the raw media
@@ -4524,7 +4524,7 @@ canonical_text: >-
   and derived sheets to the same exact tested commit for ATS-404.
 gui_related: true
 gui_classification_reason: Defines visual and motion proof for a user's changed surface.
-depends_on: [ATS-403, TCME-001, TCME-002, TCME-003, TCME-005, TCME-007]
+depends_on: [ATS-403, TCME-001, TCME-002, TCME-003, TCME-005, TCME-007, ATS-035]
 unblocks: []
 acceptance_criteria:
   - "Capture a visual or motion claim on the chosen build. The receipt and capture provenance identify its commit, target, raw media, action timing, cadence for motion and the raw spans behind derived frames."
@@ -4557,4 +4557,4 @@ negative_constraints:
 owner_hints: [Plans/Test_Capture_and_Motion_Evidence.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-001, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-002, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-003, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-005, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-007
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-403, ContractName:Plans/Automated_Testing_System.md#ATS-404, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-001, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-002, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-003, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-005, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-007, ContractName:Plans/Automated_Testing_System.md#ATS-035
