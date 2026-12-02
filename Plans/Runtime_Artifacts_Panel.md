@@ -2555,8 +2555,8 @@ canonical_text: >-
   `permission_denied` (paragraphs 2 and 4) means current producer, source or read permission required for publication fails at validation or final recheck.
   `artifact_scope_mismatch` (paragraph 2) means the selected edition or scope kind is wrong, or the required nonempty Project identity fails the envelope and payload join.
   `artifact_source_mismatch` (paragraph 2) means required original attribution is missing or a supplied source reference does not resolve to its original same-Project source.
-  `artifact_envelope_mismatch` (paragraph 2, CV dispatch) means the current writer's EventRecord disagrees with an adopted non-scope payload or producer join, required replay policy or redaction-profile ID.
-  `payload_route_invalid` (paragraph 2, CV dispatch) means the inline/pack selection, threshold, placeholder or inline body bypass violates the adopted CV dispatch.
+  `artifact_envelope_mismatch` (paragraphs 2 and 3, CV dispatch) means the current writer's EventRecord fails the adopted outer EventRecord validation, names the wrong event family, has an idempotency key that differs from the recomputed key for that family, or disagrees with an adopted non-scope payload or producer join, required replay policy or redaction-profile ID.
+  `payload_route_invalid` (paragraph 2, CV dispatch) means the inline logical payload fails qualification for the required RFC 8785 canonical JSON encoding before a canonical byte count is available, or the inline/pack selection, threshold, placeholder or inline body bypass violates the adopted CV dispatch.
   `payload_pack_invalid` (paragraph 2, CV dispatch) means the external reference or its resolved bytes fail the adopted ref syntax, UTF-8/JSON, canonical encoding, size, digest or media checks.
   `payload_pack_unavailable` (paragraph 2, CV dispatch) means the bytes named by the required external payload reference are missing.
   `replay_only_not_appendable` (paragraphs 2 and 4) means the append path received a compatibility-only projector_replay_only record.
@@ -2564,7 +2564,7 @@ canonical_text: >-
   `idempotency_conflict` (paragraph 3) means the same event identity was already accepted with different producer semantics.
   `dedupe_unavailable` (paragraph 4) means storage cannot establish authoritative dedupe through the verified seglog tail.
   `unavailable` (paragraph 4) means the required original source, including any required durable body, or authentic first receipt cannot be established for publication or exact retry.
-  `artifact_redaction_required` (paragraph 6) means the ref or summary still contains content forbidden by the existing redaction rule.
+  `artifact_redaction_required` (paragraph 6 and the transition rule above) means an artifact field or ref still contains content forbidden by the existing pre-seal redaction rule.
   `family_withdrawn` (paragraph 7) means the request has been fenced by the exact writer's withdrawal cutoff.
   RAP-113 uses the shared codes except `identity_member_length_overflow` and defines observation identity through its revision contract.
   The passive history and read-time availability and authorization dispositions in paragraphs 5 through 7 apply to the reader.
@@ -2580,7 +2580,7 @@ canonical_text: >-
   `reasoning_summary_content_forbidden` means the sealed material is outside the agent-authored visible summary, including private chain-of-thought or raw hidden reasoning.
   The Restore Point set is `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `restore_observation_predecessor_stale`.
   `restore_observation_revision_invalid` means the proposed revision or parent violates the specified revision and parent rules, including a missing or gapped required predecessor.
-  `restore_point_artifact_mismatch` means the observation changes the established restore-point and artifact association.
+  `restore_point_artifact_mismatch` means the observation changes the established restore-point and artifact association or has a correlation_id that differs from the recomputed four-member ra1 grouping key, including on the first observation.
   `restore_observation_source_invalid` means the observation fails the existing Chat-owned source, record hash or Project checks.
   `restore_observation_proof_unsupported` means the observation has no supported authentic source proof for the claimed lifecycle or availability state.
   `restore_observation_snapshot_stale` means the selected source snapshot is stale at the observation's append fence.
