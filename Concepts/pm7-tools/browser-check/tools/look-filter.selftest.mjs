@@ -85,3 +85,23 @@ test('no check splits a look knob itself, where a bad name would go unvalidated'
 		assert.doesNotMatch(src, /t\.args\.[A-Za-z]*[Ll]ooks[^;\n]*\.split\(/, `${name} splits a look knob its own way`);
 	}
 });
+
+test('perf settings refuses a bad look knob before opening the page', async () => {
+	const routes = [
+		['R92 P1 More options', 'moreLooks'],
+		['R93 #4 a fast wheel into lower Code', 'flingLooks'],
+		['R93 #4 a held PageDown', 'flingLooks'],
+	];
+	const { tests } = await import('../checks/perf-settings-chapter.check.mjs');
+	for (const [title, knob] of routes) {
+		const name = Object.keys(tests).find((key) => key.startsWith(title) && key.endsWith('(normal)'));
+		const t = {
+			args: { looks: 'basic-dark', [knob]: 'nope' },
+			app: { surfaces: () => ['normal'], open: () => assert.fail('page opened before look validation') },
+			viewport() {},
+			emulate() {},
+			page: { addInitScript() {} },
+		};
+		await assert.rejects(() => tests[name](t), /unknown look name nope/, name);
+	}
+});

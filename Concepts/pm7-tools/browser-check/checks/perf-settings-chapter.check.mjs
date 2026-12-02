@@ -1536,12 +1536,13 @@ export function pgdnVerdict(list, { pixels = true } = {}) {
 }
 export async function pgdnRoute(t, surface) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const looks = flingLooks(t.args);
 	await t.viewport(1920, 1080); await muteSound(t.page);
 	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
 	const f = await t.app.open({sandbox:surface === 'sandbox'});
 	await t.app.resetLayout().catch(() => {}); await f.locator('#tab-settings').click(); await t.settle();
 	const holds = [], per = Number(t.args.pgdnHolds || PGDN.holds);
-	for (const look of flingLooks(t.args)) {
+	for (const look of looks) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
 		for (let n = 1; n <= per; n++) {
@@ -1592,6 +1593,7 @@ export async function pgdnRoute(t, surface) {
 export const FLING_COMPOSITE = '#pm-settings-root #settings-document { will-change: scroll-position; }';
 export async function flingRoute(t, surface, route, opts = {}) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	const looks = flingLooks(t.args);
 	await t.viewport(1920, 1080); await muteSound(t.page);
 	await t.emulate({reducedMotion:t.args.motion === 'reduce' ? 'reduce' : 'no-preference'});
 	const f = await t.app.open({sandbox:surface === 'sandbox'});
@@ -1606,7 +1608,7 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		composited = true;
 		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
 	}};
-	for (const look of flingLooks(t.args)) {
+	for (const look of looks) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
 		await runFlingLook(t, f, look, surface, route, hooks);
@@ -2155,6 +2157,7 @@ for (const surface of ['normal', 'sandbox']) {
 for (const surface of ['normal', 'sandbox']) {
 	tests[`R92 P1 More options measures filled sections before its opening animation (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+		const looks = moreLooks(t.args);
 		await t.viewport(1920, 1080);
 		await muteSound(t.page);
 		const systemReduced = t.args.motion === 'reduce', appReduced = t.args.appReduce === '1';
@@ -2172,7 +2175,7 @@ for (const surface of ['normal', 'sandbox']) {
 		}));
 		await t.check(`${surface}: motion sources match app=${appReduced}, system=${systemReduced}`,
 			sources.app === appReduced && sources.system === systemReduced && (!appReduced || sources.attribute), JSON.stringify(sources));
-		for (const look of moreLooks(t.args)) {
+		for (const look of looks) {
 			await setLookBySetting(t, f, look);
 			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
 			await moreOptionsRow(t, f, `${look} ${surface}`, systemReduced || appReduced, look.startsWith('glass'));
