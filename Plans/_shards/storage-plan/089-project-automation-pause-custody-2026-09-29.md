@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L33724-L33788
+Source lines: L33724-L33789
 
-Source SHA256: `17d85386d1d2be10aca3839627291dd0088fca17f471ee21f2646f4df8307fc5`
+Source SHA256: `dc01be1b68fb4b80aa3597cb689abf54abc3565e757d01b26b7faa15d245fd96`
 
 ---
 
@@ -31,9 +31,10 @@ backup/restore preserves the current latch and epoch under the exact storage ins
 replace a newer true pause with an older off value. The static family row and closed wrapper are companion
 contracts; they do not install a native writer or prove restart behavior.
 
-`runtime.automation_pause_changed` remains an unregistered EventRecord candidate under DL-093. Until a
-family-specific Event Authority decision and admission close, Storage appends no such event, and the owner result
-records `missing_event_registration` without treating its durable record or receipt as an event (DL-138).
+`runtime.automation_pause_changed` is registered under DL-635 (exact Project and Application editions). An absent
+exact family or Project source-edition registration yields `missing_event_registration`; with the edition registered
+and producer adoption or native writer enablement pending, Storage appends no such event and the owner result keeps
+its durable record and receipt separate from any event (DL-138).
 
 ### SP-323 - Project automation pause original custody
 
