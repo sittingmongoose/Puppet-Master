@@ -3218,7 +3218,7 @@ plan_unit_id: EP-044
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Worktree-bound safe_point.created payloads carry worktree_id, worktree_path, branch_name and HEAD_sha under the selected Contracts schema. The redb recovery projection from seglog events is the canonical binding source for remediation and resume. Its snapshot context includes worktree_dirty and the worktree_branch compatibility alias for branch_name.
+canonical_text: Worktree-bound safe_point.created payloads carry worktree_id, worktree_path, branch_name and HEAD_sha under the selected Contracts schema. The redb projection built for recovery from seglog events is the canonical binding source for remediation and resume. Its snapshot context includes worktree_dirty and the worktree_branch compatibility alias for branch_name.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -3563,7 +3563,7 @@ plan_unit_id: EP-051
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Recovery uses the full EP-063 readiness predicate, including exact Spec Lock schema-version matching. Permission denial, FileSafe, auth refresh, confirmation, and replan-required states are non-ready.
+canonical_text: Recovery uses the full EP-063 readiness predicate, including exact Spec Lock schema-version matching. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or a replan-required state are non-ready.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false

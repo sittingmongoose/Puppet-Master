@@ -447,7 +447,7 @@ ContractRef: ContractName:Plans/interview-subagent-integration.md, ContractName:
 ---
 
 ### 3.16 FinalReviewGate
-**Owner.** Workflow semantics route through `Plans/PRD_Builder.md#PRDB-014` and `Plans/interview-subagent-integration.md`. Artifact taxonomy and restore semantics route through `Plans/storage-plan.md`. `Plans/chain-wizard-flexibility.md` supplies historical source lineage.
+**Owner.** This section governs the explicit final Multi-Pass Review gate. `Plans/PRD_Builder.md#PRDB-014` governs targeted revision of open annotations before final review (DL-472). `Plans/interview-subagent-integration.md` supplies workflow integration. Artifact taxonomy and restore semantics route through `Plans/storage-plan.md`. `Plans/chain-wizard-flexibility.md` supplies historical source lineage.
 
 Rules:
 - Multi-Pass Review is final-review only: enabled only when all bundle docs are Approved/Done and no durable annotations remain open.
@@ -2398,9 +2398,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  FinalReviewGate routes final-review-only Multi-Pass Review through PRDB-014 and
-  interview-subagent-integration for workflow and storage-plan for artifact taxonomy
-  and restore semantics. It is enabled only when all bundle docs are Approved/Done
+  FinalReviewGate governs the explicit final Multi-Pass Review under section 3.16.
+  PRDB-014 governs targeted revision of open annotations before final review.
+  Interview supplies workflow integration and storage-plan owns artifact taxonomy
+  and restore semantics. Final review is enabled only when all bundle docs are Approved/Done
   and no durable annotations remain open, pending Send selection to chat chips
   do not satisfy or bypass it, reruns are explicit, and the gate decision is
   Accept, Reject, or Edit.
