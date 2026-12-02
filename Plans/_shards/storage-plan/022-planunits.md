@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L2837-L15688
 
-Source SHA256: `167842f65805b948bcec36974201cace5f8d1558c8b16aa21db60ed22c58f2de`
+Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
 
 ---
 
@@ -2852,7 +2852,7 @@ plan_unit_id: SP-048
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: "Durable store boundaries split secrets into the OS credential store, global app state and project state into redb, and auth/recovery/action/event linkage into seglog."
+canonical_text: "Durable store boundaries split secrets into the OS credential store, global app state and project state into redb, and auth/recovery/action/event linkage into seglog. The credential-store split governs ordinary application persistence; the one backup exception is the separately opted-in whole-server encrypted envelope owned by Plans/Backup_Restore_System.md BRS-003 (DL-2609)."
 gui_related: true
 gui_classification_reason: "This unit preserves user-visible scope/store boundaries in a table consumed by configuration and state surfaces."
 split_recommended: false

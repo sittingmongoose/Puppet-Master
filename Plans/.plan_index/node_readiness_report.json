@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27959,
+    "depends_on_edge_count": 27960,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31197,
+    "edge_count": 31198,
     "node_count": 9645,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T07:32:19Z",
+  "generated_at_utc": "2026-12-02T07:48:04Z",
   "gui_related_units": {
     "count": 3951,
     "units": [
