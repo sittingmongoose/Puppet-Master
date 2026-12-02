@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L1016
+Source lines: L62-L1013
 
-Source SHA256: `489c0b7afc2ecda9f68741da009c63d7cf8b1e132a283bdebf9fc56abdb5be28`
+Source SHA256: `e59ee69c399612e37c7dbbe1d13f85a06c60bdfcd08f4a3442062775124e9062`
 
 ---
 
@@ -81,17 +81,14 @@ canonical_text: >-
   identifies the command (Plans/UI_Command_Catalog.md section 2.0) and resolves in ui/ui_command_catalog.json
   (Plans/Project_Output_Artifacts.md sections 2 and 4). These references sit beside the at least one
   ProjectContract:* entry every node shard carries (Plans/Project_Output_Artifacts.md section 5.1), which still
-  resolves through contracts/index.json, and they inline no wiring specification. The Contract Unification Pass emits
-  the project wiring matrix before plan generation, including entries for planned interactive elements
-  (Plans/chain-wizard-flexibility.md section 6.6.2). Plan generation compares the node's UICommand references
-  with the commands dispatched by the interactive elements the node creates or changes and the commands
-  whose handlers it wires. Each of those commands needs a reference in that node. A missing reference or a reference
-  outside that set fails generation. A UI-scoped node is one whose scope creates, changes or wires an entry of
-  ui/wiring_matrix.json, and a UI-scoped tier is a tier that
-  contains one. When
-  .puppet-master/project/ui/ exists, the orchestrator's start-of-tier UI wiring check then requires a UI-scoped node's
-  contract_refs to include at least one wiring matrix entry or command catalog ID, and its end-of-tier check reruns
-  the no unbound UI actions check
+  resolves through contracts/index.json, and they inline no wiring specification. ISI-006 governs Contract
+  Unification, and Plans/Project_Output_Artifacts.md section 4 governs the project artifacts. Plan generation uses
+  the inventory of interactive elements assigned to the node to create or change and of handlers assigned to
+  the node to wire. It compares the commands from that inventory with the node's own UICommand references.
+  Each command needs a reference in that node. A missing reference or a reference outside that set fails generation.
+  When .puppet-master/project/ui/ exists and the current tier node's scope involves UI work, the orchestrator's
+  start-of-tier UI wiring check requires the node's contract_refs to include at least one wiring matrix entry or
+  command catalog ID, and its end-of-tier check reruns the no unbound UI actions check
   (Plans/orchestrator-subagent-integration.md OSI-108 start verification and OSI-103 end verification).
 gui_related: true
 gui_classification_reason: This unit governs interview UI, question cards, GUI project wiring, media option affordances, or visible runtime identity.
@@ -104,9 +101,9 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - A GUI project with interactive surfaces that dispatch UICommand IDs gets both ui/wiring_matrix.json and ui/ui_command_catalog.json; a project with none may have neither.
-- In a project with interactive GUI surfaces that dispatch UICommand IDs, every generated plan node whose scope creates or changes such elements or wires their handlers has, beside at least one ProjectContract:* entry that resolves through contracts/index.json, a UICommand:<UICommandID> reference in contract_refs for every command those elements dispatch and every command whose handler the node wires. Each reference resolves in ui/ui_command_catalog.json and inlines no wiring specification. Plan generation fails a node missing a required UICommand reference or carrying one outside that set of commands.
-- When .puppet-master/project/ui/ exists, the orchestrator's start verification checks that a UI-scoped node's contract_refs include at least one wiring matrix entry or command catalog ID (Plans/orchestrator-subagent-integration.md section Start and End Verification and OSI-108). OSI-112 owns the general mapping of start-verification findings to fail, warning or pass by severity.
-- At the end of a UI-scoped tier the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
+- In a project with interactive GUI surfaces that dispatch UICommand IDs, plan generation checks the assigned element and handler inventory against that node's own contract_refs (ISI-006 and Plans/Project_Output_Artifacts.md section 4). Each assigned command requires a UICommand:<UICommandID> reference that resolves in ui/ui_command_catalog.json and inlines no wiring specification, beside at least one ProjectContract:* entry that resolves through contracts/index.json. A reference outside the assigned set fails the check. A node that creates Save and wires Delete fails generation with only the Save reference, even if a sibling references Delete.
+- When .puppet-master/project/ui/ exists and the current tier node's scope involves UI work, including a layout-only node, the orchestrator's start verification checks that the node's contract_refs include at least one wiring matrix entry or command catalog ID (Plans/orchestrator-subagent-integration.md section Start and End Verification and OSI-108). A Save reference satisfies this presence check for a node that creates Save and wires Delete. OSI-112 owns the general mapping of start-verification findings to fail, warning or pass by severity.
+- At the end of a tier subject to the UI wiring check, the no unbound UI actions check reruns against the current ui/wiring_matrix.json, and an interactive element added during the tier without a bound command fails it.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

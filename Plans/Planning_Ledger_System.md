@@ -1078,14 +1078,24 @@ canonical_text: >-
   invalid_request an open_item_updates[] item whose record_id is not upserted in the same turn at its record_revision,
   and a new append_event refuses with
   invalid_request a ledger_opened on a ledger that already has an event and any other event_type as the first record of
-  a newly created native ledger (an imported bootstrap ledger starts with its bootstrap_event_imported events). A commit that fails after partial writes
-  leaves the thread
-  ledger_sync_blocked as PLS-015 requires; while the thread is ledger_sync_blocked, append_event and commit_turn refuse
+  a newly created native ledger (an imported bootstrap ledger starts with its bootstrap_event_imported events).
+  A failed commit after partial writes leaves the prior committed revision visible and the thread ledger_sync_blocked
+  (PLS-015), including an interruption after append and record upsert but before the ledger_turn_commit_receipt.
+  Recovery reports last_committed_revision,
+  repair_actions and ledger_sync_blocked_state as required by Plans/prd_planning_runtime_contracts.json
+  native_ledger_service recover_turn. It repairs the turn without duplicating effects on retry and clears the block
+  only once the append log, records, projections and handoff state agree on revision. A handoff at an older revision
+  is handoff_stale even when its last_event_id matches the last committed event. While the thread is
+  ledger_sync_blocked, append_event and commit_turn refuse
   every write except recover_turn's own repair with ledger_sync_blocked. For PRD Builder answer upsert, PRDB-024 maps
   the ledger_sync_blocked owner state to the degraded disabled reason under the common CV-333 response envelope.
   import_package returns import_path_traversal, import_absolute_path,
   import_symlink_escape, import_package_too_large, import_expanded_too_large, or import_ledger_collision (an id or
   name collision with no recorded replace or keep-both policy).
+  Before publishing any imported projection, import_package validates hash_manifest and the target existence,
+  kind, project, revision and hash of each reference. A valid manifest with a reference into the wrong project
+  fails that check. Compaction preserves forwarding or tombstone refs for every certified edge
+  (PLS-015 and Plans/prd_planning_runtime_contracts.json cross_record_referential_integrity).
 gui_related: false
 gui_classification_reason: Ledger service storage and API boundaries are planning infrastructure contracts, not GUI presentation.
 depends_on: [PLS-002, PLS-015]
@@ -1094,10 +1104,14 @@ acceptance_criteria:
   - append_event requires ledger_id, event_id, idempotency_key, event_type, payload, source_ref?, actor_ref, parent_event_ids[], and expected_projection_version?.
   - commit_turn requires ledger_id, turn_id, accepted_atom_ids[], rejected_atom_ids[], open_item_updates[], expected_current_version, and emits committed_projection_version plus validation_receipt_ref.
   - recover_turn requires ledger_id and turn_id and returns last_committed_turn_id, unapplied_event_ids[], projection_version, conflict_records[], and recommended_replay_start_event_id. Recovery is idempotent and records repairs in a ledger_recovery_receipt (Plans/prd_planning_runtime_contracts.json native_ledger_service recover_turn).
+  - Interrupt a turn after append and record upsert, before its ledger_turn_commit_receipt. Observe the prior committed revision with no partial visible advance, and observe last_committed_revision, repair_actions and ledger_sync_blocked_state through recover_turn. The block clears only at four-way revision agreement, and retrying recovery produces no duplicate effects (PLS-015 and Plans/prd_planning_runtime_contracts.json native_ledger_service).
+  - With the append log, records and currentness projection at the committed revision, give the handoff the last committed event ID and an older revision. Recovery reports handoff_stale and requires rewrite_handoff before clearing ledger_sync_blocked, with no projection_stale finding for the currentness projection (PLS-015).
   - import_package rejects path traversal, absolute paths, symlink escape, package-size overflow, expanded-size overflow, and ledger id/name collision unless explicit replace or keep-both policy is recorded. It validates hash_manifest before imported state is visible (Plans/prd_planning_runtime_contracts.json native_ledger_service import_export). Bootstrap record import preserves record identity, source refs, decisions, questions, blockers, corrections, and gui_related classification (PLS-002).
+  - import_package verifies target existence, kind, project, revision and hash before any imported projection is visible. A package with a valid hash_manifest and a wrong-project target is rejected before projection publication. After compaction every certified edge still has its forwarding or tombstone ref (PLS-015 and Plans/prd_planning_runtime_contracts.json cross_record_referential_integrity).
   - Storage bindings name the seglog EventRecord stream as the canonical source memory of the Native Ledger Service and mark redb/search/projection/export surfaces as rebuildable derived views. Amended 2026-10-31 (DL-270): per SP-339 the service keeps no always-on JSONL mirror or JSON state files; JSONL or JSON appear only as pm export output on request. JSONL/JSON files remain canonical only for the bootstrap ledger under Plans/ledgers/v2/.
   - append_event accepts only an event_type of the Native Ledger Service record kinds table with a payload that matches that type's closed payload schema, and refuses any other request with invalid_request before key resolution, writing nothing; ledger_opened is the first record of a newly created native ledger and is refused on a ledger that already has an event, while an imported bootstrap ledger starts with its bootstrap_event_imported events and import_package never synthesizes a ledger_opened (a new write that breaks this is refused with invalid_request after key resolution), and compact_ledger, export_package and import_package append no event of their own.
   - commit_turn refuses with invalid_request, writing nothing, a malformed open_item_updates[] item before key resolution and, on a new write after it, an item (item_kind, record_id, record_revision, change) whose record is not upserted in the same turn at that revision, so an exact replay returns its original result; recover_turn returns each disagreement it finds as a RecoveryConflict whose repair_action is the one its conflict_kind fixes, and the thread stays ledger_sync_blocked while any remains.
+  - Exercise first detection and a later claim change that leaves the conflict blocked as separate updates. Also exercise an explicit reopen that resolves automatically and withdrawal of a selected claim that leaves equally ranked claims with different values. Each update identifies the upserted ConflictRecord at its new record_revision; the reopened record takes the automatic tie-break outcome and the withdrawal becomes blocked_requires_user_decision (PRDB-011).
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs
@@ -1153,14 +1167,16 @@ OpenItemUpdate, the item of `commit_turn` `open_item_updates[]`. Every field is 
 | `item_kind` | enum `question`, `blocker` or `conflict` | Question and blocker records (PLS-006, PLS-009) and PRD conflict records (PRDB-007, PRDB-011). |
 | `record_id` | non-empty string | The open item's record identity. For `item_kind: conflict`, this is the ConflictRecord's `conflict_id` (PRDB-011). |
 | `record_revision` | non-negative integer | That record's revision after this turn's upsert (`Plans/prd_planning_runtime_contracts.json` `native_ledger_service` `upsert_record` uses CAS for `revision`). |
-| `change` | enum `opened`, `updated`, `deferred`, `resolved` or `reopened` | What the turn did to the open item: `deferred` only for a question the turn defers; for a conflict, `opened` when it is first recorded and while its `resolution_state` stays `blocked_requires_user_decision`, `resolved` when it becomes a `resolved_by_*` state, `reopened` when a reopen reruns its tie-break, and `updated` when its claims change under a standing resolution. |
+| `change` | enum `opened`, `updated`, `deferred`, `resolved` or `reopened` | What the turn did to the open item: `deferred` only for a question the turn defers; for a conflict, `opened` covers first recording and also a later upsert that leaves an already blocked conflict in `blocked_requires_user_decision`. `resolved` describes entry into a `resolved_by_*` state, `reopened` describes a reopen that reruns its tie-break, and `updated` describes a claim change under a standing resolution. |
+
+PRDB-011 defines the ConflictRecord state separately from the open-item change. An explicit reopen can rerun the tie-break and produce an automatic resolution on the same record upsert. Withdrawal of a selected claim can rerun the tie-break without an explicit reopen. If equally ranked remaining claims disagree, the new record revision is blocked and no standing user resolution survives.
 
 RecoveryConflict, the item of `recover_turn` `conflict_records[]`: one disagreement among the append log, records, projections and handoff state, which must all agree before `ledger_sync_blocked` clears (PLS-015). Every field is required, and each `conflict_kind` fixes its `repair_action` and which comparison fields are null.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `conflict_id` | non-empty string, unique within the response | The conflict. |
-| `conflict_kind` | enum `unapplied_event`, `record_revision_mismatch`, `projection_stale`, `handoff_stale` or `orphan_write` | `unapplied_event`: an event appended by a turn that never committed. `record_revision_mismatch`: a record's revision differs from the one the last commit receipt naming it records. `projection_stale`: a projection is absent, or its revision or hash differs from what its source records produce. `handoff_stale`: the handoff state's `last_event_id` is absent or is not the `event_id` of the last committed event (a stale currentness projection is a `projection_stale`). `orphan_write`: a record or projection write, outside the turn of an `unapplied_event`, that no committed turn's receipt, and no import or compaction receipt (`ledger_import_export_receipt`, whose package `hash_manifest` lists every record and projection it imported, or `ledger_compaction_receipt`), names. |
+| `conflict_kind` | enum `unapplied_event`, `record_revision_mismatch`, `projection_stale`, `handoff_stale` or `orphan_write` | `unapplied_event`: an event appended by a turn that never committed. `record_revision_mismatch`: a record's revision differs from the one the last commit receipt naming it records. `projection_stale`: a projection is absent, or its revision or hash differs from what its source records produce. `handoff_stale`: the handoff state's `last_event_id` is absent or differs from the last committed event ID, or the handoff state's revision disagrees with the committed revision (PLS-015). A stale currentness projection is a `projection_stale`. `orphan_write`: a record or projection write, outside the turn of an `unapplied_event`, that no committed turn's receipt, and no import or compaction receipt (`ledger_import_export_receipt`, whose package `hash_manifest` lists every record and projection it imported, or `ledger_compaction_receipt`), names. |
 | `subject_kind` | enum `event`, `record`, `projection` or `handoff` | `event` for `unapplied_event`; `record` for `record_revision_mismatch`; `projection` for `projection_stale`; `handoff` for `handoff_stale`; `record` or `projection` for `orphan_write`. |
 | `subject_id` | non-empty string | The event, record, projection or handoff id. |
 | `expected_revision`, `observed_revision` | non-negative integer, or null | Non-null for `record_revision_mismatch` and `projection_stale`, except that `observed_revision` is null for a `projection_stale` whose projection is absent; null for `unapplied_event`, `handoff_stale` and `orphan_write`. |

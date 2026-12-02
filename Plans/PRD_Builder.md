@@ -1469,15 +1469,17 @@ canonical_text: >-
   carries; resolver_actor? nullable ref, the resolve command's actor_ref for resolved_by_user and the PRD Builder
   controller's actor ref for the other resolved states; resolved_at_ms? nullable integer (milliseconds since the Unix
   epoch), when the current resolution was set, or null in blocked_requires_user_decision; audit_receipt_ref? nullable
-  ref, the receipt of the resolution that set the current state: the resolve command's conflict_resolution_receipt for resolved_by_user, and for the other resolved
-  states the reduction_receipt, or the conflict_resolution_receipt of the reopen, whose run set it. selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
+  ref, the receipt of the resolution that set the current state. For resolved_by_user it references the resolve
+  command's conflict_resolution_receipt. For a resolution set by source reduction it references the reduction_receipt,
+  whose conflict_refs resolve to the ConflictRecord revision written by that run. A reopen that resolves automatically
+  binds audit_receipt_ref to the evidence from the new tie-break for that ConflictRecord revision. The evidence identifies
+  the claims and the resulting resolution (Plans/prd_planning_runtime_contracts.json prd_builder_runtime quality_terminal_rules
+  and cross_record_referential_integrity). selected_claim_refs[] is empty, and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are
   null, exactly when resolution_state is blocked_requires_user_decision; selected_value? is null in that state and
   otherwise holds the selected claims' common value, which may itself be JSON null.
   ConflictRecord resolution states and triggers. When the controller's reduction records the conflict (the
   reduction_receipt conflict_refs), and again whenever competing_values[] changes (except under a standing user
-  resolution, below) or the conflict is reopened through
-  the resolve command's reopen_conflict route (Plans/prd_planning_runtime_contracts.json ui_command_contracts), the
-  tie-break steps after explicit user resolution run in order over the
+  resolution, below) or the conflict is reopened, the tie-break steps after explicit user resolution run in order over the
   claims: higher-authority source_ref, then latest accepted user correction, then higher confidence (compared only when
   every remaining claim has a score). Each step keeps the claims it ranks highest, and a step that ranks no claim above
   another keeps them all; the first step after which every kept claim carries one value selects the kept claims and
@@ -1487,16 +1489,24 @@ canonical_text: >-
   refused with invalid_args and writes nothing, and a selected ref that is not an unwithdrawn claim of the record is refused with invalid_args, while a record with no
   unwithdrawn claim is the command's missing_claims disabled state (code blocked_state_required). A resolved_by_user resolution stands while every claim it selected is still unwithdrawn in
   competing_values[]: a claim that joins while that resolution stands is recorded as overridden, leaving the selection
-  and resolution state unchanged. The turn records the join as updated (PLS-019). Only a reopen or the withdrawal of a
-  selected claim reruns the tie-break while that resolution stands. Claims are never removed from competing_values[];
-  when fewer than two claims remain unwithdrawn, the record keeps its current state if it is resolved_by_user and the
-  remaining claim is selected, and otherwise the tie-break runs over the one remaining claim, which its first step
-  selects, and when none remains the state is blocked_requires_user_decision until a new claim joins, such as the user's answer
+  and resolution state unchanged. The turn records the join as updated (PLS-019). PRD Builder's reopen_conflict recovery
+  route (Plans/prd_planning_runtime_contracts.json ui_command_contracts) reruns the tie-break for the existing ConflictRecord
+  over its unwithdrawn claims, including previously overridden claims. PRDB-024's conflict_resolution_receipt result
+  belongs to a user resolve. Withdrawal of a selected claim also reruns the tie-break. Claims are never removed from
+  competing_values[]. An ordinary claim change that leaves one unwithdrawn claim retains resolved_by_user only if that
+  claim was the standing selection. An explicit reopen reruns the tie-break even in that case. When the tie-break runs
+  with one unwithdrawn claim, its first step selects that claim. With none remaining the state is blocked_requires_user_decision until a new claim joins, such as the user's answer
   through cmd.prd_builder.answer.upsert; the resolve command's claims_present guard means at least one unwithdrawn claim. No state is terminal: a reopen, or a
   change to competing_values[] outside a standing user resolution, replaces the current resolution, which stays in its
   receipt.
   The resolve command's idempotency key fields are conflict_id and resolution_hash (Plans/prd_planning_runtime_contracts.json
-  ui_command_contracts).
+  ui_command_contracts). A fresh accepted resolve applies to the current conflict. Under CV-333, exact redelivery of an
+  earlier accepted resolve returns its original result and receipt without another write, even after the conflict is
+  reopened. The resolve audit follows the receipt's CV-333 outcome join to the exact request containing the required
+  resolution_reason (PRDB-024).
+  Approval checks the readiness score of the pack version bound to its current quality report
+  (PRDB-005 and Plans/prd_planning_runtime_contracts.json ui_command_contracts). A score below 0.85 prevents pack approval
+  even when the report has source coverage and zero blocking findings.
   The ConflictRecord resolution_state blocked_requires_user_decision is a blocking conflict for approval.
   PLS-012 uses the same token in its planning-governance closure_status vocabulary. An Approved PRD Pack freezes the
   records it holds, an edit making a new draft.
@@ -1509,9 +1519,12 @@ acceptance_criteria:
   - User resolution command is cmd.prd_builder.resolve_conflict with prd_id, conflict_id, selected_value, optional rationale, and actor_ref.
   - "Amended 2026-11-07 (DL-333): the user resolution command is cmd.prd_builder.conflict.resolve with the runtime contract row's fields conflict_id, selected_claim_refs and resolution_reason (Plans/prd_planning_runtime_contracts.json ui_command_contracts; PRDB-024); cmd.prd_builder.resolve_conflict is its compatibility alias; actor_ref travels in the UICommand envelope."
   - Readiness score defaults are completeness 0.35, evidence 0.25, conflicts 0.20, dependencies 0.10, resources 0.10, with approve threshold >= 0.85 and conflicts axis requiring no blocking conflicts.
+  - Approving a bound pack version and current quality report with source coverage, zero blocking findings and a computed readiness score of 0.84 fails the existing threshold. It creates neither an ApprovedPRDPack nor an approval_receipt (PRDB-005 and Plans/prd_planning_runtime_contracts.json ui_command_contracts).
   - Resource defaults include estimated_tokens = unknown, estimated_cost_microusd = unknown, max_review_minutes = 30, provider_preference = unset, and required_human_review = true when estimates are unknown.
   - The canonical approval command is cmd.prd_builder.approve_for_planning_wizard; compatibility alias cmd.prd_builder.approve_for_planning must project to the canonical command and emit the same approval receipt.
   - confidence_scores[] has the length and order of competing_values[], each entry null or a number from 0 to 1 inclusive; resolution_state takes only resolved_by_user, resolved_by_source_authority, resolved_by_user_correction, resolved_by_confidence and blocked_requires_user_decision, set only by the tie-break on detection, on a change to competing_values[] or on a reopen, and by an accepted cmd.prd_builder.conflict.resolve, a resolved_by_user resolution standing across a new claim while all its selected claims remain unwithdrawn; selected_claim_refs[] is empty and resolver_actor?, resolved_at_ms? and audit_receipt_ref? are null exactly when the state is blocked_requires_user_decision, and selected_value? is null in that state and otherwise the selected claims' common value (possibly JSON null); an empty resolve selection, or one whose claims carry different values, is refused with invalid_args and writes nothing.
+  - When an ordinary claim change leaves only the standing user-selected claim, the user resolution stands. Reopen that same ConflictRecord through reopen_conflict and verify the tie-break replaces the standing resolution, with audit_receipt_ref resolving to evidence of the claims and outcome for that revision. On withdrawal of a selected claim, equally ranked remaining claims with different values instead leave the conflict blocked (Plans/prd_planning_runtime_contracts.json ui_command_contracts and prd_builder_runtime).
+  - Resolve a conflict, reopen it, then redeliver the exact original resolve. CV-333 returns the original result and conflict_resolution_receipt, writes no new resolution and leaves the reopened state intact. The original receipt's outcome join preserves the exact PRDB-024 request and its resolution_reason. A fresh accepted resolve applies to the current conflict.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py lint-contractrefs
