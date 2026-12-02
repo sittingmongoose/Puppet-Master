@@ -6687,7 +6687,7 @@ plan_unit_id: SP-066
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Storage records keep secret, global app state, project state, and event ledger scope split across OS credential store only, redb, and seglog, while unified event/projection wording remains owned by Plans/newtools.md rather than a competing storage projection family.
+canonical_text: Storage records keep secret, global app state, project state, and event ledger scope split across OS credential store only, redb, and seglog, while unified event/projection wording remains owned by Plans/newtools.md rather than a competing storage projection family. The credential-store split governs ordinary application persistence; the one backup exception is the separately opted-in whole-server encrypted envelope owned by Plans/Backup_Restore_System.md BRS-003 (DL-2609).
 gui_related: false
 gui_classification_reason: This unit preserves backend storage ownership and projection owner boundaries.
 split_recommended: false
@@ -6724,7 +6724,7 @@ preserved_exact_tokens:
 - regex-index storage records
 - PolicyRule:no_secrets_in_storage
 negative_constraints:
-- Secrets belong in the OS credential store only, not in redb or seglog.
+- Secrets belong in the OS credential store only, not in redb or seglog; the one backup exception is the separately opted-in whole-server encrypted envelope owned by BRS-003 (DL-2609).
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/GitHub_API_Auth_and_Flows.md, ContractName:Plans/newtools.md, PolicyRule:no_secrets_in_storage'
 compatibility_only_notes: []

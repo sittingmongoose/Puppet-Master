@@ -6382,9 +6382,10 @@ canonical_text: >-
   and out of unconfigured and config_invalid are defined: enabling managed publishing with no repo
   enters unconfigured; completing setup validation exits to clean, or dirty_uncommitted if a
   managed diff already exists; a settings edit or failed revalidation from any state enters
-  config_invalid. After successful revalidation, an outstanding template review still holds
-  publication until CRAU-064 clears it. With review clear, config_invalid exits to the state
-  implied by the working tree and any pending managed commit.
+  config_invalid. After successful revalidation, a template whose review is still outstanding
+  returns to needs_review: any local commit is preserved, the review warning shows again, and
+  automatic and one-click push stay held until CRAU-064 clears review. With review clear,
+  config_invalid exits to the state implied by the working tree and any pending managed commit.
 gui_related: true
 gui_classification_reason: UI label adjudication and the backend-to-label mapping are user-visible template-repo status row behavior.
 depends_on: [CRAU-063, CRAU-070]

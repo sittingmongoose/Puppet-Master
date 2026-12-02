@@ -2224,9 +2224,8 @@ impl BaseRunner {
     /// Extract file paths that might be written from ExecutionRequest
     ///
     /// Looks for:
-    /// 1. File paths mentioned as possible mutations in the original prompt.
+    /// 1. File paths named after a mutation verb in the original prompt.
     /// 2. Files mentioned in extra_args.
-    /// 3. Common file mutation patterns in prompt text.
     /// A context-file reference alone is a read. An independent write candidate
     /// targeting the same path still goes through all write and security checks.
     ///
@@ -2239,10 +2238,10 @@ impl BaseRunner {
         // Patterns: "create FILE", "write to FILE", "edit FILE", "FILE:", etc.
         let file_patterns = vec![
             r"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?([^\s]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))",
-            r"(?i)(?:file|path|location)[:\s]+([^\s]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))",
-            r"`([^\s`]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))`",
-            r#"["']([^\s"']+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))["']"#,
         ];
+        // A bare "file:", "path:" or "location:" mention, or a quoted or backticked file name
+        // with no mutation verb, is a read reference, not a write candidate. Structured tool
+        // arguments and extra_args stay write candidates and keep every write check.
         
         for pattern_str in file_patterns {
             if let Ok(pattern_re) = Regex::new(pattern_str) {
@@ -2256,7 +2255,7 @@ impl BaseRunner {
             }
         }
         
-        // 3. Extract from extra_args (may contain file paths)
+        // 2. Extract from extra_args (may contain file paths)
         for arg in &request.extra_args {
             // Check if arg looks like a file path
             if arg.contains('/') || arg.contains('\\') || arg.ends_with(".rs") || arg.ends_with(".ts") {
@@ -2301,7 +2300,6 @@ if let Some(allowed_files) = get_allowed_files_for_current_subtask(&tier_state) 
    - Research operations may need to read sensitive files (e.g., `.env` for understanding config); each such read is approved once, names the file and the reason, expires, and leaves a receipt in the log (F2-129)
    - Ask once for each sensitive reading. A refusal ends that reading. A later, separately requested reading needs its own decision.
    - Use the exact `interview` operation value from F2-113 to classify the request. The old `starts_with("interview_")` helper is retired source lineage and must not be copied as implementation guidance.
-```
 
 2. **Interview Config:**
    - Configure `strict_file_guard` explicitly in `InterviewGuiConfig.filesafe` to relax write-scope strictness. Its default is false when no plan exists, and missing authoritative write-scope inputs still fail closed.
@@ -5186,10 +5184,10 @@ preserved_exact_tokens:
 - "allow destructive during QA"
 - "PUPPET_MASTER_ALLOW_DESTRUCTIVE=1"
 - "Destructive command in prompt blocked"
+negative_constraints:
 - "Destructive prompt content is blocked unless the verification-gate exception in section 11.4 applies to the same structured command."
 compatibility_only_notes:
 - "The phrase allow destructive during QA preserves example lineage. A verification tag alone grants no authority, and the superseded tag-only example is not implementation guidance."
-compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
