@@ -1627,13 +1627,15 @@ preserved_exact_tokens:
 - corroborator
 - recovery_actor
 - 'ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
+- 'ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
 negative_constraints:
 - No consumer may redefine the execution_unit_context required or optional field set.
 - No persisted execution_unit_context payload is valid without schema_version.
 - execution_unit_context must not persist secrets, tokens, passwords, credentials, API keys, provider auth values, or local machine secrets.
 compatibility_only_notes:
 - Stale local worker identity names and persona slots are compatibility inputs only.
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- 'Plans/Contracts_V0.md#6.1 is a stale locator retained as source lineage. Active HITLRequest references use Plans/Contracts_V0.md#6-hitlrequest.'
 owner_boundary_notes: []
 owner_hints:
 - Plans/Executor_Protocol.md
@@ -5713,12 +5715,14 @@ preserved_exact_tokens:
 - execution unit context
 - blocked episode
 - 'ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor'
+- 'ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor'
 negative_constraints:
 - No consumer may redefine the execution_unit_context required or optional field set.
 - No persisted execution_unit_context payload is valid without schema_version.
 - execution_unit_context must not persist secrets, tokens, passwords, credentials, API keys, provider auth values, or local machine secrets.
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- 'Plans/Contracts_V0.md#6.1 is a stale locator retained as source lineage. Active HITLRequest references use Plans/Contracts_V0.md#6-hitlrequest.'
 owner_boundary_notes:
 - Required identity fields align executor runtime scope with the canonical blocked-episode approval anchor.
 - Executor Protocol is the sole owner of the execution_unit_context contract; Prompt Pipeline, Contracts_V0, storage-plan, orchestrator-subagent-integration, Plan_To_Node_Compilation, and Planning_Wizard are consumers.
@@ -10624,10 +10628,10 @@ command_payload_definitions:
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "durable dispatch or owner receipt; no typed result schema exists"}
     RuntimeRestoreSafePointThenRetryResult:
       fields:
-        restore_outcome: {type: enum, values: [restored_clean, restored_with_conflicts, restore_failed, restore_skipped, restore_refused, restore_recovery_required], required: true, default: none, provenance: gap, gap_note: "the closed restore_outcome enum is canon (Contracts_V0 safe_point.restored, Plans/Contracts_V0.md:7636-7647) but no typed command-result schema places it; only restored_clean or zero-mutation restore_skipped with target equality admits a successor (UI_Command_Catalog.md:1216). restored_with_conflicts is kept only because the enum is closed: safe-point restore never emits it (Plans/Contracts_V0.md:7643), and if an owner returns it anyway the result can carry it only as an owner-contract violation that keeps dispatch fenced and routes to recovery diagnostics (Plans/Executor_Protocol.md#result-to-lifecycle-mapping)"}
+        restore_outcome: {type: enum, values: [restored_clean, restored_with_conflicts, restore_failed, restore_skipped, restore_refused, restore_recovery_required], required: true, default: none, provenance: gap, gap_note: "the closed restore_outcome enum is canon (Contracts_V0 safe_point.restored, Plans/Contracts_V0.md:7636-7647) but no typed command-result schema places it; only restored_clean or zero-mutation restore_skipped with target equality admits a successor (UI_Command_Catalog.md:1225). restored_with_conflicts is kept only because the enum is closed: safe-point restore never emits it (Plans/Contracts_V0.md:7643), and if an owner returns it anyway the result can carry it only as an owner-contract violation that keeps dispatch fenced and routes to recovery diagnostics (Plans/Executor_Protocol.md#result-to-lifecycle-mapping)"}
         attempt_id: {type: id, required: false, default: none, forbidden_when: {field: restore_outcome, in: [restored_with_conflicts, restore_failed, restore_refused, restore_recovery_required]}, provenance: gap, gap_note: "The successor attempt, present only when Executor durably admitted one. restore_outcome is the baseline preparation result, not admission: the FileSafe restore reaches its terminal result (Plans/Executor_Protocol.md:686, restore-before-rerun step 3), that result and its receipt refs are persisted before any runnable successor state (:687, step 4), and only then may the proved-ready baseline mint the new attempt_id and bind the successor at the durable admission point (:688, step 5). restored_clean or restore_skipped with the equality proof continues to that admission (:697) but does not prove it committed, so either may come back without attempt_id, and the terminal owner_operation response still carries this typed result (Plans/ui_command_response.schema.json:460-487). restore_refused, restore_failed, restore_recovery_required and restored_with_conflicts mint no successor attempt (Plans/Executor_Protocol.md:698-701), so the field is forbidden on them. No field of this result records admission and canon names none, so presence follows durable admission rather than a required_when condition, as on RuntimeRetryNowResult and RuntimeStartFreshAttemptResult; no typed result schema places the field."}
         restore_transaction_id: {type: id, required: true, default: none, provenance: gap, gap_note: "the exact restore transaction linked at admission; the field is named in the safe_point.restored event payload (Plans/Contracts_V0.md:7620-7634), no typed command-result schema"}
-        receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "the durable baseline receipt required for successor-attempt admission (UI_Command_Catalog.md:1216); no typed result schema exists"}
+        receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "the durable baseline receipt required for successor-attempt admission (UI_Command_Catalog.md:1225); no typed result schema exists"}
     RuntimeStartFreshAttemptResult:
       fields:
         attempt_id: {type: id, required: false, default: none, provenance: gap, gap_note: "The successor attempt, present only when durable admission mints one (Plans/Executor_Protocol.md:688, step 5); a refused admission (UI_Command_Catalog.md:1220) or a failed safe_point restore (Plans/Executor_Protocol.md:697-701) mints none, so the field is optional; no typed result schema gives an outcome field to condition it on."}
