@@ -7061,10 +7061,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 772,
+        "False": 773,
         "True": 244
       },
-      "heading_count": 1256,
+      "heading_count": 1257,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7216,9 +7216,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64246,
+      "line_count": 64319,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1016,
+      "plan_unit_count": 1017,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8235,7 +8235,8 @@
         "DL-2608",
         "DL-2609",
         "DL-2610",
-        "DL-2611"
+        "DL-2611",
+        "DL-2620"
       ],
       "reasoning_tiers": [
         "high",
@@ -8445,15 +8446,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "363b18b5929c0a1b6dcafb275e8b8cdf4ee7e13abd0f707e48a236d626cdd98f",
+      "sha256": "4ad168aacccf56b0df1513ee65ccb2bd3bf2a41ca6f3587060366c90533adfbc",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1016
+        "accepted": 1017
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 900,
+        "decision": 901,
         "decision_record": 24,
         "requirement": 91
       },
@@ -17027,10 +17028,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 27,
+        "False": 28,
         "True": 2
       },
-      "heading_count": 48,
+      "heading_count": 50,
       "implementation_surfaces": [
         "Plans/*.md",
         "Plans/.implementation_readiness/buildability_gate_report.json",
@@ -17071,9 +17072,9 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 2593,
+      "line_count": 2690,
       "path": "Plans/Plan_To_Node_Compilation.md",
-      "plan_unit_count": 29,
+      "plan_unit_count": 30,
       "plan_unit_ids": [
         "PNC-001",
         "PNC-002",
@@ -17103,7 +17104,8 @@
         "PNC-026",
         "PNC-037",
         "PNC-038",
-        "PNC-039"
+        "PNC-039",
+        "PNC-040"
       ],
       "reasoning_tiers": [
         "high",
@@ -17130,19 +17132,20 @@
         "scheduling_correctness",
         "stale_or_forbidden_behavior",
         "static_fixture_false_certification",
+        "test_gap_escape",
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e",
+      "sha256": "ea32a8261fafb92d5c0cca5f400efa258d1a0be4491b1677c73f8c788e14fd3f",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 29
+        "accepted": 30
       },
       "title": "Plan To Node Compilation",
       "unit_type_counts": {
         "command_contract": 1,
         "constraint": 5,
-        "requirement": 20,
+        "requirement": 21,
         "schema_contract": 3
       },
       "validation_surfaces": [
@@ -17359,10 +17362,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 12,
+        "False": 28,
         "True": 27
       },
-      "heading_count": 84,
+      "heading_count": 101,
       "implementation_surfaces": [
         "Plans/.implementation_readiness/buildability_gate_report.json",
         "Plans/.implementation_readiness/readiness_blockers.jsonl",
@@ -17378,6 +17381,7 @@
         "Plans/GitHub_Integration.md",
         "Plans/Goal_Runtime_System.md",
         "Plans/Media_Generation_and_Capabilities.md",
+        "Plans/Models_System.md",
         "Plans/Orchestrator_Page.md",
         "Plans/PRD_Builder.md",
         "Plans/Permissions_System.md",
@@ -17387,8 +17391,11 @@
         "Plans/Planning_Wizard.md",
         "Plans/Progression_Gates.md",
         "Plans/Project_Output_Artifacts.md",
+        "Plans/Settings_System.md",
+        "Plans/Test_Capture_and_Motion_Evidence.md",
         "Plans/UI_Command_Catalog.md",
         "Plans/WorktreeGitImprovement.md",
+        "Plans/agent-rules-context.md",
         "Plans/assistant-chat-design.md",
         "Plans/bootstrap/Bootstrap_Planning_Workflow.md",
         "Plans/deferred_acceptance_criteria_registry.json",
@@ -17409,9 +17416,9 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 5261,
+      "line_count": 6127,
       "path": "Plans/Planning_Wizard.md",
-      "plan_unit_count": 39,
+      "plan_unit_count": 55,
       "plan_unit_ids": [
         "PWIZ-001",
         "PWIZ-002",
@@ -17451,7 +17458,23 @@
         "PWIZ-098",
         "PWIZ-110",
         "PWIZ-111",
-        "PWIZ-112"
+        "PWIZ-112",
+        "PWIZ-113",
+        "PWIZ-114",
+        "PWIZ-115",
+        "PWIZ-116",
+        "PWIZ-117",
+        "PWIZ-118",
+        "PWIZ-119",
+        "PWIZ-120",
+        "PWIZ-121",
+        "PWIZ-122",
+        "PWIZ-123",
+        "PWIZ-124",
+        "PWIZ-125",
+        "PWIZ-126",
+        "PWIZ-127",
+        "PWIZ-128"
       ],
       "reasoning_tiers": [
         "high",
@@ -17476,17 +17499,19 @@
         "planning_source_context_drift",
         "research_decision_review_or_execution_authority_drift",
         "retired_provider_first_choreography_reactivated",
+        "review_quality_drift",
         "spec_gap_escape",
         "stale_approval_build_race",
         "stale_or_forbidden_behavior",
+        "test_gap_escape",
         "tour_fake_shell_or_layout_loss",
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7",
+      "sha256": "9d97a5ff96289205f877ce8c3ea4de572535a6d6ff7dc7c5f14d23e0c421c48e",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 38,
+        "accepted": 54,
         "retired": 1
       },
       "title": "Planning Wizard",
@@ -17495,7 +17520,7 @@
         "constraint": 1,
         "integration_contract": 4,
         "owner_boundary": 1,
-        "requirement": 31,
+        "requirement": 47,
         "source_lineage_disposition": 1
       },
       "validation_surfaces": [
@@ -17739,10 +17764,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 4,
+        "False": 5,
         "True": 11
       },
-      "heading_count": 38,
+      "heading_count": 40,
       "implementation_surfaces": [
         "Plans/00-plans-index.md",
         "Plans/Contracts_V0.md",
@@ -17768,9 +17793,9 @@
         "future PRD Builder output records",
         "future PRD Builder source picker"
       ],
-      "line_count": 2144,
+      "line_count": 2196,
       "path": "Plans/PRD_Builder.md",
-      "plan_unit_count": 15,
+      "plan_unit_count": 16,
       "plan_unit_ids": [
         "PRDB-001",
         "PRDB-002",
@@ -17786,7 +17811,8 @@
         "PRDB-011",
         "PRDB-012",
         "PRDB-013",
-        "PRDB-024"
+        "PRDB-024",
+        "PRDB-025"
       ],
       "reasoning_tiers": [
         "high",
@@ -17804,15 +17830,15 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "7b80bc5e3af6ee5d56ca94c2139a65987cc60946d970a8c83f3c827b92c6511b",
+      "sha256": "544e93730d29b1449e25a61057bef23cd5e16e433ce7b24e43980eea7200679a",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 15
+        "accepted": 16
       },
       "title": "PRD Builder",
       "unit_type_counts": {
         "command_contract": 1,
-        "requirement": 13,
+        "requirement": 14,
         "schema_contract": 1
       },
       "validation_surfaces": [
@@ -25332,7 +25358,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T08:21:37Z",
+  "generated_at_utc": "2026-12-02T20:53:07Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25340,13 +25366,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5694,
+      "False": 5713,
       "True": 3951
     },
-    "plan_unit_count": 9645,
+    "plan_unit_count": 9664,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9362,
+      "accepted": 9381,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25380,7 +25406,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 923,
+      "decision": 924,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25419,7 +25445,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6128,
+      "requirement": 6146,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
