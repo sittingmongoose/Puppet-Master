@@ -55,9 +55,11 @@
             "changedTolerance": 75,
             "maxD": 185,
             "maxDTolerance": 10,
+            "restVsPin": [58160, 51531],
             "detailPaths": [
               { "path": ["files-panel", "pinVsSettled"], "value": 0 },
-              { "path": ["files-panel", "maxD"], "value": 0 }
+              { "path": ["files-panel", "maxD"], "value": 0 },
+              { "path": ["files-panel", "restVsPin"], "value": 0 }
             ]
           },
           {
@@ -67,9 +69,11 @@
             "changedTolerance": 75,
             "maxD": 185,
             "maxDTolerance": 10,
+            "restVsPin": [58160, 51531],
             "detailPaths": [
               { "path": ["files-panel", "pinVsSettled"], "value": 0 },
-              { "path": ["files-panel", "maxD"], "value": 0 }
+              { "path": ["files-panel", "maxD"], "value": 0 },
+              { "path": ["files-panel", "restVsPin"], "value": 0 }
             ]
           },
           {
@@ -79,9 +83,11 @@
             "changedTolerance": 75,
             "maxD": 237,
             "maxDTolerance": 10,
+            "restVsPin": [53684],
             "detailPaths": [
               { "path": ["files-panel", "pinVsSettled"], "value": 0 },
-              { "path": ["files-panel", "maxD"], "value": 0 }
+              { "path": ["files-panel", "maxD"], "value": 0 },
+              { "path": ["files-panel", "restVsPin"], "value": 0 }
             ]
           }
         ]

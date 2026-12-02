@@ -84,3 +84,22 @@ test('a Glass variant without a numeric maxD cannot classify a failure as known'
 	variants[0].maxD = '185';
 	assert.equal(classifyKnownProductIssue(glassTest, row, detail, incomplete).status, 'new');
 });
+
+test('unexpected detail keys and unrecorded rest-vs-pin counts classify as new', () => {
+	const sw01 = JSON.parse(sw01Detail);
+	for (const detail of [{ ...sw01, extra: true }, { ...sw01, before: { ...sw01.before, extra: true } }]) {
+		assert.equal(classifyKnownProductIssue(sw01Test, sw01Row, JSON.stringify(detail)).status, 'new');
+	}
+	const row = glassRow('glass-dark', 'normal', 6189);
+	const detail = glassDetail(6189, 185, 58160);
+	for (const changed of [
+		detail.replace('{"files-panel"', '{"extra":true,"files-panel"'),
+		detail.replace('"files-panel":{', '"files-panel":{"extra":true,'),
+		detail.replace('"domain-rail":{', '"domain-rail":{"extra":true,'),
+		detail.replace('"restVsPin":0', '"restVsPin":1'),
+		detail.replace('"restVsPin":58160', '"restVsPin":58161'),
+		detail.replace(',"restVsPin":58160', ''),
+	]) {
+		assert.equal(classifyKnownProductIssue(glassTest, row, changed).status, 'new', changed);
+	}
+});

@@ -20,19 +20,18 @@ const deepEqual = (a, b) => {
 	return false;
 };
 
-const atPath = (value, path) => {
-	let cur = value;
-	for (const key of path) {
-		if (!cur || typeof cur !== 'object' || !Object.prototype.hasOwnProperty.call(cur, key)) return { missing: true };
-		cur = cur[key];
-	}
-	return { value: cur };
+// Every recorded path is required and every observed key must belong to one of those paths.
+const pathsMatch = (object, paths = []) => {
+	if (!object || typeof object !== 'object' || Array.isArray(object) || !paths.length) return false;
+	const children = Map.groupBy(paths, ({ path }) => path[0]);
+	if (Object.keys(object).length !== children.size) return false;
+	return [...children].every(([key, entries]) => {
+		if (!Object.hasOwn(object, key)) return false;
+		const [leaf] = entries;
+		if (leaf.path.length === 1) return entries.length === 1 && deepEqual(object[key], leaf.value);
+		return pathsMatch(object[key], entries.map(({ path, value }) => ({ path: path.slice(1), value })));
+	});
 };
-
-const pathsMatch = (object, paths) => (paths || []).every((want) => {
-	const got = atPath(object, want.path);
-	return !got.missing && deepEqual(got.value, want.value);
-});
 
 const testMatches = (issue, testName) => {
 	if (issue.testPattern) return new RegExp(issue.testPattern).test(testName);
@@ -78,7 +77,11 @@ const pixelDiffMatches = (issue, match, rowName, detail) => {
 		variant.look === got.look && variant.surface === got.surface &&
 		Math.abs(variant.changed - got.changed) <= (variant.changedTolerance || 0) &&
 		Number.isFinite(variant.maxD) && Math.abs(variant.maxD - got.maxD) <= (variant.maxDTolerance || 0) &&
-		pathsMatch(summary, variant.detailPaths));
+		Array.isArray(variant.restVsPin) && variant.restVsPin.includes(rail.restVsPin) &&
+		pathsMatch(summary, [
+			...(variant.detailPaths || []),
+			{ path: ['domain-rail'], value: { pinVsSettled: got.changed, maxD: got.maxD, restVsPin: rail.restVsPin } },
+		]));
 };
 
 const rowGroupsMatch = (issue, match, rowName) => {
