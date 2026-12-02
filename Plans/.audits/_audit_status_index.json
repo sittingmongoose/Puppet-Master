@@ -131,17 +131,6 @@
     {
       "audit_ids": [
         "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0061-aced83f846",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The parser owner has Retry, Skip and raw-output presentation. Handoff Retry Ceiling supplies allowed action identifiers, but neither binds the full set to exact command payloads and post-action state.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-4742460e7b36a74c74bfee02",
-      "line": 1518
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
@@ -157,22 +146,11 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0223-1f5128bc89",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The canonical addendum still gives two field lists and the receipt disclosure rule. It does not provide field types, a settlement state machine, or a wire binding to the existing media.generate request and response.",
+      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0317-f362821405",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B04/review-sol-max-s1b04.jsonl, B04/review-astra-max-s1b04.jsonl). B04/review-sol-max-s1b04.jsonl: GI-025 requires \"patch point, concern refs, structural change summary, affected generation, and requester identity\". The addendum publishes a different graph_patch_request field list and gives no types or explicit owner binding for those required joins, while compare and pinned-workflow records remain untyped lists. B04/review-astra-max-s1b04.jsonl: The addendum lists fields such as \u201cverification_state\u201d and \u201cpinned_ref\u201d, but gives them no wire types or allowed values. Graph patch request/result and pinned workflow remain field inventories, so the typed payload finding is only partly addressed.",
       "closure_status": "reopened",
-      "finding_key": "sfk-4f978c965d318e8dbfdce161",
-      "line": 1346
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0051-cb5536ef50",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Settled by split_round at 10ba97e699d51287673d6f1db4d994f54c59b4ed using review-sol-max-split-s2.jsonl, review-astra-max-split-s2.jsonl. gpt-6.2-sol (max): The transport policy makes Codex, Copilot and Gemini DirectApi, and OSI-158 limits the Rust snippet to plan evidence. Accepted OSI-093 still requires the same CLI-era parser contracts for those providers, leaving the audited conflict between those requirements and the transport boundary. gpt-6.2-astra (max): C identifies the same per-provider parsing conflict the audit named. OSI-004 assigns DirectApi to Codex and Copilot, yet accepted OSI-093 still requires JSONL aggregation for Codex and text extraction for Copilot, and the parser section still directs authors to consume Codex CLI output.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-5268d288042d98aeb824d263",
-      "line": 1511
+      "finding_key": "sfk-5467cea0ac748953795213ff",
+      "line": 1390
     },
     {
       "audit_ids": [
@@ -277,6 +255,18 @@
     },
     {
       "audit_ids": [
+        "fable-20260706",
+        "fable-20260706-deferred-action-repair",
+        "closure-reaudit-20261104"
+      ],
+      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0138-c8855be715",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The addendum names invocation kinds and the separate shell_string/argv/script fields. The bash contract still takes command text and a terminal handle without specifying how that call maps into CommandInvocationContract.",
+      "closure_status": "reopened",
+      "finding_key": "sfk-8edca9229715226a36196dfa",
+      "line": 1333
+    },
+    {
+      "audit_ids": [
         "audit-20260626-001-provider-updates-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
@@ -338,17 +328,6 @@
         "fable-20260706",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-registry-l0101-repaired-superseded-3c2da0bd7e",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Settled by max_pair at 10ba97e699d51287673d6f1db4d994f54c59b4ed using review-sol-max-s2b05.jsonl, review-astra-max-s2b05.jsonl. gpt-6.2-sol (max): A typed table and severity enum now exist, but the claimed full field-domain repair is incomplete. The durable concern schema still accepts arbitrary nonempty visibility_level and attention_level strings and has no closed concern_category vocabulary. gpt-6.2-astra (max): The record now has a field table, but its minimum serialized example uses \u201chigh\u201d severity whereas the concern-record schema allows info, warning, error and critical. The record schema still gives visibility_level and attention_level only non-empty string types, leaving the finding\u2019s value-set gap.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-aa424e0e923d5972a1e1590f",
-      "line": 1470
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
       "closure_id": "closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l1173",
       "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B03/review-sol-max-s1b03.jsonl, B03/review-astra-max-s1b03.jsonl). B03/review-sol-max-s1b03.jsonl: PNC-023 names failed_plan_unit_ids[], reason_code and related properties, but the authoritative compile_wave_retry_route schema closes the object around route_kind, target_stage, reason and optional resume_ref. The enum is present, but the row's claimed payload and schema no longer agree. B03/review-astra-max-s1b03.jsonl: The enum exists, but PNC-023 says the route records \u201creason_code, failed_plan_unit_ids[], retry_after_ms?, and owner_doc_refs[]\u201d. The authoritative schema requires route_kind, target_stage and reason, allows resume_ref, and forbids additional properties. A route carrying the promised fields fails validation.",
       "closure_status": "reopened",
@@ -380,59 +359,14 @@
     {
       "audit_ids": [
         "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l0645",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from split_round (SPLIT/review-sol-max-split-s1.jsonl, SPLIT/review-astra-max-split-s1.jsonl). SPLIT/review-sol-max-split-s1.jsonl: MS-135 puts the forward and recovery transitions on the provider lifecycle. The audit asked for transitions of model_lifecycle_state, which CV-144 explicitly separates from provider readiness and defines with a different enum. The provider edges leave the model transitions undefined. SPLIT/review-astra-max-split-s1.jsonl: MS-135 gives the forward and recovery transitions for a provider. The finding names the model catalog field model_lifecycle_state, for which CV-144 specifies a different enum and dispatch eligibility without supplying the claimed transition and recovery rules.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-ca3814d324781502e6fcb312",
-      "line": 1280
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l0644",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B02/review-sol-max-s1b02.jsonl, B02/review-astra-max-s1b02.jsonl). B02/review-sol-max-s1b02.jsonl: MS-135 says \u201cResolver examples include\u201d and lists fields, but the originally missing example payload is still absent. A list of required or optional keys does not give the audit's requested concrete requested/effective JSON example. B02/review-astra-max-s1b02.jsonl: MS-135 says \u201cResolver examples include\u201d and then lists nine field names. The audit finding specifically identified the absence of a JSON example. The owner doc still has no populated requested_model_id/resolved_model_id resolver example. The JSON in \u00a710.4.3 is a capability snapshot.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-d2a1ef98f92985fa109fa891",
-      "line": 1279
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l0646",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B02/review-sol-max-s1b02.jsonl, B02/review-astra-max-s1b02.jsonl). B02/review-sol-max-s1b02.jsonl: MS-135 names the candidate factors and a deterministic tie-break, but does not define how conflicting factor values are normalized, ordered or combined into a score. The effort receipt is still presented as names without a typed payload in this repair, so the original algorithm/typing gap remains. B02/review-astra-max-s1b02.jsonl: MS-135 says the router \u201cscores provider/model candidates by\u201d seven inputs and specifies how to break a tie. It supplies no rule to compute or compare the scores before that tie-break, and names receipt members without their wire types. Two implementations can select different winners on conflicting cost and latency inputs.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-d96bd692fa7331928d737f3a",
-      "line": 1281
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0307-5a5f469037",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The addendum defines structured warning and error fields, while the illustrative String function and separate strict-mode language never establish the complete function-level decision on usable partial output.",
+      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0222-3bed484f69",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The route row records a verification reference, verification time and optional cache expiry. Cursor admission requires a verified route, but the owner still does not define which generated-image probe establishes verification, its required result fields, or the cache refresh rule.",
       "closure_status": "reopened",
-      "finding_key": "sfk-db49d69339ccf152e6817a05",
-      "line": 1593
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0162-cf8ae69ed6",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The counterpart FABLE closure points at the same format-only section. Format is present, but the promised fixture rows and replay artifacts are not.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-de32beba50e6829df96ed574",
-      "line": 1547
+      "finding_key": "sfk-db57c1cc2e037bcbcb52266d",
+      "line": 1345
     },
     {
       "audit_ids": [
@@ -466,21 +400,9 @@
       "closure_status": "reopened",
       "finding_key": "sfk-f6f7b1a8d1ba5658b04fb84f",
       "line": 1798
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-registry-l0162-explicitly-deferred-cf8ae69ed6",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The owner gives the fixture row format and expected hash and event columns. It does not provide the actual protocol cases and corresponding byte inputs or expected results credited by the fixture-matrix closure.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-fd0cdd3069e1b24c64231157",
-      "line": 1480
     }
   ],
-  "generated_at_utc": "2026-11-27T02:12:48Z",
+  "generated_at_utc": "2026-12-02T02:22:16Z",
   "reports": [
     {
       "audit_id": "audit-20260615-001-part-3-fable-cleanup",
@@ -1845,10 +1767,10 @@
     "reports_glob": "Plans/.audits/audit-*/FINAL_REPORT.md"
   },
   "summary": {
-    "closure_registry_row_count": 1854,
-    "current_blocker_count": 42,
-    "current_open_finding_count": 42,
-    "current_reopened_finding_count": 42,
+    "closure_registry_row_count": 1864,
+    "current_blocker_count": 35,
+    "current_open_finding_count": 35,
+    "current_reopened_finding_count": 35,
     "current_report_blocker_count": 0,
     "historical_blocked_or_fail_report_count": 25,
     "report_count": 71,
