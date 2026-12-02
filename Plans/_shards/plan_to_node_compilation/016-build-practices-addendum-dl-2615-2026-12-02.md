@@ -1,16 +1,16 @@
-# Shard 016: Build practices addendum (DL-2620, 2026-12-02)
+# Shard 016: Build practices addendum (DL-2615, 2026-12-02)
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
 Source lines: L2595-L2690
 
-Source SHA256: `ea32a8261fafb92d5c0cca5f400efa258d1a0be4491b1677c73f8c788e14fd3f`
+Source SHA256: `d1ef08c118c268306ee5b123ee46f22b19f0f4c5ed61322625f9a5d2fc9e3096`
 
 ---
 
-## Build practices addendum (DL-2620, 2026-12-02)
+## Build practices addendum (DL-2615, 2026-12-02)
 
-Plans/Decision_Log.md#DL-2620 records Jared's 2026-12-02 request that the build practices be Puppet Master defaults for the software it builds for users. Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128 say what the plan records. This unit says what each compiled unit of work carries from it. It creates no WorkNodes, NodeSeeds, executable queues or build tasks.
+Plans/Decision_Log.md#DL-2615 records Jared's 2026-12-02 request that the build practices be Puppet Master defaults for the software it builds for users. Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128 say what the plan records. This unit says what each compiled unit of work carries from it. It creates no WorkNodes, NodeSeeds, executable queues or build tasks.
 
 ### PNC-040 - Each Compiled Unit Binds Its Feature Folder, Its Real Surface, Its Check Identity And The Plan-Wide Rules
 
@@ -72,7 +72,7 @@ canonical_text: >-
   plan-wide rules into each stage card. No compile uses this unit until that change lands.
 gui_related: false
 gui_classification_reason: Compiler contract only; no GUI surface changes.
-depends_on: [DL-2620, PNC-011, PNC-013, PNC-016, PNC-038, PWIZ-113, PWIZ-114, PWIZ-117, PWIZ-118, PWIZ-119, PWIZ-120, PWIZ-121, PWIZ-124]
+depends_on: [DL-2615, PNC-011, PNC-013, PNC-016, PNC-038, PWIZ-113, PWIZ-114, PWIZ-117, PWIZ-118, PWIZ-119, PWIZ-120, PWIZ-121, PWIZ-124]
 unblocks: []
 acceptance_criteria:
   - "Every WorkNodeRequest drafted from a plan with build-practice records names its feature folder or the record that the layout does not apply."
@@ -88,7 +88,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Plan_To_Node_Compilation.md, Plans/plans_to_code_handoff.schema.json, Plans/prd_planning_runtime_contracts.json]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A3; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/puppet-master/2026-11-30-long-plan-check/REPORT.md, section 7 (a builder shown one part lost every plan-wide rule outside it)"
 preserved_exact_tokens:
@@ -103,4 +103,4 @@ negative_constraints:
 owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Planning_Wizard.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-011, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-016, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-011, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-016, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121

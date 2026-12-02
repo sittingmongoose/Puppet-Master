@@ -64245,15 +64245,15 @@ owner_hints:
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-053, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-065, ContractName:Plans/newtools.md#N2-146
 
-### DL-2620 - Build practices are Puppet Master's defaults for what it builds, starting in the Planning Wizard
+### DL-2615 - Build practices are Puppet Master's defaults for what it builds, starting in the Planning Wizard
 
 ```yaml
-plan_unit_id: DL-2620
+plan_unit_id: DL-2615
 unit_type: decision
 status: accepted
 owner_doc: Plans/Decision_Log.md
 canonical_text: |-
-  DL-2620 records what Jared asked on 2026-12-02, in the thread of the architect of his agent process (pm-mail workflow-talk): that the build practices from that day's research be used by Puppet Master for its users. His words, as that thread recorded them in its plan's section 2:
+  DL-2615 records what Jared asked on 2026-12-02, in the thread of the architect of his agent process (pm-mail workflow-talk): that the build practices from that day's research be used by Puppet Master for its users. His words, as that thread recorded them in its plan's section 2:
 
   "There is also a lot about testing and verification that we can use to beef up our current and your processes. As well as beef up the testing stages that puppet master will use to build users work." And: "once you figure out how to apply all this to the current workflows and what you are building, I want to make sure it is baked into puppet master from the start. So that these best practices are used by puppet master for users out of the box."
 
@@ -64278,7 +64278,7 @@ split_recommended: false
 depends_on: [PWIZ-004, PWIZ-005, PWIZ-010, PWIZ-012, PWIZ-110, PWIZ-111, PWIZ-112, PNC-013, PNC-038]
 unblocks: [PWIZ-113, PWIZ-114, PWIZ-115, PWIZ-116, PWIZ-117, PWIZ-118, PWIZ-119, PWIZ-120, PWIZ-121, PWIZ-122, PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-126, PWIZ-127, PWIZ-128, PNC-040, PRDB-025]
 acceptance_criteria:
-  - "Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128, Plans/Plan_To_Node_Compilation.md#PNC-040 and Plans/PRD_Builder.md#PRDB-025 exist and cite DL-2620."
+  - "Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128, Plans/Plan_To_Node_Compilation.md#PNC-040 and Plans/PRD_Builder.md#PRDB-025 exist and cite DL-2615."
   - "None of them adds a technical question for the user, rewrites this repository's own Plans, or builds the machinery the named owner documents hold."
   - "No earlier Decision_Log entry is rewritten."
 validation_surfaces:
@@ -64300,7 +64300,7 @@ source_lineage:
   - "pm-mail 1202203047-01ef (pm7-build, 2026-12-02): the owner documents for the machinery"
   - "pm-mail 1202204354-6f43 (pm7-build, 2026-12-02, relaying Jared at 3:43 PM EST): the planning flow carries all of the practices, the verification items included"
 preserved_exact_tokens:
-  - "DL-2620"
+  - "DL-2615"
   - "out of the box"
   - "WF14"
   - "kept kinds"

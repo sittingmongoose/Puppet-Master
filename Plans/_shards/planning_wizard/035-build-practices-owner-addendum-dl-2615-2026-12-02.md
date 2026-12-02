@@ -1,16 +1,16 @@
-# Shard 035: Build practices owner addendum (DL-2620, 2026-12-02)
+# Shard 035: Build practices owner addendum (DL-2615, 2026-12-02)
 
 Source: `Plans/Planning_Wizard.md`
 
 Source lines: L5263-L6127
 
-Source SHA256: `9d97a5ff96289205f877ce8c3ea4de572535a6d6ff7dc7c5f14d23e0c421c48e`
+Source SHA256: `5699ef58b4002795b8b7aa4a8fd3fc508213e621ce186c7db102dffd59f6588d`
 
 ---
 
-## Build practices owner addendum (DL-2620, 2026-12-02)
+## Build practices owner addendum (DL-2615, 2026-12-02)
 
-Jared asked on 2026-12-02 that the build practices from that day's research be used by Puppet Master "for users out of the box", that "All of these changes will also need to be baked in the planning wizard flow", and then that the planning flow carry the verification practices as well: "Most of it gets used from the start." Plans/Decision_Log.md#DL-2620 records his words. The units below are the Planning Wizard's part of all of them, items A1 to A13 of the build-practices handoff and its six testing stages: what the wizard asks, what it records in the plan, and what it sets by default for the software Puppet Master builds for a user. PWIZ-123 is the plan's verification section, which says from the first draft what the user's project will be checked against and how. The machinery that runs the checks belongs to the owner documents each unit names. These units apply to plans the Planning Wizard writes. They do not rewrite this repository's own Plans, and they create no WorkNodes, NodeSeeds, executable queues or implementation files.
+Jared asked on 2026-12-02 that the build practices from that day's research be used by Puppet Master "for users out of the box", that "All of these changes will also need to be baked in the planning wizard flow", and then that the planning flow carry the verification practices as well: "Most of it gets used from the start." Plans/Decision_Log.md#DL-2615 records his words. The units below are the Planning Wizard's part of all of them, items A1 to A13 of the build-practices handoff and its six testing stages: what the wizard asks, what it records in the plan, and what it sets by default for the software Puppet Master builds for a user. PWIZ-123 is the plan's verification section, which says from the first draft what the user's project will be checked against and how. The machinery that runs the checks belongs to the owner documents each unit names. These units apply to plans the Planning Wizard writes. They do not rewrite this repository's own Plans, and they create no WorkNodes, NodeSeeds, executable queues or implementation files.
 
 ### PWIZ-113 - The User's Words, The Restated Goal, And Acceptance Items Through The Real Surface
 
@@ -48,7 +48,7 @@ canonical_text: >-
   four-part items when Plans/Plan_To_Node_Compilation.md#PNC-039 writes them.
 gui_related: false
 gui_classification_reason: The restated goal and the acceptance items appear in the existing plan preview and plan review; no new control or GUI state.
-depends_on: [DL-2620, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111, PWIZ-112]
+depends_on: [DL-2615, PWIZ-001, PWIZ-004, PWIZ-005, PWIZ-006, PWIZ-110, PWIZ-111, PWIZ-112]
 unblocks: [PWIZ-114, PWIZ-117, PWIZ-120, PNC-040]
 acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same request given by chat and by import has equal preserved text and hash, differing only in source identity."
@@ -63,7 +63,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md, Plans/Plan_To_Node_Compilation.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rules 1 and 8; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -80,7 +80,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112
 
 ### PWIZ-114 - One Journey Across The Requirements Of A Feature
 
@@ -100,7 +100,7 @@ canonical_text: >-
   Plans/Plan_To_Node_Compilation.md#PNC-040.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
-depends_on: [DL-2620, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
+depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
 unblocks: [PNC-040]
 acceptance_criteria:
   - "Every feature delivered through more than one requirement has exactly one journey with an id, the four PWIZ-113 parts and the requirements it crosses, and every requirement it names exists in the plan."
@@ -113,7 +113,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A2 and A6; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 6; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -123,7 +123,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040
 
 ### PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown
 
@@ -156,7 +156,7 @@ canonical_text: >-
   made; it never becomes a question for the user.
 gui_related: false
 gui_classification_reason: Trials run in the background as planning evidence; the user sees only existing plain decision cards.
-depends_on: [DL-2620, PWIZ-004, PWIZ-006, PWIZ-008, PWIZ-012]
+depends_on: [DL-2615, PWIZ-004, PWIZ-006, PWIZ-008, PWIZ-012]
 unblocks: [PWIZ-116, PWIZ-118, PWIZ-119]
 acceptance_criteria:
   - "No card the user sees asks a technical choice; a choice with data-loss, money, privacy or irreversible risk reaches the user as a plain decision under the existing card policy."
@@ -171,7 +171,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Permissions_System.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 7; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -184,7 +184,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Permissions_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-012
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-012
 
 ### PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself
 
@@ -207,7 +207,7 @@ canonical_text: >-
   removes it or routes it to the user; it never stays in the plan on the lead's authority.
 gui_related: false
 gui_classification_reason: Leads reach the user only through the existing plain decision cards and the start-flow options already specified.
-depends_on: [DL-2620, PWIZ-005, PWIZ-006, PWIZ-012, PWIZ-115]
+depends_on: [DL-2615, PWIZ-005, PWIZ-006, PWIZ-012, PWIZ-115]
 unblocks: []
 acceptance_criteria:
   - "A requirement, acceptance item or scope item whose only source lineage is exploratory output fails the PWIZ-006 audit as an unsupported claim and is removed or routed to the user."
@@ -220,7 +220,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
 preserved_exact_tokens:
   - "unsupported claim"
@@ -230,7 +230,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-012
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-012
 
 ### PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable
 
@@ -263,7 +263,7 @@ canonical_text: >-
   Plans/Automated_Testing_System.md; the Planning Wizard only records the states, entries and dependencies above.
 gui_related: false
 gui_classification_reason: Capability states and map entries appear in the existing Testing topic and plan review.
-depends_on: [DL-2620, PWIZ-008, PWIZ-009, PWIZ-113]
+depends_on: [DL-2615, PWIZ-008, PWIZ-009, PWIZ-113]
 unblocks: [PNC-040]
 acceptance_criteria:
   - "Each surface an acceptance item needs is recorded as passed with a probe receipt, not yet available with a driver unit that every check on it depends on, or unreachable with its reason."
@@ -278,7 +278,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 4; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -293,7 +293,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027
 
 ### PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies
 
@@ -326,7 +326,7 @@ canonical_text: >-
   user-project gates of Plans/Progression_Gates.md; the Planning Wizard records the layout they enforce.
 gui_related: false
 gui_classification_reason: The layout is planning output shown in the existing plan review; the only user question uses the existing plain decision cards.
-depends_on: [DL-2620, PWIZ-008, PWIZ-115]
+depends_on: [DL-2615, PWIZ-008, PWIZ-115]
 unblocks: [PWIZ-121, PNC-040]
 acceptance_criteria:
   - "A plan for a product without more than one feature and a part that must stay fast records that the layout does not apply, with its reason, and plans no feature folders or walls."
@@ -341,7 +341,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A4; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 9; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -354,7 +354,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-008, ContractName:Plans/Planning_Wizard.md#PWIZ-115
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-008, ContractName:Plans/Planning_Wizard.md#PWIZ-115
 
 ### PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch
 
@@ -377,7 +377,7 @@ canonical_text: >-
   existing, shown in plan review, and neither removed on a guess nor counted as switches this plan requires.
 gui_related: false
 gui_classification_reason: The switch list is planning output shown in the existing plan review.
-depends_on: [DL-2620, PWIZ-008, PWIZ-010, PWIZ-115]
+depends_on: [DL-2615, PWIZ-008, PWIZ-010, PWIZ-115]
 unblocks: [PWIZ-121, PNC-040]
 acceptance_criteria:
   - "The ApprovedPlanPack lists every silencing switch the plan requires with the check it silences, its place and its reason, or an empty list."
@@ -391,7 +391,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A7; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4c, the bullet on switches; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -403,7 +403,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-010
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-010
 
 ### PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default
 
@@ -437,7 +437,7 @@ canonical_text: >-
   Plans/Test_Capture_and_Motion_Evidence.md; the Planning Wizard records the triggers and the kinds they call for.
 gui_related: false
 gui_classification_reason: The test depth per requirement is planning output shown in the existing Testing topic and plan review.
-depends_on: [DL-2620, PWIZ-009, PWIZ-111, PWIZ-113]
+depends_on: [DL-2615, PWIZ-009, PWIZ-111, PWIZ-113]
 unblocks: [PWIZ-122, PNC-040]
 acceptance_criteria:
   - "Each requirement records the heavier testing kinds that apply, each with its trigger, and a requirement with no trigger records none."
@@ -451,7 +451,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 1; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -464,7 +464,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-035
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Automated_Testing_System.md#ATS-003, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-035
 
 ### PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage
 
@@ -506,7 +506,7 @@ canonical_text: >-
   user asks for it as part of the product, such as an exported plan they want in the repository.
 gui_related: false
 gui_classification_reason: The effective rules appear in the existing plan review; the loosening control belongs to Plans/Settings_System.md.
-depends_on: [DL-2620, PWIZ-010, PWIZ-117, PWIZ-118, PWIZ-119]
+depends_on: [DL-2615, PWIZ-010, PWIZ-117, PWIZ-118, PWIZ-119]
 unblocks: [PNC-040]
 acceptance_criteria:
   - "Every plan records the effective comment rule (the default, public-function doc comments allowed inside declared published-API paths, or off) and the document rule, and the default for a project with no user choice is the full comment rule."
@@ -520,7 +520,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Settings_System.md, Plans/Progression_Gates.md, Plans/Project_Output_Artifacts.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 and Jared's decision on card WF14; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, sections 2, 4c and 4d rule 11; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
   - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
@@ -537,7 +537,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Settings_System.md, Plans/Progression_Gates.md, Plans/Project_Output_Artifacts.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-119
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/Planning_Wizard.md#PWIZ-119
 
 ### PWIZ-122 - Heavy Practices Stay Off By Default
 
@@ -556,7 +556,7 @@ canonical_text: >-
   never planned.
 gui_related: false
 gui_classification_reason: Planning default only; no new control or GUI state.
-depends_on: [DL-2620, PWIZ-118, PWIZ-120]
+depends_on: [DL-2615, PWIZ-118, PWIZ-120]
 unblocks: []
 acceptance_criteria:
   - "A plan for a small task names none of the listed practices unless the user asked for one for named work, which the plan records as the user's choice."
@@ -569,7 +569,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13 and 'What was left out, and why'; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 12, the research of 2026-12-02; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -580,7 +580,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-120
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-120
 
 ### PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages
 
@@ -611,7 +611,7 @@ canonical_text: >-
   where the user sees it.
 gui_related: false
 gui_classification_reason: The verification section is planning output shown in the existing Testing topic and plan review.
-depends_on: [DL-2620, PWIZ-008, PWIZ-009, PWIZ-010, PWIZ-117, PWIZ-119, PWIZ-120]
+depends_on: [DL-2615, PWIZ-008, PWIZ-009, PWIZ-010, PWIZ-117, PWIZ-119, PWIZ-120]
 unblocks: [PWIZ-124, PWIZ-125, PWIZ-126, PWIZ-127, PWIZ-128]
 acceptance_criteria:
   - "Every plan has a verification section with all six stages, each naming the plan records it uses, its owner document, and whether it applies with the reason."
@@ -625,7 +625,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Progression_Gates.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Executor_Protocol.md, Plans/Models_System.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A, 'The six testing stages'; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
 preserved_exact_tokens:
   - "verification section"
@@ -636,7 +636,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-009, ContractName:Plans/Planning_Wizard.md#PWIZ-010
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-009, ContractName:Plans/Planning_Wizard.md#PWIZ-010
 
 ### PWIZ-124 - The Loop For Each Unit: Fail First, Build, Pass, Then The Second Look
 
@@ -662,7 +662,7 @@ canonical_text: >-
   loop.
 gui_related: false
 gui_classification_reason: The loop and each item's kind are planning output shown in the existing plan review.
-depends_on: [DL-2620, PWIZ-113, PWIZ-117, PWIZ-123]
+depends_on: [DL-2615, PWIZ-113, PWIZ-117, PWIZ-123]
 unblocks: [PNC-040]
 acceptance_criteria:
   - "Every acceptance item records whether its behaviour changes or must stay the same."
@@ -676,7 +676,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Executor_Protocol.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 2; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -687,7 +687,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040
 
 ### PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done
 
@@ -710,7 +710,7 @@ canonical_text: >-
   Plans/Models_System.md; the Planning Wizard records only what the replay covers and the done condition.
 gui_related: false
 gui_classification_reason: The done condition and what the replay covers are planning output shown in the existing plan review.
-depends_on: [DL-2620, PWIZ-114, PWIZ-117, PWIZ-123]
+depends_on: [DL-2615, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
   - "Every feature with a journey has a done condition that requires a replay of the journey on the joined build by a fresh session that built none of its units, with the roles, failure paths, retries and timing the replay covers, or the journey's own parts when none are named."
@@ -723,7 +723,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md, Plans/Models_System.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A6; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 6; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -735,7 +735,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md, Plans/Models_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-114, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005
 
 ### PWIZ-126 - A Blocking Finding Carries Its Evidence
 
@@ -760,7 +760,7 @@ canonical_text: >-
   recorded as a PWIZ-028 open question and does not block.
 gui_related: false
 gui_classification_reason: Findings reach the user only through the existing plan review and plain decision cards.
-depends_on: [DL-2620, PWIZ-006, PWIZ-028, PWIZ-110, PWIZ-111, PWIZ-115, PWIZ-123]
+depends_on: [DL-2615, PWIZ-006, PWIZ-028, PWIZ-110, PWIZ-111, PWIZ-115, PWIZ-123]
 unblocks: []
 acceptance_criteria:
   - "Every blocking finding, in the Planning Wizard's audits and in the build rule the plan records, carries a run, a film frame at the reviewed commit, or the lines of the change; one without evidence does not start a repair round and is recorded as an open question."
@@ -774,7 +774,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 5; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -786,7 +786,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Planning_Wizard.md#PWIZ-006, ContractName:Plans/Planning_Wizard.md#PWIZ-028
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-006, ContractName:Plans/Planning_Wizard.md#PWIZ-028
 
 ### PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard
 
@@ -805,7 +805,7 @@ canonical_text: >-
   signatures) and Plans/agent-rules-context.md (promotion of learnings).
 gui_related: false
 gui_classification_reason: Plan statement only; no question, setting or GUI state.
-depends_on: [DL-2620, PWIZ-123]
+depends_on: [DL-2615, PWIZ-123]
 unblocks: []
 acceptance_criteria:
   - "The plan states the guard order for a repeated mistake, that each new guard fails on the real earlier mistake and passes on a legal neighbour, and that the replaced rule line is deleted."
@@ -818,7 +818,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md, Plans/agent-rules-context.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A10; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 4d rule 10; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
 preserved_exact_tokens:
@@ -829,7 +829,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md, Plans/agent-rules-context.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Executor_Protocol.md#EP-102
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Executor_Protocol.md#EP-102
 
 ### PWIZ-128 - Honest Results
 
@@ -849,7 +849,7 @@ canonical_text: >-
   Plans/Test_Capture_and_Motion_Evidence.md and Plans/Progression_Gates.md (GATE-005).
 gui_related: false
 gui_classification_reason: Plan statement only; no question, setting or GUI state.
-depends_on: [DL-2620, PWIZ-117, PWIZ-123]
+depends_on: [DL-2615, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
   - "The plan states that skipped never counts as passed, that failed, cancelled and inconclusive stay separate, that blocked is never final, that raw and derived evidence are kept and tied to the exact commit, and that harness or selector drift is classified apart from product bugs."
@@ -862,7 +862,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Executor_Protocol.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
 preserved_exact_tokens:
   - "Skipped never counts as passed"
@@ -872,4 +872,4 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101

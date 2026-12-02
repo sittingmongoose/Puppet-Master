@@ -8236,7 +8236,7 @@
         "DL-2609",
         "DL-2610",
         "DL-2611",
-        "DL-2620"
+        "DL-2615"
       ],
       "reasoning_tiers": [
         "high",
@@ -8446,7 +8446,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "4ad168aacccf56b0df1513ee65ccb2bd3bf2a41ca6f3587060366c90533adfbc",
+      "sha256": "6b6c5fa8b8dfe6c0c451c9765f47c7c00e05327772bb48cdf1f5681e2f39be5d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -17136,7 +17136,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "ea32a8261fafb92d5c0cca5f400efa258d1a0be4491b1677c73f8c788e14fd3f",
+      "sha256": "d1ef08c118c268306ee5b123ee46f22b19f0f4c5ed61322625f9a5d2fc9e3096",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 30
@@ -17508,7 +17508,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "9d97a5ff96289205f877ce8c3ea4de572535a6d6ff7dc7c5f14d23e0c421c48e",
+      "sha256": "5699ef58b4002795b8b7aa4a8fd3fc508213e621ce186c7db102dffd59f6588d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 54,
@@ -17830,7 +17830,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "544e93730d29b1449e25a61057bef23cd5e16e433ce7b24e43980eea7200679a",
+      "sha256": "00ee765b3a113c81321ab7b9a72f2e54d7ddea42f555decc20ff8df4d84d32ca",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 16
@@ -25358,7 +25358,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T20:53:07Z",
+  "generated_at_utc": "2026-12-02T21:04:37Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

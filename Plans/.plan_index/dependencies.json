@@ -7047,7 +7047,7 @@
     "GRS-030",
     "SP-231",
     "ATS-401",
-    "DL-2620",
+    "DL-2615",
     "PNC-039",
     "F2-202",
     "M-084",
@@ -54542,47 +54542,47 @@
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PNC-013"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PNC-038"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-004"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-005"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-010"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-012"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-110"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-111"
     },
     {
       "edge_type": "depends_on",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-112"
     },
     {
@@ -89673,7 +89673,7 @@
     {
       "edge_type": "depends_on",
       "from": "PNC-040",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -92368,7 +92368,7 @@
     {
       "edge_type": "depends_on",
       "from": "PRDB-025",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96613,7 +96613,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-113",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96653,7 +96653,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-114",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96678,7 +96678,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-115",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96703,7 +96703,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-116",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96728,7 +96728,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-117",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96748,7 +96748,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-118",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96763,7 +96763,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-119",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96783,7 +96783,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-120",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96803,7 +96803,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-121",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96828,7 +96828,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-122",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96843,7 +96843,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-123",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96878,7 +96878,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-124",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96898,7 +96898,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-125",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96918,7 +96918,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-126",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96953,7 +96953,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-127",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -96963,7 +96963,7 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-128",
-      "to": "DL-2620"
+      "to": "DL-2615"
     },
     {
       "edge_type": "depends_on",
@@ -160097,92 +160097,92 @@
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PNC-040"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PRDB-025"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-113"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-114"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-115"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-116"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-117"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-118"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-119"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-120"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-121"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-122"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-123"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-124"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-125"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-126"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-127"
     },
     {
       "edge_type": "unblocks",
-      "from": "DL-2620",
+      "from": "DL-2615",
       "to": "PWIZ-128"
     },
     {
@@ -166376,7 +166376,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T20:53:07Z",
+  "generated_at_utc": "2026-12-02T21:04:37Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -220170,11 +220170,11 @@
       "context_scope": "planning_build_practices",
       "gui_related": false,
       "owner_doc": "Plans/Decision_Log.md",
-      "plan_unit_id": "DL-2620",
+      "plan_unit_id": "DL-2615",
       "reasoning_tier": "high",
       "risk_class": "owner_decision_fidelity",
       "source_location": {
-        "heading": "DL-2620 - Build practices are Puppet Master's defaults for what it builds, starting in the Planning Wizard",
+        "heading": "DL-2615 - Build practices are Puppet Master's defaults for what it builds, starting in the Planning Wizard",
         "heading_level": 3,
         "heading_line": 64248,
         "line": 64250,

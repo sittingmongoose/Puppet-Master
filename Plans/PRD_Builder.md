@@ -2143,9 +2143,9 @@ command_payload_definitions:
           source: "PRDB-014 Hard rules: the effective capability is schema_enforced_structured_revision, validated_structured_revision, or chat_handoff_only"
 ```
 
-## Build practices addendum (DL-2620, 2026-12-02)
+## Build practices addendum (DL-2615, 2026-12-02)
 
-Plans/Decision_Log.md#DL-2620 records Jared's 2026-12-02 request that the build practices be Puppet Master defaults for the software it builds for users. Plans/Planning_Wizard.md#PWIZ-113, #PWIZ-115 and #PWIZ-116 carry the planning side. This unit is PRD Builder's part of the same practices. It creates no WorkNodes, NodeSeeds, executable queues or implementation files.
+Plans/Decision_Log.md#DL-2615 records Jared's 2026-12-02 request that the build practices be Puppet Master defaults for the software it builds for users. Plans/Planning_Wizard.md#PWIZ-113, #PWIZ-115 and #PWIZ-116 carry the planning side. This unit is PRD Builder's part of the same practices. It creates no WorkNodes, NodeSeeds, executable queues or implementation files.
 
 ### PRDB-025 - The User's Words, Acceptance In The User's Terms, No Technical Choices And No Requirement From Exploration
 
@@ -2168,7 +2168,7 @@ canonical_text: >-
   not carried into the Approved PRD Pack.
 gui_related: false
 gui_classification_reason: Ledger and handoff rules behind the existing PRD Builder workspace; no new control or GUI state.
-depends_on: [DL-2620, PRDB-002, PRDB-003, PRDB-004, PRDB-005, PWIZ-113, PWIZ-115, PWIZ-116]
+depends_on: [DL-2615, PRDB-002, PRDB-003, PRDB-004, PRDB-005, PWIZ-113, PWIZ-115, PWIZ-116]
 unblocks: []
 acceptance_criteria:
   - "Each chat message and imported source is kept unchanged with its source identity and SHA-256, and the same request given by chat and by import has equal preserved text and hash, carried into the Approved PRD Pack."
@@ -2182,7 +2182,7 @@ context_scope: planning_build_practices
 implementation_surfaces: [Plans/PRD_Builder.md, Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - Plans/Decision_Log.md#DL-2620
+  - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
 preserved_exact_tokens:
   - "exact words"
@@ -2193,4 +2193,4 @@ negative_constraints:
 owner_hints: [Plans/PRD_Builder.md, Plans/Planning_Wizard.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2620, ContractName:Plans/PRD_Builder.md#PRDB-003, ContractName:Plans/PRD_Builder.md#PRDB-004, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-116
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/PRD_Builder.md#PRDB-003, ContractName:Plans/PRD_Builder.md#PRDB-004, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-116
