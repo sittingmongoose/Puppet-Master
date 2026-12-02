@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L2495-L2717
+Source lines: L2495-L2728
 
-Source SHA256: `f99d3a2db81bfa6b937bca61362fe7cb3191fe6860482e2d1e4f58949076b25f`
+Source SHA256: `bbf5481b7bff1734d907fe3901e41a9421ae55b56163d5aa6a9db34189126a3b`
 
 ---
 
@@ -103,6 +103,17 @@ canonical_text: >-
   `restore_observation_predecessor_stale` means a parallel observation advanced the predecessor used by this proposed append.
   The Tool/LLM Trace set is `provider_payload_hash_invalid`, `provider_payload_hash_source_mismatch`, `tool_llm_trace_source_mismatch`.
   `tool_llm_trace_source_mismatch` means a current trace source join, copied fact or required retry or observation relationship disagrees with the adopted authorities.
+
+  Every artifact family uses the same refusal precedence under the decision by Jared, card E17-1 = A (2026-12-02). When one publish request has reportable failures from two or more separate checks, report only the first failed check's code in this order: permission, registration, scope/source, payload, idempotency, availability. Check applicable publish permission first when the existing route gates and prerequisites permit. Within each stage, the first listed code for a separately established failure wins. Use the existing refusal definitions to identify each failed check before applying this order.
+
+  Keep the applicable route gates and execution fences, the existing order within adopted checks, required durable custody and the final authorization recheck. A check that depends on unavailable, unauthenticated or invalid prerequisite input cannot establish a second failure.
+
+    - Permission: `permission_denied`
+    - Registration: `missing_event_registration`, `unsupported_schema_version`, `replay_only_not_appendable`, `family_withdrawn`
+    - Scope/source: `artifact_scope_mismatch`, `artifact_source_mismatch`, `artifact_envelope_mismatch`, `provider_payload_hash_source_mismatch`, `browser_recording_capture_forbidden`, `browser_recording_source_mismatch`, `cost_usage_source_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `tool_llm_trace_source_mismatch`
+    - Payload: `invalid_artifact_payload`, `payload_route_invalid`, `payload_pack_invalid`, `artifact_redaction_required`, `provider_payload_hash_invalid`, `reasoning_summary_content_forbidden`
+    - Idempotency: `identity_member_length_overflow`, `idempotency_conflict`, `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_predecessor_stale`
+    - Availability: `payload_pack_unavailable`, `dedupe_unavailable`, `unavailable`
 gui_related: false
 gui_classification_reason: This unit closes semantic ownership and machine payload depth without changing the visible Runtime Artifacts surface.
 depends_on: [RAP-004, RAP-043]
