@@ -5839,6 +5839,7 @@
     "SRV-001",
     "LSPS-111",
     "LSPS-112",
+    "POA-052",
     "PSB-003",
     "SIR-008",
     "SMPFS-142",
@@ -5988,6 +5989,7 @@
     "GI-042",
     "PJCT-003",
     "SRV-002",
+    "DL-2614",
     "PSB-005",
     "SCS-003",
     "SMPFS-143",
@@ -54523,6 +54525,11 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "DL-2614",
+      "to": "POA-052"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "DL-270",
       "to": "ACD-242"
     },
@@ -91010,6 +91017,31 @@
       "edge_type": "depends_on",
       "from": "POA-051",
       "to": "OP-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "M-011"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-006"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-007"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "POA-008"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "PSB-002"
     },
     {
       "edge_type": "depends_on",
@@ -165642,7 +165674,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T08:21:37Z",
+  "generated_at_utc": "2026-12-02T23:15:13Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -219427,6 +219459,23 @@
         "heading_level": 3,
         "heading_line": 64181,
         "line": 64183,
+        "path": "Plans/Decision_Log.md"
+      },
+      "status": "accepted",
+      "unit_type": "decision"
+    },
+    {
+      "context_scope": "a11_project_plan_package_storage",
+      "gui_related": true,
+      "owner_doc": "Plans/Decision_Log.md",
+      "plan_unit_id": "DL-2614",
+      "reasoning_tier": "standard",
+      "risk_class": "owner_choice_drift",
+      "source_location": {
+        "heading": "DL-2614 - A11 keeps Puppet Master's plans out of the user's commits",
+        "heading_level": 3,
+        "heading_line": 64248,
+        "line": 64250,
         "path": "Plans/Decision_Log.md"
       },
       "status": "accepted",
@@ -284798,6 +284847,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "project_plan_package_git_and_export",
+      "gui_related": true,
+      "owner_doc": "Plans/Project_Output_Artifacts.md",
+      "plan_unit_id": "POA-052",
+      "reasoning_tier": "high",
+      "risk_class": "plan_package_accidental_commit_or_stale_export",
+      "source_location": {
+        "heading": "POA-052 - Keep The Managed Project Plan Package Out Of Code Commits",
+        "heading_level": 3,
+        "heading_line": 3554,
+        "line": 3556,
+        "path": "Plans/Project_Output_Artifacts.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "prompt_pipeline_residual_bridge",
       "gui_related": false,
       "owner_doc": "Plans/Prompt_Pipeline.md",
@@ -329616,10 +329682,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27960,
+    "depends_on_edge_count": 27966,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31198,
-    "node_count": 9645,
+    "edge_count": 31204,
+    "node_count": 9647,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0

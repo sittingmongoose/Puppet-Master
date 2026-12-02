@@ -64244,3 +64244,42 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-053, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-065, ContractName:Plans/newtools.md#N2-146
+
+### DL-2614 - A11 keeps Puppet Master's plans out of the user's commits
+
+```yaml
+plan_unit_id: DL-2614
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  Jared's A11 handoff says, "Puppet Master keeps its plans in its own storage, never committing stale plan `.md` files into the user's code repository. A user who asks for a document gets it."
+
+  On 2026-12-02 the Projects lead chose the repository-local .git/info/exclude for the managed .puppet-master/project/** package. POA-052 keeps seglog canonical, uses existing Project sync across computers, and gives the person the plan, requirements or package they request at a destination they choose, with the source revision and its timestamp. Code repositories can hold these user-owned exports under ordinary Git rules.
+
+  For existing tracked plan files, the person gets one notice and can choose "Stop tracking Puppet Master's plan files". With consent the action removes tracking and keeps the files on disk. Puppet Master keeps the workspace staging projection current while the files remain tracked. This decision supersedes the blanket Git-ignore wording in MiscPlan §1 and the duplicated §11 references only for the managed package path.
+gui_related: true
+gui_classification_reason: The decision changes the notice, consent action and export experience.
+split_recommended: false
+depends_on: [POA-052]
+unblocks: []
+acceptance_criteria:
+  - POA-052 defines the local exclusion, consent-only handling of tracked files and explicit revision-stamped exports.
+  - MiscPlan limits the exception to the managed package and preserves its evidence and cleanup policy.
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_choice_drift
+reasoning_tier: standard
+context_scope: a11_project_plan_package_storage
+implementation_surfaces: [Plans/Project_Output_Artifacts.md, Plans/MiscPlan.md]
+node_compile_hint: {mode: owner_decision_contract, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - /mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md#A11
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-PLAN-STORAGE.md
+preserved_exact_tokens: [A11, seglog, .git/info/exclude, .puppet-master/project/**, Stop tracking Puppet Master's plan files]
+negative_constraints:
+  - Do not change the comment-policy setting or introduce a plan storage, service or Git setting.
+owner_hints: [Plans/Decision_Log.md, Plans/Project_Output_Artifacts.md, Plans/MiscPlan.md]
+```
+
+ContractRef: ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/MiscPlan.md

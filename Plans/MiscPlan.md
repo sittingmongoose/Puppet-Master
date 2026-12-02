@@ -6547,3 +6547,9 @@ source_lineage:
 - 'Jared, 2026-11-03: "I approve the outstanding questions with their recommended settings."'
 negative_constraints: [Do not use Storage or Worktree as a peer cleanup manager., Do not run broad recursive cleanup from an unresolved path., Do not claim deletion without verification.]
 ```
+
+## Addendum — Local Git exclusion for the plan package (2026-12-02)
+
+The §1 Non-Goals line about ignoring `.puppet-master/` (line 69) and the two §11 AGENTS.md reference lines that say “.puppet-master/ not ignored” (lines 1245 and 1269) apply to blanket directory ignores. POA-052 governs the repository-local exclusion of only `.puppet-master/project/**`. The §1 `.puppet-master/evidence/` tracking policy (line 68), the agent output and root state file rules, and the cleanup allowlist in §§3 and 4.7 continue to apply.
+
+ContractRef: ContractName:Plans/Project_Output_Artifacts.md#POA-052, ContractName:Plans/Decision_Log.md#DL-2614

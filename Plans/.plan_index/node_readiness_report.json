@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27960,
+    "depends_on_edge_count": 27966,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31198,
-    "node_count": 9645,
+    "edge_count": 31204,
+    "node_count": 9647,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T08:24:12Z",
+  "generated_at_utc": "2026-12-02T23:19:51Z",
   "gui_related_units": {
-    "count": 3951,
+    "count": 3953,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -12696,6 +12696,17 @@
           "heading_level": 3,
           "heading_line": 64181,
           "line": 64183,
+          "path": "Plans/Decision_Log.md"
+        }
+      },
+      {
+        "owner_doc": "Plans/Decision_Log.md",
+        "plan_unit_id": "DL-2614",
+        "source_location": {
+          "heading": "DL-2614 - A11 keeps Puppet Master's plans out of the user's commits",
+          "heading_level": 3,
+          "heading_line": 64248,
+          "line": 64250,
           "path": "Plans/Decision_Log.md"
         }
       },
@@ -31059,6 +31070,17 @@
         }
       },
       {
+        "owner_doc": "Plans/Project_Output_Artifacts.md",
+        "plan_unit_id": "POA-052",
+        "source_location": {
+          "heading": "POA-052 - Keep The Managed Project Plan Package Out Of Code Commits",
+          "heading_level": 3,
+          "heading_line": 3554,
+          "line": 3556,
+          "path": "Plans/Project_Output_Artifacts.md"
+        }
+      },
+      {
         "owner_doc": "Plans/Prompt_Pipeline.md",
         "plan_unit_id": "PP-003",
         "source_location": {
@@ -43485,13 +43507,13 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9645,
+  "plan_unit_count": 9647,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4950,
+      "high": 4951,
       "low": 13,
       "medium": 44,
-      "standard": 4638
+      "standard": 4639
     },
     "risk_class_counts": {
       "a11y_regression": 1,
@@ -45826,7 +45848,7 @@
       "owner_authority_drift": 1,
       "owner_boundary": 12,
       "owner_boundary_drift": 7,
-      "owner_choice_drift": 9,
+      "owner_choice_drift": 10,
       "owner_consumer_boundary": 1,
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
@@ -46039,6 +46061,7 @@
       "plan_only_and_research_transfer_gate": 1,
       "plan_only_gui_testing_scope": 1,
       "plan_outputs_existing_custom_both": 1,
+      "plan_package_accidental_commit_or_stale_export": 1,
       "plan_projection_divergence": 1,
       "plan_review_flow": 1,
       "plan_structure": 2,
@@ -47762,7 +47785,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9362,
+      "accepted": 9364,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47796,7 +47819,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 923,
+      "decision": 924,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47835,7 +47858,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6128,
+      "requirement": 6129,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -47938,44 +47961,10 @@
         "source_path": "Plans/UI_Wiring_Rules.md"
       },
       {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Architecture_Invariants.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Automated_Testing_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Backup_Restore_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/BinaryLocator_Spec.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/CLI_Bridged_Providers.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Collaborative_Workflows.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Commands_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Containers_Registry_and_Unraid.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Contracts_V0.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Crosswalk.md"
+        "actual": "45f165a0e378b04f40dc25ca1d69ba411bf3837dd921b4c9db8976d169f97611",
+        "error": "pnc019_source_hash_stale",
+        "expected": "a526498e634bde97da416c4daacd53203e4331a87af530fd707e347a5ad843d3",
+        "source_path": "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -47983,188 +47972,11 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Decision_Policy.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Document_Packaging_Policy.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/FileSafe.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/FinalGUISpec.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Forge_Integrations.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/GUI_Rebuild_Requirements_Checklist.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Glossary.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/MCP_Integration.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Media_Generation_and_Capabilities.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/MiscPlan.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Models_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Multi-Account.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/OpenCode_Coverage_Matrix.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/PRD_Builder.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Permissions_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Plan_To_Node_Compilation.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Planning_Ledger_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Planning_Wizard.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Plugins_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Project_Output_Artifacts.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Release_Supply_Chain.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Remote_Access_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Run_Modes.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Runtime_Artifacts_Panel.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Server_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Settings_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Shared_Integration_Runtime.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Skills_System.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Tools.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/UI_Command_Catalog.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/UI_Wiring_Rules.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Wiring_Matrix.production.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/agent-rules-context.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/assistant-chat-design.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/assistant-memory-subsystem.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/interview-subagent-integration.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/newtools.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/orchestrator-subagent-integration.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/path_reference_registry.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/settings_inventory.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/settings_system_contracts.schema.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/storage-plan.md"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/touch_closure.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/usage-feature.md"
-      },
-      {
-        "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
-        "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48172,88 +47984,88 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 4419,
+        "count": 190,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "active_generation.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.disable"
           },
           {
-            "detail": "stale pin: Plans/BinaryLocator_Spec.md",
-            "exact_token": "advanced_config.cli_paths"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.edit"
           },
           {
-            "detail": "stale pin: Plans/touch_closure.json",
-            "exact_token": "alias_bindings.exact_target"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.restore"
           },
           {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "all_writers.v7"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.update"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "all_writers.v8"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.persona.validate_schema"
           },
           {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "anchor.retained_event_count"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "cmd.terminal.move_workgroup"
           },
           {
-            "detail": "stale pin: Plans/Planning_Ledger_System.md",
-            "exact_token": "anchor.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "home.terminal_section.move_workgroup"
           },
           {
-            "detail": "stale pin: Plans/Settings_System.md",
-            "exact_token": "app.agent_rules.dry_method_default_guard"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "home.terminal_section.new_section"
           },
           {
-            "detail": "stale pin: Plans/orchestrator-subagent-integration.md",
-            "exact_token": "app.coordination_append.v1"
+            "detail": "stale pin: Plans/Project_Output_Artifacts.md",
+            "exact_token": "index.json"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "app.coordination_append.v2"
+            "detail": "stale pin: Plans/Project_Output_Artifacts.md",
+            "exact_token": "index_meta.json"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "application.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "matrix.json"
           },
           {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "application_automation_pause.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "planunit_source_claims.jsonl"
           },
           {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "application_workflow_contracts.schema.json"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_acknowledged.schema.v1"
           },
           {
-            "detail": "stale pin: Plans/Media_Generation_and_Capabilities.md",
-            "exact_token": "artifact.tmp"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_dismissed.schema.v1"
           },
           {
-            "detail": "stale pin: Plans/Runtime_Artifacts_Panel.md",
-            "exact_token": "artifacts_project_state.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_rule_muted.schema.v1"
           },
           {
-            "detail": "stale pin: Plans/Contracts_V0.md",
-            "exact_token": "assistant.multi_agent.chat_room.pause_between_rounds"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.attention_event.alert_snoozed.schema.v1"
           },
           {
-            "detail": "stale pin: Plans/assistant-chat-design.md",
-            "exact_token": "assistant_chat.compaction_commit.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_annotation_state_changed.payload.v1"
           },
           {
-            "detail": "stale pin: Plans/assistant-chat-design.md",
-            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_note_created.payload.v1"
           },
           {
-            "detail": "stale pin: Plans/assistant-chat-design.md",
-            "exact_token": "assistant_chat.focused_thread_projector.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.bundle_note_status_changed.payload.v1"
           },
           {
-            "detail": "stale pin: Plans/storage-plan.md",
-            "exact_token": "assistant_chat.restore_point_application.v1"
+            "detail": "stale pin: Plans/Decision_Log.md",
+            "exact_token": "pm.card5.concern_assigned.payload.v2"
           }
         ]
       },
