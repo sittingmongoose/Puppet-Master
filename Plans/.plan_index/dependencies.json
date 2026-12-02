@@ -7547,7 +7547,6 @@
     "PWIZ-125",
     "PWIZ-126",
     "PWIZ-127",
-    "PWIZ-128",
     "ACD-436",
     "CS-107",
     "RAP-003",
@@ -7744,7 +7743,7 @@
     "PP-086",
     "SP-255",
     "WN-018",
-    "PNC-040",
+    "PWIZ-128",
     "RAP-025",
     "RAP-051",
     "RAP-043",
@@ -89672,71 +89671,6 @@
     },
     {
       "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "DL-2615"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PNC-011"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PNC-013"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PNC-016"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PNC-038"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-113"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-114"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-117"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-118"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-119"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-120"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-121"
-    },
-    {
-      "edge_type": "depends_on",
-      "from": "PNC-040",
-      "to": "PWIZ-124"
-    },
-    {
-      "edge_type": "depends_on",
       "from": "PO-001",
       "to": "PO-002"
     },
@@ -96888,6 +96822,11 @@
     {
       "edge_type": "depends_on",
       "from": "PWIZ-124",
+      "to": "PWIZ-114"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-124",
       "to": "PWIZ-117"
     },
     {
@@ -96974,6 +96913,11 @@
       "edge_type": "depends_on",
       "from": "PWIZ-128",
       "to": "PWIZ-123"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PWIZ-128",
+      "to": "PWIZ-124"
     },
     {
       "edge_type": "depends_on",
@@ -160098,11 +160042,6 @@
     {
       "edge_type": "unblocks",
       "from": "DL-2615",
-      "to": "PNC-040"
-    },
-    {
-      "edge_type": "unblocks",
-      "from": "DL-2615",
       "to": "PRDB-025"
     },
     {
@@ -163573,11 +163512,6 @@
     {
       "edge_type": "unblocks",
       "from": "PWIZ-113",
-      "to": "PNC-040"
-    },
-    {
-      "edge_type": "unblocks",
-      "from": "PWIZ-113",
       "to": "PWIZ-114"
     },
     {
@@ -163592,8 +163526,18 @@
     },
     {
       "edge_type": "unblocks",
+      "from": "PWIZ-113",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
       "from": "PWIZ-114",
-      "to": "PNC-040"
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-114",
+      "to": "PWIZ-125"
     },
     {
       "edge_type": "unblocks",
@@ -163613,12 +163557,22 @@
     {
       "edge_type": "unblocks",
       "from": "PWIZ-117",
-      "to": "PNC-040"
+      "to": "PWIZ-123"
     },
     {
       "edge_type": "unblocks",
-      "from": "PWIZ-118",
-      "to": "PNC-040"
+      "from": "PWIZ-117",
+      "to": "PWIZ-124"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-117",
+      "to": "PWIZ-125"
+    },
+    {
+      "edge_type": "unblocks",
+      "from": "PWIZ-117",
+      "to": "PWIZ-128"
     },
     {
       "edge_type": "unblocks",
@@ -163627,8 +163581,8 @@
     },
     {
       "edge_type": "unblocks",
-      "from": "PWIZ-119",
-      "to": "PNC-040"
+      "from": "PWIZ-118",
+      "to": "PWIZ-122"
     },
     {
       "edge_type": "unblocks",
@@ -163637,8 +163591,8 @@
     },
     {
       "edge_type": "unblocks",
-      "from": "PWIZ-120",
-      "to": "PNC-040"
+      "from": "PWIZ-119",
+      "to": "PWIZ-123"
     },
     {
       "edge_type": "unblocks",
@@ -163647,8 +163601,8 @@
     },
     {
       "edge_type": "unblocks",
-      "from": "PWIZ-121",
-      "to": "PNC-040"
+      "from": "PWIZ-120",
+      "to": "PWIZ-123"
     },
     {
       "edge_type": "unblocks",
@@ -163678,7 +163632,7 @@
     {
       "edge_type": "unblocks",
       "from": "PWIZ-124",
-      "to": "PNC-040"
+      "to": "PWIZ-128"
     },
     {
       "edge_type": "unblocks",
@@ -166376,7 +166330,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T21:04:37Z",
+  "generated_at_utc": "2026-12-02T21:18:27Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -283815,23 +283769,6 @@
       "unit_type": "requirement"
     },
     {
-      "context_scope": "planning_build_practices",
-      "gui_related": false,
-      "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-      "plan_unit_id": "PNC-040",
-      "reasoning_tier": "high",
-      "risk_class": "test_gap_escape",
-      "source_location": {
-        "heading": "PNC-040 - Each Compiled Unit Binds Its Feature Folder, Its Real Surface, Its Check Identity And The Plan-Wide Rules",
-        "heading_level": 3,
-        "heading_line": 2599,
-        "line": 2601,
-        "path": "Plans/Plan_To_Node_Compilation.md"
-      },
-      "status": "accepted",
-      "unit_type": "requirement"
-    },
-    {
       "context_scope": "provider_opencode_retired_bridge",
       "gui_related": false,
       "owner_doc": "Plans/Provider_OpenCode.md",
@@ -291219,8 +291156,8 @@
       "source_location": {
         "heading": "PWIZ-114 - One Journey Across The Requirements Of A Feature",
         "heading_level": 3,
-        "heading_line": 5337,
-        "line": 5339,
+        "heading_line": 5339,
+        "line": 5341,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291236,8 +291173,8 @@
       "source_location": {
         "heading": "PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown",
         "heading_level": 3,
-        "heading_line": 5380,
-        "line": 5382,
+        "heading_line": 5388,
+        "line": 5390,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291253,8 +291190,8 @@
       "source_location": {
         "heading": "PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself",
         "heading_level": 3,
-        "heading_line": 5441,
-        "line": 5443,
+        "heading_line": 5449,
+        "line": 5451,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291270,8 +291207,8 @@
       "source_location": {
         "heading": "PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable",
         "heading_level": 3,
-        "heading_line": 5487,
-        "line": 5489,
+        "heading_line": 5495,
+        "line": 5497,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291287,8 +291224,8 @@
       "source_location": {
         "heading": "PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies",
         "heading_level": 3,
-        "heading_line": 5550,
-        "line": 5552,
+        "heading_line": 5560,
+        "line": 5562,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291304,8 +291241,8 @@
       "source_location": {
         "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch",
         "heading_level": 3,
-        "heading_line": 5611,
-        "line": 5613,
+        "heading_line": 5621,
+        "line": 5623,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291321,8 +291258,8 @@
       "source_location": {
         "heading": "PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default",
         "heading_level": 3,
-        "heading_line": 5660,
-        "line": 5662,
+        "heading_line": 5675,
+        "line": 5677,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291338,8 +291275,8 @@
       "source_location": {
         "heading": "PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage",
         "heading_level": 3,
-        "heading_line": 5721,
-        "line": 5723,
+        "heading_line": 5736,
+        "line": 5738,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291355,8 +291292,8 @@
       "source_location": {
         "heading": "PWIZ-122 - Heavy Practices Stay Off By Default",
         "heading_level": 3,
-        "heading_line": 5794,
-        "line": 5796,
+        "heading_line": 5814,
+        "line": 5816,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291372,8 +291309,8 @@
       "source_location": {
         "heading": "PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages",
         "heading_level": 3,
-        "heading_line": 5837,
-        "line": 5839,
+        "heading_line": 5857,
+        "line": 5859,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291387,10 +291324,10 @@
       "reasoning_tier": "high",
       "risk_class": "test_gap_escape",
       "source_location": {
-        "heading": "PWIZ-124 - The Loop For Each Unit: Fail First, Build, Pass, Then The Second Look",
+        "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
         "heading_level": 3,
-        "heading_line": 5893,
-        "line": 5895,
+        "heading_line": 5913,
+        "line": 5915,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291406,8 +291343,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 5944,
-        "line": 5946,
+        "heading_line": 5995,
+        "line": 5997,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291423,8 +291360,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 5992,
-        "line": 5994,
+        "heading_line": 6043,
+        "line": 6045,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291440,8 +291377,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6043,
-        "line": 6045,
+        "heading_line": 6094,
+        "line": 6096,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291457,8 +291394,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6086,
-        "line": 6088,
+        "heading_line": 6137,
+        "line": 6139,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -330673,12 +330610,12 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28063,
+    "depends_on_edge_count": 28052,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31341,
-    "node_count": 9664,
+    "edge_count": 31332,
+    "node_count": 9663,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3278,
+    "unblocks_edge_count": 3280,
     "unresolved_reference_count": 0
   },
   "unresolved_references": []

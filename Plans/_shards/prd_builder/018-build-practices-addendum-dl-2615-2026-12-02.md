@@ -4,7 +4,7 @@ Source: `Plans/PRD_Builder.md`
 
 Source lines: L2146-L2196
 
-Source SHA256: `00ee765b3a113c81321ab7b9a72f2e54d7ddea42f555decc20ff8df4d84d32ca`
+Source SHA256: `e7cd769dd2056d51dab9c649bfff00cd7b40de91d0f6725fbe840305e9b1709a`
 
 ---
 
@@ -22,7 +22,7 @@ owner_doc: Plans/PRD_Builder.md
 canonical_text: >-
   PRD Builder keeps the user's request in the user's exact words. Each chat message and each imported source keeps its
   text unchanged in the PRD ledger with its source identity and SHA-256, and PRD atoms point to that text instead of
-  replacing it. The same request given by chat and given by import yields the same preserved text and the same hash,
+  replacing it. The same text given by chat and given by import yields the same preserved text and the same hash,
   and the Approved PRD Pack carries the preserved text to Planning Wizard (Plans/Planning_Wizard.md#PWIZ-113). PRD
   acceptance criteria (AC-001 and the like, PRDB-004) state, in the user's terms, what a user does and what they see
   when it works; Planning Wizard completes them into PWIZ-113's four-part acceptance items. Discovery questions
@@ -36,7 +36,7 @@ gui_classification_reason: Ledger and handoff rules behind the existing PRD Buil
 depends_on: [DL-2615, PRDB-002, PRDB-003, PRDB-004, PRDB-005, PWIZ-113, PWIZ-115, PWIZ-116]
 unblocks: []
 acceptance_criteria:
-  - "Each chat message and imported source is kept unchanged with its source identity and SHA-256, and the same request given by chat and by import has equal preserved text and hash, carried into the Approved PRD Pack."
+  - "Each chat message and imported source is kept unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, carried into the Approved PRD Pack."
   - "No PRD Builder discovery question asks the user to make a technical choice; a technical constraint the user states is recorded in the user's words."
   - "A requirement whose only source is exploratory output is not in the Approved PRD Pack; a lead the user accepted carries that user answer as its source."
 validation_surfaces:

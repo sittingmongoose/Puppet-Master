@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64319
+Source lines: L28747-L64320
 
-Source SHA256: `6b6c5fa8b8dfe6c0c451c9765f47c7c00e05327772bb48cdf1f5681e2f39be5d`
+Source SHA256: `3ca2543bf4ac25174b2901f2d43c91172b592d1bc5008702690a3c17ae16d980`
 
 ---
 
@@ -35531,18 +35531,18 @@ canonical_text: |-
 
   The same afternoon, at 3:43 PM EST, told that the planning flow would carry only some of these practices, he widened it (relayed by pm7-build, pm-mail 1202204354-6f43): "Doesnt it also need to know the verification stuff since it needs to be baked into the plans? As well as the rest of the information. Most of it gets used from the start." So the planning flow carries all thirteen items of the build-practices handoff and its six testing stages.
 
-  The decision in plain words: the software Puppet Master builds for a user gets these practices by default, and the Planning Wizard is where they start, because it writes the plan every later stage follows. The plan keeps the user's words and restates the goal; every acceptance item names the action through the real surface, the result, a second look that only the promised behaviour can satisfy and what must keep working; a feature delivered through more than one requirement has one journey across them; a technical unknown that shapes the plan is settled by a small throwaway trial and never asked of the user; exploratory output never becomes a requirement by itself; no screen check is promised before the capability probe passes, and an unreachable surface stays unreachable; a product with more than one feature and a part that must stay fast gets feature folders and walls; every required silencing switch is named in the frozen plan; heavier testing follows the risk sort and the item's claim; no comments except the five kept kinds and no unasked documents are the defaults, with a per-project setting to loosen the comment rule; plans stay in Puppet Master's storage; and the heavy practices are off by default. From its first draft every plan also says how the project will be checked, in six testing stages: each unit's check fails first through the real surface, then passes with its second look; someone who built none of a feature replays its journey before it is done; a blocking finding carries its evidence; a repeated mistake climbs to a stronger guard; and results are reported honestly.
+  The decision in plain words: the software Puppet Master builds for a user gets these practices by default, and the Planning Wizard is where they start, because it writes the plan every later stage follows. The plan keeps the user's words and restates the goal; every acceptance item names the action through the real surface, the result, a second look that only the promised behaviour can satisfy and what must keep working; a feature delivered through more than one requirement has one journey across them; a technical unknown that shapes the plan is settled by a small throwaway trial and never asked of the user; exploratory output never becomes a requirement by itself; no screen check is promised before the capability probe passes, and an unreachable surface stays unreachable; a product with more than one feature and a part that must stay fast gets feature folders and walls; every required silencing switch is named in the frozen plan; heavier testing follows the risk sort and the item's claim; no comments except the five kept kinds and no unasked documents are the defaults, with a per-project setting to loosen the comment rule; plans stay in Puppet Master's storage; and the heavy practices are off by default. From its first draft every plan also says how the project will be checked, in six testing stages: each acceptance item has one check, accepted before the build by someone who did not write it, that fails first through the real surface and then passes with its second look, and a screen item's recording recipe asserts what it films; every document and every silencing line the work adds is named in the plan; someone who built none of a feature replays its journey before it is done; a blocking finding carries its evidence; a repeated mistake climbs to a stronger guard; and results are reported honestly.
 
-  Where it goes. Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128 carry the planning side, Plans/Plan_To_Node_Compilation.md#PNC-040 carries what each compiled unit binds, and Plans/PRD_Builder.md#PRDB-025 carries PRD Builder's part. The machinery that runs the checks belongs to owner documents that pm7-build named on 2026-12-02 (pm-mail 1202203047-01ef): the driver and feature-map runtime to Plans/Automated_Testing_System.md; the wall checks, the gate that fails an unnamed silencing switch, and the comment and document checks on generated code to the user-project gates of Plans/Progression_Gates.md; the heavier testing to Plans/Automated_Testing_System.md's test strategy and Plans/Test_Capture_and_Motion_Evidence.md; plan storage to Plans/Project_Output_Artifacts.md; and the setting that loosens the comment rule to Plans/Settings_System.md. The verification items cite the documents that already hold their machinery: Plans/Executor_Protocol.md for the per-unit loop, repeated failures and verified results, Plans/Models_System.md for the verifier and Auditor roles, Plans/agent-rules-context.md for promoting learnings, and Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md and Plans/Progression_Gates.md for honest results. Those owners add their own units; this entry and the units above name only the owner documents.
+  Where it goes. Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128 carry the planning side and Plans/PRD_Builder.md#PRDB-025 carries PRD Builder's part. What each compiled unit of work binds from the plan belongs to Plans/Plan_To_Node_Compilation.md, whose owner adds that unit after its current event-authority work, starting from the Planning Wizard lead's draft (pm-mail 1202210407-17fa and 1202210453-85e5). The machinery that runs the checks belongs to owner documents that pm7-build named on 2026-12-02 (pm-mail 1202203047-01ef): the driver and feature-map runtime to Plans/Automated_Testing_System.md; the wall checks, the gate that fails an unnamed silencing switch, and the comment and document checks on generated code to the user-project gates of Plans/Progression_Gates.md; the heavier testing to Plans/Automated_Testing_System.md's test strategy and Plans/Test_Capture_and_Motion_Evidence.md; plan storage to Plans/Project_Output_Artifacts.md; and the setting that loosens the comment rule to Plans/Settings_System.md. The verification items cite the documents that already hold their machinery: Plans/Executor_Protocol.md for the per-unit loop, repeated failures and verified results, Plans/Models_System.md for the verifier and Auditor roles, Plans/agent-rules-context.md for promoting learnings, and Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md and Plans/Progression_Gates.md for honest results. Those owners add their own units; this entry and the units above name only the owner documents.
 
   What it does not change: this repository's own Plans are not rewritten into the new acceptance form, PWIZ-110, PWIZ-111 and PWIZ-112 keep their rules, and a user's loosening setting changes only the project it is set on.
 gui_related: false
 gui_classification_reason: Records a product decision about planning defaults; the loosening setting's control belongs to Plans/Settings_System.md.
 split_recommended: false
 depends_on: [PWIZ-004, PWIZ-005, PWIZ-010, PWIZ-012, PWIZ-110, PWIZ-111, PWIZ-112, PNC-013, PNC-038]
-unblocks: [PWIZ-113, PWIZ-114, PWIZ-115, PWIZ-116, PWIZ-117, PWIZ-118, PWIZ-119, PWIZ-120, PWIZ-121, PWIZ-122, PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-126, PWIZ-127, PWIZ-128, PNC-040, PRDB-025]
+unblocks: [PWIZ-113, PWIZ-114, PWIZ-115, PWIZ-116, PWIZ-117, PWIZ-118, PWIZ-119, PWIZ-120, PWIZ-121, PWIZ-122, PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-126, PWIZ-127, PWIZ-128, PRDB-025]
 acceptance_criteria:
-  - "Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128, Plans/Plan_To_Node_Compilation.md#PNC-040 and Plans/PRD_Builder.md#PRDB-025 exist and cite DL-2615."
+  - "Plans/Planning_Wizard.md#PWIZ-113 to #PWIZ-128 and Plans/PRD_Builder.md#PRDB-025 exist and cite DL-2615."
   - "None of them adds a technical question for the user, rewrites this repository's own Plans, or builds the machinery the named owner documents hold."
   - "No earlier Decision_Log entry is rewritten."
 validation_surfaces:
@@ -35557,12 +35557,13 @@ implementation_surfaces:
   - Plans/PRD_Builder.md
 node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.0, section 2 (Jared's words) and sections 4c, 4d, 10 and 12; SHA-256 6cd35b5fb5f6c17852e05f38fbf0fdcbe24a676ae43b76f12002ccf976a4a9b8"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 2 (Jared's words) and sections 4c, 4d, 10 and 12; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md (Part A and 'For the planning wizard flow'); SHA-256 5cd49dc691a2ee7cde2a295c737b70d2f8ece124e1941b7c2613af25f39adb01"
   - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer \"yes\" to option A); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
   - "/mnt/Cursor/share/puppet-master/2026-12-02-wizard-build-practices/HANDOFF.md (the Planning Wizard lead's handoff); SHA-256 b24a06ce3ada215cfb23378c5b4c6f27562ed50c1128e0df690c886225583bad"
   - "pm-mail 1202203047-01ef (pm7-build, 2026-12-02): the owner documents for the machinery"
   - "pm-mail 1202204354-6f43 (pm7-build, 2026-12-02, relaying Jared at 3:43 PM EST): the planning flow carries all of the practices, the verification items included"
+  - "pm-mail 1202210407-17fa (pm7-build) and 1202210453-85e5 (pm-ea-lead), 2026-12-02: the compile binding goes to the owner of Plans/Plan_To_Node_Compilation.md"
 preserved_exact_tokens:
   - "DL-2615"
   - "out of the box"
@@ -35580,4 +35581,4 @@ owner_hints:
   - Plans/PRD_Builder.md
 ```
 
-ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-040, ContractName:Plans/PRD_Builder.md#PRDB-025
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/PRD_Builder.md#PRDB-025

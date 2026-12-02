@@ -7216,7 +7216,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64319,
+      "line_count": 64320,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1017,
       "plan_unit_ids": [
@@ -8446,7 +8446,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "6b6c5fa8b8dfe6c0c451c9765f47c7c00e05327772bb48cdf1f5681e2f39be5d",
+      "sha256": "3ca2543bf4ac25174b2901f2d43c91172b592d1bc5008702690a3c17ae16d980",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -17028,10 +17028,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 28,
+        "False": 27,
         "True": 2
       },
-      "heading_count": 50,
+      "heading_count": 48,
       "implementation_surfaces": [
         "Plans/*.md",
         "Plans/.implementation_readiness/buildability_gate_report.json",
@@ -17072,9 +17072,9 @@
         "scripts/pm-plans-verify.py",
         "scripts/pm-prd-planning-runtime-validate.py"
       ],
-      "line_count": 2690,
+      "line_count": 2593,
       "path": "Plans/Plan_To_Node_Compilation.md",
-      "plan_unit_count": 30,
+      "plan_unit_count": 29,
       "plan_unit_ids": [
         "PNC-001",
         "PNC-002",
@@ -17104,8 +17104,7 @@
         "PNC-026",
         "PNC-037",
         "PNC-038",
-        "PNC-039",
-        "PNC-040"
+        "PNC-039"
       ],
       "reasoning_tiers": [
         "high",
@@ -17132,20 +17131,19 @@
         "scheduling_correctness",
         "stale_or_forbidden_behavior",
         "static_fixture_false_certification",
-        "test_gap_escape",
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "d1ef08c118c268306ee5b123ee46f22b19f0f4c5ed61322625f9a5d2fc9e3096",
+      "sha256": "bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 30
+        "accepted": 29
       },
       "title": "Plan To Node Compilation",
       "unit_type_counts": {
         "command_contract": 1,
         "constraint": 5,
-        "requirement": 21,
+        "requirement": 20,
         "schema_contract": 3
       },
       "validation_surfaces": [
@@ -17416,7 +17414,7 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6127,
+      "line_count": 6187,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 55,
       "plan_unit_ids": [
@@ -17508,7 +17506,7 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "5699ef58b4002795b8b7aa4a8fd3fc508213e621ce186c7db102dffd59f6588d",
+      "sha256": "96eff022ffdbfb610918a4ce90a726e5a49bff5bb42f1c75658b9563353cc091",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 54,
@@ -17830,7 +17828,7 @@
         "targeted_revision_contract_drift",
         "untrusted_source_security_bypass"
       ],
-      "sha256": "00ee765b3a113c81321ab7b9a72f2e54d7ddea42f555decc20ff8df4d84d32ca",
+      "sha256": "e7cd769dd2056d51dab9c649bfff00cd7b40de91d0f6725fbe840305e9b1709a",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 16
@@ -25358,7 +25356,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T21:04:37Z",
+  "generated_at_utc": "2026-12-02T21:18:27Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25366,13 +25364,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5713,
+      "False": 5712,
       "True": 3951
     },
-    "plan_unit_count": 9664,
+    "plan_unit_count": 9663,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9381,
+      "accepted": 9380,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25445,7 +25443,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6146,
+      "requirement": 6145,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
