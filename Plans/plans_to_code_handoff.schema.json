@@ -1254,9 +1254,16 @@
           "description": "Blocker references. An acceptance-criteria deferral uses its bare PWIZ-112 item_id. Construction and certification resolve that ID against the registry for the pinned ApprovedPlanPack and verify current approval and source lineage.",
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 256
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "$ref": "#/$defs/acceptance_deferral_item_id"
+              }
+            ]
           }
         },
         "capability_requirements": {
