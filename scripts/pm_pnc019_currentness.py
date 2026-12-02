@@ -16,9 +16,11 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -1361,31 +1363,142 @@ def _closure_denominator(
     return summary, outcome_rows, set(recount_names)
 
 
-def _depth_rows(root: Path, relative: str, cache: dict[str, tuple[str, list[dict[str, Any]]]]) -> tuple[str, list[dict[str, Any]]]:
+@dataclass(frozen=True)
+class _DepthAssessment:
+    sha256: str
+    rows: list[dict[str, Any]]
+    revision: str | None
+
+
+def _depth_rows(root: Path, relative: str, cache: dict[str, _DepthAssessment]) -> _DepthAssessment:
     if relative not in cache:
         raw = _read_rel(root, relative)
         doc = _strict_json(raw)
         rows = doc.get("rows") if isinstance(doc, dict) else None
         if not isinstance(rows, list):
             raise ClosureInputError(f"depth assessment without rows: {relative}")
-        cache[relative] = (_sha256_bytes(raw), [row for row in rows if isinstance(row, dict)])
+        cache[relative] = _DepthAssessment(
+            _sha256_bytes(raw), [row for row in rows if isinstance(row, dict)],
+            doc.get("reanchored_at_head") or doc.get("base_commit"),
+        )
     return cache[relative]
 
 
-def _depth_cell_passes(root: Path, cell: Any) -> bool:
+@lru_cache(maxsize=4096)
+def _depth_family_forms(event_type: str | None, family_id: str | None) -> tuple[bytes, ...]:
+    forms = {
+        variant.encode("utf-8").lower()
+        for name in (event_type, family_id) if name
+        for base in (name, name.replace("-", "_"))
+        for variant in (base, base.replace(".", "_"), base.replace(".", " "))
+    }
+    return tuple(sorted(forms))
+
+
+def _depth_names_family(folded_text: bytes, forms: tuple[bytes, ...]) -> bool:
+    for spelling in forms:
+        start = folded_text.find(spelling)
+        while start != -1:
+            end = start + len(spelling)
+            left_letter_or_digit = start > 0 and folded_text[start - 1:start].isalnum()
+            right_letter_or_digit = folded_text[end:end + 1].isalnum()
+            if not left_letter_or_digit and not right_letter_or_digit:
+                return True
+            start = folded_text.find(spelling, start + 1)
+    return False
+
+
+class _DepthCitations:
+    def __init__(self, root: Path):
+        self.root = root
+        self.files: dict[tuple[str, str | None], bytes | None] = {}
+        self.plan_text: dict[str, bytes] = {}
+        self.plan_matches: dict[tuple[str, tuple[bytes, ...]], bool] = {}
+
+    def read(self, path: str, revision: str | None = None) -> bytes | None:
+        key = (path, revision)
+        if key not in self.files:
+            try:
+                if revision is None:
+                    resolved = _contained_file(self.root, path)
+                    raw = None
+                    # A script citation identifies the script itself, including its path.
+                    if not path.startswith("scripts/") or resolved == self.root.resolve() / path:
+                        raw = resolved.read_bytes()
+                else:
+                    tree = subprocess.run(
+                        ["git", "--literal-pathspecs", "ls-tree", "-z", revision, "--", path],
+                        cwd=self.root, check=True, capture_output=True,
+                    ).stdout
+                    raw = None
+                    if tree.split(b" ", 1)[0] in (b"100644", b"100755"):
+                        raw = subprocess.run(
+                            ["git", "cat-file", "blob", f"{revision}:{path}"],
+                            cwd=self.root, check=True, capture_output=True,
+                        ).stdout
+            except (ClosureInputError, OSError, RuntimeError, subprocess.CalledProcessError):
+                raw = None
+            self.files[key] = raw
+        return self.files[key]
+
+    def plan_names_family(self, path: str, forms: tuple[bytes, ...]) -> bool:
+        key = (path, forms)
+        if key not in self.plan_matches:
+            if path not in self.plan_text:
+                self.plan_text[path] = (self.read(path) or b"").lower()
+            self.plan_matches[key] = _depth_names_family(self.plan_text[path], forms)
+        return self.plan_matches[key]
+
+    def oracle_names_family(
+        self, path: str, item: dict[str, Any], assessment_revision: str | None, forms: tuple[bytes, ...],
+    ) -> bool:
+        expected = item.get("file_sha256", item.get("sha256"))
+        if not _is_hex64(expected):
+            return False
+        try:
+            _safe_relative(path)
+        except ClosureInputError:
+            return False
+        raw = self.read(path)
+        if raw is None or _sha256_bytes(raw) != expected:
+            reanchor = item.get("reanchor")
+            revision = (reanchor.get("head") if isinstance(reanchor, dict) else None) or assessment_revision
+            if not isinstance(revision, str) or re.fullmatch(r"[0-9a-f]{40}", revision) is None:
+                return False
+            raw = self.read(path, revision)
+            if raw is None or _sha256_bytes(raw) != expected:
+                return False
+        return _depth_names_family(raw.lower(), forms)
+
+
+def _depth_cell_passes(
+    root: Path, cell: Any, *, criterion: str, event_type: str, family_id: str | None,
+    assessment_revision: str | None = None, citations: _DepthCitations | None = None,
+) -> bool:
     if not isinstance(cell, dict) or cell.get("status") != "PASS":
         return False
     evidence = cell.get("evidence")
     if not isinstance(evidence, list):
         return False
-    for item in evidence:
-        if isinstance(item, dict) and isinstance(item.get("path"), str) and item["path"].startswith("Plans/"):
-            try:
-                _contained_file(root, item["path"].split("#", 1)[0])
-                return True
-            except ClosureInputError:
-                continue
-    return False
+    forms = _depth_family_forms(event_type, family_id if isinstance(family_id, str) else None)
+    if not forms:
+        return False
+    citations = citations if citations is not None else _DepthCitations(root)
+    items = [
+        (item["path"].split("#", 1)[0], item) for item in evidence
+        if isinstance(item, dict) and isinstance(item.get("path"), str)
+    ]
+    plans = {path for path, _ in items if path.startswith("Plans/")}
+    # Inspect the file itself. A verified quote or line window is part of it.
+    if any(citations.plan_names_family(path, forms) for path in sorted(plans)):
+        return True
+    oracle_policy = "Plans/Automated_Testing_System.md"
+    if criterion != "positive_negative_oracles" or oracle_policy not in plans or citations.read(oracle_policy) is None:
+        return False
+    return any(
+        citations.oracle_names_family(path, item, assessment_revision, forms)
+        for path, item in items if path.startswith("scripts/")
+    )
 
 
 def _closure_depth(
@@ -1395,7 +1508,8 @@ def _closure_depth(
     declared: list[str],
     failures: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    cache: dict[str, tuple[str, list[dict[str, Any]]]] = {}
+    cache: dict[str, _DepthAssessment] = {}
+    citations = _DepthCitations(root)
     for relative in declared:
         if not relative.startswith(EA_EVIDENCE_LEDGER_PREFIXES):
             raise ClosureInputError(f"depth assessment outside reports/ or the frozen audit: {relative}")
@@ -1412,19 +1526,19 @@ def _closure_depth(
             source = pin.get("path")
             try:
                 source = _safe_relative(source)
-                sha, rows = _depth_rows(root, source, cache)
+                assessment = _depth_rows(root, source, cache)
             except (ClosureInputError, OSError, ValueError) as exc:
                 failures.append({"error": "event_authority_closure_depth_source_stale", "event_type": event_type, "detail": str(exc)})
-                rows, sha = [], None
-            if sha is not None and sha != pin.get("sha256"):
-                failures.append({"error": "event_authority_closure_depth_source_stale", "event_type": event_type, "path": source})
-            matches = [(source, item) for item in rows if (item.get("event_type"), item.get("family_id"), item.get("family_revision")) == (event_type, family_id, revision)]
+            else:
+                if assessment.sha256 != pin.get("sha256"):
+                    failures.append({"error": "event_authority_closure_depth_source_stale", "event_type": event_type, "path": source})
+                matches = [(source, item) for item in assessment.rows if (item.get("event_type"), item.get("family_id"), item.get("family_revision")) == (event_type, family_id, revision)]
         else:
             selected_by = "declared_assessment"
             for relative in declared:
                 matches.extend(
                     (relative, item)
-                    for item in cache[relative][1]
+                    for item in cache[relative].rows
                     if (item.get("event_type"), item.get("family_id"), item.get("family_revision")) == (event_type, family_id, revision)
                 )
         entry = {"event_type": event_type, "family_id": family_id, "family_revision": revision, "selected_by": selected_by, "source_path": None, "source_sha256": None}
@@ -1435,12 +1549,18 @@ def _closure_depth(
         else:
             source, item = matches[0]
             entry["source_path"] = source
-            entry["source_sha256"] = cache[source][0]
+            entry["source_sha256"] = cache[source].sha256
             cells = item.get("cells")
             if not isinstance(cells, dict) or set(cells) != set(EA_DEPTH_CRITERIA):
                 failures.append({"error": "event_authority_closure_depth_incomplete", "event_type": event_type, "non_pass": ["criteria_set"]})
             else:
-                non_pass = [name for name in EA_DEPTH_CRITERIA if not _depth_cell_passes(root, cells[name])]
+                non_pass = [
+                    name for name in EA_DEPTH_CRITERIA
+                    if not _depth_cell_passes(
+                        root, cells[name], criterion=name, event_type=event_type, family_id=family_id,
+                        assessment_revision=cache[source].revision, citations=citations,
+                    )
+                ]
                 if non_pass:
                     failures.append({"error": "event_authority_closure_depth_incomplete", "event_type": event_type, "non_pass": non_pass})
         families.append(entry)
