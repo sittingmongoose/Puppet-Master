@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L13026-L13205
+Source lines: L13026-L13210
 
-Source SHA256: `85edff5735304b5232de4a4fb186f0fc2f59a460d4b662f41cfbd72eb9a0945d`
+Source SHA256: `a464a450599ab37ea1957a3ace335d5b5a6aeb3fe4d9be427468a8ae10ee56f7`
 
 ---
 
@@ -28,7 +28,9 @@ canonical_text: >-
 
   For an item the compile binding in Plans/Plan_To_Node_Compilation.md records as not run because its required
   surface is unreachable, retain that result and follow
-  PWIZ-117's capability blocker or exact approved verification exception. For each runnable item, write the
+  PWIZ-117's capability blocker or exact approved verification exception. Before this loop uses the compiler's
+  check-entry companion, that contract must carry the planned not-run disposition and reason under the same
+  acceptance-item identity. For each runnable item, write the
   requirement-derived check through the real surface before building the change. For behaviour that
   changes, run it on the unpatched build and show it failing for the reason the requirement names. On a new surface,
   first prove the driver from ATS-402 reaches the intended target under PWIZ-117. The check has to distinguish
@@ -42,8 +44,11 @@ canonical_text: >-
   contracts. Internal checks can add proof. A code-only check or a stand-in cannot prove user-visible work.
 
   Run ATS-403's bug-fix route inside this loop. Keep the before and after proof with the tested builds under
-  ATS-404. Record driver reachability where required, the observed baseline result or deliberately broken control,
-  and the final result and second look alongside the applicable check and evidence.
+  ATS-404. For every runnable acceptance-item check, join each ATS-026 TestRunReceipt to the compiled check
+  identity through its test-case reference and to the exact tested build through target and evidence references.
+  Keep the driver-reachability evidence where required, the failing unchanged-build receipt for changed behaviour,
+  both the passing unchanged-build and failing deliberately broken-control receipts for unchanged behaviour, and the
+  final-build receipt showing the result and second look. Only the final-build evidence can satisfy completion.
 gui_related: false
 gui_classification_reason: The loop defines runtime verification on existing surfaces and adds no visual presentation.
 depends_on: ["DL-2615", "EP-100", "EP-101", "PWIZ-117", "PWIZ-124", "ATS-003"]

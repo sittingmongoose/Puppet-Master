@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-02T22:21:45Z",
+  "generated_at_utc": "2026-12-02T22:33:31Z",
   "index_path": "Plans/_shards/progression_gates/00-index.md",
-  "index_sha256": "8ae2aa2706c7b791a8675eaa5d1b9c45146e13d6511186e64f6f8243a467fca6",
+  "index_sha256": "7693cb33d6c34d5470d3e8e5a9cff87c8015e119982beb1fc8818132e8ab60a8",
   "manifest_path": "Plans/_shards/progression_gates/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/progression_gates/001-preamble.md",
-      "sha256": "d15a0411a9c71e5c154653e86501169a30f5bb1aeed05ace5f57637b3651e32d",
+      "sha256": "ca7dbd8dcc095352c8e3e3fd02ad67aadc8a522e1bf2d46f2b0a48f30ffa1b1a",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/progression_gates/002-canonical-owner-section-requirements.md",
-      "sha256": "ab3f77ffcccbecb1fc6e83dafabc284b709e9e596b269b5865d8294faa5f4757",
+      "sha256": "cc2058d9d33fa6bca991adf6394fcc5172f720d5a42978a774bf42b545f9f11b",
       "shard_id": "002",
       "source_line_end": 20,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/progression_gates/003-0.-scope.md",
-      "sha256": "92923d8cb23a68d017aab3da4c6d19afc77257fd05d91ee9c4df2bfb53429987",
+      "sha256": "cd4beb9dc172855233752cee729b0d641fcd5434b8b09211736221739819539c",
       "shard_id": "003",
       "source_line_end": 82,
       "source_line_start": 22,
@@ -35,7 +35,7 @@
     {
       "heading": "Route-aware progression and packet verification gates",
       "path": "Plans/_shards/progression_gates/004-route-aware-progression-and-packet-verification-gates.md",
-      "sha256": "a282c02ea7351070bbb65dfaa89e0bff3be31a39094d1c9b2b2a691b579dbb52",
+      "sha256": "5977aeecbe0b8cb4f8990dceb6a9b1fe62dfc6c175fce64f73064258487543dd",
       "shard_id": "004",
       "source_line_end": 124,
       "source_line_start": 84,
@@ -44,7 +44,7 @@
     {
       "heading": "1. Verifier role (AI-only; deterministic)",
       "path": "Plans/_shards/progression_gates/005-1.-verifier-role-ai-only-deterministic.md",
-      "sha256": "a03cff293324b899ac41634650210f019224ecbca988537523fd9a1e309d8380",
+      "sha256": "b26ad9d67d720bc977a6e77aa989a9235f5bc2ab083edb09e55cc6ce1b000976",
       "shard_id": "005",
       "source_line_end": 183,
       "source_line_start": 126,
@@ -53,7 +53,7 @@
     {
       "heading": "Runtime node-model progression gate definitions",
       "path": "Plans/_shards/progression_gates/006-runtime-node-model-progression-gate-definitions.md",
-      "sha256": "988f178a034035f60a7d056c588e810a153f4ee8674d76162cc26b5ccb0e03e6",
+      "sha256": "13136af24f531a282fbade93277d9180628dabb203cde96a6845aea514320723",
       "shard_id": "006",
       "source_line_end": 219,
       "source_line_start": 185,
@@ -62,7 +62,7 @@
     {
       "heading": "GATE-001 -- Schema validation (anti-drift core)",
       "path": "Plans/_shards/progression_gates/007-gate-001-schema-validation-anti-drift-core.md",
-      "sha256": "0dfacf726c9724c728f4f5bfc2f1a560d6824d4afd39c429a618973308d743ec",
+      "sha256": "4dbe1523d98db7747c065775281ec515c4eea99f526bced4f536b91623d13847",
       "shard_id": "007",
       "source_line_end": 235,
       "source_line_start": 220,
@@ -71,7 +71,7 @@
     {
       "heading": "GATE-002 -- Spec Lock integrity",
       "path": "Plans/_shards/progression_gates/008-gate-002-spec-lock-integrity.md",
-      "sha256": "fca6c15df51be8d35ffb51a34fc3d8567c2553daa1d6a4db10be908597897c05",
+      "sha256": "088448dfe95b6b9d6ca33d5dffa83472233c54cba1dd6cefce1a60ed223f2fb2",
       "shard_id": "008",
       "source_line_end": 251,
       "source_line_start": 236,
@@ -80,7 +80,7 @@
     {
       "heading": "GATE-003 -- Architecture invariants",
       "path": "Plans/_shards/progression_gates/009-gate-003-architecture-invariants.md",
-      "sha256": "0d034569abd3f309711476504027b995624875ce8fa5858de20cc357afd59b70",
+      "sha256": "b865d2c3b0c93034a94fda126862e9325139253344043603c0d458bb5f211e24",
       "shard_id": "009",
       "source_line_end": 269,
       "source_line_start": 252,
@@ -89,7 +89,7 @@
     {
       "heading": "GATE-004 -- Forbidden deps + drift phrases",
       "path": "Plans/_shards/progression_gates/010-gate-004-forbidden-deps-drift-phrases.md",
-      "sha256": "d2cf110dde6dffe08a7eaddd498fc9e1fd64f282713f670227218ec86232e4a2",
+      "sha256": "cdddee127fc08d995eac4004d4bbe45698f32231e39399f3b4e8abb5d8209dae",
       "shard_id": "010",
       "source_line_end": 283,
       "source_line_start": 270,
@@ -98,7 +98,7 @@
     {
       "heading": "GATE-005 -- Evidence required for completion",
       "path": "Plans/_shards/progression_gates/011-gate-005-evidence-required-for-completion.md",
-      "sha256": "a83381a4d39dfe76048cd2684b170ed23c5ae328f175be82d5a101b7c490dd76",
+      "sha256": "9e9bf8aa56e113f4e54221188786c5b7fcd4953ea3d9bbdb9b33e8bcba8c7c5a",
       "shard_id": "011",
       "source_line_end": 293,
       "source_line_start": 284,
@@ -107,7 +107,7 @@
     {
       "heading": "GATE-006 -- Change budget enforcement",
       "path": "Plans/_shards/progression_gates/012-gate-006-change-budget-enforcement.md",
-      "sha256": "f29d9a35505e8690dab9efa1117d68989afc05612f48a34690a69bdbe6c49562",
+      "sha256": "57fab44ba1459a84e26edf6774694b68190dc4c36334947f201776ad2c8cbb8d",
       "shard_id": "012",
       "source_line_end": 303,
       "source_line_start": 294,
@@ -116,7 +116,7 @@
     {
       "heading": "GATE-007 -- Reserved tombstone",
       "path": "Plans/_shards/progression_gates/013-gate-007-reserved-tombstone.md",
-      "sha256": "8f2a2877be0ccf3d9ed10dca797c24c77c8035507be1d8a7ec320f2a66c2f1c1",
+      "sha256": "20f6df108d3dce84de2b70f53ba2633e8e2d852a04739d0a60348d36c8d6e3ae",
       "shard_id": "013",
       "source_line_end": 319,
       "source_line_start": 304,
@@ -125,7 +125,7 @@
     {
       "heading": "GATE-008 -- Reserved tombstone",
       "path": "Plans/_shards/progression_gates/014-gate-008-reserved-tombstone.md",
-      "sha256": "41ec522592630f3048bf1ae9c174a8b6d34f818c02d461f3c56430b45cb352e6",
+      "sha256": "944bf5f4f7cef520c6468c89828e912b2964a7a32df6d1cc5e84088ce80380fa",
       "shard_id": "014",
       "source_line_end": 335,
       "source_line_start": 320,
@@ -134,7 +134,7 @@
     {
       "heading": "GATE-009 -- ContractRef coverage",
       "path": "Plans/_shards/progression_gates/015-gate-009-contractref-coverage.md",
-      "sha256": "cc7fd6c3c516e23401e5a5fd297dbaf0f1214d667c6501e06bbd8b070597316b",
+      "sha256": "36ff2b3acdb3e58cdb82982a917fddc65b1bdd647b90e01023a7aa2ca8f26816",
       "shard_id": "015",
       "source_line_end": 349,
       "source_line_start": 336,
@@ -143,7 +143,7 @@
     {
       "heading": "GATE-010 -- Wiring matrix validation",
       "path": "Plans/_shards/progression_gates/016-gate-010-wiring-matrix-validation.md",
-      "sha256": "c93e4a736509466e2546204fb4311ddb81c440842a9d4b6edb040bdee7ca58cd",
+      "sha256": "9da6938dc3ea2a4c6ccd3ac80493d0bd1821bee414fb6edff67d4403c65bb2d7",
       "shard_id": "016",
       "source_line_end": 381,
       "source_line_start": 350,
@@ -152,7 +152,7 @@
     {
       "heading": "GATE-011 -- Requirements traceability coverage",
       "path": "Plans/_shards/progression_gates/017-gate-011-requirements-traceability-coverage.md",
-      "sha256": "7825418c837abf75d80451b99df77aae307d0d3e5e5671b75c0976f7efc962b4",
+      "sha256": "c89b1d25ef5cddfffdf1252bf0eb43376dee115af81943bfa059daa56b24b92b",
       "shard_id": "017",
       "source_line_end": 426,
       "source_line_start": 382,
@@ -161,7 +161,7 @@
     {
       "heading": "GATE-012 -- Requirements quality",
       "path": "Plans/_shards/progression_gates/018-gate-012-requirements-quality.md",
-      "sha256": "d841a2549ae4740218f74bf164e342da32d903530cdbe319a6c70fc7ddc4bd05",
+      "sha256": "f554678f14aeb6dd51621769e1cab6ebe702bda166e13e6422853d7043fbd92a",
       "shard_id": "018",
       "source_line_end": 481,
       "source_line_start": 427,
@@ -170,7 +170,7 @@
     {
       "heading": "GATE-013 -- Ambiguity marker resolution",
       "path": "Plans/_shards/progression_gates/019-gate-013-ambiguity-marker-resolution.md",
-      "sha256": "de8284683e91e025f0ed4a18f6f60b41698a1eaa0e7e32b333ee5e2fdcbe3fba",
+      "sha256": "a362dc7e8ca8e9ea56aa5c0c1cc6af040ae4f262e621a1d02ff51bad0bd27cf3",
       "shard_id": "019",
       "source_line_end": 524,
       "source_line_start": 482,
@@ -179,7 +179,7 @@
     {
       "heading": "GATE-014 -- Document Set packaging verification",
       "path": "Plans/_shards/progression_gates/020-gate-014-document-set-packaging-verification.md",
-      "sha256": "42b4e69a7adebd493ba5e1732a5014e3b5bab45f69ea76c081d9ddda71b63db4",
+      "sha256": "43caa71f6510cfe65189b1034e86c0ccfc92c96c3db48dea6403cd3c3b9d8f2e",
       "shard_id": "020",
       "source_line_end": 548,
       "source_line_start": 525,
@@ -188,7 +188,7 @@
     {
       "heading": "References",
       "path": "Plans/_shards/progression_gates/021-references.md",
-      "sha256": "688b07a8065e2ee882f4fcf57c1f204178affa562c73099df1ac6f3351a3020c",
+      "sha256": "d7561cc48a91d0d397b4d76611b1694bda9d6f47f86e5945e370ca15ce9546f5",
       "shard_id": "021",
       "source_line_end": 561,
       "source_line_start": 549,
@@ -197,7 +197,7 @@
     {
       "heading": "Runtime Integrity and Recovery Gates Addendum (2026-03-08)",
       "path": "Plans/_shards/progression_gates/022-runtime-integrity-and-recovery-gates-addendum-2026-03-08.md",
-      "sha256": "db0904dd3af21308867b3e4dc55fe535e420a923dab6b07632767f7f26250fb7",
+      "sha256": "ff74965ce06ff0b3498f00ae1ac924ad4282cd07f2e7ed2bd5c96226f8c2cd4d",
       "shard_id": "022",
       "source_line_end": 605,
       "source_line_start": 563,
@@ -206,7 +206,7 @@
     {
       "heading": "Post-Edit Verification Sweep Addendum (2026-03-08)",
       "path": "Plans/_shards/progression_gates/023-post-edit-verification-sweep-addendum-2026-03-08.md",
-      "sha256": "df5f2c9da4b75364184324881ff061937a35d472610681c334de815bdf787636",
+      "sha256": "81bb05cec5fbbc56bc46f95bd9acc78172af9452936cd93b5039877f41b06ffa",
       "shard_id": "023",
       "source_line_end": 623,
       "source_line_start": 607,
@@ -215,7 +215,7 @@
     {
       "heading": "Runtime Packet Verification Gate Addendum (2026-03-09)",
       "path": "Plans/_shards/progression_gates/024-runtime-packet-verification-gate-addendum-2026-03-09.md",
-      "sha256": "e4765a0a090fd84703cffaeec91e993e153382b9094fadbb9b53c5fae0ceeaa0",
+      "sha256": "89dabd1a81863a90a17bf67e598edc2744a71a1931ca06ada64d4a3775bb86ae",
       "shard_id": "024",
       "source_line_end": 638,
       "source_line_start": 624,
@@ -224,7 +224,7 @@
     {
       "heading": "Runtime Scheduler Packet Verification Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/progression_gates/025-runtime-scheduler-packet-verification-canonical-alignment-2026-0.md",
-      "sha256": "f7d3eef2738501e743f3cb79b401aa0c9ce4a1862cc64adbb476e9b8396a31f0",
+      "sha256": "2a4299d6e0d46eecc742721889345daba347c6ed8dc6b6dd026e451b50d8687c",
       "shard_id": "025",
       "source_line_end": 648,
       "source_line_start": 639,
@@ -233,7 +233,7 @@
     {
       "heading": "Runtime Packet Contradiction-Fail Verification Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/progression_gates/026-runtime-packet-contradiction-fail-verification-consolidation-add.md",
-      "sha256": "6152b0359d869907466a2991f6126884968d3f5c87e0bb5296a562e90616fcd4",
+      "sha256": "2a95f129fd88ce9ac6ce2b6fdb0d3c86b121831226b26722e43c4a771269f1e5",
       "shard_id": "026",
       "source_line_end": 659,
       "source_line_start": 649,
@@ -242,7 +242,7 @@
     {
       "heading": "Field Name Verification Gate Update Addendum",
       "path": "Plans/_shards/progression_gates/027-field-name-verification-gate-update-addendum.md",
-      "sha256": "4db591ad86350ac4efa9850cd52603832db270f101abe1da9e9cf8712ffd9551",
+      "sha256": "0d3fbf0ca6d11bdb0f69561b0064a67fbc82f9238a11286996dc0b20702fbf5d",
       "shard_id": "027",
       "source_line_end": 673,
       "source_line_start": 661,
@@ -251,7 +251,7 @@
     {
       "heading": "Runtime Recovery Canonicalization Gate Addendum",
       "path": "Plans/_shards/progression_gates/028-runtime-recovery-canonicalization-gate-addendum.md",
-      "sha256": "d3f3a35842455f9cf9ff6c4f0a6418e198c1e5c7fb5418938434d095c7cd8af2",
+      "sha256": "7c36203276a0208e336a5217e4aa58b42b136282eb42cb415311000aec2cdb5f",
       "shard_id": "028",
       "source_line_end": 685,
       "source_line_start": 675,
@@ -260,7 +260,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/progression_gates/029-owner-consumer-map.md",
-      "sha256": "466a5379b2f803e18f0f6ecd385ad4f66d934b278bedf7d3c3035d4d20fa464a",
+      "sha256": "9e4fe69fe106d0802badd2b8f8991571ae279ab33599036c45f13b7d30c9e84d",
       "shard_id": "029",
       "source_line_end": 691,
       "source_line_start": 687,
@@ -269,7 +269,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/progression_gates/030-planunits.md",
-      "sha256": "a9d068b7f9197b96ad1df053bdb3b81f25e6e790e1b6fcdbab8f43c0b68deda1",
+      "sha256": "06d02a23ea7a0baed47709c1fefc9a5215df4a9aea08cb96dbe48caf7606b132",
       "shard_id": "030",
       "source_line_end": 3414,
       "source_line_start": 693,
@@ -278,7 +278,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/progression_gates/031-migration-coverage.md",
-      "sha256": "a4f59aa11e162f817fb1d1942feaab861aba104062235be56b8ae8514a0a40b1",
+      "sha256": "40ca1645cb04de694112a2321b71a542fd59965e431719cba7e553bf0f545300",
       "shard_id": "031",
       "source_line_end": 3426,
       "source_line_start": 3416,
@@ -287,7 +287,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/progression_gates/032-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "36b0aae454545180bbabcbdfd1095028b9c52498aa711395ee3a18c21148e233",
+      "sha256": "0053c471beff7bfa5349ff48b29e42aa6cd5b4034f6589f1cb422528fb88e2cf",
       "shard_id": "032",
       "source_line_end": 3472,
       "source_line_start": 3428,
@@ -296,7 +296,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/progression_gates/033-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "ea748f0146e8fb39315d52a6bdde5c565e57ce34e6c4ee08555caebf78f050f7",
+      "sha256": "6868d33d03d0f93f7a5e6b69c2c8fa65edabdcb9f1579453dc3eec63c25b4d74",
       "shard_id": "033",
       "source_line_end": 3557,
       "source_line_start": 3475,
@@ -305,7 +305,7 @@
     {
       "heading": "Implementation Readiness Gate Addendum - 2026-07-05",
       "path": "Plans/_shards/progression_gates/034-implementation-readiness-gate-addendum-2026-07-05.md",
-      "sha256": "0b39708848af85824d594adac03ff9680133e8c5974a07c72a0f0758b2e8ef45",
+      "sha256": "4ff7a45f1a867f6df3fe71f8d775b559bb48f95b9adfa07c181b5e4b6ab005a0",
       "shard_id": "034",
       "source_line_end": 3631,
       "source_line_start": 3559,
@@ -314,7 +314,7 @@
     {
       "heading": "FABLE Gate Registry Repair Addendum - 2026-07-07",
       "path": "Plans/_shards/progression_gates/035-fable-gate-registry-repair-addendum-2026-07-07.md",
-      "sha256": "a6514761fa334fd1984be6fd65f5e684af7b86ce0510838815b330e657f40fba",
+      "sha256": "d256e690d9e64849a0b2754f7d6d2e8f8caec285a8e60f8895c83405ad190b50",
       "shard_id": "035",
       "source_line_end": 3695,
       "source_line_start": 3633,
@@ -323,16 +323,16 @@
     {
       "heading": "Build practices addendum (DL-2615, 2026-12-02)",
       "path": "Plans/_shards/progression_gates/036-build-practices-addendum-dl-2615-2026-12-02.md",
-      "sha256": "123931fc2c70307f0f4b072c21822f7ca3ec2d9856738607aa18642b0ce5fde3",
+      "sha256": "33d7de7ba01525789fa6752317514d839635bcccaab2c4c76f8ac5120376dbd7",
       "shard_id": "036",
-      "source_line_end": 3805,
+      "source_line_end": 3809,
       "source_line_start": 3697,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 3805,
+    "line_count": 3809,
     "path": "Plans/Progression_Gates.md",
-    "sha256": "a21c2a61f4993ca38b50b14cb0393fa808f4526c051bfd7e9e41a316a82f35d6"
+    "sha256": "fe2fbfd2a6764a2da8567c4caf1f656992da2b8a5a13db1e977b5d295aa97a82"
   }
 }

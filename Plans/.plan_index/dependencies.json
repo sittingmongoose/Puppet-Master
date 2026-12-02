@@ -166783,7 +166783,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T22:49:42Z",
+  "generated_at_utc": "2026-12-02T22:53:37Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -184067,8 +184067,8 @@
       "source_location": {
         "heading": "ATS-405 - Heavy practices stay off by default",
         "heading_level": 3,
-        "heading_line": 16821,
-        "line": 16823,
+        "heading_line": 16826,
+        "line": 16828,
         "path": "Plans/Automated_Testing_System.md"
       },
       "status": "accepted",
@@ -231565,8 +231565,8 @@
       "source_location": {
         "heading": "EP-3103 - Feature folders, walls and file rules during the build",
         "heading_level": 3,
-        "heading_line": 13099,
-        "line": 13101,
+        "heading_line": 13104,
+        "line": 13106,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -231582,8 +231582,8 @@
       "source_location": {
         "heading": "EP-3104 - A repeated mistake climbs to a stronger guard",
         "heading_level": 3,
-        "heading_line": 13162,
-        "line": 13164,
+        "heading_line": 13167,
+        "line": 13169,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
