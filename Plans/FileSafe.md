@@ -807,71 +807,35 @@ impl BaseRunner {
 
 **Complete Integration Flow (Cursor Example):**
 
+The helpers below illustrate the integration order. Before loading any context-file bytes, apply the path and read checks in §11.3 at the actual read boundary. Supply the admitted attachments to prompt compilation.
+
 ```rust
 // In CursorRunner::execute() (src/platforms/cursor.rs)
 async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
-    // 1. Compile context files into prompt
+    // 1. Admit context reads at the §11.3 read boundary, then compile the prompt.
     let mut effective_request = request.clone();
-    effective_request.prompt = append_prompt_attachments(
-        &request.prompt,
-        &request.context_files,
-        "",  // Cursor uses empty prefix
-    );
+    effective_request.prompt = compile_prompt_with_guarded_attachments(request).await?;
     
-    // 2. CHECK COMPILED PROMPT (after context compilation)
-    if let Err(e) = self.base.bash_guard.check_prompt(&effective_request.prompt) {
-        // Check if verification gate operation (allow destructive during QA)
-        if self.base.is_verification_gate_operation(request) {
-            warn!("Destructive command in compiled prompt allowed during verification gate: {}", e);
-        } else {
-            // Log blocked command
-            self.base.log_blocked_command(
-                &effective_request.prompt,
-                &e,
-                request,
-            ).await?;
-            
-            return Err(anyhow!(
-                "Destructive command in prompt blocked: {}. \
-                Destructive override requires an authenticated, scoped operator grant \
-                and a recorded FileSafe override receipt.",
-                e
-            ));
-        }
-    }
+    // 2. Check the compiled prompt and log blocked content before building args.
+    // A refusal can proceed only under §11.4 for the same structured command
+    // and current scoped operator override receipt. Prompt text grants no authority.
+    check_compiled_prompt_with_scoped_gate_policy(&effective_request).await?;
     
-    // 3. CHECK CONTEXT FILES (security filter)
-    for context_file in &request.context_files {
-        if let Err(e) = self.base.security_filter.check_file_access(context_file) {
-            // An interview read is approved once: the file is named, the reason stated, the approval expires, and a receipt is logged (F2-129)
-            if self.base.is_interview_operation(request)
-                && self.base.has_sensitive_read_approval(context_file) {
-                warn!("Sensitive context file approved for one interview read: {}", e);
-            } else {
-                return Err(anyhow!(
-                    "Sensitive context file blocked: {}. \
-                    File: {}",
-                    e,
-                    context_file.display()
-                ));
-            }
-        }
-    }
-    
-    // 4. Build CLI args (now safe to proceed)
+    // 3. Build CLI args after context admission and compiled-prompt checks.
     let args = self.build_args(&effective_request);
     
     // 5. Continue with execution via BaseRunner
     // (BaseRunner will check command string again before spawning)
-    self.base.execute_command(&effective_request, args, stdin_input).await
+    // The compiled prompt travels in the platform inputs. Keep the original request for write-path inference.
+    self.base.execute_command(request, args, stdin_input).await
 }
 ```
 
 **Key Points:**
 - Check **compiled prompt** (after `append_prompt_attachments()`)
-- Check **context files** separately (security filter)
+- Check each **context file** at the actual read boundary before its bytes enter compilation (§11.3).
 - Check **before** building CLI args (early failure)
-- Respect verification gate and interview operation type (`PUPPET_MASTER_OPERATION_TYPE`)
+- Use the operation tag for classification. Section 11.4 governs verification overrides, and section 11.3 governs interview reads.
 - Log all blocked operations to event log
 
 ### 3.3 BaseRunner Integration
@@ -921,10 +885,10 @@ Provider metadata and projection notes:
 - `provider_usage_source_kind?` and `provider_signal_confidence?` may annotate provider-discovery evidence quality only as compatibility/evidence-signal aliases. They normalize to `source_class`, `source_confidence`, and `source_authority` before UsageRecord persistence, accounting, GUI display, rollups, or runtime-artifact projection, and they must not become FileSafe permission authority, accounting authority, live overlay policy, or full projection details in every runtime snapshot.
 
 **Strategy:** 
-1. Check **compiled prompt** (after context compilation) at platform runner level
-2. Check **command string** (final CLI command) at BaseRunner level
-3. Check **context files** (security filter) at platform runner level
-4. Check **file paths** (write scope + security filter) at BaseRunner level
+1. Check **context files** at the actual read boundary (§11.3).
+2. Check **compiled prompt** after context compilation at platform-runner level.
+3. Check **command string** (final CLI command) at BaseRunner level.
+4. Check **write candidates** (write scope + security filter) at BaseRunner level.
 
 This provides defense-in-depth: multiple checks at different stages of execution.
 
@@ -1317,10 +1281,10 @@ ContractRef: ContractName:Plans/FileSafe.md, ContractName:Plans/storage-plan.md
 - [ ] **Integrate with BaseRunner**
   - [ ] Add `filesafe: Arc<FileSafe>` field to `BaseRunner`
   - [ ] Initialize FileSafe in runner construction
-  - [ ] Add guard checks in platform runners after context compilation:
-    - [ ] Compile context files into a prompt view and run compiled-output validation
-    - [ ] Validate referenced context files against scope and safety policy
-    - [ ] Check whether the request is verification-gate exempt before blocking
+  - [ ] Add guard checks in platform runners:
+    - [ ] Validate context-file paths and authorize each actual read before consuming bytes (§11.3).
+    - [ ] Compile admitted attachments into the prompt view and validate the compiled output.
+    - [ ] Apply §11.4 to any verification override, requiring the scoped authenticated operator grant and current receipt.
   - [ ] Add guard checks in `BaseRunner::execute_command()` before spawn:
     - [ ] Build the command string and check destructive patterns
     - [ ] Extract file paths from the request
@@ -1329,7 +1293,7 @@ ContractRef: ContractName:Plans/FileSafe.md, ContractName:Plans/storage-plan.md
   - [ ] Implement helper methods:
     - [ ] `FileSafe::check_command(context_files, prompt, command, working_directory)`
     - [ ] `FileSafe::check_edit(file_path, old_content, new_content, working_directory)`
-    - [ ] `FileSafe::should_exempt_verification_gate(task)`
+    - [ ] Evaluate the current command-bound §11.4 verification override receipt alongside the operation tag.
   - [ ] Integrate with verification gates and plan-apply paths
   - [ ] Return clear, actionable guard errors to the caller
 
@@ -1337,7 +1301,7 @@ ContractRef: ContractName:Plans/FileSafe.md, ContractName:Plans/WorktreeGitImpro
 
 - [ ] **Add configuration**
   - [ ] Add `filesafe.enabled` to settings
-  - [ ] Add `filesafe.verification_gate_exemptions` for readonly verification tools
+  - [ ] Apply scope and admission checks to read-only verification tools, using §11.4 for any scoped gate override.
   - [ ] Consume declared Settings Computer/Project own guard values; filesafe.project_scope_overrides is compatibility input, not a new resolver
   - [ ] Carry exact Project or application working-root/Host/Environment identity under F2-213
 - [ ] **Event logging**
@@ -1350,7 +1314,7 @@ ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/FileSafe.md
 - [ ] **Testing**
   - [ ] Unit tests for destructive command detection
   - [ ] Unit tests for scope validation
-  - [ ] Unit tests for verification-gate exemptions
+  - [ ] Test scoped verification overrides, including refusal when the request has only the verification tag.
   - [ ] Unit tests for optimistic concurrency conflict detection
   - [ ] Unit tests for git snapshot error handling and post-stage verification
   - [ ] Integration tests with real shell commands
@@ -1665,7 +1629,11 @@ impl SecurityFilter {
         if !self.enabled {
             return Ok(());
         }
-        
+        self.classify_sensitive_path(file_path)
+    }
+
+    // Used on a resolved path by the interview read check, even during a scoped suspension.
+    pub fn classify_sensitive_path(&self, file_path: &Path) -> Result<(), GuardError> {
         let path_str = file_path.to_string_lossy();
         for pattern in &self.sensitive_patterns {
             if pattern.is_match(&path_str) {
@@ -1699,8 +1667,10 @@ impl SecurityFilter {
 
 1. **Initial Prompt:** `ExecutionRequest.prompt` contains the base instruction
 2. **Context Files:** `ExecutionRequest.context_files` contains file paths to include
-3. **Context Compilation:** Platform runners call `append_prompt_attachments()` to merge context files into prompt
-4. **Final Prompt:** The compiled prompt (with context) is sent to platform CLI
+3. **Context Compilation:** Platform runners call `append_prompt_attachments()` to merge admitted attachments into the prompt.
+4. **Final Prompt:** The platform receives the checked compiled prompt and attachments through the existing approved route.
+
+**Context-file admission:** Resolve the path against the request's recorded working directory and canonicalize it fail-closed before checking scope and sensitivity. Classify the resolved path for interview reads even during a scoped suspension of the general security filter. Keep the mandatory baseline and other access checks in force. If the path is sensitive, require the one `SensitiveReadApproval` for that interview and reading (F2-129). Pass that decision to the actual read boundary, which verifies the same resolved path and current, unused approval and consumes it once when allowing the read, with the required receipt. A path-only attachment that the platform opens must use the same mediated read boundary. Withhold it when the platform cannot enforce that boundary. The approval grants no write or command authority and leaves existing attachment forwarding and storage restrictions in force.
 
 **Current Implementation (`src/platforms/context_files.rs`):**
 ```rust
@@ -1845,38 +1815,14 @@ FileSafe must check the **compiled prompt** (after context files are merged), no
 ```rust
 // In platform runner (e.g., CursorRunner::execute()):
 async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
-    // 1. Compile context files into prompt
+    // 1. Admit context reads at the §11.3 read boundary, then compile the prompt.
     let mut effective_request = request.clone();
-    effective_request.prompt = append_prompt_attachments(
-        &request.prompt,
-        &request.context_files,
-        "",  // Token prefix (platform-specific)
-    );
+    effective_request.prompt = compile_prompt_with_guarded_attachments(request).await?;
     
-    // 2. CHECK COMPILED PROMPT HERE (before building args)
-    if let Err(e) = self.base.bash_guard.check_prompt(&effective_request.prompt) {
-        // Check if verification gate operation (allow destructive during QA)
-        if self.base.is_verification_gate_operation(request) {
-            warn!("Destructive command in compiled prompt allowed during verification gate: {}", e);
-        } else {
-            return Err(anyhow!("Destructive command in prompt blocked: {}", e));
-        }
-    }
+    // 2. Check the compiled prompt before building args, using §3.2 and §11.4.
+    check_compiled_prompt_with_scoped_gate_policy(&effective_request).await?;
     
-    // 3. Check context files themselves (security filter)
-    for context_file in &request.context_files {
-        if let Err(e) = self.base.security_filter.check_file_access(context_file) {
-            // An interview read is approved once: the file is named, the reason stated, the approval expires, and a receipt is logged (F2-129)
-            if self.base.is_interview_operation(request)
-                && self.base.has_sensitive_read_approval(context_file) {
-                warn!("Sensitive context file approved for one interview read: {}", e);
-            } else {
-                return Err(anyhow!("Sensitive context file blocked: {}", e));
-            }
-        }
-    }
-    
-    // 4. Build args and continue with execution
+    // 3. Build args and continue with execution
     let args = self.build_args(&effective_request);
     // ... rest of execution
 }
@@ -1884,9 +1830,9 @@ async fn execute(&self, request: &ExecutionRequest) -> Result<ExecutionResult> {
 
 **Key Points:**
 - Check **compiled prompt** (after `append_prompt_attachments()`)
-- Check **context files** separately (security filter)
+- Check each **context file** at the actual read boundary before its bytes enter compilation (§11.3).
 - Check **before** building CLI args (early failure)
-- Respect verification gate and interview operation type (`PUPPET_MASTER_OPERATION_TYPE`)
+- Use the operation tag for classification. Section 11.4 governs verification overrides, and section 11.3 governs interview reads.
 
 ### 11.3A Structured chat attachments and forwarded document selections
 
@@ -2165,16 +2111,17 @@ pub async fn execute_command(...) -> Result<ExecutionResult> {
     // Here we check only the final command string and file paths.
     let full_command = format!("{} {}", self.command, args.join(" "));
 
-    // Check command string (blocklist + approved whitelist)
+    // Check the final command. Any override must satisfy §11.4 for this command.
     if let Err(e) = self.bash_guard.check_command(&full_command) {
-        if self.is_verification_gate_operation(&request) {
-            warn!("Destructive command allowed during verification gate: {}", e);
+        if self.is_verification_gate_operation(&request)
+            && self.has_current_gate_override_receipt(&request, &full_command) {
+            self.log_destructive_override_granted(&request, &full_command).await?;
         } else {
             return Err(anyhow!("Destructive command blocked: {}", e));
         }
     }
 
-    // Check file writes (if write scope enabled)
+    // Check independent write candidates. Attachment reads were admitted at the §11.3 read boundary.
     let allowed_files = FileGuard::load_allowed_files_from_request(&request)?;
     for file_path in self.extract_file_paths_from_request(&request)? {
         let resolved_path = if file_path.is_absolute() {
@@ -2212,7 +2159,8 @@ ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Archit
 **Key integration rules:**
 - Guards are initialized in `BaseRunner::new()` alongside other components
 - All guards use `Arc<>` for thread-safe sharing
-- Guard errors are logged via existing logging infrastructure
+- Guard errors are logged via existing logging infrastructure.
+- The pre-spawn write check processes write candidates independently of context-file admission. A context path becomes a write candidate when independently indicated by mutation input. Structured tool and resolved-path checks remain mandatory.
 - Guard violations are logged to the canonical seglog event stream only. No `filesafe-events.jsonl` mirror is written (SP-339, DL-270); readers use `pm tail`, `pm db dump`, `pm inspect` or the record inspector, and `pm export` writes JSONL on request.
 - Path resolution follows §11.1.1: `canonicalize()` failure produces `GuardError::SymlinkResolution`, never a silent fallback to the unresolved path
 - The fallback pattern `canonicalize().unwrap_or_else(|_| original_path)` is prohibited in all FileSafe-managed code paths
@@ -2243,7 +2191,7 @@ request = request.with_env("PUPPET_MASTER_OPERATION_TYPE", "verification_gate");
 ```rust
 impl BaseRunner {
     // DRY:FN:is_verification_gate_operation — Check if request is a verification gate operation
-    /// Check if this is a verification gate operation
+    /// Classify the request for §11.4. The tag by itself grants no access.
     ///
     /// Verification gates may legitimately need destructive commands:
     /// - QA operations may reset test databases (`migrate:fresh`)
@@ -2276,20 +2224,18 @@ impl BaseRunner {
     /// Extract file paths that might be written from ExecutionRequest
     ///
     /// Looks for:
-    /// 1. File paths mentioned in prompt (e.g., "create src/auth.rs", "write to config.yaml")
-    /// 2. Context files (already allowed, but check for security filter)
-    /// 3. Files mentioned in extra_args
-    /// 4. Common file operation patterns in prompt text
+    /// 1. File paths mentioned as possible mutations in the original prompt.
+    /// 2. Files mentioned in extra_args.
+    /// 3. Common file mutation patterns in prompt text.
+    /// A context-file reference alone is a read. An independent write candidate
+    /// targeting the same path still goes through all write and security checks.
     ///
     /// Returns vector of potential file paths to check.
     fn extract_file_paths_from_request(&self, request: &ExecutionRequest) -> Result<Vec<PathBuf>> {
         use regex::Regex;
         let mut paths = Vec::new();
-        
-        // 1. Add context files (agents may read/write these)
-        paths.extend(request.context_files.iter().cloned());
-        
-        // 2. Extract file paths from prompt text
+
+        // Extract mutation candidates from the original prompt, excluding compiled attachment references.
         // Patterns: "create FILE", "write to FILE", "edit FILE", "FILE:", etc.
         let file_patterns = vec![
             r"(?i)(?:create|write|edit|update|modify|save|add)\s+(?:to\s+)?([^\s]+\.(?:rs|ts|js|py|go|java|cs|php|rb|md|yaml|yml|json|toml|txt|sql|sh|bash))",
@@ -2353,21 +2299,12 @@ if let Some(allowed_files) = get_allowed_files_for_current_subtask(&tier_state) 
 
 1. **Interview-Specific Guards:**
    - Research operations may need to read sensitive files (e.g., `.env` for understanding config); each such read is approved once, names the file and the reason, expires, and leaves a receipt in the log (F2-129)
-   - The security filter does not become permissive for an interview: there is no standing switch, and a refused read is asked for again, one read at a time
-   - Add interview phase detection:
-
-```rust
-impl BaseRunner {
-    fn is_interview_operation(&self, request: &ExecutionRequest) -> bool {
-        request.env_vars.get("PUPPET_MASTER_OPERATION_TYPE")
-            .map(|v| v.starts_with("interview_"))
-            .unwrap_or(false)
-    }
-}
+   - Ask once for each sensitive reading. A refusal ends that reading. A later, separately requested reading needs its own decision.
+   - Use the exact `interview` operation value from F2-113 to classify the request. The old `starts_with("interview_")` helper is retired source lineage and must not be copied as implementation guidance.
 ```
 
 2. **Interview Config:**
-   - Add FileSafe settings to `InterviewGuiConfig`:
+   - Configure `strict_file_guard` explicitly in `InterviewGuiConfig.filesafe` to relax write-scope strictness. Its default is false when no plan exists, and missing authoritative write-scope inputs still fail closed.
    ```rust
    pub struct InterviewGuiConfig {
        // ... existing fields ...
@@ -2793,7 +2730,7 @@ Use this section to derive a phased implementation plan. Dependencies are stated
 8. Integrate into **BaseRunner**: add guard fields, init in `new()` (with config from orchestrator when wired), in **execute_command()** call check_command (after building full command string), then compute `allowed_files` from request (§11.1), then check_file_write and check_file_access for extracted file paths.  
 9. **ExecutionRequest:** ensure allowed files and operation type are passed via env_vars (`PUPPET_MASTER_ALLOWED_FILES`, `PUPPET_MASTER_OPERATION_TYPE`).  
 10. Implement **extract_file_paths_from_request** (§15.2), **is_verification_gate_operation**, **is_interview_operation** (§15.2).  
-11. In **platform runners** (e.g. Cursor): after **append_prompt_attachments**, call **check_prompt** on compiled prompt and **security_filter** on context files; respect `PUPPET_MASTER_OPERATION_TYPE` (`verification_gate`/`interview`).  
+11. In **platform runners** (e.g. Cursor): apply §11.3 at each actual context read, then call **check_prompt** on the compiled prompt before building args. Use **PUPPET_MASTER_OPERATION_TYPE** to classify requests; apply the scoped verification-grant rule in §11.4.
 12. Event logging: **FileSafeEvent** struct (§6), write to seglog only. Build no `filesafe-events.jsonl` mirror (SP-339, DL-270). Test reads through `pm tail`, `pm db dump` and the record inspector; `pm export` covers JSONL on request.  
 13. Pattern file: create `config/destructive-commands.txt` (§4); verify regexes.  
 14. Unit tests: pattern match, commands_match, check_prompt extraction, FileGuard allowed/blocked, SecurityFilter, disabled/override behavior.
@@ -5213,9 +5150,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Platform runners check the compiled prompt after append_prompt_attachments and before execution,
-  blocking destructive prompt content unless the request is a verification-gate operation where
-  destructive content is allowed during QA and logged.
+  Platform runners check the compiled prompt after append_prompt_attachments and before execution.
+  A blocked verification command requires the section 11.4 authenticated, scoped operator grant,
+  current receipt for the same structured command, and audit event. BaseRunner still checks the
+  final command independently before dispatch.
 gui_related: false
 gui_classification_reason: >-
   This unit defines compiled prompt guard behavior at platform runner level.
@@ -5248,8 +5186,9 @@ preserved_exact_tokens:
 - "allow destructive during QA"
 - "PUPPET_MASTER_ALLOW_DESTRUCTIVE=1"
 - "Destructive command in prompt blocked"
-negative_constraints:
-- "Destructive prompt content is blocked unless the verification-gate exception applies."
+- "Destructive prompt content is blocked unless the verification-gate exception in section 11.4 applies to the same structured command."
+compatibility_only_notes:
+- "The phrase allow destructive during QA preserves example lineage. A verification tag alone grants no authority, and the superseded tag-only example is not implementation guidance."
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes: []
@@ -5265,9 +5204,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  Platform runners check context files separately through the security filter; a sensitive
-  context file during an interview is allowed only for the read one approval covers, and
-  otherwise sensitive context file access is blocked.
+  Platform runners resolve context paths and check read admission at the actual read boundary.
+  Interview reads classify sensitivity independently of the general security-filter switch.
+  A sensitive interview read requires its own current SensitiveReadApproval, consumed once
+  at that boundary with a receipt. Write and command checks remain independent.
 gui_related: false
 gui_classification_reason: >-
   This unit defines context file security-filter checks.
@@ -6435,8 +6375,8 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner checklist coverage attaches Arc<FileSafe>, initializes FileSafe in runner
-  construction, checks compiled prompts and referenced context files after context compilation,
-  checks command strings and file paths before spawn, enforces realpath-before-scope and
+  construction, checks context files at the actual read boundary and checks the compiled prompt
+  after attachment admission, checks command strings and file paths before spawn, enforces realpath-before-scope and
   optimistic-concurrency invariants, exposes FileSafe helper methods, integrates verification
   gates and plan-apply paths, and returns actionable guard errors.
 gui_related: false
@@ -6621,7 +6561,7 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe verification checklist coverage includes unit tests for destructive command
-  detection, scope validation, verification-gate exemptions, optimistic concurrency, git
+  detection, scope validation, receipt-bound verification overrides under section 11.4, optimistic concurrency, git
   snapshot error handling, and post-stage verification; integration tests cover real shell
   commands, plan apply and rewrite paths, remote-mode mounted project paths, and
   canonicalization failures.
@@ -8665,10 +8605,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  The platform runner example clones the request into effective_request, compiles context files
-  into prompt, checks the compiled prompt before building CLI args, checks context files
-  separately through the security filter, respects verification gate and interview operation
-  modes, and only then builds args and continues execution.
+  The platform runner example clones the request into effective_request, applies section 11.3
+  at each actual context read, compiles the admitted attachments into the prompt, checks the
+  compiled prompt before building CLI args, and then continues execution. Operation classification
+  selects the applicable policy; section 11.4 governs any destructive-command override.
 gui_related: false
 gui_classification_reason: >-
   This unit preserves backend guard-ordering example lineage.
@@ -8840,9 +8780,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe guards run before verification gates; destructive commands may be allowed only for
-  verification gate operations such as QA database resets, detected via
-  PUPPET_MASTER_OPERATION_TYPE == "verification_gate", and normal operations remain blocked.
+  FileSafe guards run before verification gates. PUPPET_MASTER_OPERATION_TYPE == "verification_gate"
+  classifies the operation. A blocked destructive verification command, such as a QA database reset,
+  requires the bounded authenticated operator grant, reason, expiry, audit event and current
+  FileSafe override receipt defined in section 11.4. Normal operations receive no gate exception.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend verification-gate guard exception behavior.
@@ -10108,9 +10049,10 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   BaseRunner helper obligations include detecting interview operations from
-  PUPPET_MASTER_OPERATION_TYPE and extracting candidate file paths from context_files, prompt
-  text patterns, and extra_args while skipping URLs, sorting, and deduplicating the resulting
-  paths.
+  PUPPET_MASTER_OPERATION_TYPE and extracting write candidates from original prompt text and
+  extra_args while skipping URLs, sorting, and deduplicating the resulting paths. A path in
+  context_files is subject to section 11.3 read admission; independently indicated mutations
+  of the same path still receive the write and security-filter checks.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend request helper behavior for interview detection and path extraction.
@@ -10220,9 +10162,13 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   Interview research and architecture phases hold no standing allowance for sensitive reads:
-  each sensitive read is approved once, by a `SensitiveReadApproval` that names the file and
-  the reason, expires, and leaves a receipt in the log; `InterviewFileSafeConfig`, held by
-  `InterviewGuiConfig.filesafe`, keeps only `strict_file_guard`, which defaults false when no plan exists.
+  each sensitive read requires a single-use SensitiveReadApproval naming the resolved file and
+  the reason, with an expiry and a receipt in the log. The actual read boundary consumes the
+  approval once under section 11.3. A denial ends that reading. The
+  `InterviewGuiConfig.filesafe` field holds `InterviewFileSafeConfig` with only `strict_file_guard`.
+  Relaxing write-scope strictness
+  requires explicit InterviewGuiConfig and InterviewFileSafeConfig configuration, with the existing
+  false default when no plan exists. The write-scope control preserves the fail-closed baseline.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend interview FileSafe config boundary rather than visual layout.

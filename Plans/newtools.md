@@ -8133,7 +8133,7 @@ plan_unit_id: N2-146
 unit_type: requirement
 status: accepted
 owner_doc: Plans/newtools.md
-canonical_text: unraid_template_result MUST include publish_result_id, template_xml_path, template_repo_id, maintainer_slug, commit_status, push_status, ca_profile_state, and review_state. Its enums preserve commit_status values not_attempted, committed, skipped_unrelated_changes, failed; push_status values not_attempted, skipped_auto_push_disabled, push_in_progress, completed, failed; review_state values clean and needs_review; and ca_profile_state values existing_user_managed, auto_generated_needs_review, and project_override_active.
+canonical_text: unraid_template_result MUST include publish_result_id, template_xml_path, template_repo_id, maintainer_slug, commit_status, push_status, ca_profile_state, and review_state. Its enums preserve commit_status values not_attempted, committed, skipped_unrelated_changes, failed; push_status values not_attempted, skipped_auto_push_disabled, push_in_progress, completed, failed; review_state values clean and needs_review, independent of a successful local commit; and ca_profile_state values existing_user_managed, auto_generated_needs_review, and project_override_active.
 gui_related: false
 gui_classification_reason: The unit covers backend, policy, schema, compatibility, or owner-boundary behavior rather than GUI presentation.
 split_recommended: false

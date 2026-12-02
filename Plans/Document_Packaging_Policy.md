@@ -1009,7 +1009,7 @@ preserved_exact_tokens:
 - blocked_episode
 - blocked-episode-shaped
 negative_constraints:
-- Needs_attention must not collapse every attention reason into globally blocked state.
+- The needs_attention value must not collapse every attention reason into globally blocked state.
 compatibility_only_notes:
 - "The tokens background_active and attention_required are retired project-summary vocabulary since 2026-12-01 (CEN3, DL-2610); activity and urgency use the doing-words, and the token list needs the owner's migration note."
 stale_retired_dispositions: []

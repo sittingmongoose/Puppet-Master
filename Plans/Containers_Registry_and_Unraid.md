@@ -608,7 +608,7 @@ Required behavior:
 
 - A successful Docker publish is required before Puppet Master may treat `image_ref` as final for generated template output.
 - Missing `support_url`, `overview_markdown`, or `icon_source` MUST mark the generated result as `needs_review`.
-- `needs_review` MUST NOT block local save or local auto-commit, but it MUST block auto-push and MUST surface a visible warning in Docker Manager.
+- Pending review permits local saves and otherwise eligible local auto-commits. While needs_review is active, block automatic and one-click push and show the visible Docker Manager warning.
 - If Puppet Master updates an existing template and cannot map a field safely, it MUST preserve the existing field and mark the template result as `needs_review` rather than dropping data silently.
 
 #### Known-field registry and XML mapping (first implementation)
@@ -764,7 +764,7 @@ The template-repo status row MUST use one canonical state model:
 | `push_in_progress` | Remote push is running | Disable duplicate push actions |
 | `push_failed` | Remote push failed after local commit | Preserve local commit; show retry CTA and error |
 | `diverged_remote` | Remote branch changed or local branch is behind/ahead unexpectedly | Block auto-push; require review/reconcile |
-| `needs_review` | Generated template/profile content is incomplete or review-blocked | Allow local inspection/editing; block auto-push |
+| `needs_review` | Generated template/profile content is incomplete or review-blocked | Allow local inspection/editing and eligible local commits; block auto-push and one-click push |
 
 #### Transition rules
 
@@ -773,8 +773,9 @@ The template-repo status row MUST use one canonical state model:
 - `needs_review` is entered when required review fields are missing (`support_url`, `overview_markdown`, `icon_source`) or when existing XML cannot be mapped safely without preserving passthrough content.
 - `needs_review` is cleared only when a regeneration pass or explicit user save produces a template/profile with all review-required fields present and no unmapped-field warning remains.
 - When `needs_review` clears, the next state is:
-  - `dirty_uncommitted` if managed files changed locally
-  - `clean` if no local managed diff remains
+  - `dirty_uncommitted` if managed changes are still uncommitted
+  - `committed_local_only` if no managed diff remains and a managed commit still awaits push
+  - `clean` if neither managed changes nor an unpushed managed commit remains
 - PM-owned paths are exactly:
   - `ca_profile.xml`
   - `<maintainer_slug>/<project_slug>.xml`
@@ -785,9 +786,9 @@ The template-repo status row MUST use one canonical state model:
   - repo status is `config_invalid` or `diverged_remote`
   - unrelated uncommitted files exist in the repo
   - required managed paths cannot be updated deterministically
-- `needs_review` is the one status that does not stop the recording: a generated template that still needs review is recorded in the local copy as it is today, the Docker Manager warning stays visible, and only the publish waits.
-- A successful local auto-commit transitions the repo to `committed_local_only`.
-- One-click push transitions `committed_local_only -> push_in_progress -> clean` on success.
+- `needs_review` alone does not block local recording. Auto-commit remains eligible in `dirty_uncommitted` when the existing validation, divergence and PM-owned path checks pass. The review warning stays visible and publication waits while review is pending.
+- A successful local auto-commit records `commit_status = committed`. If the content still needs review, keep `needs_review` and the Docker Manager warning. Otherwise transition to `committed_local_only`.
+- Both automatic and one-click push require the review state to be clear and the existing push checks to pass. One-click push transitions `committed_local_only -> push_in_progress -> clean` on success.
 - A failed push transitions `push_in_progress -> push_failed` and MUST preserve the local commit for retry.
 - `diverged_remote` exits only after the user resolves the branch divergence externally or through a future dedicated reconcile flow and Puppet Master re-validates the repo state.
 
@@ -835,7 +836,7 @@ For managed per-project template repos, use:
 ### Commit and push behavior
 - auto-commit template-repo changes by default
 - auto-push remains configurable but default disabled
-- expose a one-click push action in the UI after commit
+- expose a one-click push action in the UI after commit when review is clear and the existing push checks pass
 - present template-repo dirty / committed / ready-to-push status in the Docker Manager surface
 
 ## `ca_profile.xml` behavior
@@ -3905,9 +3906,9 @@ canonical_text: >-
   Generated template output treats image_ref as final only after successful
   Docker publish, marks the result needs_review when support_url,
   overview_markdown, or icon_source is missing or when existing XML cannot map
-  safely, allows local save and local auto-commit during needs_review, blocks
-  auto-push, surfaces a visible Docker Manager warning, and preserves existing
-  fields rather than dropping data silently.
+  safely, allows local save and eligible local auto-commit during needs_review, blocks
+  automatic and one-click push, surfaces a visible Docker Manager warning until review clears
+  under CRAU-064, and preserves existing fields rather than dropping data silently.
 gui_related: true
 gui_classification_reason: needs_review warning, local inspection/editing, and auto-push blocking are visible Docker Manager behavior.
 split_recommended: false
@@ -3917,7 +3918,7 @@ acceptance_criteria:
   - Successful Docker publish is required before image_ref is final.
   - Missing support_url, overview_markdown, or icon_source marks needs_review.
   - needs_review does not block local save or local auto-commit.
-  - needs_review blocks auto-push and surfaces visible warning in Docker Manager.
+  - needs_review blocks automatic and one-click push and surfaces the visible Docker Manager warning until review clears under CRAU-064.
   - Existing fields that cannot be mapped safely are preserved and marked needs_review.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -4422,7 +4423,7 @@ acceptance_criteria:
   - push_in_progress disables duplicate push actions.
   - push_failed preserves local commit and shows retry CTA/error.
   - diverged_remote blocks auto-push and requires review/reconcile.
-  - needs_review allows local inspection/editing and blocks auto-push.
+  - needs_review allows local inspection, editing and eligible commits while blocking automatic and one-click push.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -4473,7 +4474,7 @@ unblocks: [CRAU-065, CRAU-066]
 acceptance_criteria:
   - needs_review enters for missing support_url, overview_markdown, icon_source, or unsafe XML mapping.
   - needs_review clears only after regeneration or explicit user save produces all review-required fields and no unmapped-field warning.
-  - Clearing needs_review transitions to dirty_uncommitted when managed files changed locally, otherwise clean.
+  - After review clears, use dirty_uncommitted when a managed diff remains, committed_local_only when a managed commit still awaits push and no diff remains, or clean when neither remains.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -4510,8 +4511,9 @@ canonical_text: >-
   Auto-commit is allowed only when the working-tree diff is fully contained
   within PM-owned paths for the current generation pass; unrelated tracked or
   untracked changes, config_invalid, diverged_remote, or nondeterministic required
-  path updates stop auto-commit and surface review, while needs_review does not stop
-  it: the generated template is recorded and only the publish waits.
+  path updates stop auto-commit and surface review. With those checks satisfied,
+  dirty_uncommitted remains eligible and needs_review alone does not block local
+  recording. Review continues to hold publication.
 gui_related: true
 gui_classification_reason: Review blocking and Review repo state recovery CTA are visible repository workflow behavior.
 split_recommended: true
@@ -4522,7 +4524,7 @@ acceptance_criteria:
   - PM-owned paths are exactly ca_profile.xml, <maintainer_slug>/<project_slug>.xml, and assets/maintainer/** written in the current generation pass.
   - Auto-commit is allowed only when the diff is fully contained within the PM-owned path set.
   - Unrelated tracked or untracked changes block auto-commit and surface Review repo state.
-  - Auto-commit stops and surfaces review for config_invalid, diverged_remote, unrelated files, or nondeterministic required path updates, and does not stop for needs_review, which holds only the publish.
+  - Auto-commit stops and surfaces review for config_invalid, diverged_remote, unrelated files, or nondeterministic required path updates, while needs_review alone holds publication. Eligible dirty_uncommitted changes still auto-commit under the same checks.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -4557,11 +4559,13 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Containers_Registry_and_Unraid.md
 canonical_text: >-
-  Successful local auto-commit transitions to committed_local_only; one-click
-  push transitions committed_local_only to push_in_progress to clean on success;
-  failed push transitions push_in_progress to push_failed and preserves the local
-  commit for retry, while diverged_remote exits only after resolution and
-  revalidation.
+  Successful local auto-commit records commit_status as committed and retains
+  needs_review and the review warning until CRAU-064 clears review. Without a
+  review hold it transitions to committed_local_only. Automatic and one-click push
+  require cleared review and the existing push checks. One-click push transitions
+  committed_local_only to push_in_progress to clean on success. Failed push transitions
+  push_in_progress to push_failed and preserves the local commit for retry.
+  Diverged_remote exits only after resolution and revalidation.
 gui_related: true
 gui_classification_reason: Commit/push states and retry CTAs are visible template-repository status behavior.
 split_recommended: true
@@ -4569,7 +4573,7 @@ split_recommendation_reason: Source span S0063 includes multiple status enums an
 depends_on: [CRAU-063, CRAU-065]
 unblocks: [CRAU-070]
 acceptance_criteria:
-  - commit_status preserves not_attempted, committed, skipped_unrelated_changes, and failed.
+  - commit_status preserves not_attempted, committed, skipped_unrelated_changes, and failed. A committed result may coexist with needs_review, which holds all push until CRAU-064 clears review.
   - push_status preserves not_attempted, skipped_auto_push_disabled, push_in_progress, completed, and failed.
   - Failed push preserves the local commit for retry.
   - diverged_remote exits only after branch divergence is resolved externally or by a future reconcile flow and Puppet Master revalidates repo state.
@@ -4744,9 +4748,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Containers_Registry_and_Unraid.md
 canonical_text: >-
-  Template-repo changes auto-commit by default, auto-push remains configurable
-  but disabled by default, one-click push is exposed after commit, and Docker
-  Manager presents dirty, committed, and ready-to-push template-repo status.
+  Template-repo changes auto-commit by default and auto-push remains configurable
+  and disabled by default. With review clear and the push preconditions met, one-click
+  push is exposed after commit. Docker Manager presents dirty, committed, and
+  ready-to-push template-repo status.
 gui_related: true
 gui_classification_reason: One-click push and dirty/committed/ready-to-push status are visible Docker Manager UI behavior.
 split_recommended: false
@@ -4755,7 +4760,7 @@ unblocks: [CRAU-083]
 acceptance_criteria:
   - Template-repo changes auto-commit by default.
   - Auto-push is configurable but disabled by default.
-  - One-click push action is exposed after commit.
+  - One-click push action is exposed after commit when review is clear and the existing push checks pass.
   - Docker Manager shows template-repo dirty, committed, and ready-to-push status.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -6366,18 +6371,20 @@ canonical_text: >-
   remains the persisted backend state vocabulary and maps deterministically onto the UI chain:
   unconfigured renders as unknown with the setup CTA; config_invalid renders as unknown with
   remediation and blocked chain progress; clean renders as clean; dirty_uncommitted renders as
-  dirty; needs_review renders as dirty with a review-blocked badge and auto-push blocked;
-  committed_local_only renders as committed, advancing to the ready_to_push label when push
-  preconditions validate (auth valid, remote not diverged); push_in_progress renders as
-  ready_to_push with an in-flight marker and duplicate push disabled; a successful push renders
+  dirty; needs_review renders as dirty with a review-blocked badge and both automatic and
+  one-click push blocked, including after a successful local commit. Committed_local_only
+  renders as committed, advancing to ready_to_push only when review is clear and the
+  existing push preconditions validate (auth valid, remote not diverged). Push_in_progress
+  renders as ready_to_push with an in-flight marker and duplicate push disabled; a successful push renders
   the transient pushed label before revalidation settles on clean; push_failed renders the
   auth_required or remote_rejected failure label per error class with the local commit preserved;
   diverged_remote renders the conflict failure label requiring review/reconcile. Transitions into
   and out of unconfigured and config_invalid are defined: enabling managed publishing with no repo
   enters unconfigured; completing setup validation exits to clean, or dirty_uncommitted if a
   managed diff already exists; a settings edit or failed revalidation from any state enters
-  config_invalid; config_invalid exits only through successful revalidation to the state implied
-  by the working tree.
+  config_invalid. After successful revalidation, an outstanding template review still holds
+  publication until CRAU-064 clears it. With review clear, config_invalid exits to the state
+  implied by the working tree and any pending managed commit.
 gui_related: true
 gui_classification_reason: UI label adjudication and the backend-to-label mapping are user-visible template-repo status row behavior.
 depends_on: [CRAU-063, CRAU-070]
