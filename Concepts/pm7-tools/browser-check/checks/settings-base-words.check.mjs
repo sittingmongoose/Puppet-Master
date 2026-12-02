@@ -199,9 +199,11 @@ for (const surface of ['normal', 'sandbox']) {
 				labels.filter((l) => l !== x.own)),
 		}));
 		const off = judged.filter((x) => !x.verdict.ok);
+		const ownLabels = read.every((x) => x.own);
 		await t.check(`If the model fails: ${read.length} drawn controls are named by their row or purpose`,
-			rowCount >= 2 && read.length >= rowCount * 4 && off.length === 0,
+			rowCount >= 2 && read.length >= rowCount * 4 && ownLabels && off.length === 0,
 			off.slice(0, 6).map((x) => `${x.id} ${x.kind}${x.action ? ` ${x.action}` : ''}: "${x.named}" vs "${x.own}" (${x.verdict.why})`).join('; ')
+				|| (!ownLabels ? 'a drawn control has an empty row label' : '')
 				|| `${read.length} controls on ${rowCount} rows${read.length < rowCount * 4 ? `; the ${rowCount} rows draw ${read.length}, not three actions and a switch each` : ''}`);
 		await t.check('If the model fails: nothing reads “Change this setting”', !!got && !got.retired, got ? String(got.retired) : 'no editor');
 		const field = ((got && got.fields) || []).find((x) => x.label === 'Service and model') || { name: '' };
