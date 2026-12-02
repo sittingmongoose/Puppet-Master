@@ -18,6 +18,8 @@ STORAGE_PLAN = "Plans/storage-plan.md"
 S8_ASSESSMENT = "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json"
 S8_ASSESSMENT_COMMIT = "8321d79d3b5ad9fba50f9b244e1bfb585062ba1c"
 S8_REPLACEMENT_COMMIT = "fedc623635baa65d0002cdfa4794c924118b3de8"
+CAPTURE_ORACLE_COMMIT = "03a09c66360991e5fb7b5620a84bc85b681e3635"
+CAPTURE_ASSESSMENT_COMMIT = "b331a66bd5e5e47e0a60b418eeb6c02f2202ae55"
 
 
 @lru_cache(maxsize=8)
@@ -133,6 +135,30 @@ class DepthCellRuleTests(unittest.TestCase):
                     REPO, cell, criterion="transitions", event_type=event_type,
                     family_id="event-family-" + event_type.replace(".", "-").replace("_", "-"),
                 ))
+
+    def test_pinned_capture_oracle_manifest_supplies_the_shared_family(self):
+        event_type = "testing.capture.started"
+        criterion = "positive_negative_oracles"
+        assessment = f"reports/event-authority-20261114/admission-merge-1/depth/{event_type}.json"
+        doc = json.loads(historical_file(assessment, CAPTURE_ASSESSMENT_COMMIT))
+        row, = doc["rows"]
+        self.assertEqual(doc["base_commit"], CAPTURE_ORACLE_COMMIT)
+        source = "Plans/Automated_Testing_System.md"
+        locator, = [item for item in row["cells"][criterion]["evidence"] if item["path"] == source]
+        self.assertEqual((locator["unit"], locator["line_start"], locator["line_end"]), ("ATS-1221", 13199, 13199))
+        pinned = historical_file(source, CAPTURE_ORACLE_COMMIT)
+        self.assertEqual(hashlib.sha256(pinned).hexdigest(), locator["file_sha256"])
+        self.assertIn(locator["quote"].encode(), pinned.splitlines()[13198])
+        cell = {"status": "PASS", "evidence": [locator]}
+        for family, identifier, expected in (
+            (event_type, row["family_id"], True),
+            ("plugin.load_failed", "event-family-plugin-load-failed", False),
+        ):
+            with self.subTest(event_type=family):
+                self.assertEqual(_depth_cell_passes(
+                    REPO, cell, criterion=criterion, event_type=family, family_id=identifier,
+                    assessment_revision=CAPTURE_ORACLE_COMMIT, assessment_source=assessment,
+                ), expected)
 
     def test_shared_rule_names_both_families(self):
         self.registry()

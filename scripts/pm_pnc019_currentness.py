@@ -1867,10 +1867,14 @@ def _depth_cell_passes(
         if isinstance(item, dict) and isinstance(item.get("path"), str)
     ]
     for path, item in items:
-        if not path.startswith("Plans/") or not citations.plan_names_family(path, forms):
+        if not path.startswith("Plans/"):
             continue
         if not path.endswith(".md"):
-            return True
+            if citations.plan_names_family(path, forms):
+                return True
+            continue
+        # A verified Markdown enclosure supplies its own scope, including
+        # families declared in a shared manifest at the cited revision.
         declared = item.get("unit")
         label = _DEPTH_UNIT_LABEL.search(declared.encode().strip()) if isinstance(declared, str) else None
         declared_id = (label[1] or label[2]) if label else None
