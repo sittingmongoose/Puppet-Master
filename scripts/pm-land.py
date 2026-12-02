@@ -42,9 +42,6 @@ TIMEOUT = 1800
 EXIT_LABELS = {0: "clear", 1: "findings to read", 2: "landing blocked", 3: "check could not run"}
 # The rule's lock and batch state. holder.txt is the record: the batch lines are additive to it.
 LOCK_DIR = EVIDENCE / "scratch/landing-lock"
-# The record `verify` writes when it prints `PUBLISH_LEASE`: who held the lock at that moment (review SOL62HIGH
-# r2, B5). `publish` refuses a hold that is not the one this record names, even a live one. It sits beside the
-# lock, never inside it, and is not a lock itself: nothing is admitted by a file existing here.
 LEASE_DIR = EVIDENCE / "scratch/landing-lease"
 LEASE_SCHEMA = "pm.land.publish_lease.v1"
 HAND_RULE_SECONDS = 90 * 60
@@ -865,8 +862,6 @@ def publication_preflight(root, base, candidate, expected_inputs):
 
 def verify_rollback(candidate, target):
     """Protect local files before a hand lander resets to the fetched primary tip."""
-    # The rollback is part of the landing the lock covers (README step 8: "under the lock"), and a free lock is
-    # the same refusal here as in the receipt route: G1-1 read the single-landing route as the hole.
     entry_hold = hold_identity(LOCK_DIR, require_held_lock(LOCK_DIR, "verify --rollback-check"))
     candidate = sha(candidate, "unpublished candidate")
     target = sha(target, "fetched rollback target")
@@ -899,8 +894,6 @@ def verify_rollback(candidate, target):
         raise Refusal("rollback would overwrite local paths: " + ", ".join(sorted(collisions)))
     require_clean_shared_index(root)
     require_clean_shared_tracked(root)
-    # B2: the tracked-file and collision scans above read the whole tree; the hold that covered them must still be
-    # the hold that covers the reset the lander runs after this returns.
     require_same_hold_at(LOCK_DIR, "verify --rollback-check", "the rollback is reported safe",
                          entry_hold)
     say(f"Verified rollback paths from {candidate} to {target}.")
@@ -984,17 +977,12 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     The hand-push workflow only verified origin's fetch URL. Read main at every push target
     before reporting publication complete.
     """
-    # G1-1: `publish` never looked at the lock. It pushes main, so it runs under the same hold as the
-    # fast-forward and the verify immediately before it.
     held = require_held_lock(LOCK_DIR, "publish")
     for label, value in (("publication lease", lease), ("landed commit", commit)):
         sha(value, label)
         result = git(root, "--no-replace-objects", "cat-file", "-t", value, check=False)
         if result.returncode or result.stdout.strip() != "commit":
             raise Refusal(f"{label} is not a commit in {root}: {value!r}")
-    # B5: a lease is only a SHA, so the hold it was issued under is read from the record `verify` wrote and
-    # compared with the hold in `held/` now. A takeover during the fast-forward, the shard check or the receipt
-    # route's own re-checks is a live holder that `require_hold_at` alone accepts; this refuses it.
     expected_hold = require_lease_record(lease, commit)["identity"]
     require_lease_hold(LOCK_DIR, held, expected_hold, "publish")
     if not is_ancestor(root, lease, commit):
@@ -1019,9 +1007,6 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     push_errors: dict[str, str] = {}
     blocked: Optional[str] = None
     for label, url in destinations:
-        # B2: entry read the hold before the receipt route's witness and the publication preflight, and both take
-        # minutes. The push is the moment the lock covers, so it is read again here, per target; a hold that ended
-        # stops the remaining pushes and is reported with the readbacks below, which keeps the original lease (B3).
         try:
             require_same_hold_at(LOCK_DIR, "publish", f"main is pushed to {label}", expected_hold)
         except Refusal as refusal:
@@ -1066,9 +1051,6 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
     if failures:
         report = ["publishing the landed commit to every push target failed:", *failures, *warnings]
         if verified:
-            # B3: the retry may happen in a new shell after a target took the commit, and a fresh `verify` refuses
-            # there because fetched origin/main is now the candidate. Print the command the original lease retries
-            # with, so the retry needs no fresh verification and no recovering the lease by hand.
             retry = ["python3", "-B", str(Path(__file__).resolve()), "publish"]
             if Path(root).resolve() != Path(SHARED).resolve():
                 retry.extend(["--repo", str(Path(root).resolve())])
@@ -2499,11 +2481,8 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
 HOLDER_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$")
 HOLDER_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 HOLDER_CLOCK_KEYS = frozenset({"time", "utc", "updated", "renewed", "timestamp", "heartbeat"})
-# What a holder rewrites while it still holds the lock: its clock, and the batch times a batch appends.
 HOLDER_PROGRESS_KEYS = HOLDER_CLOCK_KEYS | {"batch-landing", "batch-first-push"}
-# The keys that name who holds it. A holder that writes one of these is identified by its keyed lines alone.
 HOLDER_OWNER_KEYS = ("agent", "branch")
-# The reseal holder's milestone line, which only progress means beside explicit owner lines (review ASTRA62MAX B2).
 HOLDER_OWNER_PROGRESS_KEYS = frozenset({"phase"})
 HOLDER_RENEWAL_TIMESTAMP = re.compile(
     r"\b(?:"
@@ -2646,14 +2625,6 @@ def holder_verdict(lock_dir: Path) -> dict[str, Any]:
 
 
 def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
-    """The landing lock must be held, with a `holder.txt` that reads, before `verify` or `publish` runs.
-
-    The batch routes already refuse a free lock: `batch-check`, `--batch-close` and `--batch-start` read the
-    holder before they judge anything. The single-landing route did not, so `verify` printed `PUBLISH_LEASE` and
-    exited 0 with nobody holding the lock, and `publish` never looked at it at all (2026-11-30, G1-1): the one
-    guard the rule names was a convention the lander kept alone on the route a single landing takes. A lock
-    directory that is missing, or a `held/` whose holder cannot be read, is the same refusal as a free one.
-    """
     creation = hold_creation(lock_dir)
     holder = holder_verdict(lock_dir)
     if not holder["held"]:
@@ -2663,8 +2634,6 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
                       "`batch-check` and `--batch-close` already require, and release it with `rm -r` after the "
                       "push")
     if holder["dead"]:
-        # The rule's own clock, enforced where the hold is asked about: a holder whose latest time is over 90
-        # minutes old may be cleared and retaken by the next lander, so it is not a hold this route can run on.
         raise Refusal(f"{route} runs only while the landing lock is held: {holder['reason']} at "
                       f"{lock_dir / 'held'}. Renew holder.txt atomically if you are the holder (a temp file in "
                       "held/ renamed over it, never `>`); otherwise the rule lets you read it and clear `held/` "
@@ -2677,16 +2646,6 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
 
 
 def require_hold_at(lock_dir: Path, route: str, boundary: str) -> dict[str, Any]:
-    """The hold, read again at the moment a route acts, not only when it started.
-
-    `require_held_lock` guards entry. The witness, a Concepts-only receipt's re-checks and the publication preflight
-    take minutes, so a hold that stood at entry can be released, taken over by another lander, or run past the
-    90-minute rule before the route writes anything: `verify` still printed `PUBLISH_LEASE`, `verify
-    --rollback-check` still reported the paths safe, and `publish` still pushed after such a change (review
-    SOL62HIGH r1, B1 and B2). The rule is about the moment of the action, so each success boundary reads the same
-    three questions again — `held/` exists, `holder.txt` reads, and its latest time is inside the 90 minutes — and
-    refuses there.
-    """
     try:
         return require_held_lock(lock_dir, route)
     except Refusal as refusal:
@@ -2694,7 +2653,6 @@ def require_hold_at(lock_dir: Path, route: str, boundary: str) -> dict[str, Any]
 
 
 def hold_birth_token(info: Any) -> Optional[str]:
-    """The directory's birth time in nanoseconds, from what the platform's own stat reports, or None."""
     exact = getattr(info, "st_birthtime_ns", None)
     if exact is not None:
         return str(int(exact))
@@ -2705,17 +2663,6 @@ def hold_birth_token(info: Any) -> Optional[str]:
 
 
 def hold_creation(lock_dir: Path) -> Optional[str]:
-    """Read the device, inode and birth time of held/, without needing a GNU `stat`.
-
-    The birth time, when the filesystem supplies it, distinguishes a new directory even if the inode was
-    recycled. A holder.txt renewal changes the directory's modification time but leaves its birth time alone.
-
-    `os.stat` answers the device and inode everywhere and the birth time itself on a Mac, where the system
-    `stat` is BSD's and rejects the `--printf` this used to need: an untouched holder read as unreadable there
-    and ordinary `verify` exited 3 (review ASTRA62MAX, native Mac verification regressed). A platform whose
-    `os.stat` reports no birth time falls back to the GNU route, and a filesystem that has no birth time to
-    give reads as unknown, as `%w`'s `-` always did.
-    """
     held = lock_dir / "held"
     try:
         info = os.stat(held)
@@ -2730,15 +2677,6 @@ def hold_creation(lock_dir: Path) -> Optional[str]:
 
 
 def holder_identity_lines(text: str) -> list[str]:
-    """The holder lines that identify the hold, never the lines a live holder rewrites.
-
-    A holder that names its owner (`agent:` and/or `branch:`) is identified by its keyed lines, minus the keys
-    it may update while it still holds: its clock fields, the reseal holder's `phase:` milestone and the batch
-    bookkeeping a batch appends. Free text is whatever the holder writes there — a `date -u` spelling on one
-    host, a note on another — and a renewal rewrites it, so it cannot bind an identity that has to survive one
-    (review ASTRA62MAX B1, B2). A holder that names no owner has only its text to go on, so there the whole text
-    minus recognised clock values identifies it, as in the B9 rule (review NEONXHIGH).
-    """
     owner = any(match.group(1).lower() in HOLDER_OWNER_KEYS
                 for match in (HOLDER_LINE.match(line) for line in text.splitlines()) if match)
     lines = []
@@ -2746,7 +2684,6 @@ def holder_identity_lines(text: str) -> list[str]:
         match = HOLDER_LINE.match(line)
         if match:
             key, value = match.group(1).lower(), match.group(2)
-            # Only progress fields can change on renewal, even if another field looks like a clock.
             if key in HOLDER_PROGRESS_KEYS or (owner and key in HOLDER_OWNER_PROGRESS_KEYS):
                 continue
             lines.append(f"{key}: {value}")
@@ -2758,7 +2695,6 @@ def holder_identity_lines(text: str) -> list[str]:
 
 
 def hold_identity(lock_dir: Path, holder: dict[str, Any]) -> dict[str, Any]:
-    """Identify a hold across atomic renewal and additions to the batch record."""
     fields = holder["fields"]
     creation = holder.get("creation")
     if not creation:
@@ -2784,7 +2720,6 @@ def describe_hold_identity(identity: dict[str, Any]) -> str:
 
 def require_lease_hold(lock_dir: Path, holder: dict[str, Any], expected: dict[str, Any],
                        where: str) -> dict[str, Any]:
-    """The hold just read must be the hold the lease was issued under."""
     current = hold_identity(lock_dir, holder)
     if current["digest"] != expected["digest"]:
         raise Refusal(f"{where} runs only under the hold its lease came from: the landing lock names "
@@ -2797,12 +2732,6 @@ def require_lease_hold(lock_dir: Path, holder: dict[str, Any], expected: dict[st
 
 def require_same_hold_at(lock_dir: Path, route: str, boundary: str,
                          expected: dict[str, Any]) -> dict[str, Any]:
-    """The hold read at `boundary` must still be the hold the lease was issued under.
-
-    `require_hold_at` answers whether a live hold exists; a takeover leaves a fresh one, so it passes. The
-    question here is whether it is the *same* hold: same holder's lines, same `held/` directory. An in-flight
-    landing that finds another lander in the lock stops, as the README says it must.
-    """
     holder = require_hold_at(lock_dir, route, boundary)
     require_lease_hold(lock_dir, holder, expected, f"{route} before {boundary}")
     return holder
@@ -2813,13 +2742,6 @@ def lease_record_path(lease: str, commit: str) -> Path:
 
 
 def record_publish_lease(lock_dir: Path, lease: str, commit: str, identity: dict[str, Any]) -> dict[str, Any]:
-    """Record the hold `verify` issues `PUBLISH_LEASE` under, so `publish` can tell that hold from a replacement.
-
-    `publish` gets a lease, a commit and nothing about the hold, and its entry read happens after the
-    fast-forward: a lander who took the lock in between is a live, fresh holder it could not otherwise refuse
-    (review SOL62HIGH r2, B5). This is a record of what `verify` read, never a second lock: nothing consults it
-    for admission.
-    """
     doc = {"schema": LEASE_SCHEMA, "lease": lease, "commit": commit, "issued_utc": iso(),
            "lock_dir": str(lock_dir), "identity": identity}
     LEASE_DIR.mkdir(parents=True, exist_ok=True)
@@ -3667,10 +3589,6 @@ def require_single_landing(pinned: str, holder: Optional[dict[str, Any]] = None)
     # batch-start is behind origin/main has landed at least one member, so nothing ordinary lands until it
     # closes; a batch with nothing landed yet is still at its batch-start and passes, as its first member
     # is judged exactly as a single landing.
-    # B5 of review SOL62HIGH r2: the caller hands in the hold it just validated, so a lock that vanishes
-    # between that read and this one cannot turn an open batch into "no batch" and let the lease print. A
-    # reader with no hold of its own (`verify_concepts_publication` judges a publication already issued) still
-    # reads the lock itself.
     if holder is None:
         holder = holder_verdict(LOCK_DIR)
     fields = holder["fields"] if holder["held"] else {}
@@ -3742,8 +3660,6 @@ def verify_concepts_publication(root, lease, head, receipt):
 
 
 def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
-    # Every route issues a lease under the hold that started it. A takeover may preserve the batch rows,
-    # so a valid batch binding alone cannot identify the lander whose verification is running.
     route = "verify"
     if batch_close:
         route = "verify --batch-close"
@@ -3813,7 +3729,6 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
     holder = require_hold_at(LOCK_DIR, route, "the lease is printed")
     if batch_start is not None or batch_close:
-        # Use the same holder snapshot for the identity and the batch binding.
         require_lease_hold(LOCK_DIR, holder, entry_hold, f"{route} before the lease is issued")
     if batch_start is not None:
         require_verified_batch_member(SHARED, checked_base, pinned, head, record, holder)
@@ -3824,8 +3739,6 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     else:
         require_single_landing(pinned, holder)
         against = f"{checked_base} on {host}"
-    # The batch judgment itself can take time. Recheck the hold after admission and record the matching entry
-    # identity, with no separate read that could bind this verification to a successor.
     require_same_hold_at(LOCK_DIR, route, "the lease is issued", entry_hold)
     record_publish_lease(LOCK_DIR, pinned, head, entry_hold)
     say(f"Verified {head} against {against}. Landing checker exit {record['exit_code']}.")

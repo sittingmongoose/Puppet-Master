@@ -108,15 +108,10 @@ class LandingFixture(unittest.TestCase):
             MACHINES={host: socket.gethostname() for host in land.HOSTS},
         )
         if hasattr(land, "LEASE_DIR"):
-            # The record `verify` issues a lease under (review SOL62HIGH r2, B5). A revision without it is one the
-            # B5 cases below are run against, to show they fail there.
             settings["LEASE_DIR"] = self.evidence / "scratch/landing-lease"
         patches = patch.multiple(land, **settings)
         patches.start()
         self.addCleanup(patches.stop)
-        # `verify` and `publish` refuse a free landing lock (G1-1), so the fixture holds it as a lander does: a
-        # holder.txt naming an agent, the branch and the UTC time. A test that wants the refusal points LOCK_DIR
-        # at a folder with no `held/`; one that wants another holder rewrites this file.
         self.held = self.evidence / "scratch/landing-lock/held"
         self.write_holder()
         # The ignored-input guard applies json_syntax's own capture rule against this evidence root.
@@ -178,7 +173,6 @@ class LandingFixture(unittest.TestCase):
         return path
 
     def write_holder(self, text=None):
-        """The landing lock's record: the fixture's own, or the text a test hands it."""
         self.held.mkdir(parents=True, exist_ok=True)
         (self.held / "holder.txt").write_text(
             f"agent: fixture\nbranch: {self.branch}\ntime: {land.iso()}\n" if text is None else text,
@@ -206,24 +200,17 @@ class LandingFixture(unittest.TestCase):
         return record
 
     def issue_lease(self, lease=None, commit=None):
-        """What `verify` does when it prints a lease: record the hold it is issued under.
-
-        `publish` refuses a lease with no record, or a lock that is no longer that hold (review SOL62HIGH r2,
-        B5). A test that publishes without verifying first issues the lease here; a test that changes the holder
-        does it after this call, as a takeover during an in-flight landing does.
-        """
         lease = self.base if lease is None else lease
         commit = self.head if commit is None else commit
         try:
             holder = land.require_held_lock(land.LOCK_DIR, "verify")
         except land.Refusal:
-            pass  # a test that took the lock away wants `publish`'s own refusal
+            pass
         else:
             land.record_publish_lease(land.LOCK_DIR, lease, commit, land.hold_identity(land.LOCK_DIR, holder))
         return lease, commit
 
     def publish(self, lease=None, commit=None, **kwargs):
-        """`publish` as the README's helper runs it, on the lease that verify issued under this hold."""
         lease, commit = self.issue_lease(lease, commit)
         return land.publish_main(self.shared, lease, commit, **kwargs)
 
@@ -4390,7 +4377,6 @@ class ConceptsLandingTests(unittest.TestCase):
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
     def test_light_publication_refuses_a_holder_that_expired_during_the_receipt_checks(self):
-        """B2: the receipt's witness and preflight run before the first push, so the hold is read at each push."""
         self.topic("Concepts/page.html")
         self.concept_receipt()
         self.git(self.shared, "merge", "--ff-only", self.branch)
@@ -4520,7 +4506,6 @@ class ConceptsLandingTests(unittest.TestCase):
 
 
 def age_holder(held, minutes=100):
-    """Make the holder's latest time old enough to fail the 90-minute rule, as a stopped holder's would be."""
     when = time.time() - minutes * 60
     moment = land.iso(datetime.fromtimestamp(when, timezone.utc))
     (held / "holder.txt").write_text(f"agent: fixture\ntime: {moment}\n", encoding="utf-8")
@@ -4529,12 +4514,6 @@ def age_holder(held, minutes=100):
 
 
 class LandingLockTests(unittest.TestCase):
-    """`verify` and `publish` run only while the landing lock is held.
-
-    G1-1: the batch routes refused a free lock and the single-landing route did not, so `verify` printed
-    `PUBLISH_LEASE` and exited 0 with nobody holding it, and `publish` never looked at the lock at all. The
-    fixture holds it by default, as a lander does; these tests take it away.
-    """
 
     setUp = LandingFixture.setUp
     git = LandingFixture.git
@@ -4546,7 +4525,6 @@ class LandingLockTests(unittest.TestCase):
     rollback_check = LandingFixture.rollback_check
 
     def free_lock(self):
-        """A lock directory with no `held/`: nobody holds the landing lock."""
         path = self.root / "free-lock"
         path.mkdir(exist_ok=True)
         return path
@@ -4557,7 +4535,6 @@ class LandingLockTests(unittest.TestCase):
                 patch.object(land, "ssh", side_effect=self.local_verify) as ssh:
             with self.assertRaisesRegex(land.Refusal, "verify runs only while the landing lock is held"):
                 land.verify_receipt(self.path)
-        # The refusal comes before the witness: a free lock costs no ssh and no report reading.
         ssh.assert_not_called()
         errors = io.StringIO()
         with patch.object(land, "LOCK_DIR", self.free_lock()), redirect_stderr(errors):
@@ -4576,7 +4553,6 @@ class LandingLockTests(unittest.TestCase):
                     land.verify_receipt(self.path)
 
     def test_verify_refuses_a_holder_whose_90_minutes_ran_out(self):
-        """The rule's clock, on the single-landing route: an expired holder may be cleared and retaken."""
         self.make_record(1)
         when = time.time() - 100 * 60
         moment = land.iso(datetime.fromtimestamp(when, timezone.utc))
@@ -4588,7 +4564,6 @@ class LandingLockTests(unittest.TestCase):
         with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
             with self.assertRaisesRegex(land.Refusal, "cannot be read"):
                 land.verify_receipt(self.path)
-        # A renewal atomically rewritten over holder.txt is the same hold, alive again.
         self.write_holder()
         with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
             self.assertEqual(land.verify_receipt(self.path), 0)
@@ -4607,7 +4582,6 @@ class LandingLockTests(unittest.TestCase):
         self.assertIn("verify --rollback-check runs only while the landing lock is held", errors)
 
     def witness_then(self, action):
-        """The fixture's witness, then `action`: a lock that changes while the check runs."""
         def witness(*args, **kwargs):
             result = self.local_verify(*args, **kwargs)
             action()
@@ -4615,11 +4589,6 @@ class LandingLockTests(unittest.TestCase):
         return witness
 
     def test_verify_refuses_a_lock_that_vanishes_during_the_witness(self):
-        """B1: a lock released while the witness runs is not a hold to print `PUBLISH_LEASE` under.
-
-        Review SOL62HIGH r1: the entry guard was the only read, so this printed `PUBLISH_LEASE` and exited 0 with
-        the lock free.
-        """
         self.make_record(1)
         output = io.StringIO()
         with patch.object(land, "ssh",
@@ -4630,7 +4599,6 @@ class LandingLockTests(unittest.TestCase):
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
 
     def test_verify_rereads_the_single_landing_admission_after_the_witness(self):
-        """B1: the admission is judged again after the witness, not only against the holder read before it."""
         self.make_record(1)
 
         def two_batches():
@@ -4643,7 +4611,6 @@ class LandingLockTests(unittest.TestCase):
                 land.verify_receipt(self.path)
 
     def test_verify_refuses_a_holder_that_expires_during_the_witness(self):
-        """B2: a hold that crosses the 90 minutes while the witness runs refuses, as it would at entry."""
         self.make_record(1)
         output = io.StringIO()
         with patch.object(land, "ssh", side_effect=self.witness_then(lambda: age_holder(self.held))), \
@@ -4654,7 +4621,6 @@ class LandingLockTests(unittest.TestCase):
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
 
     def test_rollback_check_refuses_a_holder_that_expires_during_the_path_check(self):
-        """B2: the scans read the whole tree; a hold that ended under them does not cover the reset."""
         self.put(self.shared, "tracked.txt", "rollback target\n")
         self.git(self.shared, "commit", "-am", "rollback target")
         target = land.revision(self.shared, "HEAD")
@@ -4720,7 +4686,6 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.assertIn(str(nas), output.getvalue())
 
     def test_publish_refuses_a_free_landing_lock_before_it_pushes(self):
-        """G1-1: publish pushed main to every target with nobody holding the landing lock."""
         nas = self.two_push_urls()
         with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
             with self.assertRaisesRegex(land.Refusal, "publish runs only while the landing lock is held"):
@@ -4997,7 +4962,6 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.assertEqual(self.tip(nas), self.head)
 
     def test_publish_rereads_the_hold_before_each_push_target(self):
-        """B2: a hold that ends after the first target is not a hold to push the second one under."""
         nas = self.two_push_urls()
         real, pushes = land.git, []
 
@@ -5023,7 +4987,6 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.assertIn(f"Published {self.head} to remote origin ({self.origin}): main verified", report)
 
     def test_partial_publish_retries_with_the_original_lease_and_prints_the_command(self):
-        """B3: a fresh verify refuses once a target took the commit, so the retry keeps the first lease."""
         nas = self.two_push_urls()
         rejected = self.bare("rejected.git", self.base)
         self.git(self.shared, "remote", "add", "rejecting", str(rejected))
@@ -5041,11 +5004,9 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.assertIn(f"--lease {self.base} --commit {self.head}", report)
         self.assertIn("rerun publish with the same arguments", report)
         self.assertEqual(self.tip(self.origin), self.head)
-        # Fetching now makes a fresh `verify` of this receipt refuse: the primary moved to the candidate.
         self.git(self.shared, "fetch", "origin")
         with self.assertRaisesRegex(land.Refusal, "shared origin/main differs from the receipt base"):
             land.verify_receipt(self.path)
-        # The printed retry, with the original lease and commit under the same hold, finishes the publication.
         hook.unlink()
         self.assertEqual(self.publish(self.base, self.head), 0)
         for bare in (self.origin, nas, rejected):
@@ -5053,12 +5014,6 @@ class PublishAllTargetsTests(unittest.TestCase):
 
 
 class LandingHoldIdentityTests(unittest.TestCase):
-    """A lease belongs to the hold that issued it, not to any live hold: review SOL62HIGH r2, B5.
-
-    `verify` and `publish` asked only whether a hold existed, so a lander who took the lock during the
-    fast-forward, the witness or the publication preflight published under their own hold, and a lock removed
-    between `verify`'s last read and its admission read printed `PUBLISH_LEASE` anyway.
-    """
 
     setUp = LandingFixture.setUp
     git = LandingFixture.git
@@ -5089,10 +5044,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
     def renew_holder(self, text):
         self.put(self.held, "holder.tmp", text).replace(self.held / "holder.txt")
 
-    # The spellings the reviews reproduce, with the pair the reviewer recorded where a host's `date` cannot write
-    # one (review ASTRA62MAX B1). `date -u -Ins` is run for real wherever the date command can write its comma
-    # fraction, and the French pair is generated only where the locale exists: on this tool a locale `date -u`
-    # prints month and day names the English clock grammar never matches (review NEONXHIGH, note N2).
     CLOCK_EPOCHS = (1764698400, 1764699900)
     CLOCK_SPELLINGS = (
         ("date -u -Ins", ("-u", "-Ins"), None, r"\d{2}:\d{2}:\d{2},\d+",
@@ -5104,7 +5055,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
     )
 
     def real_clock_pair(self, arguments, env, shape):
-        """The two strings this host's `date` writes 25 minutes apart, or None where it cannot write them."""
         written = []
         for epoch in self.CLOCK_EPOCHS:
             for stamp in (("-d", f"@{epoch}"), ("-r", str(epoch))):
@@ -5122,18 +5072,12 @@ class LandingHoldIdentityTests(unittest.TestCase):
         return (written[0], written[1]) if written[0] != written[1] else None
 
     def clock_renewals(self):
-        """Each clock spelling as a pair of values a live holder writes under one hold."""
         renewals = []
         for label, arguments, env, shape, recorded in self.CLOCK_SPELLINGS:
             renewals.append((label, *(self.real_clock_pair(arguments, env, shape) or recorded)))
         return renewals
 
     def renewal_holders(self):
-        """Honest progress edits of one hold: the clock spellings keyed and unkeyed, and the reseal holder.
-
-        Every one of these kept the identity at the revision before B9 and changed it at `1981dd7e60`, so each
-        route that compares identities refused an honest renewal (review ASTRA62MAX B1 and B2).
-        """
         renewals = []
         for label, before, after in self.clock_renewals():
             renewals.append((f"{label}, unkeyed",
@@ -5218,7 +5162,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
                 self.assertEqual(code, 0, f"{label}: {errors}")
 
     def test_holder_identity_binds_the_keyed_owner_lines_and_not_free_text(self):
-        """Review ASTRA62MAX B1: a holder that names its owner is its keyed lines, and its free text is not."""
         owner = f"agent: fixture\nbranch: {self.branch}\n"
         for label, before, after in self.clock_renewals():
             with self.subTest(spelling=label):
@@ -5229,19 +5172,16 @@ class LandingHoldIdentityTests(unittest.TestCase):
                                  land.holder_identity_lines(f"{owner}utc: {after}\n"))
 
     def test_holder_identity_binds_the_progress_keys_only_beside_an_owner_line(self):
-        """Review ASTRA62MAX B2: `phase:` is progress for the four-line reseal holder, and `utc:` above it."""
         first, second = self.clock_renewals()[0][1:]
         reseal = ("agent: codex-reseal\nbranch: plans/governance-reseal-20261019\n"
                   f"utc: {first}\nphase: first check saved\n")
         self.assertEqual(land.holder_identity_lines(reseal),
                          land.holder_identity_lines(reseal.replace(first, second).replace("first check saved",
                                                                                           "first push")))
-        # Without an owner line there is only the text, so `phase:` is part of it, as it was before B9.
         self.assertNotEqual(land.holder_identity_lines(f"lander: alice\nphase: first check saved\n"),
                             land.holder_identity_lines(f"lander: alice\nphase: first push\n"))
 
     def test_holder_identity_binds_every_other_key_beside_an_owner_line(self):
-        """B7's takeover formats: an owner line binds the other keys, even when only one of them changes."""
         for before, after in (
             ("agent: alice\nbranch: fix/a", "agent: bob\nbranch: fix/a"),
             ("agent: alice\nbranch: fix/a", "agent: alice\nbranch: fix/b"),
@@ -5256,7 +5196,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
                 self.assertNotEqual(land.holder_identity_lines(before), land.holder_identity_lines(after))
 
     def test_holder_identity_keeps_free_text_when_no_owner_line_names_one(self):
-        """The B9 rule still carries a hand holder's text, and its limit: a locale spelling still binds it."""
         for label, before, after in self.clock_renewals()[:2]:
             with self.subTest(spelling=label):
                 self.assertEqual(land.holder_identity_lines(f"alice fix/topic {before}\n"), ["alice fix/topic"])
@@ -5285,14 +5224,12 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertIsNone(land.hold_birth_token(types.SimpleNamespace()))
 
     def test_hold_creation_reads_the_device_and_inode_without_running_stat(self):
-        """Review ASTRA62MAX, native Mac verification regressed: a Mac's `stat` has no `--printf` to give."""
         info = types.SimpleNamespace(st_dev=66, st_ino=12345, st_birthtime_ns=1764698400123456789)
         with patch.object(land.os, "stat", return_value=info), patch.object(land, "command") as gnu:
             self.assertEqual(land.hold_creation(land.LOCK_DIR), "66:12345:1764698400123456789")
         gnu.assert_not_called()
 
     def test_hold_creation_reads_the_same_directory_with_a_stat_that_has_no_printf(self):
-        """An untouched holder read through a refused `stat --printf` is still the same hold, never unreadable."""
         refused = subprocess.CompletedProcess(["stat"], 1, "", "stat: illegal option -- -\n")
         with patch.object(land, "command", return_value=refused):
             before = land.hold_creation(land.LOCK_DIR)
@@ -5394,13 +5331,11 @@ class LandingHoldIdentityTests(unittest.TestCase):
                 self.assertEqual(land.holder_identity_lines(f"{after}\n"), [])
 
     def takeover(self, agent="next-lander", branch="fix/next"):
-        """The next lander clears the hold and takes it, as step 1 lets them after 90 minutes."""
         shutil.move(str(self.held), str(self.root / f"released-hold-{agent}"))
         self.write_holder(f"agent: {agent}\nbranch: {branch}\ntime: {land.iso()}\n")
         return self.held
 
     def test_publish_refuses_a_hold_that_replaced_the_one_that_issued_the_lease(self):
-        """The review's B5: the lease was verified under `fixture`; publish finds a fresh `next-lander` hold."""
         nas = self.two_push_urls()
         self.git(self.shared, "merge", "--ff-only", self.head)
         with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
@@ -5416,7 +5351,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertEqual(self.tip(nas), self.base)
 
     def test_publish_refuses_a_lease_that_no_verify_recorded(self):
-        """With no record there is nothing to compare the hold with, so it is not a hold to publish under."""
         nas = self.two_push_urls()
         with self.assertRaisesRegex(land.Refusal, "no `verify` recorded publication"):
             land.publish_main(self.shared, self.base, self.head)
@@ -5424,7 +5358,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertEqual(self.tip(nas), self.base)
 
     def test_publish_runs_after_the_rule_s_own_renewal_of_holder_txt(self):
-        """A renewal is a temp file in `held/` renamed over holder.txt: same hold, so the lease still runs."""
         nas = self.two_push_urls()
         self.git(self.shared, "merge", "--ff-only", self.head)
         with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
@@ -5439,7 +5372,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertEqual(self.tip(nas), self.head)
 
     def test_verify_refuses_a_hold_removed_after_the_admission_read(self):
-        """B5's ordering gap at the lease print: the admission read used to see a free lock and pass."""
         self.make_record(1)
         real = land.require_hold_at
         removed = []
@@ -5459,7 +5391,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
 
     def test_verify_refuses_a_hold_that_was_replaced_while_the_witness_ran(self):
-        """The review's ordinary-verification case: a live, fresh hold that is not the one verify started on."""
         self.make_record(1)
         output = io.StringIO()
 
@@ -5481,7 +5412,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
             ("agent: alice\nagent: alice", "agent: alice\nagent: bob"),
             ("pid-start: 2026-12-01T19:00:00Z", "pid-start: 2026-12-01T19:25:00+00:00"),
             ("alice: 2026-12-01T19:00:00Z", "bob: 2026-12-01T19:25:00Z"),
-            # Beside an owner line every other key still binds: the takeover changes one of them, not free text.
             ("agent: alice\nbranch: fix/alice", "agent: bob\nbranch: fix/alice"),
             ("agent: alice\nbranch: fix/alice", "agent: alice\nbranch: fix/bob"),
             ("agent: alice\nbranch: fix/alice\ntool: pm-land", "agent: alice\nbranch: fix/alice\ntool: other"),
@@ -5499,8 +5429,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
                     return result
 
                 output = io.StringIO()
-                # Force identical directory metadata so these formats are covered even on filesystems that
-                # do not reuse the inode immediately or that report a new birth time.
                 with (patch.object(land, "hold_creation", return_value="same-directory-metadata"),
                       patch.object(land, "ssh", side_effect=witness_then_retake), redirect_stdout(output)):
                     with self.assertRaisesRegex(land.Refusal, "runs only under the hold its lease came from"):
@@ -5538,7 +5466,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
         self.assertEqual(land.hold_identity(land.LOCK_DIR, entry), land.hold_identity(land.LOCK_DIR, current))
 
     def test_rollback_check_refuses_a_hold_replaced_during_the_path_check(self):
-        """The rollback scans read the whole tree; a takeover under them is not the hold that started them."""
         self.put(self.shared, "tracked.txt", "rollback target\n")
         self.git(self.shared, "commit", "-am", "rollback target")
         target = land.revision(self.shared, "HEAD")
@@ -5581,12 +5508,6 @@ class LandingHoldIdentityTests(unittest.TestCase):
 
 
 class LandingHelperTests(unittest.TestCase):
-    """The README's shell helper drives the reviewed tool: review SOL62HIGH r2, B4.
-
-    The helper handed the fast-forward's lease straight to `publish`, so the verification step 7 requires
-    immediately before the push never ran on a first publication: a check input that changed after the
-    fast-forward was published unseen.
-    """
 
     setUp = LandingFixture.setUp
     git = LandingFixture.git
@@ -5599,14 +5520,12 @@ class LandingHelperTests(unittest.TestCase):
     two_push_urls = PublishAllTargetsTests.two_push_urls
 
     def helper_block(self):
-        """The README's `sh` block, verbatim, as a lander sources it."""
         readme = (Path(__file__).resolve().parents[1] / "reports/landing-checks/README.md").read_text(
             encoding="utf-8")
         block = readme.split("```sh\nverify_checked() {", 1)[1].split("\n}\n```", 1)[0]
         return "verify_checked() {" + block + "\n}\n"
 
     def wrapper(self):
-        """The reviewed `pm-land.py`, re-pointed at this fixture: what the helper's `python3 -B` runs."""
         script = Path(__file__).with_name("pm-land.py").resolve()
         (self.root / "wrapper.json").write_text(json.dumps(
             {"script": str(script), "shared": str(self.shared), "clone": str(self.clone),
@@ -5617,14 +5536,12 @@ class LandingHelperTests(unittest.TestCase):
         return path
 
     def environment(self):
-        """The lander's shell: `PM_LAND_SCRIPT` and the receipt, commit and base of this landing."""
         return {**os.environ, "PM_LAND_SCRIPT": str(self.wrapper()),
                 "PM_LAND_WRAPPER_CONFIG": str(self.root / "wrapper.json"),
                 "PM_LAND_VERIFY_LOG": str(self.root / "verify.log"), "PM_LAND_RECEIPT": str(self.path),
                 "PM_LAND_COMMIT": self.head, "PM_LAND_BASE": self.base}
 
     def run_helper(self, body, environment=None):
-        """`body` after the README's helper in the shared checkout: what a lander types, in order."""
         helper = self.root / "helper.sh"
         helper.write_text(self.helper_block(), encoding="utf-8")
         script = f"set -u\n. {shlex.quote(str(helper))}\n{body}\n"
@@ -5632,32 +5549,27 @@ class LandingHelperTests(unittest.TestCase):
                               capture_output=True, text=True)
 
     def test_first_publication_verifies_immediately_before_it_pushes(self):
-        """The review's B4: a check input changed after the fast-forward must stop the first publication."""
         nas = self.two_push_urls()
         self.make_record(0)
         result = self.run_helper("fast_forward_checked || exit 9\n"
                                  "printf '%s\\n' 'late ignored input change' >> Plans/.audits/ignored.txt\n"
                                  "publish_checked")
         self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
-        # The push's own verification read the changed input and refused; the fast-forward's lease was not reused.
         self.assertIn("ignored input mismatch", result.stderr + result.stdout)
         self.assertNotIn("Push targets:", result.stdout)
         self.assertEqual(self.tip(self.origin), self.base)
         self.assertEqual(self.tip(nas), self.base)
 
     def test_first_publication_verifies_twice_before_it_publishes(self):
-        """The same helper with nothing changed: the push's verification runs and prints the lease it uses."""
         nas = self.two_push_urls()
         self.make_record(0)
         result = self.run_helper("fast_forward_checked || exit 9\npublish_checked")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        # Once before the fast-forward (step 4), once immediately before the push (step 7).
         self.assertEqual(result.stdout.count("PUBLISH_LEASE="), 2, result.stdout)
         self.assertEqual(self.tip(self.origin), self.head)
         self.assertEqual(self.tip(nas), self.head)
 
     def test_the_printed_retry_finishes_a_partial_publication(self):
-        """B3 with the printed command executed: after one target took the commit, `publish` names the retry."""
         nas = self.two_push_urls()
         rejected = self.bare("rejected.git", self.base)
         self.git(self.shared, "remote", "add", "rejecting", str(rejected))
@@ -5675,8 +5587,6 @@ class LandingHelperTests(unittest.TestCase):
         self.assertIn(f"--lease {self.base} --commit {self.head}", retry[0])
         self.assertEqual(self.tip(rejected), self.base)
         hook.unlink()
-        # The printed line names the script `publish` runs from; here that is the reviewed tool, re-pointed at
-        # the fixture. Every other word of it — the lease, the commit, the quoting — is what `publish` printed.
         command = shlex.split(retry[0])
         self.assertEqual(command[:3], ["python3", "-B", str(Path(__file__).with_name("pm-land.py").resolve())])
         command[2] = str(self.wrapper())
