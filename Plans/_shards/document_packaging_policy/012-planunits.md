@@ -4,7 +4,7 @@ Source: `Plans/Document_Packaging_Policy.md`
 
 Source lines: L352-L1730
 
-Source SHA256: `627dd78cf22d4e949f61ba7f976a13154d52a96d75d1385ca52cf67126eb39de`
+Source SHA256: `7a606cfe926a4a40a0f3faa8e007b55f46c1963a2c2ea4e93138ce683ea5bc31`
 
 ---
 
@@ -668,7 +668,7 @@ preserved_exact_tokens:
 - blocked_episode
 - blocked-episode-shaped
 negative_constraints:
-- Needs_attention must not collapse every attention reason into globally blocked state.
+- The needs_attention value must not collapse every attention reason into globally blocked state.
 compatibility_only_notes:
 - "The tokens background_active and attention_required are retired project-summary vocabulary since 2026-12-01 (CEN3, DL-2610); activity and urgency use the doing-words, and the token list needs the owner's migration note."
 stale_retired_dispositions: []

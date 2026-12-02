@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L724-L839
+Source lines: L724-L840
 
-Source SHA256: `7465d52ed1cc2b247ced058b5a9d61deceee3f0088de3bff0f1a1ed6ca59ec59`
+Source SHA256: `f3c588ec79072dede400dd776676ea5ba65498bc6ec67739a9fe54072cf157e4`
 
 ---
 
@@ -51,7 +51,7 @@ The template-repo status row MUST use one canonical state model:
 | `push_in_progress` | Remote push is running | Disable duplicate push actions |
 | `push_failed` | Remote push failed after local commit | Preserve local commit; show retry CTA and error |
 | `diverged_remote` | Remote branch changed or local branch is behind/ahead unexpectedly | Block auto-push; require review/reconcile |
-| `needs_review` | Generated template/profile content is incomplete or review-blocked | Allow local inspection/editing; block auto-push |
+| `needs_review` | Generated template/profile content is incomplete or review-blocked | Allow local inspection/editing and eligible local commits; block auto-push and one-click push |
 
 #### Transition rules
 
@@ -60,8 +60,9 @@ The template-repo status row MUST use one canonical state model:
 - `needs_review` is entered when required review fields are missing (`support_url`, `overview_markdown`, `icon_source`) or when existing XML cannot be mapped safely without preserving passthrough content.
 - `needs_review` is cleared only when a regeneration pass or explicit user save produces a template/profile with all review-required fields present and no unmapped-field warning remains.
 - When `needs_review` clears, the next state is:
-  - `dirty_uncommitted` if managed files changed locally
-  - `clean` if no local managed diff remains
+  - `dirty_uncommitted` if managed changes are still uncommitted
+  - `committed_local_only` if no managed diff remains and a managed commit still awaits push
+  - `clean` if neither managed changes nor an unpushed managed commit remains
 - PM-owned paths are exactly:
   - `ca_profile.xml`
   - `<maintainer_slug>/<project_slug>.xml`
@@ -72,9 +73,9 @@ The template-repo status row MUST use one canonical state model:
   - repo status is `config_invalid` or `diverged_remote`
   - unrelated uncommitted files exist in the repo
   - required managed paths cannot be updated deterministically
-- `needs_review` is the one status that does not stop the recording: a generated template that still needs review is recorded in the local copy as it is today, the Docker Manager warning stays visible, and only the publish waits.
-- A successful local auto-commit transitions the repo to `committed_local_only`.
-- One-click push transitions `committed_local_only -> push_in_progress -> clean` on success.
+- `needs_review` alone does not block local recording. Auto-commit remains eligible in `dirty_uncommitted` when the existing validation, divergence and PM-owned path checks pass. The review warning stays visible and publication waits while review is pending.
+- A successful local auto-commit records `commit_status = committed`. If the content still needs review, keep `needs_review` and the Docker Manager warning. Otherwise transition to `committed_local_only`.
+- Both automatic and one-click push require the review state to be clear and the existing push checks to pass. One-click push transitions `committed_local_only -> push_in_progress -> clean` on success.
 - A failed push transitions `push_in_progress -> push_failed` and MUST preserve the local commit for retry.
 - `diverged_remote` exits only after the user resolves the branch divergence externally or through a future dedicated reconcile flow and Puppet Master re-validates the repo state.
 
@@ -122,5 +123,5 @@ For managed per-project template repos, use:
 ### Commit and push behavior
 - auto-commit template-repo changes by default
 - auto-push remains configurable but default disabled
-- expose a one-click push action in the UI after commit
+- expose a one-click push action in the UI after commit when review is clear and the existing push checks pass
 - present template-repo dirty / committed / ready-to-push status in the Docker Manager surface

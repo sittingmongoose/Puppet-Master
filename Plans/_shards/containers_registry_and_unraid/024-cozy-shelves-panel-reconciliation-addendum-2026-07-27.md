@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L6123-L6545
+Source lines: L6128-L6552
 
-Source SHA256: `7465d52ed1cc2b247ced058b5a9d61deceee3f0088de3bff0f1a1ed6ca59ec59`
+Source SHA256: `f3c588ec79072dede400dd776676ea5ba65498bc6ec67739a9fe54072cf157e4`
 
 ---
 
@@ -254,18 +254,20 @@ canonical_text: >-
   remains the persisted backend state vocabulary and maps deterministically onto the UI chain:
   unconfigured renders as unknown with the setup CTA; config_invalid renders as unknown with
   remediation and blocked chain progress; clean renders as clean; dirty_uncommitted renders as
-  dirty; needs_review renders as dirty with a review-blocked badge and auto-push blocked;
-  committed_local_only renders as committed, advancing to the ready_to_push label when push
-  preconditions validate (auth valid, remote not diverged); push_in_progress renders as
-  ready_to_push with an in-flight marker and duplicate push disabled; a successful push renders
+  dirty; needs_review renders as dirty with a review-blocked badge and both automatic and
+  one-click push blocked, including after a successful local commit. Committed_local_only
+  renders as committed, advancing to ready_to_push only when review is clear and the
+  existing push preconditions validate (auth valid, remote not diverged). Push_in_progress
+  renders as ready_to_push with an in-flight marker and duplicate push disabled; a successful push renders
   the transient pushed label before revalidation settles on clean; push_failed renders the
   auth_required or remote_rejected failure label per error class with the local commit preserved;
   diverged_remote renders the conflict failure label requiring review/reconcile. Transitions into
   and out of unconfigured and config_invalid are defined: enabling managed publishing with no repo
   enters unconfigured; completing setup validation exits to clean, or dirty_uncommitted if a
   managed diff already exists; a settings edit or failed revalidation from any state enters
-  config_invalid; config_invalid exits only through successful revalidation to the state implied
-  by the working tree.
+  config_invalid. After successful revalidation, an outstanding template review still holds
+  publication until CRAU-064 clears it. With review clear, config_invalid exits to the state
+  implied by the working tree and any pending managed commit.
 gui_related: true
 gui_classification_reason: UI label adjudication and the backend-to-label mapping are user-visible template-repo status row behavior.
 depends_on: [CRAU-063, CRAU-070]
