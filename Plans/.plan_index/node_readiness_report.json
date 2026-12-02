@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-01T22:32:41Z",
+  "generated_at_utc": "2026-12-02T00:21:49Z",
   "gui_related_units": {
     "count": 3949,
     "units": [
@@ -47916,16 +47916,6 @@
         "source_path": "Plans/UI_Wiring_Rules.md"
       },
       {
-        "actual": "45f165a0e378b04f40dc25ca1d69ba411bf3837dd921b4c9db8976d169f97611",
-        "error": "pnc019_source_hash_stale",
-        "expected": "06e31888c0e5f0f5865021c3e2713dcf4d4419161b113d26eed8fe6ecaa5d40c",
-        "source_path": "Plans/.audits/event-authority-2026-08-13-currentness/VALIDATOR_RECEIPT.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json"
-      },
-      {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Automated_Testing_System.md"
       },
@@ -48055,10 +48045,6 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/Spec_Lock.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48096,16 +48082,6 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/usage-feature.md"
-      },
-      {
-        "duplicates": [],
-        "error": "event_authority_closure_source_set_mismatch",
-        "extra": [
-          "Plans/.evidence/pm7-usage-recovery-plan-sharding-2026-08-29/evidence.json",
-          "Plans/Spec_Lock.json"
-        ],
-        "omitted": [],
-        "reclassed": []
       },
       {
         "edition_sha256": "f22b056f3d4433780b33c898a8d9668f81f9f4fe077af33af26c6168f6fd061f",
