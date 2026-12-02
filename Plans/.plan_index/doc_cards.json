@@ -9817,7 +9817,7 @@
         "future image source resolver",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 15338,
+      "line_count": 15339,
       "path": "Plans/FileSafe.md",
       "plan_unit_count": 213,
       "plan_unit_ids": [
@@ -10070,7 +10070,7 @@
         "unrecoverable_mutation",
         "unsafe_host_side_effect"
       ],
-      "sha256": "7f61a040d21c69efa1037299e60ac44af8d8d6f6ba3422ea42fe12aae2f9d9df",
+      "sha256": "3f49c33ec89513e38decd6a4abf73550a048dc5c74e3bb780be6d53dbe9e147d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 213
@@ -22698,7 +22698,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "b708dd5ea6a37c651c6abbbb7669fb6dd04176e28773e8f5daa8c0b2b881f543",
+      "sha256": "167842f65805b948bcec36974201cace5f8d1558c8b16aa21db60ed22c58f2de",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25332,7 +25332,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T06:25:12Z",
+  "generated_at_utc": "2026-12-02T06:34:56Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
