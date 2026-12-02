@@ -261,19 +261,19 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 30,
+        "False": 31,
         "True": 7
       },
-      "heading_count": 84,
+      "heading_count": 86,
       "implementation_surfaces": [
         "Plans/Working_Notebook.md",
         "Plans/agent-rules-context.md",
         "Plans/orchestrator-subagent-integration.md",
         "future application rules pipeline"
       ],
-      "line_count": 2484,
+      "line_count": 2532,
       "path": "Plans/agent-rules-context.md",
-      "plan_unit_count": 37,
+      "plan_unit_count": 38,
       "plan_unit_ids": [
         "ARC-001",
         "ARC-002",
@@ -311,7 +311,8 @@
         "ARC-034",
         "ARC-035",
         "ARC-036",
-        "ARC-037"
+        "ARC-037",
+        "ARC-038"
       ],
       "reasoning_tiers": [
         "high",
@@ -356,15 +357,15 @@
         "two_durable_rule_scopes",
         "visibility_rules"
       ],
-      "sha256": "31e3f30ba930fb9b586555d32a554be37e37afc10f0b7f6a51d1deaf8db268b5",
+      "sha256": "f7c8c643b2a1509ee74e3ce3e5d9396bd962b30af76d7011bd7c2cf45c5f60d0",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 37
+        "accepted": 38
       },
       "title": "Application- and Project-Level Agent Rules -- Plan",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "requirement": 36
+        "requirement": 37
       },
       "validation_surfaces": [
         "DRY Method rules-context fixtures",
@@ -376,16 +377,16 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 45,
+        "False": 46,
         "True": 24
       },
-      "heading_count": 113,
+      "heading_count": 115,
       "implementation_surfaces": [
         "Plans/Architecture_Invariants.md"
       ],
-      "line_count": 4621,
+      "line_count": 4673,
       "path": "Plans/Architecture_Invariants.md",
-      "plan_unit_count": 69,
+      "plan_unit_count": 70,
       "plan_unit_ids": [
         "AI-001",
         "AI-002",
@@ -455,7 +456,8 @@
         "AI-066",
         "AI-067",
         "AI-068",
-        "AI-069"
+        "AI-069",
+        "AI-070"
       ],
       "reasoning_tiers": [
         "high",
@@ -532,15 +534,15 @@
         "wiring_matrix_rule_two_coverage",
         "worktree_source_control_runtime_visibility"
       ],
-      "sha256": "a5d839897c85293228558249f07510663e790c4d94742f279ecba93eb4667227",
+      "sha256": "d58c001bf53731e5de48d12396e94c5dcbfa4a94f0838d41e8732ac47d3dd3e1",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 69
+        "accepted": 70
       },
       "title": "Architecture Invariants (Canonical)",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "requirement": 68
+        "requirement": 69
       },
       "validation_surfaces": [
         "python3 scripts/pm-plan-index.py validate",
@@ -1962,10 +1964,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 161,
-        "True": 48
+        "False": 164,
+        "True": 49
       },
-      "heading_count": 303,
+      "heading_count": 308,
       "implementation_surfaces": [
         "Concepts/pm7-tools/home_workspace_source.py",
         "Concepts/pm7-tools/verify/home_workspace_matrix.mjs",
@@ -2160,9 +2162,9 @@
         "tests/test_pm_evidence_artifact_binding_modes.py",
         "tests/test_pm_working_notebook_contracts.py"
       ],
-      "line_count": 16603,
+      "line_count": 16866,
       "path": "Plans/Automated_Testing_System.md",
-      "plan_unit_count": 209,
+      "plan_unit_count": 213,
       "plan_unit_ids": [
         "ATS-001",
         "ATS-023",
@@ -2372,7 +2374,11 @@
         "ATS-3920",
         "ATS-3900",
         "ATS-086",
-        "ATS-401"
+        "ATS-401",
+        "ATS-402",
+        "ATS-403",
+        "ATS-404",
+        "ATS-405"
       ],
       "reasoning_tiers": [
         "high",
@@ -2479,10 +2485,10 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635",
+      "sha256": "4931603b5116ceed01761210cf53a820a64f0ceb166b55f1881352fa4e3fd9d9",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 207,
+        "accepted": 211,
         "draft": 1,
         "superseded": 1
       },
@@ -2497,7 +2503,7 @@
         "interface_contract": 6,
         "owner_boundary": 4,
         "owner_contract": 5,
-        "requirement": 80,
+        "requirement": 84,
         "schema_contract": 3,
         "validation_contract": 5,
         "validation_criterion": 34,
@@ -9053,10 +9059,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 138,
+        "False": 141,
         "True": 19
       },
-      "heading_count": 335,
+      "heading_count": 339,
       "implementation_surfaces": [
         "Plans/Automated_Testing_System.md",
         "Plans/CLI_Bridged_Providers.md",
@@ -9103,9 +9109,9 @@
         "future Executor intake",
         "scripts/pm-implementation-readiness.py"
       ],
-      "line_count": 13024,
+      "line_count": 13205,
       "path": "Plans/Executor_Protocol.md",
-      "plan_unit_count": 157,
+      "plan_unit_count": 160,
       "plan_unit_ids": [
         "EP-002",
         "EP-003",
@@ -9263,7 +9269,10 @@
         "EP-1132",
         "EP-1460",
         "EP-3100",
-        "EP-3101"
+        "EP-3101",
+        "EP-3102",
+        "EP-3103",
+        "EP-3104"
       ],
       "reasoning_tiers": [
         "high",
@@ -9310,10 +9319,10 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
+      "sha256": "85edff5735304b5232de4a4fb186f0fc2f59a460d4b662f41cfbd72eb9a0945d",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 156,
+        "accepted": 159,
         "retired": 1
       },
       "title": "Overseer Protocol (Canonical)",
@@ -9323,7 +9332,7 @@
         "interface_contract": 1,
         "owner_boundary": 3,
         "owner_contract": 1,
-        "requirement": 144,
+        "requirement": 147,
         "schema_contract": 5
       },
       "validation_surfaces": [
@@ -13660,10 +13669,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 88,
+        "False": 89,
         "True": 52
       },
-      "heading_count": 236,
+      "heading_count": 238,
       "implementation_surfaces": [
         "Plans/CLI_Bridged_Providers.md",
         "Plans/Contracts_V0.md",
@@ -13680,6 +13689,7 @@
         "Plans/Personas.md",
         "Plans/Plan_To_Node_Compilation.md",
         "Plans/Planning_Wizard.md",
+        "Plans/Progression_Gates.md",
         "Plans/Prompt_Pipeline.md",
         "Plans/Provider_OpenCode.md",
         "Plans/Runtime_Artifacts_Panel.md",
@@ -13694,9 +13704,9 @@
         "future Teacher thread model chips",
         "future model route resolver"
       ],
-      "line_count": 10676,
+      "line_count": 10739,
       "path": "Plans/Models_System.md",
-      "plan_unit_count": 140,
+      "plan_unit_count": 141,
       "plan_unit_ids": [
         "MS-113",
         "MS-114",
@@ -13837,7 +13847,8 @@
         "MS-137",
         "MS-138",
         "MS-139",
-        "MS-199"
+        "MS-199",
+        "MS-200"
       ],
       "reasoning_tiers": [
         "high",
@@ -13977,10 +13988,10 @@
         "webresearch_tiering_automation_session_boundary",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "922e051f067d033ca2dc80be47f7462ce49e585064f2001ab0e63251126ea040",
+      "sha256": "c95f95f0ab9ba0cf245147203d44f9ebafd6c81ec29f057f5e51733f7e4b52d1",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 140
+        "accepted": 141
       },
       "title": "Models System (Canonical SSOT)",
       "unit_type_counts": {
@@ -14010,7 +14021,7 @@
         "provider_surface_contract": 1,
         "provider_taxonomy": 1,
         "reference_formula": 1,
-        "requirement": 50,
+        "requirement": 51,
         "runtime_contract": 12,
         "runtime_disclosure": 2,
         "runtime_policy": 5,
@@ -17857,10 +17868,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 49,
+        "False": 50,
         "True": 12
       },
-      "heading_count": 117,
+      "heading_count": 119,
       "implementation_surfaces": [
         "Plans/.implementation_readiness/buildability_gate_report.json",
         "Plans/Automated_Testing_System.md",
@@ -17876,9 +17887,9 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 3695,
+      "line_count": 3805,
       "path": "Plans/Progression_Gates.md",
-      "plan_unit_count": 61,
+      "plan_unit_count": 62,
       "plan_unit_ids": [
         "PG-002",
         "PG-003",
@@ -17940,7 +17951,8 @@
         "PG-058",
         "PG-059",
         "PG-060",
-        "PG-061"
+        "PG-061",
+        "PG-062"
       ],
       "reasoning_tiers": [
         "high",
@@ -17954,17 +17966,17 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
+      "sha256": "a21c2a61f4993ca38b50b14cb0393fa808f4526c051bfd7e9e41a316a82f35d6",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 60,
+        "accepted": 61,
         "retired": 1
       },
       "title": "Progression Gates (Canonical)",
       "unit_type_counts": {
         "compatibility_disposition": 1,
         "constraint": 29,
-        "requirement": 21,
+        "requirement": 22,
         "validation_rule": 10
       },
       "validation_surfaces": [
@@ -20543,9 +20555,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 2,
-        "True": 60
+        "True": 61
       },
-      "heading_count": 120,
+      "heading_count": 122,
       "implementation_surfaces": [
         "Plans/00-plans-index.md",
         "Plans/Automated_Testing_System.md",
@@ -20595,9 +20607,9 @@
         "future shared Rust interface model and sole owner services; no implementation claimed",
         "future typed Settings owner projections"
       ],
-      "line_count": 5884,
+      "line_count": 5947,
       "path": "Plans/Settings_System.md",
-      "plan_unit_count": 62,
+      "plan_unit_count": 63,
       "plan_unit_ids": [
         "SSYS-001",
         "SSYS-002",
@@ -20660,7 +20672,8 @@
         "SSYS-057",
         "SSYS-058",
         "SSYS-076",
-        "SSYS-077"
+        "SSYS-077",
+        "SSYS-078"
       ],
       "reasoning_tiers": [
         "high",
@@ -20720,10 +20733,10 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "9bc17cd1b7b3a69508fd3615f84407101099e18dff626c080696fafefe881eb9",
+      "sha256": "51dcf52dae57f2e0ed3c81e8205bd155e22fd3738d011859d000e4541f69cc31",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 62
+        "accepted": 63
       },
       "title": "Settings System",
       "unit_type_counts": {
@@ -20732,7 +20745,7 @@
         "contract": 5,
         "integration_contract": 4,
         "owner_boundary": 4,
-        "requirement": 44,
+        "requirement": 45,
         "schema_contract": 1,
         "security_constraint": 1,
         "validation": 1
@@ -23227,9 +23240,9 @@
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
         "False": 23,
-        "True": 5
+        "True": 6
       },
-      "heading_count": 46,
+      "heading_count": 48,
       "implementation_surfaces": [
         "Plans/Automated_Testing_System.md",
         "Plans/Commands_System.md",
@@ -23245,9 +23258,9 @@
         "Plans/w3c_test_capture_event_contracts.schema.json",
         "Plans/w3c_test_capture_event_storage_rows.json"
       ],
-      "line_count": 4495,
+      "line_count": 4560,
       "path": "Plans/Test_Capture_and_Motion_Evidence.md",
-      "plan_unit_count": 28,
+      "plan_unit_count": 29,
       "plan_unit_ids": [
         "TCME-001",
         "TCME-002",
@@ -23276,7 +23289,8 @@
         "TCME-1316",
         "TCME-1317",
         "TCME-1318",
-        "TCME-1319"
+        "TCME-1319",
+        "TCME-009"
       ],
       "reasoning_tiers": [
         "high"
@@ -23292,10 +23306,10 @@
         "motion_evidence_gap_or_false_certification",
         "raw_derived_identity_or_provenance_fabrication"
       ],
-      "sha256": "bcff977a43eeae404701f93a8816db5d94d1734ae0cc653210b99012476d223a",
+      "sha256": "218f94b93fc130afcb2ab46ca79caabfc512b1239472afe02fe2f6ac7fa1d66c",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 28
+        "accepted": 29
       },
       "title": "Test Capture and Motion Evidence",
       "unit_type_counts": {
@@ -23303,7 +23317,7 @@
         "command_binding": 1,
         "constraint": 2,
         "interface_contract": 20,
-        "requirement": 4
+        "requirement": 5
       },
       "validation_surfaces": [
         "Plans/test_capture_motion_evidence_contract_fixtures.json",
@@ -25356,7 +25370,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T02:18:03Z",
+  "generated_at_utc": "2026-12-02T22:49:42Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25364,13 +25378,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5712,
-      "True": 3951
+      "False": 5722,
+      "True": 3954
     },
-    "plan_unit_count": 9663,
+    "plan_unit_count": 9676,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9380,
+      "accepted": 9393,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25443,7 +25457,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6145,
+      "requirement": 6158,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
