@@ -6461,7 +6461,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "ef115b012b2edfb2cb2a76319815af5fe206435453cc3078bdd464d7a3012f8c",
+      "sha256": "689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -8440,7 +8440,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "ba4e5a122c79fc5ac50cc8e6a09ee29ccfdc98c71c9c9a18528808b778184ee6",
+      "sha256": "89bf7136f2424a7315a719881282d5c16acff061976961db5637db0ac14bea9b",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1012
@@ -11073,7 +11073,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "185bb41903aa8da00ca1e2e113108a24ce0916c1228e76895717d9f7799548c2",
+      "sha256": "3dc13a76515dc668a8a69be7133fc26f4c2cc32c00d2bba364da7a35e69879e0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -25327,7 +25327,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T00:21:09Z",
+  "generated_at_utc": "2026-12-02T00:25:32Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

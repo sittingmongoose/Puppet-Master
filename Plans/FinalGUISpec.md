@@ -2539,7 +2539,7 @@ Cross-surface escalation uses one cadence model for banners, `/cards/toasts/badg
 
 Concern is a first-class durable record distinct from review finding, annotation, blocked episode, and graph patch request. The visible concern contract carries `concern_id`, `project_id`, run refs, scope refs, evidence refs, source refs, lineage refs, severity, category, status, and governance metadata.
 
-Concern actions carry actor authority, confirmation requirements, rationale requirements, reversibility, and audit fields. `acknowledged`, `dismissed`, `resolved`, and structural lineage edits remain distinct actions rather than aliases of a single close operation. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows, wiring and the `concern.acknowledged` and `concern.dismissed` event families are admitted after S11 together with the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005); until then no catalog row or wiring entry names them.
+Concern actions carry actor authority, confirmation requirements, rationale requirements, reversibility, and audit fields. `acknowledged`, `dismissed`, `resolved`, and structural lineage edits remain distinct actions rather than aliases of a single close operation. Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands `cmd.concern.acknowledge` and `cmd.concern.dismiss`, each writing a concern history event; dismiss requires a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog rows and wiring wait for the held `Plans/event_family_registry.json` and `Plans/Orchestrator_Page.md` (OP-004, OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after S11; until then no catalog row or wiring entry names them.
 
 These surfaces share one escalation ladder across Orchestrator, Dashboard, thread badges, and notifications. `attention_required` remains distinct from `blocked`, and persistent blockers resurface on meaningful change or persistence even when advisory warnings are quieted.
 
@@ -12409,9 +12409,9 @@ canonical_text: >-
   Decided 2026-11-28 (DL-2607, Jared, registry line 1467): acknowledge and dismiss are the two commands
   cmd.concern.acknowledge and cmd.concern.dismiss, each writing a concern history event; dismiss requires
   a non-empty reason, and both ask for confirmation first on a serious or blocking concern. Their catalog
-  rows, wiring and the concern.acknowledged and concern.dismissed event families are admitted after S11
-  together with the held Plans/event_family_registry.json and Plans/Orchestrator_Page.md (OP-004, OP-005);
-  until then no catalog row or wiring entry names them.
+  rows and wiring wait for the held Plans/event_family_registry.json and Plans/Orchestrator_Page.md (OP-004,
+  OP-005), and admission of concern.acknowledged and concern.dismissed is Event Authority's decision after
+  S11; until then no catalog row or wiring entry names them.
 gui_related: true
 gui_classification_reason: This unit defines visible concern, escalation, notification, and help surfaces.
 split_recommended: true
