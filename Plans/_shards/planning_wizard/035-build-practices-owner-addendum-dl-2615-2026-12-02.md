@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5263-L6314
+Source lines: L5263-L6321
 
-Source SHA256: `8153cb3f9333bfe9885f5bc3d9fa75b9e89f008acbaab4710e5786a8e9e26afe`
+Source SHA256: `ea300dc3eeea40eee085d5b0266c6b024286e6630b1ab06bcf60784380855139`
 
 ---
 
@@ -89,7 +89,7 @@ owner_hints: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md, Plans/Plan_To_Node
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112
 
-### PWIZ-114 - One Journey Across The Requirements Of A Feature
+### PWIZ-114 - One Journey Across The Units Of Work Of A Feature
 
 ```yaml
 plan_unit_id: PWIZ-114
@@ -295,9 +295,11 @@ canonical_text: >-
   tool the user declined to install, under Plans/Automated_Testing_System.md#ATS-007. The plan records each acceptance
   item that needs the surface as not run, with no planned passing evidence. When the work runs, the test capability
   blocker in ATS-004 keeps it blocked under ATS-027 unless the user approves a testing_policy_override under ATS-005
-  that names exactly those items. With that approval, those items complete as
-  completed_with_approved_verification_exception and never as passed. A check on another surface, such as a
-  command-line smoke test or a unit test, cannot satisfy an item that needs a screen surface.
+  that names exactly those items. With that approval, those items can complete as
+  completed_with_approved_verification_exception, but only when the controller issues that result for otherwise
+  completed work under Plans/Executor_Protocol.md#EP-1120, and never as passed. If the surface becomes reachable
+  first, their checks run on the ordinary path and decide them. A check on another surface, such as a command-line
+  smoke test or a unit test, cannot satisfy an item that needs a screen surface.
 
   For every user feature the work touches, the plan names the feature-map entry the work adds or corrects and the
   driver command that entry needs. The entry says how a user reaches the flow, how the driver does it, what to expect
@@ -312,7 +314,7 @@ unblocks: [PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-128]
 acceptance_criteria:
   - "Each surface an acceptance item needs is recorded as passed with a current probe receipt, not yet available with a driver unit that every other check on it depends on, or unreachable with its reason; the Planning Wizard starts no probe that would change the user's project."
   - "A driver unit's own acceptance items cover starting the exact build on a throwaway profile, refusing a wrong target, one real user action, a fresh session doing one flow from one map entry, evidence kept after cleanup, and, where the project can run two copies, two runs that share no port, profile or data."
-  - "An acceptance item whose surface is unreachable is recorded as not run with no planned passing evidence; it stays blocked, which is never a final state, or, under an approved testing_policy_override naming it, completes as completed_with_approved_verification_exception, and it is never passed."
+  - "An acceptance item whose surface is unreachable is recorded as not run with no planned passing evidence; it stays blocked, which is never a final state, until either its surface becomes reachable and its check runs on the ordinary path, or, under an approved testing_policy_override naming it, the controller issues completed_with_approved_verification_exception for otherwise completed work under EP-1120; it is never passed."
   - "A check through another surface never satisfies an item on a screen surface."
   - "The plan names the feature-map entry and driver command each touched feature adds or corrects, and names no map entry for an untouched flow."
 validation_surfaces:
@@ -338,7 +340,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Executor_Protocol.md#EP-1120
 
 ### PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies
 
@@ -488,10 +490,12 @@ canonical_text: >-
   requirement's risk or an acceptance item's claim calls for it. The plan records, for every requirement, which kinds
   of heavier testing apply and what triggers each one. A requirement with no trigger gets none.
 
-  A requirement that adds or changes a parser, or changes data the product saves or exchanges, whether its format, its
-  saved values, as in a migration, or how values are translated on the way in or out, gets property-based and fuzz
-  checks with generated inputs. An item that promises a restyle or move "looks the same" gets an exact picture match.
-  Freeze the viewport, theme, data, scale and fonts, and check the real consumers of the changed styles too.
+  A requirement that adds or changes a parser, or changes in any way the data the product saves or exchanges, gets
+  property-based and fuzz checks with generated inputs. Such a change includes, for example, a new format, changed
+  saved values, as in a migration, a change to how values are translated on the way in or out, and a change to which
+  records an existing surface returns or accepts, such as a date filter whose end date becomes exclusive. An item that
+  promises a restyle or move "looks the same" gets an exact picture match. Freeze the viewport, theme, data, scale and
+  fonts, and check the real consumers of the changed styles too.
 
   For a speed claim, first measure the unchanged build's own variation. Report a difference within that variation as
   inconclusive. Measure both builds in alternating runs and count the work each finishes. Report the measures that
@@ -523,7 +527,7 @@ depends_on: [DL-2615, PWIZ-009, PWIZ-111, PWIZ-113]
 unblocks: [PWIZ-122, PWIZ-123]
 acceptance_criteria:
   - "Each requirement records the heavier testing kinds that apply, each with its trigger, and a requirement with no trigger records none."
-  - "Generated inputs are planned for a requirement that adds or changes a parser or changes data the product saves or exchanges, in its format, its saved values or its translation."
+  - "Generated inputs are planned for a requirement that adds or changes a parser or changes in any way the data the product saves or exchanges, including which records an existing surface returns or accepts, not only its format, its saved values or its translation."
   - "A speed claim's plan measures the unchanged build's own variation first, alternates the builds with completed work counted on both, and reports unchanged measures; a bug item's plan shows the symptom with its failing input before the fix, adds a failing regression test first and reruns the same input after."
   - "A bounded model check or deterministic replay is planned only for a concurrency or retry promise the plan names as costly to get wrong."
   - "Visual and motion proof names TestCaptureService with a producer ATS-035 allows for the surface."
@@ -1024,13 +1028,16 @@ canonical_text: >-
   decision or accepted Planning Amendment that removed it and count it as skipped. For a unit with several items,
   judge each item on its own evidence. A spot check never closes a batch.
 
-  A check recorded in the plan as not run under PWIZ-117 is reported as not run, and it never counts as passed. While
-  its work runs without an approved exception, the work is reported as blocked. Once an approved
-  testing_policy_override names the item, the item is reported as completed_with_approved_verification_exception, not
-  as shown working, its check still as not run, and the feature's summary lists it. The verification section under
-  PWIZ-123 uses these terms for results.
+  A check recorded in the plan as not run under PWIZ-117 is reported as not run, and it never counts as passed. The
+  check's own outcome and the work's current state are reported separately. Work that waits only on a check that
+  cannot run is reported as blocked. An approved testing_policy_override that names the item does not complete the
+  work by itself: the item is reported as completed_with_approved_verification_exception only once the controller
+  issues that result under Plans/Executor_Protocol.md (EP-1120), after the rest of the work is done, its other checks
+  have run and its acceptance dispositions are recorded. It is then not shown working, its check still reads not run,
+  and the feature's summary lists it. If the surface becomes reachable first, the check runs on the ordinary path and
+  its own result decides the item. The verification section under PWIZ-123 uses these terms for results.
 
-  Plans/Automated_Testing_System.md (ATS-026 and ATS-027), Plans/Executor_Protocol.md (EP-012 and EP-101),
+  Plans/Automated_Testing_System.md (ATS-026 and ATS-027), Plans/Executor_Protocol.md (EP-012, EP-101 and EP-1120),
   Plans/Test_Capture_and_Motion_Evidence.md and the gates for user projects in Plans/Progression_Gates.md own these
   rules.
 gui_related: false
@@ -1040,7 +1047,7 @@ unblocks: []
 acceptance_criteria:
   - "The plan states that skipped never counts as passed, that failed, cancelled and inconclusive stay separate, that blocked is never final, that raw and derived evidence are kept and tied to the exact commit, and that harness or selector drift is classified apart from product bugs."
   - "Each acceptance item is reported shown working only from its own check's result at the reported commit, an item whose check did not run is not shown, and a feature with such an item is not done."
-  - "A check recorded as not run is reported as not run and never as passed; its work is reported blocked until an approved testing_policy_override names the item, which is then reported as completed_with_approved_verification_exception; the Planning Wizard asks no question and sets no setting for this unit."
+  - "A check recorded as not run is reported as not run and never as passed, and the work's state is reported apart from it; work waiting only on that check is blocked, an approved testing_policy_override alone does not complete it, the item is reported as completed_with_approved_verification_exception only once the controller issues that result under EP-1120, and a check whose surface becomes reachable runs on the ordinary path; the Planning Wizard asks no question and sets no setting for this unit."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: test_gap_escape
@@ -1059,4 +1066,4 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/Automated_Testing_System.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Executor_Protocol.md#EP-1120
