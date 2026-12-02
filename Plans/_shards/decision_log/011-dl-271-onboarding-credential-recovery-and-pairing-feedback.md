@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L63975
 
-Source SHA256: `6c4e9f6679e85d14729b8d24d5014674564441c34dbed6759a1ba9a45ff1b543`
+Source SHA256: `826b770e6b644749887c497cca0aa495b65d725a755a4a8e67f0863fde10d5e8`
 
 ---
 
@@ -35212,14 +35212,14 @@ canonical_text: |-
 
   AC2 uses Fastest CPU to file speed weights 3:2. AC3 saves whole-number Advanced weights from 0 through 10. AC4 keeps the 15-second freshness, 95% CPU and 5% usable memory guardrails, with AU6 pressure and AU11 fallback as specified in SIR-056. AC6 demotes on two attributed timeouts in five minutes, restoring after two distinct verified successes since the most recent qualifying timeout and at least one minute since that timeout. AC7 needs a ten-point gain to move an unstarted portable related follow-up at equal higher ranks. DL-473 keeps the original decisions in their historical context. SIR-056 defines pm.work_placement.scoring_calibration.v1 for new placement and preserves historical placements and receipts.
 
-  Draft defaults pending separate confirmation if requested: J2 uses Less often once no higher level can take an immediate fair turn. J6 offers explicit approval of all current and later approved Computers. J7 keeps battery at Less often. J9 notices after five minutes of continuous wait. N8 ranks a still-unknown seat as Build when choosing among multiple eligible Computers, with Light reservation until heavier work is known.
+  On 2026-12-02 at 8:13 AM EST (13:13 UTC), Jared chose option A on cards AD1 (J2), AD2 (J6), AD3 (J9) and AD4 (N8). His 2026-12-01 answer to AU11 recorded in AUTO-CROSSREF.md also settled J7. J2 uses Less often once no higher level can take an immediate fair turn. J6 offers explicit approval of all current and later approved Computers. J7 keeps battery at Less often. J9 notices after five minutes of continuous wait. N8 ranks a still-unknown seat as Build when choosing among multiple eligible Computers, with Light reservation until heavier work is known.
 gui_related: true
 gui_classification_reason: Defines user-visible Computer choices, resource controls, wait notices and explanations.
 depends_on: [DL-473, SIR-056, SSYS-059]
 unblocks: []
 acceptance_criteria:
 - "All sixteen December 1 choices and Jared's own-work exclusion resolve through SIR-056 and SSYS-059."
-- "Five draft defaults remain identifiable for review. Historical placements keep their recorded host and reason."
+- "Jared's five Auto defaults are recorded with their decision sources. Historical placements keep their recorded host and reason."
 validation_surfaces: [Plans/work_placement_policy_fixtures.json, scripts/pm-projects-refresh-contracts.py, scripts/pm-settings-layering-check.py]
 risk_class: placement_policy_and_capacity
 reasoning_tier: high
@@ -35232,7 +35232,7 @@ source_lineage:
 preserved_exact_tokens: [DL-473, "Recommend all", "pm.work_placement.scoring_calibration.v1"]
 negative_constraints:
 - Keep earlier decisions as written and preserve historical placement/attempt identity.
-- Draft defaults do not stand in for separate owner answers.
+- Use Jared's recorded decisions for J2, J6, J7, J9 and N8.
 - This decision supplies no native readiness or governance certification.
 ```
 
