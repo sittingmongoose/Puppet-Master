@@ -271,6 +271,28 @@
       "semantic_checks": []
     },
     {
+      "case_id": "placement-project-default-only-edit-with-stored-retired-override",
+      "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
+      "stored_policy_case_id": "placement-project-retired-preset-read",
+      "requested_changes": {
+        "default_computer": "host-b"
+      },
+      "record": {
+        "schema_id": "pm.work_placement.project_policy.v1",
+        "schema_version": "1.0.0",
+        "project_id": "project-a",
+        "requested_mode": "auto",
+        "default_computer": "host-b",
+        "allowed_computers": [
+          "host-a",
+          "host-b"
+        ],
+        "preset_override": "balanced"
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": []
+    },
+    {
       "case_id": "placement-project-retired-preset-save-refused",
       "schema_ref": "Plans/work_placement_policy.schema.json#/$defs/active_project_policy",
       "record": {

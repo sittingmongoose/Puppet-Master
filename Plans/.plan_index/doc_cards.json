@@ -8443,7 +8443,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "1429f930b3aee3bf9caba301fde5c912567795cda6856635474a8e3b8ac46d42",
+      "sha256": "cc1e405e7b3a8f4782283fa5155e9aafeb355a07d3e5e3904657511d08d82b82",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1013
@@ -11078,7 +11078,7 @@
         "wand_sheet_presentation_drift",
         "web_client_stack_or_parity_drift"
       ],
-      "sha256": "e6b0f957837f3c1ad6c28a8d2836cb7dec18064bd517ecee9dcdd55409c215ed",
+      "sha256": "789d7cc881f0aaa2aa670cbd156b482c815b65fdaa8313632797b427edde0f81",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 668,
@@ -18249,7 +18249,7 @@
         "project_identity_or_owner_collapse",
         "project_registration_or_migration_data_loss"
       ],
-      "sha256": "42411ec310afeb89c262f461bb93c256e1d9687d66f5717c479c18b16ec4838f",
+      "sha256": "1ff7b2a02b35de7f469cda7236ffee94acd3ead7a28992bd1437c24570011019",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 14
@@ -20696,7 +20696,7 @@
         "theme_or_layout_cross_project_leak",
         "unowned_preference_or_scope_drift"
       ],
-      "sha256": "f98b78422baa396aa4f471e63e3fb28223dcc89e3e93706492b8409892cee988",
+      "sha256": "855f01657ed6e1fc43fdaf169df555eb90a01d56ffe9a9a753d1117856956c41",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 62
@@ -20871,7 +20871,7 @@
         "future owner-local UI controllers",
         "tests"
       ],
-      "line_count": 3606,
+      "line_count": 3607,
       "path": "Plans/Shared_Integration_Runtime.md",
       "plan_unit_count": 58,
       "plan_unit_ids": [
@@ -20996,7 +20996,7 @@
         "unsafe_recovery",
         "unsupported_or_unmeasured_optimization"
       ],
-      "sha256": "3d4cf6c3ca8ad052db72baf78802d36c6b1b36520ab62372c3a6d99e9946125e",
+      "sha256": "938a4950ce6a1f27e475a591fa11ccbe189c6601efab01180f286ae33aa3e249",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 58
@@ -25333,7 +25333,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T06:13:24Z",
+  "generated_at_utc": "2026-12-02T06:35:52Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

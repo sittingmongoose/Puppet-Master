@@ -165509,7 +165509,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T06:13:24Z",
+  "generated_at_utc": "2026-12-02T06:35:51Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -295945,8 +295945,8 @@
       "source_location": {
         "heading": "SIR-1130 - Goal update approval source and result joins",
         "heading_level": 3,
-        "heading_line": 3497,
-        "line": 3499,
+        "heading_line": 3498,
+        "line": 3500,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -295962,8 +295962,8 @@
       "source_location": {
         "heading": "SIR-1131 - Goal cancellation migration of original pending command custody",
         "heading_level": 3,
-        "heading_line": 3552,
-        "line": 3554,
+        "heading_line": 3553,
+        "line": 3555,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
