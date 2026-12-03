@@ -5326,7 +5326,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rules 1 and 8; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rules 1 and 8; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "Action:"
   - "Result:"
@@ -5366,17 +5366,19 @@ canonical_text: >-
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
   a refactor, passes on the unchanged build and fails on a copy broken on purpose. The journey counts for the feature
   only on a run against the build that joins all of the units it crosses, so it is part of no individual unit's
-  completion. That run is the independent replay PWIZ-125 requires before the feature is done. If compilation splits
-  the work of a feature that the plan put in one unit across more than one compiled unit, that feature needs a journey
-  under this rule, written and accepted before those units are built. Plans/Plan_To_Node_Compilation.md owns adding
-  that journey and how every journey is bound to compiled units of work.
+  completion. That run is the independent replay PWIZ-125 requires before the feature is done. What counts is the
+  compiled units the feature ends up in. If compilation splits the work of a feature that the plan put in one unit
+  across more than one compiled unit, that feature needs a journey under this rule, written and accepted before those
+  units are built. If compilation merges a feature's units into one compiled unit, its journey stays an accepted check
+  of that unit, with its assertions unchanged, and is part of that unit's completion.
+  Plans/Plan_To_Node_Compilation.md owns adding that journey and how every journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
 unblocks: [PWIZ-124, PWIZ-125]
 acceptance_criteria:
   - "Every feature whose work the plan splits across more than one unit of work has exactly one journey with an id, the four PWIZ-113 parts, the units it crosses and the requirements they deliver, and every unit and requirement it names exists in the plan."
-  - "A feature built in one unit of work, which compilation does not split, has no separate journey, however many requirements it has; a feature that compilation splits across more than one compiled unit gets a journey before those units are built."
+  - "A feature built in one unit of work, which compilation does not split, has no separate journey, however many requirements it has; a feature that compilation splits across more than one compiled unit gets a journey before those units are built; and a feature whose units compilation merges into one keeps its journey as an accepted check of that unit, with its assertions unchanged."
   - "A journey's check is accepted with the feature's other checks after any driver unit it needs and before any unit it crosses is built, follows PWIZ-124's sequence for new or unchanged behaviour, and is part of no single unit's own completion."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5388,7 +5390,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A2 and A6; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 6; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 6; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "journey"
 negative_constraints:
@@ -5457,7 +5459,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 7; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 7; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "throwaway trial"
   - "safe_default_with_assumption"
@@ -5593,7 +5595,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 4; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 4; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "Test Harness Probe"
   - "testing_policy_override"
@@ -5644,14 +5646,15 @@ canonical_text: >-
   the project.
 
   Each unit of work names the place it owns: its feature folder where the layout applies, and otherwise the
-  directories or files it changes or creates. Where the layout does not apply, the plan adds no folder for the
-  layout's sake. A unit that needs something across a wall says so and names its legal way: the shared place, or a
-  request at run time. A crossing is never an import, and the plan grants no exception to a wall. A new product's
-  first unit sets up the layout and, unless the user turned the comment rule off, the comment check. In an existing
-  product, the layout applies only to new features and features the work touches. Old code moves only in a unit of its
-  own, planned when a failing example shows why. A folder alone proves nothing about speed. Measure any claim that
-  something got faster as PWIZ-120 specifies. The gates for user projects in Plans/Progression_Gates.md own the checks
-  that enforce the walls. The Planning Wizard records the layout those checks enforce.
+  directories or files it changes or creates. A unit that changes no project file, such as one that proves an existing
+  driver under PWIZ-117, names the part of the project it verifies. Where the layout does not apply, the plan adds no
+  folder for the layout's sake. A unit that needs something across a wall says so and names its legal way: the shared
+  place, or a request at run time. A crossing is never an import, and the plan grants no exception to a wall. A new
+  product's first unit sets up the layout and, unless the user turned the comment rule off, the comment check. In an
+  existing product, the layout applies only to new features and features the work touches. Old code moves only in a
+  unit of its own, planned when a failing example shows why. A folder alone proves nothing about speed. Measure any
+  claim that something got faster as PWIZ-120 specifies. The gates for user projects in Plans/Progression_Gates.md own
+  the checks that enforce the walls. The Planning Wizard records the layout those checks enforce.
 gui_related: false
 gui_classification_reason: The layout is planning output shown in the existing plan review; the only user question uses the existing plain decision cards.
 depends_on: [DL-2615, PWIZ-008, PWIZ-115]
@@ -5662,7 +5665,7 @@ acceptance_criteria:
   - "Each wall in the plan names one crossing example that must fail and one legal neighbour that must pass, and each action whose handler must run away from the drawing part has a check that observes where its handler ran."
   - "A unit that needs something across a wall names its legal way, the shared place or a request at run time; no import across a wall and no exception to a wall is planned."
   - "In an existing product the layout covers only new and touched features, and old code moves only in a unit of its own with a failing example."
-  - "Every unit of work names the place it owns: its feature folder where the layout applies, otherwise the directories or files it changes or creates."
+  - "Every unit of work names the place it owns: its feature folder where the layout applies, otherwise the directories or files it changes or creates, or, for a unit that changes no project file, the part of the project it verifies."
   - "The user is asked at most whether a named part must stay fast, and only when the evidence cannot tell; never about the layout."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -5674,7 +5677,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A4; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 9; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 9; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "feature folder"
   - "not even types"
@@ -5710,12 +5713,13 @@ canonical_text: >-
   Each unit names the switches listed for its places. Naming a switch in the plan admits nothing by itself. Before the
   build, the session that accepts checks under PWIZ-124, never the builder, approves a listed switch only when the
   rule it silences is faulty, pedantic or style-only at that place. It refuses a switch that hides a real fault, such
-  as an unawaited save, and the code is fixed instead. The gate fails a change that carries a switch its unit does not
-  name or that was not approved. During the build, a builder adds a switch only when it sees no other way and names
-  the line, the check it silences and why. The same session must approve it by the same test, and the builder cannot
-  approve it alone. On a refusal the line comes out and the code is fixed. An approved switch is recorded with the
-  unit, with its check and place. It does not change the frozen list, and the feature's summary names it. The gates
-  for user projects in Plans/Progression_Gates.md own that gate. The planning run never plans a switch to make a
+  as an unawaited save. The unit then changes before it is built: the refused switch leaves the unit through a
+  successor version of the plan, and the code is fixed instead. The gate fails a change that carries a switch its unit
+  does not name or that was not approved. During the build, a builder adds a switch only when it sees no other way and
+  names the line, the check it silences and why. The same session must approve it by the same test, and the builder
+  cannot approve it alone. On a refusal the line comes out and the code is fixed. An approved switch is recorded with
+  the unit, with its check and place. It does not change the frozen list, and the feature's summary names it. The
+  gates for user projects in Plans/Progression_Gates.md own that gate. The planning run never plans a switch to make a
   planned check pass.
 
   Before test receipts are accepted, a deterministic check, not a model, audits every change a builder makes against
@@ -5748,7 +5752,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A7; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4c, the bullet on switches; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4c, the bullet on switches; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "silencing switch"
 negative_constraints:
@@ -5824,7 +5828,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 1; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 1; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "looks the same"
   - "BrowserRuntimeService"
@@ -5873,8 +5877,9 @@ canonical_text: >-
   check. When the user asks for existing comments to be removed, an old comment about behaviour forced from outside
   stays only if its outside link can be added and the constraint and its link written as one sentence. Each rule a
   removed comment carried is listed and stays open until it becomes a name, a type, a test or a check. Such a cleanup
-  is done only when a listing of the whole tree shows nothing more to remove and no code file is left unchecked or
-  skipped. A file the comment check cannot read is reported as not checked, never as clean.
+  is done only when a listing of the whole scope the user asked to clean shows nothing more to remove and no code file
+  in that scope is left unchecked or skipped. A file the comment check cannot read is reported as not checked, never
+  as clean.
 
   The second rule covers documents. Create a README, notes, a summary, a design, a changelog or any other document
   file in the user's project only when it is a feature-map entry or driver file the unit adds or corrects under
@@ -5916,7 +5921,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 and Jared's decision on card WF14; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, sections 2, 4c and 4d rule 11; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, sections 2, 4c and 4d rule 11; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
   - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
 preserved_exact_tokens:
   - "kept kinds"
@@ -5967,7 +5972,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13 and 'What was left out, and why'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 12, the research of 2026-12-02; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 12, the research of 2026-12-02; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "cheapest proof"
 negative_constraints:
@@ -5995,8 +6000,10 @@ canonical_text: >-
   acceptance item needs a surface the project must drive.
 
   Stage 2 covers the independent replay. It uses the journey replay in PWIZ-125 and runs under the gates for user
-  projects in Plans/Progression_Gates.md. It applies whenever a feature is split across more than one unit of work, by
-  the plan or by compilation, and so has a journey under PWIZ-114.
+  projects in Plans/Progression_Gates.md. It applies whenever a feature's work ends up in more than one compiled unit
+  of work, whether the plan or compilation split it, and so has a journey under PWIZ-114 that no single unit's
+  completion includes. A feature whose units compilation merges into one keeps its journey as a check of that unit,
+  and Stage 2 does not apply to it.
 
   Stage 3 keeps people from weakening the tests. It uses the frozen list of every silencing switch and the audit of
   every builder change under PWIZ-119, and the protection for accepted checks under PWIZ-124. The gates for user
@@ -6024,7 +6031,7 @@ depends_on: [DL-2615, PWIZ-008, PWIZ-009, PWIZ-010, PWIZ-117, PWIZ-119, PWIZ-120
 unblocks: [PWIZ-124, PWIZ-125, PWIZ-126, PWIZ-127, PWIZ-128]
 acceptance_criteria:
   - "Every plan has a verification section with all six stages, each naming the plan records it uses, its owner document, and whether it applies with the reason."
-  - "Stages 3 and 4 always apply; Stage 1 applies exactly where an acceptance item needs a driven surface, Stage 2 exactly where a feature has a journey, Stage 5 exactly where a PWIZ-120 trigger is recorded and Stage 6 exactly for bug items."
+  - "Stages 3 and 4 always apply; Stage 1 applies exactly where an acceptance item needs a driven surface, Stage 2 exactly where a feature's journey crosses more than one compiled unit, Stage 5 exactly where a PWIZ-120 trigger is recorded and Stage 6 exactly for bug items."
   - "Building the section asks the user nothing."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6088,12 +6095,13 @@ canonical_text: >-
   runs through, goes through the same acceptance.
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where
-  the item promises saved state, write through the API and read the saved state back. Where it promises a result that
-  is not saved, such as a conversion, check that result through the API. For a command-line tool, check its exit
-  status, output and effects on files. For a library, use the contract its consumers use. A check that only looks
-  inside the code or uses a stand-in for the thing under test never counts for an item a user can see. When the
-  project has no way yet to perform the action, build the driver first under PWIZ-117. A stand-in never substitutes
-  for the driver.
+  the item promises saved state, cause that state through the product's real surface, such as a write through the API
+  or an event the service records by itself, and read the saved state back through the API, after a restart where the
+  item promises that the state survives one. Where it promises a result that is not saved, such as a conversion, check
+  that result through the API. For a command-line tool, check its exit status, output and effects on files. For a
+  library, use the contract its consumers use. A check that only looks inside the code or uses a stand-in for the
+  thing under test never counts for an item a user can see. When the project has no way yet to perform the action,
+  build the driver first under PWIZ-117. A stand-in never substitutes for the driver.
 
   Mark a unit of work as screen work if it has an acceptance item seen on a screen. Give it a recording recipe written
   before the build. The recipe first confirms that it is on the intended build and a throwaway profile. In one capture
@@ -6125,7 +6133,7 @@ acceptance_criteria:
   - "The plan states the rules a check is accepted by before the unit it proves is built, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; a driver unit's own checks are accepted before that unit is built, and checks of other units that use its driver, including a journey, after that unit has proved it; recording recipes and journey checks are accepted with the others; the same session approves or refuses each listed silencing switch before the build; and a replacement or any change to what an accepted check proves goes through the same acceptance."
   - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes frame sheets of every frame; a view kept outside automation on purpose, such as a protected sign-in window, is never driven or filmed, and its handoff and return are filmed instead; a fresh session that did not build the unit runs the recipe unchanged, and a recipe that only films is refused."
   - "No item a user can see is planned with a check that only looks inside the code or uses a stand-in for the thing under test."
-  - "A back-end item that promises saved state is checked by writing through the public API and reading the saved state back, and one that promises a result the product does not save is checked through that API."
+  - "A back-end item that promises saved state is checked by causing that state through the product's real surface, such as a write through the public API or an event the service records by itself, and reading the saved state back through the API, after a restart where the item promises that it survives one; one that promises a result the product does not save is checked through that API."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: test_gap_escape
@@ -6136,7 +6144,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rules 2, 3 and 6; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rules 2, 3 and 6; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
   - "/mnt/Cursor/share/t3-code/2026-12-02-build-practices-research/wording-2-cards.md, cards/plan-form.md, cards/check-rules.md, cards/layout.md and cards/acceptor.md; SHA-256 2d6f2ddd00c61b7665c455954168c3aa2b29f4d7e43d4397a17d08b82c603ae1"
 preserved_exact_tokens:
   - "copy broken on purpose"
@@ -6194,7 +6202,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A6; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 6; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 6; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "independent replay"
   - "joined build"
@@ -6252,7 +6260,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 5; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 5; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "film frame"
   - "lines of the change"
@@ -6300,7 +6308,7 @@ node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, creat
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A10; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 10; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rule 10; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
 preserved_exact_tokens:
   - "legal neighbour"
 negative_constraints:
