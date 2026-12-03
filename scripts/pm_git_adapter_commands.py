@@ -127,6 +127,11 @@ EXPECTED_NEGATIVE_IDS = {
     "neg_stage_path_with_control_byte",
     "neg_stage_path_with_trailing_space",
     "neg_stop_tracking_missing_currentness_sha256",
+    "neg_stop_tracking_available_added_then_edited",
+    "neg_stop_tracking_available_staged_then_deleted",
+    "neg_stop_tracking_available_untracked",
+    "neg_stop_tracking_path_refusal_without_path",
+    "neg_stop_tracking_repo_refusal_with_path",
 }
 
 EXPECTED_JOIN_VERDICTS = {
@@ -141,12 +146,24 @@ EXPECTED_JOIN_VERDICTS = {
     "join_stop_tracking_other_worktree": "substitution",
     "join_stop_tracking_moved_index": "stale",
     "join_stop_tracking_diverged_path": "guarded",
+    "join_stop_tracking_cross_preview": "substitution",
 }
 
 EXPECTED_STOP_TRACKING_REFUSALS = {
     "join_stop_tracking_other_worktree": "preview names a different workspace_id",
     "join_stop_tracking_moved_index": "revision fence moved since the preview was produced",
     "join_stop_tracking_diverged_path": "diverged_head_index_disk: .puppet-master/project/plan.md",
+    "join_stop_tracking_cross_preview": "confirmation names a different preview_id",
+}
+
+EXPECTED_STOP_TRACKING_CONFIRMATIONS = {
+    "confirmation:stop-tracking:5": "preview:stop-tracking:5",
+    "confirmation:stop-tracking:6": "preview:stop-tracking:6",
+}
+EXPECTED_STOP_TRACKING_PREVIEWS = {
+    "preview_stop_tracking_added_then_edited", "preview_stop_tracking_staged_then_deleted",
+    "preview_stop_tracking_matches_surviving_version", "preview_stop_tracking_untracked",
+    "preview_stop_tracking_colocated_jujutsu", "preview_stop_tracking_headless_denied",
 }
 
 PREVIEW_DEFINITION_FOR_COMMAND = {
@@ -156,6 +173,9 @@ PREVIEW_DEFINITION_FOR_COMMAND = {
 }
 
 EXPECTED_SEMANTIC_NEGATIVES = {
+    "neg_stop_tracking_available_added_then_edited",
+    "neg_stop_tracking_available_staged_then_deleted",
+    "neg_stop_tracking_available_untracked",
     "neg_stage_untracked_without_admission",
     "neg_stage_declared_untracked_outside_paths",
     "neg_remote_update_stale_config_generation",
@@ -409,21 +429,27 @@ def preview_semantic_problems(label: str, definition: str, preview: dict[str, An
         for entry in selected:
             path = entry["path"]
             problems.extend(f"{label}: {problem}" for problem in strict_path_problems(path))
-            versions = {entry["head_blob_oid"], entry["index_blob_oid"], entry["disk_identity"]["blob_oid"]}
-            if None not in versions and len(versions) == 3:
+            index_blob = entry["index_blob_oid"]
+            if index_blob is None:
+                if preview["availability"] == "available":
+                    problems.append(f"{label}: selected path has no index entry: {path}")
+            elif index_blob not in (entry["head_blob_oid"], entry["disk_identity"]["blob_oid"]):
                 diverged.add(path)
         refusal = preview.get("refusal", {})
-        if refusal and refusal["path"] not in paths:
+        refusal_path = refusal.get("path")
+        if refusal_path is not None and refusal_path not in paths:
             problems.append(f"{label}: refusal must name a selected path")
-        if refusal.get("reason_code") == "diverged_head_index_disk" and refusal["path"] not in diverged:
-            problems.append(f"{label}: divergent-version refusal lacks three distinct versions")
+        if refusal.get("reason_code") == "diverged_head_index_disk" and refusal_path not in diverged:
+            problems.append(f"{label}: divergent-version refusal lacks a staged-only version")
         if diverged and preview["availability"] == "available":
-            problems.append(f"{label}: three distinct versions require a path-specific refusal")
+            for path in sorted(diverged):
+                problems.append(f"{label}: staged-only version requires a path-specific refusal: {path}")
     return problems
 
 
 def preview_join_verdict(
-    request_value: dict[str, Any], preview_definition: str, preview_value: dict[str, Any]
+    request_value: dict[str, Any], preview_definition: str, preview_value: dict[str, Any],
+    confirmations: dict[str, str],
 ) -> tuple[str, str]:
     """Execute the exact request-to-preview revalidation join.
 
@@ -459,6 +485,11 @@ def preview_join_verdict(
             return ("substitution", "preview names a different worktree index")
         if {entry["path"] for entry in preview_value["selected_paths"]} != set(scope["paths"]):
             return ("substitution", "preview names a different path selection")
+        confirmed_preview = confirmations.get(scope.get("confirmation_ref"))
+        if confirmed_preview is None:
+            return ("guarded", "confirmation_required")
+        if confirmed_preview != preview_value["preview_id"]:
+            return ("substitution", "confirmation names a different preview_id")
     requested_at = _parse_utc(request_value.get("requested_at_utc"))
     expires_at = _parse_utc(preview_value.get("expires_at_utc"))
     if requested_at is None or expires_at is None:
@@ -480,7 +511,8 @@ def preview_join_verdict(
             return ("stale", "currentness reference moved since the preview was produced")
         if preview_value["availability"] == "refused":
             refusal = preview_value["refusal"]
-            return ("guarded", f"{refusal['reason_code']}: {refusal['path']}")
+            path = refusal.get("path")
+            return ("guarded", f"{refusal['reason_code']}: {path}" if path is not None else refusal["reason_code"])
     if command == "cmd.source_control.stash.apply":
         if preview_value.get("stash_exists") is not True:
             return ("stale", "preview reports the stash no longer exists")
@@ -783,6 +815,12 @@ def run_checks() -> dict[str, Any]:
     invalid = fixtures.get("invalid", [])
     by_name = {case["name"]: case for case in valid}
     report["counts"] = {"valid": len(valid), "invalid": len(invalid)}
+    if not EXPECTED_STOP_TRACKING_PREVIEWS.issubset(by_name):
+        problems.append("stop-tracking preview inventory is incomplete")
+    confirmations = fixtures.get("stop_tracking_confirmations", [])
+    confirmation_ids = {item["confirmation_ref"]: item["preview_id"] for item in confirmations}
+    if confirmation_ids != EXPECTED_STOP_TRACKING_CONFIRMATIONS or len(confirmation_ids) != len(confirmations):
+        problems.append("stop-tracking confirmation inventory mismatch")
 
     problems.extend(check_neutral_family_separation())
 
@@ -909,7 +947,7 @@ def run_checks() -> dict[str, Any]:
                 problems.append(f"join/{name}: counterfactual preview changed identity, masking the named join")
                 continue
         verdict, detail = preview_join_verdict(
-            request_case["value"], preview_case["definition"], preview_value
+            request_case["value"], preview_case["definition"], preview_value, confirmation_ids
         )
         expected = EXPECTED_JOIN_VERDICTS.get(name)
         if join.get("expect") != expected:

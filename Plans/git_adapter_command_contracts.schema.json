@@ -1980,8 +1980,7 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "reason_code",
-            "path"
+            "reason_code"
           ],
           "properties": {
             "reason_code": {
@@ -1998,6 +1997,31 @@
             },
             "path": {
               "$ref": "#/$defs/relative_repo_path"
+            }
+          },
+          "if": {
+            "properties": {
+              "reason_code": {
+                "enum": [
+                  "invalid_path",
+                  "file_safe_denied",
+                  "blocked_conflict",
+                  "diverged_head_index_disk"
+                ]
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          },
+          "else": {
+            "properties": {
+              "path": false
             }
           }
         }
@@ -2029,6 +2053,7 @@
       "x-puppet-master-assertions": [
         "The status projection produces the preview before dispatch. A change to any previewed fact requires a new preview_id.",
         "selected_paths contains one entry per exact path. A null blob OID denotes an absent version.",
+        "A selected index blob that matches neither HEAD nor disk requires refusal, including when one version is absent. A selected path without an index entry is unavailable.",
         "Human confirmation_ref resolves to consent for exactly the preview_id named by preview_ref.",
         "Dispatch checks the bound repository, worktree and its own index, exact path selection, expiry, revision fence, currentness, permission, FileSafe and selected path identities under the writer lease before effect."
       ]
