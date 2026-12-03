@@ -64303,8 +64303,8 @@ implementation_surfaces:
   - Plans/PRD_Builder.md
 node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 2 (Jared's words) and sections 4c, 4d, 10 and 12; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md (Part A and 'For the planning wizard flow'); SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 2 (Jared's words) and sections 4c, 4d, 10 and 12; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md (Part A and 'For the planning wizard flow'); SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer \"yes\" to option A); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
   - "/mnt/Cursor/share/puppet-master/2026-12-02-wizard-build-practices/HANDOFF.md (the Planning Wizard lead's handoff); SHA-256 731d1b600ce9f91f2d1d9e69957c6be162ab8afed71e8f97c31f098e1d1c4416"
   - "pm-mail 1202203047-01ef (pm7-build, 2026-12-02): the owner documents for the machinery"

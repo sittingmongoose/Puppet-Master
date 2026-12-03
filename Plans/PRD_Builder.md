@@ -2186,7 +2186,7 @@ implementation_surfaces: [Plans/PRD_Builder.md, Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
 preserved_exact_tokens:
   - "exact words"
 negative_constraints:

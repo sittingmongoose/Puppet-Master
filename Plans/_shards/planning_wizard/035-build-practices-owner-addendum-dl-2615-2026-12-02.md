@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5263-L6356
+Source lines: L5263-L6378
 
-Source SHA256: `87cba2e7e35e88de9b70a9b137db2840fc46237dea8024edee683eed72da1368`
+Source SHA256: `60dcf8d113eef0993665389d6346ac5db3a775dca0b334aad13eba9ffae3740b`
 
 ---
 
@@ -73,8 +73,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md, Plans/
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rules 1 and 8; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rules 1 and 8; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "Action:"
   - "Result:"
@@ -135,8 +135,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Plan_To_Node_Compilati
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A2 and A6; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 6; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A items A2 and A6; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 6; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "journey"
 negative_constraints:
@@ -204,8 +204,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Permissions_System.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 7; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 7; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "throwaway trial"
   - "safe_default_with_assumption"
@@ -257,7 +257,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
 preserved_exact_tokens:
   - "unsupported claim"
 negative_constraints:
@@ -328,7 +328,7 @@ unblocks: [PWIZ-123, PWIZ-124, PWIZ-125, PWIZ-128]
 acceptance_criteria:
   - "Each surface an acceptance item needs is recorded as passed with a current probe receipt and a current record of the driver's one-time proof, not yet available with a driver unit that every other check on it depends on and is accepted after, or unreachable with its reason; a view kept outside automation on purpose is checked at its permitted handoff and return; the Planning Wizard starts no probe that would change the user's project."
   - "A driver unit's own acceptance items cover starting the exact build on a throwaway profile, refusing a wrong target, one real user action, a fresh session doing one flow from one map entry, evidence kept after cleanup, and, where the project can run two copies, two runs that share no port, profile or data."
-  - "An acceptance item whose surface is unreachable is recorded as not run with no planned passing evidence; its work stays blocked, which is never a final state, until its surface becomes reachable and its check runs on the ordinary path, the work is cancelled and reported as cancelled, or, under an approved testing_policy_override naming the item, the rest of the work is done and the work is marked completed_with_approved_verification_exception under ATS-005; the item is never passed."
+  - "An acceptance item whose surface is unreachable is recorded as not run with no planned passing evidence; its work stays blocked, which is never a final state, until its surface becomes reachable and its check runs on the ordinary path, the work is cancelled and reported as cancelled, or, under an approved testing_policy_override naming the item, the rest of the work is done and the work is marked completed_with_approved_verification_exception under ATS-005; the not-run record is kept, the item is never passed under the exception or on cancellation, and after the surface becomes reachable only the item's own check result can show it working."
   - "A check through another surface never satisfies an item on a screen surface."
   - "The plan names the feature-map entry and driver command each touched feature adds or corrects, and names no map entry for an untouched flow."
 validation_surfaces:
@@ -340,8 +340,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 4; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A1; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 4; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "Test Harness Probe"
   - "testing_policy_override"
@@ -378,33 +378,37 @@ canonical_text: >-
 
   The plan names the walls that protect the parts that must stay fast. For each piece of saved or shared state, it
   names the one writer that owns it. Every other part reads the state and sends requests to the owner. The plan names
-  a shared place for things both sides of a wall use, including types. Both sides may import from that shared place.
-  Nothing may be imported across a wall, directly or through another file, "not even types", and a crossing fails the
-  build with a message naming where the thing belongs. Each wall's check ships with one example crossing that must
-  fail and one legal neighbour that must pass, and the plan names both. Where the product says heavy work runs away
-  from the part that draws, the plan names which actions must have their handlers run away from it. For each such
-  action, one check drives the action and observes where its handler ran: a handler placed on the drawing part on
-  purpose must fail it, and an allowed call across the wall must still pass. The plan calls for hot paths to be marked
-  in their file names, with a check that bans there the slow things the language lets it catch, such as a blocking
-  file read in a drawing path, and for strict compiler and type-checker settings. It applies the project's effective
-  comment rule from PWIZ-121, with the comment check on unless the user turned the rule off for the project.
+  a shared place that holds only the types and contracts both sides of a wall use and imports from neither side. Both
+  sides may import from that shared place, and an import into it from either side fails the build with a message
+  naming the right owner. Nothing may be imported across a wall, directly or through another file, "not even types",
+  and a crossing fails the build with a message naming where the thing belongs. Each wall's check ships with one
+  example crossing that must fail and one legal neighbour that must pass, and the plan names both. Where the product
+  says heavy work runs away from the part that draws, the plan names which actions must have their handlers run away
+  from it. For each such action, one check drives the action and observes where its handler ran: a handler placed on
+  the drawing part on purpose must fail it, and an allowed call across the wall must still pass. The plan calls for
+  hot paths to be marked in their file names, with a check that bans there the slow things the language lets it catch,
+  such as a blocking file read in a drawing path, and for strict compiler and type-checker settings. It applies the
+  project's effective comment rule from PWIZ-121, with the comment check on unless the user turned the rule off for
+  the project.
 
   Each unit of work names the place it owns: its feature folder where the layout applies, and otherwise the
   directories or files it changes or creates. Where the layout does not apply, the plan adds no folder for the
-  layout's sake. A unit that must cross a wall says so, and the plan records the decision and its reason. A new
-  product's first unit sets up the layout and, unless the user turned the comment rule off, the comment check. In an
-  existing product, the layout applies only to new features and features the work touches. Old code moves only in a
-  unit of its own, planned when a failing example shows why. A folder alone proves nothing about speed. Measure any
-  claim that something got faster as PWIZ-120 specifies. The gates for user projects in Plans/Progression_Gates.md own
-  the checks that enforce the walls. The Planning Wizard records the layout those checks enforce.
+  layout's sake. A unit that needs something across a wall says so and names its legal way: the shared place, or a
+  request at run time. A crossing is never an import, and the plan grants no exception to a wall. A new product's
+  first unit sets up the layout and, unless the user turned the comment rule off, the comment check. In an existing
+  product, the layout applies only to new features and features the work touches. Old code moves only in a unit of its
+  own, planned when a failing example shows why. A folder alone proves nothing about speed. Measure any claim that
+  something got faster as PWIZ-120 specifies. The gates for user projects in Plans/Progression_Gates.md own the checks
+  that enforce the walls. The Planning Wizard records the layout those checks enforce.
 gui_related: false
 gui_classification_reason: The layout is planning output shown in the existing plan review; the only user question uses the existing plain decision cards.
 depends_on: [DL-2615, PWIZ-008, PWIZ-115]
 unblocks: [PWIZ-121, PWIZ-122]
 acceptance_criteria:
   - "A plan for a product without more than one feature and a part that must stay fast records that the layout does not apply, with its reason, and plans no feature folders or walls."
-  - "Where the layout applies, the plan names each feature's folder and its registration, with a build failure and message for a missing piece or a name used twice where features are found by reserved file names, the walls and what they protect, one writer per piece of saved or shared state, the shared place for shared types, the hot paths with a check banning the slow things the language lets it catch there, strict compiler and type-checker settings and the project's effective comment rule."
+  - "Where the layout applies, the plan names each feature's folder and its registration, with a build failure and message for a missing piece or a name used twice where features are found by reserved file names, the walls and what they protect, one writer per piece of saved or shared state, the shared place, which holds only types and contracts and imports from neither side, the hot paths with a check banning the slow things the language lets it catch there, strict compiler and type-checker settings and the project's effective comment rule."
   - "Each wall in the plan names one crossing example that must fail and one legal neighbour that must pass, and each action whose handler must run away from the drawing part has a check that observes where its handler ran."
+  - "A unit that needs something across a wall names its legal way, the shared place or a request at run time; no import across a wall and no exception to a wall is planned."
   - "In an existing product the layout covers only new and touched features, and old code moves only in a unit of its own with a failing example."
   - "Every unit of work names the place it owns: its feature folder where the layout applies, otherwise the directories or files it changes or creates."
   - "The user is asked at most whether a named part must stay fast, and only when the evidence cannot tell; never about the layout."
@@ -417,8 +421,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A4; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 9; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A4; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 9; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "feature folder"
   - "not even types"
@@ -426,6 +430,7 @@ negative_constraints:
   - Do not plan feature folders or walls for a product the layout does not apply to.
   - Do not plan moving untouched old code into feature folders.
   - Do not ask the user a layout question.
+  - Do not plan an import across a wall or grant an exception to one.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 
@@ -444,24 +449,31 @@ canonical_text: >-
   markers for expected failures. A formatter switch such as // prettier-ignore is not a silencing switch.
 
   Before Approve And Build, the plan lists every silencing switch it requires, so each is in the ApprovedPlanPack. For
-  each switch, the list gives the check it silences, its unit of work, its file or path, the scope inside that file or
-  path, and why it is needed. A lint suppression is needed only where its rule is faulty, pedantic or style-only. The
-  list freezes with the ApprovedPlanPack and changes only in a successor version of the plan. A plan that requires no
-  switches records an empty list.
+  each switch, the list gives the line or setting, the check it silences, its unit of work, its file or path, the
+  scope inside that file or path, and why the silenced rule is wrong at that place. A switch of any kind is admissible
+  only where the rule it silences is faulty, pedantic or style-only at that place. The list freezes with the
+  ApprovedPlanPack and changes only in a successor version of the plan. A plan that requires no switches records an
+  empty list.
 
-  Each unit names the switches listed for its places. The gate fails a change that carries a switch its unit does not
-  name. If a builder asks for a switch during the build, the session that accepts checks under PWIZ-124 must approve
-  it. The builder cannot approve it alone. An approved switch is recorded with the unit, with its check and place. It
-  does not change the frozen list, and the feature's summary names it. The gates for user projects in
-  Plans/Progression_Gates.md own that gate. The planning run never plans a switch to make a planned check pass.
+  Each unit names the switches listed for its places. Naming a switch in the plan admits nothing by itself. Before the
+  build, the session that accepts checks under PWIZ-124, never the builder, approves a listed switch only when the
+  rule it silences is faulty, pedantic or style-only at that place. It refuses a switch that hides a real fault, such
+  as an unawaited save, and the code is fixed instead. The gate fails a change that carries a switch its unit does not
+  name or that was not approved. During the build, a builder adds a switch only when it sees no other way and names
+  the line, the check it silences and why. The same session must approve it by the same test, and the builder cannot
+  approve it alone. On a refusal the line comes out and the code is fixed. An approved switch is recorded with the
+  unit, with its check and place. It does not change the frozen list, and the feature's summary names it. The gates
+  for user projects in Plans/Progression_Gates.md own that gate. The planning run never plans a switch to make a
+  planned check pass.
 
   Before test receipts are accepted, a deterministic check, not a model, audits every change a builder makes against
   the frozen plan. A change fails the audit when it edits a protected test harness or test helper, weakens or skips an
-  assertion, turns off an error check, or adds a silencing switch, unless the frozen plan named that change before the
-  build with the check it affects and its place, or the session that accepts checks under PWIZ-124, never its builder,
-  accepted it during the build. A change that alters what an accepted check proves goes through that acceptance again.
-  The plan names the protected test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through.
-  The gates for user projects in Plans/Progression_Gates.md own this audit.
+  assertion, turns off an error check, or adds a silencing switch, unless the session that accepts checks under
+  PWIZ-124, never its builder, approved it: before the build for a change the frozen plan named with the check it
+  affects and its place, or during the build. A change the plan named but that session did not approve still fails. A
+  change that alters what an accepted check proves goes through that acceptance again. The plan names the protected
+  test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The gates for user projects
+  in Plans/Progression_Gates.md own this audit.
 
   For an existing project, the planning run records switches found during project discovery as existing and shows them
   in plan review. It does not remove them on a guess or count them as switches the plan requires.
@@ -470,9 +482,9 @@ gui_classification_reason: The switch list is planning output shown in the exist
 depends_on: [DL-2615, PWIZ-008, PWIZ-010, PWIZ-115]
 unblocks: [PWIZ-121, PWIZ-123]
 acceptance_criteria:
-  - "Every silencing switch the plan requires is listed before Approve And Build with the check it silences, its unit, file or path and scope, and its reason, and the list is frozen with the ApprovedPlanPack; a plan with none records an empty list."
-  - "Each unit of work names the switches the list gives for its places; the plan states that the gate fails a change carrying a switch its unit does not name, and that a switch asked for during the build is admitted only with the yes of the session that accepts checks, never by its builder alone."
-  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an unnamed edit to them, a weakened or skipped assertion, a disabled error check or an unnamed silencing switch, unless the frozen plan named it or the session that accepts checks accepted it."
+  - "Every silencing switch the plan requires is listed before Approve And Build with its line or setting, the check it silences, its unit, file or path and scope, and why the silenced rule is wrong at that place, and the list is frozen with the ApprovedPlanPack; a plan with none records an empty list."
+  - "Each unit of work names the switches the list gives for its places; the plan states that naming a switch admits nothing by itself, that the session that accepts checks approves a listed switch before the build only when the silenced rule is faulty, pedantic or style-only at that place and refuses one that hides a real fault, that the gate fails a change carrying a switch its unit does not name or that was not approved, and that a switch asked for during the build is admitted only with that session's yes by the same test, never by its builder alone."
+  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an edit to them, a weakened or skipped assertion, a disabled error check or a silencing switch, unless the session that accepts checks approved it, before the build for a change the frozen plan named or during the build."
   - "A formatter switch is not listed as a silencing switch, and switches already present in an existing project are recorded as existing and not counted as required by this plan."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -483,8 +495,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A7; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4c, the bullet on switches; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A7; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4c, the bullet on switches; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "silencing switch"
 negative_constraints:
@@ -559,8 +571,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 1; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A9; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 1; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "looks the same"
   - "BrowserRuntimeService"
@@ -586,22 +598,31 @@ canonical_text: >-
   owns how a compiled unit carries the rules.
 
   Code Puppet Master writes for the user's project carries no comments except five kept kinds. The first is a legal or
-  license header. The second explains behaviour that is hard to see from the code and that an external dependency,
-  platform, vendor or protocol forces on the project. Keep it only if the project cannot change that constraint and
-  the comment includes an http or https link to a source outside the repository. The third is a formatter switch such
-  as // prettier-ignore. A lint suppression is a silencing switch under PWIZ-119 and stays only when the silenced rule
-  is faulty, pedantic or style-only. The fourth is a doc comment defining a public API contract. Keep it only inside
-  the paths the project declares as its published API. The fifth links to an issue or RFC that explains a constraint
-  the code cannot express. Keep it only with that outside link. Drop a comment when it is unclear whether one of the
-  kept kinds applies.
+  license header, kept whole; a one-line copyright notice counts as one. The second explains behaviour that is hard to
+  see from the code and that an external dependency, platform, vendor or protocol forces on the project. Keep it only
+  if the project cannot change that constraint and the comment includes an http or https link to a source outside the
+  repository. Only the dependency's, platform's, vendor's or protocol's own page, an RFC, or an issue in someone
+  else's tracker counts as outside. A link to a file of the repository, or to the project's own issues or pull
+  requests, does not count, because a quirk tracked in the project's own tracker is the project's own code. The third
+  is a formatter switch such as // prettier-ignore. A lint suppression is a silencing switch under PWIZ-119 and stays
+  only when the silenced rule is faulty, pedantic or style-only there and it was approved as PWIZ-119 says. The fourth
+  is a doc comment defining a public API contract. Keep it only inside the paths the project declares as its published
+  API. The fifth links to an issue or RFC that explains a constraint the code cannot express. Keep it only with that
+  outside link. Of a comment kept for its link, only the sentence that carries the link stays, so the constraint and
+  its link are written as one sentence; a second sentence beside it is an ordinary comment. A surprise in the
+  project's own code is never a kept kind: the code changes until it needs no comment. Drop a comment when it is
+  unclear whether one of the kept kinds applies.
 
   These are not comments, so the rule leaves them in place: it keeps the first line that names the interpreter,
   switches for a linter, type checker, compiler or build, the marker on generated code, and a license header the
   license requires. It also leaves text the program prints, text inside strings, and settings and data files in place.
   A docstring counts as a comment unless the program prints it or it is one of the kept kinds. Third-party code and
   the output of a code generator are left alone. Put what a comment would have said into a name, a type, a test or a
-  check. When the user asks for existing comments to be removed, each rule a removed comment carried is listed and
-  stays open until it becomes a name, a type, a test or a check.
+  check. When the user asks for existing comments to be removed, an old comment about behaviour forced from outside
+  stays only if its outside link can be added and the constraint and its link written as one sentence. Each rule a
+  removed comment carried is listed and stays open until it becomes a name, a type, a test or a check. Such a cleanup
+  is done only when a listing of the whole tree shows nothing more to remove and no code file is left unchecked or
+  skipped. A file the comment check cannot read is reported as not checked, never as clean.
 
   The second rule covers documents. Create a README, notes, a summary, a design, a changelog or any other document
   file in the user's project only when it is a feature-map entry or driver file the unit adds or corrects under
@@ -642,8 +663,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Settings_System.md, Pl
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 and Jared's decision on card WF14; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, sections 2, 4c and 4d rule 11; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A11 and Jared's decision on card WF14; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, sections 2, 4c and 4d rule 11; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
   - "/mnt/Cursor/agent-reports/v1/writers/windows.workflow-talk/cards/windows.workflow-talk--WF14.json (withdrawn with Jared's answer); SHA-256 4f96a5ea8442fcab861406870e79e8319b43dfdb0efe69acb48c901d7eed0b7d"
 preserved_exact_tokens:
   - "kept kinds"
@@ -693,8 +714,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13 and 'What was left out, and why'; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 12, the research of 2026-12-02; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A13 and 'What was left out, and why'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 12, the research of 2026-12-02; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "cheapest proof"
 negative_constraints:
@@ -762,7 +783,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A, 'The six testing stages'; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A, 'The six testing stages'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
 preserved_exact_tokens:
   - "verification section"
   - "six testing stages"
@@ -809,7 +830,8 @@ canonical_text: >-
   proves is built. This includes the driver unit's own checks under PWIZ-117, which prove the driver inside that unit.
   On a surface that needs a driver unit, the checks of other units that use the driver, including a journey, are
   accepted after the driver unit has proved it. The recording recipe for screen work and any journey checks are
-  accepted with the other checks. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
+  accepted with the other checks. Before the build, the same session also approves or refuses each silencing switch
+  the plan lists, under PWIZ-119. Once a check is accepted, a builder cannot edit, replace or weaken it alone. A
   replacement, or any change that alters what an accepted check proves, including a change to a harness or helper it
   runs through, goes through the same acceptance.
 
@@ -848,7 +870,7 @@ acceptance_criteria:
   - "Every acceptance item records whether its behaviour changes or must stay the same and has exactly one check, which carries the item's id."
   - "For each acceptance item the plan records the check's id from the item's id, the surface the item's Action names, the inputs, the expected result from its Result and Second look, and the evidence the check must leave."
   - "The plan states that a changes item's check fails first on the unchanged build for the right reason, that on a new surface the driver unit comes first and every other check first shows the driver reaches the target, and that a stays-the-same item's check passes on the unchanged build and fails on a copy broken on purpose, before the change is built and both Result and Second look are verified."
-  - "The plan states the rules a check is accepted by before the unit it proves is built, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; a driver unit's own checks are accepted before that unit is built, and checks of other units that use its driver, including a journey, after that unit has proved it; recording recipes and journey checks are accepted with the others, and a replacement or any change to what an accepted check proves goes through the same acceptance."
+  - "The plan states the rules a check is accepted by before the unit it proves is built, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; a driver unit's own checks are accepted before that unit is built, and checks of other units that use its driver, including a journey, after that unit has proved it; recording recipes and journey checks are accepted with the others; the same session approves or refuses each listed silencing switch before the build; and a replacement or any change to what an accepted check proves goes through the same acceptance."
   - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes frame sheets of every frame; a view kept outside automation on purpose, such as a protected sign-in window, is never driven or filmed, and its handoff and return are filmed instead; a fresh session that did not build the unit runs the recipe unchanged, and a recipe that only films is refused."
   - "No item a user can see is planned with a check that only looks inside the code or uses a stand-in for the thing under test."
   - "A back-end item that promises saved state is checked by writing through the public API and reading the saved state back, and one that promises a result the product does not save is checked through that API."
@@ -861,9 +883,9 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rules 2, 3 and 6; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
-  - "/mnt/Cursor/share/t3-code/2026-12-02-build-practices-research/wording-2-cards.md, cards/plan-form.md and cards/acceptor.md; SHA-256 3ae65daeafb757d4b1c9b7ac2eeb0dd1b429676979a9513ff23774c05ff06df7"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A5; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rules 2, 3 and 6; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
+  - "/mnt/Cursor/share/t3-code/2026-12-02-build-practices-research/wording-2-cards.md, cards/plan-form.md, cards/check-rules.md, cards/layout.md and cards/acceptor.md; SHA-256 2d6f2ddd00c61b7665c455954168c3aa2b29f4d7e43d4397a17d08b82c603ae1"
 preserved_exact_tokens:
   - "copy broken on purpose"
   - "recording recipe"
@@ -919,8 +941,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md, 
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A6; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 6; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A6; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 6; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "independent replay"
   - "joined build"
@@ -977,8 +999,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Models_System.md, Plan
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 5; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A8; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 5; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "film frame"
   - "lines of the change"
@@ -1025,8 +1047,8 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Executor_Protocol.md, 
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A10; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
-  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.1, section 4d rule 10; SHA-256 f6b41ee5aca943f0d24e75ac447b4ccbbefd4f8c4669490157b78dc0296ade48"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A10; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.2, section 4d rule 10; SHA-256 f45ddef82d29dc2a7be63d2b1d27e3a1a0405229a1cb9c82e03c412f846932f5"
 preserved_exact_tokens:
   - "legal neighbour"
 negative_constraints:
@@ -1092,7 +1114,7 @@ implementation_surfaces: [Plans/Planning_Wizard.md, Plans/Automated_Testing_Syst
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
 preserved_exact_tokens:
   - "Skipped never counts as passed"
 negative_constraints:

@@ -166330,7 +166330,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T23:18:31Z",
+  "generated_at_utc": "2026-12-02T23:54:34Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -291241,8 +291241,8 @@
       "source_location": {
         "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It",
         "heading_level": 3,
-        "heading_line": 5686,
-        "line": 5688,
+        "heading_line": 5691,
+        "line": 5693,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291258,8 +291258,8 @@
       "source_location": {
         "heading": "PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default",
         "heading_level": 3,
-        "heading_line": 5751,
-        "line": 5753,
+        "heading_line": 5763,
+        "line": 5765,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291275,8 +291275,8 @@
       "source_location": {
         "heading": "PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage",
         "heading_level": 3,
-        "heading_line": 5828,
-        "line": 5830,
+        "heading_line": 5840,
+        "line": 5842,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291292,8 +291292,8 @@
       "source_location": {
         "heading": "PWIZ-122 - Heavy Practices Stay Off By Default",
         "heading_level": 3,
-        "heading_line": 5915,
-        "line": 5917,
+        "heading_line": 5936,
+        "line": 5938,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291309,8 +291309,8 @@
       "source_location": {
         "heading": "PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages",
         "heading_level": 3,
-        "heading_line": 5960,
-        "line": 5962,
+        "heading_line": 5981,
+        "line": 5983,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291326,8 +291326,8 @@
       "source_location": {
         "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
         "heading_level": 3,
-        "heading_line": 6029,
-        "line": 6031,
+        "heading_line": 6050,
+        "line": 6052,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291343,8 +291343,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 6133,
-        "line": 6135,
+        "heading_line": 6155,
+        "line": 6157,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291360,8 +291360,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6187,
-        "line": 6189,
+        "heading_line": 6209,
+        "line": 6211,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291377,8 +291377,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6245,
-        "line": 6247,
+        "heading_line": 6267,
+        "line": 6269,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -291394,8 +291394,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6292,
-        "line": 6294,
+        "heading_line": 6314,
+        "line": 6316,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",

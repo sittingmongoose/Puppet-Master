@@ -4,7 +4,7 @@ Source: `Plans/PRD_Builder.md`
 
 Source lines: L2146-L2199
 
-Source SHA256: `3a8c8783cc6034d2e54ba16b3433a441fe38eb9cc73b9ffe59ca025cfc00f0d3`
+Source SHA256: `92add25026ef5af0008896f388d59b2e6eb2dcab4f82d33595b6b478b09816cd`
 
 ---
 
@@ -51,7 +51,7 @@ implementation_surfaces: [Plans/PRD_Builder.md, Plans/Planning_Wizard.md]
 node_compile_hint: {mode: accepted_planning_only, create_worknodes: false, create_nodeseeds: false}
 source_lineage:
   - Plans/Decision_Log.md#DL-2615
-  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df"
+  - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
 preserved_exact_tokens:
   - "exact words"
 negative_constraints:
