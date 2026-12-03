@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T04:19:53Z",
+  "generated_at_utc": "2026-12-03T07:49:01Z",
   "gui_related_units": {
     "count": 3952,
     "units": [
@@ -47968,6 +47968,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Settings_System.md"
       },
       {
@@ -47996,6 +48000,30 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_install_completed.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_install_started.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_remove_completed.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_remove_started.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_update_completed.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_update_started.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/event_payload_run_started.schema.json"
       },
       {
@@ -48021,7 +48049,7 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 2469,
+        "count": 2568,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -48069,40 +48097,40 @@
             "exact_token": "branching.granularity"
           },
           {
-            "detail": "stale pin: Plans/Wiring_Matrix.md",
-            "exact_token": "btn.chat.new"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_granted.v1"
           },
           {
-            "detail": "stale pin: Plans/Wiring_Matrix.md",
-            "exact_token": "btn.github.connect"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_lost.v1"
           },
           {
-            "detail": "stale pin: Plans/Wiring_Matrix.md",
-            "exact_token": "btn.github.disconnect"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_renewed.v1"
           },
           {
-            "detail": "stale pin: Plans/Wiring_Matrix.md",
-            "exact_token": "btn.graph.retry"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_takeover_completed.v1"
           },
           {
-            "detail": "stale pin: Plans/Wiring_Matrix.md",
-            "exact_token": "btn.widget.add"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_takeover_requested.v1"
           },
           {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "bundle_note_created_checkpoint.v1"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.handoff_history.session_interrupted.v1"
           },
           {
-            "detail": "stale pin: Plans/FinalGUISpec.md",
-            "exact_token": "bundle_note_status_changed_checkpoint.v1"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.handoff_history.session_reconstructed_on_host.v1"
           },
           {
-            "detail": "stale pin: Plans/Automated_Testing_System.md",
-            "exact_token": "canonical_uint_json.v1"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.document_generation_changed.v1"
           },
           {
-            "detail": "stale pin: Plans/Wiring_Matrix.md",
-            "exact_token": "catalog.browser_open_devtools"
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.navigation_generation_changed.v1"
           }
         ]
       },
