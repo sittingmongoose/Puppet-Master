@@ -1484,7 +1484,7 @@
       "definition": "stop_tracking_managed_plans_result",
       "value": {
         "command_id": "cmd.source_control.stop_tracking_managed_plans",
-        "workspace_id": "git-worktree:alpha-planning",
+        "workspace_id": "git-worktree:alpha-diverged",
         "outcome": "refused",
         "operation_receipt_ref": "receipt:stop-tracking:004",
         "return_context": {
@@ -1499,6 +1499,109 @@
         "completed_at_utc": "2026-09-27T00:00:01Z",
         "reason_code": "diverged_head_index_disk",
         "refused_path": ".puppet-master/project/plan.md"
+      }
+    },
+    {
+      "name": "result_stop_tracking_succeeded",
+      "definition": "stop_tracking_managed_plans_result",
+      "value": {
+        "command_id": "cmd.source_control.stop_tracking_managed_plans",
+        "workspace_id": "git-worktree:alpha-planning",
+        "outcome": "succeeded",
+        "operation_receipt_ref": "receipt:stop-tracking:005",
+        "preview_ref": "preview:stop-tracking:5",
+        "head_oid": "1111111111111111111111111111111111111111",
+        "post_index_generation": 9,
+        "removed_paths": [
+          ".puppet-master/project/plan.md"
+        ],
+        "removed_entries": [
+          {
+            "path": ".puppet-master/project/plan.md",
+            "prior_blob_oid": "3333333333333333333333333333333333333333"
+          }
+        ],
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-09-27T00:00:02Z"
+      }
+    },
+    {
+      "name": "preview_stop_tracking_unrelated_plan",
+      "definition": "stop_tracking_managed_plans_preview",
+      "value": {
+        "schema_id": "pm.git_adapter.stop_tracking_managed_plans_preview.v1",
+        "preview_id": "preview:stop-tracking:13",
+        "repo_id": "repo:alpha",
+        "workspace_id": "git-worktree:alpha-unrelated",
+        "scm_backend": "git",
+        "expected_git_state": {
+          "kind": "git",
+          "object_format": "sha1",
+          "head_oid": "1111111111111111111111111111111111111111",
+          "index_generation": 8,
+          "config_generation": 3
+        },
+        "currentness_generation": 15,
+        "currentness_ref": "currentness:git:alpha:15",
+        "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "produced_at_utc": "2026-09-26T23:55:00Z",
+        "expires_at_utc": "2026-09-27T01:00:00Z",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "index_identity_ref": "git-index:alpha-unrelated",
+        "selected_paths": [
+          {
+            "path": ".puppet-master/plans/roadmap.md",
+            "head_blob_oid": "7777777777777777777777777777777777777777",
+            "index_blob_oid": "7777777777777777777777777777777777777777",
+            "disk_identity": {
+              "identity_ref": "disk:alpha-planning:roadmap:1",
+              "blob_oid": "7777777777777777777777777777777777777777"
+            }
+          }
+        ],
+        "availability": "available"
+      }
+    },
+    {
+      "name": "result_stop_tracking_unrelated_succeeded",
+      "definition": "stop_tracking_managed_plans_result",
+      "value": {
+        "command_id": "cmd.source_control.stop_tracking_managed_plans",
+        "workspace_id": "git-worktree:alpha-unrelated",
+        "outcome": "succeeded",
+        "operation_receipt_ref": "receipt:stop-tracking:006",
+        "preview_ref": "preview:stop-tracking:13",
+        "head_oid": "1111111111111111111111111111111111111111",
+        "post_index_generation": 9,
+        "removed_paths": [
+          ".puppet-master/plans/roadmap.md"
+        ],
+        "removed_entries": [
+          {
+            "path": ".puppet-master/plans/roadmap.md",
+            "prior_blob_oid": "7777777777777777777777777777777777777777"
+          }
+        ],
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:002",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-09-27T00:00:03Z"
       }
     },
     {
@@ -2365,8 +2468,54 @@
       "boundary_kind": "push",
       "kind": "GitRemotePublicationResultV2",
       "value": {
+        "schema_id": "pm.automation_action_receipt.v1",
+        "schema_version": "1.0.0",
+        "operation_id": "receipt:standalone_push",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "authority": {
+          "authority_kind": "human",
+          "human_confirmed": true,
+          "decision": {
+            "schema_id": "pm.permissions.decision.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "permissions:owner:1",
+            "source_ref": "permission:receipt:standalone_push",
+            "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "revision": 1,
+            "generation": 1
+          },
+          "person_id": "person:jared",
+          "target_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "target": {
+          "resource_kind": "repository",
+          "provider_ref": "provider:github:1",
+          "account_ref": "account:github:alpha",
+          "resource_id": "repo:alpha",
+          "resource_uid": "repo-uid:alpha",
+          "generation": 7,
+          "operations": [
+            "push"
+          ],
+          "created_by_grant_ref": null,
+          "created_receipt_ref": null
+        },
+        "target_before_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "target_after_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "owner_receipt_ref": "owner-receipt:standalone_push",
         "outcome": "succeeded",
-        "operation_id": "receipt:standalone_push"
+        "safe_undo_ref": null,
+        "compensation_ref": null,
+        "occurred_at_utc": "2026-09-27T00:05:00Z"
       }
     },
     {
@@ -2374,8 +2523,54 @@
       "boundary_kind": "push",
       "kind": "GitRemotePublicationResultV2",
       "value": {
+        "schema_id": "pm.automation_action_receipt.v1",
+        "schema_version": "1.0.0",
+        "operation_id": "receipt:standalone_push_blocked",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "authority": {
+          "authority_kind": "human",
+          "human_confirmed": true,
+          "decision": {
+            "schema_id": "pm.permissions.decision.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "permissions:owner:1",
+            "source_ref": "permission:receipt:standalone_push_blocked",
+            "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "revision": 1,
+            "generation": 1
+          },
+          "person_id": "person:jared",
+          "target_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "target": {
+          "resource_kind": "repository",
+          "provider_ref": "provider:github:1",
+          "account_ref": "account:github:alpha",
+          "resource_id": "repo:alpha",
+          "resource_uid": "repo-uid:alpha",
+          "generation": 7,
+          "operations": [
+            "push"
+          ],
+          "created_by_grant_ref": null,
+          "created_receipt_ref": null
+        },
+        "target_before_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "target_after_sha256": null,
+        "owner_receipt_ref": "owner-receipt:standalone_push_blocked",
         "outcome": "blocked",
-        "operation_id": "receipt:standalone_push_blocked"
+        "safe_undo_ref": null,
+        "compensation_ref": null,
+        "occurred_at_utc": "2026-09-27T00:05:00Z"
       }
     },
     {
@@ -2384,7 +2579,6 @@
       "kind": "ChatWorktreeMergeResultV1",
       "value": {
         "merge_ref": "merge:assistant:squash",
-        "result_commit_sha": "2222222222222222222222222222222222222222",
         "receipt_ref": "receipt:assistant_squash"
       }
     },
@@ -2394,7 +2588,6 @@
       "kind": "ChatWorktreeMergeResultV1",
       "value": {
         "merge_ref": "merge:assistant:merge",
-        "result_commit_sha": "2222222222222222222222222222222222222222",
         "receipt_ref": "receipt:assistant_merge_commit"
       }
     },
@@ -2404,7 +2597,6 @@
       "kind": "ChatWorktreeMergeResultV1",
       "value": {
         "merge_ref": "merge:assistant:rebase",
-        "result_commit_sha": "2222222222222222222222222222222222222222",
         "receipt_ref": "receipt:assistant_rebase_ff"
       }
     },
@@ -2413,8 +2605,6 @@
       "boundary_kind": "project_worktree_merge",
       "kind": "WorktreeMergeResultV1",
       "value": {
-        "status": "succeeded",
-        "commit_oid": "2222222222222222222222222222222222222222",
         "receipt_ref": "receipt:project_worktree_merge"
       }
     },
@@ -2459,10 +2649,56 @@
     {
       "name": "assistant_pr_auto_push",
       "boundary_kind": "push",
-      "kind": "ChatWorktreePrResultV1",
+      "kind": "GitRemotePublicationResultV2",
       "value": {
-        "status": "succeeded",
-        "receipt_ref": "receipt:assistant_pr_auto_push"
+        "schema_id": "pm.automation_action_receipt.v1",
+        "schema_version": "1.0.0",
+        "operation_id": "receipt:assistant_pr_auto_push",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "authority": {
+          "authority_kind": "human",
+          "human_confirmed": true,
+          "decision": {
+            "schema_id": "pm.permissions.decision.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "permissions:owner:1",
+            "source_ref": "permission:receipt:assistant_pr_auto_push",
+            "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "revision": 1,
+            "generation": 1
+          },
+          "person_id": "person:jared",
+          "target_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "target": {
+          "resource_kind": "repository",
+          "provider_ref": "provider:github:1",
+          "account_ref": "account:github:alpha",
+          "resource_id": "repo:alpha",
+          "resource_uid": "repo-uid:alpha",
+          "generation": 7,
+          "operations": [
+            "push"
+          ],
+          "created_by_grant_ref": null,
+          "created_receipt_ref": null
+        },
+        "target_before_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "target_after_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "owner_receipt_ref": "owner-receipt:assistant_pr_auto_push",
+        "outcome": "succeeded",
+        "safe_undo_ref": null,
+        "compensation_ref": null,
+        "occurred_at_utc": "2026-09-27T00:05:00Z"
       }
     },
     {
@@ -2470,7 +2706,6 @@
       "boundary_kind": "pr_create_or_update",
       "kind": "ChatWorktreePrResultV1",
       "value": {
-        "status": "succeeded",
         "pr_ref": "pr:assistant:42",
         "receipt_ref": "receipt:assistant_pr_create"
       }
@@ -2495,23 +2730,137 @@
       }
     },
     {
+      "name": "forge_review_merge_admitted",
+      "boundary_kind": "forge_review_merge",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.merge",
+        "outcome": "succeeded",
+        "owner_result_ref": "forge:review-merge:16",
+        "owner_result_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "owner_receipt_ref": "forge:receipt:merge:16",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:16",
+        "operation_id": "receipt:forge_review_merge_admitted"
+      },
+      "forge_merge_request_ref": "request:forge_review_merge_admitted"
+    },
+    {
+      "name": "forge_review_merge_blocked",
+      "boundary_kind": "forge_review_merge",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.merge",
+        "outcome": "refused",
+        "owner_result_ref": null,
+        "owner_result_sha256": null,
+        "owner_receipt_ref": "forge:receipt:merge:17",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:17",
+        "operation_id": "receipt:forge_review_merge_blocked"
+      }
+    },
+    {
+      "name": "forge_review_merge_refused_unpinned_head",
+      "boundary_kind": "forge_review_merge",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.merge",
+        "outcome": "refused",
+        "owner_result_ref": null,
+        "owner_result_sha256": null,
+        "owner_receipt_ref": "forge:receipt:merge:18",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:18",
+        "operation_id": "receipt:forge_review_merge_refused_unpinned_head"
+      }
+    },
+    {
       "name": "standalone_commit",
       "boundary_kind": "pm_commit",
-      "kind": "git_commit_dispatch_receipt",
+      "kind": "source_control_operation_receipt",
       "value": {
+        "schema_id": "pm.source_control.operation_receipt.v1",
+        "receipt_id": "receipt:standalone_commit",
+        "command_instance_id": "cmd-inst:git:commit:1",
+        "operation_id": "op:git:commit:1",
         "outcome": "succeeded",
-        "commit_oid": "2222222222222222222222222222222222222222",
-        "receipt_id": "receipt:standalone_commit"
+        "scm_backend": "git",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "before_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "1111111111111111111111111111111111111111",
+          "ref_name": "refs/heads/feature/package",
+          "index_generation": 8
+        },
+        "after_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "2222222222222222222222222222222222222222",
+          "ref_name": "refs/heads/feature/package",
+          "index_generation": 9
+        },
+        "writer_lease_ref": "lease:writer:13",
+        "credential_lease_ref": null,
+        "observable_work_id": null,
+        "event_refs": [],
+        "completed_at_utc": "2026-09-27T00:05:00Z",
+        "degradation": {
+          "state": "none",
+          "reason_codes": [],
+          "allowed_action_ids": []
+        }
       }
     },
     {
       "name": "reviewed_removal_commit",
       "boundary_kind": "pm_commit",
-      "kind": "git_commit_dispatch_receipt",
+      "kind": "source_control_operation_receipt",
       "value": {
+        "schema_id": "pm.source_control.operation_receipt.v1",
+        "receipt_id": "receipt:reviewed_removal_commit",
+        "command_instance_id": "cmd-inst:git:commit:2",
+        "operation_id": "op:git:commit:2",
         "outcome": "succeeded",
-        "commit_oid": "5555555555555555555555555555555555555555",
-        "receipt_id": "receipt:reviewed_removal_commit"
+        "scm_backend": "git",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "before_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "1111111111111111111111111111111111111111",
+          "ref_name": "refs/heads/feature/package",
+          "index_generation": 9
+        },
+        "after_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "5555555555555555555555555555555555555555",
+          "ref_name": "refs/heads/feature/package",
+          "index_generation": 10
+        },
+        "writer_lease_ref": "lease:writer:13",
+        "credential_lease_ref": null,
+        "observable_work_id": null,
+        "event_refs": [],
+        "completed_at_utc": "2026-09-27T00:05:00Z",
+        "degradation": {
+          "state": "none",
+          "reason_codes": [],
+          "allowed_action_ids": []
+        }
       }
     },
     {
@@ -2519,8 +2868,54 @@
       "boundary_kind": "push",
       "kind": "GitRemotePublicationResultV2",
       "value": {
+        "schema_id": "pm.automation_action_receipt.v1",
+        "schema_version": "1.0.0",
+        "operation_id": "receipt:reviewed_removal_push",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "authority": {
+          "authority_kind": "human",
+          "human_confirmed": true,
+          "decision": {
+            "schema_id": "pm.permissions.decision.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "permissions:owner:1",
+            "source_ref": "permission:receipt:reviewed_removal_push",
+            "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "revision": 1,
+            "generation": 1
+          },
+          "person_id": "person:jared",
+          "target_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "target": {
+          "resource_kind": "repository",
+          "provider_ref": "provider:github:1",
+          "account_ref": "account:github:alpha",
+          "resource_id": "repo:alpha",
+          "resource_uid": "repo-uid:alpha",
+          "generation": 7,
+          "operations": [
+            "push"
+          ],
+          "created_by_grant_ref": null,
+          "created_receipt_ref": null
+        },
+        "target_before_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "target_after_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+        "owner_receipt_ref": "owner-receipt:reviewed_removal_push",
         "outcome": "succeeded",
-        "operation_id": "receipt:reviewed_removal_push"
+        "safe_undo_ref": null,
+        "compensation_ref": null,
+        "occurred_at_utc": "2026-09-27T00:05:00Z"
       }
     },
     {
@@ -2528,8 +2923,54 @@
       "boundary_kind": "push",
       "kind": "GitRemotePublicationResultV2",
       "value": {
+        "schema_id": "pm.automation_action_receipt.v1",
+        "schema_version": "1.0.0",
+        "operation_id": "receipt:existing_branch_interview_shard",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "authority": {
+          "authority_kind": "human",
+          "human_confirmed": true,
+          "decision": {
+            "schema_id": "pm.permissions.decision.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "permissions:owner:1",
+            "source_ref": "permission:receipt:existing_branch_interview_shard",
+            "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "revision": 1,
+            "generation": 1
+          },
+          "person_id": "person:jared",
+          "target_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "target": {
+          "resource_kind": "repository",
+          "provider_ref": "provider:github:1",
+          "account_ref": "account:github:alpha",
+          "resource_id": "repo:alpha",
+          "resource_uid": "repo-uid:alpha",
+          "generation": 7,
+          "operations": [
+            "push"
+          ],
+          "created_by_grant_ref": null,
+          "created_receipt_ref": null
+        },
+        "target_before_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "target_after_sha256": null,
+        "owner_receipt_ref": "owner-receipt:existing_branch_interview_shard",
         "outcome": "blocked",
-        "operation_id": "receipt:existing_branch_interview_shard"
+        "safe_undo_ref": null,
+        "compensation_ref": null,
+        "occurred_at_utc": "2026-09-27T00:05:00Z"
       },
       "packaged_path_inspection": {
         "managed_logical_paths": [
@@ -2919,7 +3360,7 @@
       "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
       "boundary_kind": "push",
       "boundary_result": {
-        "kind": "ChatWorktreePrResultV1",
+        "kind": "GitRemotePublicationResultV2",
         "id": "receipt:assistant_pr_auto_push"
       },
       "target_ref": "refs/heads/feature/package",
@@ -2981,11 +3422,81 @@
       "outcome": "admitted"
     },
     {
+      "record_id": "forge_review_merge_admitted",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "forge_review_merge",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_merge_admitted"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "forge_review_merge_blocked",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "forge_review_merge",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_merge_blocked"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "unanswered",
+      "outcome": "blocked",
+      "reason": "carried_managed_path_requires_decision"
+    },
+    {
+      "record_id": "forge_review_merge_refused_unpinned_head",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "forge_review_merge",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_merge_refused_unpinned_head"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "unanswered",
+      "outcome": "refused",
+      "reason": "provider_expected_head_guard_unavailable"
+    },
+    {
       "record_id": "standalone_commit",
       "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
       "boundary_kind": "pm_commit",
       "boundary_result": {
-        "kind": "git_commit_dispatch_receipt",
+        "kind": "source_control_operation_receipt",
         "id": "receipt:standalone_commit"
       },
       "target_ref": "refs/heads/feature/package",
@@ -3006,7 +3517,7 @@
       "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
       "boundary_kind": "pm_commit",
       "boundary_result": {
-        "kind": "git_commit_dispatch_receipt",
+        "kind": "source_control_operation_receipt",
         "id": "receipt:reviewed_removal_commit"
       },
       "target_ref": "refs/heads/feature/package",
@@ -3023,11 +3534,11 @@
       ],
       "decision": "reviewed_tracking_removal",
       "outcome": "tracking_removal_published",
-      "consent_ref": "receipt:stop-tracking:reviewed",
+      "consent_ref": "receipt:stop-tracking:005",
       "tracking_removals": [
         {
           "path": ".puppet-master/project/plan.md",
-          "prior_blob_oid": "4444444444444444444444444444444444444444",
+          "prior_blob_oid": "3333333333333333333333333333333333333333",
           "change": "deleted"
         }
       ]
@@ -3055,11 +3566,11 @@
       ],
       "decision": "reviewed_tracking_removal",
       "outcome": "tracking_removal_published",
-      "consent_ref": "receipt:stop-tracking:reviewed",
+      "consent_ref": "receipt:stop-tracking:005",
       "tracking_removals": [
         {
           "path": ".puppet-master/project/plan.md",
-          "prior_blob_oid": "4444444444444444444444444444444444444444",
+          "prior_blob_oid": "3333333333333333333333333333333333333333",
           "change": "deleted"
         }
       ]
@@ -3278,18 +3789,252 @@
           }
         }
       }
-    }
-  ],
-  "reviewed_tracking_removal_receipts": [
+    },
     {
-      "receipt_ref": "receipt:stop-tracking:reviewed",
-      "path": ".puppet-master/project/plan.md",
-      "prior_blob_oid": "4444444444444444444444444444444444444444",
-      "target_ref": "refs/heads/feature/package",
-      "outgoing_range": {
-        "kind": "outgoing_range",
-        "base_oid": "1111111111111111111111111111111111111111",
-        "head_oid": "5555555555555555555555555555555555555555"
+      "name": "forge_merge_admitted_with_carried_paths",
+      "boundary": "forge_review_merge_admitted",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "carried_paths": [
+            ".puppet-master/project/plan.md"
+          ]
+        }
+      }
+    },
+    {
+      "name": "forge_merge_bound_as_pr_create",
+      "boundary": "forge_review_merge_admitted",
+      "expect": "result_command_does_not_match_boundary_kind",
+      "boundary_patch": {
+        "patch": {
+          "boundary_kind": "pr_create_or_update"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_kind": "pr_create_or_update"
+        }
+      }
+    },
+    {
+      "name": "removal_commit_missing_stop_tracking_result",
+      "boundary": "reviewed_removal_commit",
+      "expect": "tracking_removal_receipt_unresolved",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:missing"
+        }
+      }
+    },
+    {
+      "name": "removal_push_missing_stop_tracking_result",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_unresolved",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:missing"
+        }
+      }
+    },
+    {
+      "name": "removal_commit_unrelated_stop_tracking_result",
+      "boundary": "reviewed_removal_commit",
+      "expect": "tracking_removal_receipt_mismatch",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:006"
+        }
+      }
+    },
+    {
+      "name": "removal_push_unrelated_stop_tracking_result",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_mismatch",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:006"
+        }
+      }
+    },
+    {
+      "name": "removal_commit_refused_stop_tracking_result",
+      "boundary": "reviewed_removal_commit",
+      "expect": "tracking_removal_receipt_not_completed",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:004"
+        }
+      }
+    },
+    {
+      "name": "removal_push_refused_stop_tracking_result",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_not_completed",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:004"
+        }
+      }
+    },
+    {
+      "name": "assistant_merge_foreign_field",
+      "boundary": "assistant_squash",
+      "expect": "invalid_boundary_result_shape",
+      "receipt": {
+        "patch": {
+          "result_commit_sha": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "worktree_merge_foreign_field",
+      "boundary": "project_worktree_merge",
+      "expect": "invalid_boundary_result_shape",
+      "receipt": {
+        "patch": {
+          "status": "succeeded"
+        }
+      }
+    },
+    {
+      "name": "assistant_pr_foreign_field",
+      "boundary": "assistant_pr_create",
+      "expect": "invalid_boundary_result_shape",
+      "receipt": {
+        "patch": {
+          "status": "succeeded"
+        }
+      }
+    },
+    {
+      "name": "standalone_push_missing_required_property",
+      "boundary": "standalone_push",
+      "expect": "invalid_boundary_result_shape",
+      "receipt": {
+        "remove": [
+          "authority"
+        ]
+      }
+    },
+    {
+      "name": "assistant_merge_unresolved_merge_ref",
+      "boundary": "assistant_squash",
+      "expect": "referenced_record_unresolved",
+      "receipt": {
+        "patch": {
+          "merge_ref": "merge:assistant:missing"
+        }
+      }
+    },
+    {
+      "name": "worktree_merge_unresolved_receipt_ref",
+      "boundary": "project_worktree_merge",
+      "expect": "referenced_record_unresolved",
+      "receipt": {
+        "patch": {
+          "receipt_ref": "receipt:project_worktree_merge:missing"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_result.id": "receipt:project_worktree_merge:missing"
+        }
+      }
+    },
+    {
+      "name": "assistant_pr_unresolved_receipt_ref",
+      "boundary": "assistant_pr_create",
+      "expect": "referenced_record_unresolved",
+      "receipt": {
+        "patch": {
+          "receipt_ref": "receipt:assistant_pr_create:missing"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_result.id": "receipt:assistant_pr_create:missing"
+        }
+      }
+    },
+    {
+      "name": "worktree_merge_denied_receipt_with_admitted_record",
+      "boundary": "project_worktree_merge",
+      "expect": "result_status_conflicts_with_admission",
+      "receipt": {
+        "patch": {
+          "receipt_ref": "receipt:project_worktree_merge_blocked"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_result.id": "receipt:project_worktree_merge_blocked"
+        }
+      }
+    },
+    {
+      "name": "assistant_merge_failed_payload_with_admitted_record",
+      "boundary": "assistant_merge_commit",
+      "expect": "result_status_conflicts_with_admission",
+      "receipt": {
+        "patch": {
+          "merge_ref": "merge:assistant:failed"
+        }
+      }
+    },
+    {
+      "name": "assistant_pr_failed_receipt_with_admitted_record",
+      "boundary": "assistant_pr_create",
+      "expect": "result_status_conflicts_with_admission",
+      "receipt": {
+        "patch": {
+          "receipt_ref": "receipt:assistant_pr_failed",
+          "pr_ref": "pr:assistant:failed"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_result.id": "receipt:assistant_pr_failed"
+        }
+      }
+    },
+    {
+      "name": "assistant_auto_push_and_pr_same_record",
+      "boundary": "assistant_pr_auto_push",
+      "pair_boundary": "assistant_pr_create",
+      "pair_boundary_patch": {
+        "patch": {
+          "boundary_kind": "push",
+          "kind": "GitRemotePublicationResultV2"
+        }
+      },
+      "pair_receipt_from_boundary": "assistant_pr_auto_push",
+      "expect": "shared_admission_record_across_boundaries"
+    },
+    {
+      "name": "assistant_pr_bound_as_push_rejected",
+      "boundary": "assistant_pr_create",
+      "expect": "invalid_admission_shape",
+      "boundary_patch": {
+        "patch": {
+          "boundary_kind": "push"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_kind": "push"
+        }
+      }
+    },
+    {
+      "name": "forge_merge_wrong_expected_head",
+      "boundary": "forge_review_merge_admitted",
+      "expect": "forge_merge_expected_head_mismatch",
+      "referenced_record": {
+        "ref": "request:forge_review_merge_admitted",
+        "patch": {
+          "confirmation.expected_revision_ref": "git-oid:9999999999999999999999999999999999999999"
+        }
       }
     }
   ],
@@ -3301,6 +4046,641 @@
     {
       "confirmation_ref": "confirmation:stop-tracking:6",
       "preview_id": "preview:stop-tracking:6"
+    }
+  ],
+  "admission_referenced_records": [
+    {
+      "ref": "receipt:project_worktree_merge",
+      "owner_kind": "source_control_operation_receipt",
+      "value": {
+        "schema_id": "pm.source_control.operation_receipt.v1",
+        "receipt_id": "receipt:project_worktree_merge",
+        "command_instance_id": "cmd-inst:git:worktree-merge:1",
+        "operation_id": "op:git:worktree-merge:1",
+        "outcome": "succeeded",
+        "scm_backend": "git",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "before_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "1111111111111111111111111111111111111111",
+          "ref_name": "refs/heads/main",
+          "index_generation": 8
+        },
+        "after_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "2222222222222222222222222222222222222222",
+          "ref_name": "refs/heads/main",
+          "index_generation": 9
+        },
+        "writer_lease_ref": "lease:writer:13",
+        "credential_lease_ref": null,
+        "observable_work_id": null,
+        "event_refs": [],
+        "completed_at_utc": "2026-09-27T00:05:00Z",
+        "degradation": {
+          "state": "none",
+          "reason_codes": [],
+          "allowed_action_ids": []
+        }
+      }
+    },
+    {
+      "ref": "receipt:project_worktree_merge_blocked",
+      "owner_kind": "source_control_operation_receipt",
+      "value": {
+        "schema_id": "pm.source_control.operation_receipt.v1",
+        "receipt_id": "receipt:project_worktree_merge_blocked",
+        "command_instance_id": "cmd-inst:git:worktree-merge:2",
+        "operation_id": "op:git:worktree-merge:2",
+        "outcome": "blocked",
+        "scm_backend": "git",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "before_revision": {
+          "kind": "git",
+          "object_format": "sha1",
+          "commit_oid": "1111111111111111111111111111111111111111",
+          "ref_name": "refs/heads/main",
+          "index_generation": 8
+        },
+        "after_revision": null,
+        "writer_lease_ref": "lease:writer:13",
+        "credential_lease_ref": null,
+        "observable_work_id": null,
+        "event_refs": [],
+        "completed_at_utc": "2026-09-27T00:05:00Z",
+        "degradation": {
+          "state": "none",
+          "reason_codes": [],
+          "allowed_action_ids": []
+        }
+      }
+    },
+    {
+      "ref": "receipt:assistant_squash",
+      "owner_kind": "ui_command_response",
+      "value": {
+        "schema_id": "pm.ui_command_response.v2",
+        "schema_version": "2.0.0",
+        "dispatch_id": "dispatch:assistant_squash",
+        "request_ref": "request:assistant_squash",
+        "command_id": "cmd.chat.worktree.merge",
+        "command_instance_id": "cmd-inst:assistant_squash",
+        "response_kind": "owner_operation",
+        "ack_status": "accepted",
+        "result_status": "succeeded",
+        "error": null,
+        "event_refs": [],
+        "receipt_ref": "receipt:assistant_squash",
+        "operation_id": "op:assistant_squash",
+        "owner_identity": {
+          "scope_kind": "project",
+          "operation_id": "op:assistant_squash",
+          "operation_generation": 1,
+          "attempt_id": null,
+          "command_instance_id": "cmd-inst:assistant_squash",
+          "server_id": "server:home:1",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "goal_id": null,
+          "execution_host_id": "host:linux:1",
+          "execution_environment_id": "environment:native:1",
+          "source_location_id": "source:alpha-planning",
+          "topology_generation": 4
+        },
+        "command_outcome_ref": "outcome:assistant_squash",
+        "owner_result_ref": "merge:assistant:squash",
+        "owner_result_schema_ref": {
+          "path": "Plans/application_workflow_contracts.schema.json",
+          "json_pointer": "#/$defs/ChatOwnerCommandResultV2",
+          "schema_id": "pm.application_workflow.chat_owner_command_result.v2"
+        },
+        "replayed": false,
+        "original_dispatch_id": null,
+        "ts": "2026-09-27T00:05:00Z"
+      }
+    },
+    {
+      "ref": "merge:assistant:squash",
+      "owner_kind": "chat_thread_worktree_merged",
+      "value": {
+        "schema_id": "pm.dch_event.chat_thread_worktree_merged.project.v1",
+        "schema_version": "1.0.0",
+        "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "operation_id": "op:assistant_squash",
+        "actor_ref": "pmref:actor:human:1",
+        "ts": "2026-09-27T00:05:00Z",
+        "computer_id": "host:linux:1",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "worktree_id": "git-worktree:alpha-planning",
+        "branch_name": "assistant/package",
+        "target_branch": "main",
+        "strategy": "squash",
+        "result_commit_sha": "2222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "ref": "receipt:assistant_merge_commit",
+      "owner_kind": "ui_command_response",
+      "value": {
+        "schema_id": "pm.ui_command_response.v2",
+        "schema_version": "2.0.0",
+        "dispatch_id": "dispatch:assistant_merge_commit",
+        "request_ref": "request:assistant_merge_commit",
+        "command_id": "cmd.chat.worktree.merge",
+        "command_instance_id": "cmd-inst:assistant_merge_commit",
+        "response_kind": "owner_operation",
+        "ack_status": "accepted",
+        "result_status": "succeeded",
+        "error": null,
+        "event_refs": [],
+        "receipt_ref": "receipt:assistant_merge_commit",
+        "operation_id": "op:assistant_merge_commit",
+        "owner_identity": {
+          "scope_kind": "project",
+          "operation_id": "op:assistant_merge_commit",
+          "operation_generation": 1,
+          "attempt_id": null,
+          "command_instance_id": "cmd-inst:assistant_merge_commit",
+          "server_id": "server:home:1",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "goal_id": null,
+          "execution_host_id": "host:linux:1",
+          "execution_environment_id": "environment:native:1",
+          "source_location_id": "source:alpha-planning",
+          "topology_generation": 4
+        },
+        "command_outcome_ref": "outcome:assistant_merge_commit",
+        "owner_result_ref": "merge:assistant:merge",
+        "owner_result_schema_ref": {
+          "path": "Plans/application_workflow_contracts.schema.json",
+          "json_pointer": "#/$defs/ChatOwnerCommandResultV2",
+          "schema_id": "pm.application_workflow.chat_owner_command_result.v2"
+        },
+        "replayed": false,
+        "original_dispatch_id": null,
+        "ts": "2026-09-27T00:05:00Z"
+      }
+    },
+    {
+      "ref": "merge:assistant:merge",
+      "owner_kind": "chat_thread_worktree_merged",
+      "value": {
+        "schema_id": "pm.dch_event.chat_thread_worktree_merged.project.v1",
+        "schema_version": "1.0.0",
+        "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "operation_id": "op:assistant_merge_commit",
+        "actor_ref": "pmref:actor:human:1",
+        "ts": "2026-09-27T00:05:00Z",
+        "computer_id": "host:linux:1",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "worktree_id": "git-worktree:alpha-planning",
+        "branch_name": "assistant/package",
+        "target_branch": "main",
+        "strategy": "merge",
+        "result_commit_sha": "2222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "ref": "receipt:assistant_rebase_ff",
+      "owner_kind": "ui_command_response",
+      "value": {
+        "schema_id": "pm.ui_command_response.v2",
+        "schema_version": "2.0.0",
+        "dispatch_id": "dispatch:assistant_rebase_ff",
+        "request_ref": "request:assistant_rebase_ff",
+        "command_id": "cmd.chat.worktree.merge",
+        "command_instance_id": "cmd-inst:assistant_rebase_ff",
+        "response_kind": "owner_operation",
+        "ack_status": "accepted",
+        "result_status": "succeeded",
+        "error": null,
+        "event_refs": [],
+        "receipt_ref": "receipt:assistant_rebase_ff",
+        "operation_id": "op:assistant_rebase_ff",
+        "owner_identity": {
+          "scope_kind": "project",
+          "operation_id": "op:assistant_rebase_ff",
+          "operation_generation": 1,
+          "attempt_id": null,
+          "command_instance_id": "cmd-inst:assistant_rebase_ff",
+          "server_id": "server:home:1",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "goal_id": null,
+          "execution_host_id": "host:linux:1",
+          "execution_environment_id": "environment:native:1",
+          "source_location_id": "source:alpha-planning",
+          "topology_generation": 4
+        },
+        "command_outcome_ref": "outcome:assistant_rebase_ff",
+        "owner_result_ref": "merge:assistant:rebase",
+        "owner_result_schema_ref": {
+          "path": "Plans/application_workflow_contracts.schema.json",
+          "json_pointer": "#/$defs/ChatOwnerCommandResultV2",
+          "schema_id": "pm.application_workflow.chat_owner_command_result.v2"
+        },
+        "replayed": false,
+        "original_dispatch_id": null,
+        "ts": "2026-09-27T00:05:00Z"
+      }
+    },
+    {
+      "ref": "merge:assistant:rebase",
+      "owner_kind": "chat_thread_worktree_merged",
+      "value": {
+        "schema_id": "pm.dch_event.chat_thread_worktree_merged.project.v1",
+        "schema_version": "1.0.0",
+        "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "operation_id": "op:assistant_rebase_ff",
+        "actor_ref": "pmref:actor:human:1",
+        "ts": "2026-09-27T00:05:00Z",
+        "computer_id": "host:linux:1",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "worktree_id": "git-worktree:alpha-planning",
+        "branch_name": "assistant/package",
+        "target_branch": "main",
+        "strategy": "rebase",
+        "result_commit_sha": "2222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "ref": "receipt:assistant_merge_failed",
+      "owner_kind": "ui_command_response",
+      "value": {
+        "schema_id": "pm.ui_command_response.v2",
+        "schema_version": "2.0.0",
+        "dispatch_id": "dispatch:assistant_merge_failed",
+        "request_ref": "request:assistant_merge_failed",
+        "command_id": "cmd.chat.worktree.merge",
+        "command_instance_id": "cmd-inst:assistant_merge_failed",
+        "response_kind": "owner_operation",
+        "ack_status": "accepted",
+        "result_status": "failed",
+        "error": {
+          "code": "blocked_state_required",
+          "reason": "managed planning path admission blocked",
+          "offending_field": null
+        },
+        "event_refs": [],
+        "receipt_ref": "receipt:assistant_merge_failed",
+        "operation_id": "op:assistant_merge_failed",
+        "owner_identity": {
+          "scope_kind": "project",
+          "operation_id": "op:assistant_merge_failed",
+          "operation_generation": 1,
+          "attempt_id": null,
+          "command_instance_id": "cmd-inst:assistant_merge_failed",
+          "server_id": "server:home:1",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "goal_id": null,
+          "execution_host_id": "host:linux:1",
+          "execution_environment_id": "environment:native:1",
+          "source_location_id": "source:alpha-planning",
+          "topology_generation": 4
+        },
+        "command_outcome_ref": "outcome:assistant_merge_failed",
+        "owner_result_ref": "merge:assistant:failed",
+        "owner_result_schema_ref": {
+          "path": "Plans/application_workflow_contracts.schema.json",
+          "json_pointer": "#/$defs/ChatOwnerCommandResultV2",
+          "schema_id": "pm.application_workflow.chat_owner_command_result.v2"
+        },
+        "replayed": false,
+        "original_dispatch_id": null,
+        "ts": "2026-09-27T00:05:00Z"
+      }
+    },
+    {
+      "ref": "merge:assistant:failed",
+      "owner_kind": "chat_thread_worktree_merge_failed",
+      "value": {
+        "schema_id": "pm.dch_event.chat_thread_worktree_merge_failed.project.v1",
+        "schema_version": "1.0.0",
+        "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "operation_id": "op:assistant_merge_failed",
+        "actor_ref": "pmref:actor:human:1",
+        "ts": "2026-09-27T00:05:00Z",
+        "computer_id": "host:linux:1",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "worktree_id": "git-worktree:alpha-planning",
+        "branch_name": "assistant/package",
+        "target_branch": "main",
+        "strategy": "merge",
+        "error": "managed planning path admission blocked",
+        "has_conflicts": false
+      }
+    },
+    {
+      "ref": "receipt:assistant_pr_create",
+      "owner_kind": "ui_command_response",
+      "value": {
+        "schema_id": "pm.ui_command_response.v2",
+        "schema_version": "2.0.0",
+        "dispatch_id": "dispatch:assistant_pr_create",
+        "request_ref": "request:assistant_pr_create",
+        "command_id": "cmd.chat.worktree.pr",
+        "command_instance_id": "cmd-inst:assistant_pr_create",
+        "response_kind": "owner_operation",
+        "ack_status": "accepted",
+        "result_status": "succeeded",
+        "error": null,
+        "event_refs": [],
+        "receipt_ref": "receipt:assistant_pr_create",
+        "operation_id": "op:assistant_pr_create",
+        "owner_identity": {
+          "scope_kind": "project",
+          "operation_id": "op:assistant_pr_create",
+          "operation_generation": 1,
+          "attempt_id": null,
+          "command_instance_id": "cmd-inst:assistant_pr_create",
+          "server_id": "server:home:1",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "goal_id": null,
+          "execution_host_id": "host:linux:1",
+          "execution_environment_id": "environment:native:1",
+          "source_location_id": "source:alpha-planning",
+          "topology_generation": 4
+        },
+        "command_outcome_ref": "outcome:assistant_pr_create",
+        "owner_result_ref": "pr:assistant:42",
+        "owner_result_schema_ref": {
+          "path": "Plans/application_workflow_contracts.schema.json",
+          "json_pointer": "#/$defs/ChatOwnerCommandResultV2",
+          "schema_id": "pm.application_workflow.chat_owner_command_result.v2"
+        },
+        "replayed": false,
+        "original_dispatch_id": null,
+        "ts": "2026-09-27T00:05:00Z"
+      }
+    },
+    {
+      "ref": "pr:assistant:42",
+      "owner_kind": "chat_thread_worktree_pr_created",
+      "value": {
+        "schema_id": "pm.dch_event.chat_thread_worktree_pr_created.project.v1",
+        "schema_version": "1.0.0",
+        "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "operation_id": "op:assistant_pr_create",
+        "actor_ref": "pmref:actor:human:1",
+        "ts": "2026-09-27T00:05:00Z",
+        "computer_id": "host:linux:1",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "worktree_id": "git-worktree:alpha-planning",
+        "branch_name": "assistant/package",
+        "target_branch": "main",
+        "pr_url": "https://github.com/example/alpha/pull/42",
+        "pr_number": 42
+      }
+    },
+    {
+      "ref": "receipt:assistant_pr_failed",
+      "owner_kind": "ui_command_response",
+      "value": {
+        "schema_id": "pm.ui_command_response.v2",
+        "schema_version": "2.0.0",
+        "dispatch_id": "dispatch:assistant_pr_failed",
+        "request_ref": "request:assistant_pr_failed",
+        "command_id": "cmd.chat.worktree.pr",
+        "command_instance_id": "cmd-inst:assistant_pr_failed",
+        "response_kind": "owner_operation",
+        "ack_status": "accepted",
+        "result_status": "failed",
+        "error": {
+          "code": "blocked_state_required",
+          "reason": "managed planning path admission blocked",
+          "offending_field": null
+        },
+        "event_refs": [],
+        "receipt_ref": "receipt:assistant_pr_failed",
+        "operation_id": "op:assistant_pr_failed",
+        "owner_identity": {
+          "scope_kind": "project",
+          "operation_id": "op:assistant_pr_failed",
+          "operation_generation": 1,
+          "attempt_id": null,
+          "command_instance_id": "cmd-inst:assistant_pr_failed",
+          "server_id": "server:home:1",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "goal_id": null,
+          "execution_host_id": "host:linux:1",
+          "execution_environment_id": "environment:native:1",
+          "source_location_id": "source:alpha-planning",
+          "topology_generation": 4
+        },
+        "command_outcome_ref": "outcome:assistant_pr_failed",
+        "owner_result_ref": "pr:assistant:failed",
+        "owner_result_schema_ref": {
+          "path": "Plans/application_workflow_contracts.schema.json",
+          "json_pointer": "#/$defs/ChatOwnerCommandResultV2",
+          "schema_id": "pm.application_workflow.chat_owner_command_result.v2"
+        },
+        "replayed": false,
+        "original_dispatch_id": null,
+        "ts": "2026-09-27T00:05:00Z"
+      }
+    },
+    {
+      "ref": "pr:assistant:failed",
+      "owner_kind": "chat_thread_worktree_pr_failed",
+      "value": {
+        "schema_id": "pm.dch_event.chat_thread_worktree_pr_failed.project.v1",
+        "schema_version": "1.0.0",
+        "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "operation_id": "op:assistant_pr_failed",
+        "actor_ref": "pmref:actor:human:1",
+        "ts": "2026-09-27T00:05:00Z",
+        "computer_id": "host:linux:1",
+        "scope": {
+          "schema_id": "pm.workflow_scope.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "scope_partition": "project~cHJvamVjdDphbHBoYQ",
+          "project_id": "project:alpha",
+          "project_home_server_id": "server:home:1",
+          "named_plan_id": null,
+          "server_id": "server:home:1"
+        },
+        "worktree_id": "git-worktree:alpha-planning",
+        "branch_name": "assistant/package",
+        "error": "managed planning path admission blocked",
+        "phase": "api"
+      }
+    },
+    {
+      "ref": "request:forge_review_merge_admitted",
+      "owner_kind": "forge_command_request",
+      "value": {
+        "schema_id": "pm.forge.command_request.v1",
+        "command_id": "cmd.forge.review.merge",
+        "command_instance_id": "command:forge:16",
+        "idempotency_key": "idempotency:forge:16",
+        "provider": "gitlab",
+        "provider_variant": "gitlab_com",
+        "normalized_host": "gitlab.com",
+        "account_id": "account:gitlab:alpha",
+        "repo_id": "repo:alpha",
+        "repository_binding_ref": "forge-binding:gitlab:alpha",
+        "expected_binding_generation": 7,
+        "requested_authority_role": "authority",
+        "effective_authority_role": "authority",
+        "requested_capability": "review",
+        "capability_snapshot_ref": "capability-snapshot:forge:16",
+        "api_compatibility_ref": "api-compatibility:forge:16",
+        "credential_or_grant_ref": "grant:forge:16",
+        "currentness": {
+          "binding_generation": 7,
+          "catalog_generation": 11,
+          "api_probe_ref": "api-probe:forge:16",
+          "state": "current",
+          "mutation_safety": "verified",
+          "projection_updated_at_utc": "2026-08-31T21:00:00Z",
+          "direct_revalidation_ref": "revalidation:forge:16",
+          "rate_budget_ref": "rate-budget:forge:16"
+        },
+        "permission": {
+          "permission_snapshot_ref": "permission:forge:16",
+          "decision": "allow",
+          "scope": "remote_side_effect",
+          "actor_kind": "human",
+          "target_binding_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "preflight_revision": "preflight:forge:16",
+          "evaluated_at_utc": "2026-08-31T21:00:00Z"
+        },
+        "confirmation": {
+          "confirmation_id": "confirmation:forge:16",
+          "actor_ref": "actor:human:1",
+          "confirmed_at_utc": "2026-08-31T21:00:00Z",
+          "confirmation_text_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "target_binding_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "expected_revision_ref": "git-oid:2222222222222222222222222222222222222222"
+        },
+        "target": {
+          "target_kind": "review",
+          "identity_source": "validated_repository_binding",
+          "remote_text_used_for_identity": false,
+          "provider_repository_id": "provider-repo:alpha",
+          "repository_locator_ref": "repository-locator:alpha",
+          "mirror_id": null,
+          "source_binding_ref": null,
+          "destination_binding_ref": null,
+          "authority_resolution_state": null,
+          "provider_review_id": "review:16",
+          "review_revision_ref": "review-revision:16:v2",
+          "thread_id": null,
+          "left_review_revision_ref": null,
+          "right_review_revision_ref": null,
+          "source_revision": null,
+          "target_revision": null,
+          "pipeline_id": null,
+          "pipeline_definition_ref": null,
+          "job_id": null,
+          "delivery_id": null,
+          "connection_id": null,
+          "official_page_route_ref": null,
+          "webhook_redelivery_gate": null,
+          "source_control_handoff_ref": null
+        },
+        "availability": {
+          "requested": true,
+          "effective": true,
+          "state": "available",
+          "reason_codes": [],
+          "disabled_reason_code": null,
+          "allowed_action_ids": [],
+          "evaluated_at_utc": "2026-08-31T21:00:00Z"
+        },
+        "observable_work_id": null,
+        "invocation_source": "gui",
+        "requested_at_utc": "2026-08-31T21:00:00Z",
+        "file_safe_decision_ref": null,
+        "browser_handoff": null
+      }
+    },
+    {
+      "ref": "review-revision:16:v2",
+      "owner_kind": "forge_review_revision",
+      "value": {
+        "schema_id": "pm.forge.review_revision.v1",
+        "review_revision_id": "review-revision:16:v2",
+        "provider": "gitlab",
+        "repository_binding_ref": "forge-binding:gitlab:alpha",
+        "provider_review_id": "review:16",
+        "version": 2,
+        "base_revision": "git-oid:1111111111111111111111111111111111111111",
+        "head_revision": "git-oid:2222222222222222222222222222222222222222",
+        "merge_base_revision": "git-oid:1111111111111111111111111111111111111111",
+        "evidence_refs": [
+          "evidence:forge:review:16:v2"
+        ],
+        "evidence_state": "current",
+        "evidence_state_cause": "not_stale",
+        "contents_complete": true,
+        "incomplete_reason_codes": [],
+        "created_at_utc": "2026-08-31T21:00:00Z"
+      }
     }
   ]
 }

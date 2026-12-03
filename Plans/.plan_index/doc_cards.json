@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "6f4033bd8361396d5b23e18eda2b12786516f9c9858ed4ddaf83f2f664028e72",
+      "sha256": "b1609c627c23c4a4ba312d5a97a6fc70f660f7a7405dd58ae706c8151e2fa2f3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -7217,7 +7217,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64295,
+      "line_count": 64296,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1017,
       "plan_unit_ids": [
@@ -8447,7 +8447,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "8096443e61c7de90febb39cffdebd1ad2c04df8bb153a488bda1963612165885",
+      "sha256": "00a77f7cc011779e796abf1231a9203f71b05c0724fb9807a86f4951f670a433",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -25196,7 +25196,7 @@
         "future Source Control worktree manager",
         "future worktree lock manager"
       ],
-      "line_count": 7911,
+      "line_count": 7913,
       "path": "Plans/WorktreeGitImprovement.md",
       "plan_unit_count": 86,
       "plan_unit_ids": [
@@ -25312,7 +25312,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "7e85a689c9fbfea6949ad941ab318fdd383fc59f5b4338ef76a67a3bb0bb8413",
+      "sha256": "3fcc55b3f5341dc746c5ae8e85b7d1c7fc1fab8e14e3d6d949f96d9e7a6f2128",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 86
@@ -25352,7 +25352,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T04:06:37Z",
+  "generated_at_utc": "2026-12-03T07:01:52Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
