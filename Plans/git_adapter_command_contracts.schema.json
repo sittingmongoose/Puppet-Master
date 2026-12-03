@@ -2289,6 +2289,7 @@
             "project_worktree_merge",
             "push",
             "pr_create_or_update",
+            "forge_review_merge",
             "pm_commit",
             "assistant_squash",
             "assistant_merge_commit",
@@ -2945,7 +2946,8 @@
             "properties": {
               "boundary_kind": {
                 "enum": [
-                  "pr_create_or_update"
+                  "pr_create_or_update",
+                  "forge_review_merge"
                 ]
               }
             }
@@ -3036,7 +3038,8 @@
                   "assistant_rebase_ff",
                   "remote_sync",
                   "push",
-                  "pr_create_or_update"
+                  "pr_create_or_update",
+                  "forge_review_merge"
                 ]
               }
             }

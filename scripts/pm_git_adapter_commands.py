@@ -47,8 +47,10 @@ EXPECTED_ADMISSION_BOUNDARIES = {
     "promotion_missing_credentials", "standalone_push", "standalone_push_blocked",
     "assistant_squash", "assistant_merge_commit", "assistant_rebase_ff",
     "project_worktree_merge", "remote_sync", "remote_publish", "assistant_pr_auto_push",
-    "assistant_pr_create", "forge_review_create", "standalone_commit",
-    "reviewed_removal_commit", "reviewed_removal_push", "existing_branch_interview_shard",
+    "assistant_pr_create", "forge_review_create", "forge_review_merge_admitted",
+    "forge_review_merge_blocked", "forge_review_merge_refused_unpinned_head",
+    "standalone_commit", "reviewed_removal_commit", "reviewed_removal_push",
+    "existing_branch_interview_shard",
 }
 EXPECTED_ADMISSION_NEGATIVES = {
     "missing_admission_record": "admission_ref_unresolved",
@@ -68,6 +70,14 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "removal_changes_blob": "invalid_admission_shape",
     "removal_wrong_prior_blob": "tracking_removal_receipt_mismatch",
     "removal_wrong_range": "tracking_removal_receipt_mismatch",
+    "forge_merge_admitted_with_carried_paths": "invalid_admission_shape",
+    "forge_merge_bound_as_pr_create": "result_command_does_not_match_boundary_kind",
+}
+COMMAND_BOUNDARY_KINDS = {
+    "cmd.forge.review.create": {"pr_create_or_update"},
+    "cmd.forge.review.merge": {"forge_review_merge"},
+    "cmd.source_control.remote.sync": {"remote_sync"},
+    "cmd.source_control.remote.publish": {"push"},
 }
 
 COMMANDS = (
@@ -660,6 +670,9 @@ def admission_join_error(
     record_id = record["record_id"]
     if subschema_errors(schema, ADMISSION_RECORD, record):
         return "invalid_admission_shape", record_id
+    command_id = result.get("command_id")
+    if command_id in COMMAND_BOUNDARY_KINDS and boundary_kind not in COMMAND_BOUNDARY_KINDS[command_id]:
+        return "result_command_does_not_match_boundary_kind", record_id
     if not set(record["carried_paths"]).issubset(record["managed_paths_inspected"]):
         return "carried_path_outside_inspection", record_id
     if "packaged_path_inspection" in boundary:
@@ -681,7 +694,7 @@ def admission_join_error(
     outcome = record["outcome"]
     completed = status in {"promoted", "complete", "completed", "finalized", "merged", "succeeded"}
     denies_effect = outcome in {"blocked", "refused", "refused_before_inspection"}
-    if (completed and denies_effect) or (status in {"blocked", "refused", "unsupported"} and not denies_effect):
+    if (completed and denies_effect) or (status in {"blocked", "refused", "unsupported", "failed_before_effect", "failed", "rejected", "cancelled"} and not denies_effect):
         return "result_status_conflicts_with_admission", record_id
     effective_identity = inspected
     if outcome == "recovered":
@@ -777,8 +790,9 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
         mutated_records = [
             apply_case(record, record_patch) if record["record_id"] == name else record for record in records
         ]
+        mutated_boundary = apply_case(boundary_map[name], case.get("boundary_patch") or {})
         mutated_result = apply_case(receipt_values[name], case.get("receipt") or {})
-        error, _ = admission_join_error(schema, boundary_map[name], mutated_result, mutated_records, removals)
+        error, _ = admission_join_error(schema, mutated_boundary, mutated_result, mutated_records, removals)
         if error != case["expect"]:
             problems.append(f"admission/{case['name']}: {error!r} != {case['expect']!r}")
     report["counts"].update(admission_records=len(records), admission_boundaries=len(boundaries), admission_negatives=len(negatives))

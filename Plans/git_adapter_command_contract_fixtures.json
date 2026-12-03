@@ -2495,6 +2495,63 @@
       }
     },
     {
+      "name": "forge_review_merge_admitted",
+      "boundary_kind": "forge_review_merge",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.merge",
+        "outcome": "succeeded",
+        "owner_result_ref": "forge:review-merge:16",
+        "owner_result_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "owner_receipt_ref": "forge:receipt:merge:16",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:16",
+        "operation_id": "receipt:forge_review_merge_admitted"
+      }
+    },
+    {
+      "name": "forge_review_merge_blocked",
+      "boundary_kind": "forge_review_merge",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.merge",
+        "outcome": "refused",
+        "owner_result_ref": null,
+        "owner_result_sha256": null,
+        "owner_receipt_ref": "forge:receipt:merge:17",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:17",
+        "operation_id": "receipt:forge_review_merge_blocked"
+      }
+    },
+    {
+      "name": "forge_review_merge_refused_unpinned_head",
+      "boundary_kind": "forge_review_merge",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.merge",
+        "outcome": "refused",
+        "owner_result_ref": null,
+        "owner_result_sha256": null,
+        "owner_receipt_ref": "forge:receipt:merge:18",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:18",
+        "operation_id": "receipt:forge_review_merge_refused_unpinned_head"
+      }
+    },
+    {
       "name": "standalone_commit",
       "boundary_kind": "pm_commit",
       "kind": "git_commit_dispatch_receipt",
@@ -2981,6 +3038,76 @@
       "outcome": "admitted"
     },
     {
+      "record_id": "forge_review_merge_admitted",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "forge_review_merge",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_merge_admitted"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "forge_review_merge_blocked",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "forge_review_merge",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_merge_blocked"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "unanswered",
+      "outcome": "blocked",
+      "reason": "carried_managed_path_requires_decision"
+    },
+    {
+      "record_id": "forge_review_merge_refused_unpinned_head",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "forge_review_merge",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_merge_refused_unpinned_head"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "unanswered",
+      "outcome": "refused",
+      "reason": "provider_expected_head_guard_unavailable"
+    },
+    {
       "record_id": "standalone_commit",
       "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
       "boundary_kind": "pm_commit",
@@ -3276,6 +3403,33 @@
             "kind": "prospective_tree",
             "tree_oid": "3333333333333333333333333333333333333333"
           }
+        }
+      }
+    },
+    {
+      "name": "forge_merge_admitted_with_carried_paths",
+      "boundary": "forge_review_merge_admitted",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "carried_paths": [
+            ".puppet-master/project/plan.md"
+          ]
+        }
+      }
+    },
+    {
+      "name": "forge_merge_bound_as_pr_create",
+      "boundary": "forge_review_merge_admitted",
+      "expect": "result_command_does_not_match_boundary_kind",
+      "boundary_patch": {
+        "patch": {
+          "boundary_kind": "pr_create_or_update"
+        }
+      },
+      "record": {
+        "patch": {
+          "boundary_kind": "pr_create_or_update"
         }
       }
     }
