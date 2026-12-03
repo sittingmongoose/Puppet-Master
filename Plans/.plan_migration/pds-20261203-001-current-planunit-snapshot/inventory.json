@@ -1637,12 +1637,12 @@
     }
   ],
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-02T11:50:32Z",
+  "generated_at_utc": "2026-12-03T00:56:14Z",
   "locked_doc_count": 37,
   "pilot_doc": "Plans/00-plans-index.md",
   "plan_unit_count": 9645,
   "plans_manifest_sha256": "a6dd7acf44f9c9dbc1451d5a8804813ec733d8f5cf3c64ccfca10765a2d22fde",
-  "run_id": "pds-20261202-008-current-planunit-snapshot",
+  "run_id": "pds-20261203-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.inventory.v1",
   "scope": "exact current top-level Plans/*.md",
   "sharded_doc_count": 74,
@@ -1651,6 +1651,6 @@
   "span_count": 16511,
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261202-007-current-planunit-snapshot"
+    "pds-20261202-009-current-planunit-snapshot"
   ]
 }
