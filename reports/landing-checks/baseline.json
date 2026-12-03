@@ -1544,12 +1544,12 @@
  ],
  "checks": {
   "audit-governance": {
-   "failure_total": 8934,
+   "failure_total": 8931,
    "status": "fail",
    "subchecks": {
     "audit_closure": {
-     "exported": 330,
-     "reported": 330,
+     "exported": 327,
+     "reported": 327,
      "sampled": 100
     },
     "audit_status_index": {
@@ -1588,12 +1588,12 @@
    }
   },
   "run-gates": {
-   "failure_total": 8934,
+   "failure_total": 8931,
    "status": "fail",
    "subchecks": {
     "validate_audit_closure": {
-     "exported": 330,
-     "reported": 330,
+     "exported": 327,
+     "reported": 327,
      "sampled": 50
     },
     "validate_audit_status_index": {
@@ -1622,21 +1622,21 @@
    }
   }
  },
- "commit": "71e2b5c51c6b011faf3b2226267c42a40d044e59",
+ "commit": "dd609492b896748a475b18e321f8fe350befa723",
  "export_buckets": [
   {
    "check": "audit-governance",
    "count": 1,
    "error": "audit_closure_reopened_rows_present",
    "fingerprints": [
-    "d1acfbcf3cd8"
+    "42fa512b0bcd"
    ],
    "path": "Plans/.audits/_semantic_closure_registry.jsonl",
    "subcheck": "audit_closure"
   },
   {
    "check": "audit-governance",
-   "count": 329,
+   "count": 326,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "01fa66915242",
@@ -1812,7 +1812,6 @@
     "8eb56719dd9d",
     "8fa65eb72a59",
     "9091b69cd1a5",
-    "90d0d5ef18a2",
     "91052ea0b5b0",
     "9174909bd51b",
     "918e88d52f90",
@@ -1824,7 +1823,6 @@
     "94922456ff3b",
     "954750ddd444",
     "962c8150aeb3",
-    "96b72ab0d11b",
     "971a4867fe3e",
     "978f64d0a092",
     "98c70249ec7a",
@@ -1852,7 +1850,6 @@
     "a522d78532e9",
     "a5571ce5084c",
     "a58b505a7d71",
-    "a77d0fefe4ca",
     "a9ba1eba83ff",
     "a9c13b52784c",
     "a9ff061a1b67",
@@ -10774,14 +10771,14 @@
    "count": 1,
    "error": "audit_closure_reopened_rows_present",
    "fingerprints": [
-    "d1acfbcf3cd8"
+    "42fa512b0bcd"
    ],
    "path": "Plans/.audits/_semantic_closure_registry.jsonl",
    "subcheck": "validate_audit_closure"
   },
   {
    "check": "run-gates",
-   "count": 329,
+   "count": 326,
    "error": "audit_closure_validator_error",
    "fingerprints": [
     "01fa66915242",
@@ -10957,7 +10954,6 @@
     "8eb56719dd9d",
     "8fa65eb72a59",
     "9091b69cd1a5",
-    "90d0d5ef18a2",
     "91052ea0b5b0",
     "9174909bd51b",
     "918e88d52f90",
@@ -10969,7 +10965,6 @@
     "94922456ff3b",
     "954750ddd444",
     "962c8150aeb3",
-    "96b72ab0d11b",
     "971a4867fe3e",
     "978f64d0a092",
     "98c70249ec7a",
@@ -10997,7 +10992,6 @@
     "a522d78532e9",
     "a5571ce5084c",
     "a58b505a7d71",
-    "a77d0fefe4ca",
     "a9ba1eba83ff",
     "a9c13b52784c",
     "a9ff061a1b67",
@@ -19939,8 +19933,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-03T22:09:32Z",
- "run_dir": "Plans/.plan_migration/pds-20261203-007-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-03T23:33:11Z",
+ "run_dir": "Plans/.plan_migration/pds-20261203-008-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"

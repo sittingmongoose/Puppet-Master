@@ -600,7 +600,7 @@
     },
     {
       "anchor_count": 0,
-      "bytes": 180795,
+      "bytes": 180954,
       "contractref_count": 16,
       "gui_related_inferred": true,
       "has_planunits_section": true,
@@ -610,7 +610,7 @@
       "plan_unit_count": 42,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "595d72f7b6ee65077db6cbb6eab65df77da89a41bc9f3d154b1cd18a49317c4a",
+      "sha256": "791fb1072e638ea7c2aa3e86258f5a3ac4a27cc667d8cb63f80f507acd844554",
       "sharded": true,
       "span_count": 69,
       "spec_locked": false
@@ -702,7 +702,7 @@
     },
     {
       "anchor_count": 0,
-      "bytes": 68863,
+      "bytes": 69266,
       "contractref_count": 7,
       "gui_related_inferred": true,
       "has_planunits_section": true,
@@ -712,7 +712,7 @@
       "plan_unit_count": 19,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "4ea0225b26eeb68b7a58d27ce15a3fe180445ff7b2658d8f152da1e32be95416",
+      "sha256": "e59ee69c399612e37c7dbbe1d13f85a06c60bdfcd08f4a3442062775124e9062",
       "sharded": true,
       "span_count": 36,
       "spec_locked": true
@@ -1042,34 +1042,34 @@
     },
     {
       "anchor_count": 0,
-      "bytes": 126971,
+      "bytes": 132192,
       "contractref_count": 23,
       "gui_related_inferred": true,
       "has_planunits_section": true,
       "heading_count": 43,
-      "line_count": 1894,
+      "line_count": 1926,
       "path": "Plans/Planning_Ledger_System.md",
       "plan_unit_count": 27,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "b0eb18414c30824233d747a72f6db6025786219e609bfbe150130eea0e648cba",
+      "sha256": "cf0b53793fc3679c1d0650102112f7dcf2476937297241db94e625ed2433c88a",
       "sharded": true,
       "span_count": 43,
       "spec_locked": true
     },
     {
       "anchor_count": 0,
-      "bytes": 433968,
+      "bytes": 434536,
       "contractref_count": 11,
       "gui_related_inferred": true,
       "has_planunits_section": false,
       "heading_count": 84,
-      "line_count": 5261,
+      "line_count": 5267,
       "path": "Plans/Planning_Wizard.md",
       "plan_unit_count": 39,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7",
+      "sha256": "be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142",
       "sharded": true,
       "span_count": 84,
       "spec_locked": true
@@ -1093,17 +1093,17 @@
     },
     {
       "anchor_count": 0,
-      "bytes": 110050,
+      "bytes": 114845,
       "contractref_count": 7,
       "gui_related_inferred": true,
       "has_planunits_section": false,
       "heading_count": 38,
-      "line_count": 2144,
+      "line_count": 2180,
       "path": "Plans/PRD_Builder.md",
       "plan_unit_count": 15,
       "plan_unit_parse_errors": [],
       "recommended_batch": "governance_seal_needed",
-      "sha256": "c54117bd339cd4f16a907102e1335377437cf534828e069dd49964f17a31708f",
+      "sha256": "c125b753768442df3c0e1b1d26b3b295f276f946d55a5be5b7599a642bc8f8b4",
       "sharded": true,
       "span_count": 38,
       "spec_locked": true
@@ -1637,12 +1637,12 @@
     }
   ],
   "expected_doc_count": 96,
-  "generated_at_utc": "2026-12-03T17:42:13Z",
+  "generated_at_utc": "2026-12-03T22:48:30Z",
   "locked_doc_count": 37,
   "pilot_doc": "Plans/00-plans-index.md",
   "plan_unit_count": 9646,
-  "plans_manifest_sha256": "af9bf2a780465cefed981c3d55f8293e5660ad42563453efa586824773d5d1ec",
-  "run_id": "pds-20261203-006-current-planunit-snapshot",
+  "plans_manifest_sha256": "0f617aa3bc3920ca6f9142f9e4d35f26d22246129906df9b99b1a2e7bd15f7fd",
+  "run_id": "pds-20261203-008-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.inventory.v1",
   "scope": "exact current top-level Plans/*.md",
   "sharded_doc_count": 74,
@@ -1651,6 +1651,6 @@
   "span_count": 16512,
   "supersedes_run_ids": [
     "pds-20260611-002-atomize-planunits",
-    "pds-20261203-005-current-planunit-snapshot"
+    "pds-20261203-007-current-planunit-snapshot"
   ]
 }

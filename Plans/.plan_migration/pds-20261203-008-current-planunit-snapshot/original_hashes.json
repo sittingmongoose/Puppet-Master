@@ -212,10 +212,10 @@
       "sha256": "5786d4a1464404ff6113afa5c25d67b3bd1a62adc50170c49912c74f2d28be31"
     },
     {
-      "bytes": 180795,
+      "bytes": 180954,
       "line_count": 2755,
       "path": "Plans/GitHub_Integration.md",
-      "sha256": "595d72f7b6ee65077db6cbb6eab65df77da89a41bc9f3d154b1cd18a49317c4a"
+      "sha256": "791fb1072e638ea7c2aa3e86258f5a3ac4a27cc667d8cb63f80f507acd844554"
     },
     {
       "bytes": 17603,
@@ -248,10 +248,10 @@
       "sha256": "522bf403c75904de91b266bd57ddef5037233ac9407a0a47d076155c756c5686"
     },
     {
-      "bytes": 68863,
+      "bytes": 69266,
       "line_count": 1107,
       "path": "Plans/interview-subagent-integration.md",
-      "sha256": "4ea0225b26eeb68b7a58d27ce15a3fe180445ff7b2658d8f152da1e32be95416"
+      "sha256": "e59ee69c399612e37c7dbbe1d13f85a06c60bdfcd08f4a3442062775124e9062"
     },
     {
       "bytes": 140484,
@@ -368,16 +368,16 @@
       "sha256": "bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e"
     },
     {
-      "bytes": 126971,
-      "line_count": 1894,
+      "bytes": 132192,
+      "line_count": 1926,
       "path": "Plans/Planning_Ledger_System.md",
-      "sha256": "b0eb18414c30824233d747a72f6db6025786219e609bfbe150130eea0e648cba"
+      "sha256": "cf0b53793fc3679c1d0650102112f7dcf2476937297241db94e625ed2433c88a"
     },
     {
-      "bytes": 433968,
-      "line_count": 5261,
+      "bytes": 434536,
+      "line_count": 5267,
       "path": "Plans/Planning_Wizard.md",
-      "sha256": "67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7"
+      "sha256": "be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142"
     },
     {
       "bytes": 277903,
@@ -386,10 +386,10 @@
       "sha256": "7531ab14003d22fd8e7bc78bbd6c929bfc3858d69f7164939ab830e8029b8563"
     },
     {
-      "bytes": 110050,
-      "line_count": 2144,
+      "bytes": 114845,
+      "line_count": 2180,
       "path": "Plans/PRD_Builder.md",
-      "sha256": "c54117bd339cd4f16a907102e1335377437cf534828e069dd49964f17a31708f"
+      "sha256": "c125b753768442df3c0e1b1d26b3b295f276f946d55a5be5b7599a642bc8f8b4"
     },
     {
       "bytes": 178410,
@@ -578,9 +578,9 @@
       "sha256": "db49813c612f1804af4975aeeae90119c69b75877adc65541cf04de10814593b"
     }
   ],
-  "generated_at_utc": "2026-12-03T17:42:13Z",
-  "plans_manifest_sha256": "af9bf2a780465cefed981c3d55f8293e5660ad42563453efa586824773d5d1ec",
-  "run_id": "pds-20261203-006-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-03T22:48:30Z",
+  "plans_manifest_sha256": "0f617aa3bc3920ca6f9142f9e4d35f26d22246129906df9b99b1a2e7bd15f7fd",
+  "run_id": "pds-20261203-008-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.original_hashes.v1",
   "scope": "exact current top-level Plans/*.md"
 }
