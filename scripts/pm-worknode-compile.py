@@ -1,0 +1,1034 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime
+import difflib
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPILER_VERSION = "0.1.0"
+SCHEMA_ID = "pm.bootstrap.worknode.v0"
+FILL = "__fill__"
+
+GOVERNANCE_DOCS = frozenset({
+    "Plans/Decision_Log.md", "Plans/00-plans-index.md", "Plans/Plan_Document_System.md",
+    "Plans/Planning_Ledger_System.md", "Plans/Bootstrap_Planning_Migration.md", "Plans/rewrite-tie-in-memo.md",
+    "Plans/Crosswalk.md", "Plans/Document_Packaging_Policy.md", "Plans/DRY_Rules.md", "Plans/Glossary.md",
+})
+PLAN_WIDE_RULE_DOCS = ("Plans/DRY_Rules.md", "Plans/Architecture_Invariants.md")
+DECISION_DOC = "Plans/Decision_Log.md"
+
+UNIT_ID = re.compile(r"\b[A-Z][A-Z0-9]{0,7}-\d{2,4}[A-Z]?\b")
+PLAN_PATH = re.compile(r"Plans/[\w./-]+\.(?:json|jsonl)")
+RISKY_TEXT = re.compile(
+    r"state machine|lifecycle|idempoten|retry|retries|replay|recover|restore|crash|atomic|ordering|concurren|"
+    r"lock|lease|multiple writers|single writer|permission|authori[sz]|secret|credential|encrypt",
+    re.I,
+)
+BOILERPLATE = [re.compile(p) for p in (
+    r"^(?:No|no) WorkNodes, NodeSeeds\b[^.]*\bare created(?: by this (?:PlanUnit|compile|unit|record|disposition))?"
+    r"(?:; [^.]*)?\.$",
+    r"^The retired bridge does not create WorkNodes, NodeSeeds\b[^.]*\.$",
+    r"^\S+ no longer uses source_preserving_planunit mode and creates no WorkNodes\b[^.]*\.$",
+    r"^Planning acceptance only; no implementation, WorkNodes, NodeSeeds\b[^.]*\.$",
+    r"^No command, handler, event, or runtime behaviour is admitted, and no WorkNodes, NodeSeeds\b[^.]*\.$",
+    r"^(?:Source examples|Source example paths|Checklists and placement notes)\b[^.]*\bare preserved as "
+    r"(?:compatibility/source-lineage )?plan evidence(?: or attached coverage)? and do not create\b[^.]*\.$",
+    r"^(?:The )?[Cc]overed source (?:span|spans|lines|spans or source lines) remains? losslessly available for "
+    r"exact-text audit\.$",
+    r"^(?:Exact )?(?:ContractRefs|Exact tokens|Regexes|Exact regexes)\b[^.]*\b(?:source lineage|owner boundaries|"
+    r"negative constraints|owner/consumer boundaries)\b[^.]*\bremain (?:traceable|preserved)\.$",
+    r"^ContractRefs, anchors(?: or aliases)?, exact tokens, and negative constraints from the source spans? "
+    r"remain preserved\.$",
+    r"^ContractRefs, anchors(?: or aliases)?, examples, negative constraints, compatibility notes, "
+    r"stale/retired dispositions,[^.]*remain traceable\.$",
+    r"^ContractRefs, examples, negative constraints, compatibility notes, stale/retired dispositions,[^.]*"
+    r"remain traceable\.$",
+    r"^(?:The |This )?(?:covered )?behavior is addressable through (?:this )?(?:fine-grained )?[\w\s/-]*?PlanUnits? "
+    r"instead of (?:broad )?\S+(?: source-preserving)? coverage\.$",
+    r"^This behavior is addressable through \S+ instead of broad \S+ source-preserving coverage\.$",
+    r"^The covered behavior is addressable through this fine-grained PlanUnit instead of \S+\.$",
+    r"^\S+ remains addressable as a fine-grained [\w\s/&-]+ PlanUnit with source-span coverage\.$",
+    r"^This [\w\s/-]+ PlanUnit remains addressable with source-span coverage for [^.]+\.$",
+    r"^The covered [\w\s/-]+ (?:fact|requirement) (?:is|remains) represented by a fine-grained PlanUnit instead of "
+    r"(?:only )?the (?:residual|retired) source-preserving bridge\.$",
+    r"^(?:Plans/)?[\w./-]+ remains the owner for [^.]+ while referenced owners?(?: docs)? retain their own "
+    r"contracts\.$",
+    r"^OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly "
+    r"adopts it\.$",
+    r"^The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as "
+    r"canonical product prose\.$",
+    r"^Duplicate source spans are recorded as duplicate coverage and do not create separate implementation "
+    r"scope\.$",
+    r"^Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future "
+    r"audits through this PlanUnit\.$",
+)]
+TIER_RANK = {"low": 0, "medium": 1, "standard": 1, "high": 2, "xhigh": 3, "audit": 4}
+KIND_PHASE = {
+    "setup": "environment", "core": "core_runtime", "storage": "contracts_storage", "crossing": "contracts_storage",
+    "deferred": "features", "screen": "gui_shell",
+}
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    return sha256_bytes(path.read_bytes())
+
+
+def criterion_text(criterion: Any) -> str:
+    if isinstance(criterion, str):
+        return criterion
+    return " ".join(f"{key}: {value}" for key, value in criterion.items())
+
+
+def is_boilerplate(text: str) -> bool:
+    stripped = text.strip()
+    return any(pattern.match(stripped) for pattern in BOILERPLATE)
+
+
+def git_head(root: Path) -> str:
+    result = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else "0000000000"
+
+
+class PlanIndex:
+    def __init__(self, root: Path, decision_dir: Path | None) -> None:
+        self.root = root
+        index_dir = root / "Plans/.plan_index"
+        self.units_path = index_dir / "plan_units.jsonl"
+        self.acceptance_path = index_dir / "acceptance_units.jsonl"
+        self.registry_path = root / "Plans/deferred_acceptance_criteria_registry.json"
+        self.units: dict[str, dict[str, Any]] = {}
+        with self.units_path.open(encoding="utf-8") as handle:
+            for line in handle:
+                unit = json.loads(line)
+                self.units[unit["plan_unit_id"]] = unit
+        self.acceptance: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+        with self.acceptance_path.open(encoding="utf-8") as handle:
+            for line in handle:
+                record = json.loads(line)
+                self.acceptance[record["plan_unit_id"]].append(record)
+        registry = json.loads(self.registry_path.read_text(encoding="utf-8"))
+        self.deferrals = {
+            item["plan_unit_id"]: item for item in registry["items"] if item["state"] in ("approved", "criteria_added")
+        }
+        self.decisions = load_decision_records(decision_dir)
+        self.decision_records_sha256 = digest_decision_records(decision_dir)
+        self.mentions: dict[str, set[str]] = {}
+        self.consumers: dict[str, set[str]] = collections.defaultdict(set)
+        for unit_id, unit in self.units.items():
+            found = self.text_mentions(unit) | set(unit["depends_on"])
+            found.discard(unit_id)
+            self.mentions[unit_id] = found
+            for target in found:
+                self.consumers[target].add(unit_id)
+        self.text_cost = TextCost(self)
+        self.order = {unit_id: position for position, unit_id in enumerate(
+            sorted(self.units, key=lambda key: (self.units[key]["owner_doc"], self.units[key]["source_location"]["line"]))
+        )}
+
+    def text_mentions(self, unit: dict[str, Any]) -> set[str]:
+        text = unit["canonical_text"] + " " + " ".join(criterion_text(item) for item in unit["acceptance_criteria"])
+        return {found for found in UNIT_ID.findall(text) if found in self.units}
+
+    def kind(self, unit_id: str) -> str:
+        unit = self.units[unit_id]
+        if unit["status"] in ("retired", "superseded"):
+            return "retired"
+        if unit["unit_type"] == "compatibility_disposition":
+            return "compat"
+        if unit["owner_doc"] in GOVERNANCE_DOCS:
+            return "governance"
+        return "product"
+
+    def real_acceptance(self, unit_id: str) -> list[dict[str, Any]]:
+        return [record for record in self.acceptance[unit_id] if not is_boilerplate(record["criterion"])]
+
+    def criteria_state(self, unit_id: str) -> str:
+        if unit_id in self.deferrals:
+            return "deferred"
+        if self.real_acceptance(unit_id):
+            return "real"
+        return "placeholder_only"
+
+    def plan_paths(self, unit_id: str) -> set[str]:
+        return {path for path in PLAN_PATH.findall(self.units[unit_id]["canonical_text"]) if (self.root / path).exists()}
+
+
+def load_decision_records(decision_dir: Path | None) -> dict[str, list[dict[str, Any]]]:
+    by_unit: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    if decision_dir is None or not decision_dir.exists():
+        return by_unit
+    for path in sorted(decision_dir.glob("*.jsonl")):
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                record["ref"] = f"{path.name}#{record['decision_id']}"
+                for unit_id in record["plan_unit_ids"]:
+                    by_unit[unit_id].append(record)
+    return by_unit
+
+
+def digest_decision_records(decision_dir: Path | None) -> str | None:
+    if decision_dir is None or not decision_dir.exists():
+        return None
+    digest = hashlib.sha256()
+    for path in sorted(decision_dir.glob("*.jsonl")):
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def select_units(index: PlanIndex, select: dict[str, Any]) -> list[str]:
+    if "units" in select:
+        chosen = [unit_id for unit_id in select["units"] if unit_id in index.units]
+    else:
+        chosen = list(index.units)
+        if "owner_doc" in select:
+            chosen = [unit_id for unit_id in chosen if index.units[unit_id]["owner_doc"] == select["owner_doc"]]
+        if "context_scope" in select:
+            chosen = [unit_id for unit_id in chosen if index.units[unit_id]["context_scope"] == select["context_scope"]]
+        if "from_unit" in select or "to_unit" in select:
+            low = index.units[select["from_unit"]]["source_location"]["line"] if "from_unit" in select else 0
+            high = index.units[select["to_unit"]]["source_location"]["line"] if "to_unit" in select else 10 ** 9
+            chosen = [unit_id for unit_id in chosen if low <= index.units[unit_id]["source_location"]["line"] <= high]
+    return sorted(set(chosen), key=index.order.__getitem__)
+
+
+class TextCost:
+    def __init__(self, index: "PlanIndex") -> None:
+        self.index = index
+        self.words: dict[str, list[str]] = {}
+
+    def tokens(self, unit_id: str) -> list[str]:
+        if unit_id not in self.words:
+            self.words[unit_id] = self.index.units[unit_id]["canonical_text"].split()
+        return self.words[unit_id]
+
+    def similarity(self, left_id: str, right_id: str) -> float:
+        matcher = difflib.SequenceMatcher(None, self.tokens(left_id), self.tokens(right_id), autojunk=False)
+        if matcher.real_quick_ratio() < 0.85 or matcher.quick_ratio() < 0.85:
+            return 0.0
+        return matcher.ratio()
+
+    def changes(self, head_id: str, unit_id: str) -> list[tuple[str, str]]:
+        head = self.tokens(head_id)
+        words = self.tokens(unit_id)
+        matcher = difflib.SequenceMatcher(None, head, words, autojunk=False)
+        return [(" ".join(head[i1:i2]), " ".join(words[j1:j2])) for tag, i1, i2, j1, j2 in matcher.get_opcodes()
+                if tag != "equal"]
+
+    def incremental(self, heads: list[str], unit_id: str) -> tuple[int, str | None]:
+        full = len(self.index.units[unit_id]["canonical_text"])
+        best = full
+        best_head = None
+        for head_id in heads:
+            if self.similarity(head_id, unit_id) < 0.85:
+                continue
+            cost = sum(len(old) + len(new) for old, new in self.changes(head_id, unit_id))
+            if cost < best:
+                best = cost
+                best_head = head_id
+        return best, best_head
+
+    def deduped(self, unit_ids: list[str]) -> int:
+        heads: list[str] = []
+        total = 0
+        for unit_id in unit_ids:
+            cost, head = self.incremental(heads, unit_id)
+            if head is None:
+                heads.append(unit_id)
+            total += cost
+        return total
+
+
+def template_families(index: PlanIndex, unit_ids: list[str], threshold: float) -> list[list[str]]:
+    cost = index.text_cost
+    families: list[list[str]] = []
+    for unit_id in unit_ids:
+        unit = index.units[unit_id]
+        placed = False
+        for family in families:
+            head = index.units[family[0]]
+            same_shape = (head["owner_doc"], head["context_scope"], head["unit_type"]) == (
+                unit["owner_doc"], unit["context_scope"], unit["unit_type"])
+            if same_shape and cost.similarity(family[0], unit_id) >= threshold:
+                family.append(unit_id)
+                placed = True
+                break
+        if not placed:
+            families.append([unit_id])
+    return families
+
+
+def deduped_chars(index: PlanIndex, unit_ids: list[str]) -> int:
+    return index.text_cost.deduped(unit_ids)
+
+
+def pack_groups(index: PlanIndex, families: list[list[str]], limits: dict[str, int]) -> list[list[str]]:
+    groups: list[list[str]] = []
+    current: list[str] = []
+    for family in families:
+        if len(family) > 1:
+            if current:
+                groups.append(current)
+                current = []
+            chunk: list[str] = []
+            for unit_id in family:
+                if chunk and (len(chunk) >= limits["max_units"] or deduped_chars(index, chunk + [unit_id]) > limits[
+                        "hard_chars"]):
+                    groups.append(chunk)
+                    chunk = []
+                chunk.append(unit_id)
+            groups.append(chunk)
+            continue
+        candidate = current + family
+        same_doc = not current or index.units[current[0]]["owner_doc"] == index.units[family[0]]["owner_doc"]
+        fits = len(candidate) <= limits["max_units"] and deduped_chars(index, candidate) <= limits["max_chars"]
+        if same_doc and fits:
+            current = candidate
+        else:
+            if current:
+                groups.append(current)
+            current = list(family)
+    if current:
+        groups.append(current)
+    merged: list[list[str]] = []
+    for group in groups:
+        previous = merged[-1] if merged else None
+        small = len(group) < limits["min_units"]
+        if previous and small and index.units[previous[0]]["owner_doc"] == index.units[group[0]]["owner_doc"] and len(
+                previous) + len(group) <= limits["max_units"] and deduped_chars(index, previous + group) <= limits[
+                "max_chars"] and len(template_families(index, previous, 0.85)) > 1:
+            previous.extend(group)
+        else:
+            merged.append(list(group))
+    return merged
+
+
+def context_for(index: PlanIndex, group: list[str], consumer_cap: int) -> dict[str, Any]:
+    inside = set(group)
+    depends_outside: set[str] = set()
+    mentioned: set[str] = set()
+    consumers: set[str] = set()
+    for unit_id in group:
+        depends_outside |= {target for target in index.units[unit_id]["depends_on"] if target in index.units}
+        mentioned |= index.mentions[unit_id]
+        consumers |= index.consumers[unit_id]
+    depends_outside -= inside
+    mentioned -= inside | depends_outside
+    consumers -= inside | depends_outside | mentioned
+    live = lambda ids: sorted((unit_id for unit_id in ids if index.kind(unit_id) != "retired"), key=index.order.__getitem__)
+    decisions = [unit_id for unit_id in live(depends_outside | mentioned) if index.units[unit_id]["owner_doc"] == DECISION_DOC]
+    plan_wide = [unit_id for unit_id in live(depends_outside | mentioned) if index.units[unit_id]["owner_doc"] in PLAN_WIDE_RULE_DOCS]
+    owner_contracts = [unit_id for unit_id in live(mentioned) if unit_id not in decisions and unit_id not in plan_wide]
+    depends = [unit_id for unit_id in live(depends_outside) if unit_id not in decisions and unit_id not in plan_wide]
+    return {
+        "source_unit_ids": list(group),
+        "depends_outside_ids": depends,
+        "owner_contract_ids": owner_contracts,
+        "consumer_ids": live(consumers)[:consumer_cap],
+        "plan_wide_rule_ids": plan_wide,
+        "decision_log_ids": decisions,
+        "screen": None,
+    }
+
+
+def risky(index: PlanIndex, group: list[str]) -> bool:
+    return any(RISKY_TEXT.search(index.units[unit_id]["canonical_text"]) for unit_id in group)
+
+
+def max_tier(index: PlanIndex, group: list[str]) -> str:
+    best = max((index.units[unit_id]["reasoning_tier"] for unit_id in group), key=lambda tier: TIER_RANK.get(tier, 1))
+    return {"medium": "standard"}.get(best, best) if best in TIER_RANK else "standard"
+
+
+def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[str, Any], is_risky: bool,
+                  chars: int, blockers: list[str], context: dict[str, Any], write_folder: str | None) -> dict[str, Any]:
+    gui = any(index.units[unit_id]["gui_related"] for unit_id in group)
+    acceptance_ids = [record["acceptance_unit_id"] for unit_id in group for record in index.acceptance[unit_id]]
+    folders = sorted({layout.get(index.units[unit_id]["owner_doc"], FILL) for unit_id in group}) if not write_folder else [
+        write_folder]
+    read_set = sorted({index.units[unit_id]["owner_doc"] for unit_id in group + context["depends_outside_ids"] + context[
+        "owner_contract_ids"]} | {path for unit_id in group for path in index.plan_paths(unit_id)})
+    lane = "gui_frontend_worker" if kind == "screen" else ("high_effort_worker" if is_risky else "worker")
+    profile = {"gui_frontend_worker": "gui_frontend_worker_model", "high_effort_worker": "high_effort_worker_model"}.get(
+        lane, "worker_model")
+    units = len(group)
+    return {
+        "source_plan_unit_ids": list(group),
+        "source_acceptance_unit_ids": acceptance_ids,
+        "objective": FILL,
+        "implementation_surfaces": folders,
+        "read_set": read_set,
+        "write_set_candidates": folders,
+        "acceptance_criteria": [],
+        "validator_candidates": [],
+        "dependency_refs": [f"unit:{unit_id}" for unit_id in context["depends_outside_ids"]],
+        "work_type": "gui" if kind == "screen" else ("schema" if kind == "core" else "backend"),
+        "gui_related": gui,
+        "frontend_related": kind == "screen",
+        "effort_class": "small" if units <= 10 else ("medium" if units <= 30 else "large"),
+        "reasoning_tier": max_tier(index, group),
+        "context_size": "small" if chars <= 15000 else ("medium" if chars <= 60000 else "large"),
+        "validation_cost": "medium" if kind == "screen" else "low",
+        "risk_class": "high" if is_risky else "medium",
+        "authority_risk": "low",
+        "user_visible_risk": "medium" if kind == "screen" else "low",
+        "capability_lane": lane,
+        "test_binding": {
+            "required_capability_refs": [],
+            "required_harnesses": ["slint_headless_screenshot"] if kind == "screen" else [],
+            "generated_test_ids": [],
+            "completion_commands": [],
+            "browser_session_required": False,
+            "emulator_required": False,
+            "visual_evidence_required": kind == "screen",
+            "expected_artifacts": [],
+            "flake_policy": "no_flake_allowed",
+            "test_gap_policy": "block_completion",
+            "manual_only_acceptance_not_allowed": True,
+            "reused_test_ids": [],
+        },
+        "model_routing": {
+            "source_plan_unit_ids": list(group),
+            "requested_lane": lane,
+            "requested_model_profile": profile,
+            "effective_model_profile": profile,
+            "fallback_used": False,
+            "fallback_reason": None,
+            "capability_checks": [],
+        },
+        "ordering": {
+            "build_phase": KIND_PHASE[kind],
+            "dependency_type": "hard",
+            "depends_on": [],
+            "unblocks": [],
+            "parallel_group_id": None,
+            "scheduler_lane": "gui_frontend" if kind == "screen" else ("high_effort" if is_risky else "parallel"),
+            "ordering_reason": FILL,
+            "manual_priority": 0,
+            "required_before_start": [],
+            "required_after_start": [],
+            "required_before_completion": [],
+            "required_after_completion": [],
+        },
+        "authority": {
+            "authority_level": "executor_owned",
+            "mutation_policy": "mutation_after_executor_intake",
+            "escalation_required": False,
+            "owner_refs": sorted({index.units[unit_id]["owner_doc"] for unit_id in group}),
+        },
+        "status": "blocked" if blockers else "request_draft",
+        "blocker_refs": blockers,
+        "capability_requirements": [],
+    }
+
+
+def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str]) -> list[dict[str, Any]]:
+    items = []
+    for unit_id in group:
+        state = index.criteria_state(unit_id)
+        if state == "real":
+            sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)]
+        else:
+            sources = [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]] or [f"{unit_id}-A000"]]
+        for source in sources:
+            item = {
+                "item_id": f"{worknode_id}-I{len(items) + 1:02d}",
+                "source_acceptance_unit_ids": source,
+                "action": FILL,
+                "result": FILL,
+                "second_look": FILL,
+                "still_works": FILL,
+                "check": {"check_id": FILL, "level": "unit", "command": FILL, "oracle": "output",
+                          "fails_on_base_because": FILL, "fixtures": []},
+            }
+            if state == "deferred":
+                item["deferral_item_id"] = index.deferrals[unit_id]["item_id"]
+            items.append(item)
+    return items
+
+
+def deferred_entries(index: PlanIndex, group: list[str], is_risky: bool) -> list[dict[str, Any]]:
+    entries = []
+    for unit_id in group:
+        if unit_id not in index.deferrals:
+            continue
+        item = index.deferrals[unit_id]
+        risk_flag = bool(item.get("risk_sort", {}).get("risky")) or (is_risky and bool(
+            RISKY_TEXT.search(index.units[unit_id]["canonical_text"])))
+        entries.append({
+            "plan_unit_id": unit_id, "deferral_item_id": item["item_id"], "risky": risk_flag, "criteria": [],
+            "completeness_check_ref": None, "referee_check_ref": None, "gate_verdict": "pending",
+        })
+    return entries
+
+
+def findings_for(index: PlanIndex, group: list[str]) -> list[dict[str, Any]]:
+    findings = []
+    for unit_id in group:
+        if index.criteria_state(unit_id) == "placeholder_only":
+            findings.append({
+                "finding_id": f"F-{unit_id}-placeholder",
+                "kind": "missing_owner_surface",
+                "plan_unit_id": unit_id,
+                "text": "Only migration boilerplate as acceptance criteria and no approved deferral item: certification "
+                        "fails closed (PNC-039) until its criteria land.",
+                "disposition": "blocks",
+                "severity": "high",
+            })
+    return findings
+
+
+def decision_refs(index: PlanIndex, group: list[str], context: dict[str, Any]) -> list[dict[str, Any]]:
+    refs = []
+    seen = set()
+    for unit_id in group:
+        for record in index.decisions.get(unit_id, []):
+            if record["ref"] in seen:
+                continue
+            seen.add(record["ref"])
+            refs.append({"decision_id": record["decision_id"], "source": record.get("source_kind", "scout_answer"),
+                         "plan_unit_ids": record["plan_unit_ids"], "overrides_text": True, "ref": record["ref"]})
+    for unit_id in context["decision_log_ids"]:
+        refs.append({"decision_id": unit_id, "source": "decision_log", "plan_unit_ids": [unit_id],
+                     "overrides_text": False, "ref": f"{DECISION_DOC}#{unit_id}"})
+    return refs
+
+
+def tokens_and_constraints(index: PlanIndex, group: list[str]) -> tuple[list[str], list[dict[str, str]]]:
+    tokens: list[str] = []
+    constraints: list[dict[str, str]] = []
+    for unit_id in group:
+        for token in index.units[unit_id].get("preserved_exact_tokens") or []:
+            if token not in tokens:
+                tokens.append(token)
+        for text in index.units[unit_id].get("negative_constraints") or []:
+            constraints.append({"plan_unit_id": unit_id, "text": text})
+    return tokens, constraints
+
+
+def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+    limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000} | scope.get("limits", {})
+    excluded = set(scope.get("shown_not_built", []))
+    coverage: dict[str, str] = {}
+    planned: list[dict[str, Any]] = []
+    counter = scope.get("first_number", 1)
+    for part in scope["parts"]:
+        product = []
+        for unit_id in select_units(index, part["select"]):
+            unit_kind = index.kind(unit_id)
+            if unit_id in coverage:
+                continue
+            if unit_id in excluded:
+                coverage[unit_id] = "excluded:shown_not_built"
+            elif unit_kind != "product":
+                coverage[unit_id] = f"excluded:{unit_kind}"
+            else:
+                product.append(unit_id)
+        families = template_families(index, product, scope.get("template_threshold", 0.9))
+        for group in pack_groups(index, families, limits):
+            worknode_id = f"WN-{scope['set']}-{counter:03d}"
+            counter += 1
+            for unit_id in group:
+                coverage[unit_id] = worknode_id
+            planned.append({"worknode_id": worknode_id, "part": part, "units": group})
+    return planned, coverage
+
+
+def workgraph_edges(index: PlanIndex, planned: list[dict[str, Any]], coverage: dict[str, str]) -> dict[str, set[str]]:
+    edges: dict[str, set[str]] = {plan["worknode_id"]: set() for plan in planned}
+    for plan in planned:
+        for unit_id in plan["units"]:
+            for target in index.units[unit_id]["depends_on"]:
+                owner = coverage.get(target, "")
+                if owner.startswith("WN-") and owner != plan["worknode_id"]:
+                    edges[plan["worknode_id"]].add(owner)
+    return edges
+
+
+def find_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
+    state: dict[str, int] = {}
+    stack: list[str] = []
+    cycles: list[list[str]] = []
+
+    def visit(node: str) -> None:
+        state[node] = 1
+        stack.append(node)
+        for target in sorted(edges.get(node, ())):
+            if state.get(target) == 1:
+                cycles.append(stack[stack.index(target):] + [target])
+            elif target not in state:
+                visit(target)
+        stack.pop()
+        state[node] = 2
+
+    for node in sorted(edges):
+        if node not in state:
+            visit(node)
+    return cycles
+
+
+def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dict[str, Any]:
+    layout = scope.get("layout", {})
+    head = git_head(index.root)
+    compile_id = scope["compile_id"]
+    variant = scope.get("variant", "with_scout")
+    budget = scope.get("context_budget_chars", 100000)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    planned, coverage = group_scope(index, scope)
+    edges = workgraph_edges(index, planned, coverage)
+    cycles = find_cycles(edges)
+    unblocks: dict[str, set[str]] = collections.defaultdict(set)
+    for source, targets in edges.items():
+        for target in targets:
+            unblocks[target].add(source)
+    worknodes = []
+    for plan in planned:
+        worknode_id = plan["worknode_id"]
+        group = plan["units"]
+        part = plan["part"]
+        kind = part["kind"]
+        context = context_for(index, group, scope.get("consumer_cap", 40))
+        is_risky = risky(index, group)
+        chars_raw = sum(len(index.units[unit_id]["canonical_text"]) for unit_id in group)
+        chars = deduped_chars(index, group)
+        blockers = [index.deferrals[unit_id]["item_id"] for unit_id in group if unit_id in index.deferrals]
+        tokens, constraints = tokens_and_constraints(index, group)
+        findings = findings_for(index, group)
+        request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"))
+        request["ordering"]["depends_on"] = sorted(edges[worknode_id])
+        request["ordering"]["required_before_start"] = sorted(edges[worknode_id])
+        request["ordering"]["unblocks"] = sorted(unblocks[worknode_id])
+        request["dependency_refs"] = sorted(edges[worknode_id]) + request["dependency_refs"]
+        worknode = {
+            "schema_id": SCHEMA_ID,
+            "worknode_id": worknode_id,
+            "title": FILL,
+            "set": scope["set"],
+            "kind": kind,
+            "status": "blocked" if blockers or findings else "draft",
+            "variant": variant,
+            "request": request,
+            "acceptance_items": item_skeletons(index, worknode_id, group),
+            "assumptions": [],
+            "decision_records": decision_refs(index, group, context),
+            "context": {key: value for key, value in context.items() if key != "decision_log_ids"},
+            "exact_tokens": tokens,
+            "negative_constraints": constraints,
+            "deferred": deferred_entries(index, group, is_risky),
+            "findings": findings,
+            "sizing": {
+                "product_units": len(group),
+                "all_units": len(group),
+                "acceptance_units": sum(len(index.acceptance[unit_id]) for unit_id in group),
+                "plan_chars_raw": chars_raw,
+                "plan_chars_deduped": chars,
+                "brief_words": None,
+            },
+            "provenance": {
+                "plan_head": head,
+                "plan_index_sha256": sha256_file(index.units_path),
+                "registry_sha256": sha256_file(index.registry_path),
+                "decision_records_sha256": index.decision_records_sha256,
+                "compiler_version": COMPILER_VERSION,
+                "compile_id": compile_id,
+                "runs": [{"stage": "nodeseed_candidate_drafting", "run_id": f"{compile_id}:skeleton", "model": "script",
+                          "account": "none", "round": 0, "verdict": None}],
+            },
+            "contract_gaps": [],
+        }
+        if kind == "screen":
+            worknode["context"]["screen"] = part.get("screen")
+        text, truncated = render_context(index, worknode, coverage, budget)
+        if truncated:
+            worknode["findings"].append({
+                "finding_id": f"F-{worknode_id}-context-budget", "kind": "split_or_merge", "plan_unit_id": group[0],
+                "text": f"Context over {budget} characters; {len(truncated)} context units shown by heading only: "
+                        + ", ".join(truncated[:20]),
+                "disposition": "build_time", "severity": "medium"})
+        (out_dir / f"{worknode_id}.json").write_text(json.dumps(worknode, indent=1, ensure_ascii=False) + "\n",
+                                                      encoding="utf-8")
+        (out_dir / f"{worknode_id}.context.md").write_text(text, encoding="utf-8")
+        worknodes.append({"worknode_id": worknode_id, "kind": kind, "units": len(group), "chars_raw": chars_raw,
+                          "chars_deduped": chars, "context_chars": len(text), "depends_on": sorted(edges[worknode_id]),
+                          "status": worknode["status"]})
+    receipt = {
+        "receipt_id": f"{compile_id}:workgraph_construction",
+        "compile_id": compile_id,
+        "stage": "workgraph_construction",
+        "status": "fail" if cycles else "pass",
+        "summary": f"{len(worknodes)} WorkNodes from {sum(1 for value in coverage.values() if value.startswith('WN-'))} "
+                   f"product units; {sum(1 for value in coverage.values() if value.startswith('excluded'))} excluded; "
+                   f"{sum(len(targets) for targets in edges.values())} edges; {len(cycles)} cycles",
+        "plan_head": head,
+        "cycles": cycles,
+        "worknodes": worknodes,
+        "coverage": coverage,
+        "compiled_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    (out_dir / "compile-receipt.json").write_text(json.dumps(receipt, indent=1) + "\n", encoding="utf-8")
+    return receipt
+
+
+class ContextRenderer:
+    def __init__(self, index: PlanIndex, budget: int) -> None:
+        self.index = index
+        self.budget = budget
+        self.used = 0
+        self.heads: list[str] = []
+        self.truncated: list[str] = []
+
+    def heading(self, unit_id: str, note: str = "") -> str:
+        unit = self.index.units[unit_id]
+        return (f"### {unit_id} ({unit['owner_doc'].removeprefix('Plans/')}, {unit['unit_type']}, "
+                f"criteria {self.index.criteria_state(unit_id)}){note}\n{unit['source_location']['heading']}\n")
+
+    def block(self, unit_id: str, enforce_budget: bool) -> str:
+        unit = self.index.units[unit_id]
+        cost, head = self.index.text_cost.incremental(self.heads, unit_id)
+        criteria = [criterion_text(item) for item in unit["acceptance_criteria"]
+                    if not is_boilerplate(criterion_text(item))]
+        criteria_chars = sum(len(item) for item in criteria)
+        if enforce_budget and self.used + cost + criteria_chars > self.budget:
+            self.truncated.append(unit_id)
+            return self.heading(unit_id, " [heading only: context budget]")
+        lines = [self.heading(unit_id)]
+        if head is None:
+            self.heads.append(unit_id)
+            lines.append(unit["canonical_text"])
+        else:
+            lines.append(f"Same text as {head}, except:")
+            lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
+        if criteria:
+            lines.append("Acceptance criteria:")
+            lines.extend(f"- {item}" for item in criteria)
+        self.used += cost + criteria_chars
+        return "\n".join(lines) + "\n"
+
+
+def prioritised_neighbours(index: PlanIndex, context: dict[str, Any], coverage: dict[str, str]) -> list[str]:
+    sources = context["source_unit_ids"]
+    fan_in = collections.Counter()
+    for unit_id in sources:
+        for target in index.mentions[unit_id]:
+            fan_in[target] += 1
+    candidates = context["depends_outside_ids"] + context["owner_contract_ids"]
+    in_compile = lambda unit_id: coverage.get(unit_id, "").startswith("WN-")
+    return sorted(candidates, key=lambda unit_id: (in_compile(unit_id), -fan_in[unit_id],
+                                                   index.units[unit_id]["gui_related"], index.order[unit_id]))
+
+
+def render_context(index: PlanIndex, worknode: dict[str, Any], coverage: dict[str, str], budget: int) -> tuple[str, list[str]]:
+    context = worknode["context"]
+    renderer = ContextRenderer(index, budget)
+    sections = [f"# Context for {worknode['worknode_id']}\n"]
+    overriding = [ref for ref in worknode["decision_records"] if ref["overrides_text"]]
+    if overriding:
+        sections.append("## 1. Decision records: where one differs from the plan text below, the decision record wins\n")
+        for ref in overriding:
+            records = [record for unit_id in ref["plan_unit_ids"] for record in index.decisions.get(unit_id, [])
+                       if record["decision_id"] == ref["decision_id"]]
+            if records:
+                sections.append(f"- {ref['decision_id']} ({', '.join(ref['plan_unit_ids'])}): {records[0]['answer_text']}\n")
+    sections.append("## 2. Source units\n")
+    for unit_id in context["source_unit_ids"]:
+        sections.append(renderer.block(unit_id, False))
+    sections.append("## 3. Cross-plan context\n")
+    neighbours = prioritised_neighbours(index, context, coverage)
+    for unit_id in neighbours:
+        owner = coverage.get(unit_id, "")
+        note = f" [built by {owner}]" if owner.startswith("WN-") else ""
+        sections.append(renderer.block(unit_id, True).replace("\n", f"{note}\n", 1) if note else renderer.block(unit_id, True))
+    for ref in worknode["decision_records"]:
+        if ref["source"] == "decision_log":
+            sections.append(renderer.block(ref["decision_id"], True))
+    if context["consumer_ids"]:
+        sections.append("Units that consume these (headings only):\n")
+        sections.extend(renderer.heading(unit_id) for unit_id in context["consumer_ids"])
+    sections.append("## 4. Plan-wide rules\n")
+    for unit_id in context["plan_wide_rule_ids"]:
+        sections.append(renderer.block(unit_id, True))
+    sections.append("- No comments in code except the kept kinds; no unasked documents; no silenced or skipped checks.\n")
+    sections.append("## 5. Exact tokens and negative constraints\n")
+    sections.append("Exact tokens: " + ", ".join(f"`{token}`" for token in worknode["exact_tokens"]) + "\n")
+    sections.extend(f"- {item['plan_unit_id']}: {item['text']}\n" for item in worknode["negative_constraints"])
+    return "\n".join(sections), renderer.truncated
+
+
+def canonical_request_validator(root: Path) -> jsonschema.Draft202012Validator:
+    handoff = json.loads((root / "Plans/plans_to_code_handoff.schema.json").read_text(encoding="utf-8"))
+    schema = {"$schema": handoff.get("$schema", "https://json-schema.org/draft/2020-12/schema"),
+              "$defs": handoff["$defs"], "$ref": "#/$defs/worknode_request"}
+    return jsonschema.Draft202012Validator(schema)
+
+
+def envelope_validator(schema_path: Path) -> jsonschema.Draft202012Validator:
+    return jsonschema.Draft202012Validator(json.loads(schema_path.read_text(encoding="utf-8")))
+
+
+def contains_fill(value: Any) -> bool:
+    if isinstance(value, str):
+        return FILL in value
+    if isinstance(value, dict):
+        return any(contains_fill(item) for item in value.values())
+    if isinstance(value, list):
+        return any(contains_fill(item) for item in value)
+    return False
+
+
+def render_criteria(worknode: dict[str, Any]) -> list[str]:
+    rendered = []
+    for item in worknode["acceptance_items"]:
+        rendered.append(
+            f"{item['item_id']} Action: {item['action']} Result: {item['result']} Second look: {item['second_look']} "
+            f"Still works: {item['still_works']} Check: {item['check']['check_id']} ({item['check']['command']})")
+    return rendered
+
+
+def with_placeholders(value: Any) -> Any:
+    if isinstance(value, str):
+        return value.replace(FILL, "unfilled_placeholder_text") if FILL in value else value
+    if isinstance(value, dict):
+        return {key: with_placeholders(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [with_placeholders(item) for item in value]
+    return value
+
+
+def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, require_filled: bool) -> list[str]:
+    canonical = canonical_request_validator(index.root)
+    envelope = envelope_validator(schema_path)
+    problems: list[str] = []
+    owners: dict[str, str] = {}
+    write_sets: dict[str, set[str]] = {}
+    texts: dict[str, list[str]] = collections.defaultdict(list)
+    for path in paths:
+        worknode = json.loads(path.read_text(encoding="utf-8"))
+        worknode_id = worknode.get("worknode_id", path.stem)
+        tag = worknode_id
+        for error in envelope.iter_errors(worknode if require_filled else with_placeholders(worknode)):
+            problems.append(f"{tag}: envelope {'/'.join(map(str, error.path))}: {error.message[:160]}")
+        request = dict(worknode["request"])
+        request["acceptance_criteria"] = render_criteria(worknode)
+        for error in canonical.iter_errors(request if require_filled else with_placeholders(request)):
+            problems.append(f"{tag}: worknode_request {'/'.join(map(str, error.path))}: {error.message[:160]}")
+        if require_filled and contains_fill(worknode):
+            problems.append(f"{tag}: unfilled gaps remain")
+        sources = request["source_plan_unit_ids"]
+        for unit_id in sources:
+            if unit_id in owners:
+                problems.append(f"{tag}: {unit_id} also in {owners[unit_id]}")
+            owners[unit_id] = worknode_id
+            if unit_id not in index.units:
+                problems.append(f"{tag}: unknown unit {unit_id}")
+            elif index.kind(unit_id) != "product":
+                problems.append(f"{tag}: {unit_id} is not a product unit")
+        mapped = {source for item in worknode["acceptance_items"] for source in item["source_acceptance_unit_ids"]}
+        for unit_id in sources:
+            if unit_id in index.units and index.criteria_state(unit_id) == "real":
+                for record in index.real_acceptance(unit_id):
+                    if record["acceptance_unit_id"] not in mapped:
+                        problems.append(f"{tag}: acceptance unit {record['acceptance_unit_id']} has no item")
+        allowed = {ref["decision_id"] for ref in worknode["decision_records"]}
+        for item in worknode["acceptance_items"]:
+            if not item["source_acceptance_unit_ids"]:
+                problems.append(f"{tag}: {item['item_id']} has no source acceptance unit")
+            for line in ("action", "result", "second_look"):
+                text = item[line]
+                if is_boilerplate(text):
+                    problems.append(f"{tag}: {item['item_id']} {line} is migration boilerplate")
+                if require_filled and text != FILL:
+                    texts[text.strip().lower()].append(f"{worknode_id}/{item['item_id']}/{line}")
+            if require_filled and item["action"] == item["second_look"]:
+                problems.append(f"{tag}: {item['item_id']} second look repeats the action")
+            for cited in re.findall(r"\bdecision:([^\s,;)]+)", json.dumps(item)):
+                if cited not in allowed:
+                    problems.append(f"{tag}: {item['item_id']} cites decision {cited} outside its list")
+        joined = json.dumps(worknode["acceptance_items"])
+        for token in worknode["exact_tokens"]:
+            if require_filled and token.startswith(("chat.", "bundle.", "pm.")) and token not in joined and token not in worknode[
+                    "request"]["objective"]:
+                problems.append(f"{tag}: exact token {token} appears in no item or objective")
+        blockers = [ref for ref in worknode["request"].get("blocker_refs", []) if ref.startswith("dac-")]
+        deferred_units = [unit_id for unit_id in sources if unit_id in index.deferrals]
+        if deferred_units and worknode["status"] not in ("blocked", "leftover") and any(
+                entry["gate_verdict"] != "pass" for entry in worknode["deferred"]):
+            problems.append(f"{tag}: deferred units {deferred_units} without passing criteria but status {worknode['status']}")
+        if deferred_units and not blockers and any(entry["gate_verdict"] != "pass" for entry in worknode["deferred"]):
+            problems.append(f"{tag}: deferred units without dac- blocker refs")
+        for assumption in worknode["assumptions"]:
+            if not assumption["key"].split(":", 1)[1]:
+                problems.append(f"{tag}: assumption without a key")
+        write_sets[worknode_id] = set(worknode["request"]["write_set_candidates"]) - {FILL}
+    if require_filled:
+        for text, places in texts.items():
+            if len(places) > 2 and len(text) > 40:
+                problems.append(f"stamped text in {len(places)} places: {places[:4]}")
+    ordered = collections.defaultdict(set)
+    for path in paths:
+        worknode = json.loads(path.read_text(encoding="utf-8"))
+        for target in worknode["request"]["ordering"]["depends_on"] + worknode["request"]["ordering"]["required_before_start"]:
+            ordered[worknode["worknode_id"]].add(target)
+    ids = sorted(write_sets)
+    for position, left in enumerate(ids):
+        for right in ids[position + 1:]:
+            shared = write_sets[left] & write_sets[right]
+            if shared and right not in ordered[left] and left not in ordered[right]:
+                problems.append(f"{left} and {right} write {sorted(shared)} with no order between them")
+    return problems
+
+
+def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str) -> str:
+    lines = [
+        f"# Build {worknode['worknode_id']}: {worknode['title']}",
+        "",
+        "Do not register on pm-mail or read the Inbox folder, do not look up your thread id, and never print environment "
+        "variables, tokens or credentials: this task needs none of them.",
+        "",
+        "Write no comment or unprinted docstring in any program, script, or test, in any language, except a license "
+        "header, a comment that carries a link to the outside source of a constraint we cannot change, or a doc comment "
+        "inside what the project declares as its published API; put what any other comment would say into a name, "
+        "type, test, or check instead. Create no document file unless this work order asks for it.",
+        "",
+        f"## Objective\n{worknode['request']['objective']}",
+        "",
+        "## Acceptance items (write each check first; show it failing on the base for the stated reason)",
+    ]
+    for item in worknode["acceptance_items"]:
+        check = item["check"]
+        lines += [
+            f"### {item['item_id']} (from {', '.join(item['source_acceptance_unit_ids'])})",
+            f"Action: {item['action']}",
+            f"Result: {item['result']}",
+            f"Second look: {item['second_look']}",
+            f"Still works: {item['still_works']}",
+            f"Check `{check['check_id']}` ({check['level']}, {check['oracle']}): `{check['command']}`",
+            f"Fails on the base because: {check['fails_on_base_because']}",
+        ]
+        if check["fixtures"]:
+            lines.append("Fixtures: " + ", ".join(check["fixtures"]))
+    request = worknode["request"]
+    lines += [
+        "",
+        "## Where you write",
+        "Write only inside: " + ", ".join(request["write_set_candidates"]),
+        "Completion commands: " + "; ".join(request["test_binding"]["completion_commands"]),
+        "",
+        "## Assumptions",
+    ]
+    lines += [f"- {item['key']}: {item['value']}" for item in worknode["assumptions"]] or ["- none"]
+    open_findings = [finding for finding in worknode["findings"] if finding["disposition"] == "build_time"]
+    if open_findings:
+        lines += ["", "## Open points the plan does not settle (stop and report; never guess)"]
+        lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in open_findings]
+    lines += ["", context_text]
+    return "\n".join(lines)
+
+
+def scout_diff(left_dir: Path, right_dir: Path) -> dict[str, Any]:
+    report: dict[str, Any] = {"changed": [], "same": []}
+    for left_path in sorted(left_dir.glob("WN-*.json")):
+        right_path = right_dir / left_path.name
+        if not right_path.exists():
+            report["changed"].append({"worknode_id": left_path.stem, "why": ["missing in second set"]})
+            continue
+        left = json.loads(left_path.read_text(encoding="utf-8"))
+        right = json.loads(right_path.read_text(encoding="utf-8"))
+        reasons = []
+        left_items = {tuple(item["source_acceptance_unit_ids"]): item for item in left["acceptance_items"]}
+        right_items = {tuple(item["source_acceptance_unit_ids"]): item for item in right["acceptance_items"]}
+        if set(left_items) != set(right_items):
+            reasons.append("different acceptance sources")
+        for key in set(left_items) & set(right_items):
+            for line in ("action", "result", "second_look"):
+                ratio = difflib.SequenceMatcher(None, left_items[key][line], right_items[key][line]).ratio()
+                if ratio < 0.8:
+                    reasons.append(f"{left_items[key]['item_id']} {line} differs ({ratio:.2f})")
+        if set(left["request"]["write_set_candidates"]) != set(right["request"]["write_set_candidates"]):
+            reasons.append("write set differs")
+        if {item["key"] for item in left["assumptions"]} != {item["key"] for item in right["assumptions"]}:
+            reasons.append("assumptions differ")
+        (report["changed"] if reasons else report["same"]).append(
+            {"worknode_id": left["worknode_id"], "why": reasons} if reasons else left["worknode_id"])
+    return report
+
+
+def assumption_index(paths: list[Path]) -> dict[str, list[str]]:
+    keys: dict[str, list[str]] = collections.defaultdict(list)
+    for path in paths:
+        worknode = json.loads(path.read_text(encoding="utf-8"))
+        for assumption in worknode["assumptions"]:
+            keys[assumption["key"]].append(worknode["worknode_id"])
+        for ref in worknode["decision_records"]:
+            keys[f"decision:{ref['decision_id']}"].append(worknode["worknode_id"])
+    return {key: sorted(set(value)) for key, value in sorted(keys.items())}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Compile WorkNode skeletons from the plan index, check them, and render builder briefs.")
+    parser.add_argument("--root", type=Path, default=ROOT, help="repository root holding Plans/")
+    parser.add_argument("--decisions", type=Path, default=None, help="folder of per-plan decision record JSONL files")
+    commands = parser.add_subparsers(dest="command", required=True)
+    skeleton = commands.add_parser("skeleton", help="build skeleton WorkNodes and context packs for a scope file")
+    skeleton.add_argument("scope", type=Path)
+    skeleton.add_argument("--out", type=Path, required=True)
+    check = commands.add_parser("check", help="run the free checks on WorkNode files")
+    check.add_argument("paths", type=Path, nargs="+")
+    check.add_argument("--schema", type=Path, required=True)
+    check.add_argument("--filled", action="store_true", help="also require every gap to be filled")
+    brief = commands.add_parser("brief", help="render the builder's brief for one WorkNode")
+    brief.add_argument("worknode", type=Path)
+    diff = commands.add_parser("scout-diff", help="count WorkNodes that differ between two compiles")
+    diff.add_argument("left", type=Path)
+    diff.add_argument("right", type=Path)
+    keys = commands.add_parser("assumptions", help="index assumption and decision keys to WorkNodes")
+    keys.add_argument("paths", type=Path, nargs="+")
+    args = parser.parse_args(argv)
+    if args.command == "scout-diff":
+        print(json.dumps(scout_diff(args.left, args.right), indent=1))
+        return 0
+    if args.command == "assumptions":
+        print(json.dumps(assumption_index(args.paths), indent=1))
+        return 0
+    index = PlanIndex(args.root, args.decisions)
+    if args.command == "skeleton":
+        scope = json.loads(args.scope.read_text(encoding="utf-8"))
+        receipt = compile_scope(index, scope, args.out)
+        print(receipt["summary"])
+        return 0
+    if args.command == "check":
+        problems = check_worknodes(index, args.paths, args.schema, args.filled)
+        for problem in problems:
+            print(problem)
+        print(f"{len(problems)} problems in {len(args.paths)} WorkNodes")
+        return 2 if problems else 0
+    if args.command == "brief":
+        worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
+        context_path = args.worknode.with_name(f"{worknode['worknode_id']}.context.md")
+        context_text = context_path.read_text(encoding="utf-8") if context_path.exists() else ""
+        text = render_brief(index, worknode, context_text)
+        print(text)
+        print(f"words: {len(text.split())}", file=sys.stderr)
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
