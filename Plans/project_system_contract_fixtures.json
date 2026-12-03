@@ -9438,6 +9438,174 @@
       "expected_schema_valid": false,
       "semantic_checks": [],
       "native_runtime_executed": false
+    },
+    {
+      "case_id": "a11_export_request_plan",
+      "schema_ref": "Plans/project_system_contracts.schema.json",
+      "record": {
+        "command_id": "cmd.project.plan_package.export",
+        "project_id": "project:alpha",
+        "approved_revision_ref": "revision:approved:42",
+        "approved_revision_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "selection": "plan",
+        "export_format": "rendered PDF",
+        "destination_ref": "destination:user:plan",
+        "permission_snapshot_ref": "permission:export:42",
+        "evidence_redaction_profile_ref": "profile:project-owner",
+        "idempotency_key": "export:42:plan",
+        "return_context": {
+          "surface_id": "project.plan_package",
+          "route_ref": "route:project:plan-package",
+          "focus_id": "control:export",
+          "invocation_token": "invocation:approved-export",
+          "caller_context_ref": "context:project:42",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      },
+      "expected_schema_valid": true,
+      "native_runtime_executed": false,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "a11_export_request_requirements",
+      "schema_ref": "Plans/project_system_contracts.schema.json",
+      "record": {
+        "command_id": "cmd.project.plan_package.export",
+        "project_id": "project:alpha",
+        "approved_revision_ref": "revision:approved:42",
+        "approved_revision_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "selection": "requirements",
+        "export_format": "rendered Markdown",
+        "destination_ref": "destination:user:requirements",
+        "permission_snapshot_ref": "permission:export:42",
+        "evidence_redaction_profile_ref": "profile:project-owner",
+        "idempotency_key": "export:42:requirements",
+        "return_context": {
+          "surface_id": "project.plan_package",
+          "route_ref": "route:project:plan-package",
+          "focus_id": "control:export",
+          "invocation_token": "invocation:approved-export",
+          "caller_context_ref": "context:project:42",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      },
+      "expected_schema_valid": true,
+      "native_runtime_executed": false,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "a11_export_request_package",
+      "schema_ref": "Plans/project_system_contracts.schema.json",
+      "record": {
+        "command_id": "cmd.project.plan_package.export",
+        "project_id": "project:alpha",
+        "approved_revision_ref": "revision:approved:42",
+        "approved_revision_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "selection": "package",
+        "export_format": "zip+manifest",
+        "destination_ref": "destination:user:package",
+        "permission_snapshot_ref": "permission:export:42",
+        "evidence_redaction_profile_ref": "profile:project-owner",
+        "idempotency_key": "export:42:package",
+        "return_context": {
+          "surface_id": "project.plan_package",
+          "route_ref": "route:project:plan-package",
+          "focus_id": "control:export",
+          "invocation_token": "invocation:approved-export",
+          "caller_context_ref": "context:project:42",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      },
+      "expected_schema_valid": true,
+      "native_runtime_executed": false,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "a11_export_result_packaged_document",
+      "schema_ref": "Plans/project_system_contracts.schema.json",
+      "record": {
+        "command_id": "cmd.project.plan_package.export",
+        "project_id": "project:alpha",
+        "approved_revision_ref": "revision:approved:42",
+        "approved_revision_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "selection": "requirements",
+        "destination_ref": "destination:user:requirements",
+        "return_context": {
+          "surface_id": "project.plan_package",
+          "route_ref": "route:project:plan-package",
+          "focus_id": "control:export",
+          "invocation_token": "invocation:approved-export",
+          "caller_context_ref": "context:project:42",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-12-02T22:00:00Z",
+        "operation_receipt_ref": "receipt:plan-package-export:42",
+        "outcome": "succeeded",
+        "approved_revision_at_utc": "2026-12-02T21:00:00Z",
+        "manifest_ref": "manifest:requirements:42"
+      },
+      "expected_schema_valid": true,
+      "native_runtime_executed": false,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "a11_export_result_refused",
+      "schema_ref": "Plans/project_system_contracts.schema.json",
+      "record": {
+        "command_id": "cmd.project.plan_package.export",
+        "project_id": "project:alpha",
+        "approved_revision_ref": "revision:approved:42",
+        "approved_revision_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "selection": "requirements",
+        "destination_ref": "destination:user:requirements",
+        "return_context": {
+          "surface_id": "project.plan_package",
+          "route_ref": "route:project:plan-package",
+          "focus_id": "control:export",
+          "invocation_token": "invocation:approved-export",
+          "caller_context_ref": "context:project:42",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-12-02T22:00:00Z",
+        "operation_receipt_ref": "receipt:plan-package-export:42",
+        "outcome": "refused",
+        "reason_code": "permission_denied"
+      },
+      "expected_schema_valid": true,
+      "native_runtime_executed": false,
+      "semantic_checks": []
+    },
+    {
+      "case_id": "a11_export_request_missing_format",
+      "schema_ref": "Plans/project_system_contracts.schema.json",
+      "record": {
+        "command_id": "cmd.project.plan_package.export",
+        "project_id": "project:alpha",
+        "approved_revision_ref": "revision:approved:42",
+        "approved_revision_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "selection": "requirements",
+        "destination_ref": "destination:user:requirements",
+        "permission_snapshot_ref": "permission:export:42",
+        "evidence_redaction_profile_ref": "profile:project-owner",
+        "idempotency_key": "export:42:requirements",
+        "return_context": {
+          "surface_id": "project.plan_package",
+          "route_ref": "route:project:plan-package",
+          "focus_id": "control:export",
+          "invocation_token": "invocation:approved-export",
+          "caller_context_ref": "context:project:42",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      },
+      "expected_schema_valid": false,
+      "native_runtime_executed": false,
+      "semantic_checks": []
     }
   ],
   "starter_owner_sources": {
@@ -9531,6 +9699,9 @@
     "provenance": {
       "approved_revision_ref": "revision:approved:42",
       "packaging_manifest_ref": "document-set:requirements:42"
-    }
+    },
+    "request_case": "a11_export_request_requirements",
+    "result_case": "a11_export_result_packaged_document",
+    "export_format": "rendered Markdown"
   }
 }

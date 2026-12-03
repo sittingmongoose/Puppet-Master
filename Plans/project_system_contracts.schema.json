@@ -51,6 +51,12 @@
     },
     {
       "$ref": "#/$defs/project_creation_recovery_context"
+    },
+    {
+      "$ref": "#/$defs/project_plan_package_export_request"
+    },
+    {
+      "$ref": "#/$defs/project_plan_package_export_result"
     }
   ],
   "$defs": {
@@ -63,6 +69,7 @@
         "approved_revision_ref",
         "approved_revision_sha256",
         "selection",
+        "export_format",
         "destination_ref",
         "permission_snapshot_ref",
         "evidence_redaction_profile_ref",
@@ -87,6 +94,15 @@
             "plan",
             "requirements",
             "package"
+          ]
+        },
+        "export_format": {
+          "enum": [
+            "zip+manifest",
+            "JSON",
+            "rendered Markdown",
+            "rendered HTML",
+            "rendered PDF"
           ]
         },
         "destination_ref": {

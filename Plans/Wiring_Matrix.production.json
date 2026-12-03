@@ -62,7 +62,7 @@
     "catalog.project_plan_package_export": {
       "acceptance_checks": [
         "Dispatch cmd.project.plan_package.export only to handlers::project_artifacts::export_plan_package through its closed owner request and result.",
-        "Verify the approved revision hash, selection, manifest, profile, destination and authority before writing.",
+        "Verify the approved revision hash, selection, export_format, manifest, profile, destination and authority before writing.",
         "Expose current availability and disabled reason. Return to the exact initiating context."
       ],
       "accessibility_contract": {
@@ -102,7 +102,7 @@
         {
           "test_id": "wiring.catalog.project_plan_package_export.effect",
           "evidence_kind": "receipt_or_event_assertion",
-          "requirement": "Prove all three exact selections with destination, approved revision, time and success or refusal. Reject mismatched History operands and unsafe or stale requests."
+          "requirement": "Prove all three exact selections with destination, approved revision, time and success or refusal. Reject mismatched History operands, changed replay format, and unsafe or stale requests."
         },
         {
           "test_id": "wiring.catalog.project_plan_package_export.accessibility",
