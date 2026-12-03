@@ -3054,6 +3054,67 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "source_control_finalization_receipt",
+                      "merge_or_promotion_receipt"
+                    ]
+                  }
+                }
+              },
+              "outcome": {
+                "const": "recovered"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "const": "assistant_squash"
+              },
+              "outcome": {
+                "enum": [
+                  "admitted",
+                  "recovered",
+                  "kept_as_own",
+                  "tracking_removal_published"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "const": "candidate_commit"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }

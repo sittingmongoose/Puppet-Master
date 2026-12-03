@@ -60,6 +60,7 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "kept_with_none_needed": "invalid_admission_shape",
     "kept_with_unanswered": "invalid_admission_shape",
     "recovered_finalization_commits_carrying_candidate": "result_commit_does_not_match_admission",
+    "recovered_finalization_without_commit_identity": "invalid_admission_shape",
     "recovery_retains_candidate": "recovery_retains_inspected_identity",
     "recovered_branch_merge_commits_carrying_candidate": "result_commit_does_not_match_admission",
     "recovered_promotion_empty_head": "result_commit_does_not_match_admission",

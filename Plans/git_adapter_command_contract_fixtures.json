@@ -3261,6 +3261,23 @@
           "inspected.head_oid": "6666666666666666666666666666666666666666"
         }
       }
+    },
+    {
+      "name": "recovered_finalization_without_commit_identity",
+      "boundary": "finalization_recovered",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "inspected": {
+            "kind": "prospective_tree",
+            "tree_oid": "2222222222222222222222222222222222222222"
+          },
+          "recovered": {
+            "kind": "prospective_tree",
+            "tree_oid": "3333333333333333333333333333333333333333"
+          }
+        }
+      }
     }
   ],
   "reviewed_tracking_removal_receipts": [
