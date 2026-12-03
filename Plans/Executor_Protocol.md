@@ -13051,13 +13051,14 @@ canonical_text: >-
   requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
   change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
   acceptance. For behaviour that
-  changes, run it on the unpatched build and show it failing for the reason the requirement names. For a surface
-  that needs a first driver unit under PWIZ-117, accept that unit's own checks before building it and prove the
-  driver inside it. If the project starts with no build, use the recorded absence of a build and the first unit's
-  ATS-402 driver proof in place of the prior-build receipts below for those driver-proof items only. Every other
-  check that uses the driver, including a journey, is accepted after that proof. Show the driver reaching the
-  intended target before counting a dependent check's failure as missing behaviour. For behaviour that must
-  stay the same, show the check passing on the unpatched build and failing on a copy broken on purpose.
+  changes, run it on the unpatched build and show it failing for the reason the requirement names, subject to
+  the first-driver case below. For a surface that needs a first driver unit under PWIZ-117, accept that unit's own
+  checks before building it and prove the driver inside it. When there is no prior build, record its absence and
+  run the accepted driver-proof checks for the first time on the first build under ATS-402. For those driver-proof
+  items only, the recorded absence and that proof replace the prior-build runs and receipts. Every other check
+  that uses the driver, including a journey, is accepted after that proof. Show the driver reaching the intended
+  target before counting a dependent check's failure as missing behaviour. For behaviour that must stay the same,
+  show the check passing on the unpatched build and failing on a copy broken on purpose.
 
   After building, run the same check and verify both the telling result and the second look that only the promised
   behaviour can satisfy. A second look can use a fresh session, close and reopen, or an independent read through
