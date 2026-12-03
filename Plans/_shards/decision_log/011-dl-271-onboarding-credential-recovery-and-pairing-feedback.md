@@ -4,7 +4,7 @@ Source: `Plans/Decision_Log.md`
 
 Source lines: L28747-L64330
 
-Source SHA256: `06445ce902cb1200b02a64fb31a18cb35c132ce97abc5c2b1e97b6aadf62d208`
+Source SHA256: `94e9fb7e27c2cf93aba0fc5459edfe2cd85841b0862422bb957be3c11ebbdb26`
 
 ---
 
@@ -35537,7 +35537,7 @@ canonical_text: |-
 
   The plan promises screen checks only after the capability probe passes. An unreachable surface stays unreachable. A product with more than one feature and a part that must stay fast gets feature folders and walls. The frozen plan names every required silencing switch, and every builder change is audited against it before test results are accepted. Heavier testing follows the risk sort and what the acceptance item claims. By default, the work adds no comments except the five kept kinds and no unasked documents. The user can loosen the comment rule for a single project through its setting. Plans stay in Puppet Master's storage. The heavy practices are off by default.
 
-  From its first draft, every plan says how the project will be checked in six testing stages. Each acceptance item has one check. Someone who did not write it accepts it before the build. The check fails first through the real surface, or, for behaviour that must stay the same, passes first and fails on a copy broken on purpose; then it passes with its second look. An item seen on a screen has a recording recipe that asserts what it films. The plan names every document and every silencing line the work adds. Someone who built none of a feature replays its journey before the feature is done. A blocking finding carries its evidence. A repeated mistake gets a stronger safeguard. Results are reported honestly.
+  From its first draft, every plan says how the project will be checked in six testing stages. Each acceptance item has one check. Someone who did not write it accepts it before the build. The check fails first through the real surface, or, for behaviour that must stay the same, passes first and fails on a copy broken on purpose; then it passes with its second look. An item seen on a screen has a recording recipe that asserts what it films. The plan names every document and every silencing line the work adds. Someone who built none of a feature replays its journey before the feature is done, wherever the journey crosses more than one compiled unit of work. A blocking finding carries its evidence. A repeated mistake gets a stronger safeguard. Results are reported honestly.
 
   Plans/Planning_Wizard.md#PWIZ-113 through #PWIZ-128 carry the planning rules. Plans/PRD_Builder.md#PRDB-025 carries PRD Builder's part. Plans/Plan_To_Node_Compilation.md owns what each compiled unit of work binds from the plan. Its owner adds that unit after its current work on event authority, using the Planning Wizard lead's draft as the starting point (pm-mail 1202210407-17fa and 1202210453-85e5).
 

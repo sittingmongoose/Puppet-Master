@@ -5364,14 +5364,15 @@ canonical_text: >-
   surface needs a driver unit under PWIZ-117, that unit comes first and proves the driver, and the journey is accepted
   after it. The journey follows PWIZ-124's sequence for its kind. A journey through new behaviour fails on the
   unchanged build. A journey through behaviour that must stay the same, as when existing work is split into units for
-  a refactor, passes on the unchanged build and fails on a copy broken on purpose. The journey counts for the feature
-  only on a run against the build that joins all of the units it crosses, so it is part of no individual unit's
-  completion. That run is the independent replay PWIZ-125 requires before the feature is done. What counts is the
-  compiled units the feature ends up in. If compilation splits the work of a feature that the plan put in one unit
-  across more than one compiled unit, that feature needs a journey under this rule, written and accepted before those
-  units are built. If compilation merges a feature's units into one compiled unit, its journey stays an accepted check
-  of that unit, with its assertions unchanged, and is part of that unit's completion.
-  Plans/Plan_To_Node_Compilation.md owns adding that journey and how every journey is bound to compiled units of work.
+  a refactor, passes on the unchanged build and fails on a copy broken on purpose. While the journey crosses more than
+  one compiled unit, it counts for the feature only on a run against the build that joins all of the units it crosses,
+  so it is part of no individual unit's completion. That run is the independent replay PWIZ-125 requires before the
+  feature is done. What counts is the compiled units the feature ends up in. If compilation splits the work of a
+  feature that the plan put in one unit across more than one compiled unit, that feature needs a journey under this
+  rule, written and accepted before those units are built. If compilation merges a feature's units into one compiled
+  unit, its journey stays an accepted check of that unit, with its assertions unchanged, and is part of that unit's
+  completion like any other check of it; it needs no separate replay under PWIZ-125. Plans/Plan_To_Node_Compilation.md
+  owns adding that journey and how every journey is bound to compiled units of work.
 gui_related: false
 gui_classification_reason: The journey is one more acceptance item in the existing plan preview and plan review.
 depends_on: [DL-2615, PWIZ-007, PWIZ-011, PWIZ-110, PWIZ-113]
@@ -5379,7 +5380,7 @@ unblocks: [PWIZ-124, PWIZ-125]
 acceptance_criteria:
   - "Every feature whose work the plan splits across more than one unit of work has exactly one journey with an id, the four PWIZ-113 parts, the units it crosses and the requirements they deliver, and every unit and requirement it names exists in the plan."
   - "A feature built in one unit of work, which compilation does not split, has no separate journey, however many requirements it has; a feature that compilation splits across more than one compiled unit gets a journey before those units are built; and a feature whose units compilation merges into one keeps its journey as an accepted check of that unit, with its assertions unchanged."
-  - "A journey's check is accepted with the feature's other checks after any driver unit it needs and before any unit it crosses is built, follows PWIZ-124's sequence for new or unchanged behaviour, and is part of no single unit's own completion."
+  - "A journey's check is accepted with the feature's other checks after any driver unit it needs and before any unit it crosses is built, follows PWIZ-124's sequence for new or unchanged behaviour, and, while it crosses more than one compiled unit, is part of no single unit's own completion; a journey that compilation merged into one unit is part of that unit's completion and needs no separate replay."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: spec_gap_escape
@@ -6096,10 +6097,12 @@ canonical_text: >-
 
   Use the real surface for the product. For a screen, use its real controls. For a back end, use its public API. Where
   the item promises saved state, cause that state through the product's real surface, such as a write through the API
-  or an event the service records by itself, and read the saved state back through the API, after a restart where the
-  item promises that the state survives one. Where it promises a result that is not saved, such as a conversion, check
-  that result through the API. For a command-line tool, check its exit status, output and effects on files. For a
-  library, use the contract its consumers use. A check that only looks inside the code or uses a stand-in for the
+  or an event the service records by itself, and read the saved state back through the API. Where the product offers
+  no way to read that state, show it through an outcome its users can observe that only the saved state explains, such
+  as a job delivered again that sends no second email while a new job still sends one. Do either after a restart where
+  the item promises that the state survives one. Where it promises a result that is not saved, such as a conversion,
+  check that result through the API. For a command-line tool, check its exit status, output and effects on files. For
+  a library, use the contract its consumers use. A check that only looks inside the code or uses a stand-in for the
   thing under test never counts for an item a user can see. When the project has no way yet to perform the action,
   build the driver first under PWIZ-117. A stand-in never substitutes for the driver.
 
@@ -6133,7 +6136,7 @@ acceptance_criteria:
   - "The plan states the rules a check is accepted by before the unit it proves is built, by a session that did not write it: the Action through the real surface, an expected result stated from the Result and Second look without reading the code, the Second look taken, and the ability to fail; a driver unit's own checks are accepted before that unit is built, and checks of other units that use its driver, including a journey, after that unit has proved it; recording recipes and journey checks are accepted with the others; the same session approves or refuses each listed silencing switch before the build; and a replacement or any change to what an accepted check proves goes through the same acceptance."
   - "Every unit with an item seen on a screen carries a recording recipe written before the build that confirms the build and a throwaway profile, then in one capture does the Action, asserts the Result and Second look in code, films every affected view and state at 60 fps, and makes frame sheets of every frame; a view kept outside automation on purpose, such as a protected sign-in window, is never driven or filmed, and its handoff and return are filmed instead; a fresh session that did not build the unit runs the recipe unchanged, and a recipe that only films is refused."
   - "No item a user can see is planned with a check that only looks inside the code or uses a stand-in for the thing under test."
-  - "A back-end item that promises saved state is checked by causing that state through the product's real surface, such as a write through the public API or an event the service records by itself, and reading the saved state back through the API, after a restart where the item promises that it survives one; one that promises a result the product does not save is checked through that API."
+  - "A back-end item that promises saved state is checked by causing that state through the product's real surface, such as a write through the public API or an event the service records by itself, and reading the saved state back through the API, or, where the product offers no way to read that state, through an outcome its users can observe that only the saved state explains, after a restart where the item promises that it survives one; one that promises a result the product does not save is checked through that API."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: test_gap_escape
@@ -6168,14 +6171,15 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: >-
-  The plan requires an independent replay before any feature with a journey under PWIZ-114 is marked done. A fresh
-  agent session that built none of the feature's units replays its journey on the exact joined build under final
-  review, identified by its commit, or by the fixed identity PWIZ-128 gives a project that is not under Git. The
-  replay runs before the final review's reviewers read, and it runs again after any later change to that build, such
-  as a fix, and whenever the final review starts over, even on the same commit. The replay covers the roles, failure
-  paths, retries and timing the plan names for that feature. If the plan names none of those, the replay covers the
-  journey's own Action, Result and Second look. The builders' own checks and passing unit checks alone cannot satisfy
-  the replay requirement.
+  The plan requires an independent replay before any feature whose journey under PWIZ-114 crosses more than one
+  compiled unit of work is marked done. A journey that compilation merged into one compiled unit is an ordinary check
+  of that unit and needs no separate replay. A fresh agent session that built none of the feature's units replays its
+  journey on the exact joined build under final review, identified by its commit, or by the fixed identity PWIZ-128
+  gives a project that is not under Git. The replay runs before the final review's reviewers read, and it runs again
+  after any later change to that build, such as a fix, and whenever the final review starts over, even on the same
+  commit. The replay covers the roles, failure paths, retries and timing the plan names for that feature. If the plan
+  names none of those, the replay covers the journey's own Action, Result and Second look. The builders' own checks
+  and passing unit checks alone cannot satisfy the replay requirement.
 
   If only one model is available, a fresh session of that model replays the journey after the builders finish. The
   feature's summary says that the verifier used the same model. When a capability the replay needs is truly
@@ -6190,7 +6194,7 @@ gui_classification_reason: The done condition and what the replay covers are pla
 depends_on: [DL-2615, PWIZ-114, PWIZ-117, PWIZ-123]
 unblocks: []
 acceptance_criteria:
-  - "Every feature with a journey has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build and whenever the final review starts over, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named."
+  - "Every feature whose journey crosses more than one compiled unit has a done condition that requires a replay of the journey, by a fresh session that built none of its units, on the exact joined build under final review, before that review's reviewers read, and again after any later change to that build and whenever the final review starts over, covering the roles, failure paths, retries and timing the plan names, or the journey's own parts when none are named; a journey that compilation merged into one unit needs no separate replay."
   - "With one model available the plan allows a fresh session of that model after the builders finish and requires the summary to say so; a replay that could not run never makes the feature done."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -6207,7 +6211,7 @@ preserved_exact_tokens:
   - "independent replay"
   - "joined build"
 negative_constraints:
-  - Do not let the builders' own checks or green unit checks alone make a feature with a journey done.
+  - Do not let the builders' own checks or green unit checks alone make a feature whose journey crosses more than one compiled unit done.
   - Do not report a feature done on a replay that could not run.
 owner_hints: [Plans/Planning_Wizard.md, Plans/Progression_Gates.md, Plans/Models_System.md]
 ```
