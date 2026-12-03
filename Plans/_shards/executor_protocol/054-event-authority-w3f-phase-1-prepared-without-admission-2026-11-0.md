@@ -2,15 +2,15 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L12792-L12884
+Source lines: L12824-L12916
 
-Source SHA256: `5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c`
+Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
 
 ---
 
 ## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
-Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 remains PARTIAL until the shared number/time rules and guard-isolation tool pass review and phase 2 runs.
+Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 was PARTIAL before the shared number/time rules and guard-isolation tool passed review. ATS-1250 records the phase-2 executable synthetic proof. Native execution remains NOT_RUN.
 
 ### EP-1460 - Canonical Graph Lock Event Adoption
 
@@ -20,7 +20,7 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
 canonical_text: |-
-  Newly authored owner contract for `run.graph_canonical_locked@1.0.0`; search/reuse evidence: `reports/event-authority-20261105/W3F-search.json` entry `run.graph_canonical_locked`, base `f9c5de6561dff0a53a48e530f2a5c6804a7e941d`. Existing definitions reused: Executor graph-lock boundary; replan generation lifecycle; EP-088; Wiring_Matrix canonical graph wiring; Project_Output_Artifacts canonical graph. The family is prepared without admission; membership is ABSENT, never inferred from this unit or its schema. The family candidate id is `event-family-run-graph-canonical-locked`.
+  Newly authored owner contract for `run.graph_canonical_locked@1.0.0`; search/reuse evidence: `reports/event-authority-20261105/W3F-search.json` entry `run.graph_canonical_locked`, base `f9c5de6561dff0a53a48e530f2a5c6804a7e941d`. Existing definitions reused: Executor graph-lock boundary; replan generation lifecycle; EP-088; Wiring_Matrix canonical graph wiring; Project_Output_Artifacts canonical graph. The family was prepared without admission. Current membership is established by the exact registry row cited in the acceptance criterion. This unit and its schema confer no admission. The family candidate id is `event-family-run-graph-canonical-locked`.
 
   2. Owner and semantic boundary. Reuse the canonical Executor graph-lock boundary and generation lifecycle. Only project scope is supported for this Project canonical graph; app operation support elsewhere is not inherited. Validate the exact genuine approved canonical graph (all node/edge/dependency IDs, graph digest and approval refs) through its existing graph owner before lock commit. A graph digest is checked from the actual canonical artifact bytes under that artifact owner recipe, not a new serializer here. Original canonical graph body commit and graph_commit_receipt_ref precede event append. The original event first receipt precedes new dispatch acceptance. Initial generation is 0 with null previous_generation and previous_lock_event_id. Applied structural replan increments once (u32 domain, no wrap) and joins prior lock/run/approved graph; stale attempts/safe points/blocked projections are queryable but never resumable. Invalid post-lock structure stops new dispatch as graph_integrity; no flattening or silent degraded execution. The event is evidence of an existing graph commit, never authority to reconstruct or change the canonical graph.
 
@@ -30,7 +30,7 @@ canonical_text: |-
 
   5. Scope and identity. This family's candidate payload is `pm.event_payload.run.graph_canonical_locked.v1@1.0.0` at `Plans/event_payloads/w3f/run_graph_canonical_locked.schema.json`. The schema closes the resolved body, not a new envelope. Adopt `Plans/Contracts_V0.md#EventRecord`, CV-317 and CV-366 by name. Match context.scope_kind/project_id/thread_id to EventRecord and actual accepted owner context; the genuine owning Server/Host/root/worktree/remote joins must all agree. No focus fallback, empty Project, hidden root, cross-Server or cross-thread substitution.
   Project scope uses Storage's exact `project~{base64url_no_pad(UTF8(project_id))}` partition; application scope is `app`, project_id null and an actual owning Server/Host. Discovery additionally requires its real thread/admitted root under T-161; prompts require their actual target thread under CV-314. Other thread/root/worktree/remote refs are present only when the genuine operation has them; no working root is invented for a rootless inbox or non-file invocation. owner_operation_id equals genuine original lock_id, stable for that accepted graph commit; the same (run_id,replan_generation) cannot name two canonical graph digests. An initial lock has generation zero and no predecessor; an applied structural replan has the exact prior generation plus one, an original prior lock and its new approved graph. owner_operation_id is exactly the original lock_id. event_id is `evt_w3f_` plus lowercase SHA-256 of RFC 8785 JSON array of strings [actual storage_instance_id, Storage-owned recovery_epoch in its canonical decimal string form, actual scope_partition, exact event_type, owner_operation_id]. Application idempotency_key is exactly CV-366 `application@1:{hex(server_id)}:{hex(owner_operation_id)}` (lowercase hex of exact UTF-8); Project idempotency_key is `w3f:{event_type}:{hex(owner_operation_id)}`. All identity inputs, including the actual original Storage recovery_epoch, are frozen at first preparation and retained on every retry; a later restore/current epoch never remints the original. No timestamp/retry counter/focus or projection revision enters identity. Recompute expected identities from captured trusted original inputs, never a supplied digest.
-  No numeric or timestamp code is owned here: producer-semantic digest and numeric/date-time qualification stay in EventRecord/CV-317/CV-339/SP-236 and the reviewed shared CV-1100/CV-1101/SP-1100/SP-1101 successors adopted in phase 2. Until those reviewed prerequisites and this family's admission exist the current writer is unavailable. No schema cap narrows Storage uint64.
+  No numeric or timestamp code is owned here: producer-semantic digest and numeric/date-time qualification stay in EventRecord/CV-317/CV-339/SP-236 and the reviewed shared CV-1100/CV-1101/SP-1100/SP-1101 successors adopted in phase 2. The current writer remains unavailable until phase 2 adopts those reviewed prerequisites and the producer completes writer admission for the exact registered source edition. No schema cap narrows Storage uint64.
 
   6. Replay and idempotency. Adopt the unchanged EventRecord producer_semantic_digest field set and SP-286 full-value comparison, never Storage-assigned sequence/timestamps as caller semantics. Current writer/retry uses dedupe_by_idempotency_key; normal append rejects projector_replay_only as replay_only_not_appendable even for an otherwise valid original. Same actual scoped key and original semantic body returns the actual original receipt/result and no second event/effect. Different body with that identity is idempotency_conflict; behind/unavailable dedupe is dedupe_unavailable. Rebuild/historical read uses the original authenticated recipe and cannot search, verify, execute, authorize, dispatch, charge Usage, notify or write canonical state. It never restarts a retention clock.
 
@@ -44,7 +44,7 @@ canonical_text: |-
 
   11. Compatibility and withdrawal. Current writes require this exact family/version/schema/source grant and normal replay policy; unknown future versions are unavailable. No deployed predecessor payload or family-specific converter was found; preserve any genuinely admitted historical envelope through its original verified registry revision and schema/number/time recipe, never relabel it 1.0.0 or rerun current live-state guards. A caller-controlled recipe/version cannot select history. At withdrawal the actual family registry cutoff fences this producer before append (including retry); existing SP-286 original receipt reads remain read-only. Stop new reads/materialization for a withdrawn schema/reader, invalidate its in-flight authority lease, and fence any affected derived generation. StorageMigrationCoordinator installs a separately reviewed successor codec/reader and rebuilds only derived state from the still admitted canonical source under SP-278; it publishes the new reader/generation atomically before reads resume. No source rewrite, schema URI rebind, original receipt reconstruction, native effect or silent upgrade. A malformed/withdrawn/foreign retained record is refused; valid retained history may be read after the current live object changes, with current disclosure controls. Phase 2 must test both directions.
 
-  12. Oracle plan only. `Plans/w3f_event_oracle_plan.json` contains this family's predicate inventory with positive baselines and negatives of exactly one defect. No oracle code, runtime evidence or check-11 proof is claimed. Phase 2 adopts the reviewed shared number/time helper and `scripts/pm_guard_isolation.py`, inventories all enforcement sites per predicate, cuts a compound rule per predicate, and proves each negative becomes accepted only when every duplicate site for that same predicate is removed. Criterion 12 remains PARTIAL; native work is NOT_RUN.
+  12. Oracle proof. `Plans/w3f_event_oracle_plan.json` contains this family's predicate inventory with positive baselines and negatives of exactly one defect. Phase 1 graded criterion 12 PARTIAL before executable oracles and check-11 proof. Phase 2 adopted the reviewed shared number/time helper and `scripts/pm_guard_isolation.py`, inventoried all enforcement sites per predicate, cut a compound rule per predicate, and proved each negative becomes accepted only when every duplicate site for that same predicate is removed. The phase-2 static oracle under ATS-1250 records criterion-12 PASS. Native work remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -54,8 +54,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- The exact family `run.graph_canonical_locked@1.0.0` is registered for Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-634; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json

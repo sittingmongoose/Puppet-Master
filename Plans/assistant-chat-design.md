@@ -33126,6 +33126,8 @@ owner_hints:
 
 Newly authored owner contract for `chat.response_stop_requested` 1.0.0 under DL-045, DL-406 and DL-427, prepared without admission. DL-406 is read on origin/plans/ea-cards1-answers-20261104; DL-427 is read on origin/plans/ea-cards2-answers-20261105. Jared's deck-2 answer is exactly "i approve all of it"; option A of item 3.a supplies this authority. This applies the answer; it is not a review repair. The existing cmd.chat.stop handler is the sole producer. Resolve its original thread and optional run/assistant-turn selector to the actual active assistant_turn_id and that reply's exact model/tool/subagent work and leases under the authenticated original Server, Computer and WorkflowScopeV2. Freeze those original targets and operation_id in the durable accepted intent, not focus or a later work-list display. ACD-470's displayed stopped state, outbox delivery acknowledgements and ObservableWork projections do not prove cancellation. ACD-471 remains: composer Stop holds this reply's queue and does not stop independent background processes.
 
+Current membership (2026-11-18) — chat.response_stop_requested@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
+
 Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name. Validate current permission, actual target ownership, writer admission, complete schema/source custody and authoritative dedupe before beginning. Persist the original intent and exact request body (SP-337 if needed), append this one request-history entry and recover/read back its first receipt before delivering cancellation to those frozen leases. Freeze the original cancellation start/deadline in the existing pending-operation custody before delivery; retries and restart never start a new three-second grace period. Wait up to cancel_grace_ms = 3000 for those exact targets. Verified stopping of all targets within that grace produces cancelled; unresolved work at its deadline produces timeout, never an inferred successful cancellation. Save and read back the immutable ACD-628 outcome on the actual assistant turn before queued messages may proceed. A separate user Send, Send now, Edit or Remove under ACD-471 must still release the queue; saving an outcome never advances it automatically. Missing original request, target evidence, receipt, deadline or saved-result custody holds the queue and reconciles original evidence; it never recaptures a different turn or reruns model/tool/subagent work.
 
 For this family only, freeze operation_id from the original accepted Stop command, unchanged on retry. The identity tuple is ["chat.response_stop_requested", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]. RFC 8785 UTF-8 canonical JSON and SHA-256 produce event_id = "evt_dch_" plus the lowercase digest. Project keys are "dch:" plus that digest. Application keys adopt CV-366 exactly: "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)); no optional effect component. CV-365 requires project~ plus unpadded base64url of exact UTF-8 project_id, checked by reversible exact decoding and encoding; application uses app and null Project fields. Storage's lifetime tuple is (scope_partition,event_type,idempotency_key). Same key and producer-semantic body returns the original result/first receipt with no second request, new cancellation operation or changed targets; a semantic or event-ID conflict refuses, and missing authoritative dedupe is dedupe_unavailable with zero new effect. Payload/reader/persistence bindings are CV-647 and SP-627. The seventeen ACD-610–626 contracts are unchanged. No current write is admitted by this unit.
@@ -33148,6 +33150,8 @@ canonical_text: '### ACD-627 — chat.response_stop_requested — request author
   ACD-470''s displayed stopped state, outbox delivery acknowledgements and ObservableWork projections do not prove
   cancellation. ACD-471 remains: composer Stop holds this reply''s queue and does not stop independent background
   processes.
+
+  Current membership (2026-11-18) — chat.response_stop_requested@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
 
 
   Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name. Validate current permission, actual target
@@ -33181,8 +33185,10 @@ depends_on:
 - DL-045
 unblocks: []
 acceptance_criteria:
-- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427;
-  unresolved retention and native verification remain explicit.
+- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427.
+  SP-627 assigns RP-CHAT-THREAD-LIFETIME@1.0.0 to both request editions and separately to the saved
+  assistant_turn_stop_outcome. Original sources and coherent backups retain their independent owner policies.
+  Native verification remains required.
 validation_surfaces:
 - python3 scripts/pm_dch_stop.py
 - python3 scripts/pm-plan-index.py validate
@@ -33216,7 +33222,7 @@ DL-406 and DL-427 authorize this newly authored saved result on the actual assis
 
 The record is immutable per (actual Storage instance, Server, scope partition, Computer, thread, assistant turn, Stop request). SP-627 defines its exact key and physical custody. Commit absent-to-present by whole-value CAS and verified durable readback; an identical repeat returns the saved result, differing result bytes conflict and never overwrite it. cancelled requires verified all-target stopping within the original three-second grace; timeout requires the original grace to have expired with targeted work unresolved. Stop delivery alone proves neither. The canonical outcome and pending-operation first-receipt/source custody survive restart and coherent backup recovery; never reconstruct an outcome from the request event, partial reply, live state or missing row. A missing or unresolved outcome holds the queue. Historical reads validate the written schema/recipe and exact original request/source/Storage custody with current authorization, deletion and hold checks, irrespective of later turn state. They cannot cancel anything, release the queue or make a partial reply complete.
 
-DL-427 requires the replacement to be fully specified and verified to survive restart and recovery before old outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and preserves original readable bytes. The saved record's Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «retention_policy_ref is PENDING_RETENTION_DECISION»; the exact question is recorded in SP-627 and Plans/dch_stop_contracts.json. This unit chooses no lifetime or deletion exception.
+DL-427 requires the replacement to be fully specified and verified to survive restart and recovery before old outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and preserves original readable bytes. The saved record's Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json. SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value. Original sources and coherent backups retain their independent policies.
 
 ```yaml
 plan_unit_id: ACD-628
@@ -33256,16 +33262,19 @@ canonical_text: '### ACD-628 — saved assistant-turn Stop outcome
   outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only
   and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and
   preserves original readable bytes. The saved record''s Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
-  «retention_policy_ref is PENDING_RETENTION_DECISION»; the exact question is recorded in SP-627 and Plans/dch_stop_contracts.json.
-  This unit chooses no lifetime or deletion exception.'
+  «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json.
+  SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value.
+  Original sources and coherent backups retain their independent policies.'
 gui_related: true
 gui_classification_reason: Governs visible reply Stop and queue behavior.
 depends_on:
 - DL-045
 unblocks: []
 acceptance_criteria:
-- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427;
-  unresolved retention and native verification remain explicit.
+- The exact Stop request, saved outcome, custody, queue barriers and conditional retirements follow DL-406/DL-427.
+  SP-627 assigns RP-CHAT-THREAD-LIFETIME@1.0.0 to both request editions and separately to the saved
+  assistant_turn_stop_outcome. Original sources and coherent backups retain their independent owner policies.
+  Native verification remains required.
 validation_surfaces:
 - python3 scripts/pm_dch_stop.py
 - python3 scripts/pm-plan-index.py validate

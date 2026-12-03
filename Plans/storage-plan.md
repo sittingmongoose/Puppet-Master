@@ -33107,6 +33107,8 @@ At the final publication boundary, when the receipt is returned to the caller, t
 
 This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a newly authored owner contract under DL-045 for already specified behavior, without admission. Only the preserved Project edition is prepared: OSI-440, CV-366 and SP-351 keep application sources, keys and admissions separate.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-527 registers only coordination.agent_aborted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Producer and ordering.** `AgentCoordinator.record_abort(AgentAbortResolution)`: Only the component that resolves the abort: the parent run's orchestration path, the user command path or the runtime. Only AgentCoordinator appends, through storage.coordination_append.v1@1.0.0 (SP-320); child agents, provider adapters, platform hooks and mirrors never append. The entry point builds one complete closed payload with the next agent_revision and the SP-320 idempotency key, submits it once and returns the first AppendReceipt Storage issues; no owner body precedes the append. After a lost acknowledgement it resolves the original append only through storage.first_append_receipt.resolve.v2 (SP-286/CV-339, adopted by name) and never asks for a first mint.
 
 **Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_aborted` (schema ID `pm.coordination_event.agent_aborted.schema.v1`, version 1.0.0) is this family's payload. CV-353's EventRecord joins apply explicitly: Project scope, matching project/run/thread/node, null attempt and payload_ref, inline payload, no_secrets and dedupe_by_idempotency_key; the occurred timestamp is its own payload timestamp. Under CV-1101 the shared `date_time` predicate checks this family's timestamps with one profile per field: payload `aborted_at_utc` and its projection copies use `coordination_utc_z`, the EventRecord `occurred_at_utc` uses `event_record`, and the Storage-assigned `observed_at_utc` and `persisted_at_utc` use `storage_utc_z`. Optional missing values are omitted, never null. This is not an application admission.
@@ -33121,7 +33123,7 @@ This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload
 
 **Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's writer and new registrations, then withdraws the checkpoint core and fences projector/readers. Only an owner-approved successor and verified complete rebuild publishes a new core; original events, dedupe and first-receipt custody remain. No silent cursor reset or sibling substitution. Native activation still requires all seven admissions.
 
-**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership is ABSENT and this text grants no readiness, DEPTH_PASS or registry authority.
+**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership was absent at preparation and this text grants no readiness, DEPTH_PASS or registry authority.
 
 ```yaml
 plan_unit_id: SP-540
@@ -33179,6 +33181,8 @@ owner_hints:
 
 This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a newly authored owner contract under DL-045 for already specified behavior, without admission. Only the preserved Project edition is prepared: OSI-440, CV-366 and SP-351 keep application sources, keys and admissions separate.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-528 registers only coordination.agent_crashed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Producer and ordering.** `AgentCoordinator.record_crash(AgentCrashResolution)`: Only the scheduler or the crash detector, once, on direct crash evidence (process_exit, heartbeat_expired, process_lost, worktree_lost); never the agent. heartbeat_expired needs the runtime policy value coordination_heartbeat_expiry_ms and records the observed heartbeat_age_ms. Only AgentCoordinator appends, through storage.coordination_append.v1@1.0.0 (SP-320); child agents, provider adapters, platform hooks and mirrors never append. The entry point builds one complete closed payload with the next agent_revision and the SP-320 idempotency key, submits it once and returns the first AppendReceipt Storage issues; no owner body precedes the append. After a lost acknowledgement it resolves the original append only through storage.first_append_receipt.resolve.v2 (SP-286/CV-339, adopted by name) and never asks for a first mint.
 
 **Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_crashed` (schema ID `pm.coordination_event.agent_crashed.schema.v1`, version 1.0.0) is this family's payload. CV-353's EventRecord joins apply explicitly: Project scope, matching project/run/thread/node, null attempt and payload_ref, inline payload, no_secrets and dedupe_by_idempotency_key; the occurred timestamp is its own payload timestamp. Under CV-1101 the shared `date_time` predicate checks this family's timestamps with one profile per field: payload `detected_at_utc` and its projection copies use `coordination_utc_z`, the EventRecord `occurred_at_utc` uses `event_record`, and the Storage-assigned `observed_at_utc` and `persisted_at_utc` use `storage_utc_z`. Optional missing values are omitted, never null. This is not an application admission.
@@ -33193,7 +33197,7 @@ This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload
 
 **Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's writer and new registrations, then withdraws the checkpoint core and fences projector/readers. Only an owner-approved successor and verified complete rebuild publishes a new core; original events, dedupe and first-receipt custody remain. No silent cursor reset or sibling substitution. Native activation still requires all seven admissions.
 
-**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership is ABSENT and this text grants no readiness, DEPTH_PASS or registry authority.
+**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership was absent at preparation and this text grants no readiness, DEPTH_PASS or registry authority.
 
 **Answered threshold.** OSI-650 applies DL-095 from the landed `Plans/Decision_Log.md` (at drafting time recorded on branch `plans/ea-s09-decisions-hb-scope-20261104`): heartbeat_expired requires observed heartbeat_age_ms strictly greater than 300000, never equality. Other crash evidence remains independent. The threshold is not a new payload field.
 
@@ -33253,6 +33257,8 @@ owner_hints:
 
 This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a newly authored owner contract under DL-045 for already specified behavior, without admission. Only the preserved Project edition is prepared: OSI-440, CV-366 and SP-351 keep application sources, keys and admissions separate.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-529 registers only coordination.agent_file_ownership_updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Producer and ordering.** `AgentCoordinator.update_file_ownership(AgentFileOwnershipUpdate); Gap #33's update_file_activity_claim is a sketch of the same append`: The same execution path, from normalized hook, provider stream, output parsing and git diff observations; only high and medium confidence claims are appended. Only AgentCoordinator appends, through storage.coordination_append.v1@1.0.0 (SP-320); child agents, provider adapters, platform hooks and mirrors never append. The entry point builds one complete closed payload with the next agent_revision and the SP-320 idempotency key, submits it once and returns the first AppendReceipt Storage issues; no owner body precedes the append. After a lost acknowledgement it resolves the original append only through storage.first_append_receipt.resolve.v2 (SP-286/CV-339, adopted by name) and never asks for a first mint.
 
 **Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_file_ownership_updated` (schema ID `pm.coordination_event.agent_file_ownership_updated.schema.v1`, version 1.0.0) is this family's payload. CV-353's EventRecord joins apply explicitly: Project scope, matching project/run/thread/node, null attempt and payload_ref, inline payload, no_secrets and dedupe_by_idempotency_key; the occurred timestamp is its own payload timestamp. Under CV-1101 the shared `date_time` predicate checks this family's timestamps with one profile per field: payload `observed_at_utc` and its projection copies use `coordination_utc_z`, the EventRecord `occurred_at_utc` uses `event_record`, and the Storage-assigned `observed_at_utc` and `persisted_at_utc` use `storage_utc_z`. Optional missing values are omitted, never null. This is not an application admission.
@@ -33267,7 +33273,7 @@ This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload
 
 **Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's writer and new registrations, then withdraws the checkpoint core and fences projector/readers. Only an owner-approved successor and verified complete rebuild publishes a new core; original events, dedupe and first-receipt custody remain. No silent cursor reset or sibling substitution. Native activation still requires all seven admissions.
 
-**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership is ABSENT and this text grants no readiness, DEPTH_PASS or registry authority.
+**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership was absent at preparation and this text grants no readiness, DEPTH_PASS or registry authority.
 
 ```yaml
 plan_unit_id: SP-542
@@ -33325,6 +33331,8 @@ owner_hints:
 
 This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a newly authored owner contract under DL-045 for already specified behavior, without admission. Only the preserved Project edition is prepared: OSI-440, CV-366 and SP-351 keep application sources, keys and admissions separate.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-530 registers only coordination.agent_operation_updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Producer and ordering.** `AgentCoordinator.update_operation(AgentOperationUpdate)`: The same execution path: once for the initial operation right after registration, then on a new operation or an actual change of its summary, progress or refs. Only AgentCoordinator appends, through storage.coordination_append.v1@1.0.0 (SP-320); child agents, provider adapters, platform hooks and mirrors never append. The entry point builds one complete closed payload with the next agent_revision and the SP-320 idempotency key, submits it once and returns the first AppendReceipt Storage issues; no owner body precedes the append. After a lost acknowledgement it resolves the original append only through storage.first_append_receipt.resolve.v2 (SP-286/CV-339, adopted by name) and never asks for a first mint.
 
 **Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_operation_updated` (schema ID `pm.coordination_event.agent_operation_updated.schema.v1`, version 1.0.0) is this family's payload. CV-353's EventRecord joins apply explicitly: Project scope, matching project/run/thread/node, null attempt and payload_ref, inline payload, no_secrets and dedupe_by_idempotency_key; the occurred timestamp is its own payload timestamp. Under CV-1101 the shared `date_time` predicate checks this family's timestamps with one profile per field: payload `observed_at_utc` and its projection copies use `coordination_utc_z`, the EventRecord `occurred_at_utc` uses `event_record`, and the Storage-assigned `observed_at_utc` and `persisted_at_utc` use `storage_utc_z`. Optional missing values are omitted, never null. This is not an application admission.
@@ -33339,7 +33347,7 @@ This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload
 
 **Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's writer and new registrations, then withdraws the checkpoint core and fences projector/readers. Only an owner-approved successor and verified complete rebuild publishes a new core; original events, dedupe and first-receipt custody remain. No silent cursor reset or sibling substitution. Native activation still requires all seven admissions.
 
-**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership is ABSENT and this text grants no readiness, DEPTH_PASS or registry authority.
+**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership was absent at preparation and this text grants no readiness, DEPTH_PASS or registry authority.
 
 ```yaml
 plan_unit_id: SP-543
@@ -33397,6 +33405,8 @@ owner_hints:
 
 This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a newly authored owner contract under DL-045 for already specified behavior, without admission. Only the preserved Project edition is prepared: OSI-440, CV-366 and SP-351 keep application sources, keys and admissions separate.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-531 registers only coordination.agent_status_updated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Producer and ordering.** `AgentCoordinator.update_status(AgentStatusUpdate)`: The Orchestrator's execution path for the agent, on an actual change of status or status_reason. Only AgentCoordinator appends, through storage.coordination_append.v1@1.0.0 (SP-320); child agents, provider adapters, platform hooks and mirrors never append. The entry point builds one complete closed payload with the next agent_revision and the SP-320 idempotency key, submits it once and returns the first AppendReceipt Storage issues; no owner body precedes the append. After a lost acknowledgement it resolves the original append only through storage.first_append_receipt.resolve.v2 (SP-286/CV-339, adopted by name) and never asks for a first mint.
 
 **Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_status_updated` (schema ID `pm.coordination_event.agent_status_updated.schema.v1`, version 1.0.0) is this family's payload. CV-353's EventRecord joins apply explicitly: Project scope, matching project/run/thread/node, null attempt and payload_ref, inline payload, no_secrets and dedupe_by_idempotency_key; the occurred timestamp is its own payload timestamp. Under CV-1101 the shared `date_time` predicate checks this family's timestamps with one profile per field: payload `observed_at_utc` and its projection copies use `coordination_utc_z`, the EventRecord `occurred_at_utc` uses `event_record`, and the Storage-assigned `observed_at_utc` and `persisted_at_utc` use `storage_utc_z`. Optional missing values are omitted, never null. This is not an application admission.
@@ -33411,7 +33421,7 @@ This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload
 
 **Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's writer and new registrations, then withdraws the checkpoint core and fences projector/readers. Only an owner-approved successor and verified complete rebuild publishes a new core; original events, dedupe and first-receipt custody remain. No silent cursor reset or sibling substitution. Native activation still requires all seven admissions.
 
-**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership is ABSENT and this text grants no readiness, DEPTH_PASS or registry authority.
+**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership was absent at preparation and this text grants no readiness, DEPTH_PASS or registry authority.
 
 ```yaml
 plan_unit_id: SP-544
@@ -33469,6 +33479,8 @@ owner_hints:
 
 This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload 1.0.0, after the per-family current search in `reports/event-authority-20261104/DCO-search.json`. It is a newly authored owner contract under DL-045 for already specified behavior, without admission. Only the preserved Project edition is prepared: OSI-440, CV-366 and SP-351 keep application sources, keys and admissions separate.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-532 registers only coordination.agent_unregistered; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Producer and ordering.** `AgentCoordinator.unregister_agent(AgentTerminalUpdate)`: The Orchestrator's node completion path or the scheduler's cleanup, once, when the agent ends with a known outcome; the unregister_agent(&str) sketches are source lineage. Only AgentCoordinator appends, through storage.coordination_append.v1@1.0.0 (SP-320); child agents, provider adapters, platform hooks and mirrors never append. The entry point builds one complete closed payload with the next agent_revision and the SP-320 idempotency key, submits it once and returns the first AppendReceipt Storage issues; no owner body precedes the append. After a lost acknowledgement it resolves the original append only through storage.first_append_receipt.resolve.v2 (SP-286/CV-339, adopted by name) and never asks for a first mint.
 
 **Payload and scope.** The closed definition `Plans/coordination_event_payloads.schema.json#/$defs/agent_unregistered` (schema ID `pm.coordination_event.agent_unregistered.schema.v1`, version 1.0.0) is this family's payload. CV-353's EventRecord joins apply explicitly: Project scope, matching project/run/thread/node, null attempt and payload_ref, inline payload, no_secrets and dedupe_by_idempotency_key; the occurred timestamp is its own payload timestamp. Under CV-1101 the shared `date_time` predicate checks this family's timestamps with one profile per field: payload `finished_at_utc` and its projection copies use `coordination_utc_z`, the EventRecord `occurred_at_utc` uses `event_record`, and the Storage-assigned `observed_at_utc` and `persisted_at_utc` use `storage_utc_z`. Optional missing values are omitted, never null. This is not an application admission.
@@ -33483,7 +33495,7 @@ This family's own prepared contract reuses OSI-438, CV-353 and SP-320 at payload
 
 **Compatibility and withdrawal.** Only this family's closed 1.0.0 definition dispatches; unsupported versions and legacy sketch extensions refuse. Withdrawal first cuts off this family's writer and new registrations, then withdraws the checkpoint core and fences projector/readers. Only an owner-approved successor and verified complete rebuild publishes a new core; original events, dedupe and first-receipt custody remain. No silent cursor reset or sibling substitution. Native activation still requires all seven admissions.
 
-**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership is ABSENT and this text grants no readiness, DEPTH_PASS or registry authority.
+**Oracles.** ATS-058 and this family's own `validation_case_ids` in `Plans/coordination_event_admission.json` bind its positive/negative payloads, EventRecord joins, identity vector, transitions and projection cases. `scripts/pm_coordination_events.py` checks these static cases. Native append, CAS, custody, read, withdrawal and recovery obligations remain NOT_RUN. Membership was absent at preparation and this text grants no readiness, DEPTH_PASS or registry authority.
 
 ```yaml
 plan_unit_id: SP-545
@@ -33733,9 +33745,10 @@ backup/restore preserves the current latch and epoch under the exact storage ins
 replace a newer true pause with an older off value. The static family row and closed wrapper are companion
 contracts; they do not install a native writer or prove restart behavior.
 
-`runtime.automation_pause_changed` remains an unregistered EventRecord candidate under DL-093. Until a
-family-specific Event Authority decision and admission close, Storage appends no such event, and the owner result
-records `missing_event_registration` without treating its durable record or receipt as an event (DL-138).
+`runtime.automation_pause_changed` is registered under DL-635 (exact Project and Application editions). An absent
+exact family or Project source-edition registration yields `missing_event_registration`; with the edition registered
+and producer adoption or native writer enablement pending, Storage appends no such event and the owner result keeps
+its durable record and receipt separate from any event (DL-138).
 
 ### SP-323 - Project automation pause original custody
 
@@ -33745,7 +33758,7 @@ unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  Storage binds SQR-018's pm.runtime.project_automation_pause.v1 to the project_automation_pause family, exact key project_automation_pause.v1:{hex(storage_instance_id)}:{hex(project_id)}, and closed pm.storage_value.project_automation_pause.v1 wrapper (DL-138). It is original project manual-stop authority under existing RP-AUTHORITY-INDEFINITE@1.0.0, not Settings. Genuine project birth creates the off record under proven never-born custody; missing later custody is unavailable. Only an authorized user change uses whole-value compare-and-swap; setting paused true advances user_stop_epoch exactly once, an idempotent reset does not advance it, and setting false never clears per-run stops. The scheduler checks current project state and epoch before automatic dispatch; missing state blocks dispatch. Backup and restore preserve the newer latch and epoch. The static schema/registry row proves no native writer. The candidate runtime.automation_pause_changed emits no EventRecord and reports missing_event_registration until its own Event Authority admission under DL-093. This exact Project record, key, schema, birth evidence, no-op behavior and epoch remain unchanged. SQR-020/CV-368/SP-352 add the independent Server-owned application pause, never a Settings value. Both latches/epochs participate in conversion and later dispatch; source or target missing custody refuses, and no conversion/automatic task clears either.
+  Storage binds SQR-018's pm.runtime.project_automation_pause.v1 to the project_automation_pause family, exact key project_automation_pause.v1:{hex(storage_instance_id)}:{hex(project_id)}, and closed pm.storage_value.project_automation_pause.v1 wrapper (DL-138). It is original project manual-stop authority under existing RP-AUTHORITY-INDEFINITE@1.0.0, not Settings. Genuine project birth creates the off record under proven never-born custody; missing later custody is unavailable. Only an authorized user change uses whole-value compare-and-swap; setting paused true advances user_stop_epoch exactly once, an idempotent reset does not advance it, and setting false never clears per-run stops. The scheduler checks current project state and epoch before automatic dispatch; missing state blocks dispatch. Backup and restore preserve the newer latch and epoch. The static schema/registry row proves no native writer. DL-635 registers runtime.automation_pause_changed; a missing exact family or Project source-edition registration yields missing_event_registration and no EventRecord, and with the exact registration present but its producer or native writer not adopted, no EventRecord is emitted and the operation receipt stays separate. This exact Project record, key, schema, birth evidence, no-op behavior and epoch remain unchanged. SQR-020/CV-368/SP-352 add the independent Server-owned application pause, never a Settings value. Both latches/epochs participate in conversion and later dispatch; source or target missing custody refuses, and no conversion/automatic task clears either.
 gui_related: false
 gui_classification_reason: Defines original project stop storage and admission authority, not presentation.
 depends_on: [SQR-018]
@@ -33756,7 +33769,7 @@ acceptance_criteria:
   - Fresh project birth is proved; missing later custody cannot be treated as an off switch.
   - A user set to paused true advances user_stop_epoch once with the durable value; idempotent set and false clear do not advance it.
   - A stale compare-and-swap, non-user actor, incomplete backup or older restore cannot clear a newer project pause.
-  - Before family-specific admission, zero runtime.automation_pause_changed EventRecords append and missing_event_registration is reported.
+  - Until owner adoption of its producer, zero runtime.automation_pause_changed EventRecords append and the operation receipt stays separate; missing_event_registration is reported only when the exact family or Project source-edition registration is absent.
 validation_surfaces: [Plans/storage_value_registry.json, Plans/storage_value_registry.schema.json, Plans/scheduling_and_quota_resume_contracts.schema.json, Plans/scheduling_and_quota_resume_contract_fixtures.json, python3 scripts/pm-plan-index.py validate]
 risk_class: project_manual_stop_lost_or_bypassed
 reasoning_tier: high
@@ -35722,7 +35735,7 @@ canonical_text: |-
   APR-073/074, PLS-024/PDS-023 and SQR-019/020 own logical app Plan/Deep Plan/scheduling. The attached exact physical app rows cover aggregate/immutable revisions/current-thread slot, PlanRun/adherence/To-Dos/ledger/bundle, schedule/message/window/consent/occurrence and original cancellation/result/retirement source. CV-366/368 freeze selected logical/source/hash versions, not a nullable rewrite of SP-306/307’s exact original Project ten-family/cancel/anchor graph. The app PlanRun’s own logical semantics/field count and real original run_completion_anchor are preserved; an app wrapper never mints a completion from history. Exact approved Plan ID/version/hash/steps, actual app Computer/roots/runtime/permission/Goal/Crew/source and schedule frozen targets remain bound throughout original dispatch/cancel/result/replay/read/backup. DeepPlan profile assistant_deep_plan is not the EventRecord scope. No product Plans/NamedPlan/WorkNode/Orchestrator records are created.
   One current unfinished Plan slot per retained thread is checked across original/destination binding through the conversion lineage, not separately per new key. schedule_build writes exact version/hash/topology/team and window together with no run/provider attempt yet. Timers, occurrence dedupe and quota consent stay on the named owning Server across Client close and Project switching. Hold/invalidate source authority during conversion and explicitly re-admit each exact replacement under fresh consent/task+scope Stop/pause/permission/writer/source/currentness; never latest substitution, backlog or double occurrence. Original Project keys/hash/replay remain exact. RP-AUTHORITY-INDEFINITE audit/source rows and RP-RUNTIME-365D runs retain original anchors/holds; app scopes use the same Server-wide counterpart capacities, not a new numeric schedule/Plan cap or per-chat bucket. Full Server Backup includes canonical graph and payloads coherently; converted destination records join Project Backup. Source accepted Plan/schedule/cancel audit survives chat Undo expiry.
   The independent app pause family is application_automation_pause. Its exact key is application_automation_pause.v1:{hex(storage_instance_id)}:{hex(server_id)}, schema_id pm.storage_value.application_automation_pause.v1 version1.0.0, physical codec pm.application.physical_messagepack.v1. The closed wrapper requires schema_id/schema_version/storage_instance_id/server_id/scope=WorkflowScopeV2(application)/record=CV-368 ApplicationAutomationPauseRecord, with exact key/Server/null Project joins and at most 16 KiB. It uses existing RP-AUTHORITY-INDEFINITE@1.0.0 and canonical redb, one record for every app automation on that Server. Project_automation_pause and its original physical key/value stay unchanged. App pause is never Settings/Everywhere or a missing-as-off migration.
-  Fresh application authority birth may create revision0/epoch0/off only with genuine never-born proof bound to the actual storage instance/Server birth operation and current writer lease. Already initialized, missing/corrupt/unsupported custody is app_automation_pause_unavailable; restore from coherent mandatory backup preserves any newer latch/epoch rather than resetting it. User desired-value changes use internal whole-value CAS and original operation/result custody. Only transition false→true advances user_stop_epoch once with the value and actor/time/revision; idempotent same-value and true→false do not advance, and false clears no task latch. No automatic actor or YOLO clears it. Every eligibility check captures the target’s own and this app scope epoch and rechecks them under the final owner fence. Conversion checks source app and destination Project pause/Stop, never resumes/clears either. runtime.automation_pause_changed remains non-emitting with missing_event_registration until complete family-specific adoption. The pause write/result and event are separate obligations; no source-built off state or fake EventRecord is admitted.
+  Fresh application authority birth may create revision0/epoch0/off only with genuine never-born proof bound to the actual storage instance/Server birth operation and current writer lease. Already initialized, missing/corrupt/unsupported custody is app_automation_pause_unavailable; restore from coherent mandatory backup preserves any newer latch/epoch rather than resetting it. User desired-value changes use internal whole-value CAS and original operation/result custody. Only transition false→true advances user_stop_epoch once with the value and actor/time/revision; idempotent same-value and true→false do not advance, and false clears no task latch. No automatic actor or YOLO clears it. Every eligibility check captures the target’s own and this app scope epoch and rechecks them under the final owner fence. Conversion checks source app and destination Project pause/Stop, never resumes/clears either. runtime.automation_pause_changed (registered under DL-635) emits no EventRecord until complete family-specific adoption, and its operation receipt stays separate; missing_event_registration applies only when the exact family or Application source-edition registration is absent. The pause write/result and event are separate obligations; no source-built off state or fake EventRecord is admitted.
 gui_related: false
 gui_classification_reason: Defines data, identity, custody, version or source contracts; no presentation ownership.
 depends_on:
@@ -35874,6 +35887,8 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0
 
 **SP-720: newly authored owner contract under DL-045, prepared without admission.** Per-family search scope: current non-generated Plans Markdown and JSON, especially SP-320/SP-351, OSI-299/OSI-440/OSI-681, CV-366 and both coordination/application payload and source schemas. Existing coordination_event_records has only seven agent members and debug_mirror_exported; crew_board_message_application stores a message, not this EventRecord. No member or run-anchor binding for `crew.board_message_posted` was found. Reuse those owners rather than adding a coordinator, database, mirror, projector or retention policy.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-2280 registers only crew.board_message_posted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Member and producer.** The exact `crew.board_message_posted` key shape is appended to coordination_event_records after its existing eight key shapes. Its closed member `crew_board_message_posted` is copied from Plans/coordination_event_payloads.schema.json#/$defs/crew_board_message_posted, the file the row's value_schema_ref names, including schema_version and scope union; that definition equals Plans/orchestrator_event_payloads.schema.json#/$defs/crew_board_message_posted apart from its $schema and $id. The old eight definitions, keys and their original Project codecs are unchanged. Composition identity pm.storage_value.coordination_event_records.v1 is nonstored. As SP-320 requires of an event-record member, this one carries schema_version and no stored schema_id, because the EventRecord's payload_schema_id `pm.event_payload.crew_board_message_posted.v1@1.0.0` names it. The row's required/optional summary is the exact intersection/union of all members, never permission to relax an individual schema.
 
 AgentCoordinator alone prepares `crew.board_message_posted` via `AgentCoordinator / post board message` after the attributable committed message and its event-inline content or verified SP-337 content_ref. Project appends adopt storage.coordination_append.v1@1.0.0 with their original source; application posts adopt CV-740 storage.coordination_append.application@2.0.0, app.coordination_append.v2 and Plans/application_board_message_v2.schema.json#/$defs/OriginalCoordinationAppendSourceV2. Each affected original AgentMessageApplicationV2 and complete original stage custody remain genuine and scope-bound. operation_id joins original_operation_id; the persisted observation component in OSI-681 is the exact effect identity inside that original operation. For an archive batch, every message has its own original source join; a read or archive never fabricates a post. SP-723 crew_board_message_application_v2 key/wrapper and its actual Server/thread/crew/run/message identities must match the source and payload; missing/unknown/foreign input or source edition refuses. No fabricated Project, inherited focus, copied accepted source or checkpoint can supply authority. The existing canonical owner settles its operation, verifies SP-337 referenced bytes before append, adopts SP-286/CV-339 full EventRecord/first-AppendReceipt recovery, and publishes history only after the original durable receipt. Uncertain append resolves that same full value; replay never posts, acknowledges, archives or schedules again.
@@ -35919,6 +35934,8 @@ owner_hints: [Plans/storage-plan.md]
 
 **SP-721: newly authored owner contract under DL-045, prepared without admission.** Per-family search scope: current non-generated Plans Markdown and JSON, especially SP-320/SP-351, OSI-299/OSI-440/OSI-682, CV-366 and both coordination/application payload and source schemas. Existing coordination_event_records has only seven agent members and debug_mirror_exported; crew_board_message_application stores a message, not this EventRecord. No member or run-anchor binding for `crew.board_message_read` was found. Reuse those owners rather than adding a coordinator, database, mirror, projector or retention policy.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-2281 registers only crew.board_message_read; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 **Member and producer.** The exact `crew.board_message_read` key shape is appended to coordination_event_records after its existing eight key shapes. Its closed member `crew_board_message_read` is copied from Plans/coordination_event_payloads.schema.json#/$defs/crew_board_message_read, the file the row's value_schema_ref names, including schema_version and scope union; that definition equals Plans/orchestrator_event_payloads.schema.json#/$defs/crew_board_message_read apart from its $schema and $id. The old eight definitions, keys and their original Project codecs are unchanged. Composition identity pm.storage_value.coordination_event_records.v1 is nonstored. As SP-320 requires of an event-record member, this one carries schema_version and no stored schema_id, because the EventRecord's payload_schema_id `pm.event_payload.crew_board_message_read.v1@1.0.0` names it. The row's required/optional summary is the exact intersection/union of all members, never permission to relax an individual schema.
 
 AgentCoordinator alone prepares `crew.board_message_read` via `AgentCoordinator / acknowledge board read` after the committed message read acknowledgement and its original reader/message identity. Project appends adopt storage.coordination_append.v1@1.0.0 with their original source; application appends adopt storage.coordination_append.application@1.0.0, CV-366 app.coordination_append.v1 and Plans/application_workflow_sources.schema.json#/$defs/OriginalCoordinationAppendSource. Each affected original AgentMessageApplicationV1 and complete original stage custody remain genuine and scope-bound. operation_id joins original_operation_id; the persisted observation component in OSI-682 is the exact effect identity inside that original operation. For an archive batch, every message has its own original source join; a read or archive never fabricates a post. SP-351 crew_board_message_application key/wrapper and its actual Server/thread/crew/run/message identities must match the source and payload; missing/unknown/foreign input or source edition refuses. No fabricated Project, inherited focus, copied accepted source or checkpoint can supply authority. The existing canonical owner settles its operation, verifies SP-337 referenced bytes before append, adopts SP-286/CV-339 full EventRecord/first-AppendReceipt recovery, and publishes history only after the original durable receipt. Uncertain append resolves that same full value; replay never posts, acknowledges, archives or schedules again.
@@ -35963,6 +35980,8 @@ owner_hints: [Plans/storage-plan.md]
 ### SP-722 — crew.board_messages_archived canonical coordination member
 
 **SP-722: newly authored owner contract under DL-045, prepared without admission.** Per-family search scope: current non-generated Plans Markdown and JSON, especially SP-320/SP-351, OSI-299/OSI-440/OSI-683, CV-366 and both coordination/application payload and source schemas. Existing coordination_event_records has only seven agent members and debug_mirror_exported; crew_board_message_application stores a message, not this EventRecord. No member or run-anchor binding for `crew.board_messages_archived` was found. Reuse those owners rather than adding a coordinator, database, mirror, projector or retention policy.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-2282 registers only crew.board_messages_archived; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 **Member and producer.** The exact `crew.board_messages_archived` key shape is appended to coordination_event_records after its existing eight key shapes. Its closed member `crew_board_messages_archived` is copied from Plans/coordination_event_payloads.schema.json#/$defs/crew_board_messages_archived, the file the row's value_schema_ref names, including schema_version and scope union; that definition equals Plans/orchestrator_event_payloads.schema.json#/$defs/crew_board_messages_archived apart from its $schema and $id. The old eight definitions, keys and their original Project codecs are unchanged. Composition identity pm.storage_value.coordination_event_records.v1 is nonstored. As SP-320 requires of an event-record member, this one carries schema_version and no stored schema_id, because the EventRecord's payload_schema_id `pm.event_payload.crew_board_messages_archived.v1@1.0.0` names it. The row's required/optional summary is the exact intersection/union of all members, never permission to relax an individual schema.
 
@@ -47213,6 +47232,8 @@ owner_hints:
 
 Newly authored owner contract under DL-045 for `attempt.completed@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:attempt.completed:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "attempt.completed", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-520 registers only attempt.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `attempt.completed` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47272,6 +47293,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-210, ContractName:Plans/
 ## SP-501 — attempt.started prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `attempt.started@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:attempt.started:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "attempt.started", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-521 registers only attempt.started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `attempt.started` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -47333,6 +47356,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-211, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `node.blocked@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, blocked_sequence, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:node.blocked:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "node.blocked", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-536 registers only node.blocked; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `node.blocked` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47392,6 +47417,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-212, ContractName:Plans/
 ## SP-503 — node.completed prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `node.completed@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:node.completed:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "node.completed", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-537 registers only node.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `node.completed` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -47453,6 +47480,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-213, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `node.started@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:node.started:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "node.started", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-538 registers only node.started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `node.started` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47512,6 +47541,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-214, ContractName:Plans/
 ## SP-505 — node.unblocked prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `node.unblocked@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, blocked_sequence, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:node.unblocked:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "node.unblocked", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-539 registers only node.unblocked; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `node.unblocked` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -47573,6 +47604,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-215, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `plan.decomposition_degraded@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, source_stage, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:plan.decomposition_degraded:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "plan.decomposition_degraded", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-540 registers only plan.decomposition_degraded; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `plan.decomposition_degraded` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47632,6 +47665,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-216, ContractName:Plans/
 ## SP-507 — remediation.resolved prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `remediation.resolved@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, child_attempt_id, remediation_root_id, remediation_generation, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:remediation.resolved:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "remediation.resolved", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-541 registers only remediation.resolved; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `remediation.resolved` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -47693,6 +47728,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-217, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `remediation.spawned@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, child_attempt_id, remediation_root_id, remediation_generation, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:remediation.spawned:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "remediation.spawned", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-542 registers only remediation.spawned; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `remediation.spawned` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47752,6 +47789,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-218, ContractName:Plans/
 ## SP-509 — run.completed prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `run.completed@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:run.completed:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "run.completed", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-543 registers only run.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `run.completed` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -47813,6 +47852,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-219, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `run.graph_integrity_failed@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:run.graph_integrity_failed:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "run.graph_integrity_failed", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-544 registers only run.graph_integrity_failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `run.graph_integrity_failed` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47872,6 +47913,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-220, ContractName:Plans/
 ## SP-511 — run.node_backoff_expired prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `run.node_backoff_expired@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:run.node_backoff_expired:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "run.node_backoff_expired", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-545 registers only run.node_backoff_expired; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `run.node_backoff_expired` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -47933,6 +47976,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-221, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `run.node_backoff_started@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:run.node_backoff_started:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "run.node_backoff_started", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-546 registers only run.node_backoff_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `run.node_backoff_started` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -47992,6 +48037,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-222, ContractName:Plans/
 ## SP-513 — run.node_ready prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `run.node_ready@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:run.node_ready:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "run.node_ready", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-547 registers only run.node_ready; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `run.node_ready` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -48053,6 +48100,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-223, ContractName:Plans/
 
 Newly authored owner contract under DL-045 for `run.node_retry_scheduled@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, node_id, prior_attempt_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:run.node_retry_scheduled:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "run.node_retry_scheduled", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
 
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-548 registers only run.node_retry_scheduled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
 For `run.node_retry_scheduled` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
 
@@ -48112,6 +48161,8 @@ ContractRef: ContractName:Plans/Executor_Protocol.md#EP-224, ContractName:Plans/
 ## SP-515 — scheduler.pass prepared Event Authority contract
 
 Newly authored owner contract under DL-045 for `scheduler.pass@1.0.0` only. Family-specific search and negative evidence: reports/event-authority-20261104/DX.md. This is prepared without admission. replay_policy=dedupe_by_idempotency_key. Before admission, dedupe lookup, receipt return or any effect, reject projector_replay_only as replay_only_not_appendable and reject any other policy for this current writer. Compatibility-only projector replay stays on the read/rebuild path and cannot append or perform canonical effects. This family independently tests both the capture refusal and zero-effect append/retry refusal in Plans/executor_event_semantic_fixtures.json. Define I = RFC8785([project_id, run_id, scheduler_pass_id, event_sequence]) using those required payload values in exactly that order; idempotency_key = "executor:scheduler.pass:v1:" + lowerhex(SHA256(I)); event_id = "evt_executor_" + lowerhex(SHA256(RFC8785([storage_instance_id, "scheduler.pass", I]))), where I in the latter array is the UTF-8 JSON string of the first canonical array. Same scoped identity and semantic digest returns the exact original SP-286/CV-339 first receipt and full original result; different digest is idempotency_conflict; unavailable proof is dedupe_unavailable. ts is immutable first observation evidence, never dedupe input. Event bus delivery does not weaken the app-root dedupe indexes or writer-lock catch-up.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-549 registers only scheduler.pass; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 For `scheduler.pass` independently, adopt EventRecord and SP-337 before append: the uncompressed canonical MessagePack logical body (SP-1100 `pm.seglog_frame_v2.event_value.canonical_msgpack.v1`) may be inline only at or below 16,384 bytes; a larger body uses payload_ref into the content-addressed payload packs, never a family detail/evidence ref or an inline base64 body. Verify exact BLAKE3, byte size, media type, original logical source-body equality, actual Project/Storage custody, retained/authorized access and durable pack bytes/index before acknowledging the referencing record. Keep larger logical bodies valid through this path. The normalized static oracle resolves payload_ref to the SP-337 descriptor and retained pack bytes; its application/msgpack descriptor is a test representation, not a new persisted EventRecord wire schema or producer-semantic digest. Each family tests exact boundary, oversized inline refusal, referenced success and independently corrupted hash/size/type/source/custody. Existing receipt, retention, holds, deletion and backup owners remain authoritative.
 
@@ -52173,6 +52224,8 @@ canonical_text: 'Newly authored Storage owner contract for exactly browser.sessi
   BLAKE3 pack payload_ref with id, byte size and media type, durable bytes before acknowledgment, never an enlarged
   inline limit.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-525 registers only browser.session.state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
   Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as
   Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G10 for this exact browser.session name);
   lineage pin 2663667e14346235daaa561d193e959422640b6e:Plans/storage-plan.md#retention-authority-and-defaults, its
@@ -52294,6 +52347,8 @@ canonical_text: 'Newly authored Storage owner contract for exactly browser.sessi
   or embedded body is permitted; if a future separately governed successor needs a larger body, it must use SP-337
   BLAKE3 pack payload_ref with id, byte size and media type, durable bytes before acknowledgment, never an enlarged
   inline limit.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-522 registers only browser.session.closed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
   Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as
   Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G10 for this exact browser.session name);
@@ -52417,6 +52472,8 @@ canonical_text: 'Newly authored Storage owner contract for exactly browser.sessi
   BLAKE3 pack payload_ref with id, byte size and media type, durable bytes before acknowledgment, never an enlarged
   inline limit.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-524 registers only browser.session.promoted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
   Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as
   Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G10 for this exact browser.session name);
   lineage pin 2663667e14346235daaa561d193e959422640b6e:Plans/storage-plan.md#retention-authority-and-defaults, its
@@ -52538,6 +52595,8 @@ canonical_text: 'Newly authored Storage owner contract for exactly browser.sessi
   or embedded body is permitted; if a future separately governed successor needs a larger body, it must use SP-337
   BLAKE3 pack payload_ref with id, byte size and media type, durable bytes before acknowledgment, never an enlarged
   inline limit.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-526 registers only browser.session.takeover_state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
   Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as
   Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G10 for this exact browser.session name);
@@ -52668,6 +52727,8 @@ canonical_text: 'Newly authored Storage owner contract for exactly memory.gist_s
   stays null because this field-level reference externalizes only the evidence collection. No gist/claim/evidence
   content or inline base64 is permitted, no truncation or enlarged inline ceiling, and no successor is required
   merely because a valid gist has more than sixteen evidence references.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-535 registers only memory.gist_state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
   Exact retention_policy_ref is RP-AUTHORITY-INDEFINITE@1.0.0, by the per-name G03/G10 assignment landed as
   Plans/Decision_Log.md#DL-401 in Case L-3, Card 1 retention assignments (G03 exactly memory.gist_state_changed);
@@ -53626,6 +53687,8 @@ canonical_text: |-
   Checkpoint identity for subagent.context_rehydrated: before atomic rebuild publication, validate the nine-field durable token against the SP-278 read_token schema with redb_snapshot_id removed and full-match identifier checks. Its storage_instance_id, source_selection.storage_instance_id and event_record_index_checkpoint.v1:{storage_instance_id} key must identify the Storage instance of this original event; its index_dataset_name must identify its generation_id. Match every durable field to the independently captured CURRENT-selected live token after removing only redb_snapshot_id, and match the publication frontier_revision to that token. Missing, malformed, foreign, coherently substituted, trailing-LF or stale tokens preserve the old rows and checkpoint without effects; never copy an unchecked proposed checkpoint. Passive reads validate the same Storage/key/generation joins before comparing the exact selected live token. Each exact-family oracle includes these identity failures, persisted-snapshot refusal and immutable-publication checks.
   Historical operating reads and rebuild for subagent.context_rehydrated authenticate the retained EventRecord against Storage's protected original source and full-value commitment at the selected CURRENT frontier, including Storage-assigned sequence_id, observed_at_utc and persisted_at_utc. A retained event valid when written remains readable after live owner request/session/admission retirement, including compatibility-reader-only projector_replay_only history; never rerun current-writer admission or require a transient old owner request. Current reader withdrawal, permission, source presence/deletion/hold and supported-version fences still apply. Forged bytes, foreign family/Storage/source selection or missing protected originals refuse disclosure and preserve the old rebuild publication. Caller semantic retry continues to exclude Storage-assigned metadata; append/current retry still refuse replay_only_not_appendable. Check 11 isolation is exercised by the Method B guard tables in scripts/pm_small_owner_table_*.py under the gated scripts/pm_guard_isolation.py: each refusal witness starts from a valid case, changes one semantic fact and keeps all Storage/source, generation/dataset and selected/durable observation copies coherent. The tool cuts each guard row in turn; its witnesses must become accepted, unrelated witnesses must still reject, and the complete checker must fail. Identifier grammar failures are separate from valid-grammar identity mismatches; no production guard is weakened.
   Sweep part 2A/2B numbers for subagent.context_rehydrated: current input uses the shared CV-1100 calls (current_integer_token/current_integer at every integer slot, producer_semantic_bytes/producer_semantic_digest over the unchanged full producer projection beside CV-317, storage_value_bytes with EVENT_VALUE beside SP-026/SP-236, and storage_uint64 beside SP-1100 at the Storage sequence joins); no lane-local integer cap, serializer or normalization remains. Retained originals verify under the write-time recipe named by the one write receipt Storage sealed with that exact original beside SP-1101/SP-286 (the frozen dm-retained-producer-v1 recipe for originals the earlier writer wrote, the current CV-1100 producer recipe for originals the current writer wrote), selected only through the protected original custody, never by default and never through current request data; an original without that receipt, or with more than one, does not resolve; full Storage uint64, physical float bytes and signed zero are preserved. Current and retained timestamps are checked by the shared CV-1101 predicate pm_event_datetime.date_time: occurred_at_utc and the family payload clock use the event_record profile, and Storage-assigned observed_at_utc and persisted_at_utc use the storage_utc_z profile beside CV-253; the recipe that receipt selects beside SP-1101 selects those profiles (both DM recipes bind the same ones), and request data cannot select a profile.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-550 registers only subagent.context_rehydrated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Backend EventRecord contract, not a visual specification.
 depends_on:
@@ -53681,6 +53744,8 @@ canonical_text: |-
   Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nine-field durable token against the SP-278 read_token schema with redb_snapshot_id removed and full-match identifier checks. Its storage_instance_id, source_selection.storage_instance_id and event_record_index_checkpoint.v1:{storage_instance_id} key must identify the Storage instance of this original event; its index_dataset_name must identify its generation_id. Match every durable field to the independently captured CURRENT-selected live token after removing only redb_snapshot_id, and match the publication frontier_revision to that token. Missing, malformed, foreign, coherently substituted, trailing-LF or stale tokens preserve the old rows and checkpoint without effects; never copy an unchecked proposed checkpoint. Passive reads validate the same Storage/key/generation joins before comparing the exact selected live token. Each exact-family oracle includes these identity failures, persisted-snapshot refusal and immutable-publication checks.
   Historical operating reads and rebuild for subagent.context_shrunk authenticate the retained EventRecord against Storage's protected original source and full-value commitment at the selected CURRENT frontier, including Storage-assigned sequence_id, observed_at_utc and persisted_at_utc. A retained event valid when written remains readable after live owner request/session/admission retirement, including compatibility-reader-only projector_replay_only history; never rerun current-writer admission or require a transient old owner request. Current reader withdrawal, permission, source presence/deletion/hold and supported-version fences still apply. Forged bytes, foreign family/Storage/source selection or missing protected originals refuse disclosure and preserve the old rebuild publication. Caller semantic retry continues to exclude Storage-assigned metadata; append/current retry still refuse replay_only_not_appendable. Check 11 isolation is exercised by the Method B guard tables in scripts/pm_small_owner_table_*.py under the gated scripts/pm_guard_isolation.py: each refusal witness starts from a valid case, changes one semantic fact and keeps all Storage/source, generation/dataset and selected/durable observation copies coherent. The tool cuts each guard row in turn; its witnesses must become accepted, unrelated witnesses must still reject, and the complete checker must fail. Identifier grammar failures are separate from valid-grammar identity mismatches; no production guard is weakened.
   Sweep part 2A/2B numbers for subagent.context_shrunk: current input uses the shared CV-1100 calls (current_integer_token/current_integer at every integer slot, producer_semantic_bytes/producer_semantic_digest over the unchanged full producer projection beside CV-317, storage_value_bytes with EVENT_VALUE beside SP-026/SP-236, and storage_uint64 beside SP-1100 at the Storage sequence joins); no lane-local integer cap, serializer or normalization remains. Retained originals verify under the write-time recipe named by the one write receipt Storage sealed with that exact original beside SP-1101/SP-286 (the frozen dm-retained-producer-v1 recipe for originals the earlier writer wrote, the current CV-1100 producer recipe for originals the current writer wrote), selected only through the protected original custody, never by default and never through current request data; an original without that receipt, or with more than one, does not resolve; full Storage uint64, physical float bytes and signed zero are preserved. Current and retained timestamps are checked by the shared CV-1101 predicate pm_event_datetime.date_time: occurred_at_utc and the family payload clock use the event_record profile, and Storage-assigned observed_at_utc and persisted_at_utc use the storage_utc_z profile beside CV-253; the recipe that receipt selects beside SP-1101 selects those profiles (both DM recipes bind the same ones), and request data cannot select a profile.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-551 registers only subagent.context_shrunk; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Backend EventRecord contract, not a visual specification.
 depends_on:
@@ -54015,7 +54080,7 @@ owner_hints:
 ContractRef: ContractName:Plans/storage-plan.md#SP-330, ContractName:Plans/storage-plan.md#SP-273, ContractName:Plans/Contracts_V0.md#CV-361, ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Decision_Log.md#DL-270
 
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 ### SP-520 — runtime_artifact.api_web_call
 
@@ -54030,12 +54095,14 @@ canonical_text: |-
   reader.runtime_artifacts.api_web_call.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.api_web_call only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2375 registers only runtime_artifact.api_web_call; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2375; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54068,12 +54135,14 @@ canonical_text: |-
   reader.runtime_artifacts.artifact_version.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.artifact_version only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2376 registers only runtime_artifact.artifact_version; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2376; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54106,12 +54175,14 @@ canonical_text: |-
   reader.runtime_artifacts.before_after_snapshot.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.before_after_snapshot only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2377 registers only runtime_artifact.before_after_snapshot; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2377; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54144,12 +54215,14 @@ canonical_text: |-
   reader.runtime_artifacts.browser_recording.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.browser_recording only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2378 registers only runtime_artifact.browser_recording; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2378; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54182,12 +54255,14 @@ canonical_text: |-
   reader.runtime_artifacts.code_diff.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.code_diff only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2379 registers only runtime_artifact.code_diff; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2379; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54220,12 +54295,14 @@ canonical_text: |-
   reader.runtime_artifacts.context_snapshot.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.context_snapshot only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2380 registers only runtime_artifact.context_snapshot; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2380; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54258,12 +54335,14 @@ canonical_text: |-
   reader.runtime_artifacts.cost_usage.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.cost_usage only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2381 registers only runtime_artifact.cost_usage; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2381; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54296,12 +54375,14 @@ canonical_text: |-
   reader.runtime_artifacts.document.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.document only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2382 registers only runtime_artifact.document; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2382; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54334,12 +54415,14 @@ canonical_text: |-
   reader.runtime_artifacts.evidence.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.evidence only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2383 registers only runtime_artifact.evidence; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2383; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54372,12 +54455,14 @@ canonical_text: |-
   reader.runtime_artifacts.failed_attempts.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.failed_attempts only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2384 registers only runtime_artifact.failed_attempts; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2384; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54410,12 +54495,14 @@ canonical_text: |-
   reader.runtime_artifacts.hitl_approval.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.hitl_approval only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2385 registers only runtime_artifact.hitl_approval; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2385; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54448,12 +54535,14 @@ canonical_text: |-
   reader.runtime_artifacts.implementation_plan.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.implementation_plan only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2386 registers only runtime_artifact.implementation_plan; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2386; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54486,12 +54575,14 @@ canonical_text: |-
   reader.runtime_artifacts.reasoning_summary.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.reasoning_summary only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2387 registers only runtime_artifact.reasoning_summary; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2387; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54524,12 +54615,14 @@ canonical_text: |-
   reader.runtime_artifacts.restore_point.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.restore_point only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2388 registers only runtime_artifact.restore_point; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2388; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54563,12 +54656,14 @@ canonical_text: |-
   reader.runtime_artifacts.screenshot.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.screenshot only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2389 registers only runtime_artifact.screenshot; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2389; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54601,12 +54696,14 @@ canonical_text: |-
   reader.runtime_artifacts.subagent_lineage.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.subagent_lineage only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2390 registers only runtime_artifact.subagent_lineage; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2390; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54639,12 +54736,14 @@ canonical_text: |-
   reader.runtime_artifacts.suggested_next_steps.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.suggested_next_steps only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2391 registers only runtime_artifact.suggested_next_steps; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2391; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54677,12 +54776,14 @@ canonical_text: |-
   reader.runtime_artifacts.tool_llm_trace.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.tool_llm_trace only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2392 registers only runtime_artifact.tool_llm_trace; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2392; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -54715,12 +54816,14 @@ canonical_text: |-
   reader.runtime_artifacts.validation_test.history@1.0.0 is stateless across calls. It acquires one current SP-278 read token and reads the complete requested Project partition range against actual canonical frames through that captured frontier, filtering event_type=runtime_artifact.validation_test only after examining the complete range. It verifies source selection, generation membership, payload hash, envelope joins and original source authority. Malformed, unknown, missing, wrong-Project or corrupt values fail the view; they never count as covered gaps. Return captured bounds/currentness and actual gaps; no timestamp approximation or mixed-generation pagination. Revalidate current selection and permissions before returning. No family-local durable advance occurs. The adopted full-index projector advances rows and frontier atomically in one redb transaction with prior-generation/frontier CAS, as SP-278 requires. The live token has ten fields; any durable copy must use DL-076's nine fields, excluding redb_snapshot_id. This consumer persists neither token nor view.
   The reused event_record_index rows retain RP-EVENT-INDEX-SOURCE, source-coupled to the retained EventRecord, with complete target-generation rebuild/remapping at compaction. Only event_record_index_checkpoint generation history uses RP-PROJECTION-3GEN under SP-278: current plus at most two other generations, retirement/hold/reference fences and governed rebuild. Restore/rebuild uses verified CURRENT-selected seglog and authentic receipt custody; never copy an old derived checkpoint into current authority. Missing or corrupt checkpoint is unavailable pending StorageMigrationCoordinator rebuild; actual schema/table installation precedes reading. Canonical event history retains RP-AUTHORITY-INDEFINITE under DL-075, including embedded text, independently of artifact-body policies. Explicitly adopt SP-286 full-value v2 and storage.first_append_receipt.resolve_full_value.v1 for original result recovery; dedupe locators alone are not original receipt authority.
   This exact family changes no artifacts_index/artifacts_project_state/checkpoint.runtime_artifacts physical disposition, grants no action, and never claims that a source-index checkpoint proves a panel projection is current. Native storage, codec, backup, CAS, crash and UI proof remain NOT_RUN.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2393 registers only runtime_artifact.validation_test; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines passive event authority and storage contracts, without changing presentation.
 depends_on: [SP-278, SP-286]
 unblocks: []
 acceptance_criteria:
-  - Exact family contract is prepared without admission; native execution remains NOT_RUN.
+  - Exact family contract is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2393; native execution remains NOT_RUN.
 validation_surfaces:
   - python3 scripts/pm-runtime-artifact-event-drafts.py
 risk_class: event_authority_identity_and_replay
@@ -65057,7 +65160,7 @@ depends_on:
 - SCS-1250
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-649.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65170,7 +65273,7 @@ depends_on:
 - SCS-1251
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-650.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65283,7 +65386,7 @@ depends_on:
 - SCS-1252
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-651.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65396,7 +65499,7 @@ depends_on:
 - SCS-1253
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-652.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65511,7 +65614,7 @@ depends_on:
 - SCS-1254
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-653.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65625,7 +65728,7 @@ depends_on:
 - SCS-1255
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-654.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65740,7 +65843,7 @@ depends_on:
 - SCS-1256
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-655.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65855,7 +65958,7 @@ depends_on:
 - SCS-1257
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-656.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -65969,7 +66072,7 @@ depends_on:
 - SCS-1258
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-657.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66083,7 +66186,7 @@ depends_on:
 - SCS-1259
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-658.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66196,7 +66299,7 @@ depends_on:
 - SCS-1260
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-659.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66309,7 +66412,7 @@ depends_on:
 - SCS-1261
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-660.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66423,7 +66526,7 @@ depends_on:
 - SCS-1262
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-661.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66536,7 +66639,7 @@ depends_on:
 - SCS-1263
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-662.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66650,7 +66753,7 @@ depends_on:
 - SCS-1264
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-663.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66763,7 +66866,7 @@ depends_on:
 - SCS-1265
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-664.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66877,7 +66980,7 @@ depends_on:
 - SCS-1266
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-665.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -66990,7 +67093,7 @@ depends_on:
 - SCS-1267
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-666.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -67103,7 +67206,7 @@ depends_on:
 - SCS-1268
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-667.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -72460,9 +72563,9 @@ negative_constraints:
 
 
 Current selected assignment (2026-11-19): server.identity_mismatch_detected@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2404. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
-## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+## Event Authority W3F Phase 1 (2026-11-05)
 
-Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
+Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
 
 ### SP-1450 - autonomy.ceiling_checked Reader And Storage Adoption
 
@@ -72496,7 +72599,7 @@ canonical_text: |
 
   Every core joins this exact Storage/scope/projector/schema logical owner. Publication IDs are unique; each successor link resolves the actual immediate newer retained core, ending at the selected root, never itself or a cycle. A lawful cleanup may remove only an oldest retained prefix, preserving all remaining links and sibling bytes. Retired birth <= its first retirement <= immediate successor birth; a root's birth cannot be in the future at publication/observation. Timestamp comparison and original historical validation use the existing shared Storage/EventRecord owners, not a lane codec. Retired cores never become CURRENT or confer currentness/dispatch authority; selected reads still prove fresh full SP-278 coverage and original source custody independently.
 
-  Adopt unchanged RP-PROJECTION-3GEN@1.0.0: current_plus_history, terminal_transition, TTL 604800 seconds, max_cardinality=3 per logical_key, hold_eligible=true, overflow_action=rebuild_projection, expiry_action=rebuild. The selected root (including withdrawn) plus all retained predecessors consumes those three slots. Reserve a lawful slot before persisting any successor; no fourth staged generation, alias key or hidden history table is allowed. Cleanup of a nonselected oldest retired entry requires inclusive age >= its actual first retired_at_utc + 604800 seconds, no actual applicable retention_hold_record or live/maintenance/backup/rollback ref, and unchanged current hold/ref admission fence. Resolve both frozen hold_refs and dynamically applicable holds added after retirement; missing/unresolved custody blocks cleanup. Retention never grants content access. Serialize cleanup, slot reservation, new holds/refs and publication in one same-store atomic transition under the full old-root CAS; preserve protected siblings. If no lawful slot exists, keep the last root/rows and disclose governed rebuild/currentness unavailability; never evict early, drop a held core or reset an anchor. Every complete encoded root including history and hold refs remains <=16384 bytes under SP-236; overflow fails advance closed. These derived values remain rebuildable and are not canonical receipt backup authority. Phase 2 must implement each separate publication/retirement/history/hold/cleanup/retry negative planned for this family.
+  Adopt unchanged RP-PROJECTION-3GEN@1.0.0: current_plus_history, terminal_transition, TTL 604800 seconds, max_cardinality=3 per logical_key, hold_eligible=true, overflow_action=rebuild_projection, expiry_action=rebuild. The selected root (including withdrawn) plus all retained predecessors consumes those three slots. Reserve a lawful slot before persisting any successor; no fourth staged generation, alias key or hidden history table is allowed. Cleanup of a nonselected oldest retired entry requires inclusive age >= its actual first retired_at_utc + 604800 seconds, no actual applicable retention_hold_record or live/maintenance/backup/rollback ref, and unchanged current hold/ref admission fence. Resolve both frozen hold_refs and dynamically applicable holds added after retirement; missing/unresolved custody blocks cleanup. Retention never grants content access. Serialize cleanup, slot reservation, new holds/refs and publication in one same-store atomic transition under the full old-root CAS; preserve protected siblings. If no lawful slot exists, keep the last root/rows and disclose governed rebuild/currentness unavailability; never evict early, drop a held core or reset an anchor. Every complete encoded root including history and hold refs remains <=16384 bytes under SP-236; overflow fails advance closed. These derived values remain rebuildable and are not canonical receipt backup authority. The phase-1 plan required separate publication/retirement/history/hold/cleanup/retry negatives. The phase-2 static oracle implements these cases.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing owners.
 depends_on:
@@ -72506,8 +72609,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-563; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72565,7 +72668,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1451: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72576,8 +72679,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-564; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72628,7 +72731,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1452: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72639,8 +72742,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-565; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72691,7 +72794,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1453: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72702,8 +72805,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-566; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72754,7 +72857,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1454: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72765,8 +72868,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-567; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72817,7 +72920,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1455: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72828,8 +72931,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-568; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72880,7 +72983,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1456: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72891,8 +72994,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-569; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -72943,7 +73046,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1457: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -72954,8 +73057,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-570; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73006,7 +73109,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1458: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -73017,8 +73120,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-571; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73069,7 +73172,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1460: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -73080,8 +73183,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-634; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73132,7 +73235,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1461: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -73143,8 +73246,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-645; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73195,7 +73298,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1462: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -73206,8 +73309,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-646; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73258,7 +73361,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1463: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -73269,8 +73372,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-647; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73321,7 +73424,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1464: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -73332,8 +73435,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-648; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73385,7 +73488,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1459: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. The planning-runtime history reader consumes only this typed-result observation; it never treats the read as question-admission, Grill confirmation or Build authority and cannot bypass those owners' canonical checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. The planning-runtime history reader consumes only this typed-result observation; it never treats the read as question-admission, Grill confirmation or Build authority and cannot bypass those owners' canonical checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 
   This exact operating consumer is a stateless planning-history observation only. It resolves the original typed refusal and continuation with its charged-record/policy snapshot, never recomputes history from today's allowance, and performs no question charge, confirmation or Build action. family_checkpoint=none_required, zero durable family effects, no family CAS; the independently complete generic SP-278 checkpoint remains mandatory. No family-specific Storage value is added. Retention follows CV-1459 paragraph 7 (DL-457); this reader infers no deletion or lifetime rule of its own.
 gui_related: false
@@ -73397,8 +73500,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-633; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -73429,7 +73532,7 @@ negative_constraints:
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1459, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 ### SP-1500 - assistant_plan.build_started: Storage adoption and value reuse
 
@@ -73438,7 +73541,8 @@ plan_unit_id: SP-1500
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. assistant_plan.build_started uses existing EventRecord seglog,
@@ -73463,6 +73567,8 @@ canonical_text: Newly authored owner contract for assistant_plan.build_started a
   this exact event requires a real admitted PlanRun and its original completion anchor. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-555 registers only assistant_plan.build_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -73520,7 +73626,8 @@ plan_unit_id: SP-1501
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.cancelled uses existing EventRecord seglog, event_record_index,
@@ -73549,6 +73656,8 @@ canonical_text: Newly authored owner contract for assistant_plan.cancelled alone
   checkpoint RP-PROJECTION-3GEN@1.0.0
   and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not
   extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-556 registers only assistant_plan.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -73606,7 +73715,8 @@ plan_unit_id: SP-1502
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.completed uses existing EventRecord seglog, event_record_index,
@@ -73631,6 +73741,8 @@ canonical_text: Newly authored owner contract for assistant_plan.completed alone
   the required real PlanRun terminal record supplies the original run-completion anchor. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-557 registers only assistant_plan.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -73688,7 +73800,8 @@ plan_unit_id: SP-1503
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.created uses existing EventRecord seglog, event_record_index,
@@ -73717,6 +73830,8 @@ canonical_text: Newly authored owner contract for assistant_plan.created alone u
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-558 registers only assistant_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -73773,7 +73888,8 @@ plan_unit_id: SP-1504
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. assistant_plan.exported uses existing EventRecord seglog, event_record_index,
@@ -73801,6 +73917,8 @@ canonical_text: Newly authored owner contract for assistant_plan.exported alone 
   native record, receipt and source keep their own lifetimes. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-559 registers only assistant_plan.exported; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -73856,7 +73974,8 @@ plan_unit_id: SP-1505
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. assistant_plan.version_created uses existing EventRecord seglog,
@@ -73885,6 +74004,8 @@ canonical_text: Newly authored owner contract for assistant_plan.version_created
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-561 registers only assistant_plan.version_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -73941,7 +74062,8 @@ plan_unit_id: SP-1506
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
   (DL-450); prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload
   store, SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value
   resolution, and SP-336/SP-347 durability-class boundaries. assistant_plan.wizard_handoff_created uses existing
@@ -73970,6 +74092,8 @@ canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-562 registers only assistant_plan.wizard_handoff_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74025,7 +74149,8 @@ plan_unit_id: SP-1507
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.budget_denied alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.budget_denied alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.budget_denied uses existing EventRecord seglog,
@@ -74055,6 +74180,8 @@ canonical_text: Newly authored owner contract for external_research.budget_denie
   restore never restart it. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-579 registers only external_research.budget_denied; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74109,7 +74236,8 @@ plan_unit_id: SP-1508
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.finding_classified alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for external_research.finding_classified alone under deck-2 9.a A
   (DL-450); prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload
   store, SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value
   resolution, and SP-336/SP-347 durability-class boundaries. external_research.finding_classified uses existing
@@ -74137,6 +74265,8 @@ canonical_text: Newly authored owner contract for external_research.finding_clas
   and source keep their own lifetimes. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0,
   generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-580 registers only external_research.finding_classified; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74191,7 +74321,8 @@ plan_unit_id: SP-1509
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.job_terminal alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.job_terminal alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.job_terminal uses existing EventRecord seglog,
@@ -74222,6 +74353,8 @@ canonical_text: Newly authored owner contract for external_research.job_terminal
   RP-PROJECTION-3GEN@1.0.0 and append identity/result custody
   RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime or
   authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-581 registers only external_research.job_terminal; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74276,7 +74409,8 @@ plan_unit_id: SP-1510
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.packet_delivered alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.packet_delivered alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.packet_delivered uses existing EventRecord seglog,
@@ -74305,6 +74439,8 @@ canonical_text: Newly authored owner contract for external_research.packet_deliv
   RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-582 registers only external_research.packet_delivered; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74359,7 +74495,8 @@ plan_unit_id: SP-1511
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for external_research.topic_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.topic_started alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. external_research.topic_started uses existing EventRecord seglog,
@@ -74388,6 +74525,8 @@ canonical_text: Newly authored owner contract for external_research.topic_starte
   RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-583 registers only external_research.topic_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74442,8 +74581,7 @@ plan_unit_id: SP-1512
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for goal.paused alone under deck-2 9.a A (DL-450); prepared without
-  admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
+canonical_text: Newly authored owner contract for goal.paused alone under deck-2 9.a A (DL-450); registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-620. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
   EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and SP-336/SP-347
   durability-class boundaries. goal.paused uses existing EventRecord seglog, event_record_index, event_record_index_checkpoint,
   event_append_receipt_custody and existing domain values only. It introduces no durable filtered cache, new operation-result
@@ -74529,8 +74667,7 @@ plan_unit_id: SP-1513
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for goal.resumed alone under deck-2 9.a A (DL-450); prepared without
-  admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
+canonical_text: Newly authored owner contract for goal.resumed alone under deck-2 9.a A (DL-450); registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-621. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278 generic
   EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and SP-336/SP-347
   durability-class boundaries. goal.resumed uses existing EventRecord seglog, event_record_index, event_record_index_checkpoint,
   event_append_receipt_custody and existing domain values only. It introduces no durable filtered cache, new operation-result
@@ -74616,7 +74753,8 @@ plan_unit_id: SP-1514
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.checkpoint_committed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.checkpoint_committed alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. notebook.checkpoint_committed uses existing EventRecord seglog,
@@ -74645,6 +74783,8 @@ canonical_text: Newly authored owner contract for notebook.checkpoint_committed 
   checkpoint RP-PROJECTION-3GEN@1.0.0
   and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not
   extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-628 registers only notebook.checkpoint_committed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74700,7 +74840,8 @@ plan_unit_id: SP-1515
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.checkpoint_failed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.checkpoint_failed alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. notebook.checkpoint_failed uses existing EventRecord seglog, event_record_index,
@@ -74732,6 +74873,8 @@ canonical_text: Newly authored owner contract for notebook.checkpoint_failed alo
   first successful save that survives a restart, 220,752,000 seconds). Event index rows keep
   RP-EVENT-INDEX-SOURCE@1.0.0, generic checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0.
   Those independent existing policies do not extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-629 registers only notebook.checkpoint_failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74787,7 +74930,8 @@ plan_unit_id: SP-1516
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.entry_committed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for notebook.entry_committed alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. notebook.entry_committed uses existing EventRecord seglog, event_record_index,
@@ -74816,6 +74960,8 @@ canonical_text: Newly authored owner contract for notebook.entry_committed alone
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append
   identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the
   event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-630 registers only notebook.entry_committed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74870,7 +75016,8 @@ plan_unit_id: SP-1517
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.entry_superseded alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for notebook.entry_superseded alone under deck-2 9.a A (DL-450); prepared
   without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store, SP-278
   generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution, and
   SP-336/SP-347 durability-class boundaries. notebook.entry_superseded uses existing EventRecord seglog, event_record_index,
@@ -74899,6 +75046,8 @@ canonical_text: Newly authored owner contract for notebook.entry_superseded alon
   checkpoint RP-PROJECTION-3GEN@1.0.0 and append identity/result
   custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not extend the event/body lifetime
   or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-631 registers only notebook.entry_superseded; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -74953,7 +75102,8 @@ plan_unit_id: SP-1518
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Newly authored owner contract for notebook.transition_state_changed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.transition_state_changed alone under deck-2 9.a A (DL-450);
   prepared without admission. Explicitly adopt SP-026/SP-236 SeglogFrameV2 exact wire codec, SP-337 payload store,
   SP-278 generic EventRecord index/checkpoint, SP-286/CV-339 first-AppendReceipt strict v2 and full-value resolution,
   and SP-336/SP-347 durability-class boundaries. notebook.transition_state_changed uses existing EventRecord seglog,
@@ -74979,6 +75129,8 @@ canonical_text: Newly authored owner contract for notebook.transition_state_chan
   window or provider-session identity. Event index rows keep RP-EVENT-INDEX-SOURCE@1.0.0, generic checkpoint RP-PROJECTION-3GEN@1.0.0
   and append identity/result custody RP-EVENT-IDENTITY-APPROOT@1.0.0. Those independent existing policies do not
   extend the event/body lifetime or authorize a current write.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-632 registers only notebook.transition_state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -75027,17 +75179,20 @@ negative_constraints:
 
 ContractRef: ContractName:Plans/Working_Notebook.md#WN-1518, ContractName:Plans/Contracts_V0.md#CV-1518
 
-## SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored, no admission)
+## SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1550
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Exactly assistant_plan.schedule_invalidated@1.0.0 adopts SP-286/CV-339 full-value first-receipt
+canonical_text: |-
+  Exactly assistant_plan.schedule_invalidated@1.0.0 adopts SP-286/CV-339 full-value first-receipt
   custody, SP-278 complete generic-index reads and the adjacent per-family publication journal. Canonical state
   remains with APR-1550; the journal cannot reconstruct it. Retention is RP-AUTHORITY-INDEFINITE@1.0.0 under Card
   1 G18; no registry admission or family checkpoint is granted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-560 registers only assistant_plan.schedule_invalidated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -75048,7 +75203,7 @@ depends_on:
 - CV-1550
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-560 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75097,7 +75252,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1550, ContractName:Plans/Contracts_V0.md#CV-1550, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1551 — `docker.compose.scenario.deleted` publication, retention and reader (newly authored, no admission)
+## SP-1551 — `docker.compose.scenario.deleted` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1551
@@ -75118,7 +75273,7 @@ depends_on:
 - CV-1551
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-572 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75167,7 +75322,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1551, ContractName:Plans/Contracts_V0.md#CV-1551, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1552 — `docker.compose.scenario.edited` publication, retention and reader (newly authored, no admission)
+## SP-1552 — `docker.compose.scenario.edited` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1552
@@ -75188,7 +75343,7 @@ depends_on:
 - CV-1552
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-573 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75237,7 +75392,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1552, ContractName:Plans/Contracts_V0.md#CV-1552, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1553 — `docker.compose.scenario.run` publication, retention and reader (newly authored, no admission)
+## SP-1553 — `docker.compose.scenario.run` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1553
@@ -75258,7 +75413,7 @@ depends_on:
 - CV-1553
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-574 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75307,7 +75462,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1553, ContractName:Plans/Contracts_V0.md#CV-1553, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1554 — `docker.compose.scenario.saved` publication, retention and reader (newly authored, no admission)
+## SP-1554 — `docker.compose.scenario.saved` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1554
@@ -75328,7 +75483,7 @@ depends_on:
 - CV-1554
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-575 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75377,7 +75532,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1554, ContractName:Plans/Contracts_V0.md#CV-1554, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1555 — `execution_window.created` publication, retention and reader (newly authored, no admission)
+## SP-1555 — `execution_window.created` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1555
@@ -75398,7 +75553,7 @@ depends_on:
 - CV-1555
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-576 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75447,7 +75602,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1555, ContractName:Plans/Contracts_V0.md#CV-1555, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1556 — `execution_window.invalidated` publication, retention and reader (newly authored, no admission)
+## SP-1556 — `execution_window.invalidated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1556
@@ -75468,7 +75623,7 @@ depends_on:
 - CV-1556
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-577 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75517,7 +75672,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1556, ContractName:Plans/Contracts_V0.md#CV-1556, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1557 — `execution_window.updated` publication, retention and reader (newly authored, no admission)
+## SP-1557 — `execution_window.updated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1557
@@ -75538,7 +75693,7 @@ depends_on:
 - CV-1557
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-578 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75587,7 +75742,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1557, ContractName:Plans/Contracts_V0.md#CV-1557, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1558 — `goal.continuation_evaluated` publication, retention and reader (newly authored, no admission)
+## SP-1558 — `goal.continuation_evaluated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1558
@@ -75608,7 +75763,7 @@ depends_on:
 - CV-1558
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-619 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75657,7 +75812,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-1558, ContractName:Plans/Contracts_V0.md#CV-1558, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1559 — `named_plan.archived` publication, retention and reader (newly authored, no admission)
+## SP-1559 — `named_plan.archived` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1559
@@ -75678,7 +75833,7 @@ depends_on:
 - CV-1559
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-622 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75727,7 +75882,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1559, ContractName:Plans/Contracts_V0.md#CV-1559, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1560 — `named_plan.child_refs_changed` publication, retention and reader (newly authored, no admission)
+## SP-1560 — `named_plan.child_refs_changed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1560
@@ -75748,7 +75903,7 @@ depends_on:
 - CV-1560
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-623 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75797,7 +75952,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1560, ContractName:Plans/Contracts_V0.md#CV-1560, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1561 — `named_plan.created` publication, retention and reader (newly authored, no admission)
+## SP-1561 — `named_plan.created` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1561
@@ -75818,7 +75973,7 @@ depends_on:
 - CV-1561
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-624 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75867,7 +76022,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1561, ContractName:Plans/Contracts_V0.md#CV-1561, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1562 — `named_plan.priority_changed` publication, retention and reader (newly authored, no admission)
+## SP-1562 — `named_plan.priority_changed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1562
@@ -75888,7 +76043,7 @@ depends_on:
 - CV-1562
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-625 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -75937,7 +76092,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1562, ContractName:Plans/Contracts_V0.md#CV-1562, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1563 — `named_plan.renamed` publication, retention and reader (newly authored, no admission)
+## SP-1563 — `named_plan.renamed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1563
@@ -75958,7 +76113,7 @@ depends_on:
 - CV-1563
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-626 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76007,7 +76162,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1563, ContractName:Plans/Contracts_V0.md#CV-1563, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1564 — `named_plan.restored` publication, retention and reader (newly authored, no admission)
+## SP-1564 — `named_plan.restored` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1564
@@ -76028,7 +76183,7 @@ depends_on:
 - CV-1564
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-627 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76077,7 +76232,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1564, ContractName:Plans/Contracts_V0.md#CV-1564, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1565 — `runtime.automation_pause_changed` publication, retention and reader (newly authored, no admission)
+## SP-1565 — `runtime.automation_pause_changed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1565
@@ -76098,7 +76253,7 @@ depends_on:
 - CV-1565
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-635 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76147,7 +76302,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1565, ContractName:Plans/Contracts_V0.md#CV-1565, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1566 — `runtime.quota_resume_attempted` publication, retention and reader (newly authored, no admission)
+## SP-1566 — `runtime.quota_resume_attempted` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1566
@@ -76168,7 +76323,7 @@ depends_on:
 - CV-1566
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-636 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76217,7 +76372,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1566, ContractName:Plans/Contracts_V0.md#CV-1566, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1567 — `runtime.quota_resume_consent_changed` publication, retention and reader (newly authored, no admission)
+## SP-1567 — `runtime.quota_resume_consent_changed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1567
@@ -76238,7 +76393,7 @@ depends_on:
 - CV-1567
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-637 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76287,7 +76442,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1567, ContractName:Plans/Contracts_V0.md#CV-1567, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored, no admission)
+## SP-1568 — `runtime.quota_wait_started` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1568
@@ -76308,7 +76463,7 @@ depends_on:
 - CV-1568
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-638 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76357,7 +76512,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1568, ContractName:Plans/Contracts_V0.md#CV-1568, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored, no admission)
+## SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1569
@@ -76378,7 +76533,7 @@ depends_on:
 - CV-1569
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-639 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76427,7 +76582,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1569, ContractName:Plans/Contracts_V0.md#CV-1569, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1570 — `scheduled_dispatch.created` publication, retention and reader (newly authored, no admission)
+## SP-1570 — `scheduled_dispatch.created` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1570
@@ -76448,7 +76603,7 @@ depends_on:
 - CV-1570
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-640 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76497,7 +76652,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1570, ContractName:Plans/Contracts_V0.md#CV-1570, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1571 — `scheduled_dispatch.dispatched` publication, retention and reader (newly authored, no admission)
+## SP-1571 — `scheduled_dispatch.dispatched` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1571
@@ -76518,7 +76673,7 @@ depends_on:
 - CV-1571
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-641 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76567,7 +76722,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1571, ContractName:Plans/Contracts_V0.md#CV-1571, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1572 — `scheduled_dispatch.failed` publication, retention and reader (newly authored, no admission)
+## SP-1572 — `scheduled_dispatch.failed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1572
@@ -76588,7 +76743,7 @@ depends_on:
 - CV-1572
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-642 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76637,7 +76792,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1572, ContractName:Plans/Contracts_V0.md#CV-1572, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1573 — `scheduled_dispatch.held` publication, retention and reader (newly authored, no admission)
+## SP-1573 — `scheduled_dispatch.held` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1573
@@ -76658,7 +76813,7 @@ depends_on:
 - CV-1573
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-643 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76707,7 +76862,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1573, ContractName:Plans/Contracts_V0.md#CV-1573, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1574 — `scheduled_dispatch.updated` publication, retention and reader (newly authored, no admission)
+## SP-1574 — `scheduled_dispatch.updated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1574
@@ -76728,7 +76883,7 @@ depends_on:
 - CV-1574
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-644 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76777,7 +76932,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1574, ContractName:Plans/Contracts_V0.md#CV-1574, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1575 — `todo.created` publication, retention and reader (newly authored, no admission)
+## SP-1575 — `todo.created` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1575
@@ -76798,7 +76953,7 @@ depends_on:
 - CV-1575
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-686 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76847,7 +77002,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1575, ContractName:Plans/Contracts_V0.md#CV-1575, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1576 — `todo.dependency_changed` publication, retention and reader (newly authored, no admission)
+## SP-1576 — `todo.dependency_changed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1576
@@ -76868,7 +77023,7 @@ depends_on:
 - CV-1576
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-687 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76917,7 +77072,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1576, ContractName:Plans/Contracts_V0.md#CV-1576, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1577 — `todo.removed_from_current_list` publication, retention and reader (newly authored, no admission)
+## SP-1577 — `todo.removed_from_current_list` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1577
@@ -76938,7 +77093,7 @@ depends_on:
 - CV-1577
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-688 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -76987,7 +77142,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1577, ContractName:Plans/Contracts_V0.md#CV-1577, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1578 — `todo.reordered` publication, retention and reader (newly authored, no admission)
+## SP-1578 — `todo.reordered` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1578
@@ -77008,7 +77163,7 @@ depends_on:
 - CV-1578
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-689 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -77057,7 +77212,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1578, ContractName:Plans/Contracts_V0.md#CV-1578, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1579 — `todo.status_changed` publication, retention and reader (newly authored, no admission)
+## SP-1579 — `todo.status_changed` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1579
@@ -77078,7 +77233,7 @@ depends_on:
 - CV-1579
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-690 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -77127,7 +77282,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1579, ContractName:Plans/Contracts_V0.md#CV-1579, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1580 — `todo.updated` publication, retention and reader (newly authored, no admission)
+## SP-1580 — `todo.updated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1580
@@ -77148,7 +77303,7 @@ depends_on:
 - CV-1580
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-691 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -77197,7 +77352,7 @@ Backup settles owner source effect/result, the journal, actual seglog/packs, ful
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1580, ContractName:Plans/Contracts_V0.md#CV-1580, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286, ContractName:Plans/storage-plan.md#SP-337
 
-## SP-1581 — `todo.work_bound` publication, retention and reader (newly authored, no admission)
+## SP-1581 — `todo.work_bound` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1581
@@ -77218,7 +77373,7 @@ depends_on:
 - CV-1581
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-692 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.
@@ -77567,6 +77722,8 @@ canonical_text: |-
   The derived projection key is bsd_advice_emitted_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_advice_emitted_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.advice_emitted@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.advice_emitted@1.0.0 for AssistantChat::bsd_advisor_note. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.advice_emitted/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2209 registers only bsd.advice_emitted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -77629,6 +77786,8 @@ canonical_text: |-
   The derived projection key is bsd_assignment_paused_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_assignment_paused_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.assignment_paused@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.assignment_paused@1.0.0 for AssistantContext::bsd_pause_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.assignment_paused/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2210 registers only bsd.assignment_paused; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -77691,6 +77850,8 @@ canonical_text: |-
   The derived projection key is bsd_assignment_resumed_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_assignment_resumed_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.assignment_resumed@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.assignment_resumed@1.0.0 for AssistantContext::bsd_resume_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.assignment_resumed/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2211 registers only bsd.assignment_resumed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -77753,6 +77914,8 @@ canonical_text: |-
   The derived projection key is bsd_assignment_started_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_assignment_started_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.assignment_started@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.assignment_started@1.0.0 for AssistantContext::bsd_assignment_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.assignment_started/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2212 registers only bsd.assignment_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -77815,6 +77978,8 @@ canonical_text: |-
   The derived projection key is bsd_assignment_stopped_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_assignment_stopped_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.assignment_stopped@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.assignment_stopped@1.0.0 for AssistantContext::bsd_stopped_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.assignment_stopped/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2213 registers only bsd.assignment_stopped; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -77877,6 +78042,8 @@ canonical_text: |-
   The derived projection key is bsd_finding_cleared_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_finding_cleared_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.finding_cleared@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.finding_cleared@1.0.0 for AssistantContext::bsd_finding_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.finding_cleared/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2214 registers only bsd.finding_cleared; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -77939,6 +78106,8 @@ canonical_text: |-
   The derived projection key is bsd_finding_held_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_finding_held_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.finding_held@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.finding_held@1.0.0 for AssistantContext::bsd_held_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.finding_held/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2215 registers only bsd.finding_held; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78001,6 +78170,8 @@ canonical_text: |-
   The derived projection key is bsd_finding_reconfirmed_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_finding_reconfirmed_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.finding_reconfirmed@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.finding_reconfirmed@1.0.0 for AssistantContext::bsd_reconfirmation_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.finding_reconfirmed/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2216 registers only bsd.finding_reconfirmed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78063,6 +78234,8 @@ canonical_text: |-
   The derived projection key is bsd_finding_suppressed_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_finding_suppressed_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.finding_suppressed@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.finding_suppressed@1.0.0 for Usage::bsd_suppression_counters. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.finding_suppressed/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2217 registers only bsd.finding_suppressed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78125,6 +78298,8 @@ canonical_text: |-
   The derived projection key is bsd_output_quarantined_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_output_quarantined_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.output_quarantined@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.output_quarantined@1.0.0 for AssistantContext::bsd_quarantine_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.output_quarantined/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2218 registers only bsd.output_quarantined; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78187,6 +78362,8 @@ canonical_text: |-
   The derived projection key is bsd_policy_changed_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_policy_changed_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.policy_changed@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-AUTHORITY-INDEFINITE", "policy_version": "1.0.0"} (DL-453 item 1.a, Back Seat Driver Project editions). A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.policy_changed@1.0.0 for Settings::bsd_policy_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.policy_changed/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2219 registers only bsd.policy_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78249,6 +78426,8 @@ canonical_text: |-
   The derived projection key is bsd_review_failed_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_review_failed_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.review_failed@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.review_failed@1.0.0 for Usage::bsd_failure_attribution. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.review_failed/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2220 registers only bsd.review_failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78312,6 +78491,8 @@ canonical_text: |-
   The derived projection key is bsd_review_started_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_review_started_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.review_started@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.review_started@1.0.0 for AssistantContext::bsd_review_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.review_started/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2221 registers only bsd.review_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78374,6 +78555,8 @@ canonical_text: |-
   The derived projection key is bsd_review_timed_out_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_review_timed_out_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.review_timed_out@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-RUNTIME-365D", "policy_version": "1.0.0"}. A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.review_timed_out@1.0.0 for Usage::bsd_timeout_attribution. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.review_timed_out/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2222 registers only bsd.review_timed_out; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:
@@ -78436,6 +78619,8 @@ canonical_text: |-
   The derived projection key is bsd_workflow_binding_created_projection.v1:{scope_partition}:{hex(owner_operation_id)}. It holds only the original source/event refs and Storage identities. The derived checkpoint key is bsd_workflow_binding_created_checkpoint.v1:{scope_partition}:{storage_instance_id} for projector.bsd.workflow_binding_created@1.0.0. Both use RP-PROJECTION-3GEN with holds; source event retention is independently {"registry_schema_id": "pm.storage_value_registry.v2", "policy_id": "RP-AUTHORITY-INDEFINITE", "policy_version": "1.0.0"} (DL-453 item 1.a, Back Seat Driver Project editions). A pending retention marker is never a valid production registry reference. Every complete encoded value must stay at or below 16 KiB; SP-337 externalizes referenced bodies before limits, rather than leaving an oversized operation value. Canonical/derived placement and actual disk budgets require existing SP-340 admission, never unbounded storage.
   The exact operational reader is reader.bsd.workflow_binding_created@1.0.0 for PlanningWorkflow::bsd_stage_binding_projection. It explicitly adopts SP-278 reader.storage.event_record_index@1.0.0, its CURRENT-selected actual root, globally complete verified source selection/coverage, authenticated generation anchor and advancing frontier. It scans in ascending Storage sequence, never timestamp order; the examined cursor cannot regress. It scans the complete captured range with exactly the bsd.workflow_binding_created/Project/version filter, resolves full values/payload refs, verifies actual storage_instance_id, partition, sequence/event/payload/source joins and original full-value custody before processing a match. Verified nonmatches are scanned; corruption, unsupported input or missing proof is unavailable/degraded, never skipped as empty. Apply the immutable event reference to only its rebuildable derived row. In one actual redb transaction compare-and-swap the entire old checkpoint and atomically commit all changed rows with last_scanned_sequence, last_matched_event_id, source selection and the nine-field durable read token. An empty source has a null cursor; a nonempty zero-match range still advances its examined cursor. Each durable token field is rejoined to actual Storage controls, then the current live snapshot supplies its transient tenth redb_snapshot_id field. Same generation alone cannot prove a frontier unchanged. Inclusive restart rechecks the last exact event/frame/offset; replay produces no review, advice delivery, notification, Usage charge, canonical write or new event.
   Historical inspection validates authenticated original admission/schema/recipe and source custody before the retained event, but never reruns current live-epoch/state/precondition checks. Current access, deletion and withdrawal checks still apply. Genuine older history after a live change stays readable; substituted or withdrawn originals refuse. Schema/version selection cannot be caller-chosen to weaken validation. Complete withdrawal fences writer admission at the actual cutoff, resolves pending issued results, invalidates reader/checkpoint publications and requires governed successor rebuild; missing source is explicitly unavailable, not a rebuilt success. Physical replay/restore/migration remains unimplemented and unadmitted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2223 registers only bsd.workflow_binding_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines internal event, identity, Storage custody or validation, without changing presentation.
 depends_on:

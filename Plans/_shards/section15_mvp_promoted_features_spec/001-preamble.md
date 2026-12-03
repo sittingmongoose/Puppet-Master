@@ -4,7 +4,7 @@ Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
 Source lines: L1-L4
 
-Source SHA256: `ba13bae9f59d4391bd7a32d44016b78dd79ed812905d400b21a89136db780958`
+Source SHA256: `d9213b5a959fe132fa11698e5963aaa9fb570d3ef9d0634330f142dc70d7b762`
 
 ---
 

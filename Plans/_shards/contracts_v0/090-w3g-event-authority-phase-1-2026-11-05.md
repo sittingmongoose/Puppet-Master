@@ -1,14 +1,14 @@
-# Shard 090: W3G event authority phase 1 - prepared without admission (2026-11-05)
+# Shard 090: W3G event authority phase 1 (2026-11-05)
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L53328-L54708
+Source lines: L53364-L54793
 
-Source SHA256: `689b5dd869bff9ca788c55bf7ad8a29950a544c2b1731e3a9f7a83eb6a3d71cc`
+Source SHA256: `112b4480922d2864da24dfe3d6a716f033d6ac6a4cdeaab8d82195e109d8f8ce`
 
 ---
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 ### CV-1500 - assistant_plan.build_started: closed payload and identity
 
@@ -17,7 +17,8 @@ plan_unit_id: CV-1500
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -36,6 +37,8 @@ canonical_text: Newly authored owner contract for assistant_plan.build_started a
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-555 registers only assistant_plan.build_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -90,7 +93,8 @@ plan_unit_id: CV-1501
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
   without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic
   digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application
   semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -109,6 +113,8 @@ canonical_text: Newly authored owner contract for assistant_plan.cancelled alone
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-556 registers only assistant_plan.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -163,7 +169,8 @@ plan_unit_id: CV-1502
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
   without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic
   digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application
   semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -182,6 +189,8 @@ canonical_text: Newly authored owner contract for assistant_plan.completed alone
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-557 registers only assistant_plan.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -236,7 +245,8 @@ plan_unit_id: CV-1503
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
   without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic
   digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application
   semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -255,6 +265,8 @@ canonical_text: Newly authored owner contract for assistant_plan.created alone u
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-558 registers only assistant_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -309,7 +321,8 @@ plan_unit_id: CV-1504
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
   without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic
   digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application
   semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -328,6 +341,8 @@ canonical_text: Newly authored owner contract for assistant_plan.exported alone 
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-559 registers only assistant_plan.exported; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -382,7 +397,8 @@ plan_unit_id: CV-1505
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -401,6 +417,8 @@ canonical_text: Newly authored owner contract for assistant_plan.version_created
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-561 registers only assistant_plan.version_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -455,7 +473,8 @@ plan_unit_id: CV-1506
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
   (DL-450); prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged
   producer semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced.
   CV-366 owns application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -474,6 +493,8 @@ canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-562 registers only assistant_plan.wizard_handoff_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -528,7 +549,8 @@ plan_unit_id: CV-1507
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for external_research.budget_denied alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.budget_denied alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -547,6 +569,8 @@ canonical_text: Newly authored owner contract for external_research.budget_denie
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-579 registers only external_research.budget_denied; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -600,7 +624,8 @@ plan_unit_id: CV-1508
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for external_research.finding_classified alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for external_research.finding_classified alone under deck-2 9.a A
   (DL-450); prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged
   producer semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced.
   CV-366 owns application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -619,6 +644,8 @@ canonical_text: Newly authored owner contract for external_research.finding_clas
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-580 registers only external_research.finding_classified; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -672,7 +699,8 @@ plan_unit_id: CV-1509
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for external_research.job_terminal alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.job_terminal alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -691,6 +719,8 @@ canonical_text: Newly authored owner contract for external_research.job_terminal
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-581 registers only external_research.job_terminal; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -744,7 +774,8 @@ plan_unit_id: CV-1510
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for external_research.packet_delivered alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.packet_delivered alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -763,6 +794,8 @@ canonical_text: Newly authored owner contract for external_research.packet_deliv
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-582 registers only external_research.packet_delivered; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -816,7 +849,8 @@ plan_unit_id: CV-1511
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for external_research.topic_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for external_research.topic_started alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -835,6 +869,8 @@ canonical_text: Newly authored owner contract for external_research.topic_starte
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-583 registers only external_research.topic_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -888,8 +924,7 @@ plan_unit_id: CV-1512
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for goal.paused alone under deck-2 9.a A (DL-450); prepared without
-  admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic digest;
+canonical_text: Newly authored owner contract for goal.paused alone under deck-2 9.a A (DL-450); registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-620. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic digest;
   no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application semantic/source/physical
   domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}. Original Project
   source hash recipes remain exact. For this family's Project event the new idempotency key is goal.paused@1:{hex(owner_operation_id)}.
@@ -960,8 +995,7 @@ plan_unit_id: CV-1513
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for goal.resumed alone under deck-2 9.a A (DL-450); prepared without
-  admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic digest;
+canonical_text: Newly authored owner contract for goal.resumed alone under deck-2 9.a A (DL-450); registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-621. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic digest;
   no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application semantic/source/physical
   domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}. Original Project
   source hash recipes remain exact. For this family's Project event the new idempotency key is goal.resumed@1:{hex(owner_operation_id)}.
@@ -1032,7 +1066,8 @@ plan_unit_id: CV-1514
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for notebook.checkpoint_committed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.checkpoint_committed alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -1051,6 +1086,8 @@ canonical_text: Newly authored owner contract for notebook.checkpoint_committed 
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-628 registers only notebook.checkpoint_committed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1105,7 +1142,8 @@ plan_unit_id: CV-1515
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for notebook.checkpoint_failed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.checkpoint_failed alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -1124,6 +1162,8 @@ canonical_text: Newly authored owner contract for notebook.checkpoint_failed alo
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-629 registers only notebook.checkpoint_failed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1178,7 +1218,8 @@ plan_unit_id: CV-1516
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for notebook.entry_committed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for notebook.entry_committed alone under deck-2 9.a A (DL-450); prepared
   without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic
   digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application
   semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -1197,6 +1238,8 @@ canonical_text: Newly authored owner contract for notebook.entry_committed alone
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-630 registers only notebook.entry_committed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1251,7 +1294,8 @@ plan_unit_id: CV-1517
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for notebook.entry_superseded alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for notebook.entry_superseded alone under deck-2 9.a A (DL-450); prepared
   without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer semantic
   digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns application
   semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -1270,6 +1314,8 @@ canonical_text: Newly authored owner contract for notebook.entry_superseded alon
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-631 registers only notebook.entry_superseded; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1324,7 +1370,8 @@ plan_unit_id: CV-1518
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
-canonical_text: Newly authored owner contract for notebook.transition_state_changed alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for notebook.transition_state_changed alone under deck-2 9.a A (DL-450);
   prepared without admission. Use Contracts_V0.md#EventRecord and CV-317 for the envelope and unchanged producer
   semantic digest; no family-local envelope, numeric encoder, timestamp parser or codec is introduced. CV-366 owns
   application semantic/source/physical domains and its exact idempotency key application@1:{hex(server_id)}:{hex(owner_operation_id)}.
@@ -1343,6 +1390,8 @@ canonical_text: Newly authored owner contract for notebook.transition_state_chan
   and authenticated historical recipe dispatch. Envelope timestamps follow CV-317 and CV-253's Storage UTC-Z profile
   where applicable, through the shared reviewed date-time helper; format alone is not validation. No payload timestamp
   is added.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-632 registers only notebook.transition_state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
