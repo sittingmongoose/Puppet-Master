@@ -3713,7 +3713,7 @@ command_payload_definitions:
 ```
 
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 The heading records the preparation state. Current registration and producer status are specified below.
 
