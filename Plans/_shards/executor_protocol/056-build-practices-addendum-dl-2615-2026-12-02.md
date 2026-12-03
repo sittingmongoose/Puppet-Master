@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L13026-L13233
+Source lines: L13026-L13235
 
-Source SHA256: `1233d0ae1a2b755c0b3434ba276ef1665ea333a5078ef4a08dc207593aef5a7d`
+Source SHA256: `a8512a6c01c2e13273869e07bfea14f6fbbd8decfbba89035b7117e73394abad`
 
 ---
 
@@ -22,10 +22,10 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   For each WorkNode compiled from a plan with the build-practice records, the Executor runs PWIZ-124's loop on its
   runnable acceptance-item checks that Plans/Plan_To_Node_Compilation.md binds. Run PNC-038's bound rule fixtures
-  under their existing contract. For a feature that
-  spans more than one compiled WorkNode, the journey's completion proof is PG-062's independent replay on the joined
-  build. When compilation merges a feature's units into one WorkNode, its journey stays an accepted check of that
-  WorkNode and counts for its completion. EP-101 owns test binding intake, with EP-104
+  under their existing contract. For a feature whose
+  journey crosses more than one compiled WorkNode, the journey's completion proof is PG-062's independent replay on
+  the joined build. When compilation merges the journey into one WorkNode, it stays an accepted check of that
+  WorkNode, counts for its completion and needs no separate replay. EP-101 owns test binding intake, with EP-104
   and EP-106 for the existing handoff. Use PNC-013's request binding and the source-control baseline from EP-100.
 
   For an item the compile binding in Plans/Plan_To_Node_Compilation.md records as not run because its required
@@ -49,7 +49,9 @@ canonical_text: >-
   behaviour can satisfy. A second look can use a fresh session, close and reopen, or an independent read through
   another surface. Follow ATS-003: drive a UI through real controls. For a back end, cause the saved state through
   its real surface, including a public API write or an event the service records by itself, and read it back
-  through the public API after a restart when persistence across restart is promised. Check a result it does not
+  through the public API. Where the product offers no way to read that state, show it through an outcome its users
+  can observe that only the saved state explains. Do either after a restart when persistence across restart is
+  promised. Check a result it does not
   save through that API. Observe a CLI's exit status, output and file effects and exercise a library through its
   consumer contracts. Internal checks can add proof. A code-only check or a stand-in cannot prove user-visible work.
 
