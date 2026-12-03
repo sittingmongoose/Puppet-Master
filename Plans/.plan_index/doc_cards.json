@@ -7217,7 +7217,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64288,
+      "line_count": 64289,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1017,
       "plan_unit_ids": [
@@ -8447,7 +8447,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "78c124a5c6ac8521ba039c1455860721b91ee95a303c705cf278aed904331305",
+      "sha256": "1337464549b5eae785d249374d06a2e9fc068439dfdf107c50fafa389d76844e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -11794,7 +11794,7 @@
         "p1_security_release_supply_chain_hardening",
         "remote_cache_consumer_drift"
       ],
-      "sha256": "8b8c9b1fe53394e58782628bcdd737bb8e865c9085bbe4b850c23f528c362e8c",
+      "sha256": "e744aaf7348f8a543927023ee11b9c28aa19313d53ca00e51ae29ea04185752e",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 42
@@ -17135,7 +17135,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "611fa6bbe0e35d607367ca1b6f3c0f2ffd56a24621df93025554ee071e6ac5d7",
+      "sha256": "b6f5e4b6069b3dfe406551e9479a7d94a5be5c45b85d24ce16052978d2033f4d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 29
@@ -21313,7 +21313,7 @@
         "False": 22,
         "True": 23
       },
-      "heading_count": 79,
+      "heading_count": 80,
       "implementation_surfaces": [
         "Plans/Commands_System.md",
         "Plans/FinalGUISpec.md",
@@ -21354,7 +21354,7 @@
         "future source-control facade",
         "future source-control migration"
       ],
-      "line_count": 4992,
+      "line_count": 5000,
       "path": "Plans/Source_Control_System.md",
       "plan_unit_count": 45,
       "plan_unit_ids": [
@@ -21436,7 +21436,7 @@
         "unbounded_graph_hydration_or_source_history_identity_conflation",
         "wrong_environment_or_stale_version_certification"
       ],
-      "sha256": "8a7b05fe2ea59dfb6135eb19c77a1f92971514256ed1a4efd4c068a9d5b6e3b7",
+      "sha256": "625311ab76d7a650240ca7876fea9ef9fb36b146e44d283a52a5887fc103a473",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 45
@@ -24124,7 +24124,7 @@
         "wand_module_surface_drift",
         "wrong_git_target_or_phantom_handler"
       ],
-      "sha256": "de27a11bcd2753be0842f0cbecc34c5d5d0dea4ccf529e7c1d8ebb1dc531eb5b",
+      "sha256": "d34924fd320476de1a9dfbc69d8cc468ce18278a19b0a0369874d0d00ee8ccc2",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 197,
@@ -25185,6 +25185,7 @@
         "Plans/WorktreeGitImprovement.md",
         "Plans/git_adapter_command_contracts.schema.json",
         "Plans/orchestrator-subagent-integration.md",
+        "Plans/plans_to_code_handoff.schema.json",
         "Plans/storage-plan.md",
         "future DiscoveryService remote identity resolver",
         "future Source Control Worktrees panel",
@@ -25195,7 +25196,7 @@
         "future Source Control worktree manager",
         "future worktree lock manager"
       ],
-      "line_count": 7894,
+      "line_count": 7899,
       "path": "Plans/WorktreeGitImprovement.md",
       "plan_unit_count": 86,
       "plan_unit_ids": [
@@ -25311,7 +25312,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "19f4573b20a0ea4c39a7678bc6ac3b7606ab446e9aff5e844637961f3670b508",
+      "sha256": "46aefa0b6741c6d0b6d63d080a71bb18eae4e564d99899b1b0df09758ee69000",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 86
@@ -25326,7 +25327,7 @@
         "requirement": 65
       },
       "validation_surfaces": [
-        "Future Git commit, finalization, promotion and stop-tracking owner fixtures",
+        "Future Git commit, finalization, promotion and stop-tracking native owner fixtures",
         "Future command-registry no-peer, wrapper-scope, permission-drift, and FileSafe/SCM boundary fixtures.",
         "Future crash-at-every-boundary ownership-before-materialization and sibling-isolation fixtures.",
         "Future generation-CAS, renewal race, expiry-during-transaction, replayed-release, and cleanup-race fixtures.",
@@ -25345,11 +25346,13 @@
         "python3 scripts/pm-plan-index.py validate",
         "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits",
         "python3 scripts/pm-plans-verify.py run-gates",
-        "python3 scripts/pm-plans-verify.py validate-wiring-matrix"
+        "python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema",
+        "python3 scripts/pm-plans-verify.py validate-wiring-matrix",
+        "python3 scripts/pm_git_adapter_commands.py"
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T23:59:40Z",
+  "generated_at_utc": "2026-12-03T00:50:33Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

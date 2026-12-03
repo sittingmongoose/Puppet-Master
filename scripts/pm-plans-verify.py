@@ -3039,11 +3039,59 @@ def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[
         if item.get("allOf") == []:
             failures.append({"path": rel(schema_path), "error": "empty_allOf", "pointer": pointer})
 
+    receipt_fixture_path = PLANS / "goal_handoff_contract_fixtures.json"
+    receipt_fixture_count = 0
+    try:
+        from jsonschema import Draft202012Validator
+
+        cases = load_json(receipt_fixture_path)["managed_path_admission_cases"]
+        finalization = "source_control_finalization_receipt"
+        promotion = "merge_or_promotion_receipt"
+        expected_cases = {
+            "finalization_admitted": (finalization, True),
+            "promotion_admitted": (promotion, True),
+            "promotion_blocked": (promotion, True),
+            "finalization_recovered": (finalization, True),
+            "promotion_kept": (promotion, True),
+            "promotion_keep_without_consent": (promotion, False),
+            "finalization_skipped": (finalization, True),
+            "promotion_not_applicable": (promotion, True),
+        }
+        inventory = {case["name"]: (case["definition"], case["valid"]) for case in cases}
+        if inventory != expected_cases or len(cases) != len(expected_cases):
+            failures.append({"path": rel(receipt_fixture_path), "error": "managed_path_admission_fixture_inventory_mismatch"})
+        else:
+            validator = Draft202012Validator(schema)
+            for case in cases:
+                artifact = {
+                    "schema_id": "pm.plans_to_code_handoff.v1",
+                    "artifact_kind": case["definition"],
+                    "payload": case["value"],
+                }
+                errors = list(validator.iter_errors(artifact))
+                expected_consent_error = (
+                    len(errors) == 1
+                    and list(errors[0].absolute_path) == ["payload", "managed_path_admission"]
+                    and errors[0].validator == "required"
+                    and errors[0].validator_value == ["consent_ref"]
+                )
+                if (case["valid"] and errors) or (not case["valid"] and not expected_consent_error):
+                    failures.append({
+                        "path": rel(receipt_fixture_path),
+                        "case": case["name"],
+                        "error": "managed_path_admission_fixture_verdict_mismatch",
+                        "detail": [error.message for error in errors],
+                    })
+                receipt_fixture_count += 1
+    except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
+        failures.append({"path": rel(receipt_fixture_path), "error": "managed_path_admission_fixtures_unreadable", "detail": str(exc)})
+
     return report_status(
         "validate-plans-to-code-handoff-schema",
         failures,
         artifact_kinds_checked=len(kinds),
         discriminator_branches_checked=len(branch_map),
+        managed_path_admission_fixtures_checked=receipt_fixture_count,
     )
 
 

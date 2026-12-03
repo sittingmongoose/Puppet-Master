@@ -2,76 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://puppetmaster.local/schemas/source-control/1.0.0/git_adapter_command_contracts.schema.json",
   "title": "Puppet Master Git adapter command contracts",
-  "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes only: no central catalog rows, native handlers, production wiring, Event Authority admission, remote calls, or runtime proof.",
+  "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete and cmd.source_control.stop_tracking_managed_plans commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes for the catalog and production wiring. Native handler execution, Event Authority admission, remote calls and runtime proof are outside this schema.",
   "$defs": {
     "stop_tracking_managed_plans_request": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "command_id",
-        "lineage",
-        "repo_id",
-        "workspace_id",
-        "scm_backend",
-        "expected_git_state",
-        "paths",
-        "preview_ref",
-        "confirmation_ref",
-        "writer_lease_ref",
-        "permission_snapshot_ref",
-        "file_safe_decision_ref",
-        "idempotency_key",
-        "return_context"
-      ],
-      "properties": {
-        "command_id": {
-          "const": "cmd.source_control.stop_tracking_managed_plans"
+      "allOf": [
+        {
+          "$ref": "#/$defs/git_command_request"
         },
-        "lineage": {
-          "$ref": "#/$defs/git_command_lineage"
-        },
-        "repo_id": {
-          "$ref": "#/$defs/identity_id"
-        },
-        "workspace_id": {
-          "$ref": "#/$defs/identity_id"
-        },
-        "scm_backend": {
-          "const": "git"
-        },
-        "expected_git_state": {
-          "$ref": "#/$defs/git_expected_state"
-        },
-        "paths": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/relative_repo_path"
+        {
+          "properties": {
+            "scope": {
+              "properties": {
+                "command_id": {
+                  "const": "cmd.source_control.stop_tracking_managed_plans"
+                }
+              }
+            }
           }
-        },
-        "preview_ref": {
-          "$ref": "#/$defs/non_secret_ref"
-        },
-        "confirmation_ref": {
-          "$ref": "#/$defs/non_secret_ref"
-        },
-        "writer_lease_ref": {
-          "$ref": "#/$defs/non_secret_ref"
-        },
-        "permission_snapshot_ref": {
-          "$ref": "#/$defs/non_secret_ref"
-        },
-        "file_safe_decision_ref": {
-          "$ref": "#/$defs/non_secret_ref"
-        },
-        "idempotency_key": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "return_context": {
-          "$ref": "#/$defs/git_return_context"
         }
-      }
+      ]
     },
     "stop_tracking_managed_plans_result": {
       "type": "object",
@@ -116,6 +65,8 @@
         "reason_code": {
           "enum": [
             "stale_projection",
+            "preview_substituted",
+            "preview_expired",
             "confirmation_required",
             "permission_denied",
             "invalid_path",
@@ -431,7 +382,8 @@
         "cmd.source_control.stash.create",
         "cmd.source_control.stash.apply",
         "cmd.source_control.branch.create",
-        "cmd.source_control.branch.delete"
+        "cmd.source_control.branch.delete",
+        "cmd.source_control.stop_tracking_managed_plans"
       ]
     },
     "git_command_scope": {
@@ -565,6 +517,12 @@
         },
         "irreversibility_disclosed": {
           "const": true
+        },
+        "index_identity_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "confirmation_ref": {
+          "$ref": "#/$defs/non_secret_ref"
         }
       },
       "allOf": [
@@ -706,6 +664,32 @@
               "irreversibility_disclosed"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "command_id": {
+                "const": "cmd.source_control.stop_tracking_managed_plans"
+              }
+            },
+            "required": [
+              "command_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "paths",
+              "preview_ref",
+              "index_identity_ref",
+              "confirmation_ref"
+            ]
+          },
+          "else": {
+            "properties": {
+              "index_identity_ref": false,
+              "confirmation_ref": false
+            }
+          }
         }
       ],
       "x-puppet-master-assertions": [
@@ -817,7 +801,30 @@
         "requested_at_utc": {
           "$ref": "#/$defs/timestamp"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "properties": {
+                  "command_id": {
+                    "const": "cmd.source_control.stop_tracking_managed_plans"
+                  }
+                }
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "return_context"
+            ]
+          }
+        }
+      ]
     },
     "git_command_result": {
       "type": "object",
@@ -1830,6 +1837,202 @@
         "the preview is immutable: any state, target, currentness, permission, FileSafe, or guard change needs a new preview_id"
       ]
     },
+    "stop_tracking_managed_plans_preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "preview_id",
+        "repo_id",
+        "workspace_id",
+        "scm_backend",
+        "expected_git_state",
+        "currentness_generation",
+        "currentness_ref",
+        "currentness_sha256",
+        "permission_snapshot_ref",
+        "file_safe_decision_ref",
+        "produced_at_utc",
+        "expires_at_utc",
+        "repository_context_ref",
+        "index_identity_ref",
+        "selected_paths",
+        "availability"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.git_adapter.stop_tracking_managed_plans_preview.v1"
+        },
+        "preview_id": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "repo_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "scm_backend": {
+          "const": "git"
+        },
+        "expected_git_state": {
+          "$ref": "#/$defs/git_expected_state"
+        },
+        "currentness_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currentness_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "currentness_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "permission_snapshot_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "file_safe_decision_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "produced_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "repository_context_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "index_identity_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "selected_paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "head_blob_oid",
+              "index_blob_oid",
+              "disk_identity"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relative_repo_path"
+              },
+              "head_blob_oid": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/git_oid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "index_blob_oid": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/git_oid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "disk_identity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "identity_ref",
+                  "blob_oid"
+                ],
+                "properties": {
+                  "identity_ref": {
+                    "$ref": "#/$defs/non_secret_ref"
+                  },
+                  "blob_oid": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/git_oid"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "refused"
+          ]
+        },
+        "refusal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason_code",
+            "path"
+          ],
+          "properties": {
+            "reason_code": {
+              "enum": [
+                "stale_projection",
+                "permission_denied",
+                "invalid_path",
+                "file_safe_denied",
+                "blocked_conflict",
+                "diverged_head_index_disk",
+                "unsupported",
+                "handler_unavailable"
+              ]
+            },
+            "path": {
+              "$ref": "#/$defs/relative_repo_path"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          },
+          "then": {
+            "required": [
+              "refusal"
+            ]
+          },
+          "else": {
+            "properties": {
+              "refusal": false
+            }
+          }
+        }
+      ],
+      "x-puppet-master-assertions": [
+        "The status projection produces the preview before dispatch. A change to any previewed fact requires a new preview_id.",
+        "selected_paths contains one entry per exact path. A null blob OID denotes an absent version.",
+        "Human confirmation_ref resolves to consent for exactly the preview_id named by preview_ref.",
+        "Dispatch checks the bound repository, worktree and its own index, exact path selection, expiry, revision fence, currentness, permission, FileSafe and selected path identities under the writer lease before effect."
+      ]
+    },
     "git_permission_decision": {
       "type": "object",
       "additionalProperties": false,
@@ -1866,7 +2069,8 @@
             "source_control.stash.create",
             "source_control.stash.apply",
             "source_control.branch.create",
-            "source_control.branch.delete"
+            "source_control.branch.delete",
+            "source_control.stop_tracking_managed_plans"
           ]
         },
         "decision": {
@@ -2000,6 +2204,12 @@
     },
     {
       "$ref": "#/$defs/branch_delete_preview"
+    },
+    {
+      "$ref": "#/$defs/stop_tracking_managed_plans_preview"
+    },
+    {
+      "$ref": "#/$defs/stop_tracking_managed_plans_result"
     }
   ],
   "x-git-adapter-commands": [
@@ -2009,7 +2219,8 @@
     "cmd.source_control.stash.create",
     "cmd.source_control.stash.apply",
     "cmd.source_control.branch.create",
-    "cmd.source_control.branch.delete"
+    "cmd.source_control.branch.delete",
+    "cmd.source_control.stop_tracking_managed_plans"
   ],
   "x-git-adapter-claim-boundary": "static owner contract only; every command remains handler_unavailable until exact native dispatcher evidence, central registration, permission/FileSafe routing, production wiring, and receipt disposition exist"
 }

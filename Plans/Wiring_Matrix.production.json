@@ -6,8 +6,8 @@
   "entries": {
     "catalog.source_control_stop_tracking_managed_plans": {
       "acceptance_checks": [
-        "Dispatch cmd.source_control.stop_tracking_managed_plans only to handlers::source_control::stop_tracking_managed_plans through its closed owner request and result.",
-        "Verify exact worktree, index generation, Git writer lease, FileSafe and reviewed human consent before effect.",
+        "Dispatch cmd.source_control.stop_tracking_managed_plans only to handlers::source_control::stop_tracking_managed_plans through the closed Git adapter request and W-096 result.",
+        "Verify the current repository context, exact worktree and its index, immutable path preview, Git writer lease, permission, FileSafe and preview-bound human consent before effect.",
         "Expose current availability and disabled reason. Return to the exact initiating context."
       ],
       "accessibility_contract": {
@@ -42,7 +42,7 @@
         {
           "test_id": "wiring.catalog.source_control_stop_tracking_managed_plans.state",
           "evidence_kind": "state_projection",
-          "requirement": "Prove owner availability, disabled reason and stale-selection refusal."
+          "requirement": "Prove owner availability, the typed disabled reason, linked-worktree substitution refusal and stale preview refusal."
         },
         {
           "test_id": "wiring.catalog.source_control_stop_tracking_managed_plans.effect",

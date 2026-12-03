@@ -4990,3 +4990,11 @@ preserved_exact_tokens:
 - SP-278
 - projector_replay_only
 ```
+
+## Addendum — Git adapter stop tracking managed plans (2026-12-02)
+
+SCS-024 also admits `cmd.source_control.stop_tracking_managed_plans` under W-096. Dispatch uses the closed `git_command_request` envelope and `git_command_scope`, with the exact paths, index identity, preview reference and human confirmation reference. The authoritative Git worktree supplies its own index. The permission and FileSafe decisions apply to that worktree and selection.
+
+The Source Control status projection produces `pm.git_adapter.stop_tracking_managed_plans_preview.v1` before dispatch. This immutable preview records the bound repository context, currentness, worktree, index identity and generations, selected paths with HEAD and index blobs and on-disk identities, and availability or a path-specific refusal. Each change requires a new `preview_id`. The human confirmation binds that ID. Before effect, dispatch checks preview and worktree identity, exact selection and index identity, expiry, current repository and index state, permission and FileSafe, and the recorded path findings. A substituted or stale preview requires a fresh preview and confirmation. Three distinct versions produce the W-096 refusal naming the affected path.
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/git_adapter_command_contracts.schema.json, ContractName:Plans/git_adapter_command_contract_fixtures.json

@@ -45355,6 +45355,14 @@
       "Partial design closure only; selected request/result/schema/source/permission/Stop/return joins and real native evidence are required. Owner typed terminal result/receipt; acceptance alone does not prove Git effect. No EventRecord is admitted by this closure."
     ],
     [
+      "TOUCH-GITADAPTER-008",
+      "TCP-GIT-ADAPTER",
+      "command",
+      "cmd.source_control.stop_tracking_managed_plans",
+      "partial",
+      "W-096 requires an exact Git worktree and index, immutable path preview, current permission and FileSafe, and preview-bound human consent. Return the typed result or path-specific refusal to the initiating caller. Native dispatch and index effect proof are pending."
+    ],
+    [
       "TOUCH-FGI-053",
       "TCP-FB-486",
       "command",

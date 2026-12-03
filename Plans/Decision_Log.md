@@ -64255,11 +64255,11 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   Jared's A11 handoff says, "Puppet Master keeps its plans in its own storage, never committing stale plan `.md` files into the user's code repository. A user who asks for a document gets it."
 
-  On 2026-12-02 lead P kept seglog canonical and assigned the shared managed-path commit, merge, finalization and promotion rule to W-096. That rule covers .puppet-master/project/** and the live managed working-tree outputs it names. It supersedes MiscPlan's broad automatic staging and retires the root PLAN.md example and the old start-chain output route. A carried change blocks until the exact candidate is rebuilt to leave out the changes or the person explicitly chooses to keep them as their own files. Existing receipts carry the decision.
+  On 2026-12-02 lead P kept seglog canonical and assigned the shared managed-path commit, merge, finalization and promotion rule to W-096. That rule covers .puppet-master/project/** and the live managed working-tree outputs it names. It supersedes MiscPlan's broad automatic staging and retires the root PLAN.md example and the old start-chain output route. A carried change blocks until the exact candidate is rebuilt to leave out the changes or the person explicitly chooses to keep them as their own files. The live test-strategy.json companion written by N2-044 and N2-067 follows the same rule as test-strategy.md, and the Orchestrator reads it from the working tree. H-016 and GI-031 carry the typed managed_path_admission result on the existing receipts for attempted boundaries. Keeping the paths requires an exact consent reference, and a block or refusal records its reason.
 
   POA-052 binds by inspected authority. Git uses the common .git/info/exclude resolved by Git and the selected worktree's own index. Jujutsu retains native writer authority and discloses unavailable exclusion before effect. Projects without source control retain seglog, materialization and export. Materialized wizard evidence in the package is covered by the exclusion and the sibling evidence tracking rule still applies.
 
-  The single Source Control action "Stop tracking Puppet Master's plan files" requires exact consent and currentness, preserves files on disk and refuses divergent HEAD/index/disk versions. The pending tracking state is available remotely and headlessly. The artifact owner reuses History exports for exact operands and owns choosing a destination for the plan, requirements or package. Exports record the approved revision, destination, time and outcome and can follow ordinary Git rules at user-owned destinations. Existing Project Sync still carries the canonical content to other computers.
+  The single Source Control action "Stop tracking Puppet Master's plan files" joins the SCS-024 Git adapter scope. Human consent binds an immutable preview of the exact worktree, index and path identities. The action preserves files on disk and refuses stale or substituted previews and divergent HEAD/index/disk versions. The pending tracking state is available remotely and headlessly. The catalog records explicit primary-command metadata for this action and Export Project Plan Package. The artifact owner reuses History exports for exact operands and owns choosing a destination for the plan, requirements or package. Exports record the approved revision, destination, time and outcome and can follow ordinary Git rules at user-owned destinations. Existing Project Sync still carries the canonical content to other computers.
 gui_related: true
 gui_classification_reason: The decision changes the notice, consent action and export experience.
 split_recommended: false
@@ -64279,6 +64279,7 @@ source_lineage:
   - /mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md#A11
   - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-PLAN-STORAGE.md
   - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX1.md
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX2.md
 preserved_exact_tokens: [A11, seglog, .git/info/exclude, .puppet-master/project/**, Stop tracking Puppet Master's plan files]
 negative_constraints:
   - Do not change the comment-policy setting or introduce a plan storage, service or Git setting.

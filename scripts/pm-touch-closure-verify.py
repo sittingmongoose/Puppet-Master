@@ -1978,7 +1978,7 @@ def verify() -> tuple[list[str], dict[str, Any]]:
     # (1338 -> 1339). So row_count 1044 -> 1045 and profile_count 656 -> 657.
     # No alias, exclusion, native handler or proof is added.
     exact_resolved_denominators = {
-        "row_count": 1045,
+        "row_count": 1046,
         # ATS-048 / RAP-056 split seven existing consumers out of capture's
         # ten-ID schema. No row, command, handler or evidence promotion added.
         "profile_count": 657,

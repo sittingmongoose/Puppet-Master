@@ -2594,6 +2594,6 @@ ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/
 
 ## Addendum — Managed planning paths at H-016 finalization (2026-12-02)
 
-The H-016 preflight and blocked causes include the W-096 managed-path admission and recovery result. The existing source_control_finalization_receipt and merge_or_promotion_receipt carry that result before an admitted finalization or promotion can be reported.
+The H-016 preflight and blocked causes include the W-096 managed-path admission and recovery result. For an attempted finalization or promotion, the existing source_control_finalization_receipt or merge_or_promotion_receipt carries the typed managed_path_admission result, including a block or refusal. A skipped finalization and a not_applicable promotion record no attempted boundary.
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-014, ContractName:Plans/WorktreeGitImprovement.md#W-096

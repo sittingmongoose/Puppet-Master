@@ -31,6 +31,10 @@ NEUTRAL_SCHEMA_PATH = ROOT / "Plans" / "source_control_contracts.schema.json"
 EXPECTED_FIXTURE_SCHEMA_ID = "pm.git_adapter.contract_fixtures.v1"
 EXPECTED_OWNER_SCHEMA = "Plans/git_adapter_command_contracts.schema.json"
 EXPECTED_OWNER_UNIT = "SCS-024"
+STOP_TRACKING_COMMAND = "cmd.source_control.stop_tracking_managed_plans"
+STOP_TRACKING_REQUEST = "stop_tracking_managed_plans_request"
+STOP_TRACKING_PREVIEW = "stop_tracking_managed_plans_preview"
+STOP_TRACKING_RESULT = "stop_tracking_managed_plans_result"
 
 COMMANDS = (
     "cmd.git.stage",
@@ -40,6 +44,7 @@ COMMANDS = (
     "cmd.source_control.stash.apply",
     "cmd.source_control.branch.create",
     "cmd.source_control.branch.delete",
+    STOP_TRACKING_COMMAND,
 )
 
 PERMISSION_CLASS_FOR_COMMAND = {
@@ -50,6 +55,7 @@ PERMISSION_CLASS_FOR_COMMAND = {
     "cmd.source_control.stash.apply": "source_control.stash.apply",
     "cmd.source_control.branch.create": "source_control.branch.create",
     "cmd.source_control.branch.delete": "source_control.branch.delete",
+    STOP_TRACKING_COMMAND: "source_control.stop_tracking_managed_plans",
 }
 
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -87,6 +93,7 @@ EXPECTED_NEGATIVE_IDS = {
     "neg_receipt_index_generation_regresses",
     "neg_stage_path_with_control_byte",
     "neg_stage_path_with_trailing_space",
+    "neg_stop_tracking_missing_currentness_sha256",
 }
 
 EXPECTED_JOIN_VERDICTS = {
@@ -97,11 +104,22 @@ EXPECTED_JOIN_VERDICTS = {
     "join_branch_delete_expired": "expired",
     "join_branch_delete_guarded_protected": "guarded",
     "join_branch_delete_wrong_branch": "substitution",
+    "join_stop_tracking_admitted": "admitted",
+    "join_stop_tracking_other_worktree": "substitution",
+    "join_stop_tracking_moved_index": "stale",
+    "join_stop_tracking_diverged_path": "guarded",
+}
+
+EXPECTED_STOP_TRACKING_REFUSALS = {
+    "join_stop_tracking_other_worktree": "preview names a different workspace_id",
+    "join_stop_tracking_moved_index": "revision fence moved since the preview was produced",
+    "join_stop_tracking_diverged_path": "diverged_head_index_disk: .puppet-master/project/plan.md",
 }
 
 PREVIEW_DEFINITION_FOR_COMMAND = {
     "cmd.source_control.stash.apply": "stash_apply_preview",
     "cmd.source_control.branch.delete": "branch_delete_preview",
+    STOP_TRACKING_COMMAND: STOP_TRACKING_PREVIEW,
 }
 
 EXPECTED_SEMANTIC_NEGATIVES = {
@@ -349,6 +367,25 @@ def preview_semantic_problems(label: str, definition: str, preview: dict[str, An
         )
         if not _is_oid(preview.get("expected_branch_head")):
             problems.append(f"{label}: expected_branch_head is not a git OID")
+    if definition == STOP_TRACKING_PREVIEW:
+        selected = preview["selected_paths"]
+        paths = [entry["path"] for entry in selected]
+        if len(paths) != len(set(paths)):
+            problems.append(f"{label}: selected_paths repeats a path")
+        diverged = set()
+        for entry in selected:
+            path = entry["path"]
+            problems.extend(f"{label}: {problem}" for problem in strict_path_problems(path))
+            versions = {entry["head_blob_oid"], entry["index_blob_oid"], entry["disk_identity"]["blob_oid"]}
+            if None not in versions and len(versions) == 3:
+                diverged.add(path)
+        refusal = preview.get("refusal", {})
+        if refusal and refusal["path"] not in paths:
+            problems.append(f"{label}: refusal must name a selected path")
+        if refusal.get("reason_code") == "diverged_head_index_disk" and refusal["path"] not in diverged:
+            problems.append(f"{label}: divergent-version refusal lacks three distinct versions")
+        if diverged and preview["availability"] == "available":
+            problems.append(f"{label}: three distinct versions require a path-specific refusal")
     return problems
 
 
@@ -382,6 +419,13 @@ def preview_join_verdict(
             return ("substitution", "preview names a different branch")
         if preview_value.get("expected_branch_head") != scope.get("expected_branch_head"):
             return ("substitution", "preview names a different expected branch head")
+    if command == STOP_TRACKING_COMMAND:
+        if preview_value.get("repository_context_ref") != scope.get("repository_context_ref"):
+            return ("substitution", "preview names a different repository context")
+        if preview_value.get("index_identity_ref") != scope.get("index_identity_ref"):
+            return ("substitution", "preview names a different worktree index")
+        if {entry["path"] for entry in preview_value["selected_paths"]} != set(scope["paths"]):
+            return ("substitution", "preview names a different path selection")
     requested_at = _parse_utc(request_value.get("requested_at_utc"))
     expires_at = _parse_utc(preview_value.get("expires_at_utc"))
     if requested_at is None or expires_at is None:
@@ -398,6 +442,12 @@ def preview_join_verdict(
         return ("stale", "permission snapshot moved since the preview was produced")
     if preview_value.get("file_safe_decision_ref") != scope.get("file_safe_decision_ref"):
         return ("stale", "FileSafe decision moved since the preview was produced")
+    if command == STOP_TRACKING_COMMAND:
+        if preview_value.get("currentness_ref") != scope.get("currentness_ref"):
+            return ("stale", "currentness reference moved since the preview was produced")
+        if preview_value["availability"] == "refused":
+            refusal = preview_value["refusal"]
+            return ("guarded", f"{refusal['reason_code']}: {refusal['path']}")
     if command == "cmd.source_control.stash.apply":
         if preview_value.get("stash_exists") is not True:
             return ("stale", "preview reports the stash no longer exists")
@@ -421,8 +471,12 @@ def semantic_problems(definition: str, value: dict[str, Any]) -> list[str]:
     problems: list[str] = []
     for label, scope in iter_scopes(definition, value):
         problems.extend(scope_semantic_problems(label, scope))
-    if definition in {"stash_apply_preview", "branch_delete_preview"}:
+    if definition in PREVIEW_DEFINITION_FOR_COMMAND.values():
         problems.extend(preview_semantic_problems("preview", definition, value))
+    if definition == "git_command_request" and value.get("scope", {}).get("command_id") == STOP_TRACKING_COMMAND:
+        for key in ("permission_snapshot_ref", "file_safe_decision_ref"):
+            if value.get(key) != value["scope"].get(key):
+                problems.append(f"{key} must match the scope decision")
     if definition == "git_permission_decision":
         scope = value.get("scope") or {}
         expected = PERMISSION_CLASS_FOR_COMMAND.get(scope.get("command_id"))
@@ -502,6 +556,13 @@ def run_checks() -> dict[str, Any]:
         problems.append("fixture envelope owner_schema mismatch")
     if fixtures.get("owner_unit") != EXPECTED_OWNER_UNIT:
         problems.append("fixture envelope owner_unit mismatch")
+    ids = schema.get("$defs", {}).get("git_adapter_command_id", {}).get("enum", [])
+    if ids != list(COMMANDS) or schema.get("x-git-adapter-commands") != list(COMMANDS):
+        problems.append("schema command inventory differs from the eight SCS-024 commands")
+    root_refs = {branch.get("$ref") for branch in schema.get("oneOf", [])}
+    for definition in ("git_command_request", STOP_TRACKING_PREVIEW, STOP_TRACKING_RESULT):
+        if f"#/$defs/{definition}" not in root_refs:
+            problems.append(f"schema root does not admit {definition}")
 
     valid = fixtures.get("valid", [])
     invalid = fixtures.get("invalid", [])
@@ -518,13 +579,19 @@ def run_checks() -> dict[str, Any]:
         if definition not in schema.get("$defs", {}):
             problems.append(f"valid/{name}: unknown definition {definition!r}")
             continue
-        for message in subschema_errors(schema, definition, value):
+        schema_messages = subschema_errors(schema, definition, value)
+        for message in schema_messages:
             problems.append(f"valid/{name}: schema: {message}")
         if isinstance(value, dict):
-            for problem in semantic_problems(definition, value):
-                problems.append(f"valid/{name}: semantic: {problem}")
+            if definition != STOP_TRACKING_PREVIEW or not schema_messages:
+                for problem in semantic_problems(definition, value):
+                    problems.append(f"valid/{name}: semantic: {problem}")
             if definition == "git_command_request" and isinstance(value.get("scope"), dict):
-                request_commands.add(value["scope"].get("command_id"))
+                command = value["scope"].get("command_id")
+                request_commands.add(command)
+                if command == STOP_TRACKING_COMMAND:
+                    for message in subschema_errors(schema, STOP_TRACKING_REQUEST, value):
+                        problems.append(f"valid/{name}: stop-tracking request pointer: {message}")
 
     for command in COMMANDS:
         if command not in request_commands:
@@ -589,7 +656,7 @@ def run_checks() -> dict[str, Any]:
             problems.append(f"join inventory missing: {missing}")
         if extra:
             problems.append(f"join inventory has unpinned cases: {extra}")
-    preview_ids = [case["value"].get("preview_id") for case in valid if case.get("definition") in {"stash_apply_preview", "branch_delete_preview"}]
+    preview_ids = [case["value"].get("preview_id") for case in valid if case.get("definition") in PREVIEW_DEFINITION_FOR_COMMAND.values()]
     if len(preview_ids) != len(set(preview_ids)):
         problems.append("valid preview census reuses a physical preview_id")
     for join in joins:
@@ -599,13 +666,13 @@ def run_checks() -> dict[str, Any]:
         if request_case is None or request_case.get("definition") != "git_command_request":
             problems.append(f"join/{name}: request does not name a valid request fixture")
             continue
-        if preview_case is None or preview_case.get("definition") not in {
-            "stash_apply_preview",
-            "branch_delete_preview",
-        }:
+        if preview_case is None or preview_case.get("definition") not in PREVIEW_DEFINITION_FOR_COMMAND.values():
             problems.append(f"join/{name}: preview does not name a valid preview fixture")
             continue
         preview_value = preview_case["value"]
+        if preview_case["definition"] == STOP_TRACKING_PREVIEW and subschema_errors(schema, STOP_TRACKING_PREVIEW, preview_value):
+            problems.append(f"join/{name}: stop-tracking preview is structurally invalid")
+            continue
         if "patch" in join:
             if not isinstance(join["patch"], dict) or not join["patch"]:
                 problems.append(f"join/{name}: counterfactual patch is empty")
@@ -616,7 +683,10 @@ def run_checks() -> dict[str, Any]:
                 problems.append(f"join/{name}: unusable counterfactual patch: {exc}")
                 continue
             schema_messages = subschema_errors(schema, preview_case["definition"], preview_value)
-            semantic_messages = semantic_problems(preview_case["definition"], preview_value)
+            semantic_messages = (
+                semantic_problems(preview_case["definition"], preview_value)
+                if preview_case["definition"] != STOP_TRACKING_PREVIEW or not schema_messages else []
+            )
             if schema_messages or semantic_messages:
                 problems.append(f"join/{name}: counterfactual preview must remain individually valid: {schema_messages or semantic_messages}")
                 continue
@@ -631,8 +701,9 @@ def run_checks() -> dict[str, Any]:
             problems.append(f"join/{name}: declared expect does not match its pin")
         if verdict != expected:
             problems.append(f"join/{name}: verdict {verdict} ({detail}) != pinned {expected}")
-        if "expect_detail" in join and detail != join["expect_detail"]:
-            problems.append(f"join/{name}: detail {detail!r} != pinned {join['expect_detail']!r}")
+        expected_detail = EXPECTED_STOP_TRACKING_REFUSALS.get(name, join.get("expect_detail"))
+        if expected_detail is not None and (join.get("expect_detail") != expected_detail or detail != expected_detail):
+            problems.append(f"join/{name}: detail {detail!r} != pinned {expected_detail!r}")
 
     report["counts"]["request_commands"] = sorted(request_commands)
     report["counts"]["negative_commands"] = sorted(c for c in negative_commands if c)

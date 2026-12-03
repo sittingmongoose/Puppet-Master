@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T00:04:54Z",
+  "generated_at_utc": "2026-12-03T01:09:54Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -47939,7 +47939,7 @@
       {
         "actual": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf",
         "error": "pnc019_source_hash_stale",
-        "expected": "611fa6bbe0e35d607367ca1b6f3c0f2ffd56a24621df93025554ee071e6ac5d7",
+        "expected": "b6f5e4b6069b3dfe406551e9479a7d94a5be5c45b85d24ce16052978d2033f4d",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -47957,13 +47957,13 @@
       {
         "actual": "9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d",
         "error": "pnc019_source_hash_stale",
-        "expected": "de27a11bcd2753be0842f0cbecc34c5d5d0dea4ccf529e7c1d8ebb1dc531eb5b",
+        "expected": "d34924fd320476de1a9dfbc69d8cc468ce18278a19b0a0369874d0d00ee8ccc2",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "actual": "27bd1aa91e31734076b70aafca212b752a384fba13066baaf7e0b4ec3ecff7ee",
         "error": "pnc019_source_hash_stale",
-        "expected": "2b09f968ebac87316304959dbe857a9fb872ffd466ae41649e598a0e707f8ab1",
+        "expected": "1488904951d4b485401b4b0a232eaa322a059b7f023b10ff75b18c6e94db4081",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
@@ -48004,6 +48004,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Source_Control_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
@@ -48019,9 +48023,17 @@
         "source_path": "Plans/assistant-chat-design.md"
       },
       {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/plans_to_code_handoff.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/touch_closure.json"
+      },
+      {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "160ce3886e30eb61a392c1e09368f8ca1d6e7dce5a734cf1739710a51ec7f51c"
+        "recomputed_sha256": "9f0872204c940e071b9b8ad14ccf09337363ceb98d85e02fca7f03c40315a077"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48029,9 +48041,13 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 2148,
+        "count": 2179,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
+          {
+            "detail": "stale pin: Plans/touch_closure.json",
+            "exact_token": "alias_bindings.exact_target"
+          },
           {
             "detail": "stale pin: Plans/assistant-chat-design.md",
             "exact_token": "assistant_chat.compaction_commit.v1"
@@ -48107,10 +48123,6 @@
           {
             "detail": "stale pin: Plans/Wiring_Matrix.production.json",
             "exact_token": "cmd.actions.show"
-          },
-          {
-            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
-            "exact_token": "cmd.actions.switch_subview"
           }
         ]
       },

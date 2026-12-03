@@ -1160,6 +1160,346 @@
         "checked_out": false,
         "attached_worktree_refs": []
       }
+    },
+    {
+      "name": "req_stop_tracking_current",
+      "definition": "git_command_request",
+      "value": {
+        "schema_id": "pm.git_adapter.command_request.v1",
+        "command_instance_id": "cmd-inst:sc:stop-tracking:001",
+        "idempotency_key": "idem:sc:stop-tracking:001",
+        "scope": {
+          "command_id": "cmd.source_control.stop_tracking_managed_plans",
+          "lineage": {
+            "project_id": "project:alpha",
+            "plan_id": null,
+            "goal_id": null,
+            "run_id": null,
+            "agent_id": null,
+            "project_home_server_id": "server:home:1",
+            "execution_host_id": "host:linux:1",
+            "execution_environment_id": "environment:native:1",
+            "source_location_id": "source:alpha-planning",
+            "topology_generation": 4
+          },
+          "repository_context_ref": "repo-ctx:alpha:1",
+          "repo_id": "repo:alpha",
+          "scm_backend": "git",
+          "workspace_id": "git-worktree:alpha-planning",
+          "expected_git_state": {
+            "kind": "git",
+            "object_format": "sha1",
+            "head_oid": "1111111111111111111111111111111111111111",
+            "index_generation": 8,
+            "config_generation": 3
+          },
+          "currentness_generation": 15,
+          "currentness_ref": "currentness:git:alpha:15",
+          "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "writer_lease_ref": "lease:writer:13",
+          "permission_snapshot_ref": "perm:stop-tracking:3",
+          "file_safe_decision_ref": "filesafe:stop-tracking:3",
+          "preview_ref": "preview:stop-tracking:5",
+          "paths": [
+            ".puppet-master/project/plan.md"
+          ],
+          "index_identity_ref": "git-index:alpha-planning",
+          "confirmation_ref": "confirmation:stop-tracking:5"
+        },
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "requested_at_utc": "2026-09-27T00:00:00Z",
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      }
+    },
+    {
+      "name": "req_stop_tracking_other_worktree",
+      "definition": "git_command_request",
+      "value": {
+        "schema_id": "pm.git_adapter.command_request.v1",
+        "command_instance_id": "cmd-inst:sc:stop-tracking:002",
+        "idempotency_key": "idem:sc:stop-tracking:002",
+        "scope": {
+          "command_id": "cmd.source_control.stop_tracking_managed_plans",
+          "lineage": {
+            "project_id": "project:alpha",
+            "plan_id": null,
+            "goal_id": null,
+            "run_id": null,
+            "agent_id": null,
+            "project_home_server_id": "server:home:1",
+            "execution_host_id": "host:linux:1",
+            "execution_environment_id": "environment:native:1",
+            "source_location_id": "source:alpha-other",
+            "topology_generation": 4
+          },
+          "repository_context_ref": "repo-ctx:alpha:1",
+          "repo_id": "repo:alpha",
+          "scm_backend": "git",
+          "workspace_id": "git-worktree:alpha-other",
+          "expected_git_state": {
+            "kind": "git",
+            "object_format": "sha1",
+            "head_oid": "1111111111111111111111111111111111111111",
+            "index_generation": 8,
+            "config_generation": 3
+          },
+          "currentness_generation": 15,
+          "currentness_ref": "currentness:git:alpha:15",
+          "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "writer_lease_ref": "lease:writer:13",
+          "permission_snapshot_ref": "perm:stop-tracking:3",
+          "file_safe_decision_ref": "filesafe:stop-tracking:3",
+          "preview_ref": "preview:stop-tracking:5",
+          "paths": [
+            ".puppet-master/project/plan.md"
+          ],
+          "index_identity_ref": "git-index:alpha-other",
+          "confirmation_ref": "confirmation:stop-tracking:5"
+        },
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "requested_at_utc": "2026-09-27T00:00:00Z",
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      }
+    },
+    {
+      "name": "req_stop_tracking_moved_index",
+      "definition": "git_command_request",
+      "value": {
+        "schema_id": "pm.git_adapter.command_request.v1",
+        "command_instance_id": "cmd-inst:sc:stop-tracking:003",
+        "idempotency_key": "idem:sc:stop-tracking:003",
+        "scope": {
+          "command_id": "cmd.source_control.stop_tracking_managed_plans",
+          "lineage": {
+            "project_id": "project:alpha",
+            "plan_id": null,
+            "goal_id": null,
+            "run_id": null,
+            "agent_id": null,
+            "project_home_server_id": "server:home:1",
+            "execution_host_id": "host:linux:1",
+            "execution_environment_id": "environment:native:1",
+            "source_location_id": "source:alpha-planning",
+            "topology_generation": 4
+          },
+          "repository_context_ref": "repo-ctx:alpha:1",
+          "repo_id": "repo:alpha",
+          "scm_backend": "git",
+          "workspace_id": "git-worktree:alpha-planning",
+          "expected_git_state": {
+            "kind": "git",
+            "object_format": "sha1",
+            "head_oid": "1111111111111111111111111111111111111111",
+            "index_generation": 9,
+            "config_generation": 3
+          },
+          "currentness_generation": 15,
+          "currentness_ref": "currentness:git:alpha:15",
+          "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "writer_lease_ref": "lease:writer:13",
+          "permission_snapshot_ref": "perm:stop-tracking:3",
+          "file_safe_decision_ref": "filesafe:stop-tracking:3",
+          "preview_ref": "preview:stop-tracking:5",
+          "paths": [
+            ".puppet-master/project/plan.md"
+          ],
+          "index_identity_ref": "git-index:alpha-planning",
+          "confirmation_ref": "confirmation:stop-tracking:5"
+        },
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "requested_at_utc": "2026-09-27T00:00:00Z",
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      }
+    },
+    {
+      "name": "req_stop_tracking_diverged_path",
+      "definition": "git_command_request",
+      "value": {
+        "schema_id": "pm.git_adapter.command_request.v1",
+        "command_instance_id": "cmd-inst:sc:stop-tracking:004",
+        "idempotency_key": "idem:sc:stop-tracking:004",
+        "scope": {
+          "command_id": "cmd.source_control.stop_tracking_managed_plans",
+          "lineage": {
+            "project_id": "project:alpha",
+            "plan_id": null,
+            "goal_id": null,
+            "run_id": null,
+            "agent_id": null,
+            "project_home_server_id": "server:home:1",
+            "execution_host_id": "host:linux:1",
+            "execution_environment_id": "environment:native:1",
+            "source_location_id": "source:alpha-planning",
+            "topology_generation": 4
+          },
+          "repository_context_ref": "repo-ctx:alpha:1",
+          "repo_id": "repo:alpha",
+          "scm_backend": "git",
+          "workspace_id": "git-worktree:alpha-planning",
+          "expected_git_state": {
+            "kind": "git",
+            "object_format": "sha1",
+            "head_oid": "1111111111111111111111111111111111111111",
+            "index_generation": 8,
+            "config_generation": 3
+          },
+          "currentness_generation": 15,
+          "currentness_ref": "currentness:git:alpha:15",
+          "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "writer_lease_ref": "lease:writer:13",
+          "permission_snapshot_ref": "perm:stop-tracking:3",
+          "file_safe_decision_ref": "filesafe:stop-tracking:3",
+          "preview_ref": "preview:stop-tracking:6",
+          "paths": [
+            ".puppet-master/project/plan.md"
+          ],
+          "index_identity_ref": "git-index:alpha-planning",
+          "confirmation_ref": "confirmation:stop-tracking:6"
+        },
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "requested_at_utc": "2026-09-27T00:00:00Z",
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        }
+      }
+    },
+    {
+      "name": "preview_stop_tracking_current",
+      "definition": "stop_tracking_managed_plans_preview",
+      "value": {
+        "schema_id": "pm.git_adapter.stop_tracking_managed_plans_preview.v1",
+        "preview_id": "preview:stop-tracking:5",
+        "repo_id": "repo:alpha",
+        "workspace_id": "git-worktree:alpha-planning",
+        "scm_backend": "git",
+        "expected_git_state": {
+          "kind": "git",
+          "object_format": "sha1",
+          "head_oid": "1111111111111111111111111111111111111111",
+          "index_generation": 8,
+          "config_generation": 3
+        },
+        "currentness_generation": 15,
+        "currentness_ref": "currentness:git:alpha:15",
+        "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "produced_at_utc": "2026-09-26T23:55:00Z",
+        "expires_at_utc": "2026-09-27T01:00:00Z",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "index_identity_ref": "git-index:alpha-planning",
+        "selected_paths": [
+          {
+            "path": ".puppet-master/project/plan.md",
+            "head_blob_oid": "3333333333333333333333333333333333333333",
+            "index_blob_oid": "3333333333333333333333333333333333333333",
+            "disk_identity": {
+              "identity_ref": "disk:alpha-planning:plan:1",
+              "blob_oid": "4444444444444444444444444444444444444444"
+            }
+          }
+        ],
+        "availability": "available"
+      }
+    },
+    {
+      "name": "preview_stop_tracking_diverged_path",
+      "definition": "stop_tracking_managed_plans_preview",
+      "value": {
+        "schema_id": "pm.git_adapter.stop_tracking_managed_plans_preview.v1",
+        "preview_id": "preview:stop-tracking:6",
+        "repo_id": "repo:alpha",
+        "workspace_id": "git-worktree:alpha-planning",
+        "scm_backend": "git",
+        "expected_git_state": {
+          "kind": "git",
+          "object_format": "sha1",
+          "head_oid": "1111111111111111111111111111111111111111",
+          "index_generation": 8,
+          "config_generation": 3
+        },
+        "currentness_generation": 15,
+        "currentness_ref": "currentness:git:alpha:15",
+        "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "produced_at_utc": "2026-09-26T23:55:00Z",
+        "expires_at_utc": "2026-09-27T01:00:00Z",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "index_identity_ref": "git-index:alpha-planning",
+        "selected_paths": [
+          {
+            "path": ".puppet-master/project/plan.md",
+            "head_blob_oid": "3333333333333333333333333333333333333333",
+            "index_blob_oid": "5555555555555555555555555555555555555555",
+            "disk_identity": {
+              "identity_ref": "disk:alpha-planning:plan:1",
+              "blob_oid": "4444444444444444444444444444444444444444"
+            }
+          }
+        ],
+        "availability": "refused",
+        "refusal": {
+          "reason_code": "diverged_head_index_disk",
+          "path": ".puppet-master/project/plan.md"
+        }
+      }
+    },
+    {
+      "name": "result_stop_tracking_diverged_path",
+      "definition": "stop_tracking_managed_plans_result",
+      "value": {
+        "command_id": "cmd.source_control.stop_tracking_managed_plans",
+        "workspace_id": "git-worktree:alpha-planning",
+        "outcome": "refused",
+        "operation_receipt_ref": "receipt:stop-tracking:004",
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-09-27T00:00:01Z",
+        "reason_code": "diverged_head_index_disk",
+        "refused_path": ".puppet-master/project/plan.md"
+      }
     }
   ],
   "invalid": [
@@ -1468,6 +1808,17 @@
       },
       "rejection_layer": "schema",
       "expected_error": "leading and trailing spaces are rejected; only interior spaces are safe"
+    },
+    {
+      "name": "neg_stop_tracking_missing_currentness_sha256",
+      "definition": "git_command_request",
+      "command": "cmd.source_control.stop_tracking_managed_plans",
+      "base_valid": "req_stop_tracking_current",
+      "remove": [
+        "scope.currentness_sha256"
+      ],
+      "rejection_layer": "schema",
+      "expected_error": "currentness_sha256 is required"
     }
   ],
   "preview_joins": [
@@ -1540,6 +1891,33 @@
         "expected_branch_head": "1111111111111111111111111111111111111111"
       },
       "expect_detail": "preview names a different branch"
+    },
+    {
+      "name": "join_stop_tracking_admitted",
+      "request": "req_stop_tracking_current",
+      "preview": "preview_stop_tracking_current",
+      "expect": "admitted"
+    },
+    {
+      "name": "join_stop_tracking_other_worktree",
+      "request": "req_stop_tracking_other_worktree",
+      "preview": "preview_stop_tracking_current",
+      "expect": "substitution",
+      "expect_detail": "preview names a different workspace_id"
+    },
+    {
+      "name": "join_stop_tracking_moved_index",
+      "request": "req_stop_tracking_moved_index",
+      "preview": "preview_stop_tracking_current",
+      "expect": "stale",
+      "expect_detail": "revision fence moved since the preview was produced"
+    },
+    {
+      "name": "join_stop_tracking_diverged_path",
+      "request": "req_stop_tracking_diverged_path",
+      "preview": "preview_stop_tracking_diverged_path",
+      "expect": "guarded",
+      "expect_detail": "diverged_head_index_disk: .puppet-master/project/plan.md"
     }
   ]
 }
