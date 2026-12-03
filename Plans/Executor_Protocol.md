@@ -13037,8 +13037,10 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   For each WorkNode compiled from a plan with the build-practice records, the Executor runs PWIZ-124's loop on its
   runnable acceptance-item checks that Plans/Plan_To_Node_Compilation.md binds. Run PNC-038's bound rule fixtures
-  under their existing contract. The journey's
-  completion proof is PG-062's independent replay on the joined build. EP-101 owns test binding intake, with EP-104
+  under their existing contract. For a feature that
+  spans more than one compiled WorkNode, the journey's completion proof is PG-062's independent replay on the joined
+  build. When compilation merges a feature's units into one WorkNode, its journey stays an accepted check of that
+  WorkNode and counts for its completion. EP-101 owns test binding intake, with EP-104
   and EP-106 for the existing handoff. Use PNC-013's request binding and the source-control baseline from EP-100.
 
   For an item the compile binding in Plans/Plan_To_Node_Compilation.md records as not run because its required
@@ -13057,9 +13059,11 @@ canonical_text: >-
 
   After building, run the same check and verify both the telling result and the second look that only the promised
   behaviour can satisfy. A second look can use a fresh session, close and reopen, or an independent read through
-  another surface. Follow ATS-003: drive a UI through real controls, write through a back end's API and read saved
-  state back or check a result it does not save through that API, observe a CLI's exit status, output and file effects, and exercise a library through its consumer
-  contracts. Internal checks can add proof. A code-only check or a stand-in cannot prove user-visible work.
+  another surface. Follow ATS-003: drive a UI through real controls. For a back end, cause the saved state through
+  its real surface, including a public API write or an event the service records by itself, and read it back
+  through the public API after a restart when persistence across restart is promised. Check a result it does not
+  save through that API. Observe a CLI's exit status, output and file effects and exercise a library through its
+  consumer contracts. Internal checks can add proof. A code-only check or a stand-in cannot prove user-visible work.
 
   Run ATS-403's bug-fix route inside this loop. Keep the before and after proof with the tested builds under
   ATS-404. For every runnable acceptance-item check, join each ATS-026 TestRunReceipt to the compiled check
@@ -13125,9 +13129,10 @@ canonical_text: >-
   projects this layout applies to new and touched features. Move old code only in its own task with a failing
   example that shows why. Where the plan declines the layout, add no walls or layout machinery.
   Each unit works in the place it names under PWIZ-118: its feature folder where the layout applies, otherwise the
-  directories or files it changes or creates, adding no folder for the layout's sake. A unit that needs something across a
-  wall goes through the shared place or asks at run time, never by an import; the plan records that decision and its
-  reason.
+  directories or files it changes or creates. A unit that changes no project file, such as one that proves an
+  existing driver under PWIZ-117, names the part of the project it verifies. Add no folder for the layout's sake
+  where the layout does not apply. A unit that needs something across a wall goes through the shared place or asks
+  at run time, never by an import; the plan records that decision and its reason.
 
   Apply the effective comment rule recorded under PWIZ-121 from SSYS-078. Put what a comment would say into a name,
   a type, a test or a check. Add a silencing switch during the build only when no other way exists, naming the
@@ -13135,8 +13140,8 @@ canonical_text: >-
   line and fix the code. Leave comments that predate the work alone unless the work order asks for cleanup. In a
   requested cleanup, keep an old comment about behaviour forced from outside only if its outside link can be added
   and the constraint and link written as one sentence. List each rule a removed comment carried and keep it open
-  until it becomes a name, a type, a test or a check. The cleanup is done only when a listing of the whole tree
-  shows nothing more to remove and no code file is left unchecked or skipped.
+  until it becomes a name, a type, a test or a check. The cleanup is done only when a listing of the whole scope
+  the user asked to clean shows nothing more to remove and no code file in that scope is left unchecked or skipped.
 
   Apply PWIZ-121's document rule. Add only the documents the unit names: feature-map entries and driver files
   under PWIZ-117, and documents the user asks for as part of the product, which are created.

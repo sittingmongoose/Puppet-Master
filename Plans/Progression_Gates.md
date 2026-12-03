@@ -3708,10 +3708,13 @@ owner_doc: Plans/Progression_Gates.md
 canonical_text: >-
   The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. Checks 1, 3,
   4 and 5 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
-  for the change. Check 2 runs on the joined build before the feature is marked done. The WorkNode selected under
-  Plans/Plan_To_Node_Compilation.md carries the journey binding and its evidence. Evaluate the replay's PASS or
-  non-pass at feature completion only. Each individual WorkNode can finish from its own checks independently of
-  that replay. Use EP-101, EP-104 and EP-106 for the existing verification
+  for the change. Check 2 applies when the feature spans more than one compiled WorkNode. It runs on the joined
+  build before the feature is marked done. The WorkNode selected under Plans/Plan_To_Node_Compilation.md
+  carries the journey binding and its evidence. Evaluate the replay's PASS or non-pass at feature completion only.
+  Each individual WorkNode can finish from its own checks independently of that replay. When compilation merges
+  the feature's units into one, check 2 is inapplicable and the former journey remains an accepted check of that
+  WorkNode, with its assertions unchanged, and counts for that WorkNode's completion. Use EP-101, EP-104 and EP-106
+  for the existing verification
   handoff. Its result is available to package, seam and lane progression (PG-021, PG-022 and PG-023). The
   feature-seam overseer still judges cross-package integration. GATE-005 (PG-028) still owns completion evidence,
   GATE-010 (PG-031) still owns wiring validation, and GATE-011 (PG-033) still owns traceability. A green repo-local
@@ -3720,8 +3723,8 @@ canonical_text: >-
   The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
   the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
   corresponding check can pass as inapplicable if the Verifier confirms and records that the plan declines the
-  layout, the feature has no journey, or the accepted compile assigns that feature's journey binding to a different
-  WorkNode. This records no test run. An applicable check that could not run remains a blocking non-pass for normal
+  layout, the feature has no journey, compilation merged the feature's units into one so its journey is a check of
+  that unit, or the accepted compile assigns that feature's journey binding to a different WorkNode. This records no test run. An applicable check that could not run remains a blocking non-pass for normal
   progression.
 
   1. Wall check. Apply PWIZ-118's recorded layout, limited to new and touched features in an existing project. The
@@ -3759,9 +3762,11 @@ canonical_text: >-
   ignore, compiler warning allowance, test skip or expected-failure marker is a silencing switch; a formatter switch
   is not. A planned change of this kind passes only when the frozen plan and its unit name the exact line, the check
   it affects and the place under PWIZ-119, and the session that accepts checks under PWIZ-124, not the builder,
-  approved it before the build. A change the plan named that this session did not approve still fails. On a refusal
-  the line comes out and the code is fixed. A change asked for during the
-  build passes only when the session that accepts checks under PWIZ-124, not the builder, accepts the exact change
+  approved it before the build. A change the plan named that this session did not approve still fails. If a listed
+  silencing switch is refused before the build, remove it from the unit through a successor version under PWIZ-119
+  before building the unit and fix the code. If a switch asked for during the build is refused, remove the line and
+  fix the code. A change asked for during the build passes only when the session that accepts checks under PWIZ-124,
+  not the builder, accepts the exact change
   before receipts are accepted, and the receipt records who accepted it. Any change to what an accepted check
   proves, including through its harness or helper, goes through that acceptance again. A silencing switch also
   needs that session's decision that the rule it silences is faulty, pedantic or style-only at that place. For a
@@ -3785,7 +3790,8 @@ canonical_text: >-
   skip the comment inspection for that project. The document check and the diff audit, including silencing
   switches, apply in all three modes. Leave the user's
   pre-existing comments alone unless the work order asks for cleanup. A requested cleanup passes only when a listing
-  of the whole tree shows nothing more to remove and no code file is left unchecked or skipped. Fail a change that adds a document file its
+  of the whole scope the user asked to clean shows nothing more to remove and no code file in that scope is left
+  unchecked or skipped. Fail a change that adds a document file its
   unit does not name under PWIZ-121. A unit names only feature-map entries and driver files under PWIZ-117 and
   ATS-402 and documents the user's request asks for as part of the product, never Puppet Master's own planning and
   run records.
