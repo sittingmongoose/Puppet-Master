@@ -104,6 +104,21 @@ def git_head(root: Path) -> str:
     return result.stdout.strip() if result.returncode == 0 else "0000000000"
 
 
+def load_event_families(root: Path, units: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    registry_path = root / "Plans/event_family_registry.json"
+    if not registry_path.exists():
+        return {}
+    families: dict[str, dict[str, Any]] = {}
+    for family in json.loads(registry_path.read_text(encoding="utf-8"))["families"]:
+        refs = [family.get("semantic_owner_doc") or "", family.get("payload_owner_doc") or ""] + family.get(
+            "source_refs", [])
+        owners = [ref.split("#", 1)[1] for ref in refs if "#" in ref and ref.split("#", 1)[1] in units]
+        schema = (family.get("payload_schema_ref") or {}).get("path")
+        families[family["event_type"]] = {"owner_unit_ids": list(dict.fromkeys(owners)),
+                                          "schema_path": schema if schema and (root / schema).exists() else None}
+    return families
+
+
 def load_section_bodies(root: Path, units: dict[str, dict[str, Any]]) -> dict[str, str]:
     documents: dict[str, list[str]] = {}
     bodies: dict[str, str] = {}
@@ -146,6 +161,7 @@ class PlanIndex:
         self.decisions = load_decision_records(decision_dir)
         self.decision_records_sha256 = digest_decision_records(decision_dir)
         self.section_bodies = load_section_bodies(root, self.units)
+        self.families = load_event_families(root, self.units)
         self.mentions: dict[str, set[str]] = {}
         self.consumers: dict[str, set[str]] = collections.defaultdict(set)
         for unit_id, unit in self.units.items():
@@ -165,6 +181,10 @@ class PlanIndex:
         if not body or unit["canonical_text"][:80] in body:
             return body or unit["canonical_text"]
         return unit["canonical_text"] + "\n\n" + body
+
+    def unit_families(self, unit_id: str) -> list[str]:
+        tokens = {token.strip("`") for token in self.units[unit_id].get("preserved_exact_tokens", [])}
+        return sorted(token for token in tokens if token in self.families)
 
     def text_mentions(self, unit: dict[str, Any]) -> set[str]:
         text = self.text(unit["plan_unit_id"]) + " " + " ".join(criterion_text(item) for item in unit["acceptance_criteria"])
@@ -356,6 +376,8 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int) -> dict[s
         depends_outside |= {target for target in index.units[unit_id]["depends_on"] if target in index.units}
         mentioned |= index.mentions[unit_id]
         consumers |= index.consumers[unit_id]
+        for event_type in index.unit_families(unit_id):
+            mentioned |= set(index.families[event_type]["owner_unit_ids"])
     depends_outside -= inside
     mentioned -= inside | depends_outside
     consumers -= inside | depends_outside | mentioned
@@ -391,7 +413,9 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
     folders = sorted({layout.get(index.units[unit_id]["owner_doc"], FILL) for unit_id in group}) if not write_folder else [
         write_folder]
     read_set = sorted({index.units[unit_id]["owner_doc"] for unit_id in group + context["depends_outside_ids"] + context[
-        "owner_contract_ids"]} | {path for unit_id in group for path in index.plan_paths(unit_id)})
+        "owner_contract_ids"]} | {path for unit_id in group for path in index.plan_paths(unit_id)} | {
+        index.families[event_type]["schema_path"] for unit_id in group for event_type in index.unit_families(unit_id)
+        if index.families[event_type]["schema_path"]})
     lane = "gui_frontend_worker" if kind == "screen" else ("high_effort_worker" if is_risky else "worker")
     profile = {"gui_frontend_worker": "gui_frontend_worker_model", "high_effort_worker": "high_effort_worker_model"}.get(
         lane, "worker_model")
