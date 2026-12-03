@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3281,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T23:49:06Z",
+  "generated_at_utc": "2026-12-03T00:25:03Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -47951,7 +47951,7 @@
       {
         "actual": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
         "error": "pnc019_source_hash_stale",
-        "expected": "a124e518d017256feb2db9c464f567bda8f8b9d4087bc126fa091d6b70946943",
+        "expected": "e91673058bfc8d2f81cc6968e22af1fe4b2079b4fc8d21b3da40f5c1857fb36a",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
@@ -47981,7 +47981,7 @@
       {
         "actual": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
         "error": "pnc019_source_hash_stale",
-        "expected": "23d180eaefc5a9d7fda1b9b77427576fc66107408b338314c9a414577dcb2b79",
+        "expected": "6b75f2d69da979a85dc4dd8d85b3a7b5852b52a73ee58f598ab26ac5d5906b0d",
         "source_path": "Plans/Progression_Gates.md"
       },
       {

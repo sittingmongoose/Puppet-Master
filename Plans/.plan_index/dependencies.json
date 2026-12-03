@@ -166823,7 +166823,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T23:46:34Z",
+  "generated_at_utc": "2026-12-03T00:22:28Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -231622,8 +231622,8 @@
       "source_location": {
         "heading": "EP-3104 - A repeated mistake climbs to a stronger guard",
         "heading_level": 3,
-        "heading_line": 13177,
-        "line": 13179,
+        "heading_line": 13182,
+        "line": 13184,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
