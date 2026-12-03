@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T02:47:53Z",
+  "generated_at_utc": "2026-12-03T04:18:24Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -47939,7 +47939,7 @@
       {
         "actual": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf",
         "error": "pnc019_source_hash_stale",
-        "expected": "b6f5e4b6069b3dfe406551e9479a7d94a5be5c45b85d24ce16052978d2033f4d",
+        "expected": "19905234bc25d4d62047639831b7f7fae801ae71963e63b92418d947aea0c320",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -47963,7 +47963,7 @@
       {
         "actual": "27bd1aa91e31734076b70aafca212b752a384fba13066baaf7e0b4ec3ecff7ee",
         "error": "pnc019_source_hash_stale",
-        "expected": "1488904951d4b485401b4b0a232eaa322a059b7f023b10ff75b18c6e94db4081",
+        "expected": "0ad1f6dd84d14782e517dd428e5ba902f30afe53276bfbc3365ec9b515f72600",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
@@ -48024,16 +48024,12 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
-        "source_path": "Plans/plans_to_code_handoff.schema.json"
-      },
-      {
-        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/touch_closure.json"
       },
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "b40bf36f712cb9ed182cb6d8d19ab7a4237a28eea8f74f66cca784b38ae49805"
+        "recomputed_sha256": "dffa1d83071b393a5b7c4c54cb2ec3a78386e8f743036c6ddebfafac476a965d"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",

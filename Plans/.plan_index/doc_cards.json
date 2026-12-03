@@ -1530,7 +1530,7 @@
         "wrong_chat_owner_or_unproved_dispatch",
         "xss_ssrf_url_smuggling_or_math_dos"
       ],
-      "sha256": "fffb3c3e56f78949e671235790a931999d9810dd9cd4325f9b21a46d7468c2a4",
+      "sha256": "6f4033bd8361396d5b23e18eda2b12786516f9c9858ed4ddaf83f2f664028e72",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 521,
@@ -7217,7 +7217,7 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64289,
+      "line_count": 64295,
       "path": "Plans/Decision_Log.md",
       "plan_unit_count": 1017,
       "plan_unit_ids": [
@@ -8447,7 +8447,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "1337464549b5eae785d249374d06a2e9fc068439dfdf107c50fafa389d76844e",
+      "sha256": "8096443e61c7de90febb39cffdebd1ad2c04df8bb153a488bda1963612165885",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1017
@@ -11794,7 +11794,7 @@
         "p1_security_release_supply_chain_hardening",
         "remote_cache_consumer_drift"
       ],
-      "sha256": "e744aaf7348f8a543927023ee11b9c28aa19313d53ca00e51ae29ea04185752e",
+      "sha256": "ab2609f2ce3dcf013dee666f7427aec457ac0cbe0e6119415d83f2cdbdade0ae",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 42
@@ -13636,7 +13636,7 @@
         "temporary_instrumentation_lifecycle_drift",
         "worktree_cleanup_dependency_distinction_drift"
       ],
-      "sha256": "405daea014d9c6983ae720ec9e33a1cf1f9aa4b7d440f52ef5e300e60669c79e",
+      "sha256": "d6c56642bf7cbfe5b48d5a66a0ec063d53bdf7db697362aaf412816020b905b9",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 84
@@ -17135,7 +17135,7 @@
         "weak_test_oracle",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "b6f5e4b6069b3dfe406551e9479a7d94a5be5c45b85d24ce16052978d2033f4d",
+      "sha256": "19905234bc25d4d62047639831b7f7fae801ae71963e63b92418d947aea0c320",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 29
@@ -18100,7 +18100,7 @@
         "validation_sweep_finality_drift",
         "validator_graph_integrity_drift"
       ],
-      "sha256": "5b3de1ce3f1853a53dfd5829c5e2fcfe999f79f354e83d2410d0cd03d3374711",
+      "sha256": "109167551d6ee0fee92183b4c479df56f4638ffacb61753b2eca56d2bd650cdb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 51,
@@ -21354,7 +21354,7 @@
         "future source-control facade",
         "future source-control migration"
       ],
-      "line_count": 5000,
+      "line_count": 5002,
       "path": "Plans/Source_Control_System.md",
       "plan_unit_count": 45,
       "plan_unit_ids": [
@@ -21436,7 +21436,7 @@
         "unbounded_graph_hydration_or_source_history_identity_conflation",
         "wrong_environment_or_stale_version_certification"
       ],
-      "sha256": "625311ab76d7a650240ca7876fea9ef9fb36b146e44d283a52a5887fc103a473",
+      "sha256": "0e56b31a3fca21400f4d06bc7795c76113af59972531b2c465561699f1fe6b8f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 45
@@ -25196,7 +25196,7 @@
         "future Source Control worktree manager",
         "future worktree lock manager"
       ],
-      "line_count": 7899,
+      "line_count": 7911,
       "path": "Plans/WorktreeGitImprovement.md",
       "plan_unit_count": 86,
       "plan_unit_ids": [
@@ -25312,7 +25312,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "21b1abb433a0a431aa5887223eb6a3c2996e22dbbccead6295e2486d6c039373",
+      "sha256": "7e85a689c9fbfea6949ad941ab318fdd383fc59f5b4338ef76a67a3bb0bb8413",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 86
@@ -25352,7 +25352,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T02:43:29Z",
+  "generated_at_utc": "2026-12-03T04:06:37Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

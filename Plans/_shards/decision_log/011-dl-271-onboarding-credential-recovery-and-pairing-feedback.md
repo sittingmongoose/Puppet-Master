@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64289
+Source lines: L28747-L64295
 
-Source SHA256: `1337464549b5eae785d249374d06a2e9fc068439dfdf107c50fafa389d76844e`
+Source SHA256: `8096443e61c7de90febb39cffdebd1ad2c04df8bb153a488bda1963612165885`
 
 ---
 
@@ -35519,19 +35519,24 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   Jared's A11 handoff says, "Puppet Master keeps its plans in its own storage, never committing stale plan `.md` files into the user's code repository. A user who asks for a document gets it."
 
-  On 2026-12-02 lead P kept seglog canonical and assigned the shared managed-path commit, merge, finalization and promotion rule to W-096. That rule covers .puppet-master/project/** and the live managed working-tree outputs it names. It supersedes MiscPlan's broad automatic staging and retires the root PLAN.md example and the old start-chain output route. A carried change blocks until the exact candidate is rebuilt to leave out the changes or the person explicitly chooses to keep them as their own files. The live test-strategy.json companion written by N2-044 and N2-067 follows the same rule as test-strategy.md, and the Orchestrator reads it from the working tree. H-016 and GI-031 carry the typed managed_path_admission result on the existing receipts for attempted boundaries. Keeping the paths requires an exact consent reference, and a block or refusal records its reason.
+  On 2026-12-02 lead P kept seglog canonical and assigned the shared managed-path rule to W-096. It covers .puppet-master/project/**, the live configured and interview planning paths it names, and each managed logical document's adjacent .docset subtree. It supersedes MiscPlan's broad automatic staging and retires the root PLAN.md example and old start-chain output route. The test-strategy.json companion remains an Orchestrator working-tree input. Materialized wizard evidence follows the package exclusion. Sibling evidence follows its existing tracking rules.
 
-  POA-052 binds by inspected authority. Git uses the common .git/info/exclude resolved by Git and the selected worktree's own index. Jujutsu retains native writer authority and discloses unavailable exclusion before effect. Projects without source control retain seglog, materialization and export. Materialized wizard evidence in the package is covered by the exclusion and the sibling evidence tracking rule still applies.
+  W-096 applies to every commit, local merge or fast-forward, local reconciliation, H-016 or W-072 finalization, push and PR creation or update, including Assistant auto-push. For history-preserving effects, inspect all newly reachable commits, including reverted changes. Check the exact post-hook commit before target ref advancement. Keep requires human consent bound to the exact reviewed candidate and paths at both commit and ref update. A reviewed deletion-only tracking removal publishes under ordinary authority with a receipt bound to the path, prior blob, target and range.
 
-  The single Source Control action "Stop tracking Puppet Master's plan files" joins the SCS-024 Git adapter scope. Human consent binds an immutable preview of the exact worktree, index and path identities. The action preserves files on disk and refuses stale or substituted previews and divergent HEAD/index/disk versions. The pending tracking state is available remotely and headlessly. The catalog records explicit primary-command metadata for this action and Export Project Plan Package. The artifact owner reuses History exports for exact operands and owns choosing a destination for the plan, requirements or package. Exports record the approved revision, destination, time and outcome and can follow ordinary Git rules at user-owned destinations. Existing Project Sync still carries the canonical content to other computers.
+  One managed_path_admission_record binds each attempted boundary to its native result. H-016 carries pm.w096.admission/<record_id> in its existing evidence_refs and retains the frozen receipt grammar. Closed command results without an evidence list join by their existing IDs. Admission outcomes agree with the boundary status and settled commit. Refusal before inspection records the requested destination, reason and actually observed identities.
+
+  POA-052 binds by inspected authority. Git uses the common .git/info/exclude and the selected worktree's own index. Jujutsu uses native writer authority and discloses unavailable exclusion before effect. The Source Control action "Stop tracking Puppet Master's plan files" requires human confirmation of its exact immutable preview. The preview counts absent HEAD or disk versions, reports staged-only changes with the affected path, and declines a missing index entry. Repo-wide refusals omit the path. Remote and headless callers read the same projection and any affirmative consent remains human.
+
+  Export Project Plan Package selects an approved plan, requirements or package at the chosen destination. The request's export_format controls History matching, direct rendering and exact replay. Packaged single documents reassemble ordered shards, verify their source digest and deliver the complete document with provenance. Project Sync carries canonical content between computers. Projects without source control retain seglog, materialization and export. The export and stop-tracking commands have exact owner request and result pointers in Touch Closure.
+
 gui_related: true
 gui_classification_reason: The decision changes the notice, consent action and export experience.
 split_recommended: false
 depends_on: [POA-052, W-096, JJI-004]
 unblocks: []
 acceptance_criteria:
-  - W-096 supplies a single Git rule at commit, merge, finalization and promotion boundaries and a consent-only Source Control removal route.
-  - POA-052 binds by actual backend, resolves linked-worktree exclusion and index separately and owns revision-stamped exports. MiscPlan preserves the sibling evidence and cleanup rules.
+  - W-096 applies at every commit, ref update and publication named in the owner, with one admission record per attempted boundary and matching result status and identities. Hold the post-hook inspection and preserve human consent for scoped Keep and stop tracking.
+  - POA-052 binds by actual backend, resolves linked-worktree exclusion and index separately and owns revision-stamped, format-bound exports, including reconstruction of packaged documents. MiscPlan preserves the sibling evidence and cleanup rules.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
 risk_class: owner_choice_drift
@@ -35544,6 +35549,7 @@ source_lineage:
   - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-PLAN-STORAGE.md
   - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX1.md
   - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX2.md
+  - /mnt/Cursor/share/puppet-master/2026-11-04-program/streams/P-a11/BRIEF-A11-FIX4.md
 preserved_exact_tokens: [A11, seglog, .git/info/exclude, .puppet-master/project/**, Stop tracking Puppet Master's plan files]
 negative_constraints:
   - Do not change the comment-policy setting or introduce a plan storage, service or Git setting.
