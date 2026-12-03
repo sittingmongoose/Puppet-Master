@@ -48,7 +48,7 @@ EXPECTED_ADMISSION_BOUNDARIES = {
     "assistant_squash", "assistant_merge_commit", "assistant_rebase_ff",
     "project_worktree_merge", "remote_sync", "remote_publish", "assistant_pr_auto_push",
     "assistant_pr_create", "forge_review_create", "standalone_commit",
-    "reviewed_removal_commit", "reviewed_removal_push",
+    "reviewed_removal_commit", "reviewed_removal_push", "existing_branch_interview_shard",
 }
 EXPECTED_ADMISSION_NEGATIVES = {
     "missing_admission_record": "admission_ref_unresolved",
@@ -629,6 +629,13 @@ def admission_join_error(
         return "invalid_admission_shape", record_id
     if not set(record["carried_paths"]).issubset(record["managed_paths_inspected"]):
         return "carried_path_outside_inspection", record_id
+    if "packaged_path_inspection" in boundary:
+        projection = boundary["packaged_path_inspection"]
+        logical_paths = projection["managed_logical_paths"]
+        docsets = tuple(f"{path}.docset/" for path in logical_paths if Path(path).suffix in {".md", ".txt"})
+        carried = {path for path in projection["changed_paths"] if path in logical_paths or path.startswith(docsets)}
+        if carried != set(record["carried_paths"]):
+            return "packaged_paths_do_not_match_carried_paths", record_id
     target = result.get("destination_ref") if kind == PROMOTION_RECEIPT else result.get("target_ref")
     if kind == FINALIZATION_RECEIPT:
         target = result["branch_ref"]
@@ -701,6 +708,8 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
     boundary_map = {boundary["name"]: boundary for boundary in boundaries}
     if len(boundary_map) != len(boundaries) or set(boundary_map) != EXPECTED_ADMISSION_BOUNDARIES:
         problems.append("admission boundary inventory mismatch")
+    if not boundary_map.get("existing_branch_interview_shard", {}).get("packaged_path_inspection"):
+        problems.append("existing-branch interview shard fixture lacks path inspection")
     expected_handoff = {boundary["handoff_fixture"] for boundary in boundaries if boundary["kind"] in HANDOFF_RECEIPTS}
     if len(handoff_values) != len(handoff) or set(handoff_values) != expected_handoff:
         problems.append("W-096 handoff fixture inventory mismatch")

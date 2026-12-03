@@ -3567,7 +3567,7 @@ canonical_text: |-
 
   When the admitted Git worktree still tracks managed plans, show one notice offering "Stop tracking Puppet Master's plan files" through cmd.source_control.stop_tracking_managed_plans and W-096's pending status, preflight and receipt. Remote clients and headless callers read the same owner status. Keep the workspace staging projection current from seglog while the files remain tracked and report refresh failure.
 
-  A person can explicitly export the plan, requirements or the whole Project Plan Package from an exact approved revision resolved in seglog. The plan selects its plan.md artifact. The requirements select its requirements.md artifact. The whole package selects the complete artifact manifest of that revision, including its optional artifacts if present and authorized.
+  A person can explicitly export the plan, requirements or the whole Project Plan Package from an exact approved revision resolved in seglog. Resolve a single plan.md or requirements.md logical document from that revision. If packaged under POA-011 and the Document Packaging Policy, resolve the packaging manifest, reassemble the source shards in manifest order and verify the source digest. Deliver the complete standalone Markdown or requested rendering at the chosen destination with provenance for that approved revision. The whole package selects the complete artifact manifest of that revision, including optional artifacts when present and authorized.
 
   Reuse POA-051 and OP-049 History selected-row export (cmd.history.export_selected) for an exact plan or requirements document row when the requested format and profile fit. Reuse History bundle export (cmd.history.export_bundle) for a selected row set only when it represents the exact approved package manifest and requested profile. The artifact owner can use the returned export and manifest as the source for delivery when they match the approved revision and selection. History's row operands do not carry a chosen destination or guarantee an entire package. For the chosen-destination operation, cmd.project.plan_package.export is the one artifact-owner route for the three selections. It also produces the export directly from the immutable seglog selection when no exact History operand exists. It uses POA-051 manifest and disclosure rules. Neither a filtered History view nor an Assistant Plan or execution-report export substitutes for the requested artifact.
 
@@ -3580,7 +3580,7 @@ unblocks: []
 acceptance_criteria:
   - Git bind and rebind leave one common exclude entry per managed rule across linked worktrees. Index actions stay in the selected worktree and require the W-096 consent route. Preserve the tracked .gitignore and sibling evidence by default.
   - An inspected Jujutsu binding uses its native exclusion or discloses unavailability before effect. No-source-control binding performs no source-control setup.
-  - Each explicit selection resolves the requested approved revision at the chosen destination and reports its revision, time and outcome. An exact History selection can reuse the existing producer. A repo destination outside the managed paths follows the user's Git rules.
+  - Each explicit selection resolves the requested approved revision at the chosen destination and reports its revision, time and outcome. A direct single-document export with no History operand reconstructs packaged source in manifest order and verifies its digest before delivery. An exact History selection can reuse the existing producer. A repo destination outside the managed paths follows the user's Git rules.
   - Project sync supplies plan contents to another authorized computer without tracking the staging tree in Git. Local and headless materialization still use seglog when Git or a remote connection is absent.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py validate-project-output-fixtures
@@ -3615,4 +3615,4 @@ negative_constraints:
 owner_hints: [Plans/Project_Output_Artifacts.md, Plans/WorktreeGitImprovement.md, Plans/Project_Sync_and_Backbone.md, Plans/MiscPlan.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2614, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Project_Sync_and_Backbone.md#PSB-002, ContractName:Plans/Jujutsu_Integration.md#JJI-004, ContractName:Plans/Orchestrator_Page.md#OP-049
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2614, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Project_Sync_and_Backbone.md#PSB-002, ContractName:Plans/Jujutsu_Integration.md#JJI-004, ContractName:Plans/Orchestrator_Page.md#OP-049, ContractName:Plans/Document_Packaging_Policy.md#7

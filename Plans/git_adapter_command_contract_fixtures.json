@@ -2143,6 +2143,24 @@
         "outcome": "succeeded",
         "operation_id": "receipt:reviewed_removal_push"
       }
+    },
+    {
+      "name": "existing_branch_interview_shard",
+      "boundary_kind": "push",
+      "kind": "GitRemotePublicationResultV2",
+      "value": {
+        "outcome": "blocked",
+        "operation_id": "receipt:existing_branch_interview_shard"
+      },
+      "packaged_path_inspection": {
+        "managed_logical_paths": [
+          ".puppet-master/interview/test-strategy.md"
+        ],
+        "changed_paths": [
+          ".puppet-master/interview/test-strategy.md.docset/01-strategy.md",
+          ".puppet-master/interview/research.md"
+        ]
+      }
     }
   ],
   "admission_records": [
@@ -2666,6 +2684,31 @@
           "change": "deleted"
         }
       ]
+    },
+    {
+      "record_id": "existing_branch_interview_shard",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "push",
+      "boundary_result": {
+        "kind": "GitRemotePublicationResultV2",
+        "id": "receipt:existing_branch_interview_shard"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/interview/test-strategy.md.docset/01-strategy.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/interview/test-strategy.md.docset/01-strategy.md"
+      ],
+      "decision": "unanswered",
+      "outcome": "blocked",
+      "reason": "carried_managed_path_requires_decision"
     }
   ],
   "admission_negatives": [

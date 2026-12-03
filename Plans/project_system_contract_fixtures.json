@@ -9509,5 +9509,28 @@
       "collision_plan_ref": "collision-a",
       "scan_disposition": "secret_free"
     }
+  },
+  "a11_packaged_document_export": {
+    "approved_revision_ref": "revision:approved:42",
+    "logical_path": ".puppet-master/project/requirements.md",
+    "history_operand_ref": null,
+    "destination_ref": "destination:user:requirements",
+    "manifest": {
+      "ref": "document-set:requirements:42",
+      "ordered_shards": [
+        "01-introduction.md",
+        "02-functional.md"
+      ],
+      "source_sha256": "6cd2580e26f051c7ab31118140ed9f10be8c270061679bfb0d8bf28284812a82"
+    },
+    "shard_contents": {
+      "02-functional.md": "\n## Functional requirements\n\nDeliver the complete document.\n",
+      "01-introduction.md": "# Requirements\n\nThis approved revision defines the export.\n"
+    },
+    "delivered_markdown": "# Requirements\n\nThis approved revision defines the export.\n\n## Functional requirements\n\nDeliver the complete document.\n",
+    "provenance": {
+      "approved_revision_ref": "revision:approved:42",
+      "packaging_manifest_ref": "document-set:requirements:42"
+    }
   }
 }

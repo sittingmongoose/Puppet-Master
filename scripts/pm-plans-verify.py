@@ -3562,6 +3562,30 @@ def cmd_validate_project_output_fixtures(args: argparse.Namespace) -> dict[str, 
             "md_req_ids": sorted(md_req_ids),
         })
 
+    export_path = PLANS / "project_system_contract_fixtures.json"
+    try:
+        export = load_json(export_path)["a11_packaged_document_export"]
+        manifest = export["manifest"]
+        shards = export["shard_contents"]
+        ordered_shards = manifest["ordered_shards"]
+        rebuilt = "".join(shards[name] for name in ordered_shards)
+        if (
+            export["history_operand_ref"] is not None
+            or export["logical_path"] != ".puppet-master/project/requirements.md"
+            or len(ordered_shards) < 2
+            or len(ordered_shards) != len(shards)
+            or set(ordered_shards) != set(shards)
+            or hashlib.sha256(rebuilt.encode("utf-8")).hexdigest() != manifest["source_sha256"]
+            or rebuilt != export["delivered_markdown"]
+            or export["provenance"] != {
+                "approved_revision_ref": export["approved_revision_ref"],
+                "packaging_manifest_ref": manifest["ref"],
+            }
+        ):
+            failures.append({"path": rel(export_path), "error": "packaged_document_direct_export_mismatch"})
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        failures.append({"path": rel(export_path), "error": "packaged_document_export_fixture_unreadable", "detail": str(exc)})
+
     return report_status("validate-project-output-fixtures", failures, fixture_root=str(fixture_root.relative_to(ROOT)))
 
 
