@@ -3708,12 +3708,12 @@ owner_doc: Plans/Progression_Gates.md
 canonical_text: >-
   The Verifier runs this gate on work Puppet Master builds for a user, within PG-017's scope boundary. Checks 1, 3,
   4 and 5 govern the applicable WorkNode's completion. The diff audit runs before the Verifier accepts TestRunReceipts
-  for the change. Check 2 applies when the feature spans more than one compiled WorkNode. It runs on the joined
+  for the change. Check 2 applies when the feature's PWIZ-114 journey crosses more than one compiled WorkNode. It runs on the joined
   build before the feature is marked done. The WorkNode selected under Plans/Plan_To_Node_Compilation.md
   carries the journey binding and its evidence. Evaluate the replay's PASS or non-pass at feature completion only.
   Each individual WorkNode can finish from its own checks independently of that replay. When compilation merges
-  the feature's units into one, check 2 is inapplicable and the former journey remains an accepted check of that
-  WorkNode, with its assertions unchanged, and counts for that WorkNode's completion. Use EP-101, EP-104 and EP-106
+  the journey into one WorkNode, check 2 is inapplicable and the journey remains an accepted check of that
+  WorkNode, with its assertions unchanged, counts for that WorkNode's completion and needs no separate replay. Use EP-101, EP-104 and EP-106
   for the existing verification
   handoff. Its result is available to package, seam and lane progression (PG-021, PG-022 and PG-023). The
   feature-seam overseer still judges cross-package integration. GATE-005 (PG-028) still owns completion evidence,
@@ -3723,10 +3723,10 @@ canonical_text: >-
   The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
   the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
   wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. At feature
-  completion, check 2 can pass as inapplicable only when the accepted compile places the feature in one WorkNode,
-  including when its former journey is now a check of that unit. A feature spanning multiple compiled WorkNodes
-  needs its required journey and joined-build replay. If either is missing, check 2 stays non-passing for that
-  feature. A sibling that does not carry the binding can record replay as inapplicable for its own WorkNode.
+  completion, check 2 can pass as inapplicable only when the accepted compile places the feature, or its journey,
+  in one WorkNode, where a former journey is an ordinary check of that unit. A feature spanning multiple compiled
+  WorkNodes needs its required journey and, while that journey crosses more than one compiled WorkNode, its
+  joined-build replay. If either is missing, check 2 stays non-passing for that feature. A sibling that does not carry the binding can record replay as inapplicable for its own WorkNode.
   The Verifier records each reason for inapplicability. This records no test run. An applicable check that could
   not run remains a blocking non-pass for normal progression.
 
