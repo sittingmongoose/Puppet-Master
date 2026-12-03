@@ -1250,13 +1250,68 @@
             "blocked"
           ]
         },
+        "blocker_refs": {
+          "description": "Blocker references. An acceptance-criteria deferral uses its bare PWIZ-112 item_id. Construction and certification resolve that ID against the registry for the pinned ApprovedPlanPack and verify current approval and source lineage.",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "$ref": "#/$defs/acceptance_deferral_item_id"
+              }
+            ]
+          }
+        },
         "capability_requirements": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/capability_requirement"
           }
         }
+      },
+      "if": {
+        "anyOf": [
+          {
+            "required": ["acceptance_criteria"],
+            "properties": {
+              "acceptance_criteria": {
+                "maxItems": 0
+              }
+            }
+          },
+          {
+            "required": ["blocker_refs"],
+            "properties": {
+              "blocker_refs": {
+                "contains": {
+                  "$ref": "#/$defs/acceptance_deferral_item_id"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "required": ["blocker_refs"],
+        "properties": {
+          "status": {
+            "const": "blocked"
+          },
+          "blocker_refs": {
+            "contains": {
+              "$ref": "#/$defs/acceptance_deferral_item_id"
+            }
+          }
+        }
       }
+    },
+    "acceptance_deferral_item_id": {
+      "type": "string",
+      "pattern": "^dac-[A-Za-z0-9][A-Za-z0-9-]*(?![\\s\\S])"
     },
     "ordering": {
       "type": "object",
@@ -3815,6 +3870,7 @@
             "source_control_gap",
             "currentness_gap",
             "runtime_forbidden",
+            "acceptance_criteria_deferred",
             "other"
           ]
         },
