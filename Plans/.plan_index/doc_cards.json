@@ -9109,7 +9109,7 @@
         "future Executor intake",
         "scripts/pm-implementation-readiness.py"
       ],
-      "line_count": 13225,
+      "line_count": 13230,
       "path": "Plans/Executor_Protocol.md",
       "plan_unit_count": 160,
       "plan_unit_ids": [
@@ -9319,7 +9319,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "e91673058bfc8d2f81cc6968e22af1fe4b2079b4fc8d21b3da40f5c1857fb36a",
+      "sha256": "b7f1b65133496ba64ced58ac50e48a8f6ff89445c07b9b55e99ed15b2d8e7528",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -17887,7 +17887,7 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 3841,
+      "line_count": 3847,
       "path": "Plans/Progression_Gates.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -17966,7 +17966,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "6b75f2d69da979a85dc4dd8d85b3a7b5852b52a73ee58f598ab26ac5d5906b0d",
+      "sha256": "336976b7b3a66dedce9c20d8f074980f6412344fe4a5b9164beffdc188110ac3",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 61,
@@ -25370,7 +25370,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T00:22:29Z",
+  "generated_at_utc": "2026-12-03T01:23:34Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
