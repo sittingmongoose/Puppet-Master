@@ -13130,8 +13130,13 @@ canonical_text: >-
   reason.
 
   Apply the effective comment rule recorded under PWIZ-121 from SSYS-078. Put what a comment would say into a name,
-  a type, a test or a check. Send lint suppressions through PWIZ-119 and PG-062. Leave comments that predate the
-  work alone unless the work order asks for cleanup.
+  a type, a test or a check. Add a silencing switch during the build only when no other way exists, naming the
+  line, the check it silences and why, for the PWIZ-124 session's approval under PWIZ-119; on a refusal remove the
+  line and fix the code. Leave comments that predate the work alone unless the work order asks for cleanup. In a
+  requested cleanup, keep an old comment about behaviour forced from outside only if its outside link can be added
+  and the constraint and link written as one sentence. List each rule a removed comment carried and keep it open
+  until it becomes a name, a type, a test or a check. The cleanup is done only when a listing of the whole tree
+  shows nothing more to remove and no code file is left unchecked or skipped.
 
   Apply PWIZ-121's document rule. Add only the documents the unit names: feature-map entries and driver files
   under PWIZ-117, and documents the user asks for as part of the product, which are created.

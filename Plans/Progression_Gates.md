@@ -3754,10 +3754,13 @@ canonical_text: >-
   Workflow, and supplies no passing receipt, passing replay or ordinary verified transition.
 
   3. Diff audit. Deterministically check every builder change before accepting test receipts. Fail an edit to a
-  protected test harness or helper, an assertion weakened or skipped, an error check disabled, or a new silencing
-  switch. A lint suppression, type-checker ignore, compiler warning allowance, test skip or expected-failure marker
-  is a silencing switch; a formatter switch is not. A planned change of this kind passes only when the frozen plan
-  and its unit name the exact line, the check it affects and the place under PWIZ-119. A change asked for during the
+  protected test harness or helper, meaning a file the plan names that PWIZ-124's accepted checks run through, an
+  assertion weakened or skipped, an error check disabled, or a new silencing switch. A lint suppression, type-checker
+  ignore, compiler warning allowance, test skip or expected-failure marker is a silencing switch; a formatter switch
+  is not. A planned change of this kind passes only when the frozen plan and its unit name the exact line, the check
+  it affects and the place under PWIZ-119, and the session that accepts checks under PWIZ-124, not the builder,
+  approved it before the build. A change the plan named that this session did not approve still fails. On a refusal
+  the line comes out and the code is fixed. A change asked for during the
   build passes only when the session that accepts checks under PWIZ-124, not the builder, accepts the exact change
   before receipts are accepted, and the receipt records who accepted it. Any change to what an accepted check
   proves, including through its harness or helper, goes through that acceptance again. A silencing switch also
@@ -3774,12 +3777,15 @@ canonical_text: >-
   and a one-line copyright notice is a legal header. A comment on behaviour forced by an outside dependency,
   platform, vendor or protocol, or an issue or RFC link explaining a constraint, stays only when it carries an http
   or https link to a source outside the project's repository, and only the sentence that carries the link stays.
-  The project's own files, issues and pull requests are not outside sources. Tool-read lines, such as a formatter
-  switch, text the program prints and strings are not comments. In the published-API mode, also allow doc comments
+  The project's own files, issues and pull requests are not outside sources. A second sentence beside a linked
+  comment is an ordinary comment, and a surprise in the project's own code is never a kept kind. Tool-read lines,
+  such as a formatter switch, text the program prints and strings are not comments. A file the comment check cannot
+  read is recorded as not checked, never as clean, and the check does not pass. In the published-API mode, also allow doc comments
   that define a public function's API contract, only inside the project's declared published-API paths. In off mode
   skip the comment inspection for that project. The document check and the diff audit, including silencing
   switches, apply in all three modes. Leave the user's
-  pre-existing comments alone unless the work order asks for cleanup. Fail a change that adds a document file its
+  pre-existing comments alone unless the work order asks for cleanup. A requested cleanup passes only when a listing
+  of the whole tree shows nothing more to remove and no code file is left unchecked or skipped. Fail a change that adds a document file its
   unit does not name under PWIZ-121. A unit names only feature-map entries and driver files under PWIZ-117 and
   ATS-402 and documents the user's request asks for as part of the product, never Puppet Master's own planning and
   run records.
@@ -3798,7 +3804,7 @@ acceptance_criteria:
   - "Run the gate on a simple CLI whose plan declines the layout and on an existing app with an untouched legacy feature. The wall evidence gives the CLI's reason and shows no wall machinery was added, and confines the existing-app check to new and touched features."
   - "Join two separately green units with a broken integration. The independent replay catches the break on the joined build and keeps the feature open while both units keep their own results, including a re-open and a two-client case that reads the expected state on the second client and detects wrong routing, stale state or duplicate effects."
   - "Before enabling independent replay by default, demonstrate both paths in an ordinary user project. With one model, run the journey in a fresh session after the build and verify the feature summary identifies the same model. Remove a required capability and verify the ATS-004 blocker and non-pass. An ATS-005 verification exception never produces a passing receipt or passing replay."
-  - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It refuses a named switch that hides an unawaited save, does not flag a formatter switch, accepts a switch whose silenced rule the check-accepting session judged faulty, pedantic or style-only at that place, in the frozen plan or during the build with that session's identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
+  - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It fails a switch the plan named that the check-accepting session did not approve, refuses a named switch that hides an unawaited save, does not flag a formatter switch, accepts a switch whose silenced rule the check-accepting session judged faulty, pedantic or style-only at that place, in the frozen plan or during the build with that session's identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
   - "Run a normal build with a planted disallowed comment and a notes file its unit does not name. Check both failures, then check the clean build, a requested README or plan export its unit names and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
   - "In the default mode, add a constraint comment linking an outside RFC, one linking the project's own issue and a one-line copyright notice. The RFC sentence and the copyright notice pass and the own-issue comment fails. Switch the project to off and verify the planted comment passes while the unnamed notes file still fails."
   - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
