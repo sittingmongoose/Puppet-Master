@@ -137,7 +137,6 @@ def snapshot_failures(record, rows):
 
 
 def effective_placement_preset(stored):
-    """Read the retired preset for new placement without changing stored history."""
     return 'balanced' if stored == 'keep_my_computer_free' else stored
 
 

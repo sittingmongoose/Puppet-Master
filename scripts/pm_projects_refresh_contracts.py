@@ -663,7 +663,6 @@ def pause_transition(before, desired, *, server_id, actor_ref, actor_kind, chang
 
 
 def project_policy_edit(record, corpus, pack, case):
-    """Model an authorized edit of the versioned topology policy fixture."""
     from pm_settings_layering import effective_placement_preset
 
     base = 'Plans/work_placement_policy.schema.json#/$defs/'
@@ -694,7 +693,6 @@ def allowed_computers_after_confirmation(record, candidate):
 
 
 def placement_outcome(predicate, record, corpus, pack, case):
-    """Replay reviewed fixture facts without authenticating native evidence."""
     if predicate == 'placement.project_policy_edit':
         return project_policy_edit(record, corpus, pack, case)
     if predicate == 'placement.project_allowed_policy_read':

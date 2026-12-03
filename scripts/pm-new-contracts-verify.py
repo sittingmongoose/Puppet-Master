@@ -397,7 +397,6 @@ def offline_schema_registry() -> Registry:
 def validate_project_policy_saves(
     spec: dict[str, Any], command: dict[str, Any], schema: dict[str, Any], registry: Registry,
 ) -> tuple[list[dict[str, Any]], Counter[str]]:
-    """Replay the request, settlement and placement readback using static owner facts."""
     from pm_projects_refresh_contracts import allowed_computers_after_confirmation
 
     validators = {
