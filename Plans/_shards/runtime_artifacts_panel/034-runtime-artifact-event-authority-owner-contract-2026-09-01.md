@@ -4,7 +4,7 @@ Source: `Plans/Runtime_Artifacts_Panel.md`
 
 Source lines: L2495-L2730
 
-Source SHA256: `800c3c6af476ed3a661a3f9ad15bae0cbff8f5a59de3bd06cd4d6ae254accb17`
+Source SHA256: `ed11200fb7577a31191c13e9beb2ae3f9e44fb5d5a0cf11c363b2fb9f3339129`
 
 ---
 
@@ -64,20 +64,20 @@ canonical_text: >-
   certifies an event by itself.
 
   The Project publish handlers in RAP-100 through RAP-118 use the following closed refusal codes for the existing conditions, including the payload dispatch adopted in CV-520 through CV-538 and Storage adoption in SP-520 through SP-538. Paragraph numbers refer to the seven-paragraph RAP template before any family-specific paragraphs or replacements.
-  The generic publish codes `invalid_artifact_payload`, `artifact_scope_mismatch`, `artifact_source_mismatch`, `artifact_envelope_mismatch`, `cost_usage_source_mismatch` and `tool_llm_trace_source_mismatch` cover only failed checks that no other publish code in this list names.
+  Except for the original Usage binding assigned to the family source codes below, the generic publish codes `invalid_artifact_payload`, `artifact_scope_mismatch`, `artifact_source_mismatch`, `artifact_envelope_mismatch`, `cost_usage_source_mismatch` and `tool_llm_trace_source_mismatch` cover only failed checks that no other publish code in this list names.
   `missing_event_registration` (paragraph 1) means the exact family lacks the registry admission required for producer append.
   `unsupported_schema_version` (paragraph 7) means the schema ID or version is unsupported on the selected route.
   `invalid_artifact_payload` (paragraph 2) means the resolved logical object fails the selected family's closed schema, including an object valid only under a different family's schema.
   `permission_denied` (paragraphs 2 and 4) means current producer, source or read permission required for publication fails at validation or final recheck.
   `artifact_scope_mismatch` (paragraph 2) means the selected edition or scope kind is wrong, or the EventRecord and the logical payload root fail to carry the same nonempty Project identity.
-  `artifact_source_mismatch` (paragraph 2) means required original attribution is missing or a supplied source reference is malformed or resolves to a source other than its original same-Project source.
+  `artifact_source_mismatch` (paragraph 2) means required original attribution is missing, a supplied source reference is malformed, or a supplied source reference resolves to a source other than its original same-Project source and no family-specific code owns that attribution check.
   `artifact_envelope_mismatch` (paragraphs 2 and 3, CV dispatch) means the current writer's EventRecord fails an adopted outer EventRecord validation predicate that has no other publish refusal code, names the wrong event family, has an idempotency key that differs from the recomputed key for that family, or disagrees with an adopted non-scope payload or producer join, required replay policy for non-compatibility records, or redaction-profile ID.
   `payload_route_invalid` (paragraph 2, CV dispatch) means the inline logical payload fails qualification for the required RFC 8785 canonical JSON encoding before a canonical byte count is available, or the inline/pack selection, threshold, placeholder or inline body bypass violates the adopted CV dispatch.
   `payload_pack_invalid` (paragraph 2, CV dispatch) means the external reference or its resolved bytes fail the adopted ref syntax, UTF-8/JSON, canonical encoding, size, digest or media checks.
   `payload_pack_unavailable` (paragraph 2, CV dispatch) means the bytes named by the required external payload reference are missing.
   `replay_only_not_appendable` (paragraphs 2 and 4) means the append path received a compatibility-only projector_replay_only record.
   `identity_member_length_overflow` (paragraph 3) means an exact UTF-8 member of the four-member event identity exceeds its uint32 framing length.
-  `idempotency_conflict` (paragraph 3) means the same event identity was already accepted with different producer semantics.
+  `idempotency_conflict` (paragraph 3) means the same event identity was already accepted with different producer semantics. When a newly prepared Restore Point observation meets `restore_observation_predecessor_stale`, the final predecessor fence yields that code before duplicate handling even if the accepted winner shares the same event identity and has different producer semantics.
   `dedupe_unavailable` (paragraph 4) means storage cannot establish authoritative dedupe through the verified seglog tail.
   `unavailable` (paragraph 4) means the required original source, including any required durable body, or authentic first receipt cannot be established for publication or exact retry, including when the original Chat record for a Restore Point observation is missing or cannot be proven authentic.
   After an `unavailable` refusal for a missing or unprovable original Chat record, the caller waits and retries under a bounded policy, and if the final retry still cannot establish the record, the observation stays unpublished and the Restore Point keeps its last accepted status.
@@ -92,19 +92,19 @@ canonical_text: >-
   `browser_recording_capture_forbidden` means the recording source fails the ordinary capturable Browser session requirement, including protected auth_session or transient Computer Use frames.
   `browser_recording_source_mismatch` means a required agreement among the current recording, action and embedded page source fields fails.
   The Cost and Usage set is `provider_payload_hash_invalid`, `provider_payload_hash_source_mismatch`, `cost_usage_source_mismatch`.
-  `cost_usage_source_mismatch` means a current Usage/source join, copied field or required cost or usage recomputation disagrees with its authority.
+  `cost_usage_source_mismatch` means a current Usage/source join, copied field or required cost or usage recomputation disagrees with its authority. A well-formed original Usage reference that agrees across its copies and resolves to a different authentic Usage record fails only this family check.
   The Reasoning Summary set is `reasoning_summary_content_forbidden`.
   `reasoning_summary_content_forbidden` means the sealed material is outside the agent-authored visible summary, including private chain-of-thought or raw hidden reasoning.
   The Restore Point set is `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `restore_observation_predecessor_stale`.
   `restore_observation_revision_invalid` means a first observation violates the revision-zero or null-parent rule, or a later observation fails the rules for its named predecessor because that predecessor is absent from the verified history, the revision differs from the named predecessor's revision plus one, or `parent_event_id` differs from that predecessor's `event_id`.
   `restore_point_artifact_mismatch` means the observation changes the established restore-point and artifact association or has a correlation_id that differs from the recomputed four-member ra1 grouping key, including on the first observation.
-  `restore_observation_source_invalid` means the supplied Chat source resolves to a proven authentic record and fails the required record identity, record hash or Project check.
+  `restore_observation_source_invalid` means the nested Project in `type_payload` differs from the envelope Project as established from the two request values, or a join that reads authentic Chat fields fails its required record identity, record hash or Project check after the record is proven authentic.
   `restore_observation_proof_unsupported` means the original Chat record is established and the claimed lifecycle or availability state lacks supported authentic proof.
   `restore_observation_snapshot_stale` means the selected source snapshot is stale at the observation's append fence.
   `restore_observation_predecessor_stale` means a proposed new observation fits the revision and parent rules for its named predecessor, which was current when the observation was prepared and is no longer the latest accepted observation at the final fenced recheck.
   The caller re-reads the accepted observation history before retrying the submission.
   The Tool/LLM Trace set is `provider_payload_hash_invalid`, `provider_payload_hash_source_mismatch`, `tool_llm_trace_source_mismatch`.
-  `tool_llm_trace_source_mismatch` means a current trace source join, copied fact or required retry or observation relationship disagrees with the adopted authorities.
+  `tool_llm_trace_source_mismatch` means a current trace source join, copied fact or required retry or observation relationship disagrees with the adopted authorities. A well-formed original Usage reference that agrees across its copies and resolves to a different authentic Usage record fails only this family check.
 
   Every artifact family uses the same refusal precedence under the decision by Jared, card E17-1 = A (2026-12-02). When one publish request has reportable failures from two or more separate checks, report only the first failed check's code in this order: permission, registration, scope/source, payload, idempotency, availability. Check applicable publish permission first when the existing route gates and prerequisites permit. Within each stage, the first listed code for a separately established failure wins. Use the existing refusal definitions to identify each failed check before applying this order.
 
@@ -112,9 +112,9 @@ canonical_text: >-
 
     - Permission: `permission_denied`
     - Registration: `missing_event_registration`, `unsupported_schema_version`, `replay_only_not_appendable`, `family_withdrawn`
-    - Scope/source: `artifact_scope_mismatch`, `artifact_source_mismatch`, `artifact_envelope_mismatch`, `provider_payload_hash_source_mismatch`, `browser_recording_capture_forbidden`, `browser_recording_source_mismatch`, `cost_usage_source_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `tool_llm_trace_source_mismatch`
+    - Scope/source: `artifact_scope_mismatch`, `artifact_source_mismatch`, `artifact_envelope_mismatch` (for all checks in its definition other than the recomputed-key comparison), `provider_payload_hash_source_mismatch`, `browser_recording_capture_forbidden`, `browser_recording_source_mismatch`, `cost_usage_source_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `tool_llm_trace_source_mismatch`
     - Payload: `invalid_artifact_payload`, `payload_route_invalid`, `payload_pack_invalid`, `artifact_redaction_required`, `provider_payload_hash_invalid`, `reasoning_summary_content_forbidden`
-    - Idempotency: `identity_member_length_overflow`, `idempotency_conflict`, `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_predecessor_stale`
+    - Idempotency: `artifact_envelope_mismatch` (only for a supplied idempotency key that differs from the recomputed key), `identity_member_length_overflow`, `idempotency_conflict`, `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_predecessor_stale`
     - Availability: `payload_pack_unavailable`, `dedupe_unavailable`, `unavailable`
 gui_related: false
 gui_classification_reason: This unit closes semantic ownership and machine payload depth without changing the visible Runtime Artifacts surface.
