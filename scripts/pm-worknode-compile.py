@@ -1111,6 +1111,45 @@ def assumption_index(paths: list[Path]) -> dict[str, list[str]]:
     return {key: sorted(set(value)) for key, value in sorted(keys.items())}
 
 
+def percentile(values: list[int], share: float) -> int:
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, int(share * len(ordered)))] if ordered else 0
+
+
+def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold: float,
+                    docs: list[str] | None) -> dict[str, Any]:
+    product = [unit_id for unit_id in sorted(index.units, key=index.order.__getitem__)
+               if index.kind(unit_id) == "product" and (not docs or index.units[unit_id]["owner_doc"] in docs)]
+    parts: dict[tuple[str, ...], list[str]] = collections.defaultdict(list)
+    for unit_id in product:
+        unit = index.units[unit_id]
+        key = (unit["owner_doc"],) if by == "doc" else (unit["owner_doc"], unit["context_scope"] or "")
+        parts[key].append(unit_id)
+    scope = {"set": "S1", "parts": [{"part_id": "/".join(key), "kind": "core", "select": {"units": units}}
+                                    for key, units in parts.items()],
+             "limits": limits, "template_threshold": threshold}
+    planned, _ = group_scope(index, scope)
+    sizes = [len(plan["units"]) for plan in planned]
+    chars = [index.text_cost.deduped(plan["units"]) for plan in planned]
+    per_doc: dict[str, int] = collections.Counter(index.units[plan["units"][0]]["owner_doc"] for plan in planned)
+    criteria = collections.Counter(index.criteria_state(unit_id) for unit_id in product)
+    return {
+        "by": by, "limits": limits, "template_threshold": threshold, "product_units": len(product),
+        "criteria_states": dict(criteria), "parts": len(parts), "worknodes": len(planned),
+        "units_per_worknode": {"median": percentile(sizes, 0.5), "p10": percentile(sizes, 0.1),
+                               "p90": percentile(sizes, 0.9), "mean": round(sum(sizes) / max(len(sizes), 1), 1)},
+        "worknodes_under_5_units": sum(size < 5 for size in sizes),
+        "units_in_worknodes_under_5": sum(size for size in sizes if size < 5),
+        "deduped_chars": {"median": percentile(chars, 0.5), "p90": percentile(chars, 0.9), "max": max(chars or [0])},
+        "worknodes_over_soft_cap": sum(value > limits["max_chars"] for value in chars),
+        "worknodes_with_deferred_units": sum(any(unit_id in index.deferrals for unit_id in plan["units"])
+                                             for plan in planned),
+        "worknodes_with_gui_units": sum(any(index.units[unit_id]["gui_related"] for unit_id in plan["units"])
+                                        for plan in planned),
+        "per_doc": dict(per_doc.most_common()),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compile WorkNode skeletons from the plan index, check them, and render builder briefs.")
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root holding Plans/")
@@ -1130,6 +1169,14 @@ def main(argv: list[str] | None = None) -> int:
     diff.add_argument("right", type=Path)
     keys = commands.add_parser("assumptions", help="index assumption and decision keys to WorkNodes")
     keys.add_argument("paths", type=Path, nargs="+")
+    count = commands.add_parser("count", help="count WorkNodes over all product units by the grouping rules alone")
+    count.add_argument("--by", choices=("scope", "doc"), default="scope", help="part = owner doc and context scope, or owner doc")
+    count.add_argument("--max-units", type=int, default=30)
+    count.add_argument("--min-units", type=int, default=5)
+    count.add_argument("--max-chars", type=int, default=60000)
+    count.add_argument("--hard-chars", type=int, default=120000)
+    count.add_argument("--threshold", type=float, default=0.9)
+    count.add_argument("--doc", action="append", default=None, help="limit to these owner docs (repeatable)")
     args = parser.parse_args(argv)
     if args.command == "scout-diff":
         print(json.dumps(scout_diff(args.left, args.right), indent=1))
@@ -1149,6 +1196,11 @@ def main(argv: list[str] | None = None) -> int:
             print(problem)
         print(f"{len(problems)} problems in {len(args.paths)} WorkNodes")
         return 2 if problems else 0
+    if args.command == "count":
+        limits = {"max_units": args.max_units, "min_units": args.min_units, "max_chars": args.max_chars,
+                  "hard_chars": args.hard_chars}
+        print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc), indent=1))
+        return 0
     if args.command == "brief":
         worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
         context_path = args.worknode.with_name(f"{worknode['worknode_id']}.context.md")
