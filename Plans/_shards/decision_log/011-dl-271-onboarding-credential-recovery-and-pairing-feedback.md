@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28747-L64330
+Source lines: L28747-L64380
 
-Source SHA256: `94e9fb7e27c2cf93aba0fc5459edfe2cd85841b0862422bb957be3c11ebbdb26`
+Source SHA256: `46193ef452ab82ea174dc58b51da89d3da591607cfb713078a155a17f614d291`
 
 ---
 
@@ -35592,3 +35592,53 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/PRD_Builder.md#PRDB-025
+
+### DL-2616 - The plans the Planning Wizard writes carry the review order for big work, by roles
+
+```yaml
+plan_unit_id: DL-2616
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2616 records Jared's choice on 2026-12-02 that the plans the Planning Wizard writes for users carry the review order for big work he set that evening for his agent process. Section 2 of that process's plan records his words on the order.
+
+  "First round is Sol, second round astra, third round astra+neon(wonder full can sub either of them).  Final review neon +sol(or wonder full) which can repeat up to 3 total rounds. [...] I want astra to review but it shouldnt be the first because it is expensive and sol will usually find stuff for cheaper.  I dont want it to be at the end either because we will be stuck in a loop." On the second look by the reviewer that finds a lot, he chose that it only checks that what it found the first time was really fixed, while another reviewer does a fresh read beside it. If that first read finds nothing real, the review goes "straight to final review". He added: "And I want to make sure nits dont block us."
+
+  Card WIZ-REVIEW-ORDER asked whether the Planning Wizard should use that order. Jared answered A at 11:26 PM EST: "Yes, as a small follow-up after Dec 11". The option read: "Users' plans get the same order: one read by a reviewer that finds a lot, then two other reviewers give the verdict in up to three rounds, and small findings never block. It names roles, never models. The frozen work isn't reopened." He noted: "The user can specify what models review for these rounds."
+
+  Plans/Planning_Wizard.md#PWIZ-129 records the order in the plan by roles: the wide reader, the two verdict reviewers and a stand-in for each. The user picks the model for each role in the one Default models list that Plans/Settings_System.md owns (SSYS-077), and Plans/Models_System.md owns how a role resolves to a model and the Auditor's loop that runs the order. The units under DL-2615 are not reopened.
+gui_related: false
+gui_classification_reason: Records a product decision about the review order a plan records; the model choice for each role belongs to Plans/Settings_System.md.
+split_recommended: false
+depends_on: [DL-2615, PWIZ-028, PWIZ-126]
+unblocks: [PWIZ-129]
+acceptance_criteria:
+  - "Plans/Planning_Wizard.md#PWIZ-129 exists, cites DL-2616 and names review roles, never models."
+  - "No unit under DL-2615 and no earlier Decision_Log entry is rewritten."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: planning_build_practices
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.9, section 2 bullet \"The review order for big work\" and section 4 (level two for Feature and Risky work); SHA-256 062566870cae967b849d621cc2d9d1fbcfaec8d4fde7203d15159493bf6a64b0"
+  - "/mnt/Cursor/agent-reports/v1/writers/vm.t3-97774136/cards/vm.t3-97774136--WIZ-REVIEW-ORDER.json (Jared answered option A); SHA-256 245852e05fc0b60fb28b2b4e6151a55604c78376a31673f67f13e3faadcb355f"
+  - "pm-mail 1203050844-880c (pm7-build, 2026-12-03, relaying Jared at 11:26 PM EST on 2026-12-02): option A and his note on who picks the models"
+preserved_exact_tokens:
+  - "DL-2616"
+  - "WIZ-REVIEW-ORDER"
+negative_constraints:
+  - "Do not read this entry as naming a model for any review role."
+  - "Do not rewrite any earlier Decision_Log entry or reopen the units under DL-2615."
+  - "Do not reseal governance artifacts or claim native execution proof from these Plan edits."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/Planning_Wizard.md
+```
+
+ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-129, ContractName:Plans/Settings_System.md#SSYS-077, ContractName:Plans/Models_System.md#MS-110

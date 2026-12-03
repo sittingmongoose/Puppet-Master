@@ -7061,10 +7061,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 773,
+        "False": 774,
         "True": 244
       },
-      "heading_count": 1257,
+      "heading_count": 1258,
       "implementation_surfaces": [
         ".claude/CLAUDE.md",
         ".gitignore",
@@ -7216,9 +7216,9 @@
         "scripts/pm_wiring_inventory.py",
         "tests/test_pm_wiring_vocabulary.py"
       ],
-      "line_count": 64330,
+      "line_count": 64380,
       "path": "Plans/Decision_Log.md",
-      "plan_unit_count": 1017,
+      "plan_unit_count": 1018,
       "plan_unit_ids": [
         "DL-400",
         "DL-401",
@@ -8236,7 +8236,8 @@
         "DL-2609",
         "DL-2610",
         "DL-2611",
-        "DL-2615"
+        "DL-2615",
+        "DL-2616"
       ],
       "reasoning_tiers": [
         "high",
@@ -8446,15 +8447,15 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "94e9fb7e27c2cf93aba0fc5459edfe2cd85841b0862422bb957be3c11ebbdb26",
+      "sha256": "46193ef452ab82ea174dc58b51da89d3da591607cfb713078a155a17f614d291",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 1017
+        "accepted": 1018
       },
       "title": "Decision Log",
       "unit_type_counts": {
         "compatibility_disposition": 1,
-        "decision": 901,
+        "decision": 902,
         "decision_record": 24,
         "requirement": 91
       },
@@ -17360,10 +17361,10 @@
     {
       "all_planunits_have_gui_related": true,
       "gui_related_counts": {
-        "False": 28,
+        "False": 29,
         "True": 27
       },
-      "heading_count": 101,
+      "heading_count": 103,
       "implementation_surfaces": [
         "Plans/.implementation_readiness/buildability_gate_report.json",
         "Plans/.implementation_readiness/readiness_blockers.jsonl",
@@ -17414,9 +17415,9 @@
         "future existing owner handlers; handler_unavailable until native evidence",
         "scripts/pm-deferred-criteria-check.py"
       ],
-      "line_count": 6390,
+      "line_count": 6487,
       "path": "Plans/Planning_Wizard.md",
-      "plan_unit_count": 55,
+      "plan_unit_count": 56,
       "plan_unit_ids": [
         "PWIZ-001",
         "PWIZ-002",
@@ -17472,7 +17473,8 @@
         "PWIZ-125",
         "PWIZ-126",
         "PWIZ-127",
-        "PWIZ-128"
+        "PWIZ-128",
+        "PWIZ-129"
       ],
       "reasoning_tiers": [
         "high",
@@ -17506,10 +17508,10 @@
         "unbounded_review_loop_or_suppressed_finding",
         "wizard_lifecycle_owner_drift"
       ],
-      "sha256": "ddca3e7796fc32635f154aae60fa660371575f3188de8c753013739cecbd26eb",
+      "sha256": "19d348cc39d0720f1a7809797e1483e2b10b330a7187f672fca88a1ec09a47d6",
       "source_preserving_unit_ids": [],
       "status_counts": {
-        "accepted": 54,
+        "accepted": 55,
         "retired": 1
       },
       "title": "Planning Wizard",
@@ -17518,7 +17520,7 @@
         "constraint": 1,
         "integration_contract": 4,
         "owner_boundary": 1,
-        "requirement": 47,
+        "requirement": 48,
         "source_lineage_disposition": 1
       },
       "validation_surfaces": [
@@ -25356,7 +25358,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T02:18:03Z",
+  "generated_at_utc": "2026-12-03T05:24:32Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
@@ -25364,13 +25366,13 @@
     "docs_with_plan_units": 96,
     "docs_without_plan_units": 0,
     "gui_related_counts": {
-      "False": 5712,
+      "False": 5714,
       "True": 3951
     },
-    "plan_unit_count": 9663,
+    "plan_unit_count": 9665,
     "source_preserving_unit_count": 0,
     "status_counts": {
-      "accepted": 9380,
+      "accepted": 9382,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -25404,7 +25406,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 924,
+      "decision": 925,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -25443,7 +25445,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6145,
+      "requirement": 6146,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,

@@ -4,15 +4,15 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28052,
+    "depends_on_edge_count": 28063,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31332,
-    "node_count": 9663,
+    "edge_count": 31344,
+    "node_count": 9665,
     "true_cycle_component_count": 0,
-    "unblocks_edge_count": 3280,
+    "unblocks_edge_count": 3281,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T02:20:40Z",
+  "generated_at_utc": "2026-12-03T05:26:58Z",
   "gui_related_units": {
     "count": 3951,
     "units": [
@@ -43485,10 +43485,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9663,
+  "plan_unit_count": 9665,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4965,
+      "high": 4967,
       "low": 13,
       "medium": 44,
       "standard": 4641
@@ -45831,7 +45831,7 @@
       "owner_consumer_map_loss": 1,
       "owner_contract_bridge": 1,
       "owner_decision_drift": 1,
-      "owner_decision_fidelity": 66,
+      "owner_decision_fidelity": 67,
       "owner_demotion_drift": 1,
       "owner_drift": 163,
       "owner_first_consumer_drift_blocking": 1,
@@ -46608,7 +46608,7 @@
       "review_pass_persona_key_drift": 1,
       "review_policy_drift": 1,
       "review_preset_gap": 1,
-      "review_quality_drift": 1,
+      "review_quality_drift": 2,
       "review_results_merged_across_targets": 1,
       "review_roster_count_inconsistency": 1,
       "review_state_transition_drift": 1,
@@ -47764,7 +47764,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9380,
+      "accepted": 9382,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47798,7 +47798,7 @@
       "contract": 203,
       "contract_requirement": 3,
       "data_contract": 8,
-      "decision": 924,
+      "decision": 925,
       "decision_record": 24,
       "deferred_enhancement": 8,
       "delta_contract": 1,
@@ -47837,7 +47837,7 @@
       "recovery_requirement": 4,
       "reference": 5,
       "reference_formula": 1,
-      "requirement": 6145,
+      "requirement": 6146,
       "retirement_record": 6,
       "risk": 2,
       "runtime_contract": 22,
@@ -47912,7 +47912,7 @@
       {
         "actual": "2d22ebca8047c4b25ec50bb9d7c4a4b4aea049f226e2ad5836a6c86257533846",
         "error": "pnc019_source_hash_stale",
-        "expected": "ddca3e7796fc32635f154aae60fa660371575f3188de8c753013739cecbd26eb",
+        "expected": "19d348cc39d0720f1a7809797e1483e2b10b330a7187f672fca88a1ec09a47d6",
         "source_path": "Plans/Planning_Wizard.md"
       },
       {
