@@ -1,14 +1,14 @@
-# Shard 044: Runtime artifact event contracts — 2026-11-04
+# Shard 044: Runtime artifact event contracts prepared without admission — 2026-11-04
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
 Source lines: L3647-L4456
 
-Source SHA256: `9dba092117e05206c6b36941b067b16b5564dc7fa37e3f9054c72bbfa6c06443`
+Source SHA256: `e989a744fb5b62de6d3a982077d31a0b82806865d8e0863bfd202d095491b64f`
 
 ---
 
-## Runtime artifact event contracts — 2026-11-04
+## Runtime artifact event contracts prepared without admission — 2026-11-04
 
 ### RAP-100 — runtime_artifact.api_web_call
 

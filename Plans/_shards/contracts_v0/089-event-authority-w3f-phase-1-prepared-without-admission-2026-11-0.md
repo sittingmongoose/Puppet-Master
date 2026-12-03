@@ -1,14 +1,14 @@
-# Shard 089: Event Authority W3F Phase 1 (2026-11-05)
+# Shard 089: Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
 Source: `Plans/Contracts_V0.md`
 
 Source lines: L52045-L53361
 
-Source SHA256: `112b4480922d2864da24dfe3d6a716f033d6ac6a4cdeaab8d82195e109d8f8ce`
+Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
 
 ---
 
-## Event Authority W3F Phase 1 (2026-11-05)
+## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
 Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 remains PARTIAL until the shared number/time rules and guard-isolation tool pass review and phase 2 runs.
 

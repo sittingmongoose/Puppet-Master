@@ -1,14 +1,14 @@
-# Shard 118: Event Authority W3F Phase 1 (2026-11-05)
+# Shard 118: Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
 Source: `Plans/storage-plan.md`
 
 Source lines: L72566-L73532
 
-Source SHA256: `f7e84a88825e19eb7731ce353559444657302481f8158672b3abdbf2082f6ea3`
+Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
 
 ---
 
-## Event Authority W3F Phase 1 (2026-11-05)
+## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
 Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
 

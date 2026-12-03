@@ -2479,7 +2479,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "df950f9b7105542af6d9f300175d186a780015f87fffbc75168cac452ca712bf",
+      "sha256": "9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 207,
@@ -4676,7 +4676,7 @@
         "view_state_command_inflation",
         "web_slash_family_drift"
       ],
-      "sha256": "269ee622433ec955013c45a6f331d500625ca4c9e3a82e91899b057e50df2e05",
+      "sha256": "b58f279abd3bc8a65eb474e467c84e6a2fddd533eb41e17b90c34a3894eace83",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 108
@@ -6461,7 +6461,7 @@
         "worktree_lifecycle_record_loss",
         "wrong_original_source_realm_or_implicit_reference_alias"
       ],
-      "sha256": "112b4480922d2864da24dfe3d6a716f033d6ac6a4cdeaab8d82195e109d8f8ce",
+      "sha256": "1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 769,
@@ -19636,7 +19636,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "9dba092117e05206c6b36941b067b16b5564dc7fa37e3f9054c72bbfa6c06443",
+      "sha256": "e989a744fb5b62de6d3a982077d31a0b82806865d8e0863bfd202d095491b64f",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -22700,7 +22700,7 @@
         "usage_view_state_becomes_second_policy_or_preview_store",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "f7e84a88825e19eb7731ce353559444657302481f8158672b3abdbf2082f6ea3",
+      "sha256": "1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 783,
@@ -25334,7 +25334,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T08:50:12Z",
+  "generated_at_utc": "2026-12-03T12:27:40Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

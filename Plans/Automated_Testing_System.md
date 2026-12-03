@@ -14970,7 +14970,7 @@ negative_constraints:
 - No native proof, WorkNode, NodeSeed, new product behavior or chosen pending retention rule.
 ```
 
-## ATS-1270 — W3H per-family oracle plans and phase-2 static results
+## ATS-1270 — W3H per-family phase-1 oracle plans (newly authored, no execution)
 
 ```yaml
 plan_unit_id: ATS-1270

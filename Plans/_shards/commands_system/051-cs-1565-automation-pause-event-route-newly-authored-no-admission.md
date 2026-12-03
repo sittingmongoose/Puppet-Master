@@ -1,14 +1,14 @@
-# Shard 051: CS-1565 — Automation pause event route (newly authored)
+# Shard 051: CS-1565 — Automation pause event route (newly authored, no admission)
 
 Source: `Plans/Commands_System.md`
 
 Source lines: L11254-L11306
 
-Source SHA256: `269ee622433ec955013c45a6f331d500625ca4c9e3a82e91899b057e50df2e05`
+Source SHA256: `b58f279abd3bc8a65eb474e467c84e6a2fddd533eb41e17b90c34a3894eace83`
 
 ---
 
-## CS-1565 — Automation pause event route (newly authored)
+## CS-1565 — Automation pause event route (newly authored, no admission)
 
 ```yaml
 plan_unit_id: CS-1565

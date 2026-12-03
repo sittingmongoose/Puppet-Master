@@ -3644,7 +3644,7 @@ command_payload_definitions:
 ```
 
 
-## Runtime artifact event contracts — 2026-11-04
+## Runtime artifact event contracts prepared without admission — 2026-11-04
 
 ### RAP-100 — runtime_artifact.api_web_call
 

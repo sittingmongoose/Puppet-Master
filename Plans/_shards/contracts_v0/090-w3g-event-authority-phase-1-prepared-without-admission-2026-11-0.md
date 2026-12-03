@@ -1,14 +1,14 @@
-# Shard 090: W3G event authority phase 1 (2026-11-05)
+# Shard 090: W3G event authority phase 1 - prepared without admission (2026-11-05)
 
 Source: `Plans/Contracts_V0.md`
 
 Source lines: L53364-L54793
 
-Source SHA256: `112b4480922d2864da24dfe3d6a716f033d6ac6a4cdeaab8d82195e109d8f8ce`
+Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
 
 ---
 
-## W3G event authority phase 1 (2026-11-05)
+## W3G event authority phase 1 - prepared without admission (2026-11-05)
 
 ### CV-1500 - assistant_plan.build_started: closed payload and identity
 

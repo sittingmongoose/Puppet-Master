@@ -1,14 +1,14 @@
-# Shard 084: Runtime artifact event contracts — 2026-11-04
+# Shard 084: Runtime artifact event contracts prepared without admission — 2026-11-04
 
 Source: `Plans/Contracts_V0.md`
 
 Source lines: L43985-L46859
 
-Source SHA256: `112b4480922d2864da24dfe3d6a716f033d6ac6a4cdeaab8d82195e109d8f8ce`
+Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
 
 ---
 
-## Runtime artifact event contracts — 2026-11-04
+## Runtime artifact event contracts prepared without admission — 2026-11-04
 
 ### CV-520 — runtime_artifact.api_web_call
 
