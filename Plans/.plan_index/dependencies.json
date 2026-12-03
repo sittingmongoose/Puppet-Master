@@ -5839,7 +5839,6 @@
     "SRV-001",
     "LSPS-111",
     "LSPS-112",
-    "POA-052",
     "PSB-003",
     "SIR-008",
     "SMPFS-142",
@@ -5989,7 +5988,6 @@
     "GI-042",
     "PJCT-003",
     "SRV-002",
-    "DL-2614",
     "PSB-005",
     "SCS-003",
     "SMPFS-143",
@@ -6939,6 +6937,7 @@
     "F2-189",
     "W-074",
     "W-080",
+    "W-096",
     "SIR-047",
     "RSC-012",
     "SIR-025",
@@ -9490,6 +9489,7 @@
     "ACD-642",
     "DL-475",
     "EP-3101",
+    "POA-052",
     "DL-2602",
     "ATS-047",
     "ACD-077",
@@ -9504,6 +9504,7 @@
     "F3-595",
     "DR-056",
     "GRS-3100",
+    "DL-2614",
     "DL-2603",
     "DL-2604",
     "ACD-126",
@@ -54526,7 +54527,17 @@
     {
       "edge_type": "depends_on",
       "from": "DL-2614",
+      "to": "JJI-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2614",
       "to": "POA-052"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "DL-2614",
+      "to": "W-096"
     },
     {
       "edge_type": "depends_on",
@@ -91021,7 +91032,17 @@
     {
       "edge_type": "depends_on",
       "from": "POA-052",
-      "to": "M-011"
+      "to": "JJI-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "JJI-023"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "OP-049"
     },
     {
       "edge_type": "depends_on",
@@ -91041,7 +91062,17 @@
     {
       "edge_type": "depends_on",
       "from": "POA-052",
+      "to": "POA-051"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
       "to": "PSB-002"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "POA-052",
+      "to": "W-096"
     },
     {
       "edge_type": "depends_on",
@@ -145985,6 +146016,36 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "JJI-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "M-011"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "M-062"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "SCS-024"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "W-022"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "W-096",
+      "to": "W-072"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "WM-001",
       "to": "WM-002"
     },
@@ -165674,7 +165735,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-02T23:15:13Z",
+  "generated_at_utc": "2026-12-02T23:59:40Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -327432,6 +327493,23 @@
       "unit_type": "command_contract"
     },
     {
+      "context_scope": "git_managed_planning_paths",
+      "gui_related": true,
+      "owner_doc": "Plans/WorktreeGitImprovement.md",
+      "plan_unit_id": "W-096",
+      "reasoning_tier": "high",
+      "risk_class": "plan_package_accidental_commit",
+      "source_location": {
+        "heading": "W-096 - Managed Planning Paths At Git Effect Boundaries",
+        "heading_level": 3,
+        "heading_line": 7843,
+        "line": 7845,
+        "path": "Plans/WorktreeGitImprovement.md"
+      },
+      "status": "accepted",
+      "unit_type": "invariant"
+    },
+    {
       "context_scope": "wiring_matrix_generated_tail_batch_201",
       "gui_related": false,
       "owner_doc": "Plans/Wiring_Matrix.md",
@@ -329682,10 +329760,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27966,
+    "depends_on_edge_count": 27978,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31204,
-    "node_count": 9647,
+    "edge_count": 31216,
+    "node_count": 9648,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0

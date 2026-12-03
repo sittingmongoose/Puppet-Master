@@ -2591,3 +2591,9 @@ owner_hints: [Plans/Plan_To_Node_Compilation.md, Plans/Planning_Wizard.md]
 ```
 
 ContractRef: ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-038
+
+## Addendum — Managed planning paths at H-016 finalization (2026-12-02)
+
+The H-016 preflight and blocked causes include the W-096 managed-path admission and recovery result. The existing source_control_finalization_receipt and merge_or_promotion_receipt carry that result before an admitted finalization or promotion can be reported.
+
+ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-014, ContractName:Plans/WorktreeGitImprovement.md#W-096

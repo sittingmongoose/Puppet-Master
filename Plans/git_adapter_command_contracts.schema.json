@@ -4,6 +4,235 @@
   "title": "Puppet Master Git adapter command contracts",
   "description": "Git-only adapter command family owned by Plans/Source_Control_System.md (SCS-024): whole-file cmd.git.stage / cmd.git.unstage with paths[], Git-scoped local cmd.source_control.remote.update, and the canonical cmd.source_control.stash.create / stash.apply / branch.create / branch.delete commands with typed fields, Git-only backend fencing, expected HEAD/index/config generations, writer lease, permission/currentness, FileSafe, previews, and dangerous-action confirmation. This family is separate from the nineteen neutral commands in Plans/source_control_contracts.schema.json, which it does not modify. Candidate cmd.git.stash.* and cmd.git.branch.* spellings are not admitted as primaries. Static contract shapes only: no central catalog rows, native handlers, production wiring, Event Authority admission, remote calls, or runtime proof.",
   "$defs": {
+    "stop_tracking_managed_plans_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_id",
+        "lineage",
+        "repo_id",
+        "workspace_id",
+        "scm_backend",
+        "expected_git_state",
+        "paths",
+        "preview_ref",
+        "confirmation_ref",
+        "writer_lease_ref",
+        "permission_snapshot_ref",
+        "file_safe_decision_ref",
+        "idempotency_key",
+        "return_context"
+      ],
+      "properties": {
+        "command_id": {
+          "const": "cmd.source_control.stop_tracking_managed_plans"
+        },
+        "lineage": {
+          "$ref": "#/$defs/git_command_lineage"
+        },
+        "repo_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "scm_backend": {
+          "const": "git"
+        },
+        "expected_git_state": {
+          "$ref": "#/$defs/git_expected_state"
+        },
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "preview_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "confirmation_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "writer_lease_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "permission_snapshot_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "file_safe_decision_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "return_context": {
+          "$ref": "#/$defs/git_return_context"
+        }
+      }
+    },
+    "stop_tracking_managed_plans_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_id",
+        "workspace_id",
+        "outcome",
+        "operation_receipt_ref",
+        "return_context",
+        "completed_at_utc"
+      ],
+      "properties": {
+        "command_id": {
+          "const": "cmd.source_control.stop_tracking_managed_plans"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identity_id"
+        },
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "refused",
+            "effect_unknown"
+          ]
+        },
+        "operation_receipt_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "post_index_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "reason_code": {
+          "enum": [
+            "stale_projection",
+            "confirmation_required",
+            "permission_denied",
+            "invalid_path",
+            "file_safe_denied",
+            "blocked_conflict",
+            "diverged_head_index_disk",
+            "unsupported",
+            "handler_unavailable",
+            "write_failed",
+            "effect_unknown"
+          ]
+        },
+        "refused_path": {
+          "$ref": "#/$defs/relative_repo_path"
+        },
+        "return_context": {
+          "$ref": "#/$defs/git_return_context"
+        },
+        "completed_at_utc": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "post_index_generation",
+              "removed_paths"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "effect_unknown"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason_code": {
+                "const": "diverged_head_index_disk"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "refused_path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "not": {
+                  "const": "succeeded"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "removed_paths": false,
+              "post_index_generation": false
+            }
+          },
+          "else": {
+            "properties": {
+              "reason_code": false,
+              "refused_path": false
+            }
+          }
+        }
+      ]
+    },
     "non_empty_string": {
       "type": "string",
       "minLength": 1

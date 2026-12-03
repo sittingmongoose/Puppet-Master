@@ -4,17 +4,17 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 27966,
+    "depends_on_edge_count": 27978,
     "downstream_blocked_node_count": 0,
-    "edge_count": 31204,
-    "node_count": 9647,
+    "edge_count": 31216,
+    "node_count": 9648,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T23:19:51Z",
+  "generated_at_utc": "2026-12-03T00:04:54Z",
   "gui_related_units": {
-    "count": 3953,
+    "count": 3954,
     "units": [
       {
         "owner_doc": "Plans/00-plans-index.md",
@@ -42477,6 +42477,17 @@
         }
       },
       {
+        "owner_doc": "Plans/WorktreeGitImprovement.md",
+        "plan_unit_id": "W-096",
+        "source_location": {
+          "heading": "W-096 - Managed Planning Paths At Git Effect Boundaries",
+          "heading_level": 3,
+          "heading_line": 7843,
+          "line": 7845,
+          "path": "Plans/WorktreeGitImprovement.md"
+        }
+      },
+      {
         "owner_doc": "Plans/Wiring_Matrix.md",
         "plan_unit_id": "WM-002",
         "source_location": {
@@ -43507,10 +43518,10 @@
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
   "nodeseed_candidates_created": false,
-  "plan_unit_count": 9647,
+  "plan_unit_count": 9648,
   "risk_and_reasoning_summary": {
     "reasoning_tier_counts": {
-      "high": 4951,
+      "high": 4952,
       "low": 13,
       "medium": 44,
       "standard": 4639
@@ -46061,6 +46072,7 @@
       "plan_only_and_research_transfer_gate": 1,
       "plan_only_gui_testing_scope": 1,
       "plan_outputs_existing_custom_both": 1,
+      "plan_package_accidental_commit": 1,
       "plan_package_accidental_commit_or_stale_export": 1,
       "plan_projection_divergence": 1,
       "plan_review_flow": 1,
@@ -47785,7 +47797,7 @@
     "source_preserving_unit_count": 0,
     "source_preserving_units": [],
     "status_counts": {
-      "accepted": 9364,
+      "accepted": 9365,
       "draft": 47,
       "retired": 208,
       "superseded": 28
@@ -47838,7 +47850,7 @@
       "integration_contract": 130,
       "interaction_contract": 19,
       "interface_contract": 438,
-      "invariant": 34,
+      "invariant": 35,
       "migration": 1,
       "migration_contract": 2,
       "migration_requirement": 3,
@@ -47927,7 +47939,7 @@
       {
         "actual": "bf6f9fbd0b25483e24fe31aade9f870a870c20ab02a23c7c44a851425af4f2cf",
         "error": "pnc019_source_hash_stale",
-        "expected": "bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e",
+        "expected": "611fa6bbe0e35d607367ca1b6f3c0f2ffd56a24621df93025554ee071e6ac5d7",
         "source_path": "Plans/Plan_To_Node_Compilation.md"
       },
       {
@@ -47945,13 +47957,13 @@
       {
         "actual": "9c34de2ef93562e8eb995cd913772a076b1d81c9574dec216dd3b6a4e5262a3d",
         "error": "pnc019_source_hash_stale",
-        "expected": "d7883ac1bb95c153237ec5e5428023cbcf16a1b33cb987ada6785cdfbbdcef29",
+        "expected": "de27a11bcd2753be0842f0cbecc34c5d5d0dea4ccf529e7c1d8ebb1dc531eb5b",
         "source_path": "Plans/UI_Command_Catalog.md"
       },
       {
         "actual": "27bd1aa91e31734076b70aafca212b752a384fba13066baaf7e0b4ec3ecff7ee",
         "error": "pnc019_source_hash_stale",
-        "expected": "e93f6655f8e7ebedae1d2dbb71af7ef19b88b4e06b100e93806264f4c1022fd1",
+        "expected": "2b09f968ebac87316304959dbe857a9fb872ffd466ae41649e598a0e707f8ab1",
         "source_path": "Plans/Wiring_Matrix.production.json"
       },
       {
@@ -47972,11 +47984,44 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/GitHub_Integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Jujutsu_Integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/MiscPlan.md"
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Plan_To_Node_Compilation.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Project_Output_Artifacts.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/UI_Command_Catalog.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Wiring_Matrix.production.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/WorktreeGitImprovement.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/assistant-chat-design.md"
+      },
+      {
+        "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
+        "error": "event_authority_closure_census_mismatch",
+        "recomputed_sha256": "160ce3886e30eb61a392c1e09368f8ca1d6e7dce5a734cf1739710a51ec7f51c"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -47984,88 +48029,88 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 190,
+        "count": 2148,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "cmd.persona.disable"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.compaction_commit.v1"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "cmd.persona.edit"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_detail.compaction.v1"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "cmd.persona.restore"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "assistant_chat.focused_thread_projector.v1"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "cmd.persona.update"
+            "detail": "stale pin: Plans/WorktreeGitImprovement.md",
+            "exact_token": "branching.granularity"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "cmd.persona.validate_schema"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "catalog.chat_export_investigation_bundle"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "cmd.terminal.move_workgroup"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "catalog.chat_open_debug_target_picker"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "home.terminal_section.move_workgroup"
+            "detail": "stale pin: Plans/assistant-chat-design.md",
+            "exact_token": "catalog.chat_open_investigation_target"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "home.terminal_section.new_section"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "catalog.docker_compose_scenario_run"
           },
           {
-            "detail": "stale pin: Plans/Project_Output_Artifacts.md",
-            "exact_token": "index.json"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "catalog.editor_close_tab"
           },
           {
-            "detail": "stale pin: Plans/Project_Output_Artifacts.md",
-            "exact_token": "index_meta.json"
+            "detail": "stale pin: Plans/UI_Command_Catalog.md",
+            "exact_token": "catalog.github_actions_open_current_branch"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "matrix.json"
+            "detail": "stale pin: Plans/GitHub_Integration.md",
+            "exact_token": "catalog.github_actions_pin"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "planunit_source_claims.jsonl"
+            "detail": "stale pin: Plans/UI_Command_Catalog.md",
+            "exact_token": "catalog.github_actions_settings_open"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.attention_event.alert_acknowledged.schema.v1"
+            "detail": "stale pin: Plans/UI_Command_Catalog.md",
+            "exact_token": "catalog.media_route_verify"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.attention_event.alert_dismissed.schema.v1"
+            "detail": "stale pin: Plans/UI_Command_Catalog.md",
+            "exact_token": "cmd.account.select_profile"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.attention_event.alert_rule_muted.schema.v1"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "cmd.actions.cancel"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.attention_event.alert_snoozed.schema.v1"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "cmd.actions.open_in_browser"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.card5.bundle_annotation_state_changed.payload.v1"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "cmd.actions.rerun"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.card5.bundle_note_created.payload.v1"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "cmd.actions.rerun_failed"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.card5.bundle_note_status_changed.payload.v1"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "cmd.actions.show"
           },
           {
-            "detail": "stale pin: Plans/Decision_Log.md",
-            "exact_token": "pm.card5.concern_assigned.payload.v2"
+            "detail": "stale pin: Plans/Wiring_Matrix.production.json",
+            "exact_token": "cmd.actions.switch_subview"
           }
         ]
       },

@@ -2751,3 +2751,9 @@ negative_constraints: [No Copilot-as-GitHub-API authority., No credentials or co
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-039, ContractName:Plans/Project_System.md#PJCT-008, ContractName:Plans/Shared_Integration_Runtime.md, ContractName:Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe
+
+## Addendum — Managed planning paths at GitHub promotion (2026-12-02)
+
+GI-031 uses W-096 admission before pushing or creating or updating a pull request, including when the source already exists or no commit was made in this invocation. Local finalization receipts alone do not admit an outgoing range. The existing merge_or_promotion_receipt carries the managed-path result for the exact publishing target.
+
+ContractRef: ContractName:Plans/GitHub_Integration.md#GI-031, ContractName:Plans/WorktreeGitImprovement.md#W-096

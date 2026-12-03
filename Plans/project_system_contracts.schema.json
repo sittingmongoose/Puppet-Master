@@ -54,6 +54,189 @@
     }
   ],
   "$defs": {
+    "project_plan_package_export_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_id",
+        "project_id",
+        "approved_revision_ref",
+        "approved_revision_sha256",
+        "selection",
+        "destination_ref",
+        "permission_snapshot_ref",
+        "evidence_redaction_profile_ref",
+        "idempotency_key",
+        "return_context"
+      ],
+      "properties": {
+        "command_id": {
+          "const": "cmd.project.plan_package.export"
+        },
+        "project_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "approved_revision_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "approved_revision_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "selection": {
+          "enum": [
+            "plan",
+            "requirements",
+            "package"
+          ]
+        },
+        "destination_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "permission_snapshot_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "evidence_redaction_profile_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "overwrite_confirmation_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "return_context": {
+          "$ref": "#/$defs/return_context"
+        }
+      }
+    },
+    "project_plan_package_export_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_id",
+        "project_id",
+        "approved_revision_ref",
+        "approved_revision_sha256",
+        "selection",
+        "destination_ref",
+        "outcome",
+        "completed_at_utc",
+        "operation_receipt_ref",
+        "return_context"
+      ],
+      "properties": {
+        "command_id": {
+          "const": "cmd.project.plan_package.export"
+        },
+        "project_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "approved_revision_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "approved_revision_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "selection": {
+          "enum": [
+            "plan",
+            "requirements",
+            "package"
+          ]
+        },
+        "destination_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "refused"
+          ]
+        },
+        "completed_at_utc": {
+          "$ref": "#/$defs/ProjectCompositionTimestamp"
+        },
+        "approved_revision_at_utc": {
+          "$ref": "#/$defs/ProjectCompositionTimestamp"
+        },
+        "operation_receipt_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "manifest_ref": {
+          "$ref": "#/$defs/safe_ref"
+        },
+        "reason_code": {
+          "enum": [
+            "stale_projection",
+            "revision_unavailable",
+            "permission_denied",
+            "invalid_destination",
+            "overwrite_confirmation_required",
+            "handler_unavailable",
+            "write_failed"
+          ]
+        },
+        "return_context": {
+          "$ref": "#/$defs/return_context"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "approved_revision_at_utc",
+              "manifest_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "succeeded"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason_code": false
+            }
+          },
+          "else": {
+            "properties": {
+              "manifest_ref": false
+            }
+          }
+        }
+      ]
+    },
     "non_empty_string": {
       "type": "string",
       "minLength": 1,

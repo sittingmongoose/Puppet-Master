@@ -33876,3 +33876,9 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2601, ContractName:Plans/DRY_Rules.md#DR-093, ContractName:Plans/FileManager.md#F-035, ContractName:Plans/FinalGUISpec.md#F3-304, ContractName:Plans/FinalGUISpec.md#F3-380, ContractName:Plans/FinalGUISpec.md#F3-414, ContractName:Plans/rewrite-tie-in-memo.md#RTIM-027, ContractName:Plans/rewrite-tie-in-memo.md#RTIM-029, ContractName:Plans/Automated_Testing_System.md#ATS-086
+
+## Addendum — Managed planning paths in Assistant Merge (2026-12-02)
+
+W-096 governs admission before the §W.9.2 merge strategies and branch-only or merged-result test flows change the target, create a commit or publish. The §W.9.3 pass and test-override paths require a current admitted candidate. Preserve the exact managed-path check and decision in the existing finalization or promotion receipt.
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096

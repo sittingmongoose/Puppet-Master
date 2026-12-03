@@ -1,26 +1,27 @@
 # Shard Index: Plans/GitHub_Integration.md
 
-Generated: 2026-11-26T03:19:08Z
+Generated: 2026-12-02T23:47:47Z
 
-Source SHA256: `519547dabae0f94bb05309b14807c737a5fb5212974a1423a2070923635993e2`
+Source SHA256: `8b8c9b1fe53394e58782628bcdd737bb8e865c9085bbe4b850c23f528c362e8c`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `19fffe36a00da26ceedcbd79157149fcf79c7457cf33fe45b6f55f48ca4784fe`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L30 `c37d6c78b2eb7549e2537295115f227d0b824ea23f38f3e9dd7ab6d507ba1f3d`
-- [003 - Change Summary](003-change-summary.md) L32-L41 `352accdd84c6ce090187506da9b1549b22b8636ec841ea44571a3e6658d7562b`
-- [004 - SSOT References (DRY)](004-ssot-references-dry.md) L43-L78 `dbbd7a2253f1e2849f24e53e0877e6f928b326cbfd43766488033ac2b912424b`
-- [005 - Canonical owner and consumer reconciliation](005-canonical-owner-and-consumer-reconciliation.md) L80-L227 `aae2ecc917a240639b76c239178b0c7bb1d5c5467f2a65ae47b93ef01177e20f`
-- [006 - Owner / Consumer Map](006-owner-consumer-map.md) L229-L233 `34640ebcae3480dd9fcf47771705d27630756ceb7d888a92e3f5f6c40b3ecc0c`
-- [007 - PlanUnits](007-planunits.md) L235-L1799 `c9caadca437052ce992c8d6f1f6856925be0590ee3182e7c3f2918768097a070`
-- [008 - Migration Coverage](008-migration-coverage.md) L1801-L1811 `c86e7be32ca5a6bb301c1a3afde11f82ae771e8576a4a6cbaff6a59c3fc559ad`
-- [009 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](009-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L1813-L1859 `ce97493179d5a9817fb99d720cce6226223ae98a7505d8abb487250df1c50bdd`
-- [010 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](010-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L1862-L1955 `23a0b8aa7fb91f166e184f6962ef46c71320d7b58ea500ed8b4e37bbb29a246c`
-- [011 - Ledger Compile Addendum - pldg-20260622-001-fff](011-ledger-compile-addendum-pldg-20260622-001-fff.md) L1957-L1999 `2dcc3aabe2183d0c69cf217c2d833c447411c2455052767b06f39e0fc1204111`
-- [012 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](012-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L2001-L2073 `88ac2c7487579341e121df184893bde603eccfdc1196a2a463f37dfc8f5e937c`
-- [013 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](013-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2075-L2219 `4fecab1df7c972423b95704e18e1fbc179f484e79725ae698555a9302ec23fa2`
-- [014 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](014-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L2220-L2226 `5c070a8216ff1f42b284c6f3de32ed5659da302403fb1f0baa786b0fe34718cf`
-- [015 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](015-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L2228-L2642 `3f17510e3ce1028d673d35f5b48ffb8ba09d97d018e86280bfecf0d10708d7a3`
-- [016 - Existing Project creation intake and emit-only event obligations — GI-042](016-existing-project-creation-intake-and-emit-only-event-obligations.md) L2644-L2753 `04745f5518f98cfe5ab4d6e39c9eb4ab289c02eb054d59d96b43484c63ca8d99`
+- [001 - Preamble](001-preamble.md) L1-L1 `b18a86fe1b7796c0bcb368dab1a35d1da06ef43ab8794989127c49c33d67a126`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L30 `fe94602592466c86a6ae08bae60dd9fd55da026bbadd8cef559039a9802b3461`
+- [003 - Change Summary](003-change-summary.md) L32-L41 `d93f2d125af9d0e1bfca8227a8abad8df28c3d630377094beadb85f74ba33b9d`
+- [004 - SSOT References (DRY)](004-ssot-references-dry.md) L43-L78 `cba2075765dd7ff213b48563ec644da92b54d57862dc0e01e2434a9c92f9e17a`
+- [005 - Canonical owner and consumer reconciliation](005-canonical-owner-and-consumer-reconciliation.md) L80-L227 `f31124518c7f18a95bc4739cbceac01d4f6adba9ad1547f683c15a8d46fc01ea`
+- [006 - Owner / Consumer Map](006-owner-consumer-map.md) L229-L233 `1434c3fd2f695e7d3663cec8bd34c518afade9c6ad1f5602a7a7c48b5ff98ea1`
+- [007 - PlanUnits](007-planunits.md) L235-L1799 `91131cb7b5faac794d3f3878a79fa5ca6c0cbf306f5147adeb0653a2bf43b0e6`
+- [008 - Migration Coverage](008-migration-coverage.md) L1801-L1811 `f48e1607bbef3366646f1a4aefcba5e03f037c7ed3ba63e69ccdb6fb6d27bcff`
+- [009 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](009-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L1813-L1859 `c47c0377177aa38307a42ef631ce759fb7c03d7be1210fc09c23a5e0cc6fdfa3`
+- [010 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](010-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L1862-L1955 `d3b975889d5067de5da1246c09d5020a1ceef3f33249a5b26ebaa363e7774025`
+- [011 - Ledger Compile Addendum - pldg-20260622-001-fff](011-ledger-compile-addendum-pldg-20260622-001-fff.md) L1957-L1999 `98166f0d168295b34b908f4c1269ac1e12576df9c7feeedf6a6b34121730e615`
+- [012 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](012-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L2001-L2073 `517d342aa1e6e531688be9d7083bde35bada105cedb6918426c52f1c284be8ae`
+- [013 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](013-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L2075-L2219 `f51eb9a76df1814672259fe8a027f6379f835e4f4f6578d50d58cacd3ad066fb`
+- [014 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](014-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L2220-L2226 `0a1cc847a872d36dc5d94e0bbc8998f1ae544b2c46382f9e24a32ac987ccc0eb`
+- [015 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](015-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L2228-L2642 `0e161530d58932668cef7eb8d5bd40940c44d323778239e0c4eafaa2d1000fcf`
+- [016 - Existing Project creation intake and emit-only event obligations — GI-042](016-existing-project-creation-intake-and-emit-only-event-obligations.md) L2644-L2753 `21cc9bc8a36643ef0f78b1a8e4e716bd7a0f854a78402897c1bc462aeab16a4c`
+- [017 - Addendum — Managed planning paths at GitHub promotion (2026-12-02)](017-addendum-managed-planning-paths-at-github-promotion-2026-12-02.md) L2755-L2759 `b2055d10031f76483bacc24e92c26c99b149e656320c9e1859bb87272af56451`
