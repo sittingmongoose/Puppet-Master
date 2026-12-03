@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L7777-L7871
+Source lines: L7853-L7948
 
-Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
+Source SHA256: `0d7e0674c5c3e17c2edf7f69caf731a2e6fae33d72748b4a15a436abb0a31ac5`
 
 ---
 
@@ -21,8 +21,9 @@ Required fields:
 - `available_slots`
 - `ready_nodes[]` with score breakdown terms
 - `selected_nodes[]`
-- `non_selected[]` with `non_selected_reason`
-- capacity summary
+- `non_selected_nodes[]` with per-node `{ node_id, exclusion_reason_code, ready_state, dependency_ref? }`
+
+The original addendum's capacity summary wording is source lineage. The registered payload schema defines `available_slots` and the node arrays.
 
 ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing
 

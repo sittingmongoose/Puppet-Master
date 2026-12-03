@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L17579-L18979
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
@@ -888,7 +888,7 @@ Contracts owns the EventRecord `2.0.0` envelope. Storage enforces:
 - `scope_partition = app` or `project~{base64url_no_pad(UTF8(project_id))}`;
 - each persisted event family has closed `scope_policy = application_only | project_only | application_or_project | inherits_referenced_event`; unknown mapping quarantines;
 - v1 EventRecord remains project-scope compatibility input and is not rewritten merely to add scope;
-- new writers emit only `2.0.0`; older writers do not mutate it.
+- new writers emit `2.0.0`, except the three families Contracts_V0 section 1.2.1 adopts at `3.0.0`; older writers do not mutate it.
 
 Read-only inspection of an EventRecord `2.0.0` root requires a reader that validates `2.0.0`; a reader lacking that support refuses open rather than projecting a partial or best-effort view. Canonical lookup keys are `event_record_index.v2:{scope_partition}:{sequence_id_20}:{event_id}`, where application scope uses `app`, project scope uses `project~{base64url_no_pad(UTF8(project_id))}`, and `sequence_id_20` is zero-padded unsigned decimal. Key/value scope mismatch is corruption.
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L6393-L6637
+Source lines: L6395-L6640
 
-Source SHA256: `b58f279abd3bc8a65eb474e467c84e6a2fddd533eb41e17b90c34a3894eace83`
+Source SHA256: `7071033896f73d994f37b2ae635d99e9d69fb4bc03a396075c5f19f6ea93eaa7`
 
 ---
 
@@ -108,7 +108,7 @@ All owner-authored contract schema documents referenced in the table must exist 
 
 ### Typed error vocabulary
 
-Every command in this wave returns one of the shared owner error kinds: `invalid_request`, `owner_unavailable`, `command_not_registered`, `permission_denied`, `stale_revision`, `stale_currentness`, `target_not_found`, `precondition_failed`, `idempotency_conflict`, `quota_exhausted`, `manual_stop_latched`, or `cancelled`. A failure stays a failure: it never advances a Goal, Plan, To-Do, workflow, BSD assignment, or schedule, and never returns a success-shaped receipt. `manual_stop_latched` is terminal against every scheduled or quota-driven auto-resume path and can only be cleared by an explicit user action.
+Every command in this wave returns one of the shared owner error kinds `invalid_request`, `owner_unavailable`, `command_not_registered`, `permission_denied`, `stale_revision`, `stale_currentness`, `target_not_found`, `precondition_failed`, `idempotency_conflict`, `quota_exhausted`, `manual_stop_latched`, or `cancelled`, or one of the exact owner-specific kinds that the single owner document named by its row closes for that command - the Goal, To-Do, Back Seat Driver and Scheduling and quota resume lists are such sets - and no kind outside those two sets. A failure stays a failure: it never advances a Goal, Plan, To-Do, workflow, BSD assignment, or schedule, and never returns a success-shaped receipt. `manual_stop_latched` is terminal against every scheduled or quota-driven auto-resume path and can only be cleared by an explicit user action.
 
 ### Semantic event candidates requiring Event Authority adjudication
 
@@ -180,7 +180,8 @@ canonical_text: 'The Puppet Master Assistant redesign registers eighty-four exac
   eleven owner documents, each with one typed request, one typed result, and one sole future handler, plus
   a shared typed error vocabulary of invalid_request, owner_unavailable, command_not_registered, permission_denied,
   stale_revision, stale_currentness, target_not_found, precondition_failed, idempotency_conflict, quota_exhausted,
-  manual_stop_latched, and cancelled. cmd.chat.goal.start, cmd.chat.goal.update, and cmd.bsd.set are pre-existing
+  manual_stop_latched, and cancelled, which the single owner document named by a row may widen only with the exact
+  owner-specific kinds that document closes for that command. cmd.chat.goal.start, cmd.chat.goal.update, and cmd.bsd.set are pre-existing
   registrations whose contracts are revised in place with no peer row and no second handler. Sixty-seven semantic
   event names and thirty-nine runtime record families are proposed and remain requires_central_adjudication;
   no owner may emit an event or admit a storage writer until Event Authority and storage registration close

@@ -2,13 +2,15 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L72566-L73532
+Source lines: L72625-L73593
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
 ## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
 

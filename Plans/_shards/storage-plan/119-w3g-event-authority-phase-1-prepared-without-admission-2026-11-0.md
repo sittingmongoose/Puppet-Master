@@ -2,13 +2,15 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L73535-L75180
+Source lines: L73596-L75243
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
 ## W3G event authority phase 1 - prepared without admission (2026-11-05)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ### SP-1500 - assistant_plan.build_started: Storage adoption and value reuse
 

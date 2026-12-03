@@ -2,13 +2,15 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L54795-L54851
+Source lines: L54908-L54966
 
-Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
+Source SHA256: `0d7e0674c5c3e17c2edf7f69caf731a2e6fae33d72748b4a15a436abb0a31ac5`
 
 ---
 
 ## CV-1550 — `assistant_plan.schedule_invalidated` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1550

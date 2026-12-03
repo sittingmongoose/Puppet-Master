@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L32958-L33618
+Source lines: L32958-L33612
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
@@ -187,8 +187,7 @@ canonical_text: 'coordination.agent_aborted alone adopts the complete Project co
   immediately above: its own producer, CV-353 closed payload, SP-286/CV-339 first
   receipt, SP-320 identity and transitions, SP-278 exact atomic checkpoint, custody,
   existing retention, replay and withdrawal. DL-270/SP-339 restrict mirror_export
-  to on-request export; OSI-440 application admission remains separate. Prepared without
-  admission; native NOT_RUN.'
+  to on-request export; OSI-440 application admission remains separate. Prepared before registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-527. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Backend event authority and custody.
 depends_on:
@@ -263,8 +262,7 @@ canonical_text: 'coordination.agent_crashed alone adopts the complete Project co
   immediately above: its own producer, CV-353 closed payload, SP-286/CV-339 first
   receipt, SP-320 identity and transitions, SP-278 exact atomic checkpoint, custody,
   existing retention, replay and withdrawal. DL-270/SP-339 restrict mirror_export
-  to on-request export; OSI-440 application admission remains separate. Prepared without
-  admission; native NOT_RUN.'
+  to on-request export; OSI-440 application admission remains separate. Prepared before registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-528. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Backend event authority and custody.
 depends_on:
@@ -337,8 +335,7 @@ canonical_text: 'coordination.agent_file_ownership_updated alone adopts the comp
   Project contract immediately above: its own producer, CV-353 closed payload, SP-286/CV-339
   first receipt, SP-320 identity and transitions, SP-278 exact atomic checkpoint,
   custody, existing retention, replay and withdrawal. DL-270/SP-339 restrict mirror_export
-  to on-request export; OSI-440 application admission remains separate. Prepared without
-  admission; native NOT_RUN.'
+  to on-request export; OSI-440 application admission remains separate. Prepared before registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-529. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Backend event authority and custody.
 depends_on:
@@ -411,8 +408,7 @@ canonical_text: 'coordination.agent_operation_updated alone adopts the complete 
   contract immediately above: its own producer, CV-353 closed payload, SP-286/CV-339
   first receipt, SP-320 identity and transitions, SP-278 exact atomic checkpoint,
   custody, existing retention, replay and withdrawal. DL-270/SP-339 restrict mirror_export
-  to on-request export; OSI-440 application admission remains separate. Prepared without
-  admission; native NOT_RUN.'
+  to on-request export; OSI-440 application admission remains separate. Prepared before registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-530. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Backend event authority and custody.
 depends_on:
@@ -485,8 +481,7 @@ canonical_text: 'coordination.agent_status_updated alone adopts the complete Pro
   contract immediately above: its own producer, CV-353 closed payload, SP-286/CV-339
   first receipt, SP-320 identity and transitions, SP-278 exact atomic checkpoint,
   custody, existing retention, replay and withdrawal. DL-270/SP-339 restrict mirror_export
-  to on-request export; OSI-440 application admission remains separate. Prepared without
-  admission; native NOT_RUN.'
+  to on-request export; OSI-440 application admission remains separate. Prepared before registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-531. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Backend event authority and custody.
 depends_on:
@@ -559,8 +554,7 @@ canonical_text: 'coordination.agent_unregistered alone adopts the complete Proje
   contract immediately above: its own producer, CV-353 closed payload, SP-286/CV-339
   first receipt, SP-320 identity and transitions, SP-278 exact atomic checkpoint,
   custody, existing retention, replay and withdrawal. DL-270/SP-339 restrict mirror_export
-  to on-request export; OSI-440 application admission remains separate. Prepared without
-  admission; native NOT_RUN.'
+  to on-request export; OSI-440 application admission remains separate. Prepared before registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-532. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Backend event authority and custody.
 depends_on:

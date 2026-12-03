@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L24283-L24424
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
@@ -101,8 +101,8 @@ status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: Storage supplies disposable rebuild-material custody and durable non-secret progress/receipt
   references to BRS-021/BRS-022 while Backup retains verification and missing-data-completion orchestration. Native history-index rebuild execution remains with the Jujutsu owner through the PM-owned internal adapter service. Correctness-critical
-  indexes are rebuilt from retained native history in the isolated drill; captured compatible indexes are optional
-  speed aids only. Completion attempts preserve missing-data and proved-closure distinctions without widening backup
+  indexes are rebuilt from retained native history in the isolated drill; derived indexes are never captured in a
+  backup. Completion attempts preserve missing-data and proved-closure distinctions without widening backup
   scope or activating restored content.
 gui_related: false
 gui_classification_reason: Defines safety, persistence, or verification behavior rather than visual presentation.
@@ -115,9 +115,9 @@ acceptance_criteria:
 - Rebuild in a disposable restored environment from verified native dependency closure; never repair, migrate, reconcile
   or write original active storage as a side effect of verification.
 - Index/cache success cannot mask absent operation heads/views, required object dependencies or incomplete retained
-  historical coverage. Missing/corrupt native data remains an explicit verification failure even if a captured index
+  historical coverage. Missing/corrupt native data remains an explicit verification failure even if a rebuilt index
   is readable.
-- Captured speed aids retain exact capture generation/version and are dispensable to correctness proof. Derived-cache
+- Rebuilt indexes are dispensable to correctness proof and no optional capture or speed-aid copy exists. Derived-cache
   classification does not reclassify authoritative operation/object bytes as optional.
 - Completion persists only existing-owner non-secret scope, attempt/idempotency, phase, partial-result and verification
   receipt refs; secret custody remains external. Crash/retry recovery preserves unproved closure and cannot infer

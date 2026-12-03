@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L40546-L43982
+Source lines: L40647-L44089
 
-Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
+Source SHA256: `0d7e0674c5c3e17c2edf7f69caf731a2e6fae33d72748b4a15a436abb0a31ac5`
 
 ---
 
@@ -2051,8 +2051,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.created@
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -2166,8 +2167,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.state_ch
   Envelope Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt
   null together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -2281,8 +2283,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.closed@1
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -2396,8 +2399,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.promoted
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -2511,8 +2515,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.takeover
   scope. Envelope Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have
   Run/Attempt null together and no invented node. The existing owner first reserves one original operation ID with
   its immutable source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives
-  restart/recovery/backup. Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application
-  idempotency is exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  restart/recovery/backup. Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -2626,8 +2631,9 @@ canonical_text: 'Newly authored owner contract, exactly memory.gist_state_change
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved

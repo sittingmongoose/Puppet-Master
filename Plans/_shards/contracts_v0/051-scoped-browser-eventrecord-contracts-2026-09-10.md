@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L27076-L27156
+Source lines: L27175-L27255
 
-Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
+Source SHA256: `0d7e0674c5c3e17c2edf7f69caf731a2e6fae33d72748b4a15a436abb0a31ac5`
 
 ---
 
@@ -26,7 +26,7 @@ unblocks: []
 acceptance_criteria:
   - Validate the central envelope, registered payload schema ID and event_type pair, payload, project scope, and parity for project, thread, Run, and attempt where applicable before checkpoint advance.
   - Require exact Home Server, Execution Host, Environment, Source Location and row-specific workspace, session, page/generation, program, segment, ProgramWorkspace or routine context; pre-allocation identities remain null only where the selected transition permits them.
-  - Payloads keep the separate 65536 UTF-8 JSON-byte total-body budget, at most 64 artifact refs and closed typed facts; the exact canonical MessagePack body is inline only through 16384 bytes (inclusive), and a larger body is carried by the verified EventRecord 3.0.0 BLAKE3 payload-store reference, and inline base64 is an admission error; owner-record schema ID, transition receipt, permission snapshot and capability snapshot refs do not substitute for resolving and authenticating the actual producer and transition.
+  - Payloads keep the separate 65536 UTF-8 JSON-byte total-body budget, at most 64 artifact refs and closed typed facts; the exact canonical MessagePack body is inline only through 16384 bytes (inclusive); a larger body is carried by the verified EventRecord 3.0.0 BLAKE3 payload-store reference in a family that has adopted the 3.0.0 successor, while a family that retains 2.0.0 refuses `payload_inline_limit` (or `payload_byte_budget`) before append and never moves the body to a `payload_ref`, and inline base64 is an admission error; owner-record schema ID, transition receipt, permission snapshot and capability snapshot refs do not substitute for resolving and authenticating the actual producer and transition.
   - Application-scope, mismatched scope, unknown family, stale generation, protected-auth content, unhandled inline data, mismatched schema identity and oversized payloads fail closed without checkpoint advance.
   - App-root-global event_id and scope-partition/event_type/idempotency_key use the existing producer-semantic digest; a matching retry returns the original with zero effects while conflicting identity is quarantined.
   - Storage-assigned sequence and observation/persistence times do not change producer-semantic digest; producer sequence and correlation retain their existing meaning.

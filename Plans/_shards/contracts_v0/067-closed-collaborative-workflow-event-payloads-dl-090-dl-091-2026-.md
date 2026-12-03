@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L33642-L39733
+Source lines: L33741-L39834
 
-Source SHA256: `1e575a4d09caf14920900e8dfcd54ea8f6848be782a414345756b46a4a520b1f`
+Source SHA256: `0d7e0674c5c3e17c2edf7f69caf731a2e6fae33d72748b4a15a436abb0a31ac5`
 
 ---
 
@@ -162,6 +162,7 @@ Current selected assignment (2026-11-19): review.finding_dispositioned@1.0.0 is 
 | `participant_slot_ids` | yes | unique identifiers, at least 1 | the slot IDs of the committed participant specs |
 | `coordinator_kind` | yes | CW section 12 `coordinator_kind` | the committed coordinator_spec kind (CWR-037) |
 | `definition_record_ref` | yes | `non_secret_ref` | the committed definition record, kind collaboration_definition |
+| `required_slot_ids` | yes | unique identifiers, at least 0 | the committed definition's immutable required-slot snapshot (SP-460) |
 
 **Rules.** `definition_revision` is exactly 1. The family timestamp is `created_at_utc`, which the EventRecord's `occurred_at_utc` equals. Its idempotency key and event ID follow SP-460 with the subject `collaboration_id, definition_revision` (SP-461). The definition's name and purpose are user text and stay in the definition record; the event carries the identity, the admission source, the slot IDs and the coordinator kind only.
 
@@ -173,7 +174,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored owner contract under DL-090. The closed payload of collaboration.created is pm.collaboration_event.collaboration_created.v1
   for project scope and pm.collaboration_event.collaboration_created.application.v1 for application scope in Plans/collaboration_event_payloads.schema.json,
   with CV-460''s common fields and its own fields: definition_revision, created_at_utc, admission_source, participant_slot_ids,
-  coordinator_kind, definition_record_ref. definition_revision is exactly 1. occurred_at_utc equals created_at_utc;
+  coordinator_kind, definition_record_ref, required_slot_ids. definition_revision is exactly 1. occurred_at_utc equals created_at_utc;
   the identity subject is collaboration_id, definition_revision (SP-461). It carries no user or participant text.
   Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «Nothing is admitted».'
 gui_related: false
@@ -1130,6 +1131,7 @@ Current selected assignment (2026-11-19): collaboration.artifact_added@1.0.0 is 
 | `accept_stale_target` | yes | boolean | reconfigure only: finish_stale on a Review (CWR-031); false for start_commit |
 | `command_instance_ref` | yes | `non_secret_ref` | the reconfigure or Start command instance |
 | `system_message_id` | no | identifier | reconfigure: the system transcript entry's message ID |
+| `required_slot_ids` | yes | unique identifiers, at least 0 | the committed definition's immutable required-slot snapshot after the change (SP-460) |
 
 **Rules.** `definition_revision` is at least 2 and `previous_definition_revision` is one less. `start_commit` carries no change kinds, affected slots or system message and `accept_stale_target` false; `reconfigure` names its system message and at least one change kind unless `accept_stale_target` is true. The family timestamp is `changed_at_utc`, which the EventRecord's `occurred_at_utc` equals. Its idempotency key and event ID follow SP-460 with the subject `collaboration_id, definition_revision` (SP-472). A waiver's reason, a replacement's Persona text and any job text stay in the definition record; the event carries change kinds, slot IDs and refs only.
 
@@ -1142,7 +1144,7 @@ canonical_text: 'Newly authored owner contract under DL-090. The closed payload 
   is pm.collaboration_event.collaboration_configuration_changed.v1 for project scope and pm.collaboration_event.collaboration_configuration_changed.application.v1
   for application scope in Plans/collaboration_event_payloads.schema.json, with CV-460''s common fields and its
   own fields: definition_revision, previous_definition_revision, changed_at_utc, change_source, change_kinds, affected_slot_ids,
-  accept_stale_target, command_instance_ref, system_message_id. definition_revision is at least 2 and previous_definition_revision
+  accept_stale_target, command_instance_ref, system_message_id, required_slot_ids. definition_revision is at least 2 and previous_definition_revision
   is one less. start_commit carries no change kinds, affected slots or system message and accept_stale_target false;
   reconfigure names its system message and at least one change kind unless accept_stale_target is true. occurred_at_utc
   equals changed_at_utc; the identity subject is collaboration_id, definition_revision (SP-472). It carries no user

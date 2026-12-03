@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L34363-L37741
+Source lines: L34357-L37750
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
@@ -197,7 +197,7 @@ status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
   The governed EventRecord 3.0.0 successor (Contracts_V0 section 1.2.1) materializes the exact inline/reference route; Browser created, Browser reset and workspace layout changes explicitly adopt it. The complete canonical MessagePack payload map is measured, inclusive 16384 inline, with no JSON-length approximation; resolved bodies pass their registered schemas and family invariants before append, historical read or checkpoint advance. Old envelope readers retain exact meanings; installation is StorageMigrationCoordinator-owned and native NOT_RUN.
-  DL-270 card 3. An EventRecord carries at most 16 KiB of inline body. Larger tool output, file reads, images and other payloads go to a content-addressed payload store, and the record carries a reference: BLAKE3 id, byte size and media type. Base64 payloads are decoded to binary at ingest, and a base64 body inline in a record is an admission error. Payloads live in append-only pack files, not one file per payload. Identical payloads are stored once and reference-counted; garbage collection honours retention holds, legal holds and backups. Forks, summaries and conversation compaction keep parent record/payload references. Approved N13 chat conversion is the precise exception to the former universal no-event-copy move rule: preserve immutable source events/results/Usage, seal the source conversation for Undo, and materialize full destination-owned conversation records with explicit origin lineage. Same-store records share payload refs; cross-Server transfer verifies exact payload bytes before cutover. A destination copy is not a new execution, billing event or rewritten historical source. Independent Goal/Plan/Crew/schedule/permission custody follows its own source/hold/backup rules beyond chat Undo expiry. A payload's bytes and index entry are durable before any record that references it is acknowledged: the group either syncs the pack first or carries the new bytes in its own segment frames and moves them into packs at seal, so a crash never leaves a reference to missing bytes, and pack bytes no durable record references are dropped once no hold applies. Deleting content releases its references at once, and payload bytes that no live record or hold still references are physically removed within the deleting owner's deadline, 24 hours for a deleted thread, by rewriting the packs that hold them; a removal that fails is disclosed and retried. Text payloads are compressed with zstd level 3; already-compressed media is stored as is. Content-defined chunking is used only for large files that change and for safe-point snapshots. This sets SP-227's ManagedOutputRef cap at 16 KiB. Evidence: images were 1.4 GB, 46% of one T3 Code user's database within a week; six Codex subagent files reached 62.8 GB, 97.8% of it repeated records; base64 was 53-67% of session bytes in this machine's samples.
+  DL-270 card 3. An EventRecord carries at most 16 KiB of inline body. For the three families that adopt the governed EventRecord 3.0.0 successor of section 1.2.1 - Browser created, Browser reset and workspace layout changes - larger tool output, file reads, images and other payloads go to a content-addressed payload store, and the record carries a reference: BLAKE3 id, byte size and media type. A family that retains the 2.0.0 edition keeps Plans/event_record.schema.json, whose payload_ref is the existing string form: the prepared Browser families refuse `payload_inline_limit` (or `payload_byte_budget`) before append and never move the body to a `payload_ref`, and a family whose own unit carries a string `payload_ref` keeps exactly that form. Base64 payloads are decoded to binary at ingest, and a base64 body inline in a record is an admission error. Payloads live in append-only pack files, not one file per payload. Identical payloads are stored once and reference-counted; garbage collection honours retention holds, legal holds and backups. Forks, summaries and conversation compaction keep parent record/payload references. Approved N13 chat conversion is the precise exception to the former universal no-event-copy move rule: preserve immutable source events/results/Usage, seal the source conversation for Undo, and materialize full destination-owned conversation records with explicit origin lineage. Same-store records share payload refs; cross-Server transfer verifies exact payload bytes before cutover. A destination copy is not a new execution, billing event or rewritten historical source. Independent Goal/Plan/Crew/schedule/permission custody follows its own source/hold/backup rules beyond chat Undo expiry. A payload's bytes and index entry are durable before any record that references it is acknowledged: the group either syncs the pack first or carries the new bytes in its own segment frames and moves them into packs at seal, so a crash never leaves a reference to missing bytes, and pack bytes no durable record references are dropped once no hold applies. Deleting content releases its references at once, and payload bytes that no live record or hold still references are physically removed within the deleting owner's deadline, 24 hours for a deleted thread, by rewriting the packs that hold them; a removal that fails is disclosed and retried. Text payloads are compressed with zstd level 3; already-compressed media is stored as is. Content-defined chunking is used only for large files that change and for safe-point snapshots. This sets SP-227's ManagedOutputRef cap at 16 KiB. Evidence: images were 1.4 GB, 46% of one T3 Code user's database within a week; six Codex subagent files reached 62.8 GB, 97.8% of it repeated records; base64 was 53-67% of session bytes in this machine's samples.
   SP-1100 preserves the exact physical numeric/profile domain and original payload bytes; CV-1100 qualifies only the selected semantic preimage, and SP-1101 authenticates frozen original-recipe selection for retained reads and retries.
 gui_related: false
 gui_classification_reason: "Defines payload storage and references; no visible surface."
@@ -1557,7 +1557,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  crew.board_message_posted has the exact coordination_event_records storage member, original producer/source, run-completion anchor and custody contract immediately above, prepared without admission under DL-045.
+  crew.board_message_posted has the exact coordination_event_records storage member, original producer/source,
+  run-completion anchor and custody contract immediately above. This binding was prepared without admission under
+  DL-045. The exact 1.0.0 Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-2280. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 gui_related: false
 gui_classification_reason: Canonical event storage, identity and custody; no visual behavior.
 depends_on: [OSI-681, SP-320, SP-351, CV-366, SP-286, SP-278]
@@ -1604,7 +1609,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  crew.board_message_read has the exact coordination_event_records storage member, original producer/source, run-completion anchor and custody contract immediately above, prepared without admission under DL-045.
+  crew.board_message_read has the exact coordination_event_records storage member, original producer/source,
+  run-completion anchor and custody contract immediately above. This binding was prepared without admission under
+  DL-045. The exact 1.0.0 Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-2281. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 gui_related: false
 gui_classification_reason: Canonical event storage, identity and custody; no visual behavior.
 depends_on: [OSI-682, SP-320, SP-351, CV-366, SP-286, SP-278]
@@ -1651,7 +1661,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  crew.board_messages_archived has the exact coordination_event_records storage member, original producer/source, run-completion anchor and custody contract immediately above, prepared without admission under DL-045.
+  crew.board_messages_archived has the exact coordination_event_records storage member, original producer/source,
+  run-completion anchor and custody contract immediately above. This binding was prepared without admission under
+  DL-045. The exact 1.0.0 Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-2282. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 gui_related: false
 gui_classification_reason: Canonical event storage, identity and custody; no visual behavior.
 depends_on: [OSI-683, SP-320, SP-351, CV-366, SP-286, SP-278]
@@ -1724,9 +1739,9 @@ canonical_text: |-
 
   PNC-019 s4r retention binding for `auth.github.authenticated` (2026-11-14).
 
-  Event history `retention_policy_ref = RP-OPERATIONAL-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401.
+  Event history `retention_policy_ref = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401, as recorded by Plans/Decision_Log.md#DL-2145.
 
-  Use the existing policy object unchanged: {"anchor_kind": "terminal_transition", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
+  Use the existing policy object unchanged: {"anchor_kind": "creation", "cardinality_scope": "instance", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
 
   Only an already owner-supported application edition selects `RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`; Project records select the Project policy and never count in both allowances.
 
@@ -1744,9 +1759,9 @@ canonical_text: |-
 
   PNC-019 s4r retention binding for `auth.github.device_code.issued` (2026-11-14).
 
-  Event history `retention_policy_ref = RP-OPERATIONAL-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401.
+  Event history `retention_policy_ref = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401, as recorded by Plans/Decision_Log.md#DL-2146.
 
-  Use the existing policy object unchanged: {"anchor_kind": "terminal_transition", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
+  Use the existing policy object unchanged: {"anchor_kind": "creation", "cardinality_scope": "instance", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
 
   Only an already owner-supported application edition selects `RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`; Project records select the Project policy and never count in both allowances.
 
@@ -1764,9 +1779,9 @@ canonical_text: |-
 
   PNC-019 s4r retention binding for `auth.github.disconnected` (2026-11-14).
 
-  Event history `retention_policy_ref = RP-OPERATIONAL-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401.
+  Event history `retention_policy_ref = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401, as recorded by Plans/Decision_Log.md#DL-2147.
 
-  Use the existing policy object unchanged: {"anchor_kind": "terminal_transition", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
+  Use the existing policy object unchanged: {"anchor_kind": "creation", "cardinality_scope": "instance", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
 
   Only an already owner-supported application edition selects `RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`; Project records select the Project policy and never count in both allowances.
 
@@ -1784,9 +1799,9 @@ canonical_text: |-
 
   PNC-019 s4r retention binding for `auth.github.failed` (2026-11-14).
 
-  Event history `retention_policy_ref = RP-OPERATIONAL-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401.
+  Event history `retention_policy_ref = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401, as recorded by Plans/Decision_Log.md#DL-2148.
 
-  Use the existing policy object unchanged: {"anchor_kind": "terminal_transition", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
+  Use the existing policy object unchanged: {"anchor_kind": "creation", "cardinality_scope": "instance", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
 
   Only an already owner-supported application edition selects `RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`; Project records select the Project policy and never count in both allowances.
 
@@ -1804,9 +1819,9 @@ canonical_text: |-
 
   PNC-019 s4r retention binding for `auth.github.token.polling` (2026-11-14).
 
-  Event history `retention_policy_ref = RP-OPERATIONAL-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401.
+  Event history `retention_policy_ref = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`, under Plans/Decision_Log.md#DL-401, as recorded by Plans/Decision_Log.md#DL-2149.
 
-  Use the existing policy object unchanged: {"anchor_kind": "terminal_transition", "cardinality_scope": "project", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
+  Use the existing policy object unchanged: {"anchor_kind": "creation", "cardinality_scope": "instance", "expiry_action": "compact", "max_cardinality": 2000000, "overflow_action": "fail_closed", "ttl_seconds": 220752000}.
 
   Only an already owner-supported application edition selects `RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0`; Project records select the Project policy and never count in both allowances.
 

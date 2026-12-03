@@ -2,13 +2,15 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L11254-L11306
+Source lines: L11258-L11312
 
-Source SHA256: `b58f279abd3bc8a65eb474e467c84e6a2fddd533eb41e17b90c34a3894eace83`
+Source SHA256: `7071033896f73d994f37b2ae635d99e9d69fb4bc03a396075c5f19f6ea93eaa7`
 
 ---
 
 ## CS-1565 — Automation pause event route (newly authored, no admission)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CS-1565

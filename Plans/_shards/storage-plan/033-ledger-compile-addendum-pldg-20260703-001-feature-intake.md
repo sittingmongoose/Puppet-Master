@@ -4,7 +4,7 @@ Source: `Plans/storage-plan.md`
 
 Source lines: L16897-L17374
 
-Source SHA256: `1c49c5d3dd8c0770ef457facaf10ee8677a71069e0806855a02dabd9a5c569b0`
+Source SHA256: `8226bff1b717ef6a6869f889e2394e5adfddb731810232fcc3b00bff8c4e6d97`
 
 ---
 
@@ -289,10 +289,10 @@ depends_on: [SP-001, CV-309]
 unblocks: []
 acceptance_criteria:
   - Seglog remains the canonical EventRecord source of truth; redb stores projections/indexes/checkpoints and the distinct SP-286 canonical first-receipt custody, never a second EventRecord source.
-  - EventRecord values are MessagePack encoded and conform to Plans/event_record.schema.json.
+  - EventRecord values are MessagePack encoded and conform to Plans/event_record.schema.json, or to Plans/event_record_v3.schema.json for the three families Contracts_V0 section 1.2.1 adopts at 3.0.0.
   - redb event lookup rows carry schema_id, schema_version, event_type, segment refs, offset, payload hash, idempotency, and causality refs while pointing back to seglog.
   - Replay order is deterministic and not timestamp-derived.
-  - Application/project scope partitions validate without fake project identities; new writers emit EventRecord 2.0.0 only.
+  - Application/project scope partitions validate without fake project identities; new writers emit EventRecord 2.0.0, except the three families Contracts_V0 section 1.2.1 adopts at 3.0.0.
   - Legacy EventEnvelopeV1 is compatibility input only, normalizes byte-deterministically in memory, and never rewrites the source on ordinary open.
   - Dedupe indexes catch up to the verified seglog tail or append fails closed without mutation.
   - This is partial closure for EventRecord persistence only; not all redb value schemas or payload schemas are materialized.

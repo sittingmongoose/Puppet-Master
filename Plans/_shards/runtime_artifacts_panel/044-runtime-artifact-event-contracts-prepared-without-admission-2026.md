@@ -2,13 +2,15 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L3647-L4456
+Source lines: L3647-L4458
 
-Source SHA256: `e989a744fb5b62de6d3a982077d31a0b82806865d8e0863bfd202d095491b64f`
+Source SHA256: `60f9635b81a06b598bb160ce6e2cfe8539a5fbd5827074951861f3ca9cdad132`
 
 ---
 
 ## Runtime artifact event contracts prepared without admission — 2026-11-04
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ### RAP-100 — runtime_artifact.api_web_call
 
