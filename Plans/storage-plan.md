@@ -54744,7 +54744,7 @@ owner_hints:
 ContractRef: ContractName:Plans/storage-plan.md#SP-330, ContractName:Plans/storage-plan.md#SP-273, ContractName:Plans/Contracts_V0.md#CV-361, ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Decision_Log.md#DL-270
 
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 The heading records the preparation state. Current registration and producer status are specified below.
 
@@ -73229,7 +73229,7 @@ negative_constraints:
 
 
 Current selected assignment (2026-11-19): server.identity_mismatch_detected@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2404. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
-## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+## Event Authority W3F Phase 1 (2026-11-05)
 
 The heading records the preparation state. Current registration and producer status are specified below.
 
@@ -74200,7 +74200,7 @@ negative_constraints:
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1459, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 The heading records the preparation state. Current registration and producer status are specified below.
 

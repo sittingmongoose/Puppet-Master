@@ -11258,7 +11258,7 @@ command_payload_definitions:
         receipt_ref: {type: ref, required: true, default: none, provenance: gap, gap_note: "dispatch receipt (catalog.debug_collect_snapshot)"}
 ```
 
-## CS-1565 — Automation pause event route (newly authored, no admission)
+## CS-1565 — Automation pause event route (newly authored)
 
 The heading records the preparation state. Current registration and producer status are specified below.
 
