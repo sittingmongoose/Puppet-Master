@@ -50,6 +50,12 @@
         "operation_receipt_ref": {
           "$ref": "#/$defs/non_secret_ref"
         },
+        "preview_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "head_oid": {
+          "$ref": "#/$defs/git_oid"
+        },
         "post_index_generation": {
           "type": "integer",
           "minimum": 0
@@ -60,6 +66,27 @@
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "removed_entries": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "prior_blob_oid"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relative_repo_path"
+              },
+              "prior_blob_oid": {
+                "$ref": "#/$defs/git_oid"
+              }
+            }
           }
         },
         "reason_code": {
@@ -103,8 +130,11 @@
           },
           "then": {
             "required": [
+              "preview_ref",
+              "head_oid",
               "post_index_generation",
-              "removed_paths"
+              "removed_paths",
+              "removed_entries"
             ]
           }
         },
@@ -171,7 +201,10 @@
           },
           "then": {
             "properties": {
+              "preview_ref": false,
+              "head_oid": false,
               "removed_paths": false,
+              "removed_entries": false,
               "post_index_generation": false
             }
           },

@@ -1502,6 +1502,109 @@
       }
     },
     {
+      "name": "result_stop_tracking_succeeded",
+      "definition": "stop_tracking_managed_plans_result",
+      "value": {
+        "command_id": "cmd.source_control.stop_tracking_managed_plans",
+        "workspace_id": "git-worktree:alpha-planning",
+        "outcome": "succeeded",
+        "operation_receipt_ref": "receipt:stop-tracking:005",
+        "preview_ref": "preview:stop-tracking:5",
+        "head_oid": "1111111111111111111111111111111111111111",
+        "post_index_generation": 9,
+        "removed_paths": [
+          ".puppet-master/project/plan.md"
+        ],
+        "removed_entries": [
+          {
+            "path": ".puppet-master/project/plan.md",
+            "prior_blob_oid": "3333333333333333333333333333333333333333"
+          }
+        ],
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:001",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-09-27T00:00:02Z"
+      }
+    },
+    {
+      "name": "preview_stop_tracking_unrelated_plan",
+      "definition": "stop_tracking_managed_plans_preview",
+      "value": {
+        "schema_id": "pm.git_adapter.stop_tracking_managed_plans_preview.v1",
+        "preview_id": "preview:stop-tracking:13",
+        "repo_id": "repo:alpha",
+        "workspace_id": "git-worktree:alpha-planning",
+        "scm_backend": "git",
+        "expected_git_state": {
+          "kind": "git",
+          "object_format": "sha1",
+          "head_oid": "1111111111111111111111111111111111111111",
+          "index_generation": 8,
+          "config_generation": 3
+        },
+        "currentness_generation": 15,
+        "currentness_ref": "currentness:git:alpha:15",
+        "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "permission_snapshot_ref": "perm:stop-tracking:3",
+        "file_safe_decision_ref": "filesafe:stop-tracking:3",
+        "produced_at_utc": "2026-09-26T23:55:00Z",
+        "expires_at_utc": "2026-09-27T01:00:00Z",
+        "repository_context_ref": "repo-ctx:alpha:1",
+        "index_identity_ref": "git-index:alpha-planning",
+        "selected_paths": [
+          {
+            "path": ".puppet-master/plans/roadmap.md",
+            "head_blob_oid": "7777777777777777777777777777777777777777",
+            "index_blob_oid": "7777777777777777777777777777777777777777",
+            "disk_identity": {
+              "identity_ref": "disk:alpha-planning:roadmap:1",
+              "blob_oid": "7777777777777777777777777777777777777777"
+            }
+          }
+        ],
+        "availability": "available"
+      }
+    },
+    {
+      "name": "result_stop_tracking_unrelated_succeeded",
+      "definition": "stop_tracking_managed_plans_result",
+      "value": {
+        "command_id": "cmd.source_control.stop_tracking_managed_plans",
+        "workspace_id": "git-worktree:alpha-planning",
+        "outcome": "succeeded",
+        "operation_receipt_ref": "receipt:stop-tracking:006",
+        "preview_ref": "preview:stop-tracking:13",
+        "head_oid": "1111111111111111111111111111111111111111",
+        "post_index_generation": 9,
+        "removed_paths": [
+          ".puppet-master/plans/roadmap.md"
+        ],
+        "removed_entries": [
+          {
+            "path": ".puppet-master/plans/roadmap.md",
+            "prior_blob_oid": "7777777777777777777777777777777777777777"
+          }
+        ],
+        "return_context": {
+          "surface_id": "source-control",
+          "route_ref": "route:source-control:plans",
+          "focus_id": "control:stop-tracking",
+          "invocation_token": "invocation:stop-tracking:002",
+          "caller_context_ref": "caller:source-control:plans",
+          "expected_caller_revision": 1,
+          "continuation_generation": 1
+        },
+        "completed_at_utc": "2026-09-27T00:00:03Z"
+      }
+    },
+    {
       "name": "preview_stop_tracking_added_then_edited",
       "definition": "stop_tracking_managed_plans_preview",
       "value": {
@@ -3150,11 +3253,11 @@
       ],
       "decision": "reviewed_tracking_removal",
       "outcome": "tracking_removal_published",
-      "consent_ref": "receipt:stop-tracking:reviewed",
+      "consent_ref": "receipt:stop-tracking:005",
       "tracking_removals": [
         {
           "path": ".puppet-master/project/plan.md",
-          "prior_blob_oid": "4444444444444444444444444444444444444444",
+          "prior_blob_oid": "3333333333333333333333333333333333333333",
           "change": "deleted"
         }
       ]
@@ -3182,11 +3285,11 @@
       ],
       "decision": "reviewed_tracking_removal",
       "outcome": "tracking_removal_published",
-      "consent_ref": "receipt:stop-tracking:reviewed",
+      "consent_ref": "receipt:stop-tracking:005",
       "tracking_removals": [
         {
           "path": ".puppet-master/project/plan.md",
-          "prior_blob_oid": "4444444444444444444444444444444444444444",
+          "prior_blob_oid": "3333333333333333333333333333333333333333",
           "change": "deleted"
         }
       ]
@@ -3432,18 +3535,65 @@
           "boundary_kind": "pr_create_or_update"
         }
       }
-    }
-  ],
-  "reviewed_tracking_removal_receipts": [
+    },
     {
-      "receipt_ref": "receipt:stop-tracking:reviewed",
-      "path": ".puppet-master/project/plan.md",
-      "prior_blob_oid": "4444444444444444444444444444444444444444",
-      "target_ref": "refs/heads/feature/package",
-      "outgoing_range": {
-        "kind": "outgoing_range",
-        "base_oid": "1111111111111111111111111111111111111111",
-        "head_oid": "5555555555555555555555555555555555555555"
+      "name": "removal_commit_missing_stop_tracking_result",
+      "boundary": "reviewed_removal_commit",
+      "expect": "tracking_removal_receipt_unresolved",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:missing"
+        }
+      }
+    },
+    {
+      "name": "removal_push_missing_stop_tracking_result",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_unresolved",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:missing"
+        }
+      }
+    },
+    {
+      "name": "removal_commit_unrelated_stop_tracking_result",
+      "boundary": "reviewed_removal_commit",
+      "expect": "tracking_removal_receipt_mismatch",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:006"
+        }
+      }
+    },
+    {
+      "name": "removal_push_unrelated_stop_tracking_result",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_mismatch",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:006"
+        }
+      }
+    },
+    {
+      "name": "removal_commit_refused_stop_tracking_result",
+      "boundary": "reviewed_removal_commit",
+      "expect": "tracking_removal_receipt_not_completed",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:004"
+        }
+      }
+    },
+    {
+      "name": "removal_push_refused_stop_tracking_result",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_not_completed",
+      "record": {
+        "patch": {
+          "consent_ref": "receipt:stop-tracking:004"
+        }
       }
     }
   ],

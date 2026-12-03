@@ -70,6 +70,12 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "removal_changes_blob": "invalid_admission_shape",
     "removal_wrong_prior_blob": "tracking_removal_receipt_mismatch",
     "removal_wrong_range": "tracking_removal_receipt_mismatch",
+    "removal_commit_missing_stop_tracking_result": "tracking_removal_receipt_unresolved",
+    "removal_push_missing_stop_tracking_result": "tracking_removal_receipt_unresolved",
+    "removal_commit_unrelated_stop_tracking_result": "tracking_removal_receipt_mismatch",
+    "removal_push_unrelated_stop_tracking_result": "tracking_removal_receipt_mismatch",
+    "removal_commit_refused_stop_tracking_result": "tracking_removal_receipt_not_completed",
+    "removal_push_refused_stop_tracking_result": "tracking_removal_receipt_not_completed",
     "forge_merge_admitted_with_carried_paths": "invalid_admission_shape",
     "forge_merge_bound_as_pr_create": "result_command_does_not_match_boundary_kind",
 }
@@ -632,12 +638,47 @@ def admission_identity_head(identity: dict[str, Any]) -> str | None:
     return identity.get("commit_oid") or identity.get("head_oid")
 
 
+def stop_tracking_result_problems(
+    result: dict[str, Any],
+    previews_by_id: dict[str, dict[str, Any]],
+) -> list[str]:
+    problems: list[str] = []
+    if result.get("outcome") != "succeeded":
+        return problems
+    removed_paths = result.get("removed_paths") or []
+    removed_entries = result.get("removed_entries") or []
+    entry_paths = [entry["path"] for entry in removed_entries]
+    if len(entry_paths) != len(set(entry_paths)) or set(entry_paths) != set(removed_paths):
+        problems.append("removed_entries paths must equal removed_paths one to one")
+    preview = previews_by_id.get(result.get("preview_ref", ""))
+    if preview is None:
+        problems.append(f"preview_ref {result.get('preview_ref')!r} does not resolve to a committed preview")
+        return problems
+    if preview.get("availability") != "available":
+        problems.append("succeeded stop-tracking result cannot bind to a refused preview")
+    if preview.get("workspace_id") != result.get("workspace_id"):
+        problems.append("stop-tracking result workspace_id differs from its bound preview")
+    expected_state = preview.get("expected_git_state") or {}
+    if expected_state.get("head_oid") != result.get("head_oid"):
+        problems.append("stop-tracking result head_oid differs from its bound preview")
+    index_generation = expected_state.get("index_generation")
+    if isinstance(index_generation, int) and result.get("post_index_generation", -1) <= index_generation:
+        problems.append("stop-tracking result post_index_generation must advance past its bound preview")
+    preview_entries = {
+        (entry["path"], entry["index_blob_oid"]) for entry in preview.get("selected_paths") or []
+    }
+    result_entries = {(entry["path"], entry["prior_blob_oid"]) for entry in removed_entries}
+    if result_entries != preview_entries:
+        problems.append("stop-tracking result removed_entries must equal the bound preview selected_paths")
+    return problems
+
+
 def admission_join_error(
     schema: dict[str, Any],
     boundary: dict[str, Any],
     result: dict[str, Any],
     records: list[dict[str, Any]],
-    removals: list[dict[str, Any]],
+    stop_tracking_results: list[dict[str, Any]],
 ) -> tuple[str | None, str | None]:
     kind = boundary["kind"]
     boundary_kind = boundary["boundary_kind"]
@@ -721,20 +762,53 @@ def admission_join_error(
         changes = record["tracking_removals"]
         if len(changes) != len(record["carried_paths"]) or {change["path"] for change in changes} != set(record["carried_paths"]):
             return "tracking_removal_paths_do_not_match_carried_paths", record_id
-        outgoing = inspected if inspected.get("kind") == "outgoing_range" else {
-            "kind": "outgoing_range", "base_oid": record.get("pinned_destination_oid"),
-            "head_oid": admission_identity_head(inspected),
+        consent_ref = record.get("consent_ref")
+        st_matches = [
+            item for item in stop_tracking_results
+            if item.get("operation_receipt_ref") == consent_ref
+        ]
+        if len(st_matches) != 1:
+            return "tracking_removal_receipt_unresolved", record_id
+        st_result = st_matches[0]
+        if st_result.get("outcome") != "succeeded":
+            return "tracking_removal_receipt_not_completed", record_id
+        result_entries = {
+            (entry["path"], entry["prior_blob_oid"])
+            for entry in st_result.get("removed_entries") or []
         }
-        for change in changes:
-            matches = [
-                removal for removal in removals
-                if removal["receipt_ref"] == record["consent_ref"]
-                and removal["path"] == change["path"]
-                and removal["prior_blob_oid"] == change["prior_blob_oid"]
-                and removal["target_ref"] == record["target_ref"]
-                and removal["outgoing_range"] == outgoing
+        result_paths = set(st_result.get("removed_paths") or [])
+        if len(result_entries) != len(result_paths) or {path for path, _ in result_entries} != result_paths:
+            return "tracking_removal_receipt_mismatch", record_id
+        record_entries = {(change["path"], change["prior_blob_oid"]) for change in changes}
+        if record_entries != result_entries:
+            return "tracking_removal_receipt_mismatch", record_id
+        st_head = st_result.get("head_oid")
+        if boundary_kind == "pm_commit":
+            if inspected.get("kind") != "candidate_commit":
+                return "tracking_removal_receipt_mismatch", record_id
+            if st_head is not None and (
+                record.get("pinned_destination_oid") != st_head
+                or inspected.get("commit_oid") == st_head
+            ):
+                return "tracking_removal_receipt_mismatch", record_id
+        elif boundary_kind == "push":
+            if inspected.get("kind") != "outgoing_range":
+                return "tracking_removal_receipt_mismatch", record_id
+            if st_head is not None and inspected.get("base_oid") != st_head:
+                return "tracking_removal_receipt_mismatch", record_id
+            commit_matches = [
+                other for other in records
+                if other.get("boundary_kind") == "pm_commit"
+                and other.get("decision") == "reviewed_tracking_removal"
+                and other.get("outcome") == "tracking_removal_published"
+                and other.get("consent_ref") == consent_ref
+                and other.get("target_ref") == record.get("target_ref")
+                and other.get("tracking_removals") == changes
+                and other.get("pinned_destination_oid") == inspected.get("base_oid")
+                and (other.get("inspected") or {}).get("kind") == "candidate_commit"
+                and (other.get("inspected") or {}).get("commit_oid") == inspected.get("head_oid")
             ]
-            if len(matches) != 1:
+            if len(commit_matches) != 1:
                 return "tracking_removal_receipt_mismatch", record_id
     return None, record_id
 
@@ -750,7 +824,12 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
     boundaries = fixtures["admission_boundaries"]
     records = fixtures["admission_records"]
     negatives = fixtures["admission_negatives"]
-    removals = fixtures["reviewed_tracking_removal_receipts"]
+    if "reviewed_tracking_removal_receipts" in fixtures:
+        problems.append("free-standing reviewed_tracking_removal_receipts list must not supply consent receipts")
+    stop_tracking_results = [
+        case["value"] for case in fixtures.get("valid", [])
+        if case.get("definition") == STOP_TRACKING_RESULT and isinstance(case.get("value"), dict)
+    ]
     boundary_map = {boundary["name"]: boundary for boundary in boundaries}
     if len(boundary_map) != len(boundaries) or set(boundary_map) != EXPECTED_ADMISSION_BOUNDARIES:
         problems.append("admission boundary inventory mismatch")
@@ -777,7 +856,7 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
         else:
             result = boundary["value"]
         receipt_values[name] = result
-        error, record_id = admission_join_error(schema, boundary, result, records, removals)
+        error, record_id = admission_join_error(schema, boundary, result, records, stop_tracking_results)
         if error is not None:
             problems.append(f"admission/{name}: {error}")
         if record_id is not None:
@@ -792,7 +871,7 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
         ]
         mutated_boundary = apply_case(boundary_map[name], case.get("boundary_patch") or {})
         mutated_result = apply_case(receipt_values[name], case.get("receipt") or {})
-        error, _ = admission_join_error(schema, mutated_boundary, mutated_result, mutated_records, removals)
+        error, _ = admission_join_error(schema, mutated_boundary, mutated_result, mutated_records, stop_tracking_results)
         if error != case["expect"]:
             problems.append(f"admission/{case['name']}: {error!r} != {case['expect']!r}")
     report["counts"].update(admission_records=len(records), admission_boundaries=len(boundaries), admission_negatives=len(negatives))
@@ -839,6 +918,13 @@ def run_checks() -> dict[str, Any]:
 
     problems.extend(check_neutral_family_separation())
 
+    stop_tracking_previews_by_id = {
+        case["value"]["preview_id"]: case["value"]
+        for case in valid
+        if case.get("definition") == STOP_TRACKING_PREVIEW
+        and isinstance(case.get("value"), dict)
+        and isinstance(case["value"].get("preview_id"), str)
+    }
     request_commands: set[str] = set()
     for case in valid:
         name = case.get("name", "<unnamed>")
@@ -853,6 +939,9 @@ def run_checks() -> dict[str, Any]:
         if isinstance(value, dict):
             if definition != STOP_TRACKING_PREVIEW or not schema_messages:
                 for problem in semantic_problems(definition, value):
+                    problems.append(f"valid/{name}: semantic: {problem}")
+            if definition == STOP_TRACKING_RESULT and not schema_messages:
+                for problem in stop_tracking_result_problems(value, stop_tracking_previews_by_id):
                     problems.append(f"valid/{name}: semantic: {problem}")
             if definition == "git_command_request" and isinstance(value.get("scope"), dict):
                 command = value["scope"].get("command_id")
