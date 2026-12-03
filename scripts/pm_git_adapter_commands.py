@@ -78,6 +78,19 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "removal_push_refused_stop_tracking_result": "tracking_removal_receipt_not_completed",
     "forge_merge_admitted_with_carried_paths": "invalid_admission_shape",
     "forge_merge_bound_as_pr_create": "result_command_does_not_match_boundary_kind",
+    "assistant_merge_foreign_field": "invalid_boundary_result_shape",
+    "worktree_merge_foreign_field": "invalid_boundary_result_shape",
+    "assistant_pr_foreign_field": "invalid_boundary_result_shape",
+    "standalone_push_missing_required_property": "invalid_boundary_result_shape",
+    "assistant_merge_unresolved_merge_ref": "referenced_record_unresolved",
+    "worktree_merge_unresolved_receipt_ref": "referenced_record_unresolved",
+    "assistant_pr_unresolved_receipt_ref": "referenced_record_unresolved",
+    "worktree_merge_denied_receipt_with_admitted_record": "result_status_conflicts_with_admission",
+    "assistant_merge_failed_payload_with_admitted_record": "result_status_conflicts_with_admission",
+    "assistant_pr_failed_receipt_with_admitted_record": "result_status_conflicts_with_admission",
+    "assistant_auto_push_and_pr_same_record": "shared_admission_record_across_boundaries",
+    "assistant_pr_bound_as_push_rejected": "invalid_admission_shape",
+    "forge_merge_wrong_expected_head": "forge_merge_expected_head_mismatch",
 }
 COMMAND_BOUNDARY_KINDS = {
     "cmd.forge.review.create": {"pr_create_or_update"},
@@ -85,6 +98,25 @@ COMMAND_BOUNDARY_KINDS = {
     "cmd.source_control.remote.sync": {"remote_sync"},
     "cmd.source_control.remote.publish": {"push"},
 }
+KNOWN_BOUNDARY_RESULT_KINDS = {
+    FINALIZATION_RECEIPT,
+    PROMOTION_RECEIPT,
+    "source_control_operation_receipt",
+    "ChatWorktreeMergeResultV1",
+    "ChatWorktreePrResultV1",
+    "WorktreeMergeResultV1",
+    "source_control_command_result_v2",
+    "GitRemotePublicationResultV2",
+    "forge_command_result",
+}
+ASSISTANT_MERGE_STRATEGIES = {
+    "assistant_squash": "squash",
+    "assistant_merge_commit": "merge",
+    "assistant_rebase_ff": "rebase",
+}
+COMPLETED_RESULT_STATUSES = {"promoted", "complete", "completed", "finalized", "merged", "succeeded"}
+DENIED_RESULT_STATUSES = {"blocked", "refused", "unsupported", "failed_before_effect", "failed", "rejected", "cancelled"}
+_ADMISSION_VALIDATORS_CACHE: dict[str, Any] | None = None
 
 COMMANDS = (
     "cmd.git.stage",
@@ -618,24 +650,224 @@ def check_neutral_family_separation() -> list[str]:
     return problems
 
 
-def admission_result_identity(kind: str, result: dict[str, Any]) -> str:
-    if kind in HANDOFF_RECEIPTS or kind == "git_commit_dispatch_receipt":
-        return result["receipt_id"]
-    if kind in {"GitRemotePublicationResultV2", "source_control_command_result_v2", "forge_command_result"}:
-        return result["operation_id"]
-    return result["receipt_ref"]
+def _build_admission_validators(schema: dict[str, Any]) -> dict[str, Any]:
+    global _ADMISSION_VALIDATORS_CACHE
+    if _ADMISSION_VALIDATORS_CACHE is not None:
+        return _ADMISSION_VALIDATORS_CACHE
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    plans = ROOT / "Plans"
+    schema_files = [
+        "automation_authority_contracts.schema.json",
+        "shared_integration_runtime.schema.json",
+        "source_control_contracts.schema.json",
+        "forge_integration_contracts.schema.json",
+        "cross_project_access_contracts.schema.json",
+        "ui_command_response.schema.json",
+        "full_thread_runtime_contracts.schema.json",
+        "shared_runtime_command_contracts.schema.json",
+        "application_workflow_contracts.schema.json",
+        "project_system_contracts.schema.json",
+        "settings_system_contracts.schema.json",
+        "shared_integration_runtime_expansion_contracts.schema.json",
+        "dch_event_payloads/chat_thread_worktree_merged.schema.json",
+        "dch_event_payloads/chat_thread_worktree_merge_failed.schema.json",
+        "dch_event_payloads/chat_thread_worktree_pr_created.schema.json",
+        "dch_event_payloads/chat_thread_worktree_pr_failed.schema.json",
+    ]
+    loaded: dict[str, dict[str, Any]] = {"git_adapter_command_contracts.schema.json": schema}
+    resources: list[tuple[str, Resource[Any]]] = []
+    for rel in schema_files:
+        file_path = plans / rel
+        if file_path.is_file():
+            loaded[rel] = load_json(file_path)
+    for rel, contents in loaded.items():
+        resource = Resource.from_contents(contents)
+        schema_id = contents.get("$id")
+        if isinstance(schema_id, str) and schema_id:
+            resources.append((schema_id, resource))
+        resources.append((f"https://puppetmaster.local/Plans/{rel}", resource))
+    registry = Registry().with_resources(resources)
+
+    def make_def_validator(rel: str, def_name: str | None) -> Draft202012Validator:
+        doc = loaded[rel]
+        if def_name is None:
+            return Draft202012Validator(doc, registry=registry)
+        wrapper = {
+            "$schema": doc.get("$schema", "https://json-schema.org/draft/2020-12/schema"),
+            "$defs": doc.get("$defs", {}),
+            "$ref": f"#/$defs/{def_name}",
+        }
+        return Draft202012Validator(wrapper, registry=registry)
+
+    _ADMISSION_VALIDATORS_CACHE = {
+        "GitRemotePublicationResultV2": make_def_validator("git_adapter_command_contracts.schema.json", "GitRemotePublicationResultV2"),
+        "source_control_command_result_v2": make_def_validator("source_control_contracts.schema.json", "source_control_command_result_v2"),
+        "source_control_operation_receipt": make_def_validator("source_control_contracts.schema.json", "operation_receipt"),
+        "forge_command_result": make_def_validator("forge_integration_contracts.schema.json", "command_result_v2"),
+        "forge_command_request": make_def_validator("forge_integration_contracts.schema.json", "command_request"),
+        "forge_review_revision": make_def_validator("forge_integration_contracts.schema.json", "review_revision"),
+        "ui_command_response": make_def_validator("ui_command_response.schema.json", None),
+        "chat_thread_worktree_merged": make_def_validator("dch_event_payloads/chat_thread_worktree_merged.schema.json", None),
+        "chat_thread_worktree_merge_failed": make_def_validator("dch_event_payloads/chat_thread_worktree_merge_failed.schema.json", None),
+        "chat_thread_worktree_pr_created": make_def_validator("dch_event_payloads/chat_thread_worktree_pr_created.schema.json", None),
+        "chat_thread_worktree_pr_failed": make_def_validator("dch_event_payloads/chat_thread_worktree_pr_failed.schema.json", None),
+        "plans_to_code_handoff": Draft202012Validator(load_json(plans / "plans_to_code_handoff.schema.json")),
+    }
+    return _ADMISSION_VALIDATORS_CACHE
 
 
-def admission_result_status(kind: str, result: dict[str, Any]) -> str:
-    if kind == FINALIZATION_RECEIPT:
-        return result["final_status"]
+def _is_non_empty_str(value: Any) -> bool:
+    return isinstance(value, str) and len(value) > 0
+
+
+def admission_result_shape_valid(kind: str, result: Any, validators: dict[str, Any]) -> bool:
+    if not isinstance(result, dict):
+        return False
+    if kind in HANDOFF_RECEIPTS:
+        envelope = {"schema_id": "pm.plans_to_code_handoff.v1", "artifact_kind": kind, "payload": result}
+        return bool(validators["plans_to_code_handoff"].is_valid(envelope))
+    if kind in {"GitRemotePublicationResultV2", "source_control_command_result_v2", "forge_command_result", "source_control_operation_receipt"}:
+        return bool(validators[kind].is_valid(result))
     if kind == "ChatWorktreeMergeResultV1":
-        return "merged" if result.get("result_commit_sha") else result["status"]
-    return result.get("status") or result["outcome"]
+        return set(result.keys()) == {"merge_ref", "receipt_ref"} and _is_non_empty_str(result.get("merge_ref")) and _is_non_empty_str(result.get("receipt_ref"))
+    if kind == "ChatWorktreePrResultV1":
+        keys = set(result.keys())
+        return {"receipt_ref"} <= keys <= {"receipt_ref", "pr_ref"} and all(_is_non_empty_str(result.get(k)) for k in keys)
+    if kind == "WorktreeMergeResultV1":
+        return set(result.keys()) == {"receipt_ref"} and _is_non_empty_str(result.get("receipt_ref"))
+    return False
 
 
-def admission_identity_head(identity: dict[str, Any]) -> str | None:
+def admission_result_identity(kind: str, result: dict[str, Any]) -> str | None:
+    if kind in HANDOFF_RECEIPTS or kind == "source_control_operation_receipt":
+        val = result.get("receipt_id")
+    elif kind in {"GitRemotePublicationResultV2", "source_control_command_result_v2", "forge_command_result"}:
+        val = result.get("operation_id")
+    elif kind in {"ChatWorktreeMergeResultV1", "ChatWorktreePrResultV1", "WorktreeMergeResultV1"}:
+        val = result.get("receipt_ref")
+    else:
+        return None
+    return val if _is_non_empty_str(val) else None
+
+
+def admission_identity_head(identity: Any) -> str | None:
+    if not isinstance(identity, dict):
+        return None
     return identity.get("commit_oid") or identity.get("head_oid")
+
+
+def _ui_response_status(response: dict[str, Any]) -> str | None:
+    if response.get("ack_status") == "rejected":
+        return "rejected"
+    val = response.get("result_status")
+    return val if isinstance(val, str) else None
+
+
+def _resolve_boundary_facts(
+    kind: str,
+    boundary_kind: str,
+    result: dict[str, Any],
+    referenced: dict[str, dict[str, Any]],
+    validators: dict[str, Any],
+) -> tuple[str | None, str | None, str | None, str | None, bool]:
+    if kind == FINALIZATION_RECEIPT:
+        ctx = result.get("source_control_context")
+        commit = ctx.get("head_commit_oid") if isinstance(ctx, dict) else None
+        return None, result.get("final_status"), result.get("branch_ref"), commit, True
+    if kind == PROMOTION_RECEIPT:
+        ctx = result.get("source_control_context")
+        commit = ctx.get("head_commit_oid") if isinstance(ctx, dict) else None
+        return None, result.get("status"), result.get("destination_ref"), commit, True
+    if kind == "GitRemotePublicationResultV2":
+        return None, result.get("outcome"), None, None, False
+    if kind == "source_control_command_result_v2":
+        return None, result.get("status"), None, None, False
+    if kind == "forge_command_result":
+        return None, result.get("outcome"), None, None, False
+    if kind == "source_control_operation_receipt":
+        status = result.get("outcome")
+        after = result.get("after_revision")
+        target = after.get("ref_name") if isinstance(after, dict) else None
+        commit = after.get("commit_oid") if isinstance(after, dict) else None
+        return None, status, target, commit, status == "succeeded"
+    if kind == "WorktreeMergeResultV1":
+        entry = referenced.get(result["receipt_ref"])
+        if not isinstance(entry, dict):
+            return "referenced_record_unresolved", None, None, None, False
+        if entry.get("owner_kind") != "source_control_operation_receipt":
+            return "invalid_referenced_record_shape", None, None, None, False
+        op_receipt = entry.get("value")
+        if not isinstance(op_receipt, dict) or not validators["source_control_operation_receipt"].is_valid(op_receipt):
+            return "invalid_referenced_record_shape", None, None, None, False
+        if op_receipt.get("receipt_id") != result["receipt_ref"]:
+            return "referenced_record_identity_mismatch", None, None, None, False
+        status = op_receipt.get("outcome")
+        after = op_receipt.get("after_revision")
+        target = after.get("ref_name") if isinstance(after, dict) else None
+        commit = after.get("commit_oid") if isinstance(after, dict) else None
+        return None, status, target, commit, status == "succeeded"
+    if kind == "ChatWorktreeMergeResultV1":
+        receipt_entry = referenced.get(result["receipt_ref"])
+        merge_entry = referenced.get(result["merge_ref"])
+        if not isinstance(receipt_entry, dict) or not isinstance(merge_entry, dict):
+            return "referenced_record_unresolved", None, None, None, False
+        if receipt_entry.get("owner_kind") != "ui_command_response":
+            return "invalid_referenced_record_shape", None, None, None, False
+        receipt_val = receipt_entry.get("value")
+        if not isinstance(receipt_val, dict) or not validators["ui_command_response"].is_valid(receipt_val):
+            return "invalid_referenced_record_shape", None, None, None, False
+        if receipt_val.get("command_id") != "cmd.chat.worktree.merge" or receipt_val.get("receipt_ref") != result["receipt_ref"]:
+            return "referenced_record_identity_mismatch", None, None, None, False
+        merge_kind = merge_entry.get("owner_kind")
+        if merge_kind not in {"chat_thread_worktree_merged", "chat_thread_worktree_merge_failed"}:
+            return "invalid_referenced_record_shape", None, None, None, False
+        merge_val = merge_entry.get("value")
+        if not isinstance(merge_val, dict) or not validators[merge_kind].is_valid(merge_val):
+            return "invalid_referenced_record_shape", None, None, None, False
+        expected_strategy = ASSISTANT_MERGE_STRATEGIES.get(boundary_kind)
+        if expected_strategy is not None and merge_val.get("strategy") != expected_strategy:
+            return "referenced_record_identity_mismatch", None, None, None, False
+        receipt_status = _ui_response_status(receipt_val)
+        merge_status = "merged" if merge_kind == "chat_thread_worktree_merged" else "failed"
+        target_branch = merge_val.get("target_branch")
+        target = f"refs/heads/{target_branch}" if _is_non_empty_str(target_branch) else None
+        if merge_status == "failed" or receipt_status in DENIED_RESULT_STATUSES:
+            return None, "failed", target, None, False
+        commit = merge_val.get("result_commit_sha")
+        return None, "merged", target, commit, True
+    if kind == "ChatWorktreePrResultV1":
+        receipt_entry = referenced.get(result["receipt_ref"])
+        if not isinstance(receipt_entry, dict):
+            return "referenced_record_unresolved", None, None, None, False
+        if receipt_entry.get("owner_kind") != "ui_command_response":
+            return "invalid_referenced_record_shape", None, None, None, False
+        receipt_val = receipt_entry.get("value")
+        if not isinstance(receipt_val, dict) or not validators["ui_command_response"].is_valid(receipt_val):
+            return "invalid_referenced_record_shape", None, None, None, False
+        if receipt_val.get("command_id") != "cmd.chat.worktree.pr" or receipt_val.get("receipt_ref") != result["receipt_ref"]:
+            return "referenced_record_identity_mismatch", None, None, None, False
+        receipt_status = _ui_response_status(receipt_val)
+        target: str | None = None
+        if "pr_ref" in result:
+            pr_entry = referenced.get(result["pr_ref"])
+            if not isinstance(pr_entry, dict):
+                return "referenced_record_unresolved", None, None, None, False
+            pr_kind = pr_entry.get("owner_kind")
+            if pr_kind not in {"chat_thread_worktree_pr_created", "chat_thread_worktree_pr_failed"}:
+                return "invalid_referenced_record_shape", None, None, None, False
+            pr_val = pr_entry.get("value")
+            if not isinstance(pr_val, dict) or not validators[pr_kind].is_valid(pr_val):
+                return "invalid_referenced_record_shape", None, None, None, False
+            if pr_kind == "chat_thread_worktree_pr_failed":
+                return None, "failed", None, None, False
+            if receipt_status in DENIED_RESULT_STATUSES:
+                return "result_status_conflicts_with_admission", None, None, None, False
+            target_branch = pr_val.get("target_branch")
+            target = f"refs/heads/{target_branch}" if _is_non_empty_str(target_branch) else None
+        return None, receipt_status, target, None, False
+    return "unknown_boundary_result_kind", None, None, None, False
 
 
 def stop_tracking_result_problems(
@@ -679,19 +911,39 @@ def admission_join_error(
     result: dict[str, Any],
     records: list[dict[str, Any]],
     stop_tracking_results: list[dict[str, Any]],
+    referenced_records: dict[str, dict[str, Any]] | None = None,
+    validators: dict[str, Any] | None = None,
 ) -> tuple[str | None, str | None]:
-    kind = boundary["kind"]
-    boundary_kind = boundary["boundary_kind"]
-    identity = {"kind": kind, "id": admission_result_identity(kind, result)}
+    if not isinstance(boundary, dict) or not isinstance(result, dict):
+        return "invalid_boundary_result_shape", None
+    kind = boundary.get("kind")
+    boundary_kind = boundary.get("boundary_kind")
+    if not isinstance(kind, str) or kind not in KNOWN_BOUNDARY_RESULT_KINDS:
+        return "unknown_boundary_result_kind", None
+    if not isinstance(boundary_kind, str):
+        return "invalid_admission_shape", None
+    active_validators = validators if validators is not None else _build_admission_validators(schema)
+    if not admission_result_shape_valid(kind, result, active_validators):
+        return "invalid_boundary_result_shape", None
+    result_id = admission_result_identity(kind, result)
+    if result_id is None:
+        return "invalid_boundary_result_shape", None
+    identity = {"kind": kind, "id": result_id}
     bound = [
         record for record in records
-        if record["boundary_result"] == identity and record["boundary_kind"] == boundary_kind
+        if isinstance(record, dict)
+        and record.get("boundary_result") == identity
+        and record.get("boundary_kind") == boundary_kind
     ]
-    references = [ref for ref in result.get("evidence_refs", []) if ref.startswith(ADMISSION_REF_PREFIX)]
-    status = admission_result_status(kind, result)
-    if (kind == FINALIZATION_RECEIPT and status == "skipped") or (
-        kind == PROMOTION_RECEIPT and result["promotion_type"] == "not_applicable"
-    ):
+    raw_refs = result.get("evidence_refs")
+    references = [ref for ref in (raw_refs if isinstance(raw_refs, list) else []) if isinstance(ref, str) and ref.startswith(ADMISSION_REF_PREFIX)]
+    referenced = referenced_records if isinstance(referenced_records, dict) else {}
+    resolve_err, status, target, commit, expects_commit = _resolve_boundary_facts(
+        kind, boundary_kind, result, referenced, active_validators
+    )
+    if resolve_err is None and ((kind == FINALIZATION_RECEIPT and status == "skipped") or (
+        kind == PROMOTION_RECEIPT and result.get("promotion_type") == "not_applicable"
+    )):
         return ("unexpected_admission_for_unattempted_boundary" if references or bound else None), None
     if kind in HANDOFF_RECEIPTS:
         if len(references) != 1:
@@ -700,7 +952,7 @@ def admission_join_error(
         if not re.fullmatch(ref_pattern, references[0]):
             return "invalid_admission_ref", None
         record_id = references[0].removeprefix(ADMISSION_REF_PREFIX)
-        matches = [record for record in records if record["record_id"] == record_id]
+        matches = [record for record in records if isinstance(record, dict) and record.get("record_id") == record_id]
         if len(matches) != 1:
             return "admission_ref_unresolved", None
         if matches[0] not in bound:
@@ -708,54 +960,85 @@ def admission_join_error(
     if len(bound) != 1:
         return "admission_result_binding_count", None
     record = bound[0]
-    record_id = record["record_id"]
+    record_id = record.get("record_id")
+    if not isinstance(record_id, str):
+        return "invalid_admission_shape", None
     if subschema_errors(schema, ADMISSION_RECORD, record):
         return "invalid_admission_shape", record_id
     command_id = result.get("command_id")
     if command_id in COMMAND_BOUNDARY_KINDS and boundary_kind not in COMMAND_BOUNDARY_KINDS[command_id]:
         return "result_command_does_not_match_boundary_kind", record_id
+    if resolve_err is not None:
+        return resolve_err, record_id
+    if not isinstance(status, str):
+        return "invalid_boundary_result_shape", record_id
     if not set(record["carried_paths"]).issubset(record["managed_paths_inspected"]):
         return "carried_path_outside_inspection", record_id
     if "packaged_path_inspection" in boundary:
-        projection = boundary["packaged_path_inspection"]
-        logical_paths = projection["managed_logical_paths"]
-        docsets = tuple(f"{path}.docset/" for path in logical_paths if Path(path).suffix in {".md", ".txt"})
-        carried = {path for path in projection["changed_paths"] if path in logical_paths or path.startswith(docsets)}
+        projection = boundary.get("packaged_path_inspection")
+        if not isinstance(projection, dict):
+            return "packaged_paths_do_not_match_carried_paths", record_id
+        logical_paths = projection.get("managed_logical_paths")
+        changed_paths = projection.get("changed_paths")
+        if not isinstance(logical_paths, list) or not isinstance(changed_paths, list):
+            return "packaged_paths_do_not_match_carried_paths", record_id
+        docsets = tuple(f"{path}.docset/" for path in logical_paths if isinstance(path, str) and Path(path).suffix in {".md", ".txt"})
+        carried = {path for path in changed_paths if isinstance(path, str) and (path in logical_paths or path.startswith(docsets))}
         if carried != set(record["carried_paths"]):
             return "packaged_paths_do_not_match_carried_paths", record_id
-    target = result.get("destination_ref") if kind == PROMOTION_RECEIPT else result.get("target_ref")
-    if kind == FINALIZATION_RECEIPT:
-        target = result["branch_ref"]
     if target is not None and record["target_ref"] != target:
         return "result_target_does_not_match_admission", record_id
-    inspected = record.get("inspected", {})
-    if inspected.get("kind") == "outgoing_range" and inspected["base_oid"] != record.get("pinned_destination_oid", inspected["base_oid"]):
+    inspected = record.get("inspected") or {}
+    if inspected.get("kind") == "outgoing_range" and inspected.get("base_oid") != record.get("pinned_destination_oid", inspected.get("base_oid")):
         return "range_base_does_not_match_destination_pin", record_id
 
     outcome = record["outcome"]
-    completed = status in {"promoted", "complete", "completed", "finalized", "merged", "succeeded"}
+    completed = status in COMPLETED_RESULT_STATUSES
     denies_effect = outcome in {"blocked", "refused", "refused_before_inspection"}
-    if (completed and denies_effect) or (status in {"blocked", "refused", "unsupported", "failed_before_effect", "failed", "rejected", "cancelled"} and not denies_effect):
+    if (completed and denies_effect) or (status in DENIED_RESULT_STATUSES and not denies_effect):
         return "result_status_conflicts_with_admission", record_id
+    if boundary_kind == "forge_review_merge" and not denies_effect:
+        req_ref = boundary.get("forge_merge_request_ref")
+        req_entry = referenced.get(req_ref) if isinstance(req_ref, str) else None
+        if not isinstance(req_entry, dict) or req_entry.get("owner_kind") != "forge_command_request":
+            return "forge_merge_expected_head_mismatch", record_id
+        req_val = req_entry.get("value")
+        if not isinstance(req_val, dict) or not active_validators["forge_command_request"].is_valid(req_val):
+            return "forge_merge_expected_head_mismatch", record_id
+        if req_val.get("command_id") != "cmd.forge.review.merge":
+            return "forge_merge_expected_head_mismatch", record_id
+        rev_ref = (req_val.get("target") or {}).get("review_revision_ref")
+        rev_entry = referenced.get(rev_ref) if isinstance(rev_ref, str) else None
+        if not isinstance(rev_entry, dict) or rev_entry.get("owner_kind") != "forge_review_revision":
+            return "forge_merge_expected_head_mismatch", record_id
+        rev_val = rev_entry.get("value")
+        if not isinstance(rev_val, dict) or not active_validators["forge_review_revision"].is_valid(rev_val):
+            return "forge_merge_expected_head_mismatch", record_id
+        expected_rev = (req_val.get("confirmation") or {}).get("expected_revision_ref")
+        rev_head = rev_val.get("head_revision")
+        rev_base = rev_val.get("base_revision")
+        if (
+            not isinstance(expected_rev, str)
+            or not isinstance(rev_head, str)
+            or not isinstance(rev_base, str)
+            or expected_rev != rev_head
+            or rev_head.removeprefix("git-oid:") != inspected.get("head_oid")
+            or rev_base.removeprefix("git-oid:") != inspected.get("base_oid")
+        ):
+            return "forge_merge_expected_head_mismatch", record_id
     effective_identity = inspected
     if outcome == "recovered":
         effective_identity = record["recovered"]
         before_head = admission_identity_head(inspected)
         if effective_identity == inspected or (before_head is not None and admission_identity_head(effective_identity) == before_head):
             return "recovery_retains_inspected_identity", record_id
-        if effective_identity.get("kind") == "outgoing_range" and effective_identity["base_oid"] != inspected["base_oid"]:
+        if effective_identity.get("kind") == "outgoing_range" and effective_identity.get("base_oid") != inspected.get("base_oid"):
             return "recovered_range_changes_destination_pin", record_id
     if completed:
         expected_commit = admission_identity_head(effective_identity)
         if kind == FINALIZATION_RECEIPT:
-            if expected_commit and result["commit_ref"] != f"oid:{expected_commit}":
+            if expected_commit and result.get("commit_ref") != f"oid:{expected_commit}":
                 return "result_commit_does_not_match_admission", record_id
-            commit = result["source_control_context"].get("head_commit_oid")
-        elif kind == PROMOTION_RECEIPT:
-            commit = result["source_control_context"].get("head_commit_oid")
-        else:
-            commit = result.get("result_commit_sha", result.get("commit_oid"))
-        expects_commit = kind in HANDOFF_RECEIPTS or "result_commit_sha" in result or "commit_oid" in result
         if expected_commit and expects_commit and (commit or "").removeprefix("oid:") != expected_commit:
             return "result_commit_does_not_match_admission", record_id
     if record["decision"] == "reviewed_tracking_removal":
@@ -765,7 +1048,7 @@ def admission_join_error(
         consent_ref = record.get("consent_ref")
         st_matches = [
             item for item in stop_tracking_results
-            if item.get("operation_receipt_ref") == consent_ref
+            if isinstance(item, dict) and item.get("operation_receipt_ref") == consent_ref
         ]
         if len(st_matches) != 1:
             return "tracking_removal_receipt_unresolved", record_id
@@ -775,6 +1058,7 @@ def admission_join_error(
         result_entries = {
             (entry["path"], entry["prior_blob_oid"])
             for entry in st_result.get("removed_entries") or []
+            if isinstance(entry, dict) and "path" in entry and "prior_blob_oid" in entry
         }
         result_paths = set(st_result.get("removed_paths") or [])
         if len(result_entries) != len(result_paths) or {path for path, _ in result_entries} != result_paths:
@@ -791,6 +1075,10 @@ def admission_join_error(
                 or inspected.get("commit_oid") == st_head
             ):
                 return "tracking_removal_receipt_mismatch", record_id
+            if kind == "source_control_operation_receipt" and st_head is not None:
+                before_rev = result.get("before_revision")
+                if not isinstance(before_rev, dict) or before_rev.get("commit_oid") != st_head:
+                    return "tracking_removal_receipt_mismatch", record_id
         elif boundary_kind == "push":
             if inspected.get("kind") != "outgoing_range":
                 return "tracking_removal_receipt_mismatch", record_id
@@ -798,7 +1086,8 @@ def admission_join_error(
                 return "tracking_removal_receipt_mismatch", record_id
             commit_matches = [
                 other for other in records
-                if other.get("boundary_kind") == "pm_commit"
+                if isinstance(other, dict)
+                and other.get("boundary_kind") == "pm_commit"
                 and other.get("decision") == "reviewed_tracking_removal"
                 and other.get("outcome") == "tracking_removal_published"
                 and other.get("consent_ref") == consent_ref
@@ -813,23 +1102,66 @@ def admission_join_error(
     return None, record_id
 
 
-def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], report: dict[str, Any]) -> None:
-    from jsonschema import Draft202012Validator
+def admission_pair_error(
+    schema: dict[str, Any],
+    first_boundary: dict[str, Any],
+    first_result: dict[str, Any],
+    second_boundary: dict[str, Any],
+    second_result: dict[str, Any],
+    records: list[dict[str, Any]],
+    stop_tracking_results: list[dict[str, Any]],
+    referenced_records: dict[str, dict[str, Any]] | None = None,
+    validators: dict[str, Any] | None = None,
+) -> str | None:
+    err1, rec1 = admission_join_error(
+        schema, first_boundary, first_result, records, stop_tracking_results, referenced_records, validators
+    )
+    if err1 is not None:
+        return err1
+    err2, rec2 = admission_join_error(
+        schema, second_boundary, second_result, records, stop_tracking_results, referenced_records, validators
+    )
+    if err2 is not None:
+        return err2
+    if rec1 is not None and rec1 == rec2:
+        return "shared_admission_record_across_boundaries"
+    return None
 
+
+def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], report: dict[str, Any]) -> None:
     problems = report["problems"]
     plans = ROOT / "Plans"
     handoff = load_json(plans / "goal_handoff_contract_fixtures.json")["w096_handoff_receipts"]
     handoff_values = {case["name"]: case for case in handoff}
-    handoff_validator = Draft202012Validator(load_json(plans / "plans_to_code_handoff.schema.json"))
+    validators = _build_admission_validators(schema)
     boundaries = fixtures["admission_boundaries"]
     records = fixtures["admission_records"]
     negatives = fixtures["admission_negatives"]
+    referenced_list = fixtures.get("admission_referenced_records", [])
     if "reviewed_tracking_removal_receipts" in fixtures:
         problems.append("free-standing reviewed_tracking_removal_receipts list must not supply consent receipts")
+    referenced_map: dict[str, dict[str, Any]] = {}
+    for entry in referenced_list:
+        ref = entry.get("ref")
+        owner_kind = entry.get("owner_kind")
+        value = entry.get("value")
+        if not _is_non_empty_str(ref) or ref in referenced_map:
+            problems.append(f"admission referenced record duplicate or invalid ref: {ref!r}")
+            continue
+        if owner_kind not in validators:
+            problems.append(f"admission referenced record {ref}: unknown owner_kind {owner_kind!r}")
+            continue
+        if not validators[owner_kind].is_valid(value):
+            problems.append(f"admission referenced record {ref}: invalid {owner_kind} shape")
+            continue
+        referenced_map[ref] = entry
     stop_tracking_results = [
         case["value"] for case in fixtures.get("valid", [])
         if case.get("definition") == STOP_TRACKING_RESULT and isinstance(case.get("value"), dict)
     ]
+    st_receipt_refs = [item.get("operation_receipt_ref") for item in stop_tracking_results]
+    if len(st_receipt_refs) != len(set(st_receipt_refs)):
+        problems.append("duplicate stop-tracking operation_receipt_ref in valid fixtures")
     boundary_map = {boundary["name"]: boundary for boundary in boundaries}
     if len(boundary_map) != len(boundaries) or set(boundary_map) != EXPECTED_ADMISSION_BOUNDARIES:
         problems.append("admission boundary inventory mismatch")
@@ -850,13 +1182,14 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
         if kind in HANDOFF_RECEIPTS:
             case = handoff_values[boundary["handoff_fixture"]]
             result = case["value"]
-            envelope = {"schema_id": "pm.plans_to_code_handoff.v1", "artifact_kind": kind, "payload": result}
-            if case["definition"] != kind or not handoff_validator.is_valid(envelope):
+            if case["definition"] != kind or not admission_result_shape_valid(kind, result, validators):
                 problems.append(f"admission/{name}: invalid handoff receipt")
         else:
             result = boundary["value"]
         receipt_values[name] = result
-        error, record_id = admission_join_error(schema, boundary, result, records, stop_tracking_results)
+        error, record_id = admission_join_error(
+            schema, boundary, result, records, stop_tracking_results, referenced_map, validators
+        )
         if error is not None:
             problems.append(f"admission/{name}: {error}")
         if record_id is not None:
@@ -871,10 +1204,44 @@ def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], r
         ]
         mutated_boundary = apply_case(boundary_map[name], case.get("boundary_patch") or {})
         mutated_result = apply_case(receipt_values[name], case.get("receipt") or {})
-        error, _ = admission_join_error(schema, mutated_boundary, mutated_result, mutated_records, stop_tracking_results)
+        mutated_referenced = referenced_map
+        if "referenced_record" in case:
+            ref_spec = case["referenced_record"]
+            target_ref = ref_spec["ref"]
+            mutated_referenced = dict(referenced_map)
+            mutated_referenced[target_ref] = {
+                "ref": target_ref,
+                "owner_kind": referenced_map[target_ref]["owner_kind"],
+                "value": apply_case(referenced_map[target_ref]["value"], ref_spec),
+            }
+        if "pair_boundary" in case:
+            pair_name = case["pair_boundary"]
+            pair_boundary = apply_case(boundary_map[pair_name], case.get("pair_boundary_patch") or {})
+            pair_source = case.get("pair_receipt_from_boundary", pair_name)
+            pair_result = apply_case(receipt_values[pair_source], case.get("pair_receipt") or {})
+            error = admission_pair_error(
+                schema,
+                mutated_boundary,
+                mutated_result,
+                pair_boundary,
+                pair_result,
+                mutated_records,
+                stop_tracking_results,
+                mutated_referenced,
+                validators,
+            )
+        else:
+            error, _ = admission_join_error(
+                schema, mutated_boundary, mutated_result, mutated_records, stop_tracking_results, mutated_referenced, validators
+            )
         if error != case["expect"]:
             problems.append(f"admission/{case['name']}: {error!r} != {case['expect']!r}")
-    report["counts"].update(admission_records=len(records), admission_boundaries=len(boundaries), admission_negatives=len(negatives))
+    report["counts"].update(
+        admission_records=len(records),
+        admission_boundaries=len(boundaries),
+        admission_referenced_records=len(referenced_map),
+        admission_negatives=len(negatives),
+    )
 
 
 def run_checks() -> dict[str, Any]:

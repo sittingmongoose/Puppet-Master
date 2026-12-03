@@ -2342,7 +2342,7 @@
               "enum": [
                 "source_control_finalization_receipt",
                 "merge_or_promotion_receipt",
-                "git_commit_dispatch_receipt",
+                "source_control_operation_receipt",
                 "ChatWorktreeMergeResultV1",
                 "ChatWorktreePrResultV1",
                 "WorktreeMergeResultV1",
@@ -2815,7 +2815,7 @@
                 ],
                 "properties": {
                   "kind": {
-                    "const": "git_commit_dispatch_receipt"
+                    "const": "source_control_operation_receipt"
                   }
                 }
               }
@@ -2877,7 +2877,6 @@
             "properties": {
               "boundary_kind": {
                 "enum": [
-                  "push",
                   "pr_create_or_update"
                 ]
               }
