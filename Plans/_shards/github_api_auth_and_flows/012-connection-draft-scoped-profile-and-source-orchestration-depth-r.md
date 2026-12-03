@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_API_Auth_and_Flows.md`
 
-Source lines: L1020-L1310
+Source lines: L1020-L1320
 
-Source SHA256: `fd52a7262fec3af2cb9c01bc9c9e37eb643c4a1d146bd05617d04107cdd8c5e5`
+Source SHA256: `31fcf1ebc61f40f5938e0e62450b10a5339aedf9a5bf6d6027acfd8f11459cf0`
 
 ---
 
@@ -137,12 +137,14 @@ status: accepted
 owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.authenticated prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2145 registers `auth.github.authenticated@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass. Emission remains gated by exact registration, assigned retention, required producer adoption and native/runtime enablement.
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -154,7 +156,7 @@ implementation_surfaces: [Plans/GitHub_API_Auth_and_Flows.md, Plans/dg6b_event_c
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `auth.github.authenticated` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `auth.github.authenticated` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `auth.github.authenticated` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This family was prepared without admission. `auth.github.authenticated` remains non-emitting pending required producer adoption and native/runtime enablement.
 
 Producer: **github_api OAuth token-success handler**. Pending auth reaches authenticated only after the OS credential store confirms the token write; no token is copied into event storage. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/auth_github_authenticated` (closed root; no extension map). Storage `SP-670` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -172,12 +174,14 @@ status: accepted
 owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.device_code.issued prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2146 registers `auth.github.device_code.issued@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass. Emission remains gated by exact registration, assigned retention, required producer adoption and native/runtime enablement.
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -189,7 +193,7 @@ implementation_surfaces: [Plans/GitHub_API_Auth_and_Flows.md, Plans/dg6b_event_c
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `auth.github.device_code.issued` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `auth.github.device_code.issued` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `auth.github.device_code.issued` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This family was prepared without admission. `auth.github.device_code.issued` remains non-emitting pending required producer adoption and native/runtime enablement.
 
 Producer: **github_api device-code response handler**. A successful device-code response creates the non-secret pending auth record before presentation. Keep device_code in credential custody; the event carries only its ref, never user_code or verification content. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/auth_github_device_code_issued` (closed root; no extension map). Storage `SP-670` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -207,12 +211,14 @@ status: accepted
 owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.disconnected prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2147 registers `auth.github.disconnected@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass. Emission remains gated by exact registration, assigned retention, required producer adoption and native/runtime enablement.
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -224,7 +230,7 @@ implementation_surfaces: [Plans/GitHub_API_Auth_and_Flows.md, Plans/dg6b_event_c
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `auth.github.disconnected` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `auth.github.disconnected` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `auth.github.disconnected` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This family was prepared without admission. `auth.github.disconnected` remains non-emitting pending required producer adoption and native/runtime enablement.
 
 Producer: **github_api disconnect handler**. An authenticated account is disconnected only after the existing credential-owner disconnect result is durable. This event records that result; it does not define token deletion, remote revocation, or new account removal policy. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/auth_github_disconnected` (closed root; no extension map). Storage `SP-670` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -242,12 +248,14 @@ status: accepted
 owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.failed prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2148 registers `auth.github.failed@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass. Emission remains gated by exact registration, assigned retention, required producer adoption and native/runtime enablement.
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -259,7 +267,7 @@ implementation_surfaces: [Plans/GitHub_API_Auth_and_Flows.md, Plans/dg6b_event_c
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `auth.github.failed` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `auth.github.failed` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `auth.github.failed` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This family was prepared without admission. `auth.github.failed` remains non-emitting pending required producer adoption and native/runtime enablement.
 
 Producer: **github_api device-flow failure handler**. The pending flow stops on expired_token, unsupported_grant_type, incorrect_client_credentials, incorrect_device_code or access_denied. authorization_pending and slow_down are polling outcomes, not terminal failures. Network/rate-limited recovery follows the existing auth owner. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/auth_github_failed` (closed root; no extension map). Storage `SP-670` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 
@@ -277,12 +285,14 @@ status: accepted
 owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.token.polling prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2149 registers `auth.github.token.polling@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
 unblocks: []
 acceptance_criteria:
-- Exact-family schema and semantic checks pass; no event is emitted before separate admission.
+- Exact-family schema and semantic checks pass. Emission remains gated by exact registration, assigned retention, required producer adoption and native/runtime enablement.
 validation_surfaces: [scripts/pm-dg6b-event-contracts.py]
 risk_class: event_authority
 reasoning_tier: high
@@ -294,7 +304,7 @@ implementation_surfaces: [Plans/GitHub_API_Auth_and_Flows.md, Plans/dg6b_event_c
 node_compile_hint: {mode: contract_only, create_worknodes: false}
 ```
 
-**Newly authored owner contract for `auth.github.token.polling` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This draft admits nothing; `auth.github.token.polling` remains non-emitting until separate registration and retention resolution.
+**Newly authored owner contract for `auth.github.token.polling` at payload version `1.0.0`.** Search: exact token in live top-level Plans Markdown/JSON/JSONL, then this owner, Contracts EventRecord/AuthEvent, Storage SP-278/SP-286/SP-291/SP-336 and storage_value_registry. Existing semantic condition is retained; no exact closed payload, producer receipt binding, identity recipe or named operating consumer was found. Reuse the generic index and first-receipt custody. Per-family search matches and source hashes are pinned in the DG6B report. This family was prepared without admission. `auth.github.token.polling` remains non-emitting pending required producer adoption and native/runtime enablement.
 
 Producer: **github_api device-flow poll response handler**. Only a live unexpired pending flow may poll. authorization_pending preserves cadence; slow_down increases it by exactly five seconds before the next request. This history records a completed polling observation, never instructs replay to send a request. The payload is exactly `Plans/dg6b_event_contracts.schema.json#/$defs/auth_github_token_polling` (closed root; no extension map). Storage `SP-670` below is this family's own persistence contract. `subject_ref` identifies the original pending auth flow/account binding or plugin operation subject, never a display login or mutable plugin label. The `revision` is the observed operation revision; it cannot be advanced by retry. Actor identity comes from authenticated command/runtime custody, not a payload assertion.
 

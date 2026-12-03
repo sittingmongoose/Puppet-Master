@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L14095-L19193
+Source lines: L14095-L19200
 
-Source SHA256: `ba13bae9f59d4391bd7a32d44016b78dd79ed812905d400b21a89136db780958`
+Source SHA256: `d9213b5a959fe132fa11698e5963aaa9fb570d3ef9d0634330f142dc70d7b762`
 
 ---
 
@@ -4573,6 +4573,8 @@ canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.
   are null, lifecycle_state=open and changed_fields=[created]. A later placement/capability change from the same
   command is a separate real change; creation itself is never repeated as state_changed.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-523 registers only browser.session.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
   DL-405: each manual session is the manual face of exactly one Browser workspace. browser_session_state.v1 carries
   required workspace_id, joined to the genuine workspace on the exact storage, Home Server, Execution Host/Computer,
   Environment and Project-or-app scope. That workspace link is assigned once and is not a second workspace lifecycle.
@@ -4684,6 +4686,8 @@ canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.
   nothing; a genuinely accepted recovery transition retains the same session/workspace identity. No event is inferred
   merely from changed URL/viewport observations.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-525 registers only browser.session.state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
   DL-405: each manual session is the manual face of exactly one Browser workspace. browser_session_state.v1 carries
   required workspace_id, joined to the genuine workspace on the exact storage, Home Server, Execution Host/Computer,
   Environment and Project-or-app scope. That workspace link is assigned once and is not a second workspace lifecycle.
@@ -4784,8 +4788,7 @@ plan_unit_id: SMPFS-246
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Section15_MVP_Promoted_Features_Spec.md
-canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.session.closed@1.0.0, prepared without
-  admission. DL-405 (Browser) / DL-407 (memory) apply only as selected in the as-presented Card 2 and are landed
+canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.session.closed@1.0.0, registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-522. DL-405 (Browser) / DL-407 (memory) apply only as selected in the as-presented Card 2 and are landed
   Decision Log entries; the per-name retention assignment is landed as Plans/Decision_Log.md#DL-401 (Case L-3, Card 1
   retention assignments), and the lineage pins stay in the DCN report. Per-family current-canon search and scoped negative
   evidence are recorded in reports/event-authority-20261104/DCN.md and its pinned external per-family-search.json.
@@ -4903,6 +4906,8 @@ canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.
   remain stable; an already normal session produces no second event. Promotion is not a controller grant or a Browser
   Program workspace recreation.
 
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-524 registers only browser.session.promoted; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+
   DL-405: each manual session is the manual face of exactly one Browser workspace. browser_session_state.v1 carries
   required workspace_id, joined to the genuine workspace on the exact storage, Home Server, Execution Host/Computer,
   Environment and Project-or-app scope. That workspace link is assigned once and is not a second workspace lifecycle.
@@ -5013,6 +5018,8 @@ canonical_text: 'Newly authored owner contract under DL-045 for exactly browser.
   command label alone, selects the before/after states from none|offered|paused_for_user|promoted|stopped_keep_browser.
   They must differ and changed_fields contains takeover_state. No new takeover policy or state mapping is selected
   here; the existing Browser permission/controller owner authenticates its actual outcome.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-526 registers only browser.session.takeover_state_changed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
   DL-405: each manual session is the manual face of exactly one Browser workspace. browser_session_state.v1 carries
   required workspace_id, joined to the genuine workspace on the exact storage, Home Server, Execution Host/Computer,

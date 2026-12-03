@@ -2,15 +2,17 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L10788-L10891
+Source lines: L10790-L10895
 
-Source SHA256: `5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c`
+Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
 
 ---
 
 ## EP-211 — attempt.started prepared Event Authority contract
 
 Newly authored owner contract under DL-045, after the per-family search in reports/event-authority-20261104/DX.md. This unit governs only `attempt.started@1.0.0`, prepared without admission. `executor.attempt_started.emitter.v1@1.0.0` is the exact Executor emitter for this transition: admitted candidate -> started attempt; frozen permission/model/runtime snapshots and exact worktree baseline are durable before the barrier; increment policy counters once before worker spawn.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-521 registers only attempt.started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 The producer validates current Project ownership, graph/replan generation, original input and referenced immutable runtime/snapshot identities, permission and worktree baseline before preparing immutable payload bytes. Every present run/thread/node/attempt join must equal its actual owner record and EventRecord envelope; never derive Project from focus. Pre-attempt blocks omit attempt_id. Requested/effective model/account/persona and package/seam/lane/worktree identity are resolved through the existing immutable runtime snapshot or execution_unit_context reference, with its full current owner equality checks, never reconstructed from today's settings. Conditional evidence (verification/reviewer, auth scope, timeout/wait, safe-point and remediation lineage) is required whenever the underlying outcome has that feature; absence cannot suppress a real outcome discriminator.
 

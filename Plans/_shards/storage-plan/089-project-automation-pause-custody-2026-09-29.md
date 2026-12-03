@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L33713-L33777
+Source lines: L33725-L33790
 
-Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
+Source SHA256: `f7e84a88825e19eb7731ce353559444657302481f8158672b3abdbf2082f6ea3`
 
 ---
 
@@ -31,9 +31,10 @@ backup/restore preserves the current latch and epoch under the exact storage ins
 replace a newer true pause with an older off value. The static family row and closed wrapper are companion
 contracts; they do not install a native writer or prove restart behavior.
 
-`runtime.automation_pause_changed` remains an unregistered EventRecord candidate under DL-093. Until a
-family-specific Event Authority decision and admission close, Storage appends no such event, and the owner result
-records `missing_event_registration` without treating its durable record or receipt as an event (DL-138).
+`runtime.automation_pause_changed` is registered under DL-635 (exact Project and Application editions). An absent
+exact family or Project source-edition registration yields `missing_event_registration`; with the edition registered
+and producer adoption or native writer enablement pending, Storage appends no such event and the owner result keeps
+its durable record and receipt separate from any event (DL-138).
 
 ### SP-323 - Project automation pause original custody
 
@@ -43,7 +44,7 @@ unit_type: storage_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  Storage binds SQR-018's pm.runtime.project_automation_pause.v1 to the project_automation_pause family, exact key project_automation_pause.v1:{hex(storage_instance_id)}:{hex(project_id)}, and closed pm.storage_value.project_automation_pause.v1 wrapper (DL-138). It is original project manual-stop authority under existing RP-AUTHORITY-INDEFINITE@1.0.0, not Settings. Genuine project birth creates the off record under proven never-born custody; missing later custody is unavailable. Only an authorized user change uses whole-value compare-and-swap; setting paused true advances user_stop_epoch exactly once, an idempotent reset does not advance it, and setting false never clears per-run stops. The scheduler checks current project state and epoch before automatic dispatch; missing state blocks dispatch. Backup and restore preserve the newer latch and epoch. The static schema/registry row proves no native writer. The candidate runtime.automation_pause_changed emits no EventRecord and reports missing_event_registration until its own Event Authority admission under DL-093. This exact Project record, key, schema, birth evidence, no-op behavior and epoch remain unchanged. SQR-020/CV-368/SP-352 add the independent Server-owned application pause, never a Settings value. Both latches/epochs participate in conversion and later dispatch; source or target missing custody refuses, and no conversion/automatic task clears either.
+  Storage binds SQR-018's pm.runtime.project_automation_pause.v1 to the project_automation_pause family, exact key project_automation_pause.v1:{hex(storage_instance_id)}:{hex(project_id)}, and closed pm.storage_value.project_automation_pause.v1 wrapper (DL-138). It is original project manual-stop authority under existing RP-AUTHORITY-INDEFINITE@1.0.0, not Settings. Genuine project birth creates the off record under proven never-born custody; missing later custody is unavailable. Only an authorized user change uses whole-value compare-and-swap; setting paused true advances user_stop_epoch exactly once, an idempotent reset does not advance it, and setting false never clears per-run stops. The scheduler checks current project state and epoch before automatic dispatch; missing state blocks dispatch. Backup and restore preserve the newer latch and epoch. The static schema/registry row proves no native writer. DL-635 registers runtime.automation_pause_changed; a missing exact family or Project source-edition registration yields missing_event_registration and no EventRecord, and with the exact registration present but its producer or native writer not adopted, no EventRecord is emitted and the operation receipt stays separate. This exact Project record, key, schema, birth evidence, no-op behavior and epoch remain unchanged. SQR-020/CV-368/SP-352 add the independent Server-owned application pause, never a Settings value. Both latches/epochs participate in conversion and later dispatch; source or target missing custody refuses, and no conversion/automatic task clears either.
 gui_related: false
 gui_classification_reason: Defines original project stop storage and admission authority, not presentation.
 depends_on: [SQR-018]
@@ -54,7 +55,7 @@ acceptance_criteria:
   - Fresh project birth is proved; missing later custody cannot be treated as an off switch.
   - A user set to paused true advances user_stop_epoch once with the durable value; idempotent set and false clear do not advance it.
   - A stale compare-and-swap, non-user actor, incomplete backup or older restore cannot clear a newer project pause.
-  - Before family-specific admission, zero runtime.automation_pause_changed EventRecords append and missing_event_registration is reported.
+  - Until owner adoption of its producer, zero runtime.automation_pause_changed EventRecords append and the operation receipt stays separate; missing_event_registration is reported only when the exact family or Project source-edition registration is absent.
 validation_surfaces: [Plans/storage_value_registry.json, Plans/storage_value_registry.schema.json, Plans/scheduling_and_quota_resume_contracts.schema.json, Plans/scheduling_and_quota_resume_contract_fixtures.json, python3 scripts/pm-plan-index.py validate]
 risk_class: project_manual_stop_lost_or_bypassed
 reasoning_tier: high

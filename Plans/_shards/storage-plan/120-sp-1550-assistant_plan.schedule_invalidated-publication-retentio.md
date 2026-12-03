@@ -1,24 +1,27 @@
-# Shard 120: SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored, no admission)
+# Shard 120: SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored)
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L75030-L75098
+Source lines: L75182-L75253
 
-Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
+Source SHA256: `f7e84a88825e19eb7731ce353559444657302481f8158672b3abdbf2082f6ea3`
 
 ---
 
-## SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored, no admission)
+## SP-1550 — `assistant_plan.schedule_invalidated` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1550
 unit_type: interface_contract
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: Exactly assistant_plan.schedule_invalidated@1.0.0 adopts SP-286/CV-339 full-value first-receipt
+canonical_text: |-
+  Exactly assistant_plan.schedule_invalidated@1.0.0 adopts SP-286/CV-339 full-value first-receipt
   custody, SP-278 complete generic-index reads and the adjacent per-family publication journal. Canonical state
   remains with APR-1550; the journal cannot reconstruct it. Retention is RP-AUTHORITY-INDEFINITE@1.0.0 under Card
   1 G18; no registry admission or family checkpoint is granted.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-560 registers only assistant_plan.schedule_invalidated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -29,7 +32,7 @@ depends_on:
 - CV-1550
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-560 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

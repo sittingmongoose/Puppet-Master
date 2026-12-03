@@ -1,22 +1,22 @@
 # Shard Index: Plans/GitHub_API_Auth_and_Flows.md
 
-Generated: 2026-11-13T00:34:44Z
+Generated: 2026-12-03T08:48:06Z
 
-Source SHA256: `fd52a7262fec3af2cb9c01bc9c9e37eb643c4a1d146bd05617d04107cdd8c5e5`
+Source SHA256: `31fcf1ebc61f40f5938e0e62450b10a5339aedf9a5bf6d6027acfd8f11459cf0`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L39 `efea56ea1c5fa270fc4525ef429dfee0c33890e45a4bdea46abb7057ba07fbd2`
-- [002 - Change Summary](002-change-summary.md) L41-L45 `8192ffa6a45e5cf55e61f7f2b236db189d71d323dd154eecdf5cc414914ef0b9`
-- [003 - Purpose](003-purpose.md) L47-L107 `174c455cccf29f89545733d57d0ec861253abdd1b22968c403a3fc74c7ff558e`
-- [004 - Canonical data-shape reconciliation](004-canonical-data-shape-reconciliation.md) L109-L150 `d953e15f4d7f09b50cf6533d0c38d5ac4a897234abfffe41d85ddbf64b4c7d60`
-- [005 - Browser/debug auth handoff and session shaping](005-browser-debug-auth-handoff-and-session-shaping.md) L152-L154 `a4c2e38f21da1c618a92340de68e34a1aade26b8c259aec27ea66f8ba2ad4c5f`
-- [006 - Owner / Consumer Map](006-owner-consumer-map.md) L156-L160 `0bbe9959e28f3884abedf831d9afbdee05e9ed791519f8faa1c6bcf94ffd22db`
-- [007 - PlanUnits](007-planunits.md) L162-L821 `fd8a5038cff59991764100c0ae987f11d7e09ab86b589e0c9a72865ad99647b1`
-- [008 - Migration Coverage](008-migration-coverage.md) L823-L833 `3d8ddc841e6f0ee4618c1292bfb3854f46703f025f296b5fdbbf2521b2b1fc4b`
-- [009 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](009-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L836-L898 `36c817d8cea34af0696e5fd6c8913ccd383afc50630a5ca58d3b7ec38be99f7d`
-- [010 - FABLE Residual GitHub Auth Cleanup Addendum - 2026-07-07](010-fable-residual-github-auth-cleanup-addendum-2026-07-07.md) L900-L968 `bca8f586671749f23c309e01d9af611b294d3ae2beba1ac4ccaa39b75a84fa72`
-- [011 - Post-Integration Shared Authentication Consumer Addendum - 2026-09-01](011-post-integration-shared-authentication-consumer-addendum-2026-09.md) L970-L1018 `1e88617c8fa2ad5ab0cb72c5b47c30a2595e90592ac0626a802a33446f8adfa7`
-- [012 - Connection Draft, Scoped Profile, And Source-Orchestration Depth Repair - 2026-09-02](012-connection-draft-scoped-profile-and-source-orchestration-depth-r.md) L1020-L1310 `1f71f09efaa4c8c828ff497e601cac17ed82f29057899e851ae9e7e20cba2b93`
+- [001 - Preamble](001-preamble.md) L1-L39 `f4d95ea1b6c018030f7ac853df58128fc4f63ffbdaae0f52a02cb553a56dfe4e`
+- [002 - Change Summary](002-change-summary.md) L41-L45 `1f76bda604b8405ebd249c74ea4a532dcca47a43e9748f22cce704ff231e945d`
+- [003 - Purpose](003-purpose.md) L47-L107 `1b8d8f1e31c95e6d5b2c7f9de48b03c0a08bc8a2149dc219acab35873dac8ae0`
+- [004 - Canonical data-shape reconciliation](004-canonical-data-shape-reconciliation.md) L109-L150 `69868491e22a04be3412d3ee2eb4dd5d9f2ec5cca35d83cd4a3c9e80e594e69d`
+- [005 - Browser/debug auth handoff and session shaping](005-browser-debug-auth-handoff-and-session-shaping.md) L152-L154 `543bdf5bce63f38245542d2e986ca31e503f5c7a7e245a74afc1638027da4d8b`
+- [006 - Owner / Consumer Map](006-owner-consumer-map.md) L156-L160 `cffe0c211671a794543bf98c4d19b7be2f050f15d6e464f0d18cd47b8219b32a`
+- [007 - PlanUnits](007-planunits.md) L162-L821 `c5e1e605ce8ec2a58ffa02f96679e8a3a1e6e4b98551eedd66c903f3b13c0580`
+- [008 - Migration Coverage](008-migration-coverage.md) L823-L833 `f825b5b56ad8ce9c083e482ea0825d87e2aa4d48cb2303a97f7b259a10311e72`
+- [009 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](009-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L836-L898 `f29888c659ca49058d1d34e2e03f9da45dc323b623faf5954c36abec8e9b8136`
+- [010 - FABLE Residual GitHub Auth Cleanup Addendum - 2026-07-07](010-fable-residual-github-auth-cleanup-addendum-2026-07-07.md) L900-L968 `88f826504f152ba26d004876545956c709b43db71acf897bd41f00925b8c99bd`
+- [011 - Post-Integration Shared Authentication Consumer Addendum - 2026-09-01](011-post-integration-shared-authentication-consumer-addendum-2026-09.md) L970-L1018 `9f8580c96f9f2f0c5e0eeb22f55f7479182fc6ab10ff2f68296a47b208d43647`
+- [012 - Connection Draft, Scoped Profile, And Source-Orchestration Depth Repair - 2026-09-02](012-connection-draft-scoped-profile-and-source-orchestration-depth-r.md) L1020-L1320 `fc1bb9b1b261f4853c236c4f724774953ccec27a11fa7d631011c7350dda772f`

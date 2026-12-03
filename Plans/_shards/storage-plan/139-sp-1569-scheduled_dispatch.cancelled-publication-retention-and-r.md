@@ -1,14 +1,14 @@
-# Shard 139: SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored, no admission)
+# Shard 139: SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored)
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L76360-L76428
+Source lines: L76515-L76583
 
-Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
+Source SHA256: `f7e84a88825e19eb7731ce353559444657302481f8158672b3abdbf2082f6ea3`
 
 ---
 
-## SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored, no admission)
+## SP-1569 — `scheduled_dispatch.cancelled` publication, retention and reader (newly authored)
 
 ```yaml
 plan_unit_id: SP-1569
@@ -29,7 +29,7 @@ depends_on:
 - CV-1569
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- This exact family is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-639 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
 - Phase 2 must implement and prove every planned guard before criterion 12 can pass.

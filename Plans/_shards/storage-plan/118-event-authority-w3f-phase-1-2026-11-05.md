@@ -1,16 +1,16 @@
-# Shard 118: Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+# Shard 118: Event Authority W3F Phase 1 (2026-11-05)
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L72463-L73429
+Source lines: L72566-L73532
 
-Source SHA256: `c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a`
+Source SHA256: `f7e84a88825e19eb7731ce353559444657302481f8158672b3abdbf2082f6ea3`
 
 ---
 
-## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+## Event Authority W3F Phase 1 (2026-11-05)
 
-Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
+Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
 
 ### SP-1450 - autonomy.ceiling_checked Reader And Storage Adoption
 
@@ -44,7 +44,7 @@ canonical_text: |
 
   Every core joins this exact Storage/scope/projector/schema logical owner. Publication IDs are unique; each successor link resolves the actual immediate newer retained core, ending at the selected root, never itself or a cycle. A lawful cleanup may remove only an oldest retained prefix, preserving all remaining links and sibling bytes. Retired birth <= its first retirement <= immediate successor birth; a root's birth cannot be in the future at publication/observation. Timestamp comparison and original historical validation use the existing shared Storage/EventRecord owners, not a lane codec. Retired cores never become CURRENT or confer currentness/dispatch authority; selected reads still prove fresh full SP-278 coverage and original source custody independently.
 
-  Adopt unchanged RP-PROJECTION-3GEN@1.0.0: current_plus_history, terminal_transition, TTL 604800 seconds, max_cardinality=3 per logical_key, hold_eligible=true, overflow_action=rebuild_projection, expiry_action=rebuild. The selected root (including withdrawn) plus all retained predecessors consumes those three slots. Reserve a lawful slot before persisting any successor; no fourth staged generation, alias key or hidden history table is allowed. Cleanup of a nonselected oldest retired entry requires inclusive age >= its actual first retired_at_utc + 604800 seconds, no actual applicable retention_hold_record or live/maintenance/backup/rollback ref, and unchanged current hold/ref admission fence. Resolve both frozen hold_refs and dynamically applicable holds added after retirement; missing/unresolved custody blocks cleanup. Retention never grants content access. Serialize cleanup, slot reservation, new holds/refs and publication in one same-store atomic transition under the full old-root CAS; preserve protected siblings. If no lawful slot exists, keep the last root/rows and disclose governed rebuild/currentness unavailability; never evict early, drop a held core or reset an anchor. Every complete encoded root including history and hold refs remains <=16384 bytes under SP-236; overflow fails advance closed. These derived values remain rebuildable and are not canonical receipt backup authority. Phase 2 must implement each separate publication/retirement/history/hold/cleanup/retry negative planned for this family.
+  Adopt unchanged RP-PROJECTION-3GEN@1.0.0: current_plus_history, terminal_transition, TTL 604800 seconds, max_cardinality=3 per logical_key, hold_eligible=true, overflow_action=rebuild_projection, expiry_action=rebuild. The selected root (including withdrawn) plus all retained predecessors consumes those three slots. Reserve a lawful slot before persisting any successor; no fourth staged generation, alias key or hidden history table is allowed. Cleanup of a nonselected oldest retired entry requires inclusive age >= its actual first retired_at_utc + 604800 seconds, no actual applicable retention_hold_record or live/maintenance/backup/rollback ref, and unchanged current hold/ref admission fence. Resolve both frozen hold_refs and dynamically applicable holds added after retirement; missing/unresolved custody blocks cleanup. Retention never grants content access. Serialize cleanup, slot reservation, new holds/refs and publication in one same-store atomic transition under the full old-root CAS; preserve protected siblings. If no lawful slot exists, keep the last root/rows and disclose governed rebuild/currentness unavailability; never evict early, drop a held core or reset an anchor. Every complete encoded root including history and hold refs remains <=16384 bytes under SP-236; overflow fails advance closed. These derived values remain rebuildable and are not canonical receipt backup authority. The phase-1 plan required separate publication/retirement/history/hold/cleanup/retry negatives. The phase-2 static oracle implements these cases.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing owners.
 depends_on:
@@ -54,8 +54,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-563; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -113,7 +113,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1451: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -124,8 +124,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-564; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -176,7 +176,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1452: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -187,8 +187,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-565; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -239,7 +239,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1453: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -250,8 +250,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-566; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -302,7 +302,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1454: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -313,8 +313,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-567; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -365,7 +365,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1455: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -376,8 +376,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-568; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -428,7 +428,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1456: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -439,8 +439,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-569; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -491,7 +491,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1457: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -502,8 +502,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-570; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -554,7 +554,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1458: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -565,8 +565,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-571; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -617,7 +617,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1460: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -628,8 +628,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-634; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -680,7 +680,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1461: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -691,8 +691,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-645; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -743,7 +743,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1462: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -754,8 +754,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-646; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -806,7 +806,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1463: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -817,8 +817,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-647; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -869,7 +869,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1464: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. Runtime Artifacts consumes discovery metadata, the existing SessionPromptInbox consumes prompt observations, and Executor consumes graph-lock observations; none may treat this read as dispatch/verification authority or bypass their existing canonical state/admission checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Event storage, identity and custody contract; visual presentation belongs to existing
   owners.
@@ -880,8 +880,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-648; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -933,7 +933,7 @@ canonical_text: |-
 
   Compatibility/withdrawal adopts CV-1459: fence new producer at exact registry cutoff, stop withdrawn reader/in-flight lease, keep genuine original receipt reads separate, and require a reviewed versioned successor and StorageMigrationCoordinator rebuild/publication before renewed derived reads. Unknown versions fail closed, never bind an old URI to a new codec.
 
-  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. The planning-runtime history reader consumes only this typed-result observation; it never treats the read as question-admission, Grill confirmation or Build authority and cannot bypass those owners' canonical checks. No Storage value registry row is invented for a stateless read. Criterion 12 remains PARTIAL under the per-family oracle plan.
+  Family checkpoint disposition `none_required` is explicit. This stateless lookup owns zero stored family values, no projector, no family key, cursor, cache or durable output. There is no family durable advance/CAS to implement. The independently published generic SP-278 checkpoint and its validation remain mandatory. The planning-runtime history reader consumes only this typed-result observation; it never treats the read as question-admission, Grill confirmation or Build authority and cannot bypass those owners' canonical checks. No Storage value registry row is invented for a stateless read. Criterion 12 was PARTIAL under the phase-1 plan. The phase-2 static oracle under ATS-1250 records PASS. Native execution remains NOT_RUN.
 
   This exact operating consumer is a stateless planning-history observation only. It resolves the original typed refusal and continuation with its charged-record/policy snapshot, never recomputes history from today's allowance, and performs no question charge, confirmation or Build action. family_checkpoint=none_required, zero durable family effects, no family CAS; the independently complete generic SP-278 checkpoint remains mandatory. No family-specific Storage value is added. Retention follows CV-1459 paragraph 7 (DL-457); this reader infers no deletion or lifetime rule of its own.
 gui_related: false
@@ -945,8 +945,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Only the exact named family/version and original owner facts can satisfy this contract.
-- Prepared without admission; no native append, runtime enablement or readiness claim.
-- Phase 2 must implement the per-guard oracle plan and shared isolation proof before review.
+- Registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-633; no native append, runtime enablement or readiness claim.
+- Criterion 12 requires the executable per-guard cases and shared isolation proof before review. The phase-2 static proof under ATS-1250 records PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - Plans/w3f_event_oracle_plan.json
 - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json

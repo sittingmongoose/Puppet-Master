@@ -76,7 +76,7 @@ This document explicitly excludes, and no reader may infer, the following:
 
 ### Stage boundary
 
-These PlanUnits close static canonical ownership and typed command-shape declarations only. The central catalog, native sole handlers, storage writers, Event Authority payload registration, production wiring and reverse coverage, GUI implementation, migration execution, and runtime proof remain absent. They create no WorkNodes, NodeSeeds, executable queues, Assistant Plan records, emitted commands or events, storage keys, generated indexes, or certification evidence.
+These PlanUnits close static canonical ownership and typed command-shape declarations. Plans/event_family_registry.json registers eight 1.0.0 families, each with a separate Application and Project payload edition, under Plans/Decision_Log.md#DL-555 through DL-562 in this order: `assistant_plan.build_started`, `assistant_plan.cancelled`, `assistant_plan.completed`, `assistant_plan.created`, `assistant_plan.exported`, `assistant_plan.schedule_invalidated`, `assistant_plan.version_created`, and `assistant_plan.wizard_handoff_created`. Emission still requires adoption by the exact producer and an enabled native writer. Central catalog and native sole-handler admission, production wiring and reverse coverage, GUI implementation, migration execution, and runtime proof remain outstanding. They create no WorkNodes, NodeSeeds, executable queues, Assistant Plan records, emitted commands or events, storage keys, generated indexes, or certification evidence.
 
 ## 2. Canonical PlanUnits
 
@@ -1010,7 +1010,7 @@ assistant_plan.wizard_handoff_created
 assistant_plan.schedule_invalidated
 ```
 
-These names require central EventRecord registration and payload schema admission before emission; until then `expected_event_types` is empty and no writer may emit them. Envelopes carry project, thread, and Plan identity, plan version and hash, aggregate revision, actor, correlation and causation, idempotency key, currentness, and redacted source refs.
+Use the registered payloads and scopes in the Stage boundary. Command routing keeps `expected_event_types` empty pending its own wiring, and event emission requires exact producer adoption and native writer enablement. Envelopes carry project, thread, and Plan identity, plan version and hash, aggregate revision, actor, correlation and causation, idempotency key, currentness, and redacted source refs.
 
 Ordinary Assistant Plan and Assistant Deep Plan execution must not emit global `PlanCompile`, `NodeSeed`, `WorkNode`, or Orchestrator events. Emission of any of those from an Assistant Plan build is a contract violation, and the negative test in section 18 asserts a count of zero.
 
@@ -1035,10 +1035,13 @@ plan_unit_id: APR-1500
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.build_started alone under deck-2 9.a A (DL-450);
   prepared without admission. The current Plan control build becomes building after exact-version admission. Exactly
   one new PlanRun freezes the approved version/hash; Crew, Goal association and To-Dos commit under their existing
   atomic owners. An existing paused/waiting run resuming is not another build_started.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-555 registers only assistant_plan.build_started; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1081,7 +1084,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1500 binds retention as `RP-RUNTIME-365D@1.0.0`. Case L-3 Runtime/run/node/attempt; this exact event requires a real admitted PlanRun and its original completion anchor. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.build_started` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.build_started` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1500, ContractName:Plans/storage-plan.md#SP-1500
 
@@ -1092,11 +1095,14 @@ plan_unit_id: APR-1501
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.cancelled alone under deck-2 9.a A (DL-450); prepared
   without admission. An unfinished control build or building becomes canceled. If a run exists, its safe-stop, cancelled
   state, epoch fence and exact schedule/quota invalidation must be settled by their original owners before publication.
   A pre-Build cancellation has no fabricated PlanRun. A waiting safe stop, failed attempt or unknown cancellation
   is not completed cancellation.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-556 registers only assistant_plan.cancelled; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1139,7 +1145,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1501 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project and application scopes, assigned by DL-453 (E-CARDS-3 item 1.a, option A) as Storage's third-sitting retention assignments record it on main f8b2098608 (Plans/storage-plan.md:17638 and :17646): no age or count expiry and no new count allowance; explicit Project or application data deletion and storage-pressure refusal apply exactly as DL-453 states, and the native record, receipt and source keep their own lifetimes. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.cancelled` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.cancelled` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1501, ContractName:Plans/storage-plan.md#SP-1501
 
@@ -1150,10 +1156,13 @@ plan_unit_id: APR-1502
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.completed alone under deck-2 9.a A (DL-450); prepared
   without admission. The original building control becomes completed only when the exact frozen Plan completion
   predicate, required To-Dos, admitted work and any scoped PlanUnits are resolved. Failed, paused, blocked, waiting
   and cancelled work cannot supply completion. No provider final message is a completion receipt.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-557 registers only assistant_plan.completed; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1196,7 +1205,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1502 binds retention as `RP-RUNTIME-365D@1.0.0`. Case L-3 Runtime/run/node/attempt; the required real PlanRun terminal record supplies the original run-completion anchor. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.completed` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.completed` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1502, ContractName:Plans/storage-plan.md#SP-1502
 
@@ -1207,10 +1216,13 @@ plan_unit_id: APR-1503
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.created alone under deck-2 9.a A (DL-450); prepared
   without admission. Birth is version 1 with the selected legal strategy/backend. The retained thread has at most
   one unfinished Plan across both scopes. Explicit replacement first settles its predecessor cancellation; no two
   current slots. Creation does not build, create a NamedPlan or admit product planning.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-558 registers only assistant_plan.created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1253,7 +1265,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1503 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project and application scopes, assigned by DL-453 (E-CARDS-3 item 1.a, option A) as Storage's third-sitting retention assignments record it on main f8b2098608 (Plans/storage-plan.md:17638 and :17646): no age or count expiry and no new count allowance; explicit Project or application data deletion and storage-pressure refusal apply exactly as DL-453 states, and the native record, receipt and source keep their own lifetimes. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.created` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.created` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1503, ContractName:Plans/storage-plan.md#SP-1503
 
@@ -1264,10 +1276,13 @@ plan_unit_id: APR-1504
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.exported alone under deck-2 9.a A (DL-450); prepared
   without admission. Export records the exact version/hash and actual produced artifact. It changes neither the
   source revision nor Build control. Opening a print window, a failed PDF, cancellation and an unusable temporary
   window produce no exported success event (DL-259 FX-1).
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-559 registers only assistant_plan.exported; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1310,7 +1325,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1504 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project and application scopes, assigned by DL-453 (E-CARDS-3 item 1.a, option A) as Storage's third-sitting retention assignments record it on main f8b2098608 (Plans/storage-plan.md:17638 and :17646): no age or count expiry and no new count allowance; explicit Project or application data deletion and storage-pressure refusal apply exactly as DL-453 states, and the native record, receipt and source keep their own lifetimes. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.exported` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.exported` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1504, ContractName:Plans/storage-plan.md#SP-1504
 
@@ -1321,11 +1336,14 @@ plan_unit_id: APR-1505
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.version_created alone under deck-2 9.a A (DL-450);
   prepared without admission. The same Plan gets version previous_version+1 and an exact parent revision/hash link.
   Approved prior bytes, Plan/thread/Project/creation identity, strategy and backend remain immutable. Building work
   first reaches its owner safe stop; pending exact-version schedules are invalidated through Scheduling without
   retargeting.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-561 registers only assistant_plan.version_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1368,7 +1386,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1505 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project and application scopes, assigned by DL-453 (E-CARDS-3 item 1.a, option A) as Storage's third-sitting retention assignments record it on main f8b2098608 (Plans/storage-plan.md:17638 and :17646): no age or count expiry and no new count allowance; explicit Project or application data deletion and storage-pressure refusal apply exactly as DL-453 states, and the native record, receipt and source keep their own lifetimes. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.version_created` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.version_created` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1505, ContractName:Plans/storage-plan.md#SP-1505
 
@@ -1379,11 +1397,14 @@ plan_unit_id: APR-1506
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Assistant_Plan_Runtime.md
-canonical_text: Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
+canonical_text: |-
+  Newly authored owner contract for assistant_plan.wizard_handoff_created alone under deck-2 9.a A
   (DL-450); prepared without admission. An explicit person-started exact-version handoff records the genuine Wizard
   intake identity. An application source requires explicit real-Project selection/conversion and fresh destination
   permission. Cancel leaves the source intact. Intake bypasses PRD Builder and starts no Orchestrator before Wizard
   approval and compilation.
+
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-562 registers only assistant_plan.wizard_handoff_created; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines event data, custody and passive reads; existing visual owners retain presentation.
 depends_on:
@@ -1426,7 +1447,7 @@ negative_constraints:
 
 **Custody, retention and withdrawal.** Original custody means the genuine original owner-issued record/result and transaction, not an event-shaped caller object, digest alone, current cache or supplied success boolean. Resolve the full named native source using its selected exact schema/codec; independently compare all copied identities, state, version, revision, refs and hashes at entry and after returning helpers, immediately before append/release. Source bodies remain with their existing owners and lifetimes. A valid retained original is inspected against its authenticated original edition without reacquiring mutable current source state; current access/deletion/withdrawal checks still apply. SP-1506 binds retention as `RP-AUTHORITY-INDEFINITE@1.0.0` in its Project and application scopes, assigned by DL-453 (E-CARDS-3 item 1.a, option A) as Storage's third-sitting retention assignments record it on main f8b2098608 (Plans/storage-plan.md:17638 and :17646): no age or count expiry and no new count allowance; explicit Project or application data deletion and storage-pressure refusal apply exactly as DL-453 states, and the native record, receipt and source keep their own lifetimes. No reference extends the linked body's retention. Withdrawal first fences this exact producer/schema selector at append admission, drains or preserves original pending operations without undoing committed native effects, and records the cutoff through existing Storage migration/registry ownership. Current consumption of the withdrawn selector stops; held/staged/current generic index generations cannot bypass it. Rebuild the generic index only from surviving authentic originals under SP-278; never rewrite event bytes, relabel an old schema, rehash a retained original, revive purged content or infer an absent admission. Retained audit uses its original edition and current access/hold/deletion policy, explicitly disclosing a withdrawn/unsupported selector as unavailable rather than executing it. Future/unknown editions fail closed. No family is admitted by this phase.
 
-**Criterion 12.** `ATS-1260` and the `assistant_plan.wizard_handoff_created` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. Executable fixtures and shared guard-isolation proof are phase 2; criterion 12 remains PARTIAL.
+**Criterion 12.** `ATS-1260` and the `assistant_plan.wizard_handoff_created` entry in `Plans/event_authority_w3g/oracle_plan.json` name each planned positive and single-defect negative. The phase-1 plan graded criterion 12 PARTIAL. The phase-2 executable fixtures and shared guard-isolation proof record a static PASS under ATS-1260. Native execution remains NOT_RUN.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1506, ContractName:Plans/storage-plan.md#SP-1506
 
@@ -2691,7 +2712,7 @@ The complete newly authored contract is `Plans/goal_own_c_contracts/protocol.md`
 
 ContractRef: ContractName:Plans/goal_own_c_contracts/protocol.md, ContractName:Plans/goal_own_c_contracts/contracts.schema.json
 
-## APR-1550 — `assistant_plan.schedule_invalidated`: newly authored owner contract, prepared without admission
+## APR-1550 — `assistant_plan.schedule_invalidated`: newly authored owner contract
 
 ```yaml
 plan_unit_id: APR-1550
@@ -2703,7 +2724,9 @@ canonical_text: 'For exactly assistant_plan.schedule_invalidated@1.0.0, the adja
   binding. Preserve the old binding as audit; never silently rebind to the new version. This records the Plan-side
   fact, not the Scheduling owner’s distinct execution_window.invalidated. No timer, schedule opening, unchanged
   revision or Build completion emits it. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented
-  exact-family search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
+
+  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2714,10 +2737,10 @@ depends_on:
 - SQR-003
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- The exact family `assistant_plan.schedule_invalidated@1.0.0` is registered for Application and Project in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-560 and retains each original owner boundary.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
-- Phase 2 must implement and prove every planned guard before criterion 12 can pass.
+- Criterion 12 requires executable cases and isolation proof for every planned guard. ATS-1270 records this family’s phase-2 static PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - reports/event-authority-20261105/W3H-oracle-plan.json
@@ -2744,7 +2767,7 @@ owner_hints:
 - Plans/Assistant_Plan_Runtime.md
 ```
 
-1. **Membership/version.** `assistant_plan.schedule_invalidated@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `assistant_plan.schedule_invalidated@1.0.0` was prepared without admission, a registry append or a native writer. Select the exact Application and Project row and source edition under DL-560 per the acceptance criterion. Return `missing_event_registration` when that exact family or source edition is missing. Sibling registrations confer no authority. No native writer is installed.
 2. **Owner.** This unit owns the semantic fact: A genuinely committed new Plan version invalidates that Plan’s pending exact-version binding. Preserve the old binding as audit; never silently rebind to the new version. This records the Plan-side fact, not the Scheduling owner’s distinct execution_window.invalidated. No timer, schedule opening, unchanged revision or Build completion emits it. Reuse APR-003, APR-017, APR-073, SQR-003; payload binding is CV-1550, persistence is SP-1550.
 3. **Producer.** Sole producer `AssistantPlanRuntime::commit_document_revision` calls `storage.w3h.assistant_plan_schedule_invalidated.append.v1@1.0.0`. Source is the original AssistantPlan document-version commit and its exact schedule binding; original Project APR-017/SP-306 custody or APR-073/CV-366 application edition. The source adapter methods `prepare_assistant_plan_schedule_invalidated`, `commit_assistant_plan_schedule_invalidated`, `resolve_assistant_plan_schedule_invalidated_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths.
 4. **Payload.** `Plans/event_payloads/w3h/assistant_plan_schedule_invalidated.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -2755,6 +2778,6 @@ owner_hints:
 9. **Transitions.** A genuinely committed new Plan version invalidates that Plan’s pending exact-version binding. Preserve the old binding as audit; never silently rebind to the new version. This records the Plan-side fact, not the Scheduling owner’s distinct execution_window.invalidated. No timer, schedule opening, unchanged revision or Build completion emits it. Extra family-specific predicates: version_change: new version must differ from the bound original version; binding_join: schedule belongs to this exact Plan/version/hash; no_rebind: binding is invalidated and old target remains unchanged. False/no-op/rejected results emit no successful mutation fact. Compound owner changes preserve all required facts and canonical visibility atomically; no partly admitted subset claims to be complete. Cross-owner original records remain owned by their respective source owners.
 10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.assistant_plan_schedule_invalidated.recovery_read.v1@1.0.0`, called by `AssistantPlanRuntime` for existing original-result/restart inspection; it never reconstructs or changes canonical domain state from events. It explicitly adopts SP-278 and `reader.storage.event_record_index@1.0.0`: resolve CURRENT, authentic root/generation/anchor/frontier/dataset and complete source selection in one live transaction, authenticate the complete captured range and every matching source/payload, then filter exact partition+`assistant_plan.schedule_invalidated`. Unsupported/corrupt/missing source is unavailable, never skipped as empty. SP-278 alone owns the generic checkpoint’s whole-value CAS, monotonic frontier and rebuild. This read-only family owns **no projector, projection or independent durable checkpoint** (`checkpoint_disposition=none_required`): zero durable reader effects. Any persisted SP-278 token remains its nine durable fields (DL-076); join the transaction’s live redb_snapshot_id only in memory and revalidate the complete live token after every helper immediately before disclosure. Empty verified range, zero matching events and missing coverage are distinct. Reader withdrawal fences interpretation. No current continuation/dispatch authority comes from this history read.
 11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original recipes only when authenticated original issuance selects them; schema/version/recipe/source substitution or unknown selection refuses. Unsupported future versions never mutate. Writer withdrawal first cuts off this exact family/source edition under append lock, fences new prepares and append drains, and preserves pending accepted effects as unresolved custody. Exact retained-result lookup is read-only and needs authorized retained admission. Reader withdrawal stops interpretation and generic-index filtered reads for this family; it never deletes source or dedupe/receipt custody. Generic-index rebuilding excludes withdrawn interpretation and carries truthful coverage; re-enablement needs explicit reviewed version/source adoption, not a replay alias. Current live guards do not retroactively invalidate otherwise valid retained originals.
-12. **Oracles.** `assistant_plan.schedule_invalidated` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. No oracle implementation or guard-removal proof is claimed in phase 1: criterion 12 **PARTIAL**, native **NOT_RUN**. Phase 2 adopts the reviewed shared numeric/time helper and shared guard-isolation tool before Sol/Astra review.
+12. **Oracles.** `assistant_plan.schedule_invalidated` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. The phase-1 plan recorded criterion 12 **PARTIAL** before executable cases and guard-removal proof. The phase-2 static oracle in ATS-1270 uses the reviewed shared numeric/time and guard-isolation tools. Native execution remains **NOT_RUN**.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1550, ContractName:Plans/storage-plan.md#SP-1550, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
