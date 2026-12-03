@@ -16,7 +16,7 @@ from typing import Any
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.1.0"
+COMPILER_VERSION = "0.2.0"
 SCHEMA_ID = "pm.bootstrap.worknode.v0"
 FILL = "__fill__"
 
@@ -104,6 +104,24 @@ def git_head(root: Path) -> str:
     return result.stdout.strip() if result.returncode == 0 else "0000000000"
 
 
+def load_section_bodies(root: Path, units: dict[str, dict[str, Any]]) -> dict[str, str]:
+    documents: dict[str, list[str]] = {}
+    bodies: dict[str, str] = {}
+    for unit_id, unit in units.items():
+        location = unit["source_location"]
+        path = location["path"]
+        if not path.endswith(".md") or "heading_line" not in location:
+            continue
+        if path not in documents:
+            source = root / path
+            documents[path] = source.read_text(encoding="utf-8").split("\n") if source.exists() else []
+        lines = documents[path][location["heading_line"]:max(location["line"] - 1, location["heading_line"])]
+        body = "\n".join(line for line in lines if not line.startswith("```")).strip()
+        if body:
+            bodies[unit_id] = body
+    return bodies
+
+
 class PlanIndex:
     def __init__(self, root: Path, decision_dir: Path | None) -> None:
         self.root = root
@@ -127,6 +145,7 @@ class PlanIndex:
         }
         self.decisions = load_decision_records(decision_dir)
         self.decision_records_sha256 = digest_decision_records(decision_dir)
+        self.section_bodies = load_section_bodies(root, self.units)
         self.mentions: dict[str, set[str]] = {}
         self.consumers: dict[str, set[str]] = collections.defaultdict(set)
         for unit_id, unit in self.units.items():
@@ -140,8 +159,15 @@ class PlanIndex:
             sorted(self.units, key=lambda key: (self.units[key]["owner_doc"], self.units[key]["source_location"]["line"]))
         )}
 
+    def text(self, unit_id: str) -> str:
+        unit = self.units[unit_id]
+        body = self.section_bodies.get(unit_id, "")
+        if not body or unit["canonical_text"][:80] in body:
+            return body or unit["canonical_text"]
+        return unit["canonical_text"] + "\n\n" + body
+
     def text_mentions(self, unit: dict[str, Any]) -> set[str]:
-        text = unit["canonical_text"] + " " + " ".join(criterion_text(item) for item in unit["acceptance_criteria"])
+        text = self.text(unit["plan_unit_id"]) + " " + " ".join(criterion_text(item) for item in unit["acceptance_criteria"])
         return {found for found in UNIT_ID.findall(text) if found in self.units}
 
     def kind(self, unit_id: str) -> str:
@@ -165,7 +191,7 @@ class PlanIndex:
         return "placeholder_only"
 
     def plan_paths(self, unit_id: str) -> set[str]:
-        return {path for path in PLAN_PATH.findall(self.units[unit_id]["canonical_text"]) if (self.root / path).exists()}
+        return {path for path in PLAN_PATH.findall(self.text(unit_id)) if (self.root / path).exists()}
 
 
 def load_decision_records(decision_dir: Path | None) -> dict[str, list[dict[str, Any]]]:
@@ -217,7 +243,7 @@ class TextCost:
 
     def tokens(self, unit_id: str) -> list[str]:
         if unit_id not in self.words:
-            self.words[unit_id] = self.index.units[unit_id]["canonical_text"].split()
+            self.words[unit_id] = self.index.text(unit_id).split()
         return self.words[unit_id]
 
     def similarity(self, left_id: str, right_id: str) -> float:
@@ -234,7 +260,7 @@ class TextCost:
                 if tag != "equal"]
 
     def incremental(self, heads: list[str], unit_id: str) -> tuple[int, str | None]:
-        full = len(self.index.units[unit_id]["canonical_text"])
+        full = len(self.index.text(unit_id))
         best = full
         best_head = None
         for head_id in heads:
@@ -350,7 +376,7 @@ def context_for(index: PlanIndex, group: list[str], consumer_cap: int) -> dict[s
 
 
 def risky(index: PlanIndex, group: list[str]) -> bool:
-    return any(RISKY_TEXT.search(index.units[unit_id]["canonical_text"]) for unit_id in group)
+    return any(RISKY_TEXT.search(index.text(unit_id)) for unit_id in group)
 
 
 def max_tier(index: PlanIndex, group: list[str]) -> str:
@@ -440,12 +466,13 @@ def build_request(index: PlanIndex, group: list[str], kind: str, layout: dict[st
     }
 
 
-def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str]) -> list[dict[str, Any]]:
+def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str], left: set[str]) -> list[dict[str, Any]]:
     items = []
     for unit_id in group:
         state = index.criteria_state(unit_id)
         if state == "real":
-            sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)]
+            sources = [[record["acceptance_unit_id"]] for record in index.real_acceptance(unit_id)
+                       if record["acceptance_unit_id"] not in left]
         else:
             sources = [[record["acceptance_unit_id"] for record in index.acceptance[unit_id]] or [f"{unit_id}-A000"]]
         for source in sources:
@@ -456,13 +483,22 @@ def item_skeletons(index: PlanIndex, worknode_id: str, group: list[str]) -> list
                 "result": FILL,
                 "second_look": FILL,
                 "still_works": FILL,
-                "check": {"check_id": FILL, "level": "unit", "command": FILL, "oracle": "output",
-                          "fails_on_base_because": FILL, "fixtures": []},
+                "check": {"check_id": FILL, "loop_kind": "changes", "level": "unit", "surface": FILL, "inputs": [],
+                          "expected_result": FILL, "completion_command": FILL, "required_artifact": None,
+                          "oracle": "output", "fails_on_base_because": FILL, "fixtures": []},
             }
             if state == "deferred":
                 item["deferral_item_id"] = index.deferrals[unit_id]["item_id"]
             items.append(item)
     return items
+
+
+def unit_part(unit_id: str, declared: dict[str, dict[str, str]]) -> dict[str, Any]:
+    if unit_id in declared:
+        return {"plan_unit_id": unit_id, "coverage": "part", "covers": declared[unit_id]["covers"],
+                "leftover": declared[unit_id]["leftover"],
+                "left_acceptance_unit_ids": declared[unit_id].get("left_acceptance_unit_ids", [])}
+    return {"plan_unit_id": unit_id, "coverage": "whole", "covers": "the whole unit", "leftover": None}
 
 
 def deferred_entries(index: PlanIndex, group: list[str], is_risky: bool) -> list[dict[str, Any]]:
@@ -472,7 +508,7 @@ def deferred_entries(index: PlanIndex, group: list[str], is_risky: bool) -> list
             continue
         item = index.deferrals[unit_id]
         risk_flag = bool(item.get("risk_sort", {}).get("risky")) or (is_risky and bool(
-            RISKY_TEXT.search(index.units[unit_id]["canonical_text"])))
+            RISKY_TEXT.search(index.text(unit_id))))
         entries.append({
             "plan_unit_id": unit_id, "deferral_item_id": item["item_id"], "risky": risk_flag, "criteria": [],
             "completeness_check_ref": None, "referee_check_ref": None, "gate_verdict": "pending",
@@ -563,6 +599,19 @@ def workgraph_edges(index: PlanIndex, planned: list[dict[str, Any]], coverage: d
     return edges
 
 
+def mention_links(index: PlanIndex, planned: list[dict[str, Any]], coverage: dict[str, str],
+                  edges: dict[str, set[str]]) -> list[dict[str, Any]]:
+    links: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
+    for plan in planned:
+        for unit_id in plan["units"]:
+            for target in index.mentions[unit_id] - set(index.units[unit_id]["depends_on"]):
+                owner = coverage.get(target, "")
+                if owner.startswith("WN-") and owner != plan["worknode_id"] and owner not in edges[plan["worknode_id"]]:
+                    links[(plan["worknode_id"], owner)].add(f"{unit_id}->{target}")
+    return [{"from": left, "to": right, "mentions": sorted(found),
+             "both_ways": (right, left) in links} for (left, right), found in sorted(links.items())]
+
+
 def find_cycles(edges: dict[str, set[str]]) -> list[list[str]]:
     state: dict[str, int] = {}
     stack: list[str] = []
@@ -594,6 +643,14 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
     out_dir.mkdir(parents=True, exist_ok=True)
     planned, coverage = group_scope(index, scope)
     edges = workgraph_edges(index, planned, coverage)
+    shared_folders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
+    for plan in planned:
+        if plan["part"].get("write_folder"):
+            shared_folders[(plan["part"]["part_id"], plan["part"]["write_folder"])].append(plan["worknode_id"])
+    for chain in shared_folders.values():
+        for earlier, later in zip(chain, chain[1:]):
+            if later not in edges[earlier]:
+                edges[later].add(earlier)
     cycles = find_cycles(edges)
     unblocks: dict[str, set[str]] = collections.defaultdict(set)
     for source, targets in edges.items():
@@ -607,7 +664,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         kind = part["kind"]
         context = context_for(index, group, scope.get("consumer_cap", 40))
         is_risky = risky(index, group)
-        chars_raw = sum(len(index.units[unit_id]["canonical_text"]) for unit_id in group)
+        chars_raw = sum(len(index.text(unit_id)) for unit_id in group)
         chars = deduped_chars(index, group)
         blockers = [index.deferrals[unit_id]["item_id"] for unit_id in group if unit_id in index.deferrals]
         tokens, constraints = tokens_and_constraints(index, group)
@@ -626,7 +683,10 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             "status": "blocked" if blockers or findings else "draft",
             "variant": variant,
             "request": request,
-            "acceptance_items": item_skeletons(index, worknode_id, group),
+            "acceptance_items": item_skeletons(index, worknode_id, group, {
+                source for declared in part.get("unit_parts", {}).values()
+                for source in declared.get("left_acceptance_unit_ids", [])}),
+            "unit_parts": [unit_part(unit_id, part.get("unit_parts", {})) for unit_id in group],
             "assumptions": [],
             "decision_records": decision_refs(index, group, context),
             "context": {key: value for key, value in context.items() if key != "decision_log_ids"},
@@ -679,6 +739,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
                    f"{sum(len(targets) for targets in edges.values())} edges; {len(cycles)} cycles",
         "plan_head": head,
         "cycles": cycles,
+        "mention_links": mention_links(index, planned, coverage, edges),
         "worknodes": worknodes,
         "coverage": coverage,
         "compiled_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -712,7 +773,7 @@ class ContextRenderer:
         lines = [self.heading(unit_id)]
         if head is None:
             self.heads.append(unit_id)
-            lines.append(unit["canonical_text"])
+            lines.append(self.index.text(unit_id))
         else:
             lines.append(f"Same text as {head}, except:")
             lines.extend(f"- `{old}` -> `{new}`" for old, new in self.index.text_cost.changes(head, unit_id))
@@ -798,7 +859,7 @@ def render_criteria(worknode: dict[str, Any]) -> list[str]:
     for item in worknode["acceptance_items"]:
         rendered.append(
             f"{item['item_id']} Action: {item['action']} Result: {item['result']} Second look: {item['second_look']} "
-            f"Still works: {item['still_works']} Check: {item['check']['check_id']} ({item['check']['command']})")
+            f"Still works: {item['still_works']} Check: {item['check']['check_id']} ({item['check']['completion_command']})")
     return rendered
 
 
@@ -816,7 +877,7 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
     canonical = canonical_request_validator(index.root)
     envelope = envelope_validator(schema_path)
     problems: list[str] = []
-    owners: dict[str, str] = {}
+    owners: dict[str, list[tuple[str, str]]] = {}
     write_sets: dict[str, set[str]] = {}
     texts: dict[str, list[str]] = collections.defaultdict(list)
     for path in paths:
@@ -832,19 +893,27 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
         if require_filled and contains_fill(worknode):
             problems.append(f"{tag}: unfilled gaps remain")
         sources = request["source_plan_unit_ids"]
+        parts = {part["plan_unit_id"]: part for part in worknode.get("unit_parts", [])}
+        if set(parts) != set(sources):
+            problems.append(f"{tag}: unit_parts {sorted(set(parts) ^ set(sources))} differ from source units")
         for unit_id in sources:
-            if unit_id in owners:
-                problems.append(f"{tag}: {unit_id} also in {owners[unit_id]}")
-            owners[unit_id] = worknode_id
+            coverage = parts.get(unit_id, {}).get("coverage", "whole")
+            for other_id, other_coverage in owners.get(unit_id, []):
+                if coverage == "whole" or other_coverage == "whole":
+                    problems.append(f"{tag}: {unit_id} also in {other_id}")
+            owners.setdefault(unit_id, []).append((worknode_id, coverage))
             if unit_id not in index.units:
                 problems.append(f"{tag}: unknown unit {unit_id}")
             elif index.kind(unit_id) != "product":
                 problems.append(f"{tag}: {unit_id} is not a product unit")
         mapped = {source for item in worknode["acceptance_items"] for source in item["source_acceptance_unit_ids"]}
+        left = {source for part in parts.values() for source in part.get("left_acceptance_unit_ids", [])}
+        for source in sorted(mapped & left):
+            problems.append(f"{tag}: acceptance unit {source} is both built here and left over")
         for unit_id in sources:
             if unit_id in index.units and index.criteria_state(unit_id) == "real":
                 for record in index.real_acceptance(unit_id):
-                    if record["acceptance_unit_id"] not in mapped:
+                    if record["acceptance_unit_id"] not in mapped | left:
                         problems.append(f"{tag}: acceptance unit {record['acceptance_unit_id']} has no item")
         allowed = {ref["decision_id"] for ref in worknode["decision_records"]}
         for item in worknode["acceptance_items"]:
@@ -873,6 +942,13 @@ def check_worknodes(index: PlanIndex, paths: list[Path], schema_path: Path, requ
             problems.append(f"{tag}: deferred units {deferred_units} without passing criteria but status {worknode['status']}")
         if deferred_units and not blockers and any(entry["gate_verdict"] != "pass" for entry in worknode["deferred"]):
             problems.append(f"{tag}: deferred units without dac- blocker refs")
+        for item in worknode["acceptance_items"]:
+            for fixture in item["check"].get("fixtures", []):
+                fixture_path = (path.parent / fixture["path"]).resolve()
+                if not fixture_path.exists():
+                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} is missing")
+                elif sha256_file(fixture_path) != fixture["sha256"]:
+                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} changed since the WorkNode was made")
         for assumption in worknode["assumptions"]:
             if not assumption["key"].split(":", 1)[1]:
                 problems.append(f"{tag}: assumption without a key")
@@ -919,21 +995,44 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str) 
             f"Result: {item['result']}",
             f"Second look: {item['second_look']}",
             f"Still works: {item['still_works']}",
-            f"Check `{check['check_id']}` ({check['level']}, {check['oracle']}): `{check['command']}`",
+            f"Check `{check['check_id']}` ({check['level']}, {check['loop_kind']}, oracle {check['oracle']}) on "
+            f"{check['surface']}: `{check['completion_command']}`",
+            f"Expected result: {check['expected_result']}",
             f"Fails on the base because: {check['fails_on_base_because']}",
         ]
+        if check["inputs"]:
+            lines.append("Inputs: " + "; ".join(check["inputs"]))
         if check["fixtures"]:
-            lines.append("Fixtures: " + ", ".join(check["fixtures"]))
+            lines.append("Fixtures: " + ", ".join(f"{fixture['path']} (sha256 {fixture['sha256'][:12]})"
+                                                  for fixture in check["fixtures"]))
+        if check["required_artifact"]:
+            lines.append(f"Required artifact: {check['required_artifact']}")
     request = worknode["request"]
     lines += [
         "",
         "## Where you write",
         "Write only inside: " + ", ".join(request["write_set_candidates"]),
         "Completion commands: " + "; ".join(request["test_binding"]["completion_commands"]),
+    ]
+    fixtures = sorted({fixture["path"] for item in worknode["acceptance_items"] for fixture in item["check"]["fixtures"]})
+    if fixtures:
+        lines.append("Copy each fixture byte for byte from the WorkNode's folder into the matching tests/fixtures path "
+                     "of the write set, and never edit one: " + ", ".join(fixtures) + ".")
+    lines += [
         "",
         "## Assumptions",
     ]
     lines += [f"- {item['key']}: {item['value']}" for item in worknode["assumptions"]] or ["- none"]
+    left = [part for part in worknode.get("unit_parts", []) if part["coverage"] == "part"]
+    if left:
+        lines += ["", "## Not built here (other WorkNodes build it; do not start it)"]
+        lines += [f"- {part['plan_unit_id']}: {part['leftover']}" for part in left]
+    embedded = [path for path in request["read_set"] if path.endswith(".schema.json")
+                and (index.root / path).exists() and (index.root / path).stat().st_size <= 12000]
+    if embedded:
+        lines += ["", "## Files to read"]
+        for path in embedded:
+            lines += [f"### {path}", "```json", (index.root / path).read_text(encoding="utf-8").strip(), "```"]
     open_findings = [finding for finding in worknode["findings"] if finding["disposition"] == "build_time"]
     if open_findings:
         lines += ["", "## Open points the plan does not settle (stop and report; never guess)"]
@@ -974,6 +1073,13 @@ def assumption_index(paths: list[Path]) -> dict[str, list[str]]:
     keys: dict[str, list[str]] = collections.defaultdict(list)
     for path in paths:
         worknode = json.loads(path.read_text(encoding="utf-8"))
+        for item in worknode["acceptance_items"]:
+            for fixture in item["check"].get("fixtures", []):
+                fixture_path = (path.parent / fixture["path"]).resolve()
+                if not fixture_path.exists():
+                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} is missing")
+                elif sha256_file(fixture_path) != fixture["sha256"]:
+                    problems.append(f"{tag}: {item['item_id']} fixture {fixture['path']} changed since the WorkNode was made")
         for assumption in worknode["assumptions"]:
             keys[assumption["key"]].append(worknode["worknode_id"])
         for ref in worknode["decision_records"]:
