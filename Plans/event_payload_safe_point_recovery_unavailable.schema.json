@@ -16,7 +16,6 @@
           "type": "string"
         },
         "blocked_sequence": {
-          "minimum": 1,
           "type": "integer"
         },
         "last_verified_manifest_hash": {
@@ -99,7 +98,7 @@
       "type": "string"
     },
     "blocked_sequence": {
-      "minimum": 1,
+      "minimum": 0,
       "type": "integer"
     },
     "last_verified_manifest_hash": {
