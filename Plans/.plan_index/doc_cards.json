@@ -8445,7 +8445,7 @@
         "workflow_verification_exception_route_drift",
         "working_activity_behaviour_drift"
       ],
-      "sha256": "363b18b5929c0a1b6dcafb275e8b8cdf4ee7e13abd0f707e48a236d626cdd98f",
+      "sha256": "5431d3494731a74e9eda64d958d8c200be2c828ef628f2c9c9587c733b3dd177",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 1016
@@ -20224,7 +20224,7 @@
         "workspace_tab_identity_drift",
         "worktree_owner_boundary_drift"
       ],
-      "sha256": "a2f912243432bd67a82cb30ddc6556b8a2aeed056b8b254e66eee6fe9bd9aeb6",
+      "sha256": "ba13bae9f59d4391bd7a32d44016b78dd79ed812905d400b21a89136db780958",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 195,
@@ -25332,7 +25332,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T21:40:16Z",
+  "generated_at_utc": "2026-12-03T04:48:23Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

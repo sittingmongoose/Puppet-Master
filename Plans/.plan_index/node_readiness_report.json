@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-02T21:43:05Z",
+  "generated_at_utc": "2026-12-03T04:53:13Z",
   "gui_related_units": {
     "count": 3951,
     "units": [
@@ -43480,7 +43480,7 @@
     ]
   },
   "missing_required_metadata": [],
-  "next_required_action": "PNC-019 executable lifecycle certification is current; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts, while this index still emits no NodeSeeds, WorkNodes, queues, runtime launches, final manifests, implementation files, or production build tasks.",
+  "next_required_action": "Materialize and run the PNC-019 executable lifecycle certification harness for Approve And Build through PlanCompile, Executor intake, activation, Orchestrator projection, testing evidence, restart/cancellation, and negative-case rejection before any PlanCompile runtime artifacts, NodeSeeds, WorkNodes, executable tasks, or final node queues are materialized.",
   "no_executable_build_tasks_created": true,
   "no_final_node_queues_created": true,
   "no_worknodes_created": true,
@@ -47875,31 +47875,209 @@
     }
   },
   "runtime_enablement_status": {
-    "artifact_generation_policy": "PlanUnit indexing still emits no NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts; ordinary PlanCompile output may start only through the certified runtime compiler, Executor intake, activation, and Goal Runtime certification contracts.",
+    "artifact_generation_policy": "PlanUnit indexing never emits NodeSeed, WorkNode, WorkGraph, queue, or executable runtime artifacts.",
     "bootstrap_authority_ref": "PNC-022",
     "bootstrap_authority_refs": [
       "PNC-022"
     ],
     "bootstrap_authorized": true,
     "bootstrap_scope": "pnc019_certification_harness_only",
-    "certification_authority": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
+    "certification_authority": "Goal Runtime completion receipt after Executor activation and receipt verification.",
     "certification_harness_specified": true,
     "compiler_contract_complete": true,
-    "disabled_guards": [],
-    "executable_lifecycle_certification_complete": true,
+    "disabled_guards": [
+      {
+        "evidence": "PNC-019 states that static contract fixtures are only preconditions; enabled runtime readiness requires an executable lifecycle certification harness proving Approve And Build through PlanCompile, Executor intake, activation, queued entrypoint, Orchestrator projection, restarts, cancellation, testing evidence, and negative-case rejection.",
+        "guard": "executable_lifecycle_certification_required",
+        "plan_unit_id": "PNC-019",
+        "source_location": {
+          "heading": "PNC-019 - Static Scenario Boundary And Executable Certification Requirement",
+          "heading_level": 3,
+          "heading_line": 1396,
+          "line": 1398,
+          "path": "Plans/Plan_To_Node_Compilation.md"
+        }
+      }
+    ],
+    "executable_lifecycle_certification_complete": false,
+    "executable_lifecycle_certification_failures": [
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Decision_Log.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Section15_MVP_Promoted_Features_Spec.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_install_completed.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_install_started.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_remove_completed.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_remove_started.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_update_completed.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/ds15_catalog_update_started.schema.json"
+      },
+      {
+        "error": "event_authority_closure_frozen_pin_stale",
+        "path": "Plans/Decision_Log.md",
+        "pin": "holding_authority_source_sha256"
+      },
+      {
+        "count": 286,
+        "error": "event_authority_closure_token_ledger_stale",
+        "sample": [
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_granted.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_lost.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_renewed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_takeover_completed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.controller_history.controller_lease_takeover_requested.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.handoff_history.session_interrupted.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.handoff_history.session_reconstructed_on_host.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.document_generation_changed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.navigation_generation_changed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.page_activated.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.page_closed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.page_history.page_created.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_cancelled.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_checkpointed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_completed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_failed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_paused.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_resumed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_segment_checkpointed.v1"
+          },
+          {
+            "detail": "stale pin: Plans/Section15_MVP_Promoted_Features_Spec.md",
+            "exact_token": "browser.program_inspect.program_segment_completed.v1"
+          }
+        ]
+      },
+      {
+        "bulk_registration_allowed": false,
+        "complete_denominator_known": false,
+        "corpus_complete": false,
+        "denominator_status": "UNKNOWN_OPEN",
+        "disposition": "unknown_or_unregistered_event_types_quarantine_without_checkpoint_advance",
+        "error": "event_denominator_unresolved",
+        "evidence_currentness": "live_rehashed_fail_closed_currentness_audit",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      },
+      {
+        "bulk_registration_allowed": false,
+        "contract_depth_complete": false,
+        "error": "event_family_contract_depth_unresolved",
+        "evidence_refs": [
+          {
+            "artifact_id": "EVENT_FAMILY_DENOMINATOR_STATUS.json",
+            "claim": "UNKNOWN_OPEN current status",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/EVENT_FAMILY_DENOMINATOR_STATUS.json"
+          },
+          {
+            "artifact_id": "GROUP_ARTIFACT_MANIFEST.json",
+            "claim": "252 unique row-local findings quarantined without registry or checkpoint advance",
+            "custody_path": "Plans/.audits/event-authority-2026-08-13-currentness/adjudication/GROUP_ARTIFACT_MANIFEST.json"
+          }
+        ],
+        "quarantined_row_count": 252,
+        "registered_kernel_rows": 518
+      }
+    ],
     "executable_lifecycle_certification_ref": "Plans/.implementation_readiness/pnc019_certification_receipt.json",
-    "ordinary_product_worknodes_allowed": true,
+    "ordinary_product_worknodes_allowed": false,
     "owner_doc": "Plans/Plan_To_Node_Compilation.md",
-    "pnc019_negative_case_count": 10,
-    "pnc019_positive_case_count": 9,
-    "runtime_blocked_by_ref": null,
-    "runtime_enabled": true,
+    "runtime_blocked_by_ref": "PNC-019",
+    "runtime_enabled": false,
     "runtime_enablement_ref": "PNC-007",
     "runtime_policy_snapshot_ref": "Plans/prd_planning_runtime_contracts.json",
-    "status": "runtime_certified_ready_for_plancompile"
+    "status": "blocked_runtime_certification_incomplete"
   },
   "schema_id": "pm.plan_index.node_readiness_report.v1",
   "source_plan_unit_index": "Plans/.plan_index/plan_units.jsonl",
-  "status": "ready_for_node_compile",
-  "status_reason": "Plans are indexed with required PlanUnit metadata and an accepted PlanCompile compiler contract; the PlanUnit index remains non-emitting and native runtime implementation must materialize artifacts only through the compiler, Executor intake, activation, and Goal Runtime certification contracts."
+  "status": "blocked_runtime_certification_incomplete",
+  "status_reason": "Plans are indexed with required PlanUnit metadata and the PlanCompile compiler contract is accepted, but native runtime readiness remains blocked by PNC-019 until an executable lifecycle certification harness passes and records evidence for the enabled runtime boundary."
 }
