@@ -1,54 +1,54 @@
 # Shard Index: Plans/Runtime_Artifacts_Panel.md
 
-Generated: 2026-12-02T22:05:44Z
+Generated: 2026-12-03T01:06:49Z
 
-Source SHA256: `bbf5481b7bff1734d907fe3901e41a9421ae55b56163d5aa6a9db34189126a3b`
+Source SHA256: `800c3c6af476ed3a661a3f9ad15bae0cbff8f5a59de3bd06cd4d6ae254accb17`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `ea3900c27af38494823cc661488e99d6781d7ae75239533fb5743df5cc8e13ac`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L16 `71f90f684002def614453a75ff3c0efb5e09a42cfbd55c32e0023daa71523221`
-- [003 - 1. Purpose and scope](003-1.-purpose-and-scope.md) L18-L52 `e2063d3a63020c7f2b4b29792c910a34ff9ef225fbc6f6b71a9fd0aac496da15`
-- [004 - 3. Mechanism: one event type per artifact type](004-3.-mechanism-one-event-type-per-artifact-type.md) L54-L80 `de44fc764beefc318ef33dd152be9488a758134001b92c9ff400e2854094e2d6`
-- [005 - 4. redb key and projector](005-4.-redb-key-and-projector.md) L82-L206 `012446b2282cb645da5ddc666d9980d5e70f5f6143079e60efb926e0ad0d0a84`
-- [006 - 5A. Debug investigation grouping, manifests, and exports](006-5a.-debug-investigation-grouping-manifests-and-exports.md) L208-L277 `4d85c6230d41dcea32e9af2873ed82c6a69e991be6525fc0a203588a200b705d`
-- [007 - 6. reasoning_tokens and cost_usage](007-6.-reasoning_tokens-and-cost_usage.md) L279-L304 `d1aa68b40d252955ee92dd0cdbcb3dab83b09cccc275ece0af6a5a15aa6a7801`
-- [008 - 7. JSON schemas (all required)](008-7.-json-schemas-all-required.md) L305-L339 `74f1794ad02f39fe22cc1e935719fab5d3f255109a01c799599d03687ed4cfc4`
-- [009 - 8. Browser recordings](009-8.-browser-recordings.md) L341-L375 `b91f6926eeb839f86129bdcc5c7a3907bc0ddc5d55a83fb806a8410ddb58b32d`
-- [010 - 9. All differentiators MVP](010-9.-all-differentiators-mvp.md) L377-L381 `9f8fed1dab0f9f7f227af2f139abb1e7b5747a862e0a7a2659f9f42c90e2a3ae`
-- [011 - 10. References](011-10.-references.md) L383-L389 `7a6abc2d085ac034eed8f7268fe790bd3b122e9201fce01fb4d72f24090f7520`
-- [012 - Cross-Surface Operation Receipt Linkage Addendum (2026-03-12)](012-cross-surface-operation-receipt-linkage-addendum-2026-03-12.md) L391-L421 `a201408872ae255a744459cf188029d18d6819b4bc5c6998baa028f635c36c49`
-- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L423-L427 `f2fbd767dde33f224cb6db41b17b8fc950e8d73ead9130c223f7b21431bd2c50`
-- [014 - PlanUnits](014-planunits.md) L429-L435 `54f517e6e99605c3d06dd0c91c34a69d758054d77979e00c5f53a397c1876063`
-- [015 - Known-37 recovery artifact projection - 2026-07-18](015-known-37-recovery-artifact-projection-2026-07-18.md) L437-L441 `d6cd2295a7461ab106214d6658639b3376f8d627600b600771526b06d75b6563`
-- [016 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](016-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L443-L668 `a4f5b8abe6df297da868593bbebd139935551f68d7ba55e54cf3bfaf4f9711b9`
-- [017 - Migration Coverage](017-migration-coverage.md) L670-L680 `629f84a06bbed4ad8d47e85b0268ac9e4b4b464694dcf4717341e9ccb117ab00`
-- [018 - Ledger Compile Addendum - pldg-20260614-001](018-ledger-compile-addendum-pldg-20260614-001.md) L682-L720 `7580c671bb9931f254f6315a01818b8320b6f399af9251f3867e87815c45ff8c`
-- [019 - Ledger Compile Addendum - pldg-20260614-002](019-ledger-compile-addendum-pldg-20260614-002.md) L722-L774 `2cb3e41c37e6c48cdacc8868084fbd664f4420751a7d81fee6b3f935c3f94e51`
-- [020 - Ledger Compile Addendum - pldg-20260616-002](020-ledger-compile-addendum-pldg-20260616-002.md) L776-L849 `af9a9ef44d28d3d69cf6d62082e07e94d2885a6913c012abd73d8b052a57589a`
-- [021 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](021-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L851-L913 `60d9da5675783be71208b68b11b3c765deb7d089c0487eac60f3ddb861e8afb0`
-- [022 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](022-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L916-L973 `971442539c473c2cbe747d7a533a4006c23a24f2cb77be9c521c7fb8ffc033e5`
-- [023 - Ledger Compile Addendum - pldg-20260622-001-fff](023-ledger-compile-addendum-pldg-20260622-001-fff.md) L975-L1020 `3ae4e478290be1ccffad4b1a8e844911fbe1c6af01cc7ee4c848bac19e3b1773`
-- [024 - Ledger Compile Addendum - pldg-20260626-001-feature-name](024-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1023-L1433 `c47215e96c9223affc8c7966458ae24b4d13dfc67211a688bca6bf6c8b79c672`
-- [025 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](025-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L1435-L1626 `3485a6f110bf1fc6b4228ecd829b8f82e9a443398c9af7208991d020e3122eeb`
-- [026 - Ledger Compile Addendum - pldg-20260629-001-feature-name](026-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L1628-L1745 `c5f5b20bee164bb9443b08d03770fa1d1d66145f6e9270ede550f1f5ef77ad76`
-- [027 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](027-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1747-L1842 `e2be66c8556c8e583b2dec41596e2884a140164f390dd29c61cb7d788cfba10f`
-- [028 - Usage Artifact Schema Strictness Addendum - 2026-07-09](028-usage-artifact-schema-strictness-addendum-2026-07-09.md) L1844-L1928 `f40b68d4c2922912f3c436c8d3dc979418a7d9ab78d385254e0e4817fad9e7d2`
-- [029 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](029-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1930-L1949 `88d4cd20b69ce86b9650d74f93857d4bf6766a6cda756953463f41747867d1fd`
-- [030 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](030-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1950-L1956 `e8bea9e7cfc1a131bf52da7f844073bd1f7c7acae73bcc4c9181a52c232cf438`
-- [031 - Usage GUI Propagation Addendum - 2026-07-09](031-usage-gui-propagation-addendum-2026-07-09.md) L1958-L2035 `550e5359e08256830ee8a54bb70d435513bd5ba528543f85d2aca60a0ed6ab88`
-- [032 - Case L Durable-State Consumer Addendum - 2026-07-17](032-case-l-durable-state-consumer-addendum-2026-07-17.md) L2037-L2246 `c585f52452f5010e94a3f85bc3ed3c058c6b3941a49141fb30c6bfd0757da861`
-- [033 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](033-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L2248-L2493 `969301a30d7212e82e3db3735d10f32231b219ae7f6c1104bdce0399ae8cd05f`
-- [034 - Runtime Artifact Event Authority Owner Contract - 2026-09-01](034-runtime-artifact-event-authority-owner-contract-2026-09-01.md) L2495-L2728 `0963784a63f02e584386168da91a904c5643dc3eacc59fd22f8ec9bb7f5ed835`
-- [035 - Run & Debug Revival Addendum - 2026-07-27](035-run-debug-revival-addendum-2026-07-27.md) L2730-L2782 `a73c2e0fbe32701ef7f93a39ca71de75a662dbde92c33ebcc63ff19c62681082`
-- [036 - Additive Correction v4 — Plan Revisions, Embeds, And Execution Reports (2026-09-03)](036-additive-correction-v4-plan-revisions-embeds-and-execution-repor.md) L2784-L2875 `86454dd707c2054fd36eade0594d34f3df4814eccbff8cae621afd9c6797ce53`
-- [037 - Notebook Artifact Reference Addendum (2026-09-05)](037-notebook-artifact-reference-addendum-2026-09-05.md) L2877-L2912 `0137e853cbf600ed5ce3d7c18bb4a297cea984c573805e99d1dd5c0b0ae7f3c3`
-- [038 - RAP-056 — Existing Recording Playback and Watch Bindings](038-rap-056-existing-recording-playback-and-watch-bindings.md) L2914-L2973 `c53b66907979b61318473eebad9aceb2d36f8cedc0dab5db7a12fbfb0e231f3a`
-- [039 - Restore-point created passive record reader](039-restore-point-created-passive-record-reader.md) L2976-L3080 `7b635b801d69f23d97cfcbdec49457a22e4890ba45f2b16c5ec56de003d1d761`
-- [040 - Deleted restore-point evidence admission](040-deleted-restore-point-evidence-admission.md) L3083-L3146 `2ee3a9c22074e12925eb54d4094d0af329073e3c929e862509171185eb039950`
-- [041 - Expired restore-point evidence admission](041-expired-restore-point-evidence-admission.md) L3149-L3209 `16cdf3f2cf2ec3dd300f0d1e6eea01c128faad6113f153d9397a91ffa6040dd8`
-- [042 - DL-180 to DL-185 — The Artifact Viewer Is A Tab Kind (2026-10-09)](042-dl-180-to-dl-185-the-artifact-viewer-is-a-tab-kind-2026-10-09.md) L3211-L3329 `9f9aa005581c7beb5a3f917e1888f1f9e1d5c1186d5ec8021327e9f7e16670cc`
-- [043 - Command payload definitions (DL-333, 2026-11-05)](043-command-payload-definitions-dl-333-2026-11-05.md) L3331-L3696 `e22725d5a41f6d0f4d2a550daadeabd65cfa2b4859fcebe25fc3d9bae997931e`
-- [044 - Runtime artifact event contracts prepared without admission — 2026-11-04](044-runtime-artifact-event-contracts-prepared-without-admission-2026.md) L3699-L4470 `0de394c2e7b62fb1cbb82c13588ac00053b39ebddc8ba9ad36308ce0127f2643`
+- [001 - Preamble](001-preamble.md) L1-L1 `586906e62f51b8775418599fe2ea882fb135933e4124c448c7abfc4d60364f23`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L16 `9bb45a0bbc81a0f9a84d6914c275106695910dd66c3898200811e2b41e01374d`
+- [003 - 1. Purpose and scope](003-1.-purpose-and-scope.md) L18-L52 `9f28d9e46f22512b1e07e95ad88295748284c07d2b595dcf2841c78752d5e556`
+- [004 - 3. Mechanism: one event type per artifact type](004-3.-mechanism-one-event-type-per-artifact-type.md) L54-L80 `b34920fc7791eeddac0ef3ca9c926e2be4b457fc49b3958421cb49b7264ea0e7`
+- [005 - 4. redb key and projector](005-4.-redb-key-and-projector.md) L82-L206 `24c47d34f3a948e20d1f5c1fd47600db67940833417036b242e53dc6f3a50edd`
+- [006 - 5A. Debug investigation grouping, manifests, and exports](006-5a.-debug-investigation-grouping-manifests-and-exports.md) L208-L277 `a8f43f02cccd649b4382ae0f9a7c2f9c5c86dcd4e47b123dae6a1284a50dd6f4`
+- [007 - 6. reasoning_tokens and cost_usage](007-6.-reasoning_tokens-and-cost_usage.md) L279-L304 `ce34fa58dbd8a50b26d192d1cbd57c104a4a82c8872adb50f0d6ece2ddae4793`
+- [008 - 7. JSON schemas (all required)](008-7.-json-schemas-all-required.md) L305-L339 `59e1e3ffe9c192b7cb277a83c18c43a808f3da386807d5132adeb82a01ad0868`
+- [009 - 8. Browser recordings](009-8.-browser-recordings.md) L341-L375 `066126a122bc85e5cd5aebb09435e08f9c7bbf883a6d2e6ac9127c78db7cae15`
+- [010 - 9. All differentiators MVP](010-9.-all-differentiators-mvp.md) L377-L381 `6e8d26b51d93a0e393b02fcb2f0256d32d787156242027c002d38c549f49d119`
+- [011 - 10. References](011-10.-references.md) L383-L389 `5c3e836eb01b630e3154ce01c168aef33eff47f17be4b87391a4dca6718ed972`
+- [012 - Cross-Surface Operation Receipt Linkage Addendum (2026-03-12)](012-cross-surface-operation-receipt-linkage-addendum-2026-03-12.md) L391-L421 `09608026b9fd825b29ff5e3426d2d516a27cafcc7749aa012cd6b58fd5b7bd3a`
+- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L423-L427 `3f3d97fcddfe2e80cb68b2da825cfec5f8d1d2c9ec97a54b21ab4ac29cf873b0`
+- [014 - PlanUnits](014-planunits.md) L429-L435 `11988e6799b8f2636ce483a3f2b4860ff83b8c04c1c8a0fd73d24bfdc64907ba`
+- [015 - Known-37 recovery artifact projection - 2026-07-18](015-known-37-recovery-artifact-projection-2026-07-18.md) L437-L441 `60eb350ee0a473e73dfa06d8c3d180fcf4f90a48e1967ae69df6ccee9363dad4`
+- [016 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](016-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L443-L668 `7b285d16b5379c2b33fefa7d15479da3e1b39a8a74334cd02aa901e5d1aebe29`
+- [017 - Migration Coverage](017-migration-coverage.md) L670-L680 `07e7ad5b84b3c82a3ce93f536060b71ff8fdad2deddb91627376e8b4093d5f50`
+- [018 - Ledger Compile Addendum - pldg-20260614-001](018-ledger-compile-addendum-pldg-20260614-001.md) L682-L720 `2b5f8f2ced3c1c3807f07464ad66cde1eac2649e75f5284790442ea19a240170`
+- [019 - Ledger Compile Addendum - pldg-20260614-002](019-ledger-compile-addendum-pldg-20260614-002.md) L722-L774 `ad3b945443e23ce21f9d358cf6afa3e6197f36221f163e7046bd60639e8e9f4d`
+- [020 - Ledger Compile Addendum - pldg-20260616-002](020-ledger-compile-addendum-pldg-20260616-002.md) L776-L849 `cce315975ba438cc8d586e2bbb9003e1924be47bbce63e02aea84ea7f9d5a16e`
+- [021 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](021-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L851-L913 `5d4d763da1eeeec42a44f7fdefdd4cafd1dd5365690cc74cb7f499ad0360bb55`
+- [022 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](022-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L916-L973 `9d321c61d392c5ab2cc4f0fdbe1555dbe5a37c473fc9cd4ee732dc903baf3585`
+- [023 - Ledger Compile Addendum - pldg-20260622-001-fff](023-ledger-compile-addendum-pldg-20260622-001-fff.md) L975-L1020 `5b9f44ae2a916be721c9a187e614cad67ad819c207e25488ee63d34113d41521`
+- [024 - Ledger Compile Addendum - pldg-20260626-001-feature-name](024-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1023-L1433 `8500c6af8bc47c616e3a7052b2da9db5c933cfc7dccf01152a6cb205cb7cd559`
+- [025 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](025-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L1435-L1626 `2e37f6544daa00143251e3a56c5d1ef10e76e3a80998d53257922b9aeab2d7d6`
+- [026 - Ledger Compile Addendum - pldg-20260629-001-feature-name](026-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L1628-L1745 `fdea602925637b3585d4c56e90e5a4b251f855ac72b851da70ed21b6d821327c`
+- [027 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](027-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L1747-L1842 `1a4c140b84e0a354311f5e5e36f62729f83ceb3d081196c44df3fe7b723dec96`
+- [028 - Usage Artifact Schema Strictness Addendum - 2026-07-09](028-usage-artifact-schema-strictness-addendum-2026-07-09.md) L1844-L1928 `0a12d270f1d5e0b104ce7830a8561f64ac218e918fe187755a50ac7ffd999563`
+- [029 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](029-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1930-L1949 `f66a4ca86b03394563db28a4db3e6687c9c8b215ebee281e522ac3c77ebaf1ce`
+- [030 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](030-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L1950-L1956 `d4717a33a5c3ad930034e968d5632bafee9d8266d483bd72bea3537c2b4e08c8`
+- [031 - Usage GUI Propagation Addendum - 2026-07-09](031-usage-gui-propagation-addendum-2026-07-09.md) L1958-L2035 `437a37d4026aff68ba570fedb6a1a2db86ec2975cdc111bc2d1266e1e7dcb818`
+- [032 - Case L Durable-State Consumer Addendum - 2026-07-17](032-case-l-durable-state-consumer-addendum-2026-07-17.md) L2037-L2246 `dd1dfe349e240ca05e7e6e06327b1cc478a638aff836fd35e2943c26dcf8a74c`
+- [033 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](033-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L2248-L2493 `c779c728b6df9dcb77dc20b4e7d55368f59e849ceaafd934c9220eb1ff4ff865`
+- [034 - Runtime Artifact Event Authority Owner Contract - 2026-09-01](034-runtime-artifact-event-authority-owner-contract-2026-09-01.md) L2495-L2730 `b4df2c1439a1b0b30af615c2a7cfce10a130cd89dee9f7999de7e82744baf18c`
+- [035 - Run & Debug Revival Addendum - 2026-07-27](035-run-debug-revival-addendum-2026-07-27.md) L2732-L2784 `9d1ab6b207630a0964b0dd001e881375e88ec53f45615b95733de06d8c82b348`
+- [036 - Additive Correction v4 — Plan Revisions, Embeds, And Execution Reports (2026-09-03)](036-additive-correction-v4-plan-revisions-embeds-and-execution-repor.md) L2786-L2877 `dc4884b84132ec9c9dd3c845b6f92e74dfd46942282eaa80aaf5cf6026dea891`
+- [037 - Notebook Artifact Reference Addendum (2026-09-05)](037-notebook-artifact-reference-addendum-2026-09-05.md) L2879-L2914 `56004326108823d4ba6a64cc4e2ad69324b7482319431058a74dca537f79a507`
+- [038 - RAP-056 — Existing Recording Playback and Watch Bindings](038-rap-056-existing-recording-playback-and-watch-bindings.md) L2916-L2975 `d48c43c3637c8f91011cbeabb099db73ac5f52e41af50287261bdca9dbff726a`
+- [039 - Restore-point created passive record reader](039-restore-point-created-passive-record-reader.md) L2978-L3082 `6a5ea286ac7cbf4396549d82e3fada99e49ce385ae235e887b30fc7ddf12d3a8`
+- [040 - Deleted restore-point evidence admission](040-deleted-restore-point-evidence-admission.md) L3085-L3148 `3cea28ce1f2b9a47a8396741954c5af65dfb3a9c2b8a711105b4db7ca1080393`
+- [041 - Expired restore-point evidence admission](041-expired-restore-point-evidence-admission.md) L3151-L3211 `7bb5ffd813d02a476ad5f8adfba093c3dd1cb0e4fc5dbe22ef4f06cb95ceffb6`
+- [042 - DL-180 to DL-185 — The Artifact Viewer Is A Tab Kind (2026-10-09)](042-dl-180-to-dl-185-the-artifact-viewer-is-a-tab-kind-2026-10-09.md) L3213-L3331 `e3c60edae54aede532e8a713f91f242aaf84327f946b861ad86a54ad46d70dc6`
+- [043 - Command payload definitions (DL-333, 2026-11-05)](043-command-payload-definitions-dl-333-2026-11-05.md) L3333-L3698 `5e8304f98c9b880265f7d7548c018f87d5801b1ef2d641d6d360144d675a33e7`
+- [044 - Runtime artifact event contracts prepared without admission — 2026-11-04](044-runtime-artifact-event-contracts-prepared-without-admission-2026.md) L3701-L4472 `4b2c3ecff8f691db96c59201bf4c1ccc30d534699bcd8ad71ff9a1259e9b9145`

@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L2495-L2728
+Source lines: L2495-L2730
 
-Source SHA256: `bbf5481b7bff1734d907fe3901e41a9421ae55b56163d5aa6a9db34189126a3b`
+Source SHA256: `800c3c6af476ed3a661a3f9ad15bae0cbff8f5a59de3bd06cd4d6ae254accb17`
 
 ---
 
@@ -79,7 +79,8 @@ canonical_text: >-
   `identity_member_length_overflow` (paragraph 3) means an exact UTF-8 member of the four-member event identity exceeds its uint32 framing length.
   `idempotency_conflict` (paragraph 3) means the same event identity was already accepted with different producer semantics.
   `dedupe_unavailable` (paragraph 4) means storage cannot establish authoritative dedupe through the verified seglog tail.
-  `unavailable` (paragraph 4) means the required original source, including any required durable body, or authentic first receipt cannot be established for publication or exact retry.
+  `unavailable` (paragraph 4) means the required original source, including any required durable body, or authentic first receipt cannot be established for publication or exact retry, including when the original Chat record for a Restore Point observation is missing or cannot be proven authentic.
+  After an `unavailable` refusal for a missing or unprovable original Chat record, the caller waits and retries under a bounded policy, and if the final retry still cannot establish the record, the observation stays unpublished and the Restore Point keeps its last accepted status.
   `artifact_redaction_required` (paragraph 6 and the transition rule above) means an artifact field or ref still contains content forbidden by an existing pre-seal redaction predicate other than the RAP-112 sealed-content predicate (`reasoning_summary_content_forbidden`).
   `family_withdrawn` (paragraph 7) means the request has been fenced by the exact writer's withdrawal cutoff.
   RAP-113 uses the shared codes except `identity_member_length_overflow` and defines observation identity through its revision contract.
@@ -95,12 +96,13 @@ canonical_text: >-
   The Reasoning Summary set is `reasoning_summary_content_forbidden`.
   `reasoning_summary_content_forbidden` means the sealed material is outside the agent-authored visible summary, including private chain-of-thought or raw hidden reasoning.
   The Restore Point set is `restore_observation_revision_invalid`, `restore_point_artifact_mismatch`, `restore_observation_source_invalid`, `restore_observation_proof_unsupported`, `restore_observation_snapshot_stale`, `restore_observation_predecessor_stale`.
-  `restore_observation_revision_invalid` means the proposed revision or parent violates the specified revision and parent rules, including a missing or gapped required predecessor.
+  `restore_observation_revision_invalid` means a first observation violates the revision-zero or null-parent rule, or a later observation fails the rules for its named predecessor because that predecessor is absent from the verified history, the revision differs from the named predecessor's revision plus one, or `parent_event_id` differs from that predecessor's `event_id`.
   `restore_point_artifact_mismatch` means the observation changes the established restore-point and artifact association or has a correlation_id that differs from the recomputed four-member ra1 grouping key, including on the first observation.
-  `restore_observation_source_invalid` means the observation fails the existing Chat-owned source, record hash or Project checks.
-  `restore_observation_proof_unsupported` means the observation has no supported authentic source proof for the claimed lifecycle or availability state.
+  `restore_observation_source_invalid` means the supplied Chat source resolves to a proven authentic record and fails the required record identity, record hash or Project check.
+  `restore_observation_proof_unsupported` means the original Chat record is established and the claimed lifecycle or availability state lacks supported authentic proof.
   `restore_observation_snapshot_stale` means the selected source snapshot is stale at the observation's append fence.
-  `restore_observation_predecessor_stale` means a parallel observation advanced the predecessor used by this proposed append.
+  `restore_observation_predecessor_stale` means a proposed new observation fits the revision and parent rules for its named predecessor, which was current when the observation was prepared and is no longer the latest accepted observation at the final fenced recheck.
+  The caller re-reads the accepted observation history before retrying the submission.
   The Tool/LLM Trace set is `provider_payload_hash_invalid`, `provider_payload_hash_source_mismatch`, `tool_llm_trace_source_mismatch`.
   `tool_llm_trace_source_mismatch` means a current trace source join, copied fact or required retry or observation relationship disagrees with the adopted authorities.
 

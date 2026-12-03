@@ -19484,7 +19484,7 @@
         "future runtime artifact rows",
         "future runtime artifacts panel"
       ],
-      "line_count": 4470,
+      "line_count": 4472,
       "path": "Plans/Runtime_Artifacts_Panel.md",
       "plan_unit_count": 79,
       "plan_unit_ids": [
@@ -19634,7 +19634,7 @@
         "teacher_activity_trace_gap",
         "vision_artifact_lineage_loss"
       ],
-      "sha256": "bbf5481b7bff1734d907fe3901e41a9421ae55b56163d5aa6a9db34189126a3b",
+      "sha256": "800c3c6af476ed3a661a3f9ad15bae0cbff8f5a59de3bd06cd4d6ae254accb17",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 78,
@@ -25332,7 +25332,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-02T22:07:10Z",
+  "generated_at_utc": "2026-12-03T01:08:22Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
