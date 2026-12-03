@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-14T03:58:11Z",
+  "generated_at_utc": "2026-12-03T10:30:27Z",
   "index_path": "Plans/_shards/working_notebook/00-index.md",
-  "index_sha256": "c143ed8c34ba873b1a96f32c9c63ff47c4aeea46c97ef14e0886f97170ce0c1f",
+  "index_sha256": "46f0fae4e14a591d2debfffd17c1ab1793a8fd50a56ee2f7ca9dae1d366154d7",
   "manifest_path": "Plans/_shards/working_notebook/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/working_notebook/001-preamble.md",
-      "sha256": "6e5f439efc1c48387eff5b603857e930dc2de24369e27f08fc84e8dd8393d102",
+      "sha256": "62c0c03e1334fb97e0ccd822846afc4663c39a27fe1b38ff8e1f737658f87051",
       "shard_id": "001",
       "source_line_end": 5,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/working_notebook/002-0.-scope.md",
-      "sha256": "07f2f8b6e5cb5725b6a2b9c25731e3d36c4394ae962cf55e6997b30249d911ef",
+      "sha256": "628e1ab90fa1cf58ef7900f9c20aa8c0d434507652fa1437d317e46e5f27b6e4",
       "shard_id": "002",
       "source_line_end": 44,
       "source_line_start": 7,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Ownership And Consumers",
       "path": "Plans/_shards/working_notebook/003-1.-ownership-and-consumers.md",
-      "sha256": "e3d9707a717f044136c2fd99a0e528177c3c1399363cf8251e19e81c38926340",
+      "sha256": "db6cc01f0a3e3c5de965c5e921a740eb5c838808298d1d6fa3398782e87226fa",
       "shard_id": "003",
       "source_line_end": 72,
       "source_line_start": 46,
@@ -35,70 +35,70 @@
     {
       "heading": "2. Canonical PlanUnits",
       "path": "Plans/_shards/working_notebook/004-2.-canonical-planunits.md",
-      "sha256": "82957801e41702c47025c3db66d46b6ba4334ab10a94d01a769872ac9d30221c",
+      "sha256": "e3a88b5edd41e9244d2fb83e6984d26cadf5ef24df579dcaf279bf73738ed443",
       "shard_id": "004",
-      "source_line_end": 858,
+      "source_line_end": 860,
       "source_line_start": 74,
       "split_rule": "heading-##"
     },
     {
       "heading": "3. Contracts, Schemas, Events, Or Data Shapes",
       "path": "Plans/_shards/working_notebook/005-3.-contracts-schemas-events-or-data-shapes.md",
-      "sha256": "9869b30c5f53771d9b0514ff6e1bf2112e4871cacf6c69d2d60c22ec92d34c65",
+      "sha256": "cc51470ef5d8dbd93cca5aeceb3ca8e3c53d855a0ba5b66a0d6e5bd0cba0b95f",
       "shard_id": "005",
-      "source_line_end": 1197,
-      "source_line_start": 860,
+      "source_line_end": 1201,
+      "source_line_start": 862,
       "split_rule": "heading-##"
     },
     {
       "heading": "4. Integration Surfaces",
       "path": "Plans/_shards/working_notebook/006-4.-integration-surfaces.md",
-      "sha256": "4d82da480239b545649a13d9e9b71add972dc940fd27618f1bc1868ec6ee57df",
+      "sha256": "02c55b2f030157f6800ce7ee3606709a14bee54f4c91af07d9c6241fc41175c8",
       "shard_id": "006",
-      "source_line_end": 1218,
-      "source_line_start": 1199,
+      "source_line_end": 1222,
+      "source_line_start": 1203,
       "split_rule": "heading-##"
     },
     {
       "heading": "5. Validation And Acceptance",
       "path": "Plans/_shards/working_notebook/007-5.-validation-and-acceptance.md",
-      "sha256": "0fbe916185114f35c21c41d6025129dced425462a7bf20364049631696b92d75",
+      "sha256": "63771b335728b291fda81c53a44636bd61a10055b688f397d70fa009d0f7edd5",
       "shard_id": "007",
-      "source_line_end": 1226,
-      "source_line_start": 1220,
+      "source_line_end": 1230,
+      "source_line_start": 1224,
       "split_rule": "heading-##"
     },
     {
       "heading": "6. Plan-To-Node Readiness",
       "path": "Plans/_shards/working_notebook/008-6.-plan-to-node-readiness.md",
-      "sha256": "eac7ea358f1d9ce8bfa44a155a9eed97b40f46152d80db2a9461ba32924bba64",
+      "sha256": "23935be011dd52e94302dc807f2a75fc44adee2e51c68cf9a1186291272946e6",
       "shard_id": "008",
-      "source_line_end": 1232,
-      "source_line_start": 1228,
+      "source_line_end": 1236,
+      "source_line_start": 1232,
       "split_rule": "heading-##"
     },
     {
       "heading": "7. Deferred, Retired, Compatibility, And Non-Goals",
       "path": "Plans/_shards/working_notebook/009-7.-deferred-retired-compatibility-and-non-goals.md",
-      "sha256": "553ec27cb4e9df1a213a7fb7c5a7185aca22fb81419685981d18fdaa03693b94",
+      "sha256": "7ce492716ef3e810da3c498f8d6eb8073ee805e5aaf1ee6e6781b1c004d34055",
       "shard_id": "009",
-      "source_line_end": 1240,
-      "source_line_start": 1234,
+      "source_line_end": 1244,
+      "source_line_start": 1238,
       "split_rule": "heading-##"
     },
     {
       "heading": "8. Source Lineage And Governance",
       "path": "Plans/_shards/working_notebook/010-8.-source-lineage-and-governance.md",
-      "sha256": "b43cc6d4b15d965115ec769fed665c6d64b92707cf7d5f09aa94ca1773f09cdc",
+      "sha256": "5dccaa034febeb4198513a7af713d45bc97f61dc61e1b47d073e962269b0512f",
       "shard_id": "010",
-      "source_line_end": 1347,
-      "source_line_start": 1242,
+      "source_line_end": 1351,
+      "source_line_start": 1246,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1347,
+    "line_count": 1351,
     "path": "Plans/Working_Notebook.md",
-    "sha256": "7a8d6b81de64a320cf0c894ccf914e46fd6b8b07bcd69a86b177ed5abc0f3bbf"
+    "sha256": "175f5fdcea996370e0207a8209429ce2d4b6e4465ce67c03a98c386613dc8e16"
   }
 }

@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L4380-L4508
+Source lines: L4381-L4509
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6`
 
 ---
 
@@ -58,7 +58,7 @@ Chat messages that contain renderable Markdown/Mermaid content must support:
 
 Chat must not execute arbitrary HTML from message content.
 
-Context Lens placement is fixed in the Chat panel: the control lives in the top-right of the chat window immediately to the right of the search bar, renders as an icon plus dropdown arrow, supports multi-select in all modes, and exposes `Mute`, `Focus`, `Subcompact`, and `Turn Off`.
+Context Lens placement is fixed in the Chat panel: the control lives in the top-right of the chat window immediately to the left of Thread Search per F3-531, renders as an icon plus dropdown arrow, supports multi-select in all modes, and exposes `Mute`, `Focus`, `Subcompact`, and `Turn Off`.
 
 ### File editor behavior
 

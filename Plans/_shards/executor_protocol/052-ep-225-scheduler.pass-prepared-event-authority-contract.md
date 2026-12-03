@@ -2,15 +2,17 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L12224-L12657
+Source lines: L12283-L12722
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
 ## EP-225 — scheduler.pass prepared Event Authority contract
 
-Newly authored owner contract under DL-045, after the per-family search in reports/event-authority-20261104/DX.md. This unit governs only `scheduler.pass@1.0.0`, prepared without admission. `executor.scheduler_pass.emitter.v1@1.0.0` is the exact Executor emitter for this transition: one pending wake set -> one scored pass, before dispatch; first recovery wake is startup_recovered. Select at most available_slots using the canonical score order, retain every nonselected ready node and its exclusion reason. Legacy non_selected is import-only.
+Newly authored owner contract under DL-045, after the per-family search in reports/event-authority-20261104/DX.md. This unit governs only `scheduler.pass@1.0.0`, prepared without admission. `executor.scheduler_pass.emitter.v1@1.0.0` is the exact Executor emitter for this transition: one pending wake set -> one scored pass, before dispatch; first recovery wake is startup_recovered. Select exactly min(ready count, available_slots) using the canonical score order and retain every nonselected ready node and its exclusion reason. Legacy non_selected is import-only.
+
+Current registration (2026-11-19): Plans/Decision_Log.md#DL-549 registers only scheduler.pass; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 Current registration (2026-11-19): Plans/Decision_Log.md#DL-549 registers only scheduler.pass; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
@@ -20,7 +22,7 @@ Sequence is owner admission -> immutable dependency/body commit -> validate/appe
 
 Event ordering follows canonical local sequence; node events remain sequential and cross-node events eventual. The later Executor Event Dedup Key Sequence Fallback governs over the old timestamp tuple. event_sequence is reserved once for the logical transition, persisted in the original owner input/transition before append, monotonic within an attempt or (when no attempt exists) this run/node or pre-lock Project decomposition stream. Retry reloads the same sequence and semantic bytes; it cannot obtain another sequence to bypass dedupe. See SP-515 for the exact family identity and historical compatibility.
 
-Family-local source predicate contract: The exact wake set is pending with no previously committed pass. Original pass identity, ready/selected/nonselected partition, scores, capacity and first recovery wake are preserved. The unpersisted normalized source proof for this exact family is closed at Plans/executor_event_source_proofs.schema.json#/$defs/scheduler_pass. Source facts are observations resolved from the actual canonical owner records named above under the same admission/read fence; caller-supplied booleans or fixture data never establish runtime authority. Source bindings must match every payload identity/snapshot ref, independently of envelope equality; only fields actually present are compared, with conditional presence governed above. Fixtures exercise each exact field mismatch, each invalid source state and each envelope mismatch independently. No new physical state or canonical lifecycle enum is created by these normalized reader predicates.
+Family-local source predicate contract: The exact wake set is pending with no previously committed pass. The capacity bound above is filled by selecting exactly `min(ready count, available_slots)` in canonical score order, as specified in the source-read closure below. Original pass identity, ready/selected/nonselected partition, scores, capacity and first recovery wake are preserved. The unpersisted normalized source proof for this exact family is closed at Plans/executor_event_source_proofs.schema.json#/$defs/scheduler_pass. Source facts are observations resolved from the actual canonical owner records named above under the same admission/read fence; caller-supplied booleans or fixture data never establish runtime authority. Source bindings must match every payload identity/snapshot ref, independently of envelope equality; only fields actually present are compared, with conditional presence governed above. Fixtures exercise each exact field mismatch, each invalid source state and each envelope mismatch independently. No new physical state or canonical lifecycle enum is created by these normalized reader predicates.
 
 ### scheduler.pass source-read and transition closure (pass two)
 
@@ -76,8 +78,11 @@ plan_unit_id: EP-225
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: scheduler.pass@1.0.0 has the exact family-local prepared contract
-  in this unit, without Event Authority admission.
+canonical_text: scheduler.pass@1.0.0 has the exact family-local contract in this unit, prepared before registration.
+  The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-549. Return missing_event_registration only if the exact family or Project source edition
+  is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt
+  separate and emit no EventRecord.
 gui_related: false
 depends_on:
 - DL-045
@@ -203,8 +208,9 @@ canonical_text: Newly authored DL-045 owner contract for the exact Project goal_
   roots. Fix the entire descriptor and authentic exhaustive writer registrations before genuine original native
   birth; coissue native/D01/coordinator initial controls under absent-key CAS. No serialized profile, hash or
   installed flag is a source installation. EP-118 and EP-124 adopt this edition only for those genuine fresh
-  births; their v7 and retained routes remain byte-exact. The separately gated Replan all_writers.v8 name and
-  behavior are not used. This is prepared without admission and native execution remains NOT_RUN.
+  births; their v7 and retained routes remain byte-exact. The separately gated Replan all_writers.v8 name and behavior are not used by this stop/block
+  edition; the separate EP-3100 adoption installs it only on a genuine `all_writers.v8` Workflow birth, and the
+  2026-11-14 EP-118 amendment names `owner.executor.workflow_run.replan.v1` there and on no other birth. This is prepared without admission and native execution remains NOT_RUN.
 gui_related: false
 gui_classification_reason: Defines original event/source/custody and passive projection contracts without a
   visual surface.

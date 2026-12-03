@@ -2,9 +2,9 @@
 
 Source: `Plans/feature-list.md`
 
-Source lines: L219-L1571
+Source lines: L219-L1573
 
-Source SHA256: `1e3c076e3e5d6450aa86dc05bbe33cfbd128a43087e206006648c977104238bc`
+Source SHA256: `94e5ce10353b466496a17d97727f7c5b514503ad708f3620082cfd32555edc13`
 
 ---
 
@@ -859,7 +859,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  The Source Control, GitHub Actions, and Docker Manager MVP consolidation exposes lineage and operational pivots across coordinated first-class panels without fragmenting state ownership or inventing panel-local recovery semantics.
+  The Source Control, Actions & Pipelines, and Docker Manager MVP consolidation exposes lineage and operational pivots across coordinated first-class panels without fragmenting state ownership or inventing panel-local recovery semantics.
 gui_related: true
 gui_classification_reason: This unit summarizes first-class coordinated GUI panel scope for Source Control, GitHub Actions, and Docker Manager.
 split_recommended: false
@@ -909,7 +909,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  Source Control, GitHub Actions, and Docker Manager expose first-class side-panel views for source history/worktrees, workflow visibility/settings, containers/images/compose/registries/build/publish/Unraid, and project-focused Kubernetes.
+  Source Control, Actions & Pipelines, and Docker Manager expose first-class side-panel views for source history/worktrees, workflow visibility/settings, containers/images/compose/registries/build/publish/Unraid, and project-focused Kubernetes.
 gui_related: true
 gui_classification_reason: This unit enumerates visible side-panel subviews and project-focused container/runtime views.
 split_recommended: false
@@ -970,7 +970,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  Run-to-repo lineage is a GUI cross-surface differentiator across Orchestrator, Source Control, GitHub Actions, Docker Manager, Run Graph, and runtime/publish/Kubernetes rollout surfaces, with explicit cross-panel pivots.
+  Run-to-repo lineage is a GUI cross-surface differentiator across Orchestrator, Source Control, Actions & Pipelines, Docker Manager, Run Graph, and runtime/publish/Kubernetes rollout surfaces, with explicit cross-panel pivots.
 gui_related: true
 gui_classification_reason: This unit summarizes user-visible orchestration pivots across panels and run history/details.
 split_recommended: false
@@ -1007,10 +1007,12 @@ preserved_exact_tokens:
 - Open in Docker Manager
 - publish/runtime/template
 - Kubernetes rollout linkage
-- ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md
+- "ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions: []
+compatibility_only_notes:
+- Open in GitHub Actions is a migration-read label that normalizes to Open in Actions & Pipelines with the exact GitHub binding (C-042).
+stale_retired_dispositions:
+- Open in GitHub Actions is retired as an active pivot label (C-042).
 owner_boundary_notes:
 - Orchestrator_Page, Run_Graph_View, and storage-plan own detailed lineage and pivot behavior.
 owner_hints:
@@ -1080,7 +1082,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  Source Control, GitHub Actions, Docker Manager, and cross-surface pivots use new canonical command families, while blocked-state and requested-vs-effective rules remain product-wide behavior rather than panel-local polish.
+  Source Control, Actions & Pipelines, Docker Manager, and cross-surface pivots use new canonical command families, while blocked-state and requested-vs-effective rules remain product-wide behavior rather than panel-local polish.
 gui_related: true
 gui_classification_reason: This unit covers user-invoked command families and visible blocked-state/requested-vs-effective behavior across panels.
 split_recommended: true

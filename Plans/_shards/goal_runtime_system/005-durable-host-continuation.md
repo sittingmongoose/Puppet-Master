@@ -4,7 +4,7 @@ Source: `Plans/Goal_Runtime_System.md`
 
 Source lines: L123-L159
 
-Source SHA256: `ef8e3560ee727f415e1533b65ad2f731232ac4b45ef42c5d3bd4c9b1f42d0651`
+Source SHA256: `43b7b2bdfd86e725b6b8b6e5af78c30f4b2128b206c0cdf5441ff21cdb999021`
 
 ---
 
@@ -38,7 +38,7 @@ Rules that hold for every continuation evaluation:
 - Continuation is idempotent per `(goal_id, goal_revision, owning_run_id, next_attempt_ref)`. A crash-and-restart replays the decision without duplicating a completed effect.
 - Continuation survives compaction, restart, model switch, provider switch, and account switch, because the Goal record is durable and the continuation decision is recomputed from it rather than carried in conversation context.
 
-Manual Stop, Pause, and Cancel are authoritative and terminal for automation. They defeat Goal continuation, scheduled resume, Usage-reset resume, execution-window resume, Crew Auto, and provider-native retry until the user explicitly resumes or creates a new schedule. Nothing auto-resumes a manually stopped Goal — not a quota reset, not a window opening, not a successful dependency, not a later approval. This document defers to `Plans/Scheduling_and_Quota_Resume.md` for window and quota mechanics and takes precedence over it on this one point.
+Manual Stop, Pause, and Cancel are authoritative and terminal for automation. They defeat Goal continuation, scheduled resume, Usage-reset resume, execution-window resume, Crew Auto, and provider-native retry until the user explicitly resumes or creates a new schedule. Nothing auto-resumes a manually stopped Goal — not a quota reset, not a window opening, not a successful dependency, not a later approval. This document defers to `Plans/Scheduling_and_Quota_Resume.md` for window and quota mechanics and for the precedence of a manual stop over every automatic resume; this paragraph applies that rule to Goal continuation and claims no precedence of its own.
 
 Provider quota may put a run into the shared quota wait. That wait belongs to the scheduling/quota owner. It does not mutate `objective_text`, does not create a Goal phase, and does not change `state` on its own; the Goal stays `active` with its run waiting, exactly as the Build control stays `Building…` during a quota pause.
 

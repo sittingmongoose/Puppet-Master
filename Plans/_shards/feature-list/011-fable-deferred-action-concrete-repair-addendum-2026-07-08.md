@@ -2,9 +2,9 @@
 
 Source: `Plans/feature-list.md`
 
-Source lines: L1584-L1590
+Source lines: L1586-L1592
 
-Source SHA256: `1e3c076e3e5d6450aa86dc05bbe33cfbd128a43087e206006648c977104238bc`
+Source SHA256: `94e5ce10353b466496a17d97727f7c5b514503ad708f3620082cfd32555edc13`
 
 ---
 

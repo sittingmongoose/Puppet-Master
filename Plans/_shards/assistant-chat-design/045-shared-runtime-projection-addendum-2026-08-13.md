@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3748-L23169
+Source lines: L3747-L23173
 
-Source SHA256: `1279d05e823a653c963baea2cc568420a1eaab5f16eb59a2773cc95a2e5d3b7c`
+Source SHA256: `b7df73814d68ddd43ac6e52462eb18dbfcdc6871fb1e68490e683743595384e9`
 
 ---
 
@@ -230,7 +230,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Assistant exposes stable Ask, Agent, Debug, Plan, and Deep Plan choices.
+  Assistant exposes stable Ask, Agent, Debug, Plan, Deep Plan, and Review choices. Review opens the Single Agent and Multi-Pass Review sidecar under F3-531.
   Specialized Interview, BrainStorm, and Crew workflows remain overlays or
   routed flows that normalize through the shared requested/effective runtime
   and overlay model.
@@ -239,7 +239,7 @@ gui_classification_reason: The Assistant mode strip and workflow choices are vis
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, and Deep Plan as stable choices.
+  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, Deep Plan, and Review as stable choices. Review exposes Single Agent and Multi-Pass Review under F3-531.
   - Specialized workflows remain overlays rather than replacements for the primary mode strip.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -1739,14 +1739,14 @@ plan_unit_id: ACD-035
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Plan Thoroughness is a visible Assistant Chat GUI control for Plan and Deep Plan with the enum Light, Balanced, and Comprehensive; both Plan and Deep Plan default to Balanced.
+canonical_text: The plan strategy sidecar is a visible Assistant Chat GUI control on the Plan and Deep Plan entries, offering Quick, Standard and Thorough under Plan with Standard the default and Thorough, Exhaustive and BrainStorm under Deep Plan with Thorough the default (APR-002, F3-531); Plan Thoroughness (PT) is the retired name of the former selector, whose enum is not rendered.
 gui_related: true
-gui_classification_reason: Plan Thoroughness is a visible Assistant Chat GUI control.
+gui_classification_reason: The Plan strategy sidecar is a visible Assistant Chat GUI control.
 depends_on: [ACD-032]
 unblocks: [ACD-036, ACD-037]
 acceptance_criteria:
-  - The Plan Thoroughness enum is limited to Light, Balanced, and Comprehensive.
-  - Plan and Deep Plan default Plan Thoroughness is Balanced.
+  - 'The strategy choices are the closed set owned by `Plans/Assistant_Plan_Runtime.md` section 3: Quick, Standard and Thorough under Plan, Thorough, Exhaustive and BrainStorm under Deep Plan.'
+  - Plan defaults to Standard and Deep Plan defaults to Thorough.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -1764,9 +1764,11 @@ source_lineage:
 preserved_exact_tokens:
   - "Plan Thoroughness (PT)"
   - "Assistant Chat GUI"
-  - "Light"
-  - "Balanced"
-  - "Comprehensive"
+  - "Quick"
+  - "Standard"
+  - "Thorough"
+  - "Exhaustive"
+  - "BrainStorm"
 negative_constraints: []
 owner_hints:
   - Plans/assistant-chat-design.md
@@ -1817,7 +1819,7 @@ plan_unit_id: ACD-037
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: The PT budget matrix is the deterministic first-implementation ceiling/default baseline, including Plan budgets 2, 4, and 6, Deep Plan budgets 4, 6, and 8, web-research rules, and primary or official source preference for platform-capability research.
+canonical_text: The PT budget matrix is the deterministic first-implementation ceiling/default baseline, including the six strategies' base question ceilings of 3 (Quick), 6 (Standard), 8 (Thorough), 10 (Deep Plan Thorough), 15 (Deep Plan Exhaustive) and 20 (Deep Plan BrainStorm), the shared Grill Me extension of 25, web-research rules, and primary or official source preference for platform-capability research.
 gui_related: false
 gui_classification_reason: Budget ceilings and research-source posture are planning workflow constraints, not GUI implementation.
 depends_on: [ACD-035, ACD-036]
@@ -1841,12 +1843,12 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:assistant-chat-design-S0037
 preserved_exact_tokens:
   - "ceilings/defaults"
-  - "Plan | Light | 2"
-  - "Plan | Balanced | 4"
-  - "Plan | Comprehensive | 6"
-  - "Deep Plan | Light | 4"
-  - "Deep Plan | Balanced | 6"
-  - "Deep Plan | Comprehensive | 8"
+  - "Plan | Quick | 3"
+  - "Plan | Standard | 6"
+  - "Plan | Thorough | 8"
+  - "Deep Plan | Thorough | 10"
+  - "Deep Plan | Exhaustive | 15"
+  - "Deep Plan | BrainStorm | 20"
   - "primary/official sources"
 negative_constraints: []
 owner_hints:
@@ -9418,7 +9420,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Context Lens is a top-right chat control immediately right of chat search,
+  Context Lens is a top-right chat control immediately to the left of Thread Search (F3-531),
   rendered as an icon plus dropdown exposing `Mute`, `Focus`, `Subcompact`,
   and `Turn Off`. The dropdown is a click-to-open corner-origin sprout popover
   per the header chrome menu contract (ACD-442); hover does not open it and
@@ -9429,7 +9431,7 @@ depends_on: [ACD-191]
 unblocks: [ACD-193]
 acceptance_criteria:
   - Context Lens lives in the top-right of the chat window.
-  - The control appears immediately to the right of chat search.
+  - The control appears immediately to the left of Thread Search.
   - Dropdown exposes Mute, Focus, Subcompact, and Turn Off.
   - The popover opens on click as a corner-origin sprout with aria-expanded tracked on the trigger; hover alone does not open it.
 validation_surfaces:
@@ -15368,7 +15370,7 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Source Control section order remains Changes, Worktrees, Branches/Stash, History, Graph; scroll position
   is not persisted and expanded sections may scroll internally. Worktree filter retains All | Threads |
-  Orchestrator | Manual and default All, using exact owner-admitted preference/state levels and
+  Orchestrator | Agents | Manual and default All, using exact owner-admitted preference/state levels and
   app/Project root context. Independent explicit view choices are not silently shared across Projects or
   overwritten on conversion; broader defaults exist only through the Settings-owned resolver/transaction.
   No null Project key or fake Orchestrator target is created.
@@ -15399,7 +15401,7 @@ source_lineage:
   - "Jared, 2026-11-03: Plan mode and scheduled tasks are also available in no project. It's only planning wizard/prd builder/orchestrator that isn't."
 preserved_exact_tokens:
   - "Changes, Worktrees, Branches/Stash, History, Graph"
-  - "All | Threads | Orchestrator | Manual"
+  - "All | Threads | Orchestrator | Agents | Manual"
   - "config:project:{pid}:source_control.worktree_filter"
   - "worktree_filter"
   - "All"
@@ -15422,8 +15424,11 @@ canonical_text: >-
   Chat header appends the Worktree button after the Persona, Model, Mode
   selector row (ACD-437); the button is a click-to-open trigger for the
   worktree sprout popout (ACD-442); the button is visible in Ask, Agent,
-  Debug, Plan, and Deep Plan and hidden when the active project has no git
-  repository.
+  Debug, Plan, and Deep Plan and hidden when the thread has no admitted
+  worktree route under CV-159's backend-aware admission: no active thread on
+  an actual Project/repository, no backend worktree/change/review capability,
+  or an unsupported remote target. projectIsGitRepo stays the original
+  Git-reader guard and never hides the button on an admitted Jujutsu route.
 gui_related: true
 gui_classification_reason: Chat header placement, visibility, and mode presentation are visible Assistant Chat UI.
 depends_on: [ACD-318]
@@ -15431,7 +15436,7 @@ unblocks: [ACD-323]
 acceptance_criteria:
   - The Worktree button appears after the Persona, Model, Mode selector row in the chat header strip.
   - Clicking the button toggles the worktree sprout popout; hover alone does not open it.
-  - The button is visible in Ask, Agent, Debug, Plan, and Deep Plan and hidden when no git repository is active.
+  - The button is visible in Ask, Agent, Debug, Plan, Deep Plan, and Review and hidden when the thread has no admitted worktree route under CV-159's backend-aware admission, so an admitted Jujutsu project keeps it visible.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -15817,7 +15822,7 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Worktree binding is thread-level and orthogonal to Ask, Agent, Debug, Plan,
-  and Deep Plan; mode transitions do not rebind, unbind, or change frozen
+  Deep Plan, and Review; mode transitions do not rebind, unbind, or change frozen
   `working_directory` for an in-flight turn.
 gui_related: false
 gui_classification_reason: Mode/worktree orthogonality is runtime invariant behavior.

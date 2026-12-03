@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L1004-L5942
+Source lines: L1008-L5956
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -328,7 +328,7 @@ plan_unit_id: EP-008
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: A node is ready only when queued, all blockers are done, Spec Lock schema_versions exactly match, and tie-breaking chooses the lexicographically smallest node_id.
+canonical_text: A node is ready only when the EP-063 runtime scheduler readiness predicate holds (ready-eligible lifecycle, existing canonical blockers in a dependency-satisfying state, no active backoff or block projection, matching replan_generation, no worktree conflict, and lane/pool capacity), its Spec Lock schema_versions still exactly match, and dispatch order uses the canonical score tuple with the lexicographically smallest node_id as the final tiebreak.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -629,6 +629,7 @@ preserved_exact_tokens:
 - reviewer
 - corroborator
 - recovery_actor
+- 'ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
 - 'ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
 negative_constraints:
 - No consumer may redefine the execution_unit_context required or optional field set.
@@ -636,7 +637,10 @@ negative_constraints:
 - execution_unit_context must not persist secrets, tokens, passwords, credentials, API keys, provider auth values, or local machine secrets.
 compatibility_only_notes:
 - Stale local worker identity names and persona slots are compatibility inputs only.
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- 'Plans/Contracts_V0.md#6.1 is a stale locator retained as source lineage. Active HITLRequest references use Plans/Contracts_V0.md#6-hitlrequest.'
+- 'Original citation retained as source lineage, with the stale HITLRequest locator: ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
+- 'Recorded citation after the HITLRequest locator update: ContractRef: Plans/Prompt_Pipeline.md#6.4 Effective resolution record, Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor, Plans/Crosswalk.md#3.1 Runtime orchestration ownership'
 owner_boundary_notes: []
 owner_hints:
 - Plans/Executor_Protocol.md
@@ -1222,7 +1226,7 @@ plan_unit_id: EP-025
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Under the scheduler addendum, ready nodes must be schedulable, dependency-satisfied, graph-integrity-clean, not in backoff or blocked on listed conditions, valid for active replan_generation, and allowed by lane/pool capacity.
+canonical_text: Under the scheduler addendum, ready nodes must be schedulable, dependency-satisfied, graph-integrity-clean, not in backoff or blocked on listed conditions, valid for active replan_generation, and allowed by lane/pool capacity. They must also satisfy the exact Spec Lock schema-version check in EP-063.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -1332,7 +1336,7 @@ plan_unit_id: EP-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Executor selects up to available_slots nodes per scheduler pass, derived from run, phase/task/subtask, resource/provider, and remediation lane constraints, with selection global across the ready set rather than level-by-level lexical dispatch.
+canonical_text: Executor selects exactly min(ready count, available_slots) nodes per scheduler pass in EP-225 canonical score order. Run, phase/task/subtask, resource/provider, and remediation lane constraints determine available_slots. Selection is global across the ready set rather than level-by-level lexical dispatch.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -1659,7 +1663,7 @@ plan_unit_id: EP-033
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: If the same tool_name, serialized_args_hash, and error_message triple is observed twice consecutively at the same nesting level, Executor emits stop.identical_failure and terminates the run immediately.
+canonical_text: If the same tool_name, serialized_args_hash, and error_message triple is observed twice consecutively at the same nesting level, Executor emits kill.identical_failure and terminates the run immediately. stop.identical_failure is an older compatibility alias only.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -1689,6 +1693,7 @@ preserved_exact_tokens:
 - error_message
 - twice consecutively
 - same nesting level
+- kill.identical_failure
 - stop.identical_failure
 - terminate the run immediately
 - ContractName:Plans/Run_Modes.md
@@ -2216,7 +2221,7 @@ plan_unit_id: EP-044
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Worktree safe-point payloads include worktree_id, worktree_path, worktree_branch, HEAD_sha, worktree_dirty and use redb projection from seglog events as canonical binding source for remediation/resume context.
+canonical_text: Worktree-bound safe_point.created payloads carry worktree_id, worktree_path, branch_name and HEAD_sha under the selected Contracts schema. The redb projection built for recovery from seglog events is the canonical binding source for remediation and resume. Its snapshot context includes worktree_dirty and the worktree_branch compatibility alias for branch_name.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -2243,6 +2248,7 @@ source_lineage:
 preserved_exact_tokens:
 - worktree_id
 - worktree_path
+- branch_name
 - worktree_branch
 - HEAD_sha
 - git rev-parse HEAD
@@ -2510,7 +2516,7 @@ plan_unit_id: EP-050
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Runtime recovery scheduler pass refreshes candidate runtime state for active replan_generation, recomputes readiness/blocked/backoff/lane/score terms, selects up to capacity, emits queue-analysis, and dispatches attempts.
+canonical_text: Runtime recovery scheduler pass refreshes candidate runtime state for active replan_generation, recomputes readiness/blocked/backoff/lane/score terms, selects exactly min(ready count, available_slots) in canonical score order (EP-225), emits queue-analysis, and dispatches attempts.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -2560,7 +2566,7 @@ plan_unit_id: EP-051
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Recovery readiness requires all blockers satisfied, current generation, no blocked state, no backoff, and lane capacity; permission denial, FileSafe, auth refresh, confirmation, and replan-required states are non-ready.
+canonical_text: Recovery uses the full EP-063 readiness predicate, including exact Spec Lock schema-version matching. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or a replan-required state are non-ready.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -3147,7 +3153,7 @@ plan_unit_id: EP-063
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Canonical runtime scheduler readiness requires ready-eligible lifecycle, existing canonical blockers, dependency-satisfying blockers, no active backoff/block projection, matching replan_generation, no worktree conflict, and lane/pool capacity.
+canonical_text: Canonical runtime scheduler readiness requires ready-eligible lifecycle, existing canonical blockers, dependency-satisfying blockers, no active backoff/block projection, matching replan_generation, no worktree conflict, and lane/pool capacity. In addition, every referenced spec_lock_requirements.schema_versions key exists in Plans/Spec_Lock.json.schema_versions and matches its version exactly.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -3249,7 +3255,7 @@ plan_unit_id: EP-065
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: Each scheduler wake refreshes runtime state, recomputes readiness and score terms, reevaluates direct dependents, builds global ready set, emits queue-analysis keyed by scheduler_pass_id, selects up to available_slots, and dispatches attempts.
+canonical_text: Each scheduler wake refreshes runtime state, recomputes readiness and score terms, reevaluates direct dependents, builds global ready set, emits queue-analysis keyed by scheduler_pass_id, selects exactly min(ready count, available_slots) in EP-225 canonical score order, and dispatches attempts.
 gui_related: false
 gui_classification_reason: This unit defines runtime/governance execution behavior, not GUI presentation.
 split_recommended: false
@@ -4713,13 +4719,17 @@ preserved_exact_tokens:
 - created_at_utc
 - execution unit context
 - blocked episode
+- 'ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor'
 - 'ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor'
 negative_constraints:
 - No consumer may redefine the execution_unit_context required or optional field set.
 - No persisted execution_unit_context payload is valid without schema_version.
 - execution_unit_context must not persist secrets, tokens, passwords, credentials, API keys, provider auth values, or local machine secrets.
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- 'Plans/Contracts_V0.md#6.1 is a stale locator retained as source lineage. Active HITLRequest references use Plans/Contracts_V0.md#6-hitlrequest.'
+- 'Original citation retained as source lineage, with the stale HITLRequest locator: ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor'
+- 'Recorded citation after the HITLRequest locator update: ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor'
 owner_boundary_notes:
 - Required identity fields align executor runtime scope with the canonical blocked-episode approval anchor.
 - Executor Protocol is the sole owner of the execution_unit_context contract; Prompt Pipeline, Contracts_V0, storage-plan, orchestrator-subagent-integration, Plan_To_Node_Compilation, and Planning_Wizard are consumers.

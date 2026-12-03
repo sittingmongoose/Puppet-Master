@@ -4,7 +4,7 @@ Source: `Plans/Run_Modes.md`
 
 Source lines: L591-L643
 
-Source SHA256: `2224cdf01e5c1035a2a6c30d216f604a0e5c882e2476bbc6fe1f7c291eb771bc`
+Source SHA256: `3b23dd6e1a1ba842bc347bad06ccac3a5f18180bbd6d1c5a983b0f4e6f0d541d`
 
 ---
 
@@ -20,7 +20,7 @@ Required rule:
 
 Failover reason codes are part of the shared runtime classification and remain stable across modes.
 
-Required failover reason codes:
+Attempt classification codes preserved by mode changes. Persisted account selection uses Multi-Account.md §5.
 - `hard_exhaustion_failover`
 - `auth_failure_failover`
 - `workspace_deactivated_failover`

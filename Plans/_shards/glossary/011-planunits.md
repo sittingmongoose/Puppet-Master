@@ -4,7 +4,7 @@ Source: `Plans/Glossary.md`
 
 Source lines: L367-L1698
 
-Source SHA256: `390f736bb4dbef5a72c52756a61f5665f1dfab26120e7170319cb341371abb61`
+Source SHA256: `42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2`
 
 ---
 
@@ -534,7 +534,7 @@ plan_unit_id: G-012
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Glossary.md
-canonical_text: Projection freshness is closed to current, refreshing, and stale; projection health is closed to healthy, degraded, and unavailable; blocked remains write/admission posture and unknown remains unresolved evidence, while action gating keeps freshness, health, write availability, dismissal, trust_tier, and mutation authority distinct.
+canonical_text: Projection freshness is closed to current, refreshing, and stale; projection health is closed to healthy, degraded, and unavailable; blocked remains write/admission posture and unknown remains unresolved evidence, while action gating keeps freshness, health, write availability, dismissal, and mutation authority distinct.
 gui_related: true
 gui_classification_reason: This unit defines user-visible terminology, copy, help, surface, or UI routing vocabulary.
 split_recommended: false

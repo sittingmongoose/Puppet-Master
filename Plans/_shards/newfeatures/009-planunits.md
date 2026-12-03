@@ -4,7 +4,7 @@ Source: `Plans/newfeatures.md`
 
 Source lines: L94-L1205
 
-Source SHA256: `09c9b55682dcc0d23f24a3512c14e70168dd50cbcdafcbdfc88e9518d3d2f9c2`
+Source SHA256: `d003e21cf13afb01df7f28ba57a222952451d86f8f1854be1895453aeb672ee6`
 
 ---
 
@@ -480,7 +480,7 @@ owner_doc: Plans/newfeatures.md
 canonical_text: >-
   UI and navigation summaries preserve tab-first Orchestrator, worktree-first Source Control, route/open primitives
   shared across chat, runtime, usage, artifacts, and orchestration, and the coherent left-panel /product model as MVP.
-  Source Control, GitHub Actions, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are
+  Source Control, Actions & Pipelines, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are
   first-class owner surfaces, not individually listed /underdefined pieces.
 gui_related: true
 gui_classification_reason: The unit summarizes user-visible navigation, left-panel surfaces, and route/open GUI behavior.

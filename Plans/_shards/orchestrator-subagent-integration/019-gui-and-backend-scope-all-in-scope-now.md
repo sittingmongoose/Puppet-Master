@@ -4,7 +4,7 @@ Source: `Plans/orchestrator-subagent-integration.md`
 
 Source lines: L1065-L1129
 
-Source SHA256: `afd8cee16f6889c50eeda590ab37631b4cf4a6787aa30b02b40e531c54dbe893`
+Source SHA256: `b2be53b0511babb2b3cd24508d70d221f1a55a2aa30698b95fd6d7719936d264`
 
 ---
 
@@ -64,7 +64,7 @@ ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Contra
 ### 6. Doctor -- Provider Access and Plan Mode Check
 
 - **Check:** In `doctor/` (new check or inside existing config check): if any tier selects Gemini Direct, Antigravity, or another provider family, validate the resolved provider entry, account/profile, auth mode, and model capability rather than assuming a Gemini API key is the primary `/only` settings surface. Gemini Direct requires an API-key-backed account; Antigravity uses its own active CLI-runtime setup/probe contract. Gemini CLI auth modes are retired/source-lineage only.
-- **Project-context UX:** Gemini OAuth checks expose explicit `project-context` fields/UX: optional configured Google Cloud project id, effective resolved project id, and `validation-required` / `onboarding-needed` states before onboarding or plan-mode execution continues. These values are account readiness evidence, not Orchestrator-owned project artifacts.
+- **Project-context UX:** Google-lane OAuth checks (the Antigravity CLI route; a Gemini Direct API-key row takes no project-context step) expose explicit `project-context` fields/UX: optional configured Google Cloud project id, effective resolved project id, and `validation-required` / `onboarding-needed` states before onboarding or plan-mode execution continues. These values are account readiness evidence, not Orchestrator-owned project artifacts.
 - **GUI/spec copy:** Config, Wizard, and Doctor GUI text must name the resolved provider setup path. It MUST NOT use "Configure Gemini access" as generic media/provider setup copy, and MUST NOT frame "Gemini API key" as the primary or `/only` settings path for non-Gemini provider entries.
 
 ### 7. Implementation Checklist (GUI & Backend -- Add/Expand)

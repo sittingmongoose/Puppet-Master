@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L128-L372
 
-Source SHA256: `954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b`
+Source SHA256: `3fa45ec1c1ad3b6ddd143def2e19c64e9d46c3d6eb9e14d486120762cc2637a1`
 
 ---
 
@@ -237,7 +237,7 @@ Recovery reason codes include `cooldown_expired`, `health_recovered`, `credentia
 
 Per-profile usage reconstruction may inspect account-specific config/session data, but history isolation or merge decisions, auth/session state, trust, chat `/project` history, runtime caches, and provider-native ephemeral state remain provider/runtime facts rather than usage-ledger truth.
 
-Direct providers with coding-plan-branded products keep provider-specific reset semantics. `Alibaba Coding Plan` has fixed reset windows at 5-hour, weekly, and monthly boundaries from official docs; PM must preserve those window labels and evidence instead of flattening them into a generic quota bucket. `MiniMax Coding Plan` exposes dedicated remains and `/quota` state with 5-hour resets, so PM preserves the MiniMax reset label and source evidence.
+Direct providers with coding-plan-branded products keep provider-specific reset semantics. `Alibaba Coding Plan` has fixed reset windows at 5-hour, weekly, and monthly boundaries from official docs; PM must preserve those window labels and evidence instead of flattening them into a generic quota bucket. `MiniMax M Plan` exposes dedicated remains and `/quota` state with 5-hour resets, so PM preserves the MiniMax reset label and source evidence.
 
 `Z.AI Coding Plan` usage remains `Z.AI` provider usage with plan-dependent quota/reset semantics on the coding-plan endpoint. Until the active plan proves exact windows, PM labels the reset evidence as plan-dependent instead of presenting a fixed reset countdown.
 

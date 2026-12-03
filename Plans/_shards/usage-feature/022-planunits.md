@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L927-L5071
 
-Source SHA256: `954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b`
+Source SHA256: `3fa45ec1c1ad3b6ddd143def2e19c64e9d46c3d6eb9e14d486120762cc2637a1`
 
 ---
 
@@ -2982,7 +2982,7 @@ plan_unit_id: UF-056
 unit_type: requirement
 status: accepted
 owner_doc: Plans/usage-feature.md
-canonical_text: The widget-composed Usage page ships with a default 4-column layout, starts non-empty, and allows customization after first load; the detailed table continues in usage-feature-S0093.
+canonical_text: The widget-composed Usage page ships with a curated, non-empty default board per room whose track count follows the board's own measured width on the 12, 20, 24 and 30 track ladder (UF-094, DL-176), and allows customization after first load; the detailed table continues in usage-feature-S0093.
 gui_related: true
 gui_classification_reason: The unit defines visible default Usage layout seed behavior.
 split_recommended: true

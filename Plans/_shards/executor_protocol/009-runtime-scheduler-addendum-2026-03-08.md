@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L267-L574
+Source lines: L271-L580
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -23,7 +23,7 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 3. Recompute blocked/backoff/capacity state.
 4. Build the ready set.
 5. Score ready nodes using the canonical ordered tuple.
-6. Select as many nodes as available capacity permits.
+6. Select exactly `min(ready count, available_slots)` in canonical score order (EP-225).
 7. Emit queue-analysis observability before dispatch.
 8. Dispatch selected nodes.
 
@@ -36,6 +36,7 @@ A node is ready only if all of the following are true:
 - node is not in active backoff
 - node is not blocked on HITL, clarification, external side-effect confirmation, permission denial, FileSafe, auth refresh, or replan-required state
 - the node's plan/spec generation is still valid for the active `replan_generation`
+- every referenced `spec_lock_requirements.schema_versions` key exists in `Plans/Spec_Lock.json.schema_versions` and matches its version exactly
 - runtime capacity allows another dispatch in the applicable lane / pool
 
 Invalid blocker IDs remain invalid graph input and MUST keep the node non-ready.
@@ -66,13 +67,13 @@ Selection algorithm:
 1. Normalize `scheduler_lane` to `scheduler_lane_rank` where `remediation = 3`, `unblocker = 2`, and `normal = 1`.
 2. Sort the ready set by `(scheduler_lane_rank DESC, manual_priority DESC, transitive_unblock_count DESC, ready_since_utc ASC, node_id ASC)`.
 3. Persist the complete score tuple on every selected and non-selected node in `scheduler.pass`.
-4. Preserve `non_selected_reason` for ready nodes that lose to capacity, lane, or policy bounds.
+4. Preserve `exclusion_reason_code` for ready nodes that lose to capacity, lane, or policy bounds.
 
 ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/Orchestrator_Page.md
 
 ### 4. Capacity-aware parallel dispatch
 
-The executor MUST select up to `available_slots` nodes per scheduler pass.
+The executor MUST select exactly `min(ready count, available_slots)` nodes per scheduler pass in canonical score order, as specified in EP-225.
 ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractName:Plans/storage-plan.md, ContractName:Plans/Run_Graph_View.md
 
 `available_slots` is derived from:
@@ -172,6 +173,7 @@ Closed mapping requirements:
 - missing or expired refreshable credentials map to `failure_class = auth_expired`; absent credentials, missing scopes, or required login before admission map to `blocked_reason_code = auth_required`.
 - operator permission denial maps to `blocked_reason_code = permission_denied`.
 - approval declined, headless approval denial, FileSafe denial, external side-effect approval, replan-required, validation blockers, worktree conflicts, and dirty worktrees remain blocked reason codes, not failure classes.
+- exhausted verification repair budget maps to the Workflow run's `blocked_reason_code = budget_exhausted` under EP-103 and DL-338, using the run-level `goal_run.blocked` owner route when admitted.
 - unknown values fail closed as `blocked_reason_code = validation_blocked` until the owning enum is extended through governance.
 
 Per-class (`per-class`) retry rules:
@@ -185,7 +187,7 @@ ContractRef: ContractName:Plans/Decision_Policy.md, ContractName:Plans/Architect
 
 ### 7.2 Doom-loop guard
 
-If the same triple `(tool_name, serialized_args_hash, error_message)` is observed twice consecutively at the same nesting level, the executor MUST emit `stop.identical_failure` and terminate the run immediately.
+If the same triple `(tool_name, serialized_args_hash, error_message)` is observed twice consecutively at the same nesting level, the executor MUST emit the terminal outcome `kill.identical_failure` and terminate the run immediately.
 
 ContractRef: ContractName:Plans/Run_Modes.md, ContractName:Plans/Contracts_V0.md
 
@@ -247,7 +249,7 @@ ContractRef: ContractName:Plans/Run_Modes.md, ContractName:Plans/storage-plan.md
 #### 8.1 Worktree snapshot in safe-point payloads
 
 
-When an execution unit runs inside a worktree (thread-owned or orchestrator-owned), the safe-point event payload MUST include:
+The recovery projection exposes the following worktree snapshot context for thread-owned or orchestrator-owned execution. The selected `safe_point.created` schema defines the event payload.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/assistant-chat-design.md
 
@@ -255,7 +257,7 @@ ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0
 |---|---|---|
 | `worktree_id` | string? | ID of bound worktree, null if running in main repo |
 | `worktree_path` | string? | Absolute path of worktree on disk |
-| `worktree_branch` | string? | Branch checked out in worktree |
+| `worktree_branch` | string? | Projection alias for the event field `branch_name` |
 | `HEAD_sha` | string? | `git rev-parse HEAD` captured from the worktree when the safe point or recovery snapshot is created |
 | `worktree_dirty` | bool | Whether worktree has uncommitted changes at snapshot time |
 
@@ -272,8 +274,8 @@ Required properties:
 - `run_id`
 - `node_id`
 - `attempt_id`
-- `worktree_path` or equivalent execution root
-- `worktree_id`, `branch_name`, and `HEAD_sha` for worktree-bound attempts, with `HEAD_sha` captured from `git rev-parse HEAD` in the worktree
+- execution root for attempts outside a worktree
+- `worktree_id`, `worktree_path`, `branch_name`, and `HEAD_sha` for the worktree-bound safe-point record, with `HEAD_sha` captured from `git rev-parse HEAD` in the worktree
 - refs to the relevant pre-attempt artifact/workspace baseline
 - active `replan_generation`
 

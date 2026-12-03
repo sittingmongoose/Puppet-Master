@@ -2,9 +2,9 @@
 
 Source: `Plans/GUI_Rebuild_Requirements_Checklist.md`
 
-Source lines: L184-L1789
+Source lines: L184-L1790
 
-Source SHA256: `fa54d28deacb313c7c1ca7c169f563d3e988a23831677867022cb7a8ebbb4b33`
+Source SHA256: `088dd5cc1e332dda0fc6276f17e9b5cdffdad8eca06862d64772dc7eede4306e`
 
 ---
 
@@ -684,7 +684,7 @@ plan_unit_id: GRRC-014
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The command groups introduced by the 2026-02-23 docs must remain listed in the canonical command registry, including widget, graph, Orchestrator preview/open/build, and chat usage popout commands, with coverage in UI_Command_Catalog sections 2.3 through 2.6.
+canonical_text: Verify the current widget, Run Graph, Orchestrator preview/open/build, and chat compact-context IDs against UI_Command_Catalog sections 2.3 through 2.6. ACD-252 retires the detached usage pop-out and its cmd.chat.open_usage_popout and cmd.chat.close_usage_popout command IDs.
 gui_related: true
 gui_classification_reason: This unit covers user-facing command palette, shortcut, context-menu, and command registry behavior.
 split_recommended: false
@@ -724,7 +724,8 @@ preserved_exact_tokens:
 - 2.3 through 2.6
 negative_constraints: []
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- ACD-252 retires cmd.chat.open_usage_popout and cmd.chat.close_usage_popout. Both IDs document detached usage pop-out lineage.
 owner_boundary_notes:
 - Plans/UI_Command_Catalog.md owns command registry details; this checklist verifies coverage.
 owner_hints:
@@ -954,7 +955,7 @@ plan_unit_id: GRRC-019
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: Orchestrator exposes Open in Source Control, Open in GitHub Actions, and Open in Docker Manager with preserved context, and cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger rather than feature-local cost views.
+canonical_text: Orchestrator exposes Open in Source Control, Open in Actions & Pipelines, and Open in Docker Manager with preserved context, and cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger rather than feature-local cost views. Open in GitHub Actions is migration-read input only and normalizes to repository_automation with an explicit GitHub AutomationBinding (Crosswalk C-042).
 gui_related: true
 gui_classification_reason: This unit defines visible Orchestrator pivot actions and Usage/Ledger navigation.
 split_recommended: true
@@ -1231,7 +1232,7 @@ plan_unit_id: GRRC-024
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The rebuilt GUI checklist verifies the Artifacts panel in view inventory and panel system, single side-panel slot toggling for Git, Docker, Source Control, Unraid, Artifacts, Chat, and Files with last-click wins behavior, and Usage/Ledger linkage from cost_usage artifacts through Show in Ledger and Show in Usage actions.
+canonical_text: The rebuilt GUI checklist verifies the Artifacts panel in view inventory and panel system, single side-panel slot toggling for Git, Docker, Source Control, Unraid, Artifacts, and Files with last-click wins behavior, while the Chat entry shows or hides the chat column instead (DL-187, D40), and Usage/Ledger linkage from cost_usage artifacts through Show in Ledger and Show in Usage actions.
 gui_related: true
 gui_classification_reason: This unit governs visible panel inventory, side-panel toggling, and user-facing Usage/Ledger actions.
 split_recommended: false

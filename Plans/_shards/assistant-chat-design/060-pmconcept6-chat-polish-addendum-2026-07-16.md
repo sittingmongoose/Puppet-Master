@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L24893-L25128
+Source lines: L24897-L25132
 
-Source SHA256: `1279d05e823a653c963baea2cc568420a1eaab5f16eb59a2773cc95a2e5d3b7c`
+Source SHA256: `b7df73814d68ddd43ac6e52462eb18dbfcdc6871fb1e68490e683743595384e9`
 
 ---
 
@@ -196,7 +196,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: |-
-  The chat composer uses one open model/depth picker. Selecting a model keeps its list open and shows that concrete route’s supported depth levels beside the list on desktop and inside the same picker on phone. Model and depth are committed together as one atomic value and apply on the next turn; a model without supported levels commits with no depth. The options come from Models §7.3/§10.4.1, ACD-424 and F3-400 capability truth. High, Medium and Low appear only when supported by that route; no proven levels means no depth choices or empty depth panel, and Unknown support is not inferred as Unsupported. At most one of the combined model/depth picker, mode, thoroughness or persona popouts, or the footer fan-out stack is open. Plan Thoroughness keeps its separate Light, Balanced and Comprehensive control. Every Settings model picker reuses this same interaction, with depth inside the one open picker, while saving the whole pair in its own declared scope.
+  The chat composer uses one open model/depth picker. Selecting a model keeps its list open and shows that concrete route’s supported depth levels beside the list on desktop and inside the same picker on phone. Model and depth are committed together as one atomic value and apply on the next turn; a model without supported levels commits with no depth. The options come from Models §7.3/§10.4.1, ACD-424 and F3-400 capability truth. High, Medium and Low appear only when supported by that route; no proven levels means no depth choices or empty depth panel, and Unknown support is not inferred as Unsupported. The combined model/depth picker, mode popout with its Plan and Deep Plan strategy sidecar, persona popout, and footer fan-out stack are mutually exclusive. The mode sidecar offers the planning choices owned by APR-002. Every Settings model picker reuses this same interaction, with depth inside the one open picker, while saving the whole pair in its own declared scope.
 gui_related: true
 gui_classification_reason: Defines the visible shared model/depth picker and single-overlay behavior.
 depends_on:
@@ -210,8 +210,8 @@ acceptance_criteria:
 - The model list stays open while supported depth levels appear beside it on desktop and inside the same picker on phone; depth stays in this same open picker.
 - Only route-proven depth choices are offered; High/Medium/Low are not a universal enum. A model without proven levels shows no depth choices, and Unknown remains Unknown.
 - Model and depth commit atomically and apply on the next turn; Settings saves the whole pair in the selected row’s declared scope.
-- At most one combined model/depth picker, mode, thoroughness or persona popout, or footer fan-out is open at a time.
-- Effort and Plan Thoroughness Light/Balanced/Comprehensive remain distinct controls with distinct labels.
+- At most one combined model/depth picker, mode popout with its strategy sidecar, persona popout, or footer fan-out is open at a time.
+- The mode sidecar offers the exact Plan and Deep Plan strategies per APR-002, while the model picker shows route-supported effort.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -235,7 +235,7 @@ preserved_exact_tokens:
 - Medium
 - Low
 negative_constraints:
-- Effort High/Medium/Low labels must not be merged with Plan Thoroughness Light/Balanced/Comprehensive.
+- The standalone Plan Thoroughness control must stay retired. Light, Balanced and Comprehensive are migration-read labels only (APR-002).
 compatibility_only_notes:
 - 'Slint portability: one native popup anchored to the model button contains both the model list and its supported depth choices; no arbitrary-content backdrop blur, no SVG filters, precomputed color math.'
 - The old fixed High/Medium/Low wording is limited by Models §7.3 and F3-400 route-supported capability truth. Jared’s approved v2 screenshots and the lead’s r2 correction define the current combined model/depth interaction.

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L133-L1190
+Source lines: L133-L1191
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `477796d219a4ef94365dd44305f75fea01767af65cf258e273ca380750d53149`
 
 ---
 
@@ -640,7 +640,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Wir
 
 #### 2.6.1 Assistant worktree commands
 
-Six commands for assistant thread-level worktree operations. All share the base when-clause `activeThreadExists && projectIsGitRepo && !projectIsRemoteNonSSH`; each row adds its own visibility and enablement when-clause.
+Six commands for assistant thread-level worktree operations. All take admission from CV-159's backend-aware test rather than from a Git-only guard: an active thread bound to an actual Project/repository, with the backend-supported worktree/change/review capability, the current lease and permission (`activeThreadExists && actualProjectTarget && backendWorktreeReviewCapability && supportedRemoteTarget`, Plans/Contracts_V0.md §7.1); each row adds its own visibility and enablement when-clause. The older Git expression `activeThreadExists && projectIsGitRepo && !projectIsRemoteNonSSH` stays the original Git-reader guard token, never a universal capability test that excludes an admitted Jujutsu route.
 
 | Command ID | Slash command | Label | Description | Extra when-clause |
 |---|---|---|---|---|
@@ -661,6 +661,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Con
 - `activeThreadHasActiveRun`: active thread has a run in progress against the bound worktree
 - `projectIsGitRepo`: active project has a `.git` directory
 - `projectIsRemoteNonSSH`: project is remote-mode but not SSH-tunneled (worktrees unsupported)
+- `actualProjectTarget`, `backendWorktreeReviewCapability` and `supportedRemoteTarget`: the backend-aware admission terms of `Plans/Contracts_V0.md` section 7.1 and CV-159, defined there and not in this list; the six `cmd.chat.worktree.*` rows gate on them, and `projectIsGitRepo` is the original Git-reader guard only
 - `projectHasGitHubRemote`: project git config contains a `github.com` remote URL
 - `worktreeDirty`, `worktreeHasConflicts`, `worktreeDetachedHead`, and `mergeLockHeld`: projection-backed guards from the bound worktree and merge lock state
 
@@ -731,7 +732,7 @@ Lineage pointer (DL-333): for each command here that UCC-230 routes, the Payload
 Amended 2026-10-09 (DL-180): `cmd.browser.open_workspace_preview`'s `target_editor_panel_id?` and `target_editor_group_id?` no longer select a home panel; it places its browser tab through CV-360's placement fields and the one opening module, and emits `workspace.layout_changed` only when a tab is added. `cmd.browser.focus_browser_tab` reveals the tab that hosts the session. `cmd.browser.open_devtools` is the canonical DevTools command and `cmd.browser.devtools.open` its alias (UCC-202). `cmd.browser.detach_browser_tab` has no producer on a panel tab, because no tab pops out (UCC-203).
 
 Capture event rules:
-- The four screenshot-to-chat rows declare `runtime_artifact.screenshot` consumer intent using `pm.runtime_artifact.screenshot.schema.v1` (`Plans/runtime_artifact_screenshot.schema.json`), owned by `Plans/Runtime_Artifacts_Panel.md#RAP-054`. RAP-054 / Event Authority admission remains pending; native handlers remain absent. Until separately authorized native persistence and real owner-resolved project_id, run_id, and attempt_id exist, fail closed with handler_unavailable; do not fabricate IDs, persist or emit events, advance checkpoints, or claim successful capture. Protected browser/auth content is excluded. Schema shape is not proof of real IDs, native capture, or retention execution.
+- The four screenshot-to-chat rows declare `runtime_artifact.screenshot` consumer intent using `pm.runtime_artifact.screenshot.schema.v1` (`Plans/runtime_artifact_screenshot.schema.json`), owned by `Plans/Runtime_Artifacts_Panel.md#RAP-054`. RAP-054 uses the exact Project 1.0.0 payload registered under DL-2389. Native handlers remain absent. Until separately authorized native persistence and real owner-resolved project_id, run_id, and attempt_id exist, fail closed with handler_unavailable; do not fabricate IDs, persist or emit events, advance checkpoints, or claim successful capture. Protected browser/auth content is excluded. Schema shape is not proof of real IDs, native capture, or retention execution.
 - `browser.context_captured` MUST carry `attachment_type: "browser_element_context" | "browser_selection_context"`, `chip_id`, `browser_session_id`, `thread_id?`, capture status, and source/provenance fields so element-pick and text-selection captures remain distinct through composer prep and prompt serialization.
 - **Browser-session share state.** `cmd.browser.share_with_agent` and `cmd.browser.revoke_share_with_agent` update browser-session share state only. They create no `browser.context_captured` events and serialize no page, selection, or element context without a separate explicit capture command.
 

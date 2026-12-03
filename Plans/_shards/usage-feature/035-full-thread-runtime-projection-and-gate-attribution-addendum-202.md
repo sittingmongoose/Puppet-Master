@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L6649-L7024
 
-Source SHA256: `954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b`
+Source SHA256: `3fa45ec1c1ad3b6ddd143def2e19c64e9d46c3d6eb9e14d486120762cc2637a1`
 
 ---
 
@@ -207,9 +207,9 @@ unit_type: data_contract
 status: accepted
 owner_doc: Plans/usage-feature.md
 canonical_text: >-
-  Usage restores the current workspace from nine view/layout state families: active `room`, disclosure
+  Usage restores the current workspace from eight view/layout state families: active `room`, disclosure
   `detail` (whose values are `glance`, `detailed` and `diagnostics` for At a glance, Detailed and Diagnostics, the
-  values every Usage consumer of the detail level uses, the Tidy `arrange` field included), date `range`, account/provider `scope`, expanded-room rail `more`, per-room widget `hidden` state,
+  values every Usage consumer of the detail level uses, the Tidy `arrange` field included), date `range`, account/provider `scope`, per-room widget `hidden` state,
   per-room settled widget `layout`, per-room widget `order`, and the Live / Paused choice `live` (DL-177), a
   remembered view-only preference that is Live by default and holds no Settings-owned value. The product
   implementation stores these through the current storage and widget-layout owners, not through the PMConcept7
@@ -227,7 +227,7 @@ gui_classification_reason: These fields determine what Usage shows after reload 
 depends_on: [UF-060, UF-093, UF-094, WS-019, WS-020, SP-248]
 unblocks: []
 acceptance_criteria:
-  - Reload restores room, disclosure, date range, scope, expanded-room rail state, per-room visibility, per-room order, committed size/layout, and the Live / Paused choice according to the current model; with no stored choice the page is Live.
+  - Reload restores room, disclosure, date range, scope, per-room visibility, per-room order, committed size/layout, and the Live / Paused choice according to the current model; with no stored choice the page is Live.
   - Visibility, order, supported geometry, and semantic size are written only for settled operations through existing widget-layout authorities.
   - No pointer-preview rectangle, ghost, placeholder, animation state, or per-frame draft is persisted.
   - Missing or retired room, widget, scope, or geometry references migrate or evict to a named safe current default.

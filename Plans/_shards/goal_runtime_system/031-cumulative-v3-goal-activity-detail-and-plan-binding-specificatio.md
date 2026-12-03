@@ -2,9 +2,9 @@
 
 Source: `Plans/Goal_Runtime_System.md`
 
-Source lines: L5778-L6185
+Source lines: L5777-L6184
 
-Source SHA256: `ef8e3560ee727f415e1533b65ad2f731232ac4b45ef42c5d3bd4c9b1f42d0651`
+Source SHA256: `43b7b2bdfd86e725b6b8b6e5af78c30f4b2128b206c0cdf5441ff21cdb999021`
 
 ---
 
@@ -18,8 +18,8 @@ hierarchy, and bound PlanRun synchronization in accordance with APR-059 and reta
 - **Concise Hierarchy and Objective Control:** Goal Activity Detail presents a focused, compact view:
   1. *Objective Headline:* Current approved goal objective with inline Edit affordance.
   2. *Inline Edit Controls:* Save and Cancel controls appearing only when editing the objective text.
-  3. *Lifecycle Status and Action Row:* Clear primary status badge and quiet action buttons: Pause,
-     Resume, and Cancel.
+  3. *Lifecycle Status and Action Row:* Clear primary status badge and quiet action buttons: Pause/Resume
+     and Cancel Goal.
   4. *Revision History:* Chronological log of objective revisions and lifecycle state transitions.
   5. *Bound Plan Linking:* Direct clickable route link to the bound Plan; Plan Details links back to
      the Goal.
@@ -29,7 +29,7 @@ hierarchy, and bound PlanRun synchronization in accordance with APR-059 and reta
 - **Reference-Layout Supersession (USER-REFERENCE-LAYOUT-ROLLBACK-20260908):** Per user correction
   USER-REFERENCE-LAYOUT-ROLLBACK-20260908, Goal Activity Detail presentation restores native card and
   panel hierarchy rather than reference-derived forced flat-row CSS, strictly preserving Simple Goal
-  objective editing, lifecycle actions (Pause, Resume, Cancel), revision history, and bidirectional PlanRun links.
+  objective editing, lifecycle actions (Pause/Resume and Cancel Goal), revision history, and bidirectional PlanRun links.
 
 ```yaml
 plan_unit_id: GRS-058
@@ -38,7 +38,7 @@ status: accepted
 owner_doc: Plans/Goal_Runtime_System.md
 canonical_text: >-
   Goal Activity Detail projects a concise hierarchy featuring objective headline, inline Edit/Save/Cancel
-  controls, lifecycle actions (Pause, Resume, Cancel), revision history, and direct bidirectional links
+  controls, lifecycle actions (Pause/Resume and Cancel Goal), revision history, and direct bidirectional links
   to the bound PlanRun. Goal state remains strictly in Activity without transcript cards or duplicated
   objective sections on Plan cards.
 gui_related: true

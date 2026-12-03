@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L734-L818
+Source lines: L740-L825
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -24,6 +24,7 @@ A node is ready only when all of the following are true:
 6. the node's `replan_generation` matches the active run generation
 7. no worktree/conflict rule forbids dispatch
 8. lane/pool capacity permits dispatch
+9. every referenced `spec_lock_requirements.schema_versions` key exists in `Plans/Spec_Lock.json.schema_versions` and matches its version exactly
 
 Invalid blocker IDs are `graph_integrity` problems and keep the node non-ready.
 
@@ -61,7 +62,7 @@ For each scheduler wake:
 3. synchronously reevaluate directly affected dependents for the current wake
 4. build the global ready set
 5. emit queue-analysis observability keyed by `scheduler_pass_id`
-6. select up to `available_slots` in canonical score order
+6. select exactly `min(ready count, available_slots)` in canonical score order (EP-225)
 7. dispatch selected attempts
 
 ### Runtime blocked-to-runnable cascade timing

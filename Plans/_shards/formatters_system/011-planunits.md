@@ -4,7 +4,7 @@ Source: `Plans/Formatters_System.md`
 
 Source lines: L283-L1088
 
-Source SHA256: `6a6097c9805cd393e2e5a094aa4c3916d62d0ff6e736972ce8250564f00f5d37`
+Source SHA256: `e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a`
 
 ---
 
@@ -60,7 +60,7 @@ compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/Formatters_System.md owns formatter lifecycle, config, evidence, event registration, HTE delivery, and formatter /schema.
-- Plans/Plugins_System.md owns mutation_capable, in-process execution, subprocess-sandbox expectations, and prompt /param hooks.
+- Plans/Tools.md owns mutation_capable as each tool definition's field; Plans/Plugins_System.md owns in-process execution, subprocess-sandbox expectations, and prompt /param hooks.
 - Plans/Skills_System.md owns DAE /bundling, runtime skills /listing, and HTE reachability.
 - Plans/FileSafe.md owns file-safety boundaries when formatter subprocesses touch project files.
 owner_hints:
@@ -513,7 +513,7 @@ plan_unit_id: FS-011
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Formatters_System.md
-canonical_text: The unified Settings page exposes a dedicated Formatters tab with a global enable toggle, built-in and custom formatter table, detected/not found/disabled/custom status, expandable command/environment/extensions editors, reset-to-default controls, custom formatter add/remove workflows, validation, and Global/Project scope selection.
+canonical_text: The unified Settings page's Toolchain manager exposes Formatters as its own group with a global enable toggle, built-in and custom formatter table, detected/not found/disabled/custom status, expandable command/environment/extensions editors, reset-to-default controls, custom formatter add/remove workflows, validation, and Global/Project scope selection.
 gui_related: true
 gui_classification_reason: This unit defines a user-visible Settings tab, controls, form fields, table columns, and validation behavior.
 split_recommended: false

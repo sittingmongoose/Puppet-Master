@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L650-L4087
+Source lines: L658-L4095
 
-Source SHA256: `c9c77a2b5d3531059adf081aaeecfe204e15fcc1e9d62630d4c7ca31fd15350f`
+Source SHA256: `7531ab14003d22fd8e7bc78bbd6c929bfc3858d69f7164939ab830e8029b8563`
 
 ---
 
@@ -1157,7 +1157,7 @@ plan_unit_id: PLUG-023
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "permission.ask fires when the permission engine resolves a tool invocation to ask before presenting UI, can Continue to present ask UI, Allow, or Deny(reason), and plugin permission overrides persist typed override receipts with redacted projections; plugin.permission.override remains a non-emitting Event Authority candidate."
+canonical_text: "permission.ask fires when the permission engine resolves a tool invocation to ask before presenting UI, can Continue to present ask UI, Allow, or Deny(reason), and plugin permission overrides persist typed override receipts with redacted projections; plugin.permission.override is registered as family event-family-plugin-permission-override at revision 1.0.0 (DL-2353) and stays non-emitting until its producer is adopted."
 gui_related: true
 gui_classification_reason: "This unit defines plugin UI, user-visible approval, GUI references, or interface-facing extensibility behavior."
 split_recommended: false
@@ -1192,11 +1192,11 @@ preserved_exact_tokens:
 - "Deny(reason)"
 - "plugin.permission.override"
 negative_constraints:
-- "Plugin overrides must not emit plugin.permission.override EventRecords unless Event Authority separately admits that identity."
+- "Plugin overrides must not emit plugin.permission.override EventRecords until the family's producer is adopted; it is registered as family event-family-plugin-permission-override at revision 1.0.0 (DL-2353)."
 preserved_contractrefs:
 - "ContractRef: ContractName:Plans/Permissions_System.md#ASK-FLOW"
 compatibility_only_notes:
-- "The preserved source-lineage claim that overrides are logged as plugin.permission.override events is non-current; typed receipts and redacted projections are current until Event Authority admission."
+- "The preserved source-lineage claim that overrides are logged as plugin.permission.override events is non-current; typed receipts and redacted projections are current for a family registered at revision 1.0.0 (DL-2353) whose producer is not adopted."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/Plugins_System.md"
@@ -2096,7 +2096,7 @@ plan_unit_id: PLUG-041
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; no plugin.* EventRecord identity is currently admitted, and any future Event Authority admission must use the canonical EventRecord envelope owned by Contracts_V0 with closed payload, producer, scope, redaction, retention, and consumer contracts."
+canonical_text: "Plugin activity persists through plugin-owned typed request/result/error/receipt records and redacted projections; all eight plugin.* EventRecord families are registered at revision 1.0.0 (DL-2348..DL-2355) though no plugin.* producer is adopted, and append under a registered edition requires adoption of its producer, the canonical EventRecord envelope owned by Contracts_V0, and its closed payload, scope, redaction, retention, and consumer contracts."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -2133,7 +2133,7 @@ preserved_exact_tokens:
 - "PluginContext.log(level, message)"
 - "source: \"plugin:<plugin_id>\""
 negative_constraints:
-- "Plugin producers must not emit EventRecords under historical plugin.* candidate identities until Event Authority separately admits them."
+- "Plugin producers must not emit EventRecords under the historical plugin.* identities until each family's producer is adopted; all eight are registered at revision 1.0.0 (DL-2348..DL-2355)."
 - "Plugins_System.md must not locally redefine the EventRecord envelope fields."
 preserved_contractrefs:
 - "ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord"
@@ -2153,7 +2153,7 @@ plan_unit_id: PLUG-042
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "The historical plugin log taxonomy preserves loaded, load_failed, hook invoked, hook error, hook blocked, permission override, tool registered, and tool collision identities as individual non-emitting Event Authority candidates; current occurrences persist through typed receipts/results/errors and redacted projections."
+canonical_text: "The historical plugin log taxonomy preserves loaded, load_failed, hook invoked, hook error, hook blocked, permission override, tool registered, and tool collision identities as individual Event Authority families registered at revision 1.0.0 with no producer adopted; current occurrences persist through typed receipts/results/errors and redacted projections."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -2190,10 +2190,10 @@ preserved_exact_tokens:
 - "duration_ms"
 - "resolution"
 negative_constraints:
-- "Historical plugin.* candidate identities must not emit EventRecords until Event Authority separately admits each identity."
+- "The historical plugin.* identities must not emit EventRecords until each family's producer is adopted; all eight are registered at revision 1.0.0 (DL-2348..DL-2355)."
 preserved_contractrefs: []
 compatibility_only_notes:
-- "The preserved event-type names and required emission-condition wording are source lineage only; the current disposition is non-emitting typed receipts/projections pending Event Authority."
+- "The preserved event-type names and required emission-condition wording are source lineage only; the current disposition is non-emitting typed receipts/projections because the eight registered families have no adopted producer."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/Plugins_System.md"
@@ -2717,7 +2717,7 @@ plan_unit_id: PLUG-052
 unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/Plugins_System.md
-canonical_text: "Puppet Master deltas preserve namespaced aliasing for tool collisions by default, strict priority and lexicographic deterministic load order, typed receipt/result/error logging with redacted projections pending Event Authority, and per-Persona plugin controls as the canonical divergences from the OpenCode baseline."
+canonical_text: "Puppet Master deltas preserve namespaced aliasing for tool collisions by default, strict priority and lexicographic deterministic load order, typed receipt/result/error logging with redacted projections for eight plugin.* families registered at revision 1.0.0 with no producer adopted, and per-Persona plugin controls as the canonical divergences from the OpenCode baseline."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -2763,7 +2763,7 @@ preserved_contractrefs:
 - "ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md"
 compatibility_only_notes:
 - "OpenCode deltas are preserved without re-owning existing fine-grained units."
-- "The preserved typed ledger events literal is non-current source lineage; plugin.* identities remain non-emitting candidates pending Event Authority."
+- "The preserved typed ledger events literal is non-current source lineage; the plugin.* identities are Event Authority families registered at revision 1.0.0 (DL-2348..DL-2355) that stay non-emitting until a producer is adopted."
 stale_retired_dispositions: []
 owner_hints:
 - "Plans/Plugins_System.md"

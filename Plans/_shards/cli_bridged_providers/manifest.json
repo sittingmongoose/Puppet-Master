@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-28T21:20:10Z",
+  "generated_at_utc": "2026-12-03T10:30:27Z",
   "index_path": "Plans/_shards/cli_bridged_providers/00-index.md",
-  "index_sha256": "e385622671cc49dcf61a19afebbd108caab26703e13443f0fc7b10ef55b136fc",
+  "index_sha256": "744dd887feb178734ee44a7ab58cf61a9e798809c24e393d74e572f700ad5394",
   "manifest_path": "Plans/_shards/cli_bridged_providers/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/cli_bridged_providers/001-preamble.md",
-      "sha256": "b569957ab3a414f393cb3a9f8e85fbfa4857208663b5d165d04fcffb48b477ad",
+      "sha256": "d83471242c5b85365400ee6881cce4bb93702a14ed2b2ad700f5f5cba9927858",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/cli_bridged_providers/002-canonical-owner-section-requirements.md",
-      "sha256": "27e76874a4184e919d3c92245cee7725a10c5639d40af0928a0b0617aa2869f7",
+      "sha256": "c54fdd235ce2bd6f77b9d2dfe8bf7130c65778f18643c85e6c4c229f5dec6463",
       "shard_id": "002",
       "source_line_end": 12,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Purpose",
       "path": "Plans/_shards/cli_bridged_providers/003-purpose.md",
-      "sha256": "4c4b08c5bb508f9cc8c87a9dfac48a563f39d762e015d6fa7b2a8a5192131afb",
+      "sha256": "b94f84f3bf5e5499fbad48eae0017e1811589e5d16f769c9ba3c49d0103b8be6",
       "shard_id": "003",
       "source_line_end": 59,
       "source_line_start": 15,
@@ -35,7 +35,7 @@
     {
       "heading": "Canonical data-shape reconciliation",
       "path": "Plans/_shards/cli_bridged_providers/004-canonical-data-shape-reconciliation.md",
-      "sha256": "bc0ea838b688277738518474e6d3f49a202232960f83359e19841d72c4471fda",
+      "sha256": "e70723df358060502c35b41ac070d12bb97485f6408b21d35cf1cd9bbf670f53",
       "shard_id": "004",
       "source_line_end": 92,
       "source_line_start": 61,
@@ -44,7 +44,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/cli_bridged_providers/005-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "e2c96167f606531cc83203981d79c2d0b43e92df5b498f13fde9a7aa960b8855",
+      "sha256": "bed51c0d8418fa6169503fcc1b0edc8c806ed13bf800f2613df40e9e4d817bbf",
       "shard_id": "005",
       "source_line_end": 237,
       "source_line_start": 94,
@@ -53,7 +53,7 @@
     {
       "heading": "Provider Control, Capability, and Reconciliation (Assistant redesign, 2026-09-03)",
       "path": "Plans/_shards/cli_bridged_providers/006-provider-control-capability-and-reconciliation-assistant-redesig.md",
-      "sha256": "7dfe571fd4aa0fbeb4b24a7367bc94ff2a21d02c831cef8f6c73de222c29adf4",
+      "sha256": "a8a532008729270e9ce3782f5ef95f8e0bd7137d57203fa0945d62a704101f02",
       "shard_id": "006",
       "source_line_end": 419,
       "source_line_start": 239,
@@ -62,7 +62,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/cli_bridged_providers/007-owner-consumer-map.md",
-      "sha256": "0b3a1cb58a2fc813f85ebea4e6e9cfaf8c9d40b357c94b38f72b8023a786b2f4",
+      "sha256": "67e4008b3045d8ac4d920f3073853d27f64a736411683d99d44dc0d491f64823",
       "shard_id": "007",
       "source_line_end": 425,
       "source_line_start": 421,
@@ -71,7 +71,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/cli_bridged_providers/008-planunits.md",
-      "sha256": "2f6e50dcb06e162f87051167bbddd11394f1158f9d53d1cdf60a0fc1bb7e9f60",
+      "sha256": "1f26c3089c0a802535b447eff1f11d521da69551744834b4f43897fa1361f423",
       "shard_id": "008",
       "source_line_end": 478,
       "source_line_start": 427,
@@ -80,7 +80,7 @@
     {
       "heading": "Remaining Runtime Canon Closure Addendum (2026-08-14)",
       "path": "Plans/_shards/cli_bridged_providers/009-remaining-runtime-canon-closure-addendum-2026-08-14.md",
-      "sha256": "05ae3f9821c628bd6ded86ecb1de27a150d7cbc8cb3a39bcdff6ccf7c0533174",
+      "sha256": "516c4a5a079284f66a461de5b17fb0ec99163a24186105d8e52a8c0a0224967e",
       "shard_id": "009",
       "source_line_end": 1397,
       "source_line_start": 480,
@@ -89,7 +89,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/cli_bridged_providers/010-migration-coverage.md",
-      "sha256": "9988587905691885e61ceee29a6a3c83f599c32eab44db2d1c060b149f51fe22",
+      "sha256": "bc62e06a5b1a8f52dcc9349cb469235e67db9f2190a53852e50282775d0349ea",
       "shard_id": "010",
       "source_line_end": 1409,
       "source_line_start": 1399,
@@ -98,7 +98,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/cli_bridged_providers/011-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "5207d39672510ac489d3b6382ab6f6ddde46e9b2a1bc5614ba5df1eeb7b33083",
+      "sha256": "b9e9cf449b6e401b6bd85c82df3966e66fd6c345b45f7711f297bd612786c732",
       "shard_id": "011",
       "source_line_end": 1620,
       "source_line_start": 1411,
@@ -107,7 +107,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/cli_bridged_providers/012-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "ff7e91325e9739a01c90014a9744e2b7ee43ffe746c879eec093e0abc005d4fb",
+      "sha256": "d296fda785d3d02069499de4d202cd8f67df4d1ed74ff21f9460a66a1f860841",
       "shard_id": "012",
       "source_line_end": 1704,
       "source_line_start": 1622,
@@ -116,7 +116,7 @@
     {
       "heading": "Remaining Runtime Integration Addendum - Provider CLI Lifecycle Consumer (2026-08-13)",
       "path": "Plans/_shards/cli_bridged_providers/013-remaining-runtime-integration-addendum-provider-cli-lifecycle-co.md",
-      "sha256": "f4745b4dfe4203def7f4fcd133073f103f515c9e61650f5a12100b62a6ad16ec",
+      "sha256": "6ed9392a8dc6691d19f21d2cca2baacafc785f87d52f82a1c03aaf37e783efbf",
       "shard_id": "013",
       "source_line_end": 1846,
       "source_line_start": 1706,
@@ -125,7 +125,7 @@
     {
       "heading": "Usage And Quota Evidence Addendum - 2026-07-09",
       "path": "Plans/_shards/cli_bridged_providers/014-usage-and-quota-evidence-addendum-2026-07-09.md",
-      "sha256": "7227d00fc7a2fbfb9822554dcfd492cf83c7d8e041547290e9c293218d5251e7",
+      "sha256": "08639842b2ed0be11d70e85f40638f920f5f426aa8258c4a0c09b93e770a6aee",
       "shard_id": "014",
       "source_line_end": 1933,
       "source_line_start": 1848,
@@ -134,7 +134,7 @@
     {
       "heading": "FABLE Residual CLI Bridge Contract Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/cli_bridged_providers/015-fable-residual-cli-bridge-contract-cleanup-addendum-2026-07-07.md",
-      "sha256": "5a49b71746f209afd4c23180e3f3f1a8db1ece85fd48d92372f9162e111443ca",
+      "sha256": "ce16a78d4af0d3534ae57e2fcb7982e012798cf3010dc2490aa1e3cec7856872",
       "shard_id": "015",
       "source_line_end": 2050,
       "source_line_start": 1935,
@@ -143,7 +143,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Participant Independence And Continuation Authority (2026-09-03)",
       "path": "Plans/_shards/cli_bridged_providers/016-additive-correction-v4-participant-independence-and-continuation.md",
-      "sha256": "2919940027fd567ce4501dc1b7b344eac473db8fc0ebea078a4bca64011e25d7",
+      "sha256": "c03a9102ca1129997b46521bb3f68e3571f5e9493deb499f58169c12cabb2716",
       "shard_id": "016",
       "source_line_end": 2070,
       "source_line_start": 2052,
@@ -152,7 +152,7 @@
     {
       "heading": "One Effective Context Controller Addendum (2026-09-05)",
       "path": "Plans/_shards/cli_bridged_providers/017-one-effective-context-controller-addendum-2026-09-05.md",
-      "sha256": "a7ec27d4ac748972e399fc883b219c5b29e2222b1a374ee172c38241a863f115",
+      "sha256": "7c73fe6c4572a598578cf04550e3a4916cad29dece0a3e9735edf998e416386b",
       "shard_id": "017",
       "source_line_end": 2146,
       "source_line_start": 2072,
@@ -162,6 +162,6 @@
   "source": {
     "line_count": 2146,
     "path": "Plans/CLI_Bridged_Providers.md",
-    "sha256": "f93503728fbc0bcf917479cf97933d2858757949f2dd5f36f7e634efb7514a41"
+    "sha256": "55cd63a113dc348d6cdc4e4af487f1da2aaeb9a1d342f53f16cc2641ec33e198"
   }
 }

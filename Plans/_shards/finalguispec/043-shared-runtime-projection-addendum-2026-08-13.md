@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5415-L27040
+Source lines: L5416-L27044
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6`
 
 ---
 
@@ -5528,8 +5528,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Orchestrator consumes the named Progress catalog from FinalGUISpec Appendix C, with the promoted
-  13-widget Progress catalog and each widget's default drill target preserved.
+  Orchestrator consumes the named Progress catalog from `Plans/Widget_System.md` (`Catalog source and drill
+  linkage`, under its Orchestrator Progress widget scope), with the promoted 13-widget Progress catalog and
+  each widget's default drill target preserved.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible Progress widgets and their user-facing drill targets.
@@ -6083,8 +6084,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The unified Settings surface is the search-first one-box model (F3-432) with category chips,
-  bloom panels, and shelves; the former 19-tab registry is preserved as owner-routing and
+  The unified Settings surface uses the SSYS-001 and SSYS-003 workspace tabs and continuous category document.
+  The former 19-tab registry is preserved as owner-routing and
   search/migration lineage so run-touched settings content keeps a resolvable owner mapping,
   unsupported or hidden items remain searchable and command-addressable, and placement routes to
   owner docs instead of copying their detailed behavior.
@@ -9236,10 +9237,11 @@ unit_type: constraint
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Per-target projection control state is closed to `controlled`, `manual_override`, and
-  `projection_failed`; Manual Override is the visible label for manual override state, direct
-  edits to controlled targets require switching only that target first, and failed projections
-  expose repair or retry actions without pretending they are current.
+  Per-target projection control state carries the Multi-Account owner record's `control_mode`
+  (`pm_controlled`, `manual_override`) with a separate `drift_state` (`in_sync`, `pm_outdated`,
+  `provider_modified`, `projection_failed`, `unknown`); Manual Override is the visible label for
+  manual override state, direct edits to pm_controlled targets require switching only that target
+  first, and failed projections expose repair or retry actions without pretending they are current.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible projection state labels, repair actions, and edit gating in the
@@ -13760,9 +13762,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Large Settings page complexity` risk preserves the stale `24 tabs across 5 groups` label
-  only as migration lineage; the live Settings surface is the search-first one-box model over the
-  19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, command-palette deep links, and real-data testing. Superseded mitigation
+  only as migration lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links, the category document’s page index, and real-data testing. Superseded mitigation
   lineage (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible group
   headers, sidebar search, deep links.
 gui_related: true
@@ -14622,9 +14623,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Settings page tab count (24 tabs)` risk preserves the stale `24 tabs across 5 groups`
-  label only as risk-lineage; the live Settings surface is the search-first one-box model over
-  the 19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, and command-palette deep links. Superseded mitigation lineage
+  label only as risk-lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links and the category document’s page index. Superseded mitigation lineage
   (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible groups, top
   search/filter.
 gui_related: true
@@ -17057,7 +17057,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Context Lens placement is fixed in the top-right of Chat immediately to the right of search,
+  Context Lens placement is fixed in the top-right of Chat immediately to the left of Thread Search (F3-531),
   renders as icon plus dropdown arrow, supports multi-select in all modes, and exposes Mute,
   Focus, Subcompact, and Turn Off.
 gui_related: true
@@ -17693,10 +17693,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Plan Thoroughness (PT) appears when either planning overlay is active as a compact selector
-  presented as a mode-dropdown flyout (superseding the standalone segmented control
-  presentation), with canonical labels Light, Balanced, and Comprehensive, default Balanced,
-  shared across Plan and Deep Plan, and tooltip/help copy explaining Deep Plan intensity.
+  The planning strategy appears as the mode entry's sidecar when Plan or Deep Plan is active:
+  Quick, Standard (default) and Thorough under Plan, Thorough (default), Exhaustive and
+  BrainStorm under Deep Plan (F3-531, APR-002). The retired Plan Thoroughness three-label
+  control is not rendered and Light, Balanced and Comprehensive survive only as migration read aliases.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible Plan Thoroughness controls.
@@ -17726,11 +17726,11 @@ preserved_exact_tokens:
 - "segmented control"
 - "dropdown"
 - "compact selector"
-- "Light"
-- "Balanced"
-- "Comprehensive"
-- "default selection: `Balanced`"
-- "Deep Plan and Plan share the same PT labels"
+- "Quick"
+- "Standard"
+- "Thorough"
+- "Exhaustive"
+- "BrainStorm"
 - "tooltip/help copy"
 negative_constraints: []
 compatibility_only_notes: []
@@ -17852,8 +17852,8 @@ canonical_text: >-
   The sticky plan panel is the authoritative TODO tracker; inline chat updates are
   milestone-style rather than a competing tracker; TODO statuses include pending, in_progress,
   completed, blocked, and skipped; TODO identity survives single-agent, subagent, and crew
-  execution; and plan states draft, approved, executing, completed, blocked, and superseded
-  remain visible and restorable.
+  execution; and plan state changes remain visible and restorable through the card's one control,
+  which reads Build, Building…, Completed or Canceled with no Superseded state or label.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible FinalGUISpec GUI behavior.
@@ -17889,10 +17889,10 @@ preserved_exact_tokens:
 - "single-agent"
 - "subagent"
 - "crew"
-- "draft"
-- "approved"
-- "executing"
-- "superseded"
+- "Build"
+- "Building…"
+- "Completed"
+- "Canceled"
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -19651,8 +19651,9 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Planning widgets consume todowrite statuses and notes plus todoread active thread/run scope,
-  and chat.plan_todo_updated remains the owner-contract definition for durable normalized TODO
-  mutation.
+  and chat.plan_todo_updated stays readable history under its original identity rather than
+  the owner-contract definition for durable normalized TODO mutation, which ToDo Runtime maps
+  operation by operation to individually admitted todo.* events under DL-042.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible FinalGUISpec GUI behavior.
@@ -19873,7 +19874,9 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Operation cards preserve the three-way rendering distinction across terminal, search, and
-  diff/web cards; card-level status badges use idle, running, success, error, and timeout
+  diff/web cards; terminal command-card badges use starting, running, exited, failed,
+  terminated, disconnected, restoring, and attention_required, and search and diff/web cards
+  keep the shared widget statuses pending, running, completed, failed, cancelled, and blocked
   while owner runtimes keep richer internal taxonomies; inline mini-terminal and operation
   cards stay bounded previews with persistent per-command cards, narrative-order placement,
   and shared card anatomy.
@@ -19904,7 +19907,7 @@ source_lineage:
 preserved_exact_tokens:
 - "Operation cards"
 - "terminal, search, and diff/web cards"
-- "idle→running→success|error|timeout"
+- "starting, running, exited, failed, terminated, disconnected, restoring, and attention_required"
 - "bounded inline previews"
 - "persistent per-command cards"
 - "header, status badge, body, and action row"

@@ -1,91 +1,91 @@
 # Shard Index: Plans/assistant-chat-design.md
 
-Generated: 2026-12-03T08:48:06Z
+Generated: 2026-12-03T10:30:27Z
 
-Source SHA256: `1279d05e823a653c963baea2cc568420a1eaab5f16eb59a2773cc95a2e5d3b7c`
+Source SHA256: `b7df73814d68ddd43ac6e52462eb18dbfcdc6871fb1e68490e683743595384e9`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `7a7b868749000bd59dc1fbf115c6eb69c367f46b529d0a71be062cffa405c317`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L12 `e47867be7b7f74421326226c0ebe0051a2fb34821112e51567f9dcd2c9dfdf6e`
-- [003 - Change Summary](003-change-summary.md) L14-L30 `daf79be7021508143eb3f07ea7afbcb01f0006e51e50accb6d6623b7eb7dcd67`
-- [004 - Rewrite alignment (2026-02-21)](004-rewrite-alignment-2026-02-21.md) L32-L47 `620c8d211374284b30016ea50a9bfb72e6ccc5191b049de0aa6f753a3cb55840`
-- [005 - Executive Summary](005-executive-summary.md) L48-L52 `090a46c9addee2cc85dea159164f00cb61c9c975cc78b6a8ccb524eda5f32456`
-- [006 - Table of Contents](006-table-of-contents.md) L54-L90 `0216c782681b28031041d1421b393e870e919bbfe3ec59c4c0dab0460664614c`
-- [007 - 1. Modes Overview](007-1.-modes-overview.md) L92-L208 `3f75a674012cba620d39367805911f710243bfc0259b92bb3dbe69e08acad83f`
-- [008 - 2. ELI5 Mode](008-2.-eli5-mode.md) L210-L233 `6aa02bf564a3da0e28ed0daf2c872e6a28127e19bcd899845d1501b487b3363a`
-- [009 - 3. Permissions: YOLO vs Regular](009-3.-permissions-yolo-vs-regular.md) L235-L241 `3965d54b28206f364f9f3cea153fb0b18e3ed57840cda5a5cd692bd5c8e5f778`
-- [010 - 4. Message submission (Steer vs Queue), queued editing, interrupt, and stop](010-4.-message-submission-steer-vs-queue-queued-editing-interrupt-an.md) L243-L292 `40bbb57976e79429143f40e812df513749c412bf09cea3f73ec0330ba137cca0`
-- [011 - 5. Commands (slash commands and custom commands)](011-5.-commands-slash-commands-and-custom-commands.md) L293-L441 `e29f016a2731620fb13f12767e7526a7ff3e3f4a1bdd9f316267304ad62d2bfa`
-- [012 - 6. Teach](012-6.-teach.md) L442-L480 `eda16f8dde0b2f8961b1d676835c8b8ce083633154de3f0a76f3bb837490a713`
-- [013 - 7. Attachments, Web Search, and Extensibility](013-7.-attachments-web-search-and-extensibility.md) L482-L668 `aaff49eccc97bb9bf490540d2f9351142ef5ec4b8f982ad7343848d94f8d406e`
-- [014 - 8. Plan Mode, Deep Plan Mode, and Plan Thoroughness (PT)](014-8.-plan-mode-deep-plan-mode-and-plan-thoroughness-pt.md) L669-L961 `513dca77e2fc0cd01ff70dfb82c1a5f83e39d59dc2d276ca8e6a592df8ce019e`
-- [015 - 9. File Manager, IDE-style editor, and @ Mention](015-9.-file-manager-ide-style-editor-and-mention.md) L963-L1005 `4b294646de15155583e068cad5b4dd309dd535da107625a1f911ca59c4308b78`
-- [016 - 10. Chat History Search](016-10.-chat-history-search.md) L1007-L1078 `018f7b6dc86b5985c7c445a7a17437832da1130b3a1c177b6e7300dc684c5bb5`
-- [017 - 11. Threads and chat management](017-11.-threads-and-chat-management.md) L1079-L1259 `32d7e2338ccd3c3e839d517d1a44f670f622bece6962d71babf548f327c8829a`
-- [018 - 12. Context usage display](018-12.-context-usage-display.md) L1260-L1366 `ba281388fd8f7e300f2f178eb8fd909bb940cc58af7e27e731d89599eb3e1bd6`
-- [019 - 13. Activity transparency: search, bash, and file activity](019-13.-activity-transparency-search-bash-and-file-activity.md) L1367-L1784 `27b7ba375904003eb92144b8a5135eafc9a698015918e0611847d33e11b3a97f`
-- [020 - 14. Subagents & Crew](020-14.-subagents-crew.md) L1785-L1902 `d6bd89342734628f226408dc6c13b512dca4a33ebbbcf69b5faa90e357def614`
-- [021 - 15. Plan Mode + Crew Mode](021-15.-plan-mode-crew-mode.md) L1903-L1936 `68bb87e1e768e792eb6d57cfd8ab265dd873867d32cd823f9ee8b79b34cef9b6`
-- [022 - 16. Interview Phase UX (Chat Surface)](022-16.-interview-phase-ux-chat-surface.md) L1937-L1976 `1e395449ac3c7c8f2cd86b48074443e778b3b7182818fcacec69359619ed6592`
-- [023 - 17. Context & Truncation](023-17.-context-truncation.md) L1978-L2091 `bbf7a51afe4e0d0604e735a4bc00e8545153bd4ada0b64d62248ae78127a3ae7`
-- [024 - 18. BrainStorm Mode](024-18.-brainstorm-mode.md) L2092-L2103 `0ecfe2ab4f055bdc2dc888f05850fe5c09533d174f4a8abd427c1d77874e2df7`
-- [025 - 19. Documentation Audience (AI Overseer)](025-19.-documentation-audience-ai-overseer.md) L2105-L2114 `f2f2eaebf01a401388eedbee3acb32760eac003e0833fefb54f3eacbdceed5ac`
-- [026 - 20. References](026-20.-references.md) L2116-L2145 `e041523d00d8f367dc664c06e7467797a2a7a76cb94cca28f47ad68e50fe08f9`
-- [027 - 21. Dashboard Warnings and Calls to Action](027-21.-dashboard-warnings-and-calls-to-action.md) L2146-L2164 `7ef1b3d0bb5a3bde88956738e32abb682628f5e550217149346247da13d71235`
-- [028 - 22. Live Testing Tools and Hot Reload](028-22.-live-testing-tools-and-hot-reload.md) L2166-L2200 `cd101af0f9ec105a67b3f8c621787ccca069591623a8f33b82b10edb4a8e04d8`
-- [029 - 23. Gaps, Competitive Comparison, and Enhancements](029-23.-gaps-competitive-comparison-and-enhancements.md) L2201-L2296 `fa5d111d4492d4f88b4c84f9cc3d69568f7c0a453e4ffd53064196369a9cd115`
-- [030 - 24. Chat thread performance, virtualization, and flicker avoidance](030-24.-chat-thread-performance-virtualization-and-flicker-avoidance.md) L2298-L2352 `95e026d772d7a7f94de4bd72c34d97199bb049521a8d65dcad188cf4a79df7ca`
-- [031 - 25. Context Circle Enhancements (Addendum -- 2026-02-23)](031-25.-context-circle-enhancements-addendum-2026-02-23.md) L2353-L2359 `933b3a70f6410eda493f7ec060cc8b6f619fb0c0dc3d6bf8f83a2b123645bba5`
-- [032 - 26. Auditor Audit-To-Repair Loop Model/Provider Settings (Invariant Sweep) And Loop Specification](032-26.-auditor-audit-to-repair-loop-model-provider-settings-invaria.md) L2360-L2600 `179b4dc95c6b1455dba733a42963611ec25577b6154197de3d7e9c92988cf689`
-- [033 - 27. Persona Control in Assistant Chat (2026-03-06)](033-27.-persona-control-in-assistant-chat-2026-03-06.md) L2602-L2738 `331ff5d7b5835f135457416a109837a16d73ad98c2a84fb64713df9379d05507`
-- [034 - 28. Markdown and Mermaid Rendering in Chat and Planning Surfaces (2026-03-07)](034-28.-markdown-and-mermaid-rendering-in-chat-and-planning-surfaces.md) L2740-L2785 `22548b7979c063fa57fff7da27290ee3cca3f519df7f2926fc88b59dd939b844`
-- [035 - 29. Natural-language Mode Invocation and Wizard Escalation (2026-03-08)](035-29.-natural-language-mode-invocation-and-wizard-escalation-2026-.md) L2786-L2895 `3470e5edc40fd9872b26d6e9e523f08f58c1640df8b25a2e29bf85db01a815c6`
-- [036 - Unified Thread Blocked-State Lifecycle](036-unified-thread-blocked-state-lifecycle.md) L2897-L2912 `a873f711059a7fd008f4e78dfb500bf588629f6bc8d1c22dbd54dc9d4cb68a3a`
-- [037 - Worktrees in Assistant](037-worktrees-in-assistant.md) L2913-L2925 `206dfa68f06333eb835de7a2d4374f69276f9e0053d5e8d3d164a48de66598ab`
-- [038 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](038-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L2927-L2995 `1b4cab81a054699166ae5551defbe4abedb7875583e5fdfdd6a5ccc20e7a7759`
-- [039 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](039-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L2997-L3634 `1f77a2a4889f4776b3d3d6e5ace43455625328440f1b8dda255d7bd10ab69ef0`
-- [040 - Shared actor-boundary, route payload, and blocked_notice packet](040-shared-actor-boundary-route-payload-and-blocked_notice-packet.md) L3635-L3655 `edd1156e44f4f5aacb9a6c04f62cee5f24311e79430cdf01248fe46a894b0ac5`
-- [041 - Shared Conversational Actor Runtime Identity](041-shared-conversational-actor-runtime-identity.md) L3657-L3671 `9770a3cef1d0b0bc8a6ed07201c83a7bce45b2ef86be580cc2bfb311cb210101`
-- [042 - Chat Route, Permission, and History Behaviors](042-chat-route-permission-and-history-behaviors.md) L3673-L3687 `445ce720aa44d806437593e84782681903eac7a4ae4a2aef0a9af39f0e041828`
-- [043 - Owner / Consumer Map](043-owner-consumer-map.md) L3689-L3693 `04cd5e7b4f36e8e4c2b39b83442ced3d7e05a2bef17095cb03bfae76a9d5d998`
-- [044 - PlanUnits](044-planunits.md) L3695-L3746 `ba879141f00d6145ba05269efd15aaadc3c7a6455e586268f02ad25bd607c258`
-- [045 - Shared runtime projection addendum (2026-08-13)](045-shared-runtime-projection-addendum-2026-08-13.md) L3748-L23169 `4fdc3b906e76a8e71b9867580c1aa9407fdb41c8e63896a7314c228cf56627c3`
-- [046 - Migration Coverage](046-migration-coverage.md) L23171-L23201 `64fafdf1e7206267e6bb622f646d2e3d475edd299d9410dee9a5268312b24c24`
-- [047 - Ledger Compile Addendum - pldg-20260614-001](047-ledger-compile-addendum-pldg-20260614-001.md) L23203-L23291 `1dc5b2ff8da0b17a35b8eadf7a2fd6797f306970d6eebd4a96aaea2eb7c86fed`
-- [048 - Ledger Compile Addendum - pldg-20260615-001](048-ledger-compile-addendum-pldg-20260615-001.md) L23293-L23390 `4279f0b8f5ef682a1d6d05241431ab80cc3f1e5afaf380943b8120d5f2db6fad`
-- [049 - Ledger Compile Addendum - pldg-20260616-001](049-ledger-compile-addendum-pldg-20260616-001.md) L23392-L23718 `2dbda0b27a8c23339c2bd10016c2b71066479ab054095e1cee962018d7fcd8ae`
-- [050 - Ledger Compile Addendum - pldg-20260616-002](050-ledger-compile-addendum-pldg-20260616-002.md) L23720-L23793 `39cf910c855f520274f22c580ceee0b333233fe2a84d789cac0b2a7b6e8fee00`
-- [051 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](051-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L23796-L23884 `6ad8eb81379e6815ff23b28bfa040a0d3935121be78352ec770417da92929aa5`
-- [052 - Ledger Compile Addendum - pldg-20260622-001-fff](052-ledger-compile-addendum-pldg-20260622-001-fff.md) L23886-L23972 `152c102be75fd274b7f815132bacca494e7527faaa6f326de87add5cbf937c0a`
-- [053 - Ledger Compile Addendum - pldg-20260626-001-feature-name](053-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L23975-L24315 `2eb8f07fe5e2eee1d332a5e32ccba3adb540e3b34d14ee18ca3fe5bcab051ce3`
-- [054 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](054-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L24317-L24528 `69abaad22cc5a068820441483432a29976be5698f5b1e57d0aa4dc6894836862`
-- [055 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](055-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L24530-L24611 `c34c1e76f21dda2099b1727bf0f702d76a54932da7bdc23c411467ed45ac9903`
-- [056 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](056-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L24613-L24678 `5891cf76f7620023e4999e0e83d89aaca3542009e2ccfa15e5cba9328767b265`
-- [057 - FABLE Residual Chat Mechanics Cleanup Addendum - 2026-07-07](057-fable-residual-chat-mechanics-cleanup-addendum-2026-07-07.md) L24680-L24751 `f8d5b285212ede8f65057e09e3a09abb21cf72c4310f7c2e831d9006b9c0f9fd`
-- [058 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](058-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L24753-L24802 `34d9e566fbf0036c4f3b03a4a5e18c6f39884bf8bd3b75b9e3bf05723c45f581`
-- [059 - Usage GUI Propagation Addendum - 2026-07-09](059-usage-gui-propagation-addendum-2026-07-09.md) L24804-L24891 `27c8de26b8088b906ea368e5ffee334b6eeb7f46db932136a1f6224ca52b677f`
-- [060 - PMConcept6 Chat Polish Addendum - 2026-07-16](060-pmconcept6-chat-polish-addendum-2026-07-16.md) L24893-L25128 `77959fd02e485e9f2b4f76f7eec5e2c5f3302057fb3877ed02dad5b1f0545ba1`
-- [061 - Immutable conversation restore-point lifecycle - Known-37 completion](061-immutable-conversation-restore-point-lifecycle-known-37-completi.md) L25131-L25148 `dea2408aa507f97c04e9d5f13b1adb7a42658bd3cdb83d8e3d8a47c41111a5b4`
-- [062 - PMConcept7 Concept Promotion Addendum - 2026-07-23](062-pmconcept7-concept-promotion-addendum-2026-07-23.md) L25150-L25522 `6167b3c05dce1f2fe57c9e5cae18bad07274abab62f9be62523fa1c1354bdc49`
-- [063 - PMConcept7 shared Assistant seating and context surfaces addendum - 2026-08-27](063-pmconcept7-shared-assistant-seating-and-context-surfaces-addendu.md) L25524-L25630 `67d0b1d014d04c46853ce035b56e7ff58b852cc889a6fd920d9f060f62d94c91`
-- [064 - Additive Correction v4 — Consumed Assistant Behaviour (2026-09-03)](064-additive-correction-v4-consumed-assistant-behaviour-2026-09-03.md) L25632-L25680 `d72a024cc68d2c9d1ba27a8822d6a08a244fe2867a40ec00c48c5d6972c16f16`
-- [065 - Working Notebook Surface Addendum (2026-09-05)](065-working-notebook-surface-addendum-2026-09-05.md) L25682-L25821 `accd5a23cee89e12323bc90a0e668fd3e5e1c5ee64c43187b31bd7fb17a1d41b`
-- [066 - Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)](066-cumulative-v3-assistant-interaction-surface-specification-2026-0.md) L25823-L26216 `eb05ebbcb4ec2d8ce9bc758d1421588cdab245303c87f77e8e279d3918c24142`
-- [067 - Research decision packet review](067-research-decision-packet-review.md) L26220-L26315 `399994f3d19dffafad65358fdf5c5a130cae839353027f9def0e4e34b623ce13`
-- [068 - Context Lens Source and Preview Reconciliation — 2026-09-10](068-context-lens-source-and-preview-reconciliation-2026-09-10.md) L26317-L26381 `70419ae199745450ce757af70cc99bfd541efa3790d6cd1f9630d80e0772a464`
-- [069 - Compaction completion Event Authority (DL-039 and DL-040)](069-compaction-completion-event-authority-dl-039-and-dl-040.md) L26383-L26447 `e3bbe3d687c289144ac6875d98726d06de7a258e49a9719b6877cc9ea960f1b5`
-- [070 - DL-042 — Historical TODO Event Migration Consumer Boundary (2026-09-11)](070-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md) L26450-L26505 `dea3be0e5cb5fabd30ee000447f952cfc76c01394d5391c026e5d7cbebe94eaf`
-- [071 - Restore-point created native and historical consumers](071-restore-point-created-native-and-historical-consumers.md) L26508-L26703 `ddb2050c563969808d393563d8652ca51778e34fc8121cba5fa5d01620e6b687`
-- [072 - Deleted restore-point passive history admission](072-deleted-restore-point-passive-history-admission.md) L26706-L26772 `826dc6c8bd54465afc58bd3a80cdd0fc2af7ddb9b964ab908a3f2c562a2d3a52`
-- [073 - Expired restore-point passive history admission](073-expired-restore-point-passive-history-admission.md) L26775-L26844 `3ffdb9d02135c545a806a5136c7e8206cca61666a969162d633179e201b0d7a2`
-- [074 - External Research Decision Packet Consumer Addendum (2026-09-17)](074-external-research-decision-packet-consumer-addendum-2026-09-17.md) L26846-L26896 `0abe943e92ea6dc0b4bc5a6765efa16d1006f7da5d4ccf0688c89a1c1dd8ab6d`
-- [075 - Chat WOW Turn Presentation Addendum (2026-09-27)](075-chat-wow-turn-presentation-addendum-2026-09-27.md) L26898-L27546 `8f98f4efe5c0b68e1287a03e71f947a106ad74b02c42bdf1511d25497e89860c`
-- [076 - Wand Modules Redesign Addendum (2026-09-27)](076-wand-modules-redesign-addendum-2026-09-27.md) L27548-L28242 `e1b4a3c7788d51d3eb26673a548232bcbda22b56189359bc355b5917184c3a95`
-- [077 - Chat Tweaks Addendum (2026-10-08)](077-chat-tweaks-addendum-2026-10-08.md) L28244-L28320 `ef7f56a201ce72f0304f78009bea9f5d4793b43e510ca81b26baed1dcae68419`
-- [078 - DL-180, DL-181 and DL-185 — What The Chat Opens, Its Column, Its Command Card And The Port (2026-10-09)](078-dl-180-dl-181-and-dl-185-what-the-chat-opens-its-column-its-comm.md) L28322-L28813 `f137ed29a409324a4a392dce36db235d03df40377bc7dc4875203fa41873da87`
-- [079 - Grill Me rounds and agreement — DL-218](079-grill-me-rounds-and-agreement-dl-218.md) L28815-L29588 `118a6f99660e4b832194f8da3b464b33bcec9c8c3af7543c0251917c9c51b18f`
-- [080 - Command payload definitions (DL-333, 2026-11-05)](080-command-payload-definitions-dl-333-2026-11-05.md) L29590-L33508 `928877841c289e610ad301f7c6ee954917e97a3cde79b999e45f9c1700e79491`
-- [081 - Markdown Pipeline, Streaming Correctness, Sanitization, And Math Addendum (2026-11-23, DL-2601)](081-markdown-pipeline-streaming-correctness-sanitization-and-math-ad.md) L33510-L33887 `8bb29778884df3608e926dad4cd25410cd82256465ffb28d1acaeafaedcdacaf`
+- [001 - Preamble](001-preamble.md) L1-L1 `39a1114a18783dd8c77ff158afe7c66ffff2515151af9fb72ada35a786dd30fd`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L12 `736c87f6b57ec9b59bbaf3c3c29e12f759b15b3b2847342a373f2174b7152d6e`
+- [003 - Change Summary](003-change-summary.md) L14-L30 `b7cd14358aed451a72b8fe2a238fbc01f3cbd5f88cfae2495472e1a6fa34e713`
+- [004 - Rewrite alignment (2026-02-21)](004-rewrite-alignment-2026-02-21.md) L32-L47 `bc23c01a67bf9765a9859f90605378bfca8d656102b9264d5a254162dff3bf2c`
+- [005 - Executive Summary](005-executive-summary.md) L48-L52 `1d753fb5b6526e259adbed2ce80d4f29db878a3f646ec4b21bde2e1c73746fa4`
+- [006 - Table of Contents](006-table-of-contents.md) L54-L90 `cf023948843c13d768b2ca31d66243a8a8c8606d601d28a9f67dbfd548b78c0a`
+- [007 - 1. Modes Overview](007-1.-modes-overview.md) L92-L208 `57c4a551eb3d2c33ae698f74ed529f8c6c93619a4a92d124b0d84cea88275ddb`
+- [008 - 2. ELI5 Mode](008-2.-eli5-mode.md) L210-L233 `2862a95a6ce027312ef790265f7370dbfed71d630b5d203c805464c4280a7c86`
+- [009 - 3. Permissions: YOLO vs Regular](009-3.-permissions-yolo-vs-regular.md) L235-L241 `815065a2e90b547c1514c31976d801ee6df53c569c94ec4318cc4ffe3d5c3996`
+- [010 - 4. Message submission (Steer vs Queue), queued editing, interrupt, and stop](010-4.-message-submission-steer-vs-queue-queued-editing-interrupt-an.md) L243-L292 `76790ba09cef883c5d714167fdbad9b58302ffc2bc11c9bbdcff496b01c71ae3`
+- [011 - 5. Commands (slash commands and custom commands)](011-5.-commands-slash-commands-and-custom-commands.md) L293-L441 `ade765204a5190caa3757464424227ab216a42d52e17c19e5839c6204ab7d0a1`
+- [012 - 6. Teach](012-6.-teach.md) L442-L480 `a0ee158dd5233c4a7b03629b63e6a438072bb516268f8e9c8cef73f11b0c9d2d`
+- [013 - 7. Attachments, Web Search, and Extensibility](013-7.-attachments-web-search-and-extensibility.md) L482-L668 `ccde431fdb6ea539032c2f07510e18f6e97343bae021beb63cde27290d9f7ee0`
+- [014 - 8. Plan Mode, Deep Plan Mode, and Plan Thoroughness (PT)](014-8.-plan-mode-deep-plan-mode-and-plan-thoroughness-pt.md) L669-L960 `649378688a468214156936d29cc3254fc266b8757a57b417da0177576228aba0`
+- [015 - 9. File Manager, IDE-style editor, and @ Mention](015-9.-file-manager-ide-style-editor-and-mention.md) L962-L1004 `469206976954502b871af6b31d3634b56e775522a63bfa5d522b9cc9215633bb`
+- [016 - 10. Chat History Search](016-10.-chat-history-search.md) L1006-L1077 `7d06b77abed44501f8e7b4b92cae294a4618a8c4201f0ecbdeb6b52ca258955e`
+- [017 - 11. Threads and chat management](017-11.-threads-and-chat-management.md) L1078-L1258 `cd2d15a608c143a2959d8be91c68f71b6196bb68442fa22924c968ed71f773e7`
+- [018 - 12. Context usage display](018-12.-context-usage-display.md) L1259-L1365 `e785ce08df595940bc267e433d2293d3d1e8dc707eea8efd8ab65433a75e9510`
+- [019 - 13. Activity transparency: search, bash, and file activity](019-13.-activity-transparency-search-bash-and-file-activity.md) L1366-L1783 `82fec5921b959c258a3b43d20d3d77d0abe9f7b87804d9612be300b4d496e522`
+- [020 - 14. Subagents & Crew](020-14.-subagents-crew.md) L1784-L1901 `c2091c3757aec61446ff49e998fb343789847ffbcfa414689d3cc83d33322722`
+- [021 - 15. Plan Mode + Crew Mode](021-15.-plan-mode-crew-mode.md) L1902-L1935 `89abb6f6465f17e673f7fdb60fbce3179446d124ea7b72684bfba61abd5a662c`
+- [022 - 16. Interview Phase UX (Chat Surface)](022-16.-interview-phase-ux-chat-surface.md) L1936-L1975 `4d72a715784a26a1c1689eff1b93a6625d729ca31d3f09fa0d70a5bc3b8e2c18`
+- [023 - 17. Context & Truncation](023-17.-context-truncation.md) L1977-L2090 `1acd972ffa018b14e71cea25bb2cc56cda3cff67215bfad152cf1153fbc654f4`
+- [024 - 18. BrainStorm Mode](024-18.-brainstorm-mode.md) L2091-L2102 `5f4ddea9f14623a84ab25661c1d47fa2e2c2f27047aa86a726140e1accb70115`
+- [025 - 19. Documentation Audience (AI Overseer)](025-19.-documentation-audience-ai-overseer.md) L2104-L2113 `1fef8b6bfa29c9fc92ad2ccc202b7c5969ea8b2035b9da30f0c6edae8cc9014f`
+- [026 - 20. References](026-20.-references.md) L2115-L2144 `b775145b1d89c020954f941bf7bcab08aa6ca6c8da2a8f4c30cb054c151b9bfe`
+- [027 - 21. Dashboard Warnings and Calls to Action](027-21.-dashboard-warnings-and-calls-to-action.md) L2145-L2163 `5b34cbecd296fb329932534818d4e584cdc79af1b655ab6ec3e6fbbbcec650ce`
+- [028 - 22. Live Testing Tools and Hot Reload](028-22.-live-testing-tools-and-hot-reload.md) L2165-L2199 `e4cc489044d1d12b3df244ee8a62a4ac94612a90868d8035a8231d49e5b939c2`
+- [029 - 23. Gaps, Competitive Comparison, and Enhancements](029-23.-gaps-competitive-comparison-and-enhancements.md) L2200-L2295 `9a760606a1983503510f3e339acd3f5033e99ac2866b5be883f0ae4e4b47a6bc`
+- [030 - 24. Chat thread performance, virtualization, and flicker avoidance](030-24.-chat-thread-performance-virtualization-and-flicker-avoidance.md) L2297-L2351 `6155f76b74616a1eb08a6816b239215d0e00c358092685cf334966dad29884f3`
+- [031 - 25. Context Circle Enhancements (Addendum -- 2026-02-23)](031-25.-context-circle-enhancements-addendum-2026-02-23.md) L2352-L2358 `4f9d46be02fc10e11aa2f95b269dd43ce0375c78d1f8eb93002f3efbbfacc087`
+- [032 - 26. Auditor Audit-To-Repair Loop Model/Provider Settings (Invariant Sweep) And Loop Specification](032-26.-auditor-audit-to-repair-loop-model-provider-settings-invaria.md) L2359-L2599 `4021f7c2fc91e534eedea0a7712052d9067ef9096ad6f0cb9a33f2148b111a0c`
+- [033 - 27. Persona Control in Assistant Chat (2026-03-06)](033-27.-persona-control-in-assistant-chat-2026-03-06.md) L2601-L2737 `8946c6419a35e64a2490750e3fa17dc205470f5be3608fc26ffed85bf4f957d9`
+- [034 - 28. Markdown and Mermaid Rendering in Chat and Planning Surfaces (2026-03-07)](034-28.-markdown-and-mermaid-rendering-in-chat-and-planning-surfaces.md) L2739-L2784 `7c577c2865b60a9c310daa3681953dcd2c9b46b6f5f2a528db218315291c78f7`
+- [035 - 29. Natural-language Mode Invocation and Wizard Escalation (2026-03-08)](035-29.-natural-language-mode-invocation-and-wizard-escalation-2026-.md) L2785-L2894 `a6f136031fd0139e728ed1f222a8b097db6a453c032cbdc7746477a3e8f45885`
+- [036 - Unified Thread Blocked-State Lifecycle](036-unified-thread-blocked-state-lifecycle.md) L2896-L2911 `b6aa044336cd8240f4767ba727514f34e26f03215e61fb2b5f1b69e9e899ed05`
+- [037 - Worktrees in Assistant](037-worktrees-in-assistant.md) L2912-L2924 `2805d888d61e3be606d0eca97cb0f2d45d8acd6054a6d4c07fd9b56ac285a249`
+- [038 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](038-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L2926-L2994 `cf37302081d6f612c7d6051b5185c6cbc6b45c5b3c2401c6677cb5fbd5ed7c77`
+- [039 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](039-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L2996-L3633 `e82dc57e1aaae85ca786549dcc20df7a20a25499d064384763faaf94ccdc8308`
+- [040 - Shared actor-boundary, route payload, and blocked_notice packet](040-shared-actor-boundary-route-payload-and-blocked_notice-packet.md) L3634-L3654 `67f63c130a45558866590f1534669f84939c1223a0aaaa52b8933198748c6a7d`
+- [041 - Shared Conversational Actor Runtime Identity](041-shared-conversational-actor-runtime-identity.md) L3656-L3670 `1de4d25449296dc3d46f41c1eb7baaaa6beffd4b2b88ab1ef1f9386ce0ab7850`
+- [042 - Chat Route, Permission, and History Behaviors](042-chat-route-permission-and-history-behaviors.md) L3672-L3686 `b85f319d18bb2f184e0748d7903bb26c85eecfdc3a82bda3dd873ae4a4410f00`
+- [043 - Owner / Consumer Map](043-owner-consumer-map.md) L3688-L3692 `adfef9a2d86f462948cb70ac6c5799f41a7098d037c05b71c828734ec452e931`
+- [044 - PlanUnits](044-planunits.md) L3694-L3745 `455087472e899e8c1ed02fef677292244e6681a9414f1b299aabafd030ef9bbd`
+- [045 - Shared runtime projection addendum (2026-08-13)](045-shared-runtime-projection-addendum-2026-08-13.md) L3747-L23173 `897b7c33c376338552209e53f454793c45cff2e6065bc8535d1ce2546db95d72`
+- [046 - Migration Coverage](046-migration-coverage.md) L23175-L23205 `3fc9b766b9ff57c3c49010b4e0ee75bf68492494b3d8a0eb0702bbac7bbc8783`
+- [047 - Ledger Compile Addendum - pldg-20260614-001](047-ledger-compile-addendum-pldg-20260614-001.md) L23207-L23295 `ae5b83550b9d037334b687b60d7c48677c21ad1a76f7b880a788218103911759`
+- [048 - Ledger Compile Addendum - pldg-20260615-001](048-ledger-compile-addendum-pldg-20260615-001.md) L23297-L23394 `0a7bc66aba968fa0361b75069131ca53365170baa076622cbfa36e1a8580aad5`
+- [049 - Ledger Compile Addendum - pldg-20260616-001](049-ledger-compile-addendum-pldg-20260616-001.md) L23396-L23722 `81f49adea808a2e8672c16a6675b76512709b80cae64de2bdf61ab8e2635bf7b`
+- [050 - Ledger Compile Addendum - pldg-20260616-002](050-ledger-compile-addendum-pldg-20260616-002.md) L23724-L23797 `b14bce679891fb360857e8b612abdf74a4b47dccadb670be8f339dcaba02489f`
+- [051 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](051-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L23800-L23888 `ec22c2d309b5fb8de895c2a466dd9cc504a458e6380f412502fd8c7062d2fdd8`
+- [052 - Ledger Compile Addendum - pldg-20260622-001-fff](052-ledger-compile-addendum-pldg-20260622-001-fff.md) L23890-L23976 `fb8fee0052095e9747e55099469f2c0f2833ef6e6ccd88c6afa107f42f004445`
+- [053 - Ledger Compile Addendum - pldg-20260626-001-feature-name](053-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L23979-L24319 `b1e5162fee14646c29e6cf7e1659a442283782742c0b12bdeb92dcb7930fb9d4`
+- [054 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](054-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L24321-L24532 `e9d46191f607dfcf4272813fd1d661dada7621bf1b56805a38bfc094df50c74e`
+- [055 - Ledger Compile Addendum - pldg-20260701-001-feature-intake](055-ledger-compile-addendum-pldg-20260701-001-feature-intake.md) L24534-L24615 `524fe91dcfa73e7c1019e392c3d99c3bc0d7a0be554866bbd7384b8b101b3cbc`
+- [056 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](056-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L24617-L24682 `6209e2487c2355d2c3a33888a890243b3c51f100682bbba4a13eae8300edc892`
+- [057 - FABLE Residual Chat Mechanics Cleanup Addendum - 2026-07-07](057-fable-residual-chat-mechanics-cleanup-addendum-2026-07-07.md) L24684-L24755 `04ac7c8d97405110731fd3463d0fad82be52d08442e026571a167bf53af8808d`
+- [058 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](058-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L24757-L24806 `04533b405700cc73c0cd7aebd8b7cf09d527b1a26bd764c795baff4323710dab`
+- [059 - Usage GUI Propagation Addendum - 2026-07-09](059-usage-gui-propagation-addendum-2026-07-09.md) L24808-L24895 `095e1234deaed5dcdb0fbf5fdde0c3e7e04726dadfe8778f473799f0604c4c37`
+- [060 - PMConcept6 Chat Polish Addendum - 2026-07-16](060-pmconcept6-chat-polish-addendum-2026-07-16.md) L24897-L25132 `1dac6965393e73590d8b6f2383aec5d059d7e7110de1e280db5df0aa9db4f267`
+- [061 - Immutable conversation restore-point lifecycle - Known-37 completion](061-immutable-conversation-restore-point-lifecycle-known-37-completi.md) L25135-L25152 `c8a00a4d05cbd36664c9ae6185698a5b752bd561b2436523450bcc993837c719`
+- [062 - PMConcept7 Concept Promotion Addendum - 2026-07-23](062-pmconcept7-concept-promotion-addendum-2026-07-23.md) L25154-L25526 `0c3b70d72e79a1fb89c611a0f9e1e55e1586b31984fddffbc7c93b3f8abc3244`
+- [063 - PMConcept7 shared Assistant seating and context surfaces addendum - 2026-08-27](063-pmconcept7-shared-assistant-seating-and-context-surfaces-addendu.md) L25528-L25634 `7a2140a5f424d709ccd74ab2efdf8719b18dc5cdbefef9b4a9017d4d9b604af7`
+- [064 - Additive Correction v4 — Consumed Assistant Behaviour (2026-09-03)](064-additive-correction-v4-consumed-assistant-behaviour-2026-09-03.md) L25636-L25684 `1f5d29758461483445c74556dc0b11e7d4a85665612ee28ff815f7a61b76a2ad`
+- [065 - Working Notebook Surface Addendum (2026-09-05)](065-working-notebook-surface-addendum-2026-09-05.md) L25686-L25825 `658588f5fd66c89add1fcc92228a031c07fbfa14093fc4cf69732eaf82a01121`
+- [066 - Cumulative v3 Assistant Interaction & Surface Specification (2026-09-07)](066-cumulative-v3-assistant-interaction-surface-specification-2026-0.md) L25827-L26220 `1632b93341ebd889f3ed249a834044828fec6fb9e6228bf304d3b2635d010318`
+- [067 - Research decision packet review](067-research-decision-packet-review.md) L26224-L26319 `eab79487cd1f654b6f6762f713254f2916ca3e04ada2f4062468b3a3ee439c75`
+- [068 - Context Lens Source and Preview Reconciliation — 2026-09-10](068-context-lens-source-and-preview-reconciliation-2026-09-10.md) L26321-L26385 `56b9e6f0b28799e5baea133bdc94fe5fb2bd8b998866e84e20161df1f333d9ab`
+- [069 - Compaction completion Event Authority (DL-039 and DL-040)](069-compaction-completion-event-authority-dl-039-and-dl-040.md) L26387-L26451 `557734e65515571d73a26813c064207a2829ec953985a51effd395370e5f70f9`
+- [070 - DL-042 — Historical TODO Event Migration Consumer Boundary (2026-09-11)](070-dl-042-historical-todo-event-migration-consumer-boundary-2026-09.md) L26454-L26509 `ef2fdf037d05af0b4dd2b12a5327408a8a8d11e1e46054bdbc07d43a750c1da6`
+- [071 - Restore-point created native and historical consumers](071-restore-point-created-native-and-historical-consumers.md) L26512-L26707 `5add216f413b5f927834775a14f9ab0a1b03c5421a146964bb51537e3f01f9d3`
+- [072 - Deleted restore-point passive history admission](072-deleted-restore-point-passive-history-admission.md) L26710-L26776 `21d7aa57d8dcf50b2554c90292e5bf712dc901a24522b5ef59f81a08a437f1c7`
+- [073 - Expired restore-point passive history admission](073-expired-restore-point-passive-history-admission.md) L26779-L26848 `b3bc9f4c4d65a532d13dfb1ba946eef3148b678e3345c2d60c003f7964359dce`
+- [074 - External Research Decision Packet Consumer Addendum (2026-09-17)](074-external-research-decision-packet-consumer-addendum-2026-09-17.md) L26850-L26900 `1f53a03e7120f20be01e553f3ec418cb79a316d7f35d25d7dd85f4204094b000`
+- [075 - Chat WOW Turn Presentation Addendum (2026-09-27)](075-chat-wow-turn-presentation-addendum-2026-09-27.md) L26902-L27550 `7ca08fcd5f37cab0339f1185fb151fd695137546c6af282e3a547f73f24cd58a`
+- [076 - Wand Modules Redesign Addendum (2026-09-27)](076-wand-modules-redesign-addendum-2026-09-27.md) L27552-L28246 `9e831cac052dfb5624b368ed6cbe61175fce303846dc24042e732f9f8e6d7d3f`
+- [077 - Chat Tweaks Addendum (2026-10-08)](077-chat-tweaks-addendum-2026-10-08.md) L28248-L28324 `6c8c17b9c10084f608262b686183aef9883e5084d691df74c58bf650d4a8195c`
+- [078 - DL-180, DL-181 and DL-185 — What The Chat Opens, Its Column, Its Command Card And The Port (2026-10-09)](078-dl-180-dl-181-and-dl-185-what-the-chat-opens-its-column-its-comm.md) L28326-L28817 `21fd30405c57e4e5fbd46d4542ae411ef9490652293f61626521c985cda29854`
+- [079 - Grill Me rounds and agreement — DL-218](079-grill-me-rounds-and-agreement-dl-218.md) L28819-L29592 `14dfba25bcf84e131be7ad84c59bc5b254299815508cee4c75c44970d079379c`
+- [080 - Command payload definitions (DL-333, 2026-11-05)](080-command-payload-definitions-dl-333-2026-11-05.md) L29594-L33514 `6298af5fd937fbf0ecc94cec55d873a431fb239d16511f323fbab9428abcd04c`
+- [081 - Markdown Pipeline, Streaming Correctness, Sanitization, And Math Addendum (2026-11-23, DL-2601)](081-markdown-pipeline-streaming-correctness-sanitization-and-math-ad.md) L33516-L33893 `88e567df0ce3b0bbedbbb6f1f28e482416661036fd2d74fdb5bad168723949f7`

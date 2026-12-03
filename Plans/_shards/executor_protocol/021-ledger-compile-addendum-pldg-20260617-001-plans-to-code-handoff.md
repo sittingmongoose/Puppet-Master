@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L6146-L6454
+Source lines: L6160-L6468
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -258,7 +258,7 @@ owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
   Executor contributes the execution side of the Plans-to-Code Handoff Matrix. A complete WorkNode execution flow emits worknode_dispatch_receipt, source_control_preflight_receipt, safe_point_receipt, worknode_change_receipt, test_run_receipt, auditor_verification_receipt, repair_attempt_receipt when needed, merge_or_promotion_receipt when applicable, worknode_completion_receipt, and finalization evidence. Each transition records source artifact, destination artifact, owner, validator, receipt, retry route, rollback route, and user escalation condition. Worker claims are never enough to certify code complete.
   The receipt chain preserves source_artifact, destination_artifact, retry_route, rollback_route, all WorkNodes terminal, all automated tests passed or dispositioned, and artifact-backed handoff evidence before code completion is certified. The source-control chain must preserve the same repo_id, worktree_id, worktree_path, branch_ref, branch_head_state, baseline_commit_oid, head_commit_oid, safe_point_id, changed_files, conflict_refs, rollback_available, rollback_ref, and restore_command_or_action through preflight, safe point creation, mutation/change, optional promotion, finalization, and completion certification.
-  A run is certified complete only after every required verification, receipt, authority, and finalization gate clears. Unresolved validator failure, verifier unavailability, or an exhausted repair budget never yields certified complete; existing owner policy determines the disposition of the first two. An exhausted repair budget stops the run blocked with BlockedReasonCode budget_exhausted. When Settings planning.verification.repair-budget-exhaustion is ask_exception, that blocked stop also asks the project owner, through the DL-081 approved verification exception route, whether to finish as completed_with_approved_verification_exception, with the approver and the remaining risks recorded; the run is never shown as a clean pass. Until that route is bound (GRS-065 keeps it separately unbound), the run stays blocked. There is no degraded run state.
+  A run is certified complete only after every required verification, receipt, authority, and finalization gate clears. Unresolved validator failure, verifier unavailability, or an exhausted repair budget never yields certified complete; existing owner policy determines the disposition of the first two. An exhausted repair budget stops the run blocked with BlockedReasonCode budget_exhausted. When Settings planning.verification.repair-budget-exhaustion is ask_exception and the DL-081 route defined by EP-1120, GRS-1122 and HITL-1120 is installed and available for this run, the blocked stop requests approval from the project owner through that route. An approved completion uses completed_with_approved_verification_exception and records the approver and remaining risks. If the route is unavailable, the run stays blocked and issues no approval request. There is no degraded run state.
 gui_related: false
 gui_classification_reason: Execution receipts and certification handoffs are runtime/evidence contracts.
 depends_on: [EP-099, EP-100, EP-101, EP-102, PNC-014]
@@ -268,7 +268,7 @@ acceptance_criteria:
   - WorkNode execution receipts distinguish dispatch, preflight, safe point, change, test, audit, repair, promotion, and completion.
   - Code completion is certified from receipts, tests, source-control state, Auditor result, blockers, and final evidence, not worker prose.
   - A run with unresolved validator failure, verifier unavailability, or exhausted repair budget cannot be certified complete.
-  - An exhausted repair budget stops the run blocked with budget_exhausted; ask_exception adds only an owner exception request through the DL-081 route, never a degraded or clean finish.
+  - An exhausted repair budget stops the run blocked with budget_exhausted. ask_exception adds an owner approval request only when the installed DL-081 route is available for this run. Any approved exception remains distinct from clean certification.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
   - python3 scripts/pm-plans-verify.py validate-plans-to-code-handoff-schema

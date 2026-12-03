@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1442-L7667
+Source lines: L1445-L7673
 
-Source SHA256: `922e051f067d033ca2dc80be47f7462ce49e585064f2001ab0e63251126ea040`
+Source SHA256: `b60956d40fca354983e28d88cb16f7541e74dc9f7382826810ea6a9ac3a4164d`
 
 ---
 
@@ -2518,9 +2518,10 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Custom variants are defined in config with unique validated names, canonical model IDs, and optional
-  descriptions capped at 200 characters. The preset model field uses the shared model/depth picker and
-  WL4 B validation: test a new typed exact name with one small call before save, never save a refused or
+  Custom variants are defined in config with unique validated names, canonical model IDs, optional
+  effort, and optional descriptions capped at 200 characters. The shared model/depth picker stores
+  its route-supported depth choice as effort. Older entries without effort carry no explicit depth request.
+  The picker applies WL4 B validation: test a new typed exact name with one small call before save, never save a refused or
   unreachable name, and infer no capabilities from acceptance. Existing imported/unavailable presets can
   be read with a warning and disclosed runtime fallback; a warning alone does not permit a new
   unvalidated model save.
@@ -2682,7 +2683,8 @@ unit_type: runtime_contract
 status: accepted
 owner_doc: Plans/Models_System.md
 canonical_text: >-
-  Selecting or cycling to a variant selects its model as a priority-1 run/session choice. It remains
+  Selecting or cycling to a variant selects its model and any saved effort as a priority-1 run/session
+  choice. The existing effort policy resolves requested effort against the effective route. The choice remains
   local to that session; config.default_variant and ai.models.default-variant are retired compatibility
   inputs and never create a persistent default. Presets stay selectable through the picker, configurable
   preset key and command palette.
@@ -4250,9 +4252,9 @@ plan_unit_id: MS-076
 unit_type: provider_surface_contract
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
+canonical_text: Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are direct-provider architectural surfaces
   that resolve through requested/effective runtime, model, effort, account, and capability disclosure while OpenCode remains
-  implementation-reference evidence.
+  implementation-reference evidence. MiniMax Coding Plan is the former-name/search alias of MiniMax M Plan (DL-259).
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or backend execution
   semantics rather than direct GUI presentation.
@@ -4606,8 +4608,8 @@ preserved_exact_tokens:
 - minimax_coding_plan
 - https://platform.minimaxi.com/docs/coding-plan/intro
 negative_constraints:
-- Alibaba Coding Plan, MiniMax Coding Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
-  SDK adapters.
+- Alibaba Coding Plan, MiniMax M Plan, and Z.AI Coding Plan are not CLI-bridged surfaces merely because they use provider
+  SDK adapters; MiniMax Coding Plan names the same entry only as a former-name/search alias.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -4626,8 +4628,9 @@ plan_unit_id: MS-082
 unit_type: derived_control_policy
 status: accepted
 owner_doc: Plans/Models_System.md
-canonical_text: talkativeness is a Persona instruction-layer control with a 1-5 user-visible scale, default balanced value
-  3, mode overlays, and explicit per-thread override ordering; it does not require a transport matrix row.
+canonical_text: talkativeness is a Persona instruction-layer control with the six-value user-visible scale that
+  Plans/Personas.md section 3.2 defines, default model_default, mode overlays, and explicit per-thread override ordering; it does not
+  require a transport matrix row.
 gui_related: false
 gui_classification_reason: The unit covers model/runtime policy, provider compatibility, data contracts, or backend execution
   semantics rather than direct GUI presentation.
@@ -4654,12 +4657,12 @@ source_lineage:
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Models_System-S0057
 preserved_exact_tokens:
 - talkativeness
-- '1'
-- '2'
-- '3'
-- '4'
-- '5'
-- balanced
+- talk_a_lot_more
+- talk_more
+- talk_a_little_more
+- model_default
+- talk_a_little_less
+- talk_less
 - plan mode
 - ask mode
 - agent mode

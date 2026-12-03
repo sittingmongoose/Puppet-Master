@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L7930-L9128
+Source lines: L7931-L9130
 
-Source SHA256: `66919abdf5296e1adbd4a28c10ab8fc05fddafe4bda334ccb2c9fccf08591b68`
+Source SHA256: `29508eae1092c30c775dcf26fdc5564b52e78ba59f119d6dcc3dee5862c9cf5a`
 
 ---
 
@@ -611,7 +611,7 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.chat.memory.prune_archive, cmd.chat.memory.rebuild_lexical_index, cmd.chat.memory.rebuild_semantic_index,
   cmd.chat.memory.summarize_monthly, cmd.chat.memory.toggle_auto_save_unverified, cmd.chat.memory.verification_sweep,
   cmd.chat.memory.verify, cmd.chat.mode, cmd.chat.model, cmd.chat.new, cmd.chat.open_debug_target_picker,
-  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin, cmd.chat.plan_thoroughness,
+  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin,
   cmd.chat.platform, cmd.chat.queue.remove, cmd.chat.rename, cmd.chat.resend_last_user_message, cmd.chat.retry_message,
   cmd.chat.revoke_investigation_item, cmd.chat.rewind, cmd.chat.run_user_command, cmd.chat.search, cmd.chat.send,
   cmd.chat.settings, cmd.chat.stop, cmd.chat.switch_thread, cmd.chat.toggle_message_details, cmd.chat.web.cancel,
@@ -629,7 +629,8 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.terminal.stop_agent, cmd.terminal.take_over, cmd.terminal.appearance.set, cmd.terminal.appearance.import_scheme,
   cmd.terminal.clear, cmd.terminal.revoke_agent_input, cmd.terminal.send_signal, cmd.chat.queue.send_now,
   cmd.chat.processes.open. cmd.chat.worktree.bind_existing is not one of them: DL-335 retires it as a non-alias
-  because UCC-058 forbids exposing it, and its Touch row TCP-FB-259 stays blocked. Native availability remains
+  because UCC-058 forbids exposing it, and its Touch row TCP-FB-259 stays blocked. APR-002 retires
+  cmd.chat.plan_thoroughness as a non-alias and its Touch row TCP-FB-234 stays blocked. Native availability remains
   handler_unavailable. Resolve the selected WorkflowScopeV2:
   application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required
   thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their
@@ -688,8 +689,8 @@ acceptance_criteria:
   one manifest/copy-check/cutover/report/Undo engine; stop/fence Goal/Crew/Plan/timers and use linked
   destination records by default. No new work plus seven days bounds chat Undo, not independent canonical
   custody. Screen use is off until exact chat/app/controller/disclosure admission, with one targeted Stop.
-- Pointer/keyboard/agent origins resolve one canonical owner and sole handler with exact selected request/result,
-  per-action state selector and closed disabled reason; new primary identity occurs exactly once in production
+- Pointer/keyboard/agent origins resolve one canonical owner and sole handler with exact selected request/result
+  (request_schema_ref and result_schema_ref), per-action state selector and closed disabled reason; new primary identity occurs exactly once in production
   intent.
 - Stale scope/root/target/revision/source/preview/permission/Stop/return mismatch refuses with zero unadmitted
   effects; matching replay returns authentic original custody and no duplicate effect.

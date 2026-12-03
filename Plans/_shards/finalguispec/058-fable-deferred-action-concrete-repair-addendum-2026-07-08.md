@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L29684-L29760
+Source lines: L29688-L29764
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6`
 
 ---
 
@@ -20,11 +20,11 @@ All CTA cards share fields `card_id`, `card_kind`, `severity`, `title`, `body`, 
 
 | card_kind | Required primary action | Secondary actions | Required fields |
 | --- | --- | --- | --- |
-| `hitl_approval` | `cmd.runtime.approve` | `cmd.runtime.decline`, `cmd.runtime.view_details` | `approval_scope_key`, `permission_snapshot_id` |
+| `hitl_approval` | `cmd.runtime.approve` | `cmd.runtime.decline`, `cmd.runtime.open_attempt_details` | `approval_scope_key`, `permission_snapshot_id` |
 | `run_interrupted` | `cmd.run.resume` | `cmd.run.view_log`, `cmd.run.stop` | `run_id`, `interruption_reason_code` |
 | `rate_limit` | `cmd.provider.retry_after` | `cmd.provider.switch_route`, `cmd.usage.view_budget` | `provider_id`, `retry_after_ms` |
 | `warning` | `cmd.warning.acknowledge` | `cmd.warning.open_owner` | `warning_code`, `owner_doc_ref` |
-| `wizard_attention_required` | `cmd.planning_wizard.open_topic` | `cmd.planning_wizard.defer` | `planning_run_id`, `topic_card_id` |
+| `wizard_attention_required` | `cmd.planning_wizard.topic.open` | `cmd.planning_wizard.topic.defer` | `planning_run_id`, `topic_card_id` |
 
 CTA cards must never rely on generic "function identically" prose without the row-specific fields above.
 
@@ -41,13 +41,13 @@ The four Activity Bar groups are:
 
 PMConcept7 trim (2026-07-23): the former `work` group (Orchestrator, Run Graph, Planning Wizard) is removed in full, Notifications is removed from `communication`, and Settings and Usage are removed from `system`. The removed pages stay reachable through the title-bar page tabs, and the alerts affordance is the title-bar notification stack and count badge (F3-460, F3-461), not an activity-bar shortcut.
 
-`Ctrl+1..8` binds to the first eight visible side-panel items in group order after policy and feature availability filtering. Hidden or unsupported items remain command-palette addressable but do not consume a shortcut slot. The binding mechanics are unchanged by the PMConcept7 trim; the shortcuts simply resolve over the remaining visible items (F3-419 mechanics unchanged).
+`Ctrl+1..9` binds to the first nine visible side-panel items in group order after policy and feature availability filtering. Hidden or unsupported items remain command-palette addressable but do not consume a shortcut slot. The binding mechanics are unchanged by the PMConcept7 trim; the shortcuts simply resolve over the remaining visible items (F3-419 mechanics unchanged).
 
 ### Settings Registry And Numbering Supersession
 
 Repairs rows `sfk-66fc2872ed5f759cc6aaa0f5`, `sfk-832d3cce203e9e0009e0b90b`, and `sfk-affcf9f0d9b8260854b1bfc4`.
 
-- The former 19-entry Settings table remains owner-routing and migration lineage only. F3-432 owns the search-first visible surface; Catalog, Sync, SSH, and Debug route to their named subsections or owner panels rather than becoming new tabs.
+- The former 19-entry Settings table remains owner-routing and migration lineage only. SSYS-001 and SSYS-003 own the current Settings shell. Catalog, Sync, SSH, and Debug retain their named subsection or owner-panel routes.
 - `Settings > Terminal` is owned by the terminal settings subsection; `Agent Config Skills` is owned by Agent Config and Skills owner docs.
 - The duplicate promoted-widget `## 15` heading is superseded by the named promoted-widget addendum anchor. Any "Section 15 terminal-core architecture" reference resolves to the terminal-core screen/buffer section, not the promoted-widget catalog. Clarified 2026-11-26 (DL-2602): no separate addendum anchor exists; the promoted-widget heading stays as the declared alias below and is cited by its full heading name. The terminal-core screen/buffer section is `Terminal-Core Section Anchor`, and its model is SMPFS-073 (Native Buffer Render Performance Model).
 - New citations must use explicit heading names instead of bare `§7.4` or `§15` when more than one migration-era alias exists.

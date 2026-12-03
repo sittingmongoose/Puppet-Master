@@ -4,7 +4,7 @@ Source: `Plans/usage-feature.md`
 
 Source lines: L762-L867
 
-Source SHA256: `954a005b7ed8e15e9cc7893c63ecd18f5acdc6a7b9237485d3846a18932a534b`
+Source SHA256: `3fa45ec1c1ad3b6ddd143def2e19c64e9d46c3d6eb9e14d486120762cc2637a1`
 
 ---
 
@@ -50,7 +50,7 @@ Usage analytics consumers interpret grep/Search acceleration through `tool.invok
 ### Grid-Based Resizing
 
 - Uses the grid system of `Plans/Widget_System.md#WS-017` (tracks, width classes and size presets) with layout persistence per `Plans/Widget_System.md#section=3. Layout persistence`; the former "section 3" grid citation resolves to these anchors.
-- Column count is responsive: 2 columns (<1200px), 3 columns (1200-1600px), 4 columns (>1600px) per Plans/FinalGUISpec.md section 12.3.
+- Column count follows the board's own measured width, never the window: the board's tracks are `Plans/Widget_System.md#WS-017`'s 12, 20, 24 or 30 by that width (Superseded 2026-10-09, DL-180; amended 2026-10-10, DL-186).
 - Each widget can be independently resized within its declared min/max grid constraints.
 - Resizing a widget can affect what data it shows: e.g., a wider `widget.analytics_chart` shows more time granularity, a taller `widget.ledger_table` shows more rows.
 

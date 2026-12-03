@@ -1,26 +1,26 @@
 # Shard Index: Plans/Widget_System.md
 
-Generated: 2026-11-26T11:10:01Z
+Generated: 2026-12-03T10:30:27Z
 
-Source SHA256: `7d291dba46b53f3751c546e112b3eb7af72dcca28e9f6c0e742ca1adfbfa6d18`
+Source SHA256: `c1359c0579fabd4ddd551e2992b98ac801dd40f5ac7aea37239059f945781edc`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `f76c0749c583098c2d4538048c758c487b860613e05340eb57d2032f34fe99cf`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `3739035439765e4c069406324f6dc3ed8a5155bd84f91bb2b298c87238f134df`
-- [003 - 1. Scope and non-scope](003-1.-scope-and-non-scope.md) L12-L29 `18111c097f9863fd203e06039e3ffd39ba4fac38c393883e5605beaaca52ac99`
-- [004 - 2. Hostability and data contracts](004-2.-hostability-and-data-contracts.md) L30-L80 `e7153a5f3c2b9a3e69c95c4ec567e54e4f37c0107b72515ff2376d50d8171ca8`
-- [005 - 3. Layout persistence](005-3.-layout-persistence.md) L82-L95 `9e81ad915e8cc95c430195c1ca94350361859194eae29d33f7a19c1cdee8da5f`
-- [006 - 4. Orchestrator Progress widget scope and catalog linkage](006-4.-orchestrator-progress-widget-scope-and-catalog-linkage.md) L97-L167 `ec62ceb50870d183eeaf6e2a12e40444d0cefa8bdda2812a7cce0e4a9ae960fd`
-- [007 - Owner / Consumer Map](007-owner-consumer-map.md) L169-L173 `4c2ef4875b5727ec52bca742fa38c51066e9c4c1daa9b48b48dae7d0165739f8`
-- [008 - PlanUnits](008-planunits.md) L175-L1078 `27cc6d12df369651df5358638165cabbaa2308d3b635d3a05c3b625f7c4c3d88`
-- [009 - Usage GUI Propagation Addendum - 2026-07-09](009-usage-gui-propagation-addendum-2026-07-09.md) L1080-L1141 `9a49193c6bf254cf1c7379dfabeaed37e6b9aedbf1eb27bf3aebeb6323507abc`
-- [010 - Migration Coverage](010-migration-coverage.md) L1143-L1153 `0e35cf385a9189674110673a179b6b869b89582f91dfa812fc5afedffd2782ba`
-- [011 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1155-L1155 `0992447cd171e5c932e282c4b3aabc10e4cd67d1ded5dcb13f6ce86080f8ed5e`
-- [012 - PMConcept7 Home Workspace boundary clarification — 2026-08-04](012-pmconcept7-home-workspace-boundary-clarification-2026-08-04.md) L1157-L1223 `8bbb9cb210b1681d1a15ca0d20adf51cce1bf2f77b8611cffb11d98e2708118f`
-- [013 - u11 Prism II Usage Widget Disclosure Addendum - 2026-08-18](013-u11-prism-ii-usage-widget-disclosure-addendum-2026-08-18.md) L1225-L1294 `70417e6d81b48177ccc032abfd304169b0c1658d4b98c1de87042c0637722487`
-- [014 - PMConcept7 Recovery Canonical Integration Addendum - 2026-08-27](014-pmconcept7-recovery-canonical-integration-addendum-2026-08-27.md) L1296-L1765 `21d57a42f99c30607c00208986c0407f1c1f21d7620ec53264ec1c593136a577`
-- [015 - DL-180 to DL-185 — Dashboard Tabs And Their Boards (2026-10-09)](015-dl-180-to-dl-185-dashboard-tabs-and-their-boards-2026-10-09.md) L1768-L2006 `4a60c63b01e71906cbcfc48a74be7e0f45f5ef077993bc6f4df251f25232ec24`
-- [016 - DL-477 — Goal, Review, Certification And Cost Summary Widgets On Home (2026-11-12)](016-dl-477-goal-review-certification-and-cost-summary-widgets-on-hom.md) L2008-L2134 `e7ad74a02cf6d956a40c97491c1f4933e93224359fcdace8db3c339977a1a58e`
+- [001 - Preamble](001-preamble.md) L1-L1 `745517cf84720ce1bba0ac9727d08c0296a691511f96251bba702518ba1e3974`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L9 `224e7b9f3125c7569940118d71b639baa8df445dad70b80fc47d913103b5145a`
+- [003 - 1. Scope and non-scope](003-1.-scope-and-non-scope.md) L12-L29 `19e0208f131e0fb3346373ae990a1f389ef879e6a6280b48aeb812a01f0636ad`
+- [004 - 2. Hostability and data contracts](004-2.-hostability-and-data-contracts.md) L30-L80 `bc87ad86df1ff64e688240a432fd1a546f7dc28ee1f26804848f99aaff697e9c`
+- [005 - 3. Layout persistence](005-3.-layout-persistence.md) L82-L95 `2e7314765c9fc90009812a5990cf761bcb315f106e041d8a5588e0caee34e69c`
+- [006 - 4. Orchestrator Progress widget scope and catalog linkage](006-4.-orchestrator-progress-widget-scope-and-catalog-linkage.md) L97-L167 `3299203ac2a92fdb92b0e7d70fabde6f9b90045a8aa47f228af58aabb2e7a2ed`
+- [007 - Owner / Consumer Map](007-owner-consumer-map.md) L169-L173 `e3c738c6445fbff7cb13a382fac801b63f4c8d87d50edf7168d7e4cee90b98cc`
+- [008 - PlanUnits](008-planunits.md) L175-L1078 `43517b23dad5b35358848762175b6dd5c4da99880628365793791543f547b2a8`
+- [009 - Usage GUI Propagation Addendum - 2026-07-09](009-usage-gui-propagation-addendum-2026-07-09.md) L1080-L1141 `26e8179a17652b43e8d9c1c56b09dac0285647078124b3e21eb2c4018b09f815`
+- [010 - Migration Coverage](010-migration-coverage.md) L1143-L1153 `b568c76d2f6ee62d2829a3be9336d4d08e403cf2dd7476fd5f0b6856504bd371`
+- [011 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L1155-L1155 `394e58f098ca564cfb21a4ac272e57ca349bd7372fabc70213af4e761b63d313`
+- [012 - PMConcept7 Home Workspace boundary clarification — 2026-08-04](012-pmconcept7-home-workspace-boundary-clarification-2026-08-04.md) L1157-L1223 `f60d0b59a8d67804e682f92581ccff112d7e866980724a773a57bf6d300ad7e0`
+- [013 - u11 Prism II Usage Widget Disclosure Addendum - 2026-08-18](013-u11-prism-ii-usage-widget-disclosure-addendum-2026-08-18.md) L1225-L1294 `41dca8e3c0a3353033e7f81f8d244db45989c88cfeefc48ecf24334b7b6a23c3`
+- [014 - PMConcept7 Recovery Canonical Integration Addendum - 2026-08-27](014-pmconcept7-recovery-canonical-integration-addendum-2026-08-27.md) L1296-L1765 `93b92bb974693d63525ddfea2befd0ee4d8d594ce0b52773e931b1732d2aa788`
+- [015 - DL-180 to DL-185 — Dashboard Tabs And Their Boards (2026-10-09)](015-dl-180-to-dl-185-dashboard-tabs-and-their-boards-2026-10-09.md) L1768-L2006 `707e70b70649ee06c670d688ddfe4ef83cc43372d4131ab85022a903ebf93b05`
+- [016 - DL-477 — Goal, Review, Certification And Cost Summary Widgets On Home (2026-11-12)](016-dl-477-goal-review-certification-and-cost-summary-widgets-on-hom.md) L2008-L2134 `fad5321bcd9d94ae70631610ca1486c0dc306dc87bc28c8a6cd03369bf25060b`

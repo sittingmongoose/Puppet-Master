@@ -4,7 +4,7 @@ Source: `Plans/newfeatures.md`
 
 Source lines: L1207-L1219
 
-Source SHA256: `09c9b55682dcc0d23f24a3512c14e70168dd50cbcdafcbdfc88e9518d3d2f9c2`
+Source SHA256: `d003e21cf13afb01df7f28ba57a222952451d86f8f1854be1895453aeb672ee6`
 
 ---
 

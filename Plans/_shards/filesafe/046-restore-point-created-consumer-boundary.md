@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L15437-L15577
+Source lines: L15455-L15596
 
-Source SHA256: `c0612e614d29708112199b0e15fd591cd025153453f7ae6ad101cc2f16f861a4`
+Source SHA256: `cdac4746741be18211fc5d033aa4441f9f66904f2bad7abe094002b7f4cf8758`
 
 ---
 
@@ -51,10 +51,11 @@ canonical_text: 'One Settings resolver supplies the existing FileSafe switch and
   project_id, thread/run, owning Computer/Host/Environment and exact recorded roots/paths; the original Project
   variant still requires its real Project and applicable run/worktree. Both require authenticated operator/reason/expiry.
   The original Project variant retains its historical security event/receipt contract and exact payloads;
-  the application variant requires a durable scope-bound owner override receipt. No filesafe.* application
-  EventRecord edition is registered or selected by CV-366; app emission stays
-  missing_event_registration/non-emitting until separate Event Authority admission and complete owner
-  adoption. Missing durable receipt custody blocks the override before effect. PUPPET_MASTER_ALLOW_DESTRUCTIVE=1 is only a request signal and is never sufficient
+  the application variant requires a durable scope-bound owner override receipt. Every filesafe.* family is registered for application_or_project with an application payload version
+  selected by CV-366 (DL-2301 through DL-2307), so app emission uses the registered application edition
+  and a missing-registration refusal applies only when that exact current registration is absent.
+  Registration supplies no producer adoption: each surface still requires its own owner adoption before
+  it emits. Missing durable receipt custody blocks the override before effect. PUPPET_MASTER_ALLOW_DESTRUCTIVE=1 is only a request signal and is never sufficient
   authority.
 
 

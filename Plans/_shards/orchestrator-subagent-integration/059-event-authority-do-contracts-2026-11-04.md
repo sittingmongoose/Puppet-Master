@@ -4,7 +4,7 @@ Source: `Plans/orchestrator-subagent-integration.md`
 
 Source lines: L32613-L35256
 
-Source SHA256: `afd8cee16f6889c50eeda590ab37631b4cf4a6787aa30b02b40e531c54dbe893`
+Source SHA256: `b2be53b0511babb2b3cd24508d70d221f1a55a2aa30698b95fd6d7719936d264`
 
 ---
 
@@ -42,7 +42,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: "config.validation.failed@1.0.0 consumes its exact closed payload and the independently stated owner contract\
-  \ immediately above; prepared without admission under DL-045.\n\nPNC-019 s4r retention binding for `config.validation.failed`\
+  \ immediately above. This binding was prepared without admission under DL-045. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2275. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.\n\nPNC-019 s4r retention binding for `config.validation.failed`\
   \ (2026-11-14).\n\nEvent history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.\n\nUse\
   \ the existing policy object unchanged: {\"anchor_kind\": \"run_completion\", \"cardinality_scope\"\
   : \"run\", \"expiry_action\": \"compact\", \"max_cardinality\": 1000000, \"overflow_action\": \"roll_successor\"\
@@ -446,7 +446,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: "parser.error@1.0.0 consumes its exact closed payload and the independently stated owner contract immediately\
-  \ above; prepared without admission under DL-045.\n\nPNC-019 s4r retention binding for `parser.error`\
+  \ above. This binding was prepared without admission under DL-045. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2340. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.\n\nPNC-019 s4r retention binding for `parser.error`\
   \ (2026-11-14).\n\nEvent history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.\n\nUse\
   \ the existing policy object unchanged: {\"anchor_kind\": \"run_completion\", \"cardinality_scope\"\
   : \"run\", \"expiry_action\": \"compact\", \"max_cardinality\": 1000000, \"overflow_action\": \"roll_successor\"\
@@ -521,7 +521,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: "phase.force_completed@1.0.0 consumes its exact closed payload and the independently stated owner contract\
-  \ immediately above; prepared without admission under DL-045.\n\nPNC-019 s4r retention binding for `phase.force_completed`\
+  \ immediately above. This binding was prepared without admission under DL-045. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2347. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.\n\nPNC-019 s4r retention binding for `phase.force_completed`\
   \ (2026-11-14).\n\nEvent history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.\n\nUse\
   \ the existing policy object unchanged: {\"anchor_kind\": \"run_completion\", \"cardinality_scope\"\
   : \"run\", \"expiry_action\": \"compact\", \"max_cardinality\": 1000000, \"overflow_action\": \"roll_successor\"\

@@ -4,7 +4,7 @@ Source: `Plans/GitHub_Integration.md`
 
 Source lines: L235-L1799
 
-Source SHA256: `74f61f410f96eb2703b21a6d1184ab3134a2e5d140a5717c715966b3521af7c9`
+Source SHA256: `595d72f7b6ee65077db6cbb6eab65df77da89a41bc9f3d154b1cd18a49317c4a`
 
 ---
 
@@ -965,7 +965,7 @@ plan_unit_id: GI-020
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GitHub_Integration.md
-canonical_text: Worktrees rows are first-class Source Control objects with narrow-pane single-column expandable rows, row labels, actions, per-project All/Threads/Orchestrator/Manual filter persistence, and two-level accordion scroll behavior.
+canonical_text: Worktrees rows are first-class Source Control objects with narrow-pane single-column expandable rows, row labels, actions, per-project All/Threads/Orchestrator/Agents/Manual filter persistence, and two-level accordion scroll behavior.
 gui_related: true
 gui_classification_reason: This unit defines user-visible Source Control, GitHub Actions, readiness, workflow, routing, or remote-disclosure behavior.
 split_recommended: true
@@ -995,7 +995,7 @@ preserved_exact_tokens:
 - 'Thread: <thread_title>'
 - 'Orch: <tier_label>'
 - Manual
-- All | Threads | Orchestrator | Manual
+- All | Threads | Orchestrator | Agents | Manual
 - worktree_filter
 - two-level scroll model
 - icon-only controls

@@ -4,7 +4,7 @@ Source: `Plans/Permissions_System.md`
 
 Source lines: L313-L452
 
-Source SHA256: `c97a78656c1ce433b0f0f975126673e3e9644c453fe721bc17715100734c75be`
+Source SHA256: `ea2e9731b525d07ecd9450e1a5935f8338ebc7623b308a45fbb268b0bcc4b659`
 
 ---
 
@@ -78,10 +78,10 @@ The characters `~` and `$HOME` are expanded to the user's home directory **only 
 
 An **external directory allowlist** defines paths that are pre-approved for external access. The allowlist is stored in the permissions config (§9). Paths on the allowlist bypass the `external_directory` guard.
 
-Allowlist entries support wildcard syntax (§3.1). Example:
+Allowlist entries support wildcard syntax (§3.1). This options-only example uses the default guard action `ask`:
 
 ```toml
-[external_directory]
+[guards.external_directory]
 allowlist = [
   "~/.cargo/**",
   "/usr/local/include/**",

@@ -4,7 +4,7 @@ Source: `Plans/Widget_System.md`
 
 Source lines: L175-L1078
 
-Source SHA256: `7d291dba46b53f3751c546e112b3eb7af72dcca28e9f6c0e742ca1adfbfa6d18`
+Source SHA256: `c1359c0579fabd4ddd551e2992b98ac801dd40f5ac7aea37239059f945781edc`
 
 ---
 
@@ -579,7 +579,7 @@ plan_unit_id: WS-011
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Widget_System.md
-canonical_text: 'The Progress catalog source is `Plans/FinalGUISpec.md` Appendix C. Widget_System consumes the named catalog and preserves the 13 Progress IDs and their default drill targets without inventing an independent catalog.'
+canonical_text: 'The Progress widget ID is defined in the promoted widget catalog in `Plans/FinalGUISpec.md` Appendix C § C.2. The 13 Progress IDs and their default drill targets are defined by this document under `## 4. Orchestrator Progress widget scope and catalog linkage` (`Catalog source and drill linkage`). Widget_System preserves both without inventing an independent catalog.'
 gui_related: true
 gui_classification_reason: 'The unit defines user-visible Progress widget catalog linkage and drill targets.'
 split_recommended: false

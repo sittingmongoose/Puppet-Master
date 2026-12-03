@@ -1,40 +1,40 @@
 # Shard Index: Plans/Containers_Registry_and_Unraid.md
 
-Generated: 2026-12-02T07:28:46Z
+Generated: 2026-12-03T10:30:27Z
 
-Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
+Source SHA256: `d752fafdde6dce59c503feba0f0638a8e3eeec9db6db099b873251d26764fda0`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `192652680e2e9cd3ad5a1170c3fdb7805c699fbde709e59cfd4bc0b2cd5cb144`
-- [002 - Purpose and scope](002-purpose-and-scope.md) L4-L16 `781d195ab266a6d8ba13e2ca319375626e0741427711a593d2451f4b78a1e26c`
-- [003 - Relationship to existing plans](003-relationship-to-existing-plans.md) L18-L24 `bfc3b30900ef106d2b715ffaa72cea8ccf3c5eeda1ab18f430a9ec7785e966ae`
-- [004 - Product goals](004-product-goals.md) L26-L34 `7df1280555b97c758ead0f5062844033d2a653893db464acb74dc68a65b77c94`
-- [005 - User-visible surfaces](005-user-visible-surfaces.md) L36-L244 `449d8db7fd451bca6775b04cadccc04941797237ec1167b60096320b7dc2842a`
-- [006 - Docker project detection and visibility rules](006-docker-project-detection-and-visibility-rules.md) L246-L261 `f877b40fc43ec3463eaa5bedf6f3a40675e12aab7363be5fbb212f0cf2b6af76`
-- [007 - Authentication model](007-authentication-model.md) L263-L352 `3bfc7056853f949ded4f4847d0249e903e30df736ff3d90d1facbdfe3e1b360b`
-- [008 - DockerHub repository discovery, selection, and creation](008-dockerhub-repository-discovery-selection-and-creation.md) L354-L384 `212066a94d67f8225ed99b8a52024565537bb13204ec6b986e265385654ddaf7`
-- [009 - Build, run, preview, and publish flow](009-build-run-preview-and-publish-flow.md) L386-L528 `ebe2fe4fab8a965335199035fc99dd5501c6299654aacf550ff99681ba95776c`
-- [010 - Unraid XML generation and distribution model](010-unraid-xml-generation-and-distribution-model.md) L530-L722 `fa33509d0f664f603b4c2d8d3f807540ce30cc38f86493c973ccd904a770f8f4`
-- [011 - Unraid template repository setup, layout, and publishing](011-unraid-template-repository-setup-layout-and-publishing.md) L724-L841 `60a641c4ffc4e496f49e608d08ec88d732cbb02b5eb5e9a44b4c8852591dbaac`
-- [012 - `ca_profile.xml` behavior](012-ca_profile.xml-behavior.md) L843-L864 `e071fa9d579c2f6e771e1fa1a350cb0a9e1508ddac9b7866e45725cb29e69133`
-- [013 - Data/state model to preserve in implementation docs](013-data-state-model-to-preserve-in-implementation-docs.md) L866-L916 `7668075c33aee32eefbaf2731fdd189feae54003b50a30231a2a7704b7beae0b`
-- [014 - Safety and constraints](014-safety-and-constraints.md) L918-L924 `f9d9deff36923c411d819a72dc8513282a771454108188da4d761c226e89c013`
-- [015 - Initial non-goals](015-initial-non-goals.md) L926-L931 `9326b00013ea3a807accc018bbd452e954720014bfa800329795f8258a74d9ce`
-- [016 - Acceptance criteria](016-acceptance-criteria.md) L933-L947 `5663a7b63db4ecff92cd1aecca8d219c8711d09b6bc7907a1c71b69f4fec5cd2`
-- [017 - Remote Side-Effect Blocked Payload Normalization (2026-03-09)](017-remote-side-effect-blocked-payload-normalization-2026-03-09.md) L949-L969 `b27acb63533f241de8c83d39ad3696e0ce88084074cb3f176fbba9e2d9d15940`
-- [018 - Owner / Consumer Map](018-owner-consumer-map.md) L971-L975 `4fb4a6a98dc250d9933726f8c222fccadb3524115b8c626cb2eb004e0305b4d0`
-- [019 - PlanUnits](019-planunits.md) L977-L5789 `c90755c3454e5306d8b854bb16f33d9ed5bc145d9cdb759b7be715c73c6b5206`
-- [020 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](020-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L5791-L6098 `6b37aec9565ace4cd84d5c17b85b57f1513006b7e95a6ba24974fdc7dd85b2c3`
-- [021 - Migration Coverage](021-migration-coverage.md) L6100-L6110 `f328b810530a427cba5a18e28440cf4d80ff3fc524c047c03b6c525b4a2b251a`
-- [022 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](022-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L6112-L6120 `276dca67b47b51b479837754f94d05cdb73d1431a53f737d118a5625b885b23b`
-- [023 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](023-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L6121-L6127 `4fef680ebbb13fc3530c04448d1cf4067327142e9953abb0d184153629665303`
-- [024 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](024-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L6129-L6555 `1590e2cbe956204619d6ec3de2844ce60740cff8a0c0163d1a702f7bad49a072`
-- [025 - Server-First Platform Capability Consumer Addendum - 2026-08-13](025-server-first-platform-capability-consumer-addendum-2026-08-13.md) L6557-L6994 `faa086b2e0307fc888db6708f1b692f279700bf628a549e6bc793a1a3bbe0d11`
-- [026 - Command payload definitions (DL-333, 2026-11-05)](026-command-payload-definitions-dl-333-2026-11-05.md) L6996-L9891 `298e2b689e291665fbd51d66ff05cc5cb65352f82a8f6de18135e5df855380cd`
-- [027 - CRAU-1551 — `docker.compose.scenario.deleted`: newly authored owner contract, prepared without admission](027-crau-1551-docker.compose.scenario.deleted-newly-authored-owner-c.md) L9893-L9958 `9979112c1d824c5d26cb0eeaa0ea9fbd8ead89746c34cd2b3b70ab898e058a6f`
-- [028 - CRAU-1552 — `docker.compose.scenario.edited`: newly authored owner contract, prepared without admission](028-crau-1552-docker.compose.scenario.edited-newly-authored-owner-co.md) L9960-L10025 `dd6a613bc68c6526950b3da6af5ff0a041cdf0c165e8ab9feed9a38d9f5c3851`
-- [029 - CRAU-1553 — `docker.compose.scenario.run`: newly authored owner contract, prepared without admission](029-crau-1553-docker.compose.scenario.run-newly-authored-owner-contr.md) L10027-L10092 `f341c6a93e20c8923b0de3a706d61b5cd0c2badbfcaef9f6465fcc304a2e696a`
-- [030 - CRAU-1554 — `docker.compose.scenario.saved`: newly authored owner contract, prepared without admission](030-crau-1554-docker.compose.scenario.saved-newly-authored-owner-con.md) L10094-L10158 `3bc92c1fd73f28ea8ac1e8dda08d4aeaffd0443fd55acfa2e2741820b294db82`
+- [001 - Preamble](001-preamble.md) L1-L1 `328b4be0e7d3e600fc7fd4a7468791911817148c4d69e351ae1e2fd6237849c8`
+- [002 - Purpose and scope](002-purpose-and-scope.md) L4-L16 `3e4993b91b3814874ad0584cb401fd08fb6ba2acfefc7f951566e5a0f134e564`
+- [003 - Relationship to existing plans](003-relationship-to-existing-plans.md) L18-L24 `7256dc8ce0816395c77bafcc51d3c61b2f5f07bf0d779dd31cb2ff6582571675`
+- [004 - Product goals](004-product-goals.md) L26-L34 `28ab3c42cfa9670fc52537f0dcffecfc5c396654bb5423e10d20cc6eb9ececb7`
+- [005 - User-visible surfaces](005-user-visible-surfaces.md) L36-L244 `a49dd1c76d77b944b388bd478c7b4568b485f05753c8ee9907f8b71f0194b64b`
+- [006 - Docker project detection and visibility rules](006-docker-project-detection-and-visibility-rules.md) L246-L261 `8ac02354c38675cf3b5e1f65b5ed2e642b49ff6ee185c603a0fc1f105f636f31`
+- [007 - Authentication model](007-authentication-model.md) L263-L352 `e5408ae451a661aa85a6aabf753055900717dffa8129accbc4ce1a6a02a7478c`
+- [008 - DockerHub repository discovery, selection, and creation](008-dockerhub-repository-discovery-selection-and-creation.md) L354-L384 `56e58912247c7919af0e672669297692da934d1879456edad24cf8d0adcd1d47`
+- [009 - Build, run, preview, and publish flow](009-build-run-preview-and-publish-flow.md) L386-L528 `80e9acf317bc08e31b4d1c07fedf20b4e6aa7be92e850a9c9e35146ee37dd906`
+- [010 - Unraid XML generation and distribution model](010-unraid-xml-generation-and-distribution-model.md) L530-L722 `cf1b4a2f4ae40aabb4629dd81178faae45ab6bf3f50520b17a9452be9b39c5a8`
+- [011 - Unraid template repository setup, layout, and publishing](011-unraid-template-repository-setup-layout-and-publishing.md) L724-L841 `0cbb23d06ca9d8114d000cec5dbb168503134f9f85d8120321ced5b6d3818cc2`
+- [012 - `ca_profile.xml` behavior](012-ca_profile.xml-behavior.md) L843-L864 `54eac73e0fcf692869bea4fe37556c992aec4127f69cb8d22f8377aec987e0ae`
+- [013 - Data/state model to preserve in implementation docs](013-data-state-model-to-preserve-in-implementation-docs.md) L866-L916 `eabda4f0fd231d4a7ac2b569c7bb6af596a6018f563193ca12c18a01b938845b`
+- [014 - Safety and constraints](014-safety-and-constraints.md) L918-L924 `a9bd12827fcb414ced08742c8a915d3d20f75f0b7a14c515089525e8078f6be0`
+- [015 - Initial non-goals](015-initial-non-goals.md) L926-L931 `b3ed6660a7becfef77b5ffc3c9026cdcc7efca8a0b4986b7b5778068f8016146`
+- [016 - Acceptance criteria](016-acceptance-criteria.md) L933-L947 `911c425aa6169bd3c979eee1d3e43c1fa35dae56e5895df6b9d95b878f99d7ea`
+- [017 - Remote Side-Effect Blocked Payload Normalization (2026-03-09)](017-remote-side-effect-blocked-payload-normalization-2026-03-09.md) L949-L969 `8e2c17cabb1ab17bf1b90f25bd6eab6b095f463fd08b9610f0348c2ccf089df8`
+- [018 - Owner / Consumer Map](018-owner-consumer-map.md) L971-L975 `b29b492ae2aed76a86b2a27dde516f44ef423825a67e0591881e497119b5bdab`
+- [019 - PlanUnits](019-planunits.md) L977-L5788 `29efd1386d586a14a4cfc725ee5f0fe3d271063dc6c8f64b5dbe2c8d6b57932a`
+- [020 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](020-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L5790-L6097 `36385e28cabdb24f175130a203de8684e9c0f3bc00a223dae1dfb93c79f0db91`
+- [021 - Migration Coverage](021-migration-coverage.md) L6099-L6109 `70421315f114ff2536c371ca0b35a46d37a31162d81465caecc91cfbfe59fc0e`
+- [022 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](022-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L6111-L6119 `0672af566cfe5fb2f53a19f76cc251dd97ef55ac6cce95c4758c617b2912f98a`
+- [023 - FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)](023-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md) L6120-L6126 `52e6f8d83afca597f1b0d4b2e6c9312d0ea05437b18613970d2ccbf270d55229`
+- [024 - Cozy Shelves Panel Reconciliation Addendum - 2026-07-27](024-cozy-shelves-panel-reconciliation-addendum-2026-07-27.md) L6128-L6554 `98cd1eba24da455f8bce173eb04ea6ffe66026c8551347fe26a89dfccb5b0437`
+- [025 - Server-First Platform Capability Consumer Addendum - 2026-08-13](025-server-first-platform-capability-consumer-addendum-2026-08-13.md) L6556-L6993 `05c7b26f51e9386747f3ccf5b9a7ba4f8dd1e1b1f3b8f51dcc3b23c163c70676`
+- [026 - Command payload definitions (DL-333, 2026-11-05)](026-command-payload-definitions-dl-333-2026-11-05.md) L6995-L9889 `63c58590e7e7ece6dcff0d899a3aacbc0f5f0cd73aadd71e987c9273d7ab7d93`
+- [027 - CRAU-1551 — `docker.compose.scenario.deleted`: newly authored owner contract, prepared without admission](027-crau-1551-docker.compose.scenario.deleted-newly-authored-owner-c.md) L9891-L9958 `683208fac8962140e2f630ebf1048a99bec4827ef4a22e37c54d4ace7c236b0d`
+- [028 - CRAU-1552 — `docker.compose.scenario.edited`: newly authored owner contract, prepared without admission](028-crau-1552-docker.compose.scenario.edited-newly-authored-owner-co.md) L9960-L10027 `db8291c1c3d7f32cbf4940ffabb1fb83c133a2a7b285da565a878a9043be741f`
+- [029 - CRAU-1553 — `docker.compose.scenario.run`: newly authored owner contract, prepared without admission](029-crau-1553-docker.compose.scenario.run-newly-authored-owner-contr.md) L10029-L10097 `b11985d6334cec699d0ddae798946a57ba342274412a36d2193c1f4648d50ce7`
+- [030 - CRAU-1554 — `docker.compose.scenario.saved`: newly authored owner contract, prepared without admission](030-crau-1554-docker.compose.scenario.saved-newly-authored-owner-con.md) L10099-L10166 `fd66fcd2c7af459d5d1b3ecb6e367ea791c9fac4fc0b788d1fa9e0ece62922ff`

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11151-L11341
+Source lines: L11150-L11343
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `477796d219a4ef94365dd44305f75fea01767af65cf258e273ca380750d53149`
 
 ---
 
@@ -139,7 +139,7 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Contracts_V0
 
 ### Chat composer selector, queue, thread, and web-operation commands
 
-`cmd.chat.platform` registers the requested-platform selection owned by the assistant chat surface per ACD-437: applies-next-turn semantics over the account-bound Provider -> models registry; no status-bar chip exists for platform selection and the chat header re-introduces no standalone platform dropdown. `cmd.chat.plan_thoroughness` registers the Plan Thoroughness selector per ACD-035/ACD-438: enum Light, Balanced, Comprehensive, default Balanced, distinct from effort High/Medium/Low, recorded as `requested_plan_thoroughness` / `effective_plan_thoroughness`. The web-operation rows extend the `cmd.chat.web` family; approve/decline stay on `cmd.runtime.approve` / `cmd.runtime.decline` per the UCC-082 do-not-overfit boundary.
+`cmd.chat.platform` registers the requested-platform selection owned by the assistant chat surface per ACD-437: applies-next-turn semantics over the account-bound Provider -> models registry; no status-bar chip exists for platform selection and the chat header re-introduces no standalone platform dropdown. The live Plan strategy selector uses `cmd.chat.plan.strategy.set` in the Assistant redesign command addendum. The web-operation rows extend the `cmd.chat.web` family; approve/decline stay on `cmd.runtime.approve` / `cmd.runtime.decline` per the UCC-082 do-not-overfit boundary.
 
 | Command ID | Label | Description | Preconditions | command_kind |
 |------------|-------|-------------|----------------|--------------|
@@ -148,7 +148,10 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Contracts_V0
 | `cmd.chat.switch_thread` | Switch Chat Thread | Focuses an existing chat thread from the thread list by `thread_id`; no thread mutation. Amended 2026-10-31 (DL-270): opening the thread reads thread_head, the hot tail and the newest page and never replays its events (ACD-242, SP-338); older pages load only through `cmd.chat.load_older` (UCC-212). | `thread_exists` | `navigation_wrapper` |
 | `cmd.chat.queue.remove` | Remove Queued Message | Removes a queued, not-yet-dispatched composer message from the send queue; dispatched messages are unaffected. | `queued_message_exists` | `domain_action` |
 | `cmd.chat.platform` | Set Requested Platform | Sets the requested platform for the thread from the assistant chat surface; applies next turn. No status-bar chip and no standalone chat-header platform dropdown. | `platform_registry_loaded` | `domain_action` |
-| `cmd.chat.plan_thoroughness` | Set Plan Thoroughness | Sets Plan Thoroughness (Light, Balanced, Comprehensive) for Plan and Deep Plan; applies next turn. | `plan_mode_selected` | `domain_action` |
+
+Retired source lineage (APR-002 and Assistant Plan Runtime §7). `cmd.chat.plan_thoroughness` formerly used
+`plan_mode_selected` and `domain_action`. Its Light, Balanced and Comprehensive labels remain migration-read
+labels. The retired command has no dispatch alias.
 
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Contracts_V0.md
 

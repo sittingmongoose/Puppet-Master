@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L2995-L3040
+Source lines: L2994-L3042
 
-Source SHA256: `c0612e614d29708112199b0e15fd591cd025153453f7ae6ad101cc2f16f861a4`
+Source SHA256: `cdac4746741be18211fc5d033aa4441f9f66904f2bad7abe094002b7f4cf8758`
 
 ---
 
@@ -17,8 +17,11 @@ This section defines fileSafe Action Mapping and Persistence.
 FileSafe blocked payloads MUST use the canonical blocked payload:
 - `blocked_reason_code = filesafe_blocked`
 - `allowed_action_ids[]`
+- `blocked_sequence`
 - `preserved_local_work`
 - `requires_safe_point_restore?`
+- prerequisite metadata
+- `failure_class?`, `timeout_class?` and `wait_state_class?` only when the block's origin or known wait justifies them
 - `detail_ref?`
 
 ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/storage-plan.md

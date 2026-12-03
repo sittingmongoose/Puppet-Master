@@ -4,7 +4,7 @@ Source: `Plans/orchestrator-subagent-integration.md`
 
 Source lines: L6596-L6619
 
-Source SHA256: `afd8cee16f6889c50eeda590ab37631b4cf4a6787aa30b02b40e531c54dbe893`
+Source SHA256: `b2be53b0511babb2b3cd24508d70d221f1a55a2aa30698b95fd6d7719936d264`
 
 ---
 
@@ -15,7 +15,7 @@ The orchestrator is the primary consumer of the canonical runtime scheduler cont
 ### Runtime consumption rules
 - consume canonical event names and identities from `Plans/Contracts_V0.md`
 - reevaluate directly affected runnable units in the same wake cycle after `node.prerequisite_resolved`
-- treat shortage of slots as `non_selected_reason = capacity_deferred`, not as a blocked outcome
+- treat shortage of slots as `exclusion_reason_code = capacity_deferred`, not as a blocked outcome
 - preserve completed local work for blocked outcomes and surface only the canonical `allowed_action_ids[]`
 - do not hide retries, fallback loops, or provider-local resubmission inside orchestrator code paths
 

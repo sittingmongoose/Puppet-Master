@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L913-L996
+Source lines: L920-L1000
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -40,21 +40,18 @@ For Assistant Chat, turn-start resolves `thread_state:{thread_id}:worktree_bindi
 
 ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/LSPSupport.md, ContractName:Plans/Commands_System.md
 
-ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor
+ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor
 
-Required fields:
+Required fields for this handoff come from HITLRequest (`Plans/Contracts_V0.md#6-hitlrequest`):
 - run_id
 - node_id
-- attempt_id
-- lane_id
-- package_id
-- seam_id
-- execution_role
-- requested_account_id
-- effective_account_id
-- operational_identity
 - blocked_sequence
+- blocked_reason_code
+- allowed_action_ids[]
 - approval_scope_key
+- attempt_id only on a post-attempt episode; a pre-attempt blocked episode must not invent one
+
+Execution-context fields this handoff carries beside the anchor when the runtime knows them: lane_id, package_id, seam_id, execution_role, requested_account_id, effective_account_id, operational_identity
 
 Canonical terms and values:
 - execution_unit_context

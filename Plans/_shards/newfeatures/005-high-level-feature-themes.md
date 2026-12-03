@@ -4,7 +4,7 @@ Source: `Plans/newfeatures.md`
 
 Source lines: L28-L53
 
-Source SHA256: `09c9b55682dcc0d23f24a3512c14e70168dd50cbcdafcbdfc88e9518d3d2f9c2`
+Source SHA256: `d003e21cf13afb01df7f28ba57a222952451d86f8f1854be1895453aeb672ee6`
 
 ---
 
@@ -22,7 +22,7 @@ Source SHA256: `09c9b55682dcc0d23f24a3512c14e70168dd50cbcdafcbdfc88e9518d3d2f9c2
 - tab-first Orchestrator
 - worktree-first Source Control
 - route/open primitives shared across chat, runtime, usage, artifacts, and orchestration
-- the coherent left-panel `/product` model is MVP: Source Control, GitHub Actions, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are first-class owner surfaces, not a bag of individually listed `/underdefined` pieces
+- the coherent left-panel `/product` model is MVP: Source Control, Actions & Pipelines, Docker Manager, Assistant/Chat, Files, Artifacts/Runtime, Usage, and Settings are first-class owner surfaces, not a bag of individually listed `/underdefined` pieces
 
 ### 3A. Workbench and feature-cluster lessons
 - PM preserves the strongest competitive feature clusters as product requirements: visible plans `/tasks/artifacts/approval` state, multi-surface orchestration across editor, terminal, browser/preview, docs, and review, reusable diff/review pipelines with hunk-level actions instead of one-off compare UIs, project/framework autodetection, honest `/loading/indexing` and degraded state, durable tabs `/splits/workspace` recovery, `/reconnect/offline` resilience with explicit cache `/read-only/fallback` messaging, source-canonical rich previews, virtualized lazy file trees, background indexing/search, IME correctness, and skepticism toward demo-friendly thin-wrapper UIs.

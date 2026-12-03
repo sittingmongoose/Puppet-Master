@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L31396-L32306
+Source lines: L31400-L32309
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6`
 
 ---
 
@@ -20,24 +20,19 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The Settings home surface is the s4 search-first one-box model: a single settings search
-  box at the top of the surface, a row of category chips with attention dots, a per-category
-  bloom modal opened from a chip, and a shelves home beneath the search box composed of the
-  Fix These, Recents, and Suggested shelves. This model supersedes the 19-tab two-level-sidebar
-  Settings registry as the visible Settings surface; the registry table in the Settings
-  (Unified) panel specification is preserved as owner-routing and search/migration lineage
-  only, so its owner-doc mappings continue to route settings detail ownership while no visible
-  tab bar or two-level sidebar renders. Every setting remains searchable and
-  command-addressable: hidden or unsupported settings surface unavailable or unsupported state
-  instead of disappearing silently, and command-palette deep links resolve into the
-  search-first surface.
+  The current Settings shell and information architecture follow SSYS-001 and SSYS-003, with workspace tabs,
+  a continuous category document, a page index and a details inspector. Owner mappings in the former 19-tab
+  registry remain resolvable as routing and search/migration lineage. Every setting remains searchable and
+  command-addressable, including unavailable and unsupported results. Owner-routed deep links open the current
+  Settings shell. The s4 search-first one-box, category-chip bloom and Fix These, Recents and Suggested shelves
+  describe the superseded 2026-07-16 presentation (F3-434 through F3-437).
 gui_related: true
 gui_classification_reason: This unit defines the visible Settings home surface model of search box, category chips, bloom modals, and shelves.
 split_recommended: false
 depends_on: [F3-109, F3-441]
 unblocks: []
 acceptance_criteria:
-- "The Settings home renders one search box, category chips with attention dots, per-category bloom modals, and the Fix These, Recents, and Suggested shelves; no tab bar or two-level sidebar renders."
+- "Superseded (`Plans/Settings_System.md#SSYS-001`): the Fix These, Recents and Suggested shelves, the category-chip bloom and the no-visible-tab home are retired as the visible Settings architecture; the Settings owner's shell and information architecture hold instead (`Plans/Settings_System.md#SSYS-003`, K3 Tome Tabs geometry)."
 - "The former 19-tab registry table is preserved as owner-routing and search/migration lineage and every owner mapping in it remains resolvable."
 - "Every setting, including hidden or unsupported items, remains searchable and command-addressable and shows unavailable or unsupported state instead of disappearing silently."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
@@ -71,7 +66,7 @@ stale_retired_dispositions:
 - "The 19-tab two-level-sidebar Settings registry is superseded as the visible Settings surface per the 2026-07-16 theme and settings canon promotion; its table in the Settings (Unified) panel specification is preserved as owner-routing and search/migration lineage only."
 owner_boundary_notes:
 - "Owner-doc mappings in the preserved registry table continue to route settings detail ownership; this unit changes surface presentation, not owner boundaries."
-- "The tooltip, scope, origin-badge, and override-display grammar prose of the Settings (Unified) panel specification carries over unchanged to the search-first surface."
+- "The Settings owner controls current tooltip, scope, origin-badge and override presentation. The search-first surface is historical."
 owner_hints:
 - "Plans/FinalGUISpec.md"
 ```
@@ -94,7 +89,7 @@ canonical_text: >-
   render grouped by category with match highlighting on the matched label and description
   characters. Search input is debounced at 80ms. Keyboard navigation over results: ArrowUp
   and ArrowDown move the active result, Enter opens the active result through the category
-  deep-link contract, and Escape clears the query and returns to the shelves home.
+  deep-link contract, and Escape clears the query in All Settings under SSYS-005.
 gui_related: true
 gui_classification_reason: This unit defines visible settings search behavior including matching, ranking, result caps, highlighting, and keyboard navigation.
 split_recommended: false
@@ -104,7 +99,7 @@ acceptance_criteria:
 - "Search tokenizes on whitespace, requires every token to match, and scores each token by case-insensitive subsequence over the registry id, label, desc, and search[] fields."
 - "Relevance boosts are +40 curated, +22 simple-tier, and +10 non-ok derived status, consuming registry fields and the F3-435 derived-status feed."
 - "Results cap at the best 60 matches, group by category, and highlight matched characters in label and description text."
-- "Input is debounced at 80ms; ArrowUp and ArrowDown move the active result, Enter opens it through the deep-link contract, and Escape clears the query and returns to the shelves home."
+- "Input is debounced at 80ms; ArrowUp and ArrowDown move the active result, Enter opens it through the deep-link contract, and Escape clears the query in All Settings under SSYS-005."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -166,11 +161,11 @@ split_recommended: false
 depends_on: [F3-432, F3-435, F3-441]
 unblocks: []
 acceptance_criteria:
-- "12 category chips render, one per registry category, and a chip shows an attention dot exactly when its category contains a setting with non-ok derived status."
-- "Activating a chip opens the category bloom modal with a morph from the chip; reduced motion opens the modal without the morph."
-- "The bloom lists simple-tier rows first with a Show N advanced expander that reveals the category's advanced-tier rows in place."
-- "Per-category Reset is two-step: first activation arms confirmation, a second activation within the confirmation timeout performs the reset, and timeout expiry disarms without resetting."
-- "open(category, focusSettingId) opens the category bloom, scrolls the focused row into view, and flash-highlights it."
+- "Historical presentation (F3-432): 12 category chips render, one per registry category, and a chip shows an attention dot exactly when its category contains a setting with non-ok derived status."
+- "Historical presentation (F3-432): Activating a chip opens the category bloom modal with a morph from the chip; reduced motion opens the modal without the morph."
+- "Historical presentation (F3-432): The bloom lists simple-tier rows first with a Show N advanced expander that reveals the category's advanced-tier rows in place."
+- "Historical presentation (F3-432): The bloom's first per-category Reset activation arms confirmation, a second activation within the confirmation timeout performs the reset, and timeout expiry disarms without resetting."
+- "Historical presentation (F3-432): open(category, focusSettingId) opens the category bloom, scrolls the focused row into view, and flash-highlights it."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -194,7 +189,8 @@ negative_constraints:
 - "No per-setting favorites or copy-id surfaces render on chips, shelves, bloom rows, or search results."
 compatibility_only_notes:
 - "Slint portability: chips, dots, and the bloom modal render as opaque precomputed surfaces, and the chip-to-modal morph maps to a geometry animation between two opaque surfaces; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed; the settings-modal backdrop-filter budget is enumerated by F3-431."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the category chips, attention dots and bloom modal as the visible Settings architecture. The acceptance criteria marked historical describe that 2026-07-16 presentation; the derived-status feed (F3-435) and setting search stay current."
 owner_boundary_notes:
 - "Command-palette invocation of the deep link reuses the existing Open setting: {name} palette pattern; this unit mints no new command IDs, and command registration is a separate UI_Command_Catalog and Wiring_Matrix round."
 owner_hints:
@@ -229,8 +225,8 @@ acceptance_criteria:
 - "Per-setting status (ok, needs-setup, attention, with optional note) is derived from live subsystem state; the settings inventory registry carries no status values."
 - "Provider and auth subsystems publish needs-setup for unauthenticated provider-scoped settings, and path and probe validation publishes attention for failing values."
 - "Status publishers re-emit on subsystem state change and on settings surface open."
-- "The Fix These shelf lists non-ok settings, capped at 12, ordered attention before needs-setup and then by category order."
-- "Category-chip attention dots and the +10 non-ok search boost consume this same derived-status feed."
+- "Historical presentation (F3-432): The Fix These shelf lists non-ok settings, capped at 12, ordered attention before needs-setup and then by category order."
+- "The +10 non-ok search boost consumes this same derived-status feed; the category-chip attention dots it fed are historical presentation (F3-432)."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -257,6 +253,7 @@ compatibility_only_notes:
 - "Slint portability: attention dots and status presentation render as opaque precomputed surfaces; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."
 stale_retired_dispositions:
 - "The concept sidecar's static per-setting status values are demo residue; the canonical settings inventory registry excludes status fields and status is derived at runtime."
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the Fix These shelf as visible Settings architecture; the derived status, its publishers and re-emit triggers stay current."
 owner_boundary_notes:
 - "Provider, auth, path, and probe subsystem behavior remains owned by the respective subsystem docs; this unit owns the GUI-facing status vocabulary, the publisher obligations and re-emit triggers, and the Fix These shelf presentation."
 owner_hints:
@@ -285,7 +282,7 @@ depends_on: [F3-432, F3-444]
 unblocks: []
 acceptance_criteria:
 - "User edits append settings to a most-recent-first deduplicated Recents list capped at 8, persisted at settings_recents:v1; re-editing a listed setting moves it to the front."
-- "A fresh profile starts with an empty Recents shelf; the concept's seeded theme and ui-scale recents rows are not promoted as defaults."
+- "A fresh profile starts with an empty Recents list; the concept's seeded theme and ui-scale recents rows are not promoted as defaults."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -309,7 +306,8 @@ negative_constraints:
 - "Do not promote the concept's seeded theme and ui-scale recents rows as default Recents content; the shelf reflects real user edits only."
 compatibility_only_notes:
 - "Slint portability: the Recents shelf renders as an ordered list bound to typed persisted state; no arbitrary-content backdrop blur, no SVG filters, and color styling is precomputed rather than runtime-mixed."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the Recents shelf as a visible home shelf; the recents list, its real-edits-only rule and settings_recents:v1 persistence are unchanged by that supersession."
 owner_boundary_notes:
 - "Storage-key registration for settings_recents:v1 is owned by F3-444; cross-shelf dedupe precedence is owned by F3-437."
 owner_hints:
@@ -358,8 +356,8 @@ unblocks: []
 acceptance_criteria:
 - "Suggested candidates merge exactly three layers: registry curated flags (24 curated at promotion, ranked by inventory order), available-but-default context signals from the F3-435 status publishers plus project capability detection, and related_features usage signals from local per-project rolling 30-day feature-usage counters."
 - "Ranking is deterministic: layer weights context 300, usage 200, curated 100, plus a usage-recency bonus of 0-50 scaled by days since last use and a curation-rank tiebreak, stable-sorted and capped at 12."
-- "Dedupe precedence Fix These over Recents over Suggested leaves each setting on exactly one shelf, and per-card dismissals persist at settings_suggestions_dismissed:v1 with 90-day expiry, project-scoped when the driving signal was project-scoped and global otherwise."
-- "The service refreshes debounced on settings surface open, subsystem status change, and project switch; empty context and usage layers fall back to the curated baseline only, all-empty layers hide the shelf, and the service collects no telemetry and makes no network calls."
+- "Dedupe precedence Fix These over Recents over Suggested places each included setting in exactly one result list. Dismissals persist at settings_suggestions_dismissed:v1 with 90-day expiry, project-scoped when the driving signal was project-scoped and global otherwise."
+- "The service refreshes debounced on settings surface open, subsystem status change, and project switch; empty context and usage layers fall back to the curated baseline only, three empty layers produce no suggestions, and the service collects no telemetry and makes no network calls."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -394,7 +392,8 @@ negative_constraints:
 - "Available-but-default context signals must not be conflated with needs-setup or attention statuses, which route to Fix These."
 compatibility_only_notes:
 - "Slint portability: the curation service is pure local computation over typed state feeding a list model; suggestion cards render as opaque precomputed surfaces with no arbitrary-content backdrop blur, no SVG filters, and color math precomputed rather than runtime-mixed."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the Suggested shelf as a visible home shelf; the curation service, its ranking, dedupe precedence and settings_suggestions_dismissed:v1 persistence are unchanged by that supersession."
 owner_boundary_notes:
 - "Subsystem status publishers are owned by F3-435; the curated and related_features registry fields are owned by F3-441; settings_suggestions_dismissed:v1 key registration is owned by F3-444; command-catalog registration for the dismiss control is handled by the command and wiring registration seal, and this unit mints no cmd IDs."
 owner_hints:

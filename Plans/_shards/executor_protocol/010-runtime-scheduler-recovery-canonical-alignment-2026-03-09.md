@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L575-L732
+Source lines: L581-L738
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -20,12 +20,12 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 1. refresh candidate runtime state for the active `replan_generation`
 2. recompute readiness, blocked state, and backoff state
 3. recompute lane and score terms for every ready candidate
-4. select up to available capacity
+4. select exactly `min(ready count, available_slots)` in canonical score order (EP-225)
 5. emit queue-analysis state before dispatch
 6. dispatch selected attempts
 
 ### Readiness contract
-A node is ready only when all blockers are satisfied, the generation is current, the node is not blocked, the node is not in backoff, and capacity rules permit dispatch in its lane. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or replan-required state are not ready.
+Apply the full readiness predicate in EP-063, including the exact Spec Lock schema-version match for every referenced key. Nodes blocked by permission denial, FileSafe, auth refresh, user confirmation, or replan-required state are not ready.
 
 ### Runtime recovery score tuple
 The canonical selection tuple is `(scheduler_lane, manual_priority, transitive_unblock_count, ready_since_utc, node_id)`.
@@ -110,7 +110,7 @@ This section owns Executor admission, blocked-episode continuity, successor-atte
 Command admission is narrower than enum validity:
 
 - `cmd.runtime.restore_safe_point_then_retry` accepts only `baseline_target = safe_point`. It requires the current blocked episode to expose that exact `allowed_action_id`, the same `blocked_sequence`, and the named safe point/repo/worktree identity.
-- `cmd.orchestrator.safe_point_retry` and compatibility alias `cmd.orchestrator.restore_safe_point_then_retry` accept the same wrapper input: `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", permission_snapshot_id? }`. Admission validates optional `permission_snapshot_id` against current permission state and consumes it. Both apply the identical deterministic transform to the exact canonical payload `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point" }` before dispatch. The sole domain/handler pair is `cmd.runtime.restore_safe_point_then_retry` / `handlers::runtime::restore_safe_point_then_retry`; wrapper and alias share its result, `safe_point.restored` producer, effects, idempotency identity, and admission decision.
+- `cmd.orchestrator.safe_point_retry` and compatibility alias `cmd.orchestrator.restore_safe_point_then_retry` accept the same wrapper input: `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", permission_snapshot_id? }`. Admission validates optional `permission_snapshot_id` against current permission state and consumes it. Both apply the identical deterministic transform to the exact canonical payload `{ project_id, run_id, node_id, blocked_sequence, attempt_id, safe_point_id, repo_id, worktree_id, baseline_target: "safe_point", idempotency_key }` before dispatch. The sole domain/handler pair is `cmd.runtime.restore_safe_point_then_retry` / `handlers::runtime::restore_safe_point_then_retry`; wrapper and alias share its result, `safe_point.restored` producer, effects, idempotency identity, and admission decision.
 - When `requires_safe_point_restore = true`, `restore_safe_point_then_retry` is the only legal rerun verb. `retry_now`, `start_fresh_attempt`, and resume paths are rejected even if they carry a syntactically valid target.
 - `cmd.runtime.retry_now` and `cmd.runtime.start_fresh_attempt` may accept any of the three targets only when the active blocked/retry policy allows that verb and every target-specific field is present. Selecting `safe_point` on either verb still invokes the same FileSafe restore transaction; it is not a weaker restore.
 - A retry/fresh-attempt command that carries no SCM target may follow only an owner-defined non-SCM retry path. It MUST NOT infer one of the three values from current UI focus or branch state.

@@ -1,20 +1,20 @@
 # Shard Index: Plans/External_Research.md
 
-Generated: 2026-11-13T17:24:08Z
+Generated: 2026-12-03T10:30:27Z
 
-Source SHA256: `923f63287a03e5e8039947aedc61ab936a973774310e7e36fcae6d646efb4b70`
+Source SHA256: `7aedbf08b5ac2dad378c025a4105b515b380498a1492d184eba75102f7f161d7`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L5 `b25c4ed1a0c187798fee3d181b98584a3d679f6cbac3e15317bb201457bbd22f`
-- [002 - 0. Scope](002-0.-scope.md) L7-L44 `bb5582d57126eef7c74c8eb480b8f6fa7fd0f0ede38c90569fdb32ebc6de011d`
-- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L46-L72 `c4e2f84ca842f182d904736c0f9deaf48c0346b8369a5b4e518217c74b67e3ee`
-- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L74-L685 `74fc724e1b441804ba95ac2586b2b1ca177636179dde37854a24efa21e604afe`
-- [005 - 3. Contracts, Schemas, Events, Or Data Shapes](005-3.-contracts-schemas-events-or-data-shapes.md) L687-L1014 `a9ec9af76bd43295c44c30cec26faa665b521c9d6f7d5f6784c22fd15d4a51dd`
-- [006 - 4. Integration Surfaces](006-4.-integration-surfaces.md) L1016-L1034 `eb38937fd6c649c2af36a056d0758f3298dec861718d80683e28b01184ec52ad`
-- [007 - 5. Validation And Acceptance](007-5.-validation-and-acceptance.md) L1036-L1044 `f833f0f3e6490dd2112c300548fa7fa062a8f29a2737811194769601cc7a365a`
-- [008 - 6. Plan-To-Node Readiness](008-6.-plan-to-node-readiness.md) L1046-L1050 `86f762ad6bc177c71c7f1e0bbc381764e7997dbce0c93843e3677ee15ad4b029`
-- [009 - 7. Deferred, Retired, Compatibility, And Non-Goals](009-7.-deferred-retired-compatibility-and-non-goals.md) L1052-L1058 `0d5ff3063224676b8da639a7b35c2616ea2f4a691ea37b0e01acfd5461c9360b`
-- [010 - 8. Source Lineage And Governance](010-8.-source-lineage-and-governance.md) L1060-L1089 `efc92a30e4ba663f4b7b190c904d24ba6dbbdba926d2f12f09542382a2147500`
+- [001 - Preamble](001-preamble.md) L1-L5 `d13dd212e68a0732571127c424bfd6890fb76710b1ec72e289311f9ffc7785b7`
+- [002 - 0. Scope](002-0.-scope.md) L7-L44 `7c82a83543c7c8b14d4e4fba1ac52136fd48ba7364b5b063aae7a7040eb8da09`
+- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L46-L72 `1bf87d93f30217517aaaad83a485134ddbf8c15fc98b8ba1e6a82bb2cba1619c`
+- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L74-L685 `dda7df61a6275e51f06d80438c108b61906dfbcdd8502ee06d4a24603c2a2dc4`
+- [005 - 3. Contracts, Schemas, Events, Or Data Shapes](005-3.-contracts-schemas-events-or-data-shapes.md) L687-L1016 `00ad8c869d64b7153d6dd37c6e1c489186fb02d2fe1ca4be6b9d42addb3322cc`
+- [006 - 4. Integration Surfaces](006-4.-integration-surfaces.md) L1018-L1036 `9a94d1723a0eb7e9811572b1e1cec0a0cfe8ec91f9240de3215248b27a94b570`
+- [007 - 5. Validation And Acceptance](007-5.-validation-and-acceptance.md) L1038-L1046 `82c43de683a5f38648c1eb7d1f7f086a6752581b8efc2034aafc0ae77651ce00`
+- [008 - 6. Plan-To-Node Readiness](008-6.-plan-to-node-readiness.md) L1048-L1052 `a0df166310dab552ba49dd7345a05a6dde3465f8271233c99dde612b087ff630`
+- [009 - 7. Deferred, Retired, Compatibility, And Non-Goals](009-7.-deferred-retired-compatibility-and-non-goals.md) L1054-L1060 `9b37620a72a4b003fda5e2c03c65f0146b18cded16eb4d04bb5395b6302e3d3d`
+- [010 - 8. Source Lineage And Governance](010-8.-source-lineage-and-governance.md) L1062-L1091 `5854cbf9a890029d34c299a3bfd10cd74c304d9829bd64f2bcf20d7615470fe3`

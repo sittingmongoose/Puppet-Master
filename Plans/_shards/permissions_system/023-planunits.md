@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1292-L7859
+Source lines: L1304-L7871
 
-Source SHA256: `c97a78656c1ce433b0f0f975126673e3e9644c453fe721bc17715100734c75be`
+Source SHA256: `ea2e9731b525d07ecd9450e1a5935f8338ebc7623b308a45fbb268b0bcc4b659`
 
 ---
 
@@ -3180,7 +3180,7 @@ plan_unit_id: PS-057
 unit_type: reference
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permissions TOML format examples preserve simple per-tool permissions, granular object syntax, special guard actions, external directory allowlist, and doom loop threshold override."
+canonical_text: "Permissions TOML format shows separate examples for simple per-tool scalar permissions, granular tool tables, scalar guard actions, and the external directory allowlist and doom loop threshold using default guard actions."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, compatibility, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -5644,7 +5644,7 @@ plan_unit_id: PS-100
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Permissions_System.md
-canonical_text: "Permission snapshots preserve blocked-episode identity and scoped approval dimensions together, including blocked_sequence, execution_entity_id, lane_id, package_id, account_id, and ordered allowed_action_ids[] carry-through."
+canonical_text: "Permission snapshots preserve blocked-episode identity and scoped approval dimensions together: the canonical anchor is run_id, node_id, blocked_sequence and optional attempt_id?, carried with the scoped approval dimensions execution_entity_id, lane_id, package_id and account_id, and with ordered allowed_action_ids[] carry-through."
 gui_related: false
 gui_classification_reason: "This unit defines backend/runtime, policy, security, storage, dispatch, or governance behavior rather than visual presentation."
 split_recommended: false
@@ -5683,7 +5683,7 @@ preserved_exact_tokens:
 negative_constraints:
 - "Permission snapshots must not separate blocked-episode identity from scoped approval dimensions."
 preserved_contractrefs:
-- "ContractRef: Plans/Contracts_V0.md#6.1 Canonical blocked-episode approval anchor"
+- "ContractRef: Plans/Contracts_V0.md#6-hitlrequest Canonical blocked-episode approval anchor"
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_hints:

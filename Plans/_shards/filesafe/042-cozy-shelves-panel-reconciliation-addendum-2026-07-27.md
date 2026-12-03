@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L14989-L15173
+Source lines: L15005-L15191
 
-Source SHA256: `c0612e614d29708112199b0e15fd591cd025153453f7ae6ad101cc2f16f861a4`
+Source SHA256: `cdac4746741be18211fc5d033aa4441f9f66904f2bad7abe094002b7f4cf8758`
 
 ---
 
@@ -80,9 +80,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  The File Manager rail panel MAY render filesafe.blocked and filesafe.path_denied episodes that
-  affect its visible scope as blocked-with-reason rows carrying blocked_reason_code plus ordered
-  allowed_action_ids[] exactly as issued by canonical FileSafe recovery payloads. This extends
+  The File Manager rail panel MAY render derived FileSafe blocked episodes with
+  blocked_reason_code = filesafe_blocked in its visible scope as blocked-with-reason rows.
+  Carry ordered allowed_action_ids[] as supplied by the canonical blocked projection. This extends
   the blocked-state attention-routing surface list (Dashboard, Orchestrator, chat-thread) with
   the File Manager panel as a display and consumption surface only: the Settings > Advanced
   FileSafe card remains the sole control surface per F2-121 and F2-132; the panel derives
@@ -95,7 +95,7 @@ gui_classification_reason: Blocked-with-reason rows in the File Manager panel ar
 depends_on: [F2-055, F2-121]
 unblocks: []
 acceptance_criteria:
-  - filesafe.blocked and filesafe.path_denied episodes render with blocked_reason_code and the payload's ordered allowed_action_ids[].
+  - Derived FileSafe episodes render with blocked_reason_code = filesafe_blocked and carry ordered allowed_action_ids[] as supplied by the canonical blocked projection.
   - The panel is display-only; enforcement-state controls remain in the Settings FileSafe card.
   - Episode data comes from the canonical stream or derived projections, never a filesafe-only mirror.
   - The panel discloses nothing beyond the episode payload; no leaked blocked names or counts.
@@ -121,6 +121,8 @@ negative_constraints:
   - Do not invent, reorder, or filter allowed actions outside the canonical payload ordering.
 compatibility_only_notes:
   - "Slint compatibility: blocked rows render as opaque precomputed surfaces; no arbitrary-content backdrop blur, no SVG filters, precomputed color math; any glass treatment uses a single blur over a known wallpaper as a pre-blurred asset."
+stale_retired_dispositions:
+  - "filesafe.blocked is retired source wording for the derived filesafe_blocked episode, while filesafe.path_denied is a registered source event family."
 owner_boundary_notes:
   - "Plans/FinalGUISpec.md owns rail placement and the shared expander/blocked presentation chrome; this unit owns which FileSafe episodes the panel may consume and under what fidelity constraints."
 owner_hints: [Plans/FileSafe.md, Plans/FileManager.md, Plans/FinalGUISpec.md]

@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L5957-L5995
+Source lines: L5971-L6009
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -18,7 +18,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
 canonical_text: >-
-  Executor_Protocol missing Section 5 and top owner stubs recover as runtime consumer sections. Executor consumes tier-era retirement,
+  Section 5 groups the execution context contracts as runtime consumer sections. Executor consumes tier-era retirement,
   blocked-policy transfer, provider/model carry-through, approval scope, durable approver identity, and worktree allocation from their owners;
   it must not revive tier as primary execution canon or replace Models_System provider/model precedence ownership.
 gui_related: false

@@ -4,7 +4,7 @@ Source: `Plans/human-in-the-loop.md`
 
 Source lines: L421-L2460
 
-Source SHA256: `97a7e70457d42fe62cdf5fb08e993d78a1c37728a82ed8a6a9763d4669f3df0f`
+Source SHA256: `522bf403c75904de91b266bd57ddef5037233ac9407a0a47d076155c756c5686`
 
 ---
 
@@ -1649,7 +1649,7 @@ plan_unit_id: HITL-030
 unit_type: requirement
 status: accepted
 owner_doc: Plans/human-in-the-loop.md
-canonical_text: HITL actions are canonical across graph, Orchestrator, and chat surfaces; allowed action families are approve, decline, retry_now, resume_after_prerequisite, skip_node, abort_run, replan, and restore_safe_point_then_retry.
+canonical_text: HITL actions are canonical across graph, Orchestrator, and chat surfaces; allowed action families are approve, decline, retry_now, resume_after_prerequisite, skip_node, abort_run, replan, restore_safe_point_then_retry, and start_fresh_attempt.
 gui_related: false
 gui_classification_reason: This unit defines canonical action families and naming semantics rather than GUI layout.
 split_recommended: false

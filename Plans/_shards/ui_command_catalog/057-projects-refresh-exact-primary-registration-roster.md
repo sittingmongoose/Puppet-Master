@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L20515-L22016
+Source lines: L20524-L22027
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `477796d219a4ef94365dd44305f75fea01767af65cf258e273ca380750d53149`
 
 ---
 
@@ -649,7 +649,7 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.chat.memory.prune_archive, cmd.chat.memory.rebuild_lexical_index, cmd.chat.memory.rebuild_semantic_index,
   cmd.chat.memory.summarize_monthly, cmd.chat.memory.toggle_auto_save_unverified, cmd.chat.memory.verification_sweep,
   cmd.chat.memory.verify, cmd.chat.mode, cmd.chat.model, cmd.chat.new, cmd.chat.open_debug_target_picker,
-  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin, cmd.chat.plan_thoroughness,
+  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin,
   cmd.chat.platform, cmd.chat.queue.remove, cmd.chat.rename, cmd.chat.resend_last_user_message, cmd.chat.retry_message,
   cmd.chat.revoke_investigation_item, cmd.chat.rewind, cmd.chat.run_user_command, cmd.chat.search, cmd.chat.send,
   cmd.chat.settings, cmd.chat.stop, cmd.chat.switch_thread, cmd.chat.toggle_message_details, cmd.chat.web.cancel,
@@ -782,6 +782,8 @@ source_lineage:
 - D-F05
 - projects-refresh-20261030/pass2/plans-edit-requests/B-requests.md#phase-2-owner-corrections
 - Plans/Tools.md#T-186 executable tool census, version 1.0.0
+stale_retired_dispositions:
+- cmd.chat.plan_thoroughness is a retired application-scope non-alias preserved as source lineage under APR-002. Its Touch row TCP-FB-234 stays blocked. The mode sidecar dispatches cmd.chat.plan.strategy.set under its own contract.
 preserved_exact_tokens:
 - handler_unavailable
 - project_id=null

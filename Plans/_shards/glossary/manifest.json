@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-02T05:18:58Z",
+  "generated_at_utc": "2026-12-03T10:30:27Z",
   "index_path": "Plans/_shards/glossary/00-index.md",
-  "index_sha256": "486b10a5997497bb5a779e440f4d03e420fbe440e901f74cdc798bf8861e546a",
+  "index_sha256": "9e01900e6c06b18d69581b7e32fd6825aae4b17323377f9d1d6249ffaf0291aa",
   "manifest_path": "Plans/_shards/glossary/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/glossary/001-preamble.md",
-      "sha256": "d3c8364fe7f538d1af8ba6476c54bcb1e0a8a6f4d684a9b3fd89baf0105d4e6f",
+      "sha256": "877f9846c99fcbe917960ab45bfb4e347278592c2b701fe5ab147e10fe22444e",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/glossary/002-canonical-owner-section-requirements.md",
-      "sha256": "9be849e298878b510063ba605cb48546e413e17071240504270b67c01447c0d5",
+      "sha256": "c91dde181c5f53af85a8c81564f65a9c3ab299f96b4ea3ce1929f7feaa3e0155",
       "shard_id": "002",
       "source_line_end": 23,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/glossary/003-0.-scope.md",
-      "sha256": "a69a3c63de6c48ddcd8daa70c95a712b0cb0765c51ec5a9ba04d6b44237503e3",
+      "sha256": "8903403ff5d78e58195f2459a1b5a3c27c2aa1043d3ac78b70251212d62cdf31",
       "shard_id": "003",
       "source_line_end": 31,
       "source_line_start": 25,
@@ -35,7 +35,7 @@
     {
       "heading": "1. Canonical platform name",
       "path": "Plans/_shards/glossary/004-1.-canonical-platform-name.md",
-      "sha256": "98cebed77165d3285e8af6cfb193c84a0e4581e80cfcc30ce7227642730af404",
+      "sha256": "4fa86b06af9d57d697fa9d56a0a59013b1e27a6892cfbcbdec1abbc67ac85922",
       "shard_id": "004",
       "source_line_end": 39,
       "source_line_start": 33,
@@ -44,7 +44,7 @@
     {
       "heading": "2. Core terms",
       "path": "Plans/_shards/glossary/005-2.-core-terms.md",
-      "sha256": "9b37f6a57102788fda04aebc82c4fdea2b8ba3a3ffde61c347568e046eafca20",
+      "sha256": "91726420740fda874bb8ca843395c4b8138430b56e8ed7416b1034cce24cce30",
       "shard_id": "005",
       "source_line_end": 291,
       "source_line_start": 41,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Evidence",
       "path": "Plans/_shards/glossary/006-4.-evidence.md",
-      "sha256": "53914c4b8a21564610fb777e3a7cea87c1c9435123ebe1fc44c955b6d9889d50",
+      "sha256": "b00062bac894e6ab71f82717ff8dfde89902edae9bb0a4b91d4e535d824985ba",
       "shard_id": "006",
       "source_line_end": 301,
       "source_line_start": 293,
@@ -62,7 +62,7 @@
     {
       "heading": "5. Secret handling",
       "path": "Plans/_shards/glossary/007-5.-secret-handling.md",
-      "sha256": "b917e62bfd0e7112baab2d220a85a2e211aff6ab1e1a51f8407bd6b31d1bf023",
+      "sha256": "ee13eddbf98d641e58e3fd4e3ff3b353911a570d6d657281ed31f43db9e1407a",
       "shard_id": "007",
       "source_line_end": 311,
       "source_line_start": 303,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Primitives",
       "path": "Plans/_shards/glossary/008-6.-primitives.md",
-      "sha256": "ff78a19ad7b6f37200e162320d5058dc04f4d14faf3e593054a826eed2fc74cb",
+      "sha256": "ab1837ac49fc141c2e8c44681fda9c0ef033d989787f6025a4b871e8bcd914aa",
       "shard_id": "008",
       "source_line_end": 354,
       "source_line_start": 313,
@@ -80,7 +80,7 @@
     {
       "heading": "References",
       "path": "Plans/_shards/glossary/009-references.md",
-      "sha256": "a22290e343f1fcfe96c6c16e0826392ff1846db772f45d97fc7db64672a1bb26",
+      "sha256": "83f2d8c52ac5ecad3df5741147fb4b35af0ddfca6f5f39f8d43403fc433914ed",
       "shard_id": "009",
       "source_line_end": 359,
       "source_line_start": 356,
@@ -89,7 +89,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/glossary/010-owner-consumer-map.md",
-      "sha256": "8db2f4065e26a0e391701130b807be1d167d137788b9fb9bd94666824c1f8fbd",
+      "sha256": "579df7bbdce7418e353dfff15eb5d002ed6d469cf7cb157dd73e35fc1b4932fb",
       "shard_id": "010",
       "source_line_end": 365,
       "source_line_start": 361,
@@ -98,7 +98,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/glossary/011-planunits.md",
-      "sha256": "9dcd3935e8fc7f4b9a1939f60e1832a0f37b2bc04d5e6a5a9bb69c4f6758a1cf",
+      "sha256": "479ca9c4aee10b2b1661b72fdd51b55ef34faf53de0b589a8720ed588b4b2bb1",
       "shard_id": "011",
       "source_line_end": 1698,
       "source_line_start": 367,
@@ -107,7 +107,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/glossary/012-migration-coverage.md",
-      "sha256": "574e606efaf8f802cfbc7c817f0783a642ef4b8176d12a2ee467987b7ca6174b",
+      "sha256": "ef9947034b2b1f21600bf0ef32e4514140c9659bab18eec628b63d9397822492",
       "shard_id": "012",
       "source_line_end": 1710,
       "source_line_start": 1700,
@@ -116,7 +116,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/glossary/013-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "2e1fe0847589f679d229f2ac76e83a38c6b2a4aa5ef3874ddc36ebb1466e43b8",
+      "sha256": "4c96ec8aacfd54187492136f460fb81b46240505df777edc7bfd729e066b8e0f",
       "shard_id": "013",
       "source_line_end": 2196,
       "source_line_start": 1713,
@@ -125,7 +125,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 Panels, Tabs And The Words Around Them (2026-10-09)",
       "path": "Plans/_shards/glossary/014-dl-180-to-dl-185-panels-tabs-and-the-words-around-them-2026-10-0.md",
-      "sha256": "633e52e905f1c1da5799cd664d484b4cf8ae1b83139a7f7fc7b233b96caf533f",
+      "sha256": "4a2d681067dd4ab427d1f984c7ec0463d1b39f123d1d92e0b62f048086f3f1c4",
       "shard_id": "014",
       "source_line_end": 2692,
       "source_line_start": 2198,
@@ -135,6 +135,6 @@
   "source": {
     "line_count": 2692,
     "path": "Plans/Glossary.md",
-    "sha256": "390f736bb4dbef5a72c52756a61f5665f1dfab26120e7170319cb341371abb61"
+    "sha256": "42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2"
   }
 }

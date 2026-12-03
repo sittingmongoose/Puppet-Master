@@ -4,7 +4,7 @@ Source: `Plans/Glossary.md`
 
 Source lines: L356-L359
 
-Source SHA256: `390f736bb4dbef5a72c52756a61f5665f1dfab26120e7170319cb341371abb61`
+Source SHA256: `42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2`
 
 ---
 

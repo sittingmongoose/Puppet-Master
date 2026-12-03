@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L10027-L10092
+Source lines: L10029-L10097
 
-Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
+Source SHA256: `d752fafdde6dce59c503feba0f0638a8e3eeec9db6db099b873251d26764fda0`
 
 ---
 
@@ -20,7 +20,9 @@ canonical_text: 'For exactly docker.compose.scenario.run@1.0.0, the adjacent twe
   receipt for the exact validated scenario and compose config-hash. Dispatch acceptance alone is insufficient; the
   run receipt proves the launch, never health, test pass or terminal success. Restart reads this receipt and never
   reruns Compose. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
-  search. Registry membership stays absent; criterion 12 remains PARTIAL until phase 2.'
+  search. Phase 1 recorded prepared_without_admission. The exact Project 1.0.0 edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-574. Criterion 12 was PARTIAL in phase 1
+  and is static PASS under DL-574. Native execution remains NOT_RUN.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -30,10 +32,11 @@ depends_on:
 - CRAU-096
 unblocks: []
 acceptance_criteria:
-- This exact family stays prepared without admission and retains each original owner boundary.
+- The exact Project registration retains each original owner boundary. Required producer adoption and native writer
+  enablement govern EventRecord append.
 - Closed payload, authentic original source joins, receipt custody and read-only recovery satisfy the adjacent family-specific
   contract.
-- Phase 2 must implement and prove every planned guard before criterion 12 can pass.
+- DL-574 records the phase-2 static criterion-12 PASS. Native execution remains NOT_RUN.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - reports/event-authority-20261105/W3H-oracle-plan.json
@@ -60,7 +63,7 @@ owner_hints:
 - Plans/Containers_Registry_and_Unraid.md
 ```
 
-1. **Membership/version.** `docker.compose.scenario.run@1.0.0` is a candidate only, with no registry append, admission record or native writer. All current paths return `missing_event_registration` until this exact family/source edition is admitted; siblings grant nothing.
+1. **Membership/version.** `docker.compose.scenario.run@1.0.0` was prepared without admission. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-574. Return `missing_event_registration` only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord. Sibling registration grants no authority.
 2. **Owner.** This unit owns the semantic fact: cmd.docker.compose.scenario.run records the original owner-confirmed launch/run activity receipt for the exact validated scenario and compose config-hash. Dispatch acceptance alone is insufficient; the run receipt proves the launch, never health, test pass or terminal success. Restart reads this receipt and never reruns Compose. Reuse CRAU-042, CRAU-093, CRAU-096; payload binding is CV-1553, persistence is SP-1553.
 3. **Producer.** Sole producer `ComposeScenarioController::run` calls `storage.w3h.docker_compose_scenario_run.append.v1@1.0.0`. Source is CRAU-096 original project-state scenario, resolved compose configuration, validation result and cmd.docker.compose.scenario.run original result receipt. The source adapter methods `prepare_docker_compose_scenario_run`, `commit_docker_compose_scenario_run`, `resolve_docker_compose_scenario_run_original` are newly authored interfaces of that owner, not installed handlers. Verify actual before/after source identity, genuine original receipt/result and permissions before committing the existing owner effect plus its publication journal atomically; save the exact semantic envelope and payload once. Drain the pending event via ordinary Storage append, explicitly adopting SP-286/CV-339 first-AppendReceipt **full-value v2** custody and SP-336/347 durability classes; then CAS prepared→appended→settled using the exact prior whole journal value. Domain success acknowledgement waits for the original body result and first event receipt; dependent dispatch/terminal publication waits for required receipts. A crash after body commit preserves the body and pending publication, never rolls it back or repeats the domain effect. The missing-registration gate acts before new event preparation and confers no native authority on existing result-only paths. The atomic event-source body is the canonical recording of the already owner-confirmed original run result, not execution of an external Compose process. Existing run-owner intent/effect/recovery custody remains separate; publication never launches or retries Compose.
 4. **Payload.** `Plans/event_payloads/w3h/docker_compose_scenario_run.schema.json#/$defs/payload` is this family’s closed 1.0.0 schema. Every source field is compared to the genuine original owner result, not a caller-supplied matching snapshot. Required source refs resolve to exact original typed records/results at one consistent snapshot; a ref, hash or all-true assertion alone proves no acceptance. Current numeric/format rules come from EventRecord/CV-317, original source owners and the reviewed shared number/time foundation at phase 2; no new numeric limit or timestamp grammar is authored here. No objective/message/To-Do/compose/env-file body or secret is copied.
@@ -71,6 +74,6 @@ owner_hints:
 9. **Transitions.** cmd.docker.compose.scenario.run records the original owner-confirmed launch/run activity receipt for the exact validated scenario and compose config-hash. Dispatch acceptance alone is insufficient; the run receipt proves the launch, never health, test pass or terminal success. Restart reads this receipt and never reruns Compose. Extra family-specific predicates: scenario_project: scenario and original result belong to the exact Project; config_fingerprint: fingerprint equals the owner-computed resolved config hash, never env-file contents; validation: existing scenario validation succeeds before enabled action; scenario_effect: original result proves the run fact, not UI acceptance. False/no-op/rejected results emit no successful mutation fact. Compound owner changes preserve all required facts and canonical visibility atomically; no partly admitted subset claims to be complete. Cross-owner original records remain owned by their respective source owners.
 10. **Consumers/checkpoints.** The exact read-only operating consumer is `storage.w3h.docker_compose_scenario_run.recovery_read.v1@1.0.0`, called by `ComposeScenarioController` for existing original-result/restart inspection; it never reconstructs or changes canonical domain state from events. It explicitly adopts SP-278 and `reader.storage.event_record_index@1.0.0`: resolve CURRENT, authentic root/generation/anchor/frontier/dataset and complete source selection in one live transaction, authenticate the complete captured range and every matching source/payload, then filter exact partition+`docker.compose.scenario.run`. Unsupported/corrupt/missing source is unavailable, never skipped as empty. SP-278 alone owns the generic checkpoint’s whole-value CAS, monotonic frontier and rebuild. This read-only family owns **no projector, projection or independent durable checkpoint** (`checkpoint_disposition=none_required`): zero durable reader effects. Any persisted SP-278 token remains its nine durable fields (DL-076); join the transaction’s live redb_snapshot_id only in memory and revalidate the complete live token after every helper immediately before disclosure. Empty verified range, zero matching events and missing coverage are distinct. Reader withdrawal fences interpretation. No current continuation/dispatch authority comes from this history read.
 11. **Compatibility/withdrawal.** No alias, automatic legacy converter or historical emission is asserted for this newly prepared family. Preserve actual old admitted shapes and original recipes only when authenticated original issuance selects them; schema/version/recipe/source substitution or unknown selection refuses. Unsupported future versions never mutate. Writer withdrawal first cuts off this exact family/source edition under append lock, fences new prepares and append drains, and preserves pending accepted effects as unresolved custody. Exact retained-result lookup is read-only and needs authorized retained admission. Reader withdrawal stops interpretation and generic-index filtered reads for this family; it never deletes source or dedupe/receipt custody. Generic-index rebuilding excludes withdrawn interpretation and carries truthful coverage; re-enablement needs explicit reviewed version/source adoption, not a replay alias. Current live guards do not retroactively invalidate otherwise valid retained originals.
-12. **Oracles.** `docker.compose.scenario.run` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. No oracle implementation or guard-removal proof is claimed in phase 1: criterion 12 **PARTIAL**, native **NOT_RUN**. Phase 2 adopts the reviewed shared numeric/time helper and shared guard-isolation tool before Sol/Astra review.
+12. **Oracles.** `docker.compose.scenario.run` has its own positive, schema, source, identity, retry, receipt, retention/access, transition, token and withdrawal plan in `reports/event-authority-20261105/W3H-oracle-plan.json`. Every planned negative starts from a valid case and changes one input invariant, with all unrelated derived values recomputed. Phase 1 recorded criterion 12 **PARTIAL**. DL-574 records the reviewed phase-2 static **PASS** under ATS-1270, which uses the shared numeric/time helper and guard-isolation tool. Native execution remains **NOT_RUN**.
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/Contracts_V0.md#CV-1553, ContractName:Plans/storage-plan.md#SP-1553, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286

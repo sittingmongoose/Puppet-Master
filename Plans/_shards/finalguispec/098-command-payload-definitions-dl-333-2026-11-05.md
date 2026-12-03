@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L50514-L54832
+Source lines: L50517-L54836
 
-Source SHA256: `5743aba5da8426ebae7b93b1aeb900150908616fa63cd45ddaa7e73eb0d78f41`
+Source SHA256: `9865122f5ade2dd8c1b317c7282536e5f1209d68b27ba8cc1e4c268d46a624a6`
 
 ---
 
@@ -1292,9 +1292,10 @@ canonical_text: >-
   guided GUI command rows table (UI_Command_Catalog.md:21769-21777, one row per command in the order listed
   above), the only catalog table that states kinds here. teach_session_id is the UCC-101..UCC-105 row-group
   optional identity, made required on guide.* steps by their teacher_guidance_active precondition. UCC-102
-  and F3-403 list the degraded states the disabled codes stand for (target surface unavailable, route or
-  control no longer exists, context stale, permission blocked, capability unavailable, model fallback or
-  clamp); the table states no disabled reasons. No wiring row of these commands (Wiring_Matrix.production.json
+  lists the degraded states the disabled codes stand for (missing target, stale navigation, permission
+  denied, unavailable command, model/capability fallback, missing help entry, and user stop, each with a
+  visible next action); F3-403 requires degraded state recovery and names no disabled reason codes. The
+  table states no disabled reasons. No wiring row of these commands (Wiring_Matrix.production.json
   entries catalog.teacher_*) names a request_schema_ref or result_schema_ref, so owner_request is none
   throughout.
 gui_related: true

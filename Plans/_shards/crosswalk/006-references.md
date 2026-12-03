@@ -4,7 +4,7 @@ Source: `Plans/Crosswalk.md`
 
 Source lines: L386-L459
 
-Source SHA256: `ea5c5a6b23ece0992f83140a6a680509aeb7dcb64be07c6e1c3365f82743245d`
+Source SHA256: `65ab746e99f51d25f6040a0ca54411b57ad7998eb9541dabce8246e902311de7`
 
 ---
 
@@ -72,7 +72,7 @@ ContractRef: ContractName:Plans/interview-subagent-integration.md, ContractName:
 ---
 
 ### 3.16 FinalReviewGate
-**Owner:** Workflow semantics in `Plans/chain-wizard-flexibility.md`, `Plans/PRD_Builder.md#PRDB-014`, and `Plans/interview-subagent-integration.md`; artifact taxonomy and restore semantics in `Plans/storage-plan.md`.
+**Owner.** This section governs the explicit final Multi-Pass Review gate. `Plans/PRD_Builder.md#PRDB-014` governs targeted revision of open annotations before final review (DL-472). `Plans/interview-subagent-integration.md` supplies workflow integration. Artifact taxonomy and restore semantics route through `Plans/storage-plan.md`. `Plans/chain-wizard-flexibility.md` supplies historical source lineage.
 
 Rules:
 - Multi-Pass Review is final-review only: enabled only when all bundle docs are Approved/Done and no durable annotations remain open.

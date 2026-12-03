@@ -2,9 +2,9 @@
 
 Source: `Plans/Project_Output_Artifacts.md`
 
-Source lines: L847-L3158
+Source lines: L851-L3163
 
-Source SHA256: `aabe11463d91a65ebc1d73bd91c4216930383ed45416b8acd7c289ad263e382e`
+Source SHA256: `7e31487e029d5c15084d7e334f43cfcadeae67e60087bc7a82ab5b21837d2f50`
 
 ---
 
@@ -1184,7 +1184,8 @@ preserved_exact_tokens:
   - "agent_id"
   - "workspace-root relative"
   - "SHA-256"
-negative_constraints: []
+negative_constraints:
+  - "`schema_version` and `ts` are preserved source tokens only, never artifact-event field names; the EventRecord envelope's writer version, `payload_schema_id`, `occurred_at_utc` and `persisted_at_utc` carry those meanings."
 preserved_contractrefs:
   - "ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, Primitive:Seglog"
 owner_hints:

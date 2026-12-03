@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L10790-L10895
+Source lines: L10807-L10915
 
-Source SHA256: `797e6603576167b6b4f9d921eb08ff4a1f4fdc81706e23f50de70af64200a79e`
+Source SHA256: `2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde`
 
 ---
 
@@ -82,8 +82,11 @@ plan_unit_id: EP-211
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Executor_Protocol.md
-canonical_text: attempt.started@1.0.0 has the exact family-local prepared contract
-  in this unit, without Event Authority admission.
+canonical_text: attempt.started@1.0.0 has the exact family-local contract in this unit, prepared before
+  registration. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-521. Return missing_event_registration only if the exact family or Project source edition
+  is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt
+  separate and emit no EventRecord.
 gui_related: false
 depends_on:
 - DL-045

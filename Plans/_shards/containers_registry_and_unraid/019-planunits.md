@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L977-L5789
+Source lines: L977-L5788
 
-Source SHA256: `ebb143de2dc79fff242e87e939986a277b030aab9939d8964bd1a4796f7bf4dc`
+Source SHA256: `d752fafdde6dce59c503feba0f0638a8e3eeec9db6db099b873251d26764fda0`
 
 ---
 
@@ -276,7 +276,7 @@ acceptance_criteria:
   - Generate/Update Unraid XML after successful publish defaults enabled.
   - Manage Unraid template repository defaults enabled.
   - Auto-push defaults disabled while a one-click push action is surfaced nearby.
-  - Template repo status row preserves configured, missing, dirty, committed, and ready-to-push states.
+  - Template repo status row labels states from the canonical template-repo status chain plus its failure states, and keeps no separate configured or missing label.
   - The exact setting name Hide Docker Manager when not used in Project. is canonical.
   - The legacy setting alias Hide Docker Manage when not used in Project. migrates to the canonical Docker Manager label and is not a separate surface.
   - ca_profile.xml supports shared cross-project default, per-project override, all fields, upload/select or URL image handling, and generated-needs-review notice.
@@ -2478,8 +2478,7 @@ acceptance_criteria:
 - Only an unsatisfied human decision enters awaiting_repo_creation_confirmation and emits
   docker.repository.create.confirmation_requested; admitted YOLO/grant authority creates directly through the same writer.
 - Successful repository creation resumes the pending push attempt without forcing rebuild.
-- Cancelled, rejected, or policy-blocked creation emits docker.publish.blocked with reason_code repo_creation_not_confirmed,
-  blocked_step create_repository, and allowed_action_ids[].
+- 'Cancelled, rejected, or policy-blocked creation emits docker.publish.blocked with the canonical reason, blocked_step create_repository, and allowed_action_ids[]; only the actual missing human decision emits it with reason_code: repo_creation_not_confirmed.'
 - docker.publish.blocked preserves the already-built local image/result for retry.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits

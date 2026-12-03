@@ -2,9 +2,9 @@
 
 Source: `Plans/Goal_Runtime_System.md`
 
-Source lines: L4665-L5493
+Source lines: L4666-L5492
 
-Source SHA256: `ef8e3560ee727f415e1533b65ad2f731232ac4b45ef42c5d3bd4c9b1f42d0651`
+Source SHA256: `43b7b2bdfd86e725b6b8b6e5af78c30f4b2128b206c0cdf5441ff21cdb999021`
 
 ---
 
@@ -713,8 +713,7 @@ unblocks: []
 acceptance_criteria:
   - >-
     Exactly 21 authoritative v2 resources remain at the approved Section 6 paths
-    and `$id` values, with exactly goal.created retained whole at its nested
-    legacy_v2_reader resource and active-v3 separately selected under CV-341/GRS-066.
+    and `$id` values. The whole v2 resources are at `#/$defs/legacy_v2_reader` for goal.created and goal.updated and at `#/legacy_v2_reader` for goal.cancelled. CV-341/GRS-066, CV-342/GRS-068 and CV-366/GRS-073 select the respective active-v3 contracts.
     Each complete v2 resource is a self-contained Draft 2020-12 root with only local
     `#/$defs/...` references, exact row const discriminators, closed root/common
     objects and event payload, and no external schema dependency.
@@ -723,8 +722,7 @@ acceptance_criteria:
     and the JCS value of every shared common `$defs` member equals its local copy in
     all 21 complete v2 resources, including the retained whole goal.created v2 resource.
   - >-
-    Exactly 21 registry rows remain; twenty retain their v2 bindings and exactly
-    goal.created selects active v3 under CV-341/GRS-066. The original v2 bindings
+    Exactly 21 registry rows remain, and each row holds the family revision and payload schema ID its own owner contract assigns in `Plans/event_family_registry.json`; this creation exception migrates only goal.created to active v3 under CV-341/GRS-066, and a row another owner has moved to an active v3 binding holds it under that owner's contract. The original v2 bindings
     retain family revision `2.0.0`, payload root pointer `#` within each whole
     resource and event payload pointer `#/$defs/event_payload`, the approved semantic identities and replay/redaction
     settings, and the sole admitted legacy alias `GoalRunStarted` only for

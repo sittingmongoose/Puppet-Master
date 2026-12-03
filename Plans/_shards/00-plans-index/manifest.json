@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-25T13:06:05Z",
+  "generated_at_utc": "2026-12-03T10:30:27Z",
   "index_path": "Plans/_shards/00-plans-index/00-index.md",
-  "index_sha256": "bf4effe6146db9f32405cdd53f4dbb97001da52b429aca2f30b91f8cacac46f9",
+  "index_sha256": "2c8681d79c859dedbf74f460bc2ac1abf61e66d5f43f3e70552aab51473f78e7",
   "manifest_path": "Plans/_shards/00-plans-index/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/00-plans-index/001-preamble.md",
-      "sha256": "a500d9eeb47b3e6e33dc2204eabcb7127e5525e2927e455080cd2f38a9c4ed4a",
+      "sha256": "7cafcc1ea095564fd96296e6650db1f19fd07e2a25c82e6753ab14913521fdd0",
       "shard_id": "001",
       "source_line_end": 76,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Change Summary",
       "path": "Plans/_shards/00-plans-index/002-change-summary.md",
-      "sha256": "bfce3338b8b59f8d3b6091bd13f0212dd25fab70673070939d881d10ec6b67a0",
+      "sha256": "cef2806eea4d6a8f740de881b1a91b025ec35e09dd5b9b14c9384e85fe3021ef",
       "shard_id": "002",
       "source_line_end": 268,
       "source_line_start": 79,
@@ -26,7 +26,7 @@
     {
       "heading": "Anti-drift layer (required reading order)",
       "path": "Plans/_shards/00-plans-index/003-anti-drift-layer-required-reading-order.md",
-      "sha256": "a07d8ac794c56902ac907c358fc8ef26fb9d7f75264b8529650b6a66730bc774",
+      "sha256": "af6814f3bcb6d28e2880a1be9e7fa3453b8ede76173459a36700bb628e1c57c3",
       "shard_id": "003",
       "source_line_end": 427,
       "source_line_start": 270,
@@ -35,7 +35,7 @@
     {
       "heading": "Rewrite tie-in (2026-02-21)",
       "path": "Plans/_shards/00-plans-index/004-rewrite-tie-in-2026-02-21.md",
-      "sha256": "7a0d7cf011d08b8dcb076d3dfbadc8a0f34e382728940a4ebb91c060747c4251",
+      "sha256": "b1a2ebd9cb286dc200a14899618476ee3cef242a01e8bba1f8f9deb95d7ac871",
       "shard_id": "004",
       "source_line_end": 449,
       "source_line_start": 429,
@@ -44,7 +44,7 @@
     {
       "heading": "Plan map",
       "path": "Plans/_shards/00-plans-index/005-plan-map.md",
-      "sha256": "f31395afc0d050efd44c3e8e87db69e86757b8da750ef5e923b55eea28765c93",
+      "sha256": "cacb218ba38061c2ed020959636614971dc3f6b82dee039ccedef5b7fbc707bf",
       "shard_id": "005",
       "source_line_end": 809,
       "source_line_start": 451,
@@ -53,7 +53,7 @@
     {
       "heading": "Known cross-cutting duplication hotspots",
       "path": "Plans/_shards/00-plans-index/006-known-cross-cutting-duplication-hotspots.md",
-      "sha256": "619fd233b52c7fd27c72c98349175d33e2b7989c0fb91fc60533e0160263f0cf",
+      "sha256": "c14b338f9be30437f09ee7f709c6a679dc0eaeaca7ff14c800da72a599816cac",
       "shard_id": "006",
       "source_line_end": 832,
       "source_line_start": 811,
@@ -62,7 +62,7 @@
     {
       "heading": "Shard indexes",
       "path": "Plans/_shards/00-plans-index/007-shard-indexes.md",
-      "sha256": "04179bc5c1386765a7c57f807e94c03861d3d9b8f43d8a65107a7dabeedbeda0",
+      "sha256": "5a342d593a463599678d1971ff87fda2a1b3b4f7187dc869bebdc0d3b17a2f11",
       "shard_id": "007",
       "source_line_end": 937,
       "source_line_start": 833,
@@ -71,7 +71,7 @@
     {
       "heading": "2026-03-07 addendum \u2014 containers, registry, and Unraid",
       "path": "Plans/_shards/00-plans-index/008-2026-03-07-addendum-containers-registry-and-unraid.md",
-      "sha256": "717b8ce955a2ab83d4a97eda1e486934083df06fb9fce57d6af67ae3068ac0f0",
+      "sha256": "a1b2de1859d60411d264bd8158eb91cad9af08dc2e955c618f62c8441eb4981a",
       "shard_id": "008",
       "source_line_end": 944,
       "source_line_start": 938,
@@ -80,7 +80,7 @@
     {
       "heading": "Runtime Packet Index Coverage Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/00-plans-index/009-runtime-packet-index-coverage-consolidation-addendum-2026-03-09.md",
-      "sha256": "f9f8fe314b4e9dd50bfffc9d5a2c7cb81a37d1e4e8d3228082e95bcc7b086b76",
+      "sha256": "313e80e73dc8d201a2c4cafae598912e1a1b05a9b4e4bca5ed31b522895edc73",
       "shard_id": "009",
       "source_line_end": 963,
       "source_line_start": 946,
@@ -89,7 +89,7 @@
     {
       "heading": "2026-03-12 addendum \u2014 source control, GitHub Actions, and Docker Manager",
       "path": "Plans/_shards/00-plans-index/010-2026-03-12-addendum-source-control-github-actions-and-docker-man.md",
-      "sha256": "c7b9724f9015d6fd71f7326625c4bdd3ead32c17dfb6873621bca2fca106958d",
+      "sha256": "cd1e14263ff589af6fab7da2976507cbf75b702db27a1142d38a62e43119ece1",
       "shard_id": "010",
       "source_line_end": 981,
       "source_line_start": 965,
@@ -98,7 +98,7 @@
     {
       "heading": "Web Tools + Firecrawl + Missing-Spec Owner Alignment Note (2026-03-30)",
       "path": "Plans/_shards/00-plans-index/011-web-tools-firecrawl-missing-spec-owner-alignment-note-2026-03-30.md",
-      "sha256": "5fa25fb580c86d0a60d65d6d4d84abe58556030e437b68daee3f7014f7eafc1f",
+      "sha256": "d3744e759cb12710ec79da62f2d0cbe918372d543ee9696590ddf23e13fb6a6f",
       "shard_id": "011",
       "source_line_end": 1048,
       "source_line_start": 984,
@@ -107,7 +107,7 @@
     {
       "heading": "A2A / OpenCode research packet map (2026-03-28)",
       "path": "Plans/_shards/00-plans-index/012-a2a-opencode-research-packet-map-2026-03-28.md",
-      "sha256": "46e8222910ce4426563fe9fd3365d6bb0d3e0d88d734d809c345de9f136553a5",
+      "sha256": "d3ccbfcaa56b1696aff00dc26e98fe0bbebfbe5b68caeaa43841536838eb2e24",
       "shard_id": "012",
       "source_line_end": 1072,
       "source_line_start": 1050,
@@ -116,7 +116,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/00-plans-index/013-owner-consumer-map.md",
-      "sha256": "b0effa39ae4f8b6b6846ce09b706ba6d8b3c1b64f7bf1bbdd8ebb000dc605c9d",
+      "sha256": "aea71f372af4ebfbcfcdf5042e018d20285f92a7d3da0abbee1c570aed8ab8d9",
       "shard_id": "013",
       "source_line_end": 1078,
       "source_line_start": 1074,
@@ -125,7 +125,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/00-plans-index/014-planunits.md",
-      "sha256": "3f3836b26f0c251252ef09ae37bb5bf292ba4e3b166a86a901583923e009d1cc",
+      "sha256": "b50f09facc27851416dccee781256faac01adf51516c1d3d3f33479483ca892d",
       "shard_id": "014",
       "source_line_end": 4624,
       "source_line_start": 1080,
@@ -134,7 +134,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/00-plans-index/015-migration-coverage.md",
-      "sha256": "7f86d14dbceeb766a7177ec6965c8fcd2e94ac5fcf587aa6875968265980b8e8",
+      "sha256": "15692d36742b3475a98944e4b401d4f7754b1a935aefb75158fc3be7d2f83a16",
       "shard_id": "015",
       "source_line_end": 4637,
       "source_line_start": 4627,
@@ -143,7 +143,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/00-plans-index/016-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "7d9473657a86615401a63521f85688eb1e748a31c99c92ff07283805895629b8",
+      "sha256": "45ec512c286d9535b36c63ae1a70f68d33c224e777dec725a6a32f834fb91876",
       "shard_id": "016",
       "source_line_end": 4832,
       "source_line_start": 4640,
@@ -152,7 +152,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/00-plans-index/017-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "16710b0b7925c532fb85f04cce9fbddc750b4d8bab37eec3d3b08c4ad048ec0e",
+      "sha256": "aa7e68482f5e1679912b8f04fb92d4372e39572dbe130d41d24e58989c87fe3c",
       "shard_id": "017",
       "source_line_end": 4911,
       "source_line_start": 4834,
@@ -161,7 +161,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/00-plans-index/018-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "a4a09f05168b8bed22cdb89691a07b189462d127a78482566c087b7f386c06db",
+      "sha256": "4fb8aa4cbe0ea1b4b8e9542f24c94365fb935e5c85085b13ce472cfe3e8a7eea",
       "shard_id": "018",
       "source_line_end": 5118,
       "source_line_start": 4914,
@@ -170,7 +170,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/00-plans-index/019-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "a922a838d5c4839be5d8eda7022942318635154620c8fc96bbf0cb01325aecf2",
+      "sha256": "4da3dc266b1e0a69af95965b2471dc86b0192f48dcce013fc75a3efe48fdb145",
       "shard_id": "019",
       "source_line_end": 5202,
       "source_line_start": 5120,
@@ -179,7 +179,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/00-plans-index/020-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "5cf3d1676663d5e8cb5e97b935038094449a4c2880c27ce24c6cc85f3e47e810",
+      "sha256": "5e99ef1eeb8ebb101b1cef986663218d9af36f5817b7008ce6f4204b4d53a972",
       "shard_id": "020",
       "source_line_end": 5265,
       "source_line_start": 5204,
@@ -188,7 +188,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/00-plans-index/021-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "9b091d01735720257ca5414f7952a2ee56ce1d4eab84fd5c6f3ca63cfc507cf8",
+      "sha256": "16137e4045ed6d5425b693347d53145819683d16c411206ba6685a5aa614b784",
       "shard_id": "021",
       "source_line_end": 5362,
       "source_line_start": 5267,
@@ -197,7 +197,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/00-plans-index/022-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "891f1dbcefa3c28db2619e16c011b9e4faeaac55f06a3923ed3dd66fc8cacff0",
+      "sha256": "540681f97468076dc12eca8ac69702f77a88ac0f1749db3797a5e734fc6a240c",
       "shard_id": "022",
       "source_line_end": 6173,
       "source_line_start": 5364,
@@ -206,7 +206,7 @@
     {
       "heading": "Certified native source ownership \u2014 2026-09-20",
       "path": "Plans/_shards/00-plans-index/023-certified-native-source-ownership-2026-09-20.md",
-      "sha256": "5fe7bde0a42f6c72229b440ee764095bb7b597f516a6b99c064aa47cab402d65",
+      "sha256": "1bc6789fd3c6e4e6e6d8a202573b3e423733ee95f0dd6b546b7150b8214c84fc",
       "shard_id": "023",
       "source_line_end": 6180,
       "source_line_start": 6176,
@@ -215,7 +215,7 @@
     {
       "heading": "Certified producer source ownership \u2014 2026-09-21",
       "path": "Plans/_shards/00-plans-index/024-certified-producer-source-ownership-2026-09-21.md",
-      "sha256": "a07167870193ef2792eab16d4415581d0dfdc14cb81c9c599408f4071a4d6d90",
+      "sha256": "faf825b6fab6b2e2655a13f06da9c7d25ad3e015f3d226f8b03734fada06b920",
       "shard_id": "024",
       "source_line_end": 6187,
       "source_line_start": 6183,
@@ -224,7 +224,7 @@
     {
       "heading": "Complete certified-v3 source family \u2014 2026-09-21",
       "path": "Plans/_shards/00-plans-index/025-complete-certified-v3-source-family-2026-09-21.md",
-      "sha256": "b7128e937ccb65d8e8539258583248c7e44c5e992d498bd13c6519f46a82c367",
+      "sha256": "b817a7e9b4d0b8357c6dc3fbee8f61f215f52b541f68b91105838328a4a2d7a9",
       "shard_id": "025",
       "source_line_end": 6194,
       "source_line_start": 6190,
@@ -233,7 +233,7 @@
     {
       "heading": "PMConcept7 campaign owners \u2014 2026-10-14",
       "path": "Plans/_shards/00-plans-index/026-pmconcept7-campaign-owners-2026-10-14.md",
-      "sha256": "4af55631c641ba3f4e529d4183167b236709be1062d0e235f531ff9a5340bad3",
+      "sha256": "ff0d5568a8df9f5e95ea8325c2f58ecfe3e087ab854dc1e311d648ae8fb3fcbd",
       "shard_id": "026",
       "source_line_end": 6214,
       "source_line_start": 6196,
@@ -242,7 +242,7 @@
     {
       "heading": "PMConcept7 pass-two owner reconciliation \u2014 2026-10-16",
       "path": "Plans/_shards/00-plans-index/027-pmconcept7-pass-two-owner-reconciliation-2026-10-16.md",
-      "sha256": "312661dae717674e38ad60d21b7ecad5afae4fdeb46aafcf028758793e44df3d",
+      "sha256": "cdbc1113e183d115cf3529f7cc22cc226108e3db9c8a01b39066b8fd617076e0",
       "shard_id": "027",
       "source_line_end": 6220,
       "source_line_start": 6216,
@@ -251,7 +251,7 @@
     {
       "heading": "PMConcept7 top-up owner reconciliation \u2014 2026-10-16",
       "path": "Plans/_shards/00-plans-index/028-pmconcept7-top-up-owner-reconciliation-2026-10-16.md",
-      "sha256": "f46a3d0ac52958be9481984fc11db6ebd37fcfb339f2f458f2350281b7f51d40",
+      "sha256": "bc3c753cf6ca9125403229d7ab9d91b74aabe18a065699e085b16aa4a856cf81",
       "shard_id": "028",
       "source_line_end": 6226,
       "source_line_start": 6222,
@@ -260,7 +260,7 @@
     {
       "heading": "PMConcept7 F6 owner reconciliation \u2014 2026-10-17",
       "path": "Plans/_shards/00-plans-index/029-pmconcept7-f6-owner-reconciliation-2026-10-17.md",
-      "sha256": "e8f087c8c5c907ac243274b27309e0450bdd762fb343675761c71be27ab52670",
+      "sha256": "59cec79e47e18f34fdadf855a2f503606939eeee0dd6e22adb3dfc1e87f1d428",
       "shard_id": "029",
       "source_line_end": 6232,
       "source_line_start": 6228,
@@ -269,7 +269,7 @@
     {
       "heading": "PMConcept7 week sweep reconciliation \u2014 2026-10-17",
       "path": "Plans/_shards/00-plans-index/030-pmconcept7-week-sweep-reconciliation-2026-10-17.md",
-      "sha256": "f9ec813c745d2a61e6743cf5a4ca225a613111f01aa9f5a018afe6f83dadd2c5",
+      "sha256": "44113106e1311bda6a1182329990e8ed64b47ff7681c068a933addb97cf66df6",
       "shard_id": "030",
       "source_line_end": 6238,
       "source_line_start": 6234,
@@ -278,7 +278,7 @@
     {
       "heading": "Jared's answers to the week's open questions \u2014 2026-10-17",
       "path": "Plans/_shards/00-plans-index/031-jared-s-answers-to-the-week-s-open-questions-2026-10-17.md",
-      "sha256": "0c56093616fbc7f386c3542ec3d2eb07017a529bcddbdb2666f221141a371d06",
+      "sha256": "c99e25ed7d1f5af852329e73be074ed28c2e45be7675156e36765b550d0c80b8",
       "shard_id": "031",
       "source_line_end": 6325,
       "source_line_start": 6240,
@@ -287,7 +287,7 @@
     {
       "heading": "Memory and Goals owner alignment \u2014 2026-11-12",
       "path": "Plans/_shards/00-plans-index/032-memory-and-goals-owner-alignment-2026-11-12.md",
-      "sha256": "c434bb477e8dbd55d734fd577295f529135402bc4c6795589a814597eaa7ba83",
+      "sha256": "25a0b4b3de2cd8c83d7f60e3faddc7ac5fd29da80960f33022456ada67c455e2",
       "shard_id": "032",
       "source_line_end": 6331,
       "source_line_start": 6327,
@@ -297,6 +297,6 @@
   "source": {
     "line_count": 6331,
     "path": "Plans/00-plans-index.md",
-    "sha256": "4835c6ce019653686b40073a9131a0ee96cd2f21af0f8df7f07b312535726446"
+    "sha256": "f6413c9350a8e68ca6ec6b4d84ff3e2dda7c9cc38873f81e98fca6924136470e"
   }
 }

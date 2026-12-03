@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11343-L12722
+Source lines: L11345-L12726
 
-Source SHA256: `d1f33d7562d35ff72e36751b673e023606cccd358a218b2d15996c738df9c11d`
+Source SHA256: `477796d219a4ef94365dd44305f75fea01767af65cf258e273ca380750d53149`
 
 ---
 
@@ -699,31 +699,27 @@ canonical_text: >-
   `cmd.chat.switch_thread` (thread-list focus by thread_id completing the UCC-056 thread lifecycle family),
   `cmd.chat.queue.remove` (removes a queued, not-yet-dispatched composer message), `cmd.chat.platform` (requested
   platform owned by the assistant chat surface, no status-bar chip; applies next turn over the account-bound
-  Provider -> models registry per ACD-437), and
-  `cmd.chat.plan_thoroughness` (Light, Balanced, Comprehensive; default Balanced; distinct from effort High,
-  Medium, Low per ACD-438; recorded as requested_plan_thoroughness and effective_plan_thoroughness).
-  All six return ChatOwnerCommandResultV2; a rejected outcome is an owner refusal declared as a shared owner error
-  kind with, where needed, a detail, under the owner-refusal rule UCC-056 states, to be carried by the required ChatOwnerCommandResultV3
-  as UCC-056 describes (2026-11-28 spec completeness repair): cmd.chat.web.cancel returns target_not_found for an
+  Provider -> models registry per ACD-437). The five live additions use UCC-056's required
+  ChatOwnerCommandResultV3 successor to ChatOwnerCommandResultV2. A rejected outcome uses the shared owner
+  error kind and any applicable detail under UCC-056 (2026-11-28 spec completeness repair). cmd.chat.web.cancel returns target_not_found for an
   unknown web_operation_id and precondition_failed with detail already_terminal for an operation no longer in flight;
   cmd.chat.web.request_again re-requests only a declined or cancelled operation, and returns target_not_found,
   precondition_failed with detail web_operation_not_terminal while the operation is still in flight, or
   precondition_failed with no detail for a terminal operation that was neither declined nor cancelled (such as one
   that completed or failed); cmd.chat.switch_thread returns target_not_found for a missing or deleted thread;
   cmd.chat.queue.remove returns target_not_found for an entry that is no longer in the queue and precondition_failed
-  with detail already_dispatched for one already sent; cmd.chat.platform and cmd.chat.plan_thoroughness return
-  invalid_request for a value the owner refuses as outside the platform registry or the three levels, and
-  precondition_failed while platform_registry_loaded or plan_mode_selected is unmet. Any of the six may also return
-  permission_denied.
+  with detail already_dispatched for one already sent. cmd.chat.platform returns invalid_request for a value
+  outside the platform registry and precondition_failed while platform_registry_loaded is unmet. Any of the
+  five may also return permission_denied.
 gui_related: true
-gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, platform, and thoroughness commands.
+gui_classification_reason: Registers user-visible chat web-op, thread switch, queue, and requested platform commands.
 depends_on: [ACD-035, ACD-437, ACD-438, UCC-056, UCC-082]
 unblocks: []
 acceptance_criteria:
   - Web-op cancel and request-again preserve web_operation_id provenance and never bypass the approval gate.
   - switch_thread focuses an existing thread without mutating it.
   - queue.remove affects only queued, not-yet-dispatched messages.
-  - Platform and Plan Thoroughness selections apply next turn and stay distinct controls with distinct labels.
+  - Requested platform selection applies next turn. The live Plan strategy control dispatches cmd.chat.plan.strategy.set under its own owner contract.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-plans-verify.py validate-wiring-matrix
@@ -752,10 +748,16 @@ preserved_exact_tokens:
   - "cmd.chat.plan_thoroughness"
   - "requested_plan_thoroughness"
   - "effective_plan_thoroughness"
+  - "Light"
+  - "Balanced"
+  - "Comprehensive"
+  - "plan_mode_selected"
+  - "domain_action"
 negative_constraints:
   - Do not mint web-specific approve/decline commands; decisions stay on cmd.runtime.approve and cmd.runtime.decline.
-  - Do not merge Plan Thoroughness with effort or re-introduce a chat-header platform dropdown.
+  - Keep Plan strategy separate from effort and keep requested platform on the assistant chat surface per ACD-437.
 stale_retired_dispositions:
+  - "APR-002 retires cmd.chat.plan_thoroughness and its Set Plan Thoroughness control. The former Light, Balanced (then the default) and Comprehensive labels are migration-read lineage distinct from effort High, Medium and Low under ACD-438. The former plan_mode_selected precondition and domain_action kind are historical. Keep requested_plan_thoroughness and effective_plan_thoroughness as recorded."
   - "Status-bar platform chip anchoring for cmd.chat.platform retired per PMConcept7 status-bar trim; the assistant chat surface owns requested-platform selection with applies-next-turn semantics (command ID, payload, and events unchanged)."
 owner_hints:
   - Plans/UI_Command_Catalog.md
