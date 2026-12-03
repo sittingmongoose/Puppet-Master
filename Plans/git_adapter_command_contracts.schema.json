@@ -2175,6 +2175,862 @@
     },
     "GitRemotePublicationResultV2": {
       "$ref": "https://puppetmaster.local/schemas/automation_authority_contracts/1.0.0/automation_authority_contracts.schema.json#/$defs/action_receipt"
+    },
+    "managed_path_admission_ref": {
+      "type": "string",
+      "pattern": "^pm\\.w096\\.admission/[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "managed_path_inspection_identity": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "commit_oid"
+          ],
+          "properties": {
+            "kind": {
+              "const": "candidate_commit"
+            },
+            "commit_oid": {
+              "$ref": "#/$defs/git_oid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "base_oid",
+            "head_oid"
+          ],
+          "properties": {
+            "kind": {
+              "const": "outgoing_range"
+            },
+            "base_oid": {
+              "$ref": "#/$defs/git_oid"
+            },
+            "head_oid": {
+              "$ref": "#/$defs/git_oid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "tree_oid"
+          ],
+          "properties": {
+            "kind": {
+              "const": "prospective_tree"
+            },
+            "tree_oid": {
+              "$ref": "#/$defs/git_oid"
+            }
+          }
+        }
+      ]
+    },
+    "managed_path_admission_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "rule_ref",
+        "boundary_kind",
+        "boundary_result",
+        "target_ref",
+        "managed_paths_inspected",
+        "carried_paths",
+        "decision",
+        "outcome"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "rule_ref": {
+          "const": "Plans/WorktreeGitImprovement.md#W-096"
+        },
+        "boundary_kind": {
+          "enum": [
+            "finalization",
+            "project_worktree_merge",
+            "push",
+            "pr_create_or_update",
+            "pm_commit",
+            "assistant_squash",
+            "assistant_merge_commit",
+            "assistant_rebase_ff",
+            "remote_sync"
+          ]
+        },
+        "boundary_result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "source_control_finalization_receipt",
+                "merge_or_promotion_receipt",
+                "git_commit_dispatch_receipt",
+                "ChatWorktreeMergeResultV1",
+                "ChatWorktreePrResultV1",
+                "WorktreeMergeResultV1",
+                "source_control_command_result_v2",
+                "GitRemotePublicationResultV2",
+                "forge_command_result"
+              ]
+            },
+            "id": {
+              "$ref": "#/$defs/non_secret_ref"
+            }
+          }
+        },
+        "target_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "pinned_destination_oid": {
+          "$ref": "#/$defs/git_oid"
+        },
+        "inspected": {
+          "$ref": "#/$defs/managed_path_inspection_identity"
+        },
+        "recovered": {
+          "$ref": "#/$defs/managed_path_inspection_identity"
+        },
+        "managed_paths_inspected": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "carried_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
+        },
+        "decision": {
+          "enum": [
+            "none_needed",
+            "leave_out",
+            "keep_as_own",
+            "reviewed_tracking_removal",
+            "unanswered"
+          ]
+        },
+        "consent_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
+        "tracking_removals": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "prior_blob_oid",
+              "change"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relative_repo_path"
+              },
+              "prior_blob_oid": {
+                "$ref": "#/$defs/git_oid"
+              },
+              "change": {
+                "const": "deleted"
+              }
+            }
+          }
+        },
+        "outcome": {
+          "enum": [
+            "admitted",
+            "recovered",
+            "kept_as_own",
+            "tracking_removal_published",
+            "blocked",
+            "refused",
+            "refused_before_inspection"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/identity_id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "admitted"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {
+                "const": "none_needed"
+              },
+              "carried_paths": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "recovered"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "decision": {
+                "const": "leave_out"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "recovered"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "kept_as_own"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref"
+            ],
+            "properties": {
+              "decision": {
+                "const": "keep_as_own"
+              },
+              "carried_paths": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "tracking_removal_published"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref",
+              "tracking_removals"
+            ],
+            "properties": {
+              "decision": {
+                "const": "reviewed_tracking_removal"
+              },
+              "carried_paths": {
+                "minItems": 1
+              },
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "decision"
+            ],
+            "properties": {
+              "decision": {
+                "const": "keep_as_own"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "decision"
+            ],
+            "properties": {
+              "decision": {
+                "const": "reviewed_tracking_removal"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "consent_ref",
+              "tracking_removals"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "tracking_removals"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "blocked"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {
+                "const": "unanswered"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "blocked",
+                  "refused",
+                  "refused_before_inspection"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "const": "refused_before_inspection"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "managed_paths_inspected": {
+                "maxItems": 0
+              },
+              "carried_paths": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "pinned_destination_oid",
+              "inspected"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "inspected": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "candidate_commit"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recovered": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "candidate_commit"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "inspected": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "outgoing_range"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recovered": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "outgoing_range"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "recovered"
+            ],
+            "properties": {
+              "inspected": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "prospective_tree"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "recovered": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "prospective_tree"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "source_control_finalization_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "finalization"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "merge_or_promotion_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "finalization",
+                  "project_worktree_merge",
+                  "push",
+                  "pr_create_or_update"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "git_commit_dispatch_receipt"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pm_commit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "ChatWorktreeMergeResultV1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "assistant_squash",
+                  "assistant_merge_commit",
+                  "assistant_rebase_ff"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "ChatWorktreePrResultV1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "push",
+                  "pr_create_or_update"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "WorktreeMergeResultV1"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "project_worktree_merge"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "source_control_command_result_v2"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "remote_sync",
+                  "push"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "GitRemotePublicationResultV2"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "push"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_result": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "forge_command_result"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pr_create_or_update"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "pm_commit",
+                  "assistant_merge_commit"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "assistant_squash",
+                  "finalization"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "prospective_tree"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "project_worktree_merge"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "candidate_commit",
+                      "outgoing_range",
+                      "prospective_tree"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "boundary_kind": {
+                "enum": [
+                  "assistant_rebase_ff",
+                  "remote_sync",
+                  "push",
+                  "pr_create_or_update"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "inspected": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "outgoing_range"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "oneOf": [
@@ -2210,6 +3066,9 @@
     },
     {
       "$ref": "#/$defs/stop_tracking_managed_plans_result"
+    },
+    {
+      "$ref": "#/$defs/managed_path_admission_record"
     }
   ],
   "x-git-adapter-commands": [

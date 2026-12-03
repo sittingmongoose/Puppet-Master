@@ -33879,6 +33879,6 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-2601, ContractName:Plans/DRY_
 
 ## Addendum — Managed planning paths in Assistant Merge (2026-12-02)
 
-W-096 governs admission before the §W.9.2 merge strategies and branch-only or merged-result test flows change the target, create a commit or publish. The §W.9.3 pass and test-override paths require a current admitted candidate. Preserve the exact managed-path check and decision in the existing finalization or promotion receipt.
+W-096 governs admission before the §W.9.2 merge strategies and branch-only or merged-result test flows change the target, create a commit or publish. The §W.9.3 pass and test-override paths require a current admitted candidate. Use the W-096 record bound to the Assistant command receipt and its exact boundary. The existing ChatWorktreeMergeResultV1 / ACD-619 and ChatWorktreePrResultV1 / ACD-620 completion routes retain their own result, receipt and event custody.
 
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096

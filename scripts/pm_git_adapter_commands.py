@@ -35,6 +35,39 @@ STOP_TRACKING_COMMAND = "cmd.source_control.stop_tracking_managed_plans"
 STOP_TRACKING_REQUEST = "stop_tracking_managed_plans_request"
 STOP_TRACKING_PREVIEW = "stop_tracking_managed_plans_preview"
 STOP_TRACKING_RESULT = "stop_tracking_managed_plans_result"
+ADMISSION_RECORD = "managed_path_admission_record"
+ADMISSION_REF_PREFIX = "pm.w096.admission/"
+FINALIZATION_RECEIPT = "source_control_finalization_receipt"
+PROMOTION_RECEIPT = "merge_or_promotion_receipt"
+HANDOFF_RECEIPTS = {FINALIZATION_RECEIPT, PROMOTION_RECEIPT}
+EXPECTED_ADMISSION_BOUNDARIES = {
+    "finalization_admitted", "promotion_admitted", "promotion_blocked",
+    "finalization_recovered", "promotion_kept", "finalization_skipped",
+    "promotion_not_applicable", "branch_merge_recovered", "promotion_range_recovered",
+    "promotion_missing_credentials", "standalone_push", "standalone_push_blocked",
+    "assistant_squash", "assistant_merge_commit", "assistant_rebase_ff",
+    "project_worktree_merge", "remote_sync", "remote_publish", "assistant_pr_auto_push",
+    "assistant_pr_create", "forge_review_create", "standalone_commit",
+    "reviewed_removal_commit", "reviewed_removal_push",
+}
+EXPECTED_ADMISSION_NEGATIVES = {
+    "missing_admission_record": "admission_ref_unresolved",
+    "duplicate_admission_ref": "admission_ref_count",
+    "bound_to_another_receipt": "admission_ref_bound_to_another_result",
+    "promoted_with_blocked_record": "result_status_conflicts_with_admission",
+    "admitted_with_carried_paths": "invalid_admission_shape",
+    "kept_without_consent": "invalid_admission_shape",
+    "kept_with_none_needed": "invalid_admission_shape",
+    "kept_with_unanswered": "invalid_admission_shape",
+    "recovered_finalization_commits_carrying_candidate": "result_commit_does_not_match_admission",
+    "recovery_retains_candidate": "recovery_retains_inspected_identity",
+    "recovered_branch_merge_commits_carrying_candidate": "result_commit_does_not_match_admission",
+    "recovered_promotion_empty_head": "result_commit_does_not_match_admission",
+    "opposite_recovery_decision": "invalid_admission_shape",
+    "removal_changes_blob": "invalid_admission_shape",
+    "removal_wrong_prior_blob": "tracking_removal_receipt_mismatch",
+    "removal_wrong_range": "tracking_removal_receipt_mismatch",
+}
 
 COMMANDS = (
     "cmd.git.stage",
@@ -536,6 +569,179 @@ def check_neutral_family_separation() -> list[str]:
     return problems
 
 
+def admission_result_identity(kind: str, result: dict[str, Any]) -> str:
+    if kind in HANDOFF_RECEIPTS or kind == "git_commit_dispatch_receipt":
+        return result["receipt_id"]
+    if kind in {"GitRemotePublicationResultV2", "source_control_command_result_v2", "forge_command_result"}:
+        return result["operation_id"]
+    return result["receipt_ref"]
+
+
+def admission_result_status(kind: str, result: dict[str, Any]) -> str:
+    if kind == FINALIZATION_RECEIPT:
+        return result["final_status"]
+    if kind == "ChatWorktreeMergeResultV1":
+        return "merged" if result.get("result_commit_sha") else result["status"]
+    return result.get("status") or result["outcome"]
+
+
+def admission_identity_head(identity: dict[str, Any]) -> str | None:
+    return identity.get("commit_oid") or identity.get("head_oid")
+
+
+def admission_join_error(
+    schema: dict[str, Any],
+    boundary: dict[str, Any],
+    result: dict[str, Any],
+    records: list[dict[str, Any]],
+    removals: list[dict[str, Any]],
+) -> tuple[str | None, str | None]:
+    kind = boundary["kind"]
+    boundary_kind = boundary["boundary_kind"]
+    identity = {"kind": kind, "id": admission_result_identity(kind, result)}
+    bound = [
+        record for record in records
+        if record["boundary_result"] == identity and record["boundary_kind"] == boundary_kind
+    ]
+    references = [ref for ref in result.get("evidence_refs", []) if ref.startswith(ADMISSION_REF_PREFIX)]
+    status = admission_result_status(kind, result)
+    if (kind == FINALIZATION_RECEIPT and status == "skipped") or (
+        kind == PROMOTION_RECEIPT and result["promotion_type"] == "not_applicable"
+    ):
+        return ("unexpected_admission_for_unattempted_boundary" if references or bound else None), None
+    if kind in HANDOFF_RECEIPTS:
+        if len(references) != 1:
+            return "admission_ref_count", None
+        ref_pattern = schema["$defs"]["managed_path_admission_ref"]["pattern"]
+        if not re.fullmatch(ref_pattern, references[0]):
+            return "invalid_admission_ref", None
+        record_id = references[0].removeprefix(ADMISSION_REF_PREFIX)
+        matches = [record for record in records if record["record_id"] == record_id]
+        if len(matches) != 1:
+            return "admission_ref_unresolved", None
+        if matches[0] not in bound:
+            return "admission_ref_bound_to_another_result", None
+    if len(bound) != 1:
+        return "admission_result_binding_count", None
+    record = bound[0]
+    record_id = record["record_id"]
+    if subschema_errors(schema, ADMISSION_RECORD, record):
+        return "invalid_admission_shape", record_id
+    if not set(record["carried_paths"]).issubset(record["managed_paths_inspected"]):
+        return "carried_path_outside_inspection", record_id
+    target = result.get("destination_ref") if kind == PROMOTION_RECEIPT else result.get("target_ref")
+    if kind == FINALIZATION_RECEIPT:
+        target = result["branch_ref"]
+    if target is not None and record["target_ref"] != target:
+        return "result_target_does_not_match_admission", record_id
+    inspected = record.get("inspected", {})
+    if inspected.get("kind") == "outgoing_range" and inspected["base_oid"] != record.get("pinned_destination_oid", inspected["base_oid"]):
+        return "range_base_does_not_match_destination_pin", record_id
+
+    outcome = record["outcome"]
+    completed = status in {"promoted", "complete", "completed", "finalized", "merged", "succeeded"}
+    denies_effect = outcome in {"blocked", "refused", "refused_before_inspection"}
+    if (completed and denies_effect) or (status in {"blocked", "refused", "unsupported"} and not denies_effect):
+        return "result_status_conflicts_with_admission", record_id
+    effective_identity = inspected
+    if outcome == "recovered":
+        effective_identity = record["recovered"]
+        before_head = admission_identity_head(inspected)
+        if effective_identity == inspected or (before_head is not None and admission_identity_head(effective_identity) == before_head):
+            return "recovery_retains_inspected_identity", record_id
+        if effective_identity.get("kind") == "outgoing_range" and effective_identity["base_oid"] != inspected["base_oid"]:
+            return "recovered_range_changes_destination_pin", record_id
+    if completed:
+        expected_commit = admission_identity_head(effective_identity)
+        if kind == FINALIZATION_RECEIPT:
+            if expected_commit and result["commit_ref"] != f"oid:{expected_commit}":
+                return "result_commit_does_not_match_admission", record_id
+            commit = result["source_control_context"].get("head_commit_oid")
+        elif kind == PROMOTION_RECEIPT:
+            commit = result["source_control_context"].get("head_commit_oid")
+        else:
+            commit = result.get("result_commit_sha", result.get("commit_oid"))
+        expects_commit = kind in HANDOFF_RECEIPTS or "result_commit_sha" in result or "commit_oid" in result
+        if expected_commit and expects_commit and (commit or "").removeprefix("oid:") != expected_commit:
+            return "result_commit_does_not_match_admission", record_id
+    if record["decision"] == "reviewed_tracking_removal":
+        changes = record["tracking_removals"]
+        if len(changes) != len(record["carried_paths"]) or {change["path"] for change in changes} != set(record["carried_paths"]):
+            return "tracking_removal_paths_do_not_match_carried_paths", record_id
+        outgoing = inspected if inspected.get("kind") == "outgoing_range" else {
+            "kind": "outgoing_range", "base_oid": record.get("pinned_destination_oid"),
+            "head_oid": admission_identity_head(inspected),
+        }
+        for change in changes:
+            matches = [
+                removal for removal in removals
+                if removal["receipt_ref"] == record["consent_ref"]
+                and removal["path"] == change["path"]
+                and removal["prior_blob_oid"] == change["prior_blob_oid"]
+                and removal["target_ref"] == record["target_ref"]
+                and removal["outgoing_range"] == outgoing
+            ]
+            if len(matches) != 1:
+                return "tracking_removal_receipt_mismatch", record_id
+    return None, record_id
+
+
+def check_admission_fixtures(schema: dict[str, Any], fixtures: dict[str, Any], report: dict[str, Any]) -> None:
+    from jsonschema import Draft202012Validator
+
+    problems = report["problems"]
+    plans = ROOT / "Plans"
+    handoff = load_json(plans / "goal_handoff_contract_fixtures.json")["w096_handoff_receipts"]
+    handoff_values = {case["name"]: case for case in handoff}
+    handoff_validator = Draft202012Validator(load_json(plans / "plans_to_code_handoff.schema.json"))
+    boundaries = fixtures["admission_boundaries"]
+    records = fixtures["admission_records"]
+    negatives = fixtures["admission_negatives"]
+    removals = fixtures["reviewed_tracking_removal_receipts"]
+    boundary_map = {boundary["name"]: boundary for boundary in boundaries}
+    if len(boundary_map) != len(boundaries) or set(boundary_map) != EXPECTED_ADMISSION_BOUNDARIES:
+        problems.append("admission boundary inventory mismatch")
+    expected_handoff = {boundary["handoff_fixture"] for boundary in boundaries if boundary["kind"] in HANDOFF_RECEIPTS}
+    if len(handoff_values) != len(handoff) or set(handoff_values) != expected_handoff:
+        problems.append("W-096 handoff fixture inventory mismatch")
+    if {case["name"]: case["expect"] for case in negatives} != EXPECTED_ADMISSION_NEGATIVES or len(negatives) != len(EXPECTED_ADMISSION_NEGATIVES):
+        problems.append("admission negative inventory mismatch")
+    record_ids = {record["record_id"] for record in records}
+    if len(record_ids) != len(records):
+        problems.append("duplicate admission record id")
+    receipt_values: dict[str, Any] = {}
+    joined: list[str] = []
+    for name, boundary in boundary_map.items():
+        kind = boundary["kind"]
+        if kind in HANDOFF_RECEIPTS:
+            case = handoff_values[boundary["handoff_fixture"]]
+            result = case["value"]
+            envelope = {"schema_id": "pm.plans_to_code_handoff.v1", "artifact_kind": kind, "payload": result}
+            if case["definition"] != kind or not handoff_validator.is_valid(envelope):
+                problems.append(f"admission/{name}: invalid handoff receipt")
+        else:
+            result = boundary["value"]
+        receipt_values[name] = result
+        error, record_id = admission_join_error(schema, boundary, result, records, removals)
+        if error is not None:
+            problems.append(f"admission/{name}: {error}")
+        if record_id is not None:
+            joined.append(record_id)
+    if len(set(joined)) != len(joined) or set(joined) != record_ids:
+        problems.append("admission records must each bind to exactly one attempted fixture boundary")
+    for case in negatives:
+        name = case["boundary"]
+        record_patch = case.get("record") or {}
+        mutated_records = [
+            apply_case(record, record_patch) if record["record_id"] == name else record for record in records
+        ]
+        mutated_result = apply_case(receipt_values[name], case.get("receipt") or {})
+        error, _ = admission_join_error(schema, boundary_map[name], mutated_result, mutated_records, removals)
+        if error != case["expect"]:
+            problems.append(f"admission/{case['name']}: {error!r} != {case['expect']!r}")
+    report["counts"].update(admission_records=len(records), admission_boundaries=len(boundaries), admission_negatives=len(negatives))
+
+
 def run_checks() -> dict[str, Any]:
     report: dict[str, Any] = {"problems": [], "counts": {}}
     problems: list[str] = report["problems"]
@@ -560,7 +766,7 @@ def run_checks() -> dict[str, Any]:
     if ids != list(COMMANDS) or schema.get("x-git-adapter-commands") != list(COMMANDS):
         problems.append("schema command inventory differs from the eight SCS-024 commands")
     root_refs = {branch.get("$ref") for branch in schema.get("oneOf", [])}
-    for definition in ("git_command_request", STOP_TRACKING_PREVIEW, STOP_TRACKING_RESULT):
+    for definition in ("git_command_request", STOP_TRACKING_PREVIEW, STOP_TRACKING_RESULT, ADMISSION_RECORD):
         if f"#/$defs/{definition}" not in root_refs:
             problems.append(f"schema root does not admit {definition}")
 
@@ -708,6 +914,10 @@ def run_checks() -> dict[str, Any]:
 
     report["counts"]["request_commands"] = sorted(request_commands)
     report["counts"]["negative_commands"] = sorted(c for c in negative_commands if c)
+    try:
+        check_admission_fixtures(schema, fixtures, report)
+    except (ImportError, OSError, IndexError, ValueError, TypeError, KeyError) as exc:
+        problems.append(f"admission fixtures unreadable: {exc}")
     return report
 
 

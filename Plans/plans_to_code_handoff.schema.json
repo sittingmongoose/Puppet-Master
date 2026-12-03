@@ -3094,181 +3094,6 @@
         }
       }
     },
-    "managed_path_admission": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "pinned_destination_ref",
-        "managed_paths_inspected",
-        "carried_paths",
-        "decision",
-        "outcome",
-        "rule_ref"
-      ],
-      "properties": {
-        "pinned_destination_ref": {
-          "description": "Immutable pin for the destination, receiving ref, proposed PR base or verified new-ref baseline.",
-          "$ref": "#/$defs/ref"
-        },
-        "managed_paths_inspected": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/ref"
-          }
-        },
-        "carried_paths": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/ref"
-          }
-        },
-        "decision": {
-          "enum": [
-            "none_needed",
-            "leave_out",
-            "keep_as_own",
-            "unanswered"
-          ]
-        },
-        "outcome": {
-          "enum": [
-            "admitted",
-            "recovered",
-            "kept_as_own",
-            "blocked",
-            "refused"
-          ]
-        },
-        "rule_ref": {
-          "const": "Plans/WorktreeGitImprovement.md#W-096"
-        },
-        "candidate_commit_ref": {
-          "$ref": "#/$defs/ref"
-        },
-        "outgoing_range": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "base_ref",
-            "head_ref"
-          ],
-          "properties": {
-            "base_ref": {
-              "$ref": "#/$defs/ref"
-            },
-            "head_ref": {
-              "$ref": "#/$defs/ref"
-            }
-          }
-        },
-        "recovered_commit_ref": {
-          "$ref": "#/$defs/ref"
-        },
-        "recovered_range": {
-          "$ref": "#/$defs/managed_path_admission/properties/outgoing_range"
-        },
-        "consent_ref": {
-          "$ref": "#/$defs/ref"
-        },
-        "reason": {
-          "$ref": "#/$defs/ref"
-        }
-      },
-      "oneOf": [
-        {
-          "required": [
-            "candidate_commit_ref"
-          ]
-        },
-        {
-          "required": [
-            "outgoing_range"
-          ]
-        }
-      ],
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "decision": {
-                "const": "keep_as_own"
-              }
-            },
-            "required": [
-              "decision"
-            ]
-          },
-          "then": {
-            "required": [
-              "consent_ref"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "outcome": {
-                "enum": [
-                  "blocked",
-                  "refused"
-                ]
-              }
-            },
-            "required": [
-              "outcome"
-            ]
-          },
-          "then": {
-            "required": [
-              "reason"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "outcome": {
-                "const": "recovered"
-              }
-            },
-            "required": [
-              "outcome"
-            ]
-          },
-          "then": {
-            "if": {
-              "required": [
-                "candidate_commit_ref"
-              ]
-            },
-            "then": {
-              "required": [
-                "recovered_commit_ref"
-              ],
-              "properties": {
-                "recovered_range": false
-              }
-            },
-            "else": {
-              "required": [
-                "recovered_range"
-              ],
-              "properties": {
-                "recovered_commit_ref": false
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "recovered_commit_ref": false,
-              "recovered_range": false
-            }
-          }
-        }
-      ]
-    },
     "merge_or_promotion_receipt": {
       "type": "object",
       "additionalProperties": false,
@@ -3306,32 +3131,8 @@
         },
         "source_control_context": {
           "$ref": "#/$defs/source_control_context"
-        },
-        "managed_path_admission": {
-          "$ref": "#/$defs/managed_path_admission"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "promotion_type": {
-                "not": {
-                  "const": "not_applicable"
-                }
-              }
-            },
-            "required": [
-              "promotion_type"
-            ]
-          },
-          "then": {
-            "required": [
-              "managed_path_admission"
-            ]
-          }
-        }
-      ]
+      }
     },
     "source_control_finalization_receipt": {
       "type": "object",
@@ -3370,32 +3171,8 @@
         },
         "source_control_context": {
           "$ref": "#/$defs/source_control_context"
-        },
-        "managed_path_admission": {
-          "$ref": "#/$defs/managed_path_admission"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "final_status": {
-                "not": {
-                  "const": "skipped"
-                }
-              }
-            },
-            "required": [
-              "final_status"
-            ]
-          },
-          "then": {
-            "required": [
-              "managed_path_admission"
-            ]
-          }
-        }
-      ]
+      }
     },
     "executor_intake_report": {
       "type": "object",

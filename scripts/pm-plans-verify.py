@@ -2278,34 +2278,6 @@ def iter_schema_dicts(value: Any, path: str = "$") -> list[tuple[str, dict[str, 
 HANDOFF_MATRIX_ROW_IDS = [f"H-{index:03d}" for index in range(1, 18)]
 
 
-def managed_path_recovery_error(definition: str, receipt: dict[str, Any]) -> str | None:
-    admission = receipt.get("managed_path_admission", {})
-    if admission.get("outcome") != "recovered":
-        return None
-    if definition == "source_control_finalization_receipt":
-        candidate = admission.get("candidate_commit_ref")
-        recovered = admission.get("recovered_commit_ref")
-        if candidate is None or recovered is None:
-            return "recovered_finalization_requires_commit_identities"
-        if recovered.removeprefix("oid:") == candidate.removeprefix("oid:"):
-            return "recovery_retains_inspected_commit"
-        if receipt["commit_ref"] != recovered:
-            return "finalization_commit_does_not_match_recovered_commit"
-    elif definition == "merge_or_promotion_receipt":
-        outgoing_range = admission.get("outgoing_range")
-        recovered_range = admission.get("recovered_range")
-        if outgoing_range is None or recovered_range is None:
-            return "recovered_promotion_requires_range_identities"
-        inspected_head = outgoing_range["head_ref"].removeprefix("oid:")
-        recovered_head = recovered_range["head_ref"].removeprefix("oid:")
-        if recovered_head == inspected_head:
-            return "recovery_retains_inspected_range_head"
-        promoted_head = receipt["source_control_context"].get("head_commit_oid")
-        if promoted_head and promoted_head.removeprefix("oid:") != recovered_head:
-            return "promotion_head_does_not_match_recovered_range_head"
-    return None
-
-
 def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[str, Any]:
     schema_path = PLANS / "plans_to_code_handoff.schema.json"
     failures: list[dict[str, Any]] = []
@@ -3067,69 +3039,11 @@ def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[
         if item.get("allOf") == []:
             failures.append({"path": rel(schema_path), "error": "empty_allOf", "pointer": pointer})
 
-    receipt_fixture_path = PLANS / "goal_handoff_contract_fixtures.json"
-    receipt_fixture_count = 0
-    try:
-        from jsonschema import Draft202012Validator
-
-        cases = load_json(receipt_fixture_path)["managed_path_admission_cases"]
-        finalization = "source_control_finalization_receipt"
-        promotion = "merge_or_promotion_receipt"
-        expected_cases = {
-            "finalization_admitted": (finalization, True),
-            "promotion_admitted": (promotion, True),
-            "promotion_blocked": (promotion, True),
-            "finalization_recovered": (finalization, True),
-            "finalization_recovered_commits_carrying_candidate": (finalization, False),
-            "promotion_kept": (promotion, True),
-            "promotion_keep_without_consent": (promotion, False),
-            "finalization_skipped": (finalization, True),
-            "promotion_not_applicable": (promotion, True),
-        }
-        inventory = {case["name"]: (case["definition"], case["valid"]) for case in cases}
-        if inventory != expected_cases or len(cases) != len(expected_cases):
-            failures.append({"path": rel(receipt_fixture_path), "error": "managed_path_admission_fixture_inventory_mismatch"})
-        else:
-            validator = Draft202012Validator(schema)
-            for case in cases:
-                artifact = {
-                    "schema_id": "pm.plans_to_code_handoff.v1",
-                    "artifact_kind": case["definition"],
-                    "payload": case["value"],
-                }
-                errors = list(validator.iter_errors(artifact))
-                recovery_error = (
-                    managed_path_recovery_error(case["definition"], case["value"]) if not errors else None
-                )
-                expected_consent_error = (
-                    len(errors) == 1
-                    and list(errors[0].absolute_path) == ["payload", "managed_path_admission"]
-                    and errors[0].validator == "required"
-                    and errors[0].validator_value == ["consent_ref"]
-                )
-                if case["valid"]:
-                    verdict_matches = not errors and recovery_error is None
-                elif case["name"] == "promotion_keep_without_consent":
-                    verdict_matches = expected_consent_error
-                else:
-                    verdict_matches = not errors and recovery_error == "finalization_commit_does_not_match_recovered_commit"
-                if not verdict_matches:
-                    failures.append({
-                        "path": rel(receipt_fixture_path),
-                        "case": case["name"],
-                        "error": "managed_path_admission_fixture_verdict_mismatch",
-                        "detail": [error.message for error in errors] if errors else recovery_error,
-                    })
-                receipt_fixture_count += 1
-    except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:
-        failures.append({"path": rel(receipt_fixture_path), "error": "managed_path_admission_fixtures_unreadable", "detail": str(exc)})
-
     return report_status(
         "validate-plans-to-code-handoff-schema",
         failures,
         artifact_kinds_checked=len(kinds),
         discriminator_branches_checked=len(branch_map),
-        managed_path_admission_fixtures_checked=receipt_fixture_count,
     )
 
 

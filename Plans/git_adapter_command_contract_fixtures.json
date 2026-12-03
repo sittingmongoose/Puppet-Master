@@ -1919,5 +1919,939 @@
       "expect": "guarded",
       "expect_detail": "diverged_head_index_disk: .puppet-master/project/plan.md"
     }
+  ],
+  "admission_boundaries": [
+    {
+      "name": "finalization_admitted",
+      "boundary_kind": "finalization",
+      "kind": "source_control_finalization_receipt",
+      "handoff_fixture": "finalization_admitted"
+    },
+    {
+      "name": "promotion_admitted",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "promotion_admitted"
+    },
+    {
+      "name": "promotion_blocked",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "promotion_blocked"
+    },
+    {
+      "name": "finalization_recovered",
+      "boundary_kind": "finalization",
+      "kind": "source_control_finalization_receipt",
+      "handoff_fixture": "finalization_recovered"
+    },
+    {
+      "name": "promotion_kept",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "promotion_kept"
+    },
+    {
+      "name": "finalization_skipped",
+      "boundary_kind": "finalization",
+      "kind": "source_control_finalization_receipt",
+      "handoff_fixture": "finalization_skipped"
+    },
+    {
+      "name": "promotion_not_applicable",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "promotion_not_applicable"
+    },
+    {
+      "name": "branch_merge_recovered",
+      "boundary_kind": "project_worktree_merge",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "branch_merge_recovered"
+    },
+    {
+      "name": "promotion_range_recovered",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "promotion_range_recovered"
+    },
+    {
+      "name": "promotion_missing_credentials",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "merge_or_promotion_receipt",
+      "handoff_fixture": "promotion_missing_credentials"
+    },
+    {
+      "name": "standalone_push",
+      "boundary_kind": "push",
+      "kind": "GitRemotePublicationResultV2",
+      "value": {
+        "outcome": "succeeded",
+        "operation_id": "receipt:standalone_push"
+      }
+    },
+    {
+      "name": "standalone_push_blocked",
+      "boundary_kind": "push",
+      "kind": "GitRemotePublicationResultV2",
+      "value": {
+        "outcome": "blocked",
+        "operation_id": "receipt:standalone_push_blocked"
+      }
+    },
+    {
+      "name": "assistant_squash",
+      "boundary_kind": "assistant_squash",
+      "kind": "ChatWorktreeMergeResultV1",
+      "value": {
+        "merge_ref": "merge:assistant:squash",
+        "result_commit_sha": "2222222222222222222222222222222222222222",
+        "receipt_ref": "receipt:assistant_squash"
+      }
+    },
+    {
+      "name": "assistant_merge_commit",
+      "boundary_kind": "assistant_merge_commit",
+      "kind": "ChatWorktreeMergeResultV1",
+      "value": {
+        "merge_ref": "merge:assistant:merge",
+        "result_commit_sha": "2222222222222222222222222222222222222222",
+        "receipt_ref": "receipt:assistant_merge_commit"
+      }
+    },
+    {
+      "name": "assistant_rebase_ff",
+      "boundary_kind": "assistant_rebase_ff",
+      "kind": "ChatWorktreeMergeResultV1",
+      "value": {
+        "merge_ref": "merge:assistant:rebase",
+        "result_commit_sha": "2222222222222222222222222222222222222222",
+        "receipt_ref": "receipt:assistant_rebase_ff"
+      }
+    },
+    {
+      "name": "project_worktree_merge",
+      "boundary_kind": "project_worktree_merge",
+      "kind": "WorktreeMergeResultV1",
+      "value": {
+        "status": "succeeded",
+        "commit_oid": "2222222222222222222222222222222222222222",
+        "receipt_ref": "receipt:project_worktree_merge"
+      }
+    },
+    {
+      "name": "remote_sync",
+      "boundary_kind": "remote_sync",
+      "kind": "source_control_command_result_v2",
+      "value": {
+        "schema_id": "pm.source_control.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.source_control.remote.sync",
+        "operation_id": "receipt:remote_sync",
+        "status": "succeeded",
+        "owner_result_ref": "result:cmd.source_control.remote.sync",
+        "inspection": null,
+        "local_config_before_sha256": null,
+        "local_config_after_sha256": null,
+        "native_result_evidence": null,
+        "network_effect_performed": false,
+        "return_context_ref": "return:source-control:commit"
+      }
+    },
+    {
+      "name": "remote_publish",
+      "boundary_kind": "push",
+      "kind": "source_control_command_result_v2",
+      "value": {
+        "schema_id": "pm.source_control.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.source_control.remote.publish",
+        "operation_id": "receipt:remote_publish",
+        "status": "succeeded",
+        "owner_result_ref": "result:cmd.source_control.remote.publish",
+        "inspection": null,
+        "local_config_before_sha256": null,
+        "local_config_after_sha256": null,
+        "native_result_evidence": null,
+        "network_effect_performed": true,
+        "return_context_ref": "return:source-control:commit"
+      }
+    },
+    {
+      "name": "assistant_pr_auto_push",
+      "boundary_kind": "push",
+      "kind": "ChatWorktreePrResultV1",
+      "value": {
+        "status": "succeeded",
+        "receipt_ref": "receipt:assistant_pr_auto_push"
+      }
+    },
+    {
+      "name": "assistant_pr_create",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "ChatWorktreePrResultV1",
+      "value": {
+        "status": "succeeded",
+        "pr_ref": "pr:assistant:42",
+        "receipt_ref": "receipt:assistant_pr_create"
+      }
+    },
+    {
+      "name": "forge_review_create",
+      "boundary_kind": "pr_create_or_update",
+      "kind": "forge_command_result",
+      "value": {
+        "schema_id": "pm.forge.command_result.v2",
+        "schema_version": "2.0.0",
+        "command_id": "cmd.forge.review.create",
+        "outcome": "succeeded",
+        "owner_result_ref": "forge:pr:42",
+        "owner_result_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "owner_receipt_ref": "forge:receipt:42",
+        "verified_repository_ref": "repo:alpha",
+        "coverage": null,
+        "recovery_context_ref": null,
+        "return_context_ref": "return:forge:42",
+        "operation_id": "receipt:forge_review_create"
+      }
+    },
+    {
+      "name": "standalone_commit",
+      "boundary_kind": "pm_commit",
+      "kind": "git_commit_dispatch_receipt",
+      "value": {
+        "outcome": "succeeded",
+        "commit_oid": "2222222222222222222222222222222222222222",
+        "receipt_id": "receipt:standalone_commit"
+      }
+    },
+    {
+      "name": "reviewed_removal_commit",
+      "boundary_kind": "pm_commit",
+      "kind": "git_commit_dispatch_receipt",
+      "value": {
+        "outcome": "succeeded",
+        "commit_oid": "5555555555555555555555555555555555555555",
+        "receipt_id": "receipt:reviewed_removal_commit"
+      }
+    },
+    {
+      "name": "reviewed_removal_push",
+      "boundary_kind": "push",
+      "kind": "GitRemotePublicationResultV2",
+      "value": {
+        "outcome": "succeeded",
+        "operation_id": "receipt:reviewed_removal_push"
+      }
+    }
+  ],
+  "admission_records": [
+    {
+      "record_id": "finalization_admitted",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "finalization",
+      "boundary_result": {
+        "kind": "source_control_finalization_receipt",
+        "id": "receipt:finalization_admitted"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "promotion_admitted",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "merge_or_promotion_receipt",
+        "id": "receipt:promotion_admitted"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "promotion_blocked",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "merge_or_promotion_receipt",
+        "id": "receipt:promotion_blocked"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "unanswered",
+      "outcome": "blocked",
+      "reason": "carried_managed_path_requires_decision"
+    },
+    {
+      "record_id": "finalization_recovered",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "finalization",
+      "boundary_result": {
+        "kind": "source_control_finalization_receipt",
+        "id": "receipt:finalization_recovered"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "leave_out",
+      "outcome": "recovered",
+      "recovered": {
+        "kind": "candidate_commit",
+        "commit_oid": "3333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "record_id": "promotion_kept",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "merge_or_promotion_receipt",
+        "id": "receipt:promotion_kept"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "keep_as_own",
+      "outcome": "kept_as_own",
+      "consent_ref": "consent:keep-own:package:1"
+    },
+    {
+      "record_id": "branch_merge_recovered",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "project_worktree_merge",
+      "boundary_result": {
+        "kind": "merge_or_promotion_receipt",
+        "id": "receipt:branch_merge_recovered"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "leave_out",
+      "outcome": "recovered",
+      "recovered": {
+        "kind": "candidate_commit",
+        "commit_oid": "3333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "record_id": "promotion_range_recovered",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "merge_or_promotion_receipt",
+        "id": "receipt:promotion_range_recovered"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "leave_out",
+      "outcome": "recovered",
+      "recovered": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "3333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "record_id": "promotion_missing_credentials",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "merge_or_promotion_receipt",
+        "id": "receipt:promotion_missing_credentials"
+      },
+      "target_ref": "refs/heads/main",
+      "managed_paths_inspected": [],
+      "carried_paths": [],
+      "decision": "unanswered",
+      "outcome": "refused_before_inspection",
+      "reason": "remote_auth_required"
+    },
+    {
+      "record_id": "standalone_push",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "push",
+      "boundary_result": {
+        "kind": "GitRemotePublicationResultV2",
+        "id": "receipt:standalone_push"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "standalone_push_blocked",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "push",
+      "boundary_result": {
+        "kind": "GitRemotePublicationResultV2",
+        "id": "receipt:standalone_push_blocked"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "unanswered",
+      "outcome": "blocked",
+      "reason": "carried_managed_path_requires_decision"
+    },
+    {
+      "record_id": "assistant_squash",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "assistant_squash",
+      "boundary_result": {
+        "kind": "ChatWorktreeMergeResultV1",
+        "id": "receipt:assistant_squash"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "keep_as_own",
+      "outcome": "kept_as_own",
+      "consent_ref": "consent:keep-own:squash"
+    },
+    {
+      "record_id": "assistant_merge_commit",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "assistant_merge_commit",
+      "boundary_result": {
+        "kind": "ChatWorktreeMergeResultV1",
+        "id": "receipt:assistant_merge_commit"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "assistant_rebase_ff",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "assistant_rebase_ff",
+      "boundary_result": {
+        "kind": "ChatWorktreeMergeResultV1",
+        "id": "receipt:assistant_rebase_ff"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "project_worktree_merge",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "project_worktree_merge",
+      "boundary_result": {
+        "kind": "WorktreeMergeResultV1",
+        "id": "receipt:project_worktree_merge"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "remote_sync",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "remote_sync",
+      "boundary_result": {
+        "kind": "source_control_command_result_v2",
+        "id": "receipt:remote_sync"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "remote_publish",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "push",
+      "boundary_result": {
+        "kind": "source_control_command_result_v2",
+        "id": "receipt:remote_publish"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "assistant_pr_auto_push",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "push",
+      "boundary_result": {
+        "kind": "ChatWorktreePrResultV1",
+        "id": "receipt:assistant_pr_auto_push"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "assistant_pr_create",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "ChatWorktreePrResultV1",
+        "id": "receipt:assistant_pr_create"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "forge_review_create",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pr_create_or_update",
+      "boundary_result": {
+        "kind": "forge_command_result",
+        "id": "receipt:forge_review_create"
+      },
+      "target_ref": "refs/heads/main",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "standalone_commit",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pm_commit",
+      "boundary_result": {
+        "kind": "git_commit_dispatch_receipt",
+        "id": "receipt:standalone_commit"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
+    },
+    {
+      "record_id": "reviewed_removal_commit",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "pm_commit",
+      "boundary_result": {
+        "kind": "git_commit_dispatch_receipt",
+        "id": "receipt:reviewed_removal_commit"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "candidate_commit",
+        "commit_oid": "5555555555555555555555555555555555555555"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "reviewed_tracking_removal",
+      "outcome": "tracking_removal_published",
+      "consent_ref": "receipt:stop-tracking:reviewed",
+      "tracking_removals": [
+        {
+          "path": ".puppet-master/project/plan.md",
+          "prior_blob_oid": "4444444444444444444444444444444444444444",
+          "change": "deleted"
+        }
+      ]
+    },
+    {
+      "record_id": "reviewed_removal_push",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "push",
+      "boundary_result": {
+        "kind": "GitRemotePublicationResultV2",
+        "id": "receipt:reviewed_removal_push"
+      },
+      "target_ref": "refs/heads/feature/package",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "5555555555555555555555555555555555555555"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "reviewed_tracking_removal",
+      "outcome": "tracking_removal_published",
+      "consent_ref": "receipt:stop-tracking:reviewed",
+      "tracking_removals": [
+        {
+          "path": ".puppet-master/project/plan.md",
+          "prior_blob_oid": "4444444444444444444444444444444444444444",
+          "change": "deleted"
+        }
+      ]
+    }
+  ],
+  "admission_negatives": [
+    {
+      "name": "missing_admission_record",
+      "boundary": "finalization_admitted",
+      "expect": "admission_ref_unresolved",
+      "receipt": {
+        "patch": {
+          "evidence_refs[0]": "pm.w096.admission/missing"
+        }
+      }
+    },
+    {
+      "name": "duplicate_admission_ref",
+      "boundary": "finalization_admitted",
+      "expect": "admission_ref_count",
+      "receipt": {
+        "patch": {
+          "evidence_refs": [
+            "pm.w096.admission/finalization_admitted",
+            "pm.w096.admission/finalization_admitted"
+          ]
+        }
+      }
+    },
+    {
+      "name": "bound_to_another_receipt",
+      "boundary": "finalization_admitted",
+      "expect": "admission_ref_bound_to_another_result",
+      "record": {
+        "patch": {
+          "boundary_result.id": "receipt:other"
+        }
+      }
+    },
+    {
+      "name": "promoted_with_blocked_record",
+      "boundary": "promotion_blocked",
+      "expect": "result_status_conflicts_with_admission",
+      "receipt": {
+        "patch": {
+          "status": "promoted"
+        }
+      }
+    },
+    {
+      "name": "admitted_with_carried_paths",
+      "boundary": "promotion_admitted",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "carried_paths": [
+            ".puppet-master/project/plan.md"
+          ]
+        }
+      }
+    },
+    {
+      "name": "kept_without_consent",
+      "boundary": "promotion_kept",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "remove": [
+          "consent_ref"
+        ]
+      }
+    },
+    {
+      "name": "kept_with_none_needed",
+      "boundary": "promotion_kept",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "decision": "none_needed"
+        },
+        "remove": [
+          "consent_ref"
+        ]
+      }
+    },
+    {
+      "name": "kept_with_unanswered",
+      "boundary": "promotion_kept",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "decision": "unanswered"
+        },
+        "remove": [
+          "consent_ref"
+        ]
+      }
+    },
+    {
+      "name": "recovered_finalization_commits_carrying_candidate",
+      "boundary": "finalization_recovered",
+      "expect": "result_commit_does_not_match_admission",
+      "receipt": {
+        "patch": {
+          "commit_ref": "oid:2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "recovery_retains_candidate",
+      "boundary": "finalization_recovered",
+      "expect": "recovery_retains_inspected_identity",
+      "record": {
+        "patch": {
+          "recovered.commit_oid": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "recovered_branch_merge_commits_carrying_candidate",
+      "boundary": "branch_merge_recovered",
+      "expect": "result_commit_does_not_match_admission",
+      "receipt": {
+        "patch": {
+          "source_control_context.head_commit_oid": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "recovered_promotion_empty_head",
+      "boundary": "promotion_range_recovered",
+      "expect": "result_commit_does_not_match_admission",
+      "receipt": {
+        "patch": {
+          "source_control_context.head_commit_oid": ""
+        }
+      }
+    },
+    {
+      "name": "opposite_recovery_decision",
+      "boundary": "promotion_range_recovered",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "decision": "none_needed"
+        }
+      }
+    },
+    {
+      "name": "removal_changes_blob",
+      "boundary": "reviewed_removal_push",
+      "expect": "invalid_admission_shape",
+      "record": {
+        "patch": {
+          "tracking_removals[0].change": "modified"
+        }
+      }
+    },
+    {
+      "name": "removal_wrong_prior_blob",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_mismatch",
+      "record": {
+        "patch": {
+          "tracking_removals[0].prior_blob_oid": "6666666666666666666666666666666666666666"
+        }
+      }
+    },
+    {
+      "name": "removal_wrong_range",
+      "boundary": "reviewed_removal_push",
+      "expect": "tracking_removal_receipt_mismatch",
+      "record": {
+        "patch": {
+          "inspected.head_oid": "6666666666666666666666666666666666666666"
+        }
+      }
+    }
+  ],
+  "reviewed_tracking_removal_receipts": [
+    {
+      "receipt_ref": "receipt:stop-tracking:reviewed",
+      "path": ".puppet-master/project/plan.md",
+      "prior_blob_oid": "4444444444444444444444444444444444444444",
+      "target_ref": "refs/heads/feature/package",
+      "outgoing_range": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "5555555555555555555555555555555555555555"
+      }
+    }
   ]
 }
