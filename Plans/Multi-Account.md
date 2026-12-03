@@ -23,7 +23,7 @@ These requirements are canonical live specification text for this owner document
 - **Scope:** Multi-account routing is shared provider-runtime behavior for every provider-using role, including assistant, interviewer, requirements builder, PRD builder, package/seam overseers, node workers, and overseer-spawned workers. It is not an Orchestrator-only feature.
 - **Provider/runtime scope:** Provider-touched `/web` work must map through the provider capability registry / adapter contract rather than a brittle provider-doc layout; shared runtime identity applies across Assistant, Interviewer, Requirements / PRD / document builders, package/seam workers, and `/governance/execution` actors while preserving their separate actor ontologies.
 - **Gemini scope:** Gemini Direct (`gemini`) remains the active direct API surface and is API-key-only. Gemini CLI (`gemini_cli`) is retired from active provider support and preserved only as stale/source-lineage vocabulary where compatibility or migration evidence requires the exact token. Antigravity CLI replaces Gemini CLI for the active CLI-wrapped Google-provider lane.
-- **Provider-entry count:** The current planning model is an open-ended Provider -> models catalog rather than a fixed count. Active entries include direct, CLI-runtime, and server-bridge routes such as Gemini Direct, Antigravity CLI, Cursor, Claude Code CLI, Codex/OpenAI, GitHub Copilot, OpenCode server, Kimi For Coding, MiniMax Coding Plan, Z.AI/Zhipu coding-plan routes, Alibaba/Qwen Coding Plan, and other disabled/unverified coding-plan families as evidence permits.
+- **Provider-entry count:** The current planning model is an open-ended Provider -> models catalog rather than a fixed count. Active entries include direct, CLI-runtime, and server-bridge routes such as Gemini Direct, Antigravity CLI, Cursor, Claude Code CLI, Codex/OpenAI, GitHub Copilot, OpenCode server, Kimi For Coding, MiniMax M Plan, Z.AI/Zhipu coding-plan routes, Alibaba/Qwen Coding Plan, and other disabled/unverified coding-plan families as evidence permits.
 
 ContractRef: ContractName:Plans/rewrite-tie-in-memo.md, ContractName:Plans/storage-plan.md, ContractName:Plans/usage-feature.md
 
@@ -151,7 +151,7 @@ Current-canon correction for this inventory: sections `3. Assessment` and `3.2/3
 
 ### 3.5 Current Puppet Master context
 
-- **Stack:** Rust + Slint target; the planning model uses an open-ended Provider -> models catalog with direct, CLI-runtime, and server-bridge routes. Gemini CLI is retired/source-lineage only; Antigravity CLI replaces it in active CLI-runtime coverage. Codex/OpenAI, GitHub Copilot, Cursor API/SDK routes, Kimi For Coding, MiniMax Coding Plan, and Z.AI/Zhipu coding-plan routes are direct-provider/account-profile entries where verified. CLI-only text in this section is stale compatibility lineage unless reasserted by a later PlanUnit. **PlatformConfig** and `platform_specs.rs` are legacy vocabulary and must not be treated as the final account/provider registry.
+- **Stack:** Rust + Slint target; the planning model uses an open-ended Provider -> models catalog with direct, CLI-runtime, and server-bridge routes. Gemini CLI is retired/source-lineage only; Antigravity CLI replaces it in active CLI-runtime coverage. Codex/OpenAI, GitHub Copilot, Cursor API/SDK routes, Kimi For Coding, MiniMax M Plan, and Z.AI/Zhipu coding-plan routes are direct-provider/account-profile entries where verified. CLI-only text in this section is stale compatibility lineage unless reasserted by a later PlanUnit. **PlatformConfig** and `platform_specs.rs` are legacy vocabulary and must not be treated as the final account/provider registry.
 - **Future:** When native auth for Codex, Copilot, Gemini lands, use OpenCode PR #11832 store + rotating-fetch + per-request context as the blueprint for in-process tokens and HTTP.
 
 ---
@@ -247,7 +247,7 @@ Rules:
 - `provider_identity` is descriptive provider-native metadata only.
 - secrets remain outside config/state stores; actual `/tokens/keys` remain only in OS credential storage.
 - separate auth families that change quota semantics remain separate account rows.
-- the canonical account-registration shape is `{ account_id: ulid, provider_id, display_name, auth_method, credential_ref, created_at, last_used_at, status }`; additive runtime/health fields may extend this shape without replacing the canonical keys.
+- the canonical account-registration shape is `{ account_id: ulid, provider_id, label, auth_surface, credential_ref, created_at, last_used_at, status }`; additive runtime/health fields may extend this shape without replacing the canonical keys.
 - `status` is the user-facing lifecycle summary and closes to `active | expired | revoked | error`.
 
 Field definitions:
@@ -262,14 +262,14 @@ Field definitions:
   - `env:OPENAI_API_KEY`
   - `file:~/.config/pm/credentials/antigravity_cli.json`
   - `cli:antigravity/default`
-- `auth_surface` is the enum describing where/how the credential is consumed at runtime.
-- `auth_surface` values are:
+- `credential_attachment` is the enum describing where/how the credential is consumed at runtime; `auth_surface` keeps the locked `oauth | api_key` auth-family meaning from the schema minimum above.
+- `credential_attachment` values are:
   - `header_bearer` for `Authorization: Bearer <token>`
   - `header_api_key` for provider-specific API-key headers such as `x-api-key`
   - `query_param` for API key in query string; this path is deprecated and PM should warn before use
   - `cli_managed` when the CLI runtime performs auth internally and PM delegates execution
   - `oauth_token` for OAuth2 access tokens attached through the `Authorization` header
-- each provider definition MUST specify its supported `auth_surface` values so the HTTP client knows how to attach credentials and so account validation can reject incompatible pairings early.
+- each provider definition MUST specify its supported `credential_attachment` values so the HTTP client knows how to attach credentials and so account validation can reject incompatible pairings early.
 
 Examples:
 - Codex `ChatGPT` and Codex `API key` rows are separate account rows.
@@ -448,8 +448,8 @@ Provider rules:
 - PM-owned provider account roots are keyed by `provider_entry_id`. Linux account data uses `$XDG_DATA_HOME/puppet-master/providers/<provider_entry_id>/`; macOS account data uses `~/Library/Application Support/Puppet Master/providers/<provider_entry_id>/`. Windows account data uses `%APPDATA%\\Puppet Master\\providers\\<provider_entry_id>\\`; the family root may also be displayed as `%APPDATA%\\Puppet Master\\providers\\`. The portable path family is `/puppet-master/providers/`, with `/Puppet` and `/providers/` path segments treated as exact platform spelling, not semantic provider-family labels. PM MUST keep account-isolation path ownership concrete for Linux/macOS/Windows and must not hand-wave filesystem ownership for CLI-backed providers.
 - Each selectable account-like unit gets a stable PM-owned child root under that provider base: direct-account-like roots use `.../accounts/<account_id>/` and the `/accounts/<account_id>/` path family, while CLI account roots use `.../accounts/<account_id>/root/`, with `/root/` as the runnable CLI home segment under `/accounts/`.
 - Retired Gemini CLI root/provisioning evidence (`GEMINI_CLI_HOME`, `fresh-home`, `fresh-profile`, `/.gemini/settings.json`, `oauth_creds.json`, `state.json`, `installation_id`, and `projects.json`) is compatibility/source-lineage only. PM must not create active Gemini CLI account roots or import Gemini CLI auth. Antigravity CLI account/profile roots are owned by the `agy` setup contract and must not reuse `GEMINI_CLI_HOME`.
-- Gemini auth states are richer than a binary logged-in flag. `oauth_logged_out`, `oauth_logged_in`, `oauth_needs_project_context`, `oauth_needs_configuration`, and `api_key_configured` are distinct setup/readiness states. `oauth_needs_configuration` may be account-scoped when the selected account lacks project, billing, trust, or credential context; provider-scoped setup state is allowed only when every account under that provider entry shares the same missing configuration.
-- Gemini OAuth project-context handling is tier-aware. Free-tier onboarding can proceed without a configured Google Cloud project id when the provider-managed project path is valid; non-free tiers can require an explicit configured Google Cloud project id before the account reaches `Ready`. `validation_required` is surfaced before onboarding continues when PM cannot prove the selected project/account context; provider-facing `validation-required` wording maps to that canonical state. A configured project id takes precedence over any previously persisted `managed-project` id from provider-native state.
+- Gemini auth states follow the route and are richer than a binary logged-in flag. Gemini Direct rows are API-key-only (the rule below), so `api_key_configured` is the state they reach; `oauth_logged_out`, `oauth_logged_in`, `oauth_needs_project_context`, and `oauth_needs_configuration` are reachable only where a Google OAuth surface is verified (the Antigravity CLI lane; `Plans/CLI_Bridged_Providers.md` CBP-020 and MA-062). `oauth_needs_configuration` may be account-scoped when the selected account lacks project, billing, trust, or credential context; provider-scoped setup state is allowed only when every account under that provider entry shares the same missing configuration.
+- Google OAuth project-context handling is tier-aware on any route that verifies a Google OAuth surface. Free-tier onboarding can proceed without a configured Google Cloud project id when the provider-managed project path is valid; non-free tiers can require an explicit configured Google Cloud project id before the account reaches `Ready`. `validation_required` is surfaced before onboarding continues when PM cannot prove the selected project/account context; provider-facing `validation-required` wording maps to that canonical state. A configured project id takes precedence over any previously persisted `managed-project` id from provider-native state. A Gemini Direct API-key row takes no project-context step.
 - Gemini Direct remains API-key-only. Active Google-owned CLI-runtime setup is Antigravity CLI and may expose Google OAuth/system-keyring, ADC, or local profile-root paths only where verified. Gemini CLI OAuth, API-key, and Vertex/Google credential families are retired/source-lineage only and must not appear as active setup rows.
 - Claude Code account roots isolate generated `settings.json`, `projects/`, `plans/`, `plugins/blocklist.json`, and `mcp-needs-auth-cache.json`. These are account-local provider artifacts unless a later owner contract explicitly promotes one of them into a PM-managed overlay. PM treats generated `projects/`, `plans/`, `settings.json`, plugin state, and stats caches as account-local runtime state by default.
 - Cursor Agent state isolation is tied to PM-owned `HOME` and `XDG_*` / `XDG_` roots, not the narrow `CURSOR_USER_DATA_DIR` knob by itself; home `/XDG` isolation must be treated as the runnable account boundary until an owner contract proves a narrower Cursor-specific root is sufficient.
@@ -477,7 +477,7 @@ Provider rules:
 - `GitHub Copilot Advanced` is the provider-native instruction/agent surface for Copilot-specific configuration; it sits beside shared instruction panes and keeps `/agent` controls provider-native without absorbing GitHub API or Git transport identity.
 - In Agent-Config, `GitHub Copilot Advanced` has managed target groups: `Repository Instructions` maps to `.github/copilot-instructions.md` / `/copilot-instructions.md` / `github/copilot-instructions.md`; `Path Instructions` maps to `.github/instructions/*.instructions.md` / `github/instructions/*.instructions.md`; and `Custom Agents` maps to `.github/agents/*.agent.md`. Each advanced target group carries its own `PM Controlled` / `Manual Override` state, drift state, last sync, and repair actions.
 - Codex and GitHub Copilot provider config projections are `native_projected` when PM writes provider-native instruction/config artifacts; failure-behavior must be explicit, including whether PM blocks launch, falls back to bundled/shared PM instructions, or reports a projection repair action.
-- OpenCode skills and MCP behavior sit above the provider list exposed by OpenCode; for Codex, GitHub Copilot, MiniMax Coding Plan, Z.AI Coding Plan, Alibaba-family providers, and other direct-provider entries, PM should not invent provider-specific skill plumbing inside the OpenCode server profile, because provider differences belong in auth, `/model/runtime`, and capability transforms rather than replacing PM-native skill delivery.
+- OpenCode skills and MCP behavior sit above the provider list exposed by OpenCode; for Codex, GitHub Copilot, MiniMax M Plan, Z.AI Coding Plan, Alibaba-family providers, and other direct-provider entries, PM should not invent provider-specific skill plumbing inside the OpenCode server profile, because provider differences belong in auth, `/model/runtime`, and capability transforms rather than replacing PM-native skill delivery.
 - OpenCode account/cooldown evidence is per-account when exposed; a `429` or equivalent provider refusal sets `rateLimitedUntil` on that account/server-profile candidate before failover, without converting OpenCode into a direct-provider account store.
 - OpenCode-normalized pressure signals must retain whether the block was `OpenCode-observed` or `upstream-authoritative`; PM may use either as evidence, but the source authority stays visible in pressure and recovery records.
 - Across all CLI-backed providers, `auth_state`, `history`, `mcp_oauth_tokens`, `extensions runtime state`, `project registry`, `temp chats`, `workspace_trust`, `runtime_cache`, `cooldown_residue`, and `telemetry_state` are denied from sharing by default. PM-managed overlays may be projected separately, but account-bearing state and residue from one profile must not leak into another account's runnable profile.
@@ -647,7 +647,7 @@ Registration rules:
 - `Switching to ChatGPT-backed access may require signing out first`: switching a Codex account from API-key-backed use to subscription-backed ChatGPT use may require `codex logout` and rerunning Codex to re-enter the ChatGPT-backed path.
 - The baseline GUI account-add flow exposes the provider-by-provider availability matrix for setup methods that are actually available: `Fresh Login`, `Import Existing Auth`, and `Environment/API-Key Setup`. MVP implementations may hide unavailable methods per provider, but they MUST keep the baseline GUI/state transitions deterministic and provider-specific rather than collapsing every provider into one generic setup path.
 - Provider-specific setup availability must remain explicit for root-backed providers: Cursor, Claude Code, Codex, and Gemini may expose both `Fresh Login` and `Import Existing Auth`; `Import Existing Auth` seeds only narrow `auth-bearing` state into the PM-owned root and is a first-class setup mode when the provider probe proves it works.
-- Direct coding-plan provider entries use provider-specific setup rows: `Alibaba Coding Plan`, `MiniMax Coding Plan`, and `Z.AI Coding Plan` each expose `Use API Key` as their baseline setup mode. `MiniMax` and `Z.AI` product labels remain visible where a coding-plan entry resolves vendor identity, not collapsed into a generic OpenAI-compatible bucket.
+- Direct coding-plan provider entries use provider-specific setup rows: `Alibaba Coding Plan`, `MiniMax M Plan`, and `Z.AI Coding Plan` each expose `Use API Key` as their baseline setup mode; `MiniMax Coding Plan` is the former-name/search alias of `MiniMax M Plan` (DL-259). `MiniMax` and `Z.AI` product labels remain visible where a coding-plan entry resolves vendor identity, not collapsed into a generic OpenAI-compatible bucket.
 - Common remediation actions are `Retry Sign-In`, `Edit Auth Settings`, `Repair Home`, and `Revalidate`; provider setup surfaces expose only the actions valid for the selected provider entry and account state.
 - Claude Code CLI remediation actions include `Retry Login`, `Switch Login Method`, `Repair Config`, and `Revalidate` after auth validation records the effective account class (`subscriber` versus `api/org-backed`, with `/org-backed` as the display alias for organization-backed API usage).
 - Codex and billing/entitlement recovery surfaces include `Retry Sign-In`, `Edit API Key`, `Repair MCP/Rules`, `Refresh Entitlements`, `Revalidate`, and `Disable` where applicable; providers that do not expose API-key, rules/MCP repair, entitlement refresh, or disable paths must hide the invalid actions rather than generalizing them.
@@ -1401,7 +1401,7 @@ canonical_text: >-
   Copilot, and Cursor, plus resolved gaps for Gemini usage, Copilot usage, Cursor config isolation, Codex multi-account,
   and Rust idioms. Current canon must not revive stale CLI-centric assumptions for Codex or GitHub Copilot; Codex and
   GitHub Copilot are direct providers, Cursor isolation uses runnable cursor-agent account boundaries under PM-owned
-  HOME/XDG roots, and Gemini quota project-context can affect effective quota identity.
+  HOME/XDG roots, and verified Google OAuth project context on the Antigravity CLI route can affect effective quota identity. Gemini Direct uses API keys with no project-context step.
 gui_related: false
 gui_classification_reason: The unit covers provider capability inventory and stale-canon correction rather than GUI presentation.
 split_recommended: false
@@ -1413,7 +1413,7 @@ acceptance_criteria:
 - Provider capability and gap tables remain traceable.
 - Stale CLI-centric assumptions for Codex and GitHub Copilot are not revived.
 - Cursor account isolation remains tied to PM-owned HOME/XDG roots.
-- Gemini quota project-context remains part of effective quota identity.
+- Verified Google OAuth project context on the Antigravity CLI route can affect effective quota identity. Gemini Direct API-key setup skips project-context resolution.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -1695,10 +1695,10 @@ status: accepted
 owner_doc: Plans/Multi-Account.md
 canonical_text: >-
   credential_ref is a non-secret pointer to credential storage, formatted as credential_store:key_path, with supported
-  stores os_keychain, env, file, and cli. auth_surface describes credential consumption through header_bearer,
-  header_api_key, deprecated query_param, cli_managed, or oauth_token. Each provider definition specifies supported
-  auth_surface values so the HTTP client can attach credentials correctly and account validation rejects incompatible
-  pairings early. DL-259, Jared 2026-10-31: D6 A: the human signs in on the initiating active device while the
+  stores os_keychain, env, file, and cli. auth_surface identifies the oauth or api_key family. credential_attachment describes
+  consumption through header_bearer, header_api_key, deprecated query_param, cli_managed, or oauth_token.
+  Each provider definition declares the supported credential attachments and compatible auth surfaces so the HTTP
+  client attaches credentials correctly and account validation rejects incompatible pairings early. DL-259, Jared 2026-10-31: D6 A: the human signs in on the initiating active device while the
   AI/tool runs on the selected execution host. Official tool sign-ins and private account roots stay with that
   tool on that host; direct API keys are held by Puppet Master’s secure credential store on that host. Onboarding,
   Settings, model selection and Usage share stable account/profile/host/environment references, never provider-name
@@ -1719,7 +1719,7 @@ acceptance_criteria:
 - credential_ref remains a pointer and never the secret itself.
 - Supported credential_ref stores remain auditable.
 - query_param remains deprecated and warns before use.
-- Provider definitions validate supported auth_surface values early.
+- Provider definitions validate the oauth or api_key auth_surface and its supported credential_attachment pairing early.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - 'DL-259, Jared 2026-10-31: D6 A: the human signs in on the initiating active device while the AI/tool runs on the selected
   execution host. Official tool sign-ins and private account roots stay with that tool on that host; direct API keys
@@ -2512,9 +2512,10 @@ plan_unit_id: MA-026
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Multi-Account.md
-canonical_text: Gemini auth states are richer than a binary logged-in flag. OAuth, API-key, and Vertex/Google credential
-  families remain distinct auth, billing, quota, project-context, capability, and readiness planes, with requested/effective
-  storage vocabulary preserving auth, capability, billing/quota plane, project context, and usage source.
+canonical_text: Gemini auth states follow the route and are richer than a binary logged-in flag. Gemini Direct's API-key
+  state stays distinct from the Google OAuth, Vertex/Google credential and live project-context planes of the Antigravity
+  CLI lane, with requested/effective storage vocabulary preserving auth, capability, billing/quota plane, project context,
+  and usage source.
 gui_related: true
 gui_classification_reason: The unit includes Gemini setup/readiness states and user-visible validation behavior.
 split_recommended: false
@@ -2523,7 +2524,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Covered source spans remain losslessly available for exact-text audit.
-- Gemini OAuth, API-key, and Vertex/Google credential families remain distinct.
+- Gemini Direct's API-key state stays distinct from the Google OAuth and Vertex/Google credential planes of the routes that verify them.
 - validation_required is surfaced before onboarding when project/account context cannot be proven.
 - configured project id outranks persisted managed-project id.
 - Credentials stay out of redb and seglog.
@@ -2556,7 +2557,7 @@ preserved_exact_tokens:
 - /capability
 - billing/quota plane
 negative_constraints:
-- Gemini OAuth and API-key paths are not interchangeable labels over one key-centric bucket.
+- Gemini Direct's API-key state and a verified Google OAuth surface are not interchangeable labels over one key-centric bucket.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:
@@ -5625,9 +5626,10 @@ owner_doc: Plans/Multi-Account.md
 canonical_text: >-
   Auto-switch between accounts is set per provider. ai.accounts.multi-account-switching, ai.accounts.hard-switch-level,
   ai.accounts.soft-warning-level and ai.accounts.cooldown-policy each carry a provider scope in addition to their
-  existing scopes, ai.accounts.cooldown-policy also carries the Everywhere, Computer and Project levels, and every
-  threshold resolves through one scope ladder, Default, Everywhere, Computer, optional Project, provider, account,
-  over the scopes its row has, the most specific scope with a set value winning; a provider without its own value
+  existing scopes; every one of the four carries the Everywhere, Computer and Project levels, and ai.accounts.cooldown-policy
+  gains them now because it was set per account only; every threshold resolves through one scope ladder, Default,
+  Everywhere, Computer, optional Project, provider, account, over the scopes its row has, the most specific scope with a
+  set value winning; a provider without its own value
   follows the resolved shared value (the Project own value where set, otherwise Computer, Everywhere, then Default),
   never the inventory default, and an account without its own value follows its provider's resolved value. An
   account's own switch level is ai.accounts.hard-switch-level at scope account (owner decision 2026-10-10, DL-174);

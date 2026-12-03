@@ -252,7 +252,6 @@
             "cmd.chat.open_thread",
             "cmd.chat.open_thread_context_details",
             "cmd.chat.pin",
-            "cmd.chat.plan_thoroughness",
             "cmd.chat.platform",
             "cmd.chat.queue.remove",
             "cmd.chat.rename",
@@ -2723,8 +2722,8 @@
           "items": {
             "$ref": "https://puppetmaster.local/schemas/projects_refresh_command_bindings/1.0.0/projects_refresh_command_bindings.schema.json#/$defs/CommandBinding"
           },
-          "minItems": 493,
-          "maxItems": 493,
+          "minItems": 492,
+          "maxItems": 492,
           "uniqueItems": true
         },
         "implementation_status": {

@@ -876,7 +876,7 @@ Use this as the **single, implementation-ready checklist** an agent can follow. 
 
 - [ ] Implement server registry: id, extensions, root finder, spawn; load config (disabled, command, extensions, env, initialization). Include all built-in servers from §3.2 (OpenCode table plus slint-lsp). ESLint §3.3, slint-lsp §3.3.1; root discovery per server.
 - [ ] Implement document sync: didOpen, didChange (debounced, default 100 ms), didClose, didSave; track document version per buffer; prefer incremental sync when server supports.
-- [ ] Subscribe to textDocument/publishDiagnostics; map to editor underlines and gutter markers; add Problems panel in bottom panel (FinalGUISpec §7.20): table with file, line, message, severity, source; click opens file at line.
+- [ ] Subscribe to textDocument/publishDiagnostics; map to editor underlines and gutter markers; add the Problems tab kind (FinalGUISpec §7.20; amended 2026-10-09, DL-180: a panel tab kind that opens in any panel, with no bottom runtime zone): table with file, line, message, severity, source; click opens file at line.
 - [ ] Implement textDocument/hover; show tooltip at cursor (timeout and cancel on navigate/edit).
 - [ ] Implement textDocument/completion on trigger; render inline list; apply on select; optional completionItem/resolve.
 - [ ] Show LSP status in status bar (e.g. "rust-analyzer: Ready", "Initializing...", "Error: ..."). FinalGUISpec §8.1 StatusBar.

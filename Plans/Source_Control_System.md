@@ -2203,14 +2203,14 @@ plan_unit_id: SCS-1250
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.backend.detected@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.backend.detected@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-004, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.backend.detected;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.backend_detected.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current membership is PRESENT. DL-649 appended this family as event-family-source-control-backend-detected revision 1.0.0 in registry revision 2026-11-15.130 (176 families), canonical row SHA-256 bfa805903ba7ad5244e85bc1573687425d6a9da5fc71042b8813e696187c7616, scope project_only, payload pm.source_control_event.backend_detected.payload.v1 at Plans/source_control_event_contracts.schema.json#/$defs/backend_detected_payload, retention RP-TELEMETRY-90D@1.0.0, admission record reports/event-authority-20260911/admission-records/source_control.backend.detected.json;
+  Registration grants no alias, sibling admission, app edition, current writer authorization or further append. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -2311,7 +2311,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-649. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2349,14 +2352,15 @@ plan_unit_id: SCS-1251
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.backend.selected@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.backend.selected@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-004, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.backend.selected;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.backend_selected.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.backend_selected.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -2457,7 +2461,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-650. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2495,14 +2502,15 @@ plan_unit_id: SCS-1252
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.checkpoint.created@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.checkpoint.created@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-008, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.checkpoint.created;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.checkpoint_created.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.checkpoint_created.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -2603,7 +2611,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-651. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2641,14 +2652,15 @@ plan_unit_id: SCS-1253
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.checkpoint.restored@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.checkpoint.restored@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-008, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.checkpoint.restored;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.checkpoint_restored.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.checkpoint_restored.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -2751,7 +2763,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-652. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2789,15 +2804,16 @@ plan_unit_id: SCS-1254
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.remote.fetch_completed@1.0.0, prepared without
-  admission under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
+canonical_text: 'Newly authored owner contract for source_control.remote.fetch_completed@1.0.0, prepared in phase 1 without admission
+  under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
   and Contracts_V0.md#EventRecord. Search and negative evidence: reports/event-authority-20261105/W3B-search.json
   entry source_control.remote.fetch_completed; no existing exact closed event, producer/identity/consumer/checkpoint
   or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.remote_fetch_completed.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.remote_fetch_completed.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -2899,7 +2915,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-653. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -2937,14 +2956,15 @@ plan_unit_id: SCS-1255
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.remote.fetch_started@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.remote.fetch_started@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.remote.fetch_started;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.remote_fetch_started.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.remote_fetch_started.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3045,7 +3065,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-654. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3083,15 +3106,16 @@ plan_unit_id: SCS-1256
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.remote.publish_completed@1.0.0, prepared without
-  admission under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
+canonical_text: 'Newly authored owner contract for source_control.remote.publish_completed@1.0.0, prepared in phase 1 without admission
+  under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
   and Contracts_V0.md#EventRecord. Search and negative evidence: reports/event-authority-20261105/W3B-search.json
   entry source_control.remote.publish_completed; no existing exact closed event, producer/identity/consumer/checkpoint
   or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.remote_publish_completed.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.remote_publish_completed.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3195,7 +3219,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-655. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3233,15 +3260,16 @@ plan_unit_id: SCS-1257
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.remote.publish_started@1.0.0, prepared without
-  admission under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
+canonical_text: 'Newly authored owner contract for source_control.remote.publish_started@1.0.0, prepared in phase 1 without admission
+  under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
   and Contracts_V0.md#EventRecord. Search and negative evidence: reports/event-authority-20261105/W3B-search.json
   entry source_control.remote.publish_started; no existing exact closed event, producer/identity/consumer/checkpoint
   or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.remote_publish_started.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.remote_publish_started.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3344,7 +3372,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-656. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3382,15 +3413,16 @@ plan_unit_id: SCS-1258
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.remote.sync_completed@1.0.0, prepared without
-  admission under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
+canonical_text: 'Newly authored owner contract for source_control.remote.sync_completed@1.0.0, prepared in phase 1 without admission
+  under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority
   and Contracts_V0.md#EventRecord. Search and negative evidence: reports/event-authority-20261105/W3B-search.json
   entry source_control.remote.sync_completed; no existing exact closed event, producer/identity/consumer/checkpoint
   or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.remote_sync_completed.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.remote_sync_completed.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3498,7 +3530,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-657. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3536,14 +3571,15 @@ plan_unit_id: SCS-1259
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.remote.sync_started@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.remote.sync_started@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-015 / SCS-016 / SCS-025, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.remote.sync_started;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.remote_sync_started.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.remote_sync_started.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3650,7 +3686,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-658. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3688,14 +3727,15 @@ plan_unit_id: SCS-1260
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.repository.bound@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.repository.bound@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-002, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.repository.bound;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.repository_bound.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.repository_bound.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3796,7 +3836,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-659. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3834,14 +3877,15 @@ plan_unit_id: SCS-1261
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.repository.unbound@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.repository.unbound@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-010, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.repository.unbound;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.repository_unbound.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.repository_unbound.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -3942,7 +3986,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-660. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -3980,14 +4027,15 @@ plan_unit_id: SCS-1262
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.status.refreshed@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.status.refreshed@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-003, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.status.refreshed;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.status_refreshed.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.status_refreshed.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4087,7 +4135,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-661. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -4125,14 +4176,15 @@ plan_unit_id: SCS-1263
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.workspace.created@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.workspace.created@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-008, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.workspace.created;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.workspace_created.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.workspace_created.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4232,7 +4284,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-662. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -4270,14 +4325,15 @@ plan_unit_id: SCS-1264
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.workspace.opened@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.workspace.opened@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-010, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.workspace.opened;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.workspace_opened.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.workspace_opened.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4377,7 +4433,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-663. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -4415,14 +4474,15 @@ plan_unit_id: SCS-1265
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.workspace.removed@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.workspace.removed@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-008, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.workspace.removed;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.workspace_removed.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.workspace_removed.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4522,7 +4582,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-664. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -4560,14 +4623,15 @@ plan_unit_id: SCS-1266
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.workspace.switched@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.workspace.switched@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-009, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.workspace.switched;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.workspace_switched.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.workspace_switched.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4668,7 +4732,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-665. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -4706,14 +4773,15 @@ plan_unit_id: SCS-1267
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.writer_lease.granted@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.writer_lease.granted@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-003, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.writer_lease.granted;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.writer_lease_granted.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.writer_lease_granted.payload.v1@1.0.0. Registration grants no
+  alias, sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4814,7 +4882,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-666. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:
@@ -4852,14 +4923,15 @@ plan_unit_id: SCS-1268
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Source_Control_System.md
-canonical_text: 'Newly authored owner contract for source_control.writer_lease.lost@1.0.0, prepared without admission
+canonical_text: 'Newly authored owner contract for source_control.writer_lease.lost@1.0.0, prepared in phase 1 without admission
   under deck-2 item 9.a A. Reuse SCS-003, SCS-002/003 native command/lease authority and Contracts_V0.md#EventRecord.
   Search and negative evidence: reports/event-authority-20261105/W3B-search.json entry source_control.writer_lease.lost;
   no existing exact closed event, producer/identity/consumer/checkpoint or withdrawal binding was found.
 
 
-  C1 membership/version: ABSENT. The proposed scope is project_only and payload pm.source_control_event.writer_lease_lost.payload.v1@1.0.0;
-  no alias, sibling admission, app edition or current append is authorized. Backend pre-repository commands use
+  C1 membership/version: the phase-1 record had ABSENT membership. Current registered scope and payload:
+  project_only and payload pm.source_control_event.writer_lease_lost.payload.v1@1.0.0. Registration grants no alias,
+  sibling admission, app edition or current writer authorization. Backend pre-repository commands use
   their actual command Project lineage and exact Host/Environment, without a fabricated repo/workspace or writer
   lease. SCS-025 null-Project repository.inspect remains a separate receipt-only action.
 
@@ -4960,7 +5032,10 @@ depends_on:
 - SCS-003
 unblocks: []
 acceptance_criteria:
-- This exact family remains prepared without admission.
+- Phase 1 prepared this exact family without admission. The exact 1.0.0 Project edition is registered in
+  Plans/event_family_registry.json under Plans/Decision_Log.md#DL-667. Return missing_event_registration only if the
+  exact family or Project source edition is missing. If required producer adoption or native writer enablement is
+  unavailable, keep the operation receipt separate and emit no EventRecord.
 - Every named identity, original source, receipt and read-token join is checked; no replay effect.
 - Pending retention or phase-2 oracles cannot be represented as DEPTH_PASS.
 validation_surfaces:

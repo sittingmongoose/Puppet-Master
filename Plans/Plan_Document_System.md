@@ -12,7 +12,7 @@ ContractRef: ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Plan
 
 ## 1. Profiles And Standard Document Shape
 
-Plan docs use one of two profile families.
+Plan docs use one of two profile families, and Plan Document System additionally owns the Scoped Assistant Deep Plan PlanUnit Profile (section 4, PDS-021) for scoped Assistant Plan units, which are not Plan docs.
 
 ### 1.1 Legacy Converted Plan Profile
 
@@ -460,7 +460,7 @@ plan_unit_id: PDS-011
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Plan_Document_System.md
-canonical_text: Plan_Document_System.md defines two Plan document profiles. Legacy Converted Plan Profile docs may preserve historical migrated layout when PlanUnits, indexes, and coverage are valid. New Plan Authoring Profile docs are newly created Plans/*.md owner docs and must use the standard base layout unless explicitly exempted.
+canonical_text: Plan_Document_System.md defines two Plan document profiles and a third PlanUnit profile that is not a Plan doc profile, the Scoped Assistant Deep Plan PlanUnit Profile (section 4, PDS-021). Legacy Converted Plan Profile docs may preserve historical migrated layout when PlanUnits, indexes, and coverage are valid. New Plan Authoring Profile docs are newly created Plans/*.md owner docs and must use the standard base layout unless explicitly exempted.
 gui_related: false
 gui_classification_reason: Plan authoring profiles are documentation/governance behavior, not GUI implementation work.
 depends_on: [PDS-001, PDS-002]
@@ -468,7 +468,7 @@ unblocks: [PDS-012, PDS-013, BPM-002]
 acceptance_criteria:
   - Existing migrated docs can retain historical layout under the Legacy Converted Plan Profile when PlanUnit and coverage validation pass.
   - Newly created top-level owner docs under Plans/*.md use the New Plan Authoring Profile unless an explicit exemption is recorded.
-  - The two profiles do not create a peer alternative for new docs to use source-preserving migration scaffolding.
+  - The two document profiles do not create a peer alternative for new docs to use source-preserving migration scaffolding.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - Manual plan review for profile declarations and exemptions.

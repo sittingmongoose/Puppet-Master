@@ -1147,7 +1147,7 @@ owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.authenticated prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2145 registers `auth.github.authenticated@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2145 registers `auth.github.authenticated@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
@@ -1184,7 +1184,7 @@ owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.device_code.issued prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2146 registers `auth.github.device_code.issued@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2146 registers `auth.github.device_code.issued@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
@@ -1221,7 +1221,7 @@ owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.disconnected prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2147 registers `auth.github.disconnected@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2147 registers `auth.github.disconnected@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
@@ -1258,7 +1258,7 @@ owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.failed prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2148 registers `auth.github.failed@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2148 registers `auth.github.failed@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]
@@ -1295,7 +1295,7 @@ owner_doc: Plans/GitHub_API_Auth_and_Flows.md
 canonical_text: >-
   auth.github.token.polling prepared event contract. This is a newly authored owner contract under DL-045, prepared without admission.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2149 registers `auth.github.token.polling@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-2149 registers `auth.github.token.polling@1.0.0` for Application only in Plans/event_family_registry.json. Append/publication requires the exact registration and assigned retention. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 gui_related: false
 gui_classification_reason: Defines persisted contract behavior and no visual presentation.
 depends_on: [DL-045, SP-670]

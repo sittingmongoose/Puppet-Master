@@ -223,19 +223,19 @@ Single Agent Review creates one fresh-context reviewer with the selected model, 
 
 Multi-Pass Review supports 1 to 8 reviewers with a default of 3. The same model may be selected for more than one reviewer slot; each slot still receives a unique attempt identity and an independent isolated session, and two slots on the same model are never collapsed. The modal configures target selector, strategy, reviewer count, per-reviewer model and Persona, fresh-context disclosure, inclusion of Plan, diff, artifacts, tests, and constraints, focus areas, which become reviewer roles, and the coordinator or adjudicator (CWR-025).
 
-All initial passes are admitted concurrently and run blind against the same frozen pack. A reviewer's initial prompt and context contain no other reviewer's findings, partial output, or identity. Sequential contamination, where a later pass sees an earlier pass, is a defect.
+With multiple reviewers, all initial passes are admitted concurrently and run blind against the same frozen pack. With one reviewer, run one fresh independent review and report a single-pass result under PART-007..010. A reviewer's initial prompt and context contain no other reviewer's findings, partial output, or identity. Sequential contamination, where a later pass sees an earlier pass, is a defect.
 
 ### 7.5 Normalization, corroboration, and adjudication
 
 After the initial passes complete, findings are structured and normalized for likely duplicates. Normalization groups candidate findings under a `finding_key` without losing any originating reviewer identity or evidence reference; the origin set is preserved on `originating_reviewer_ids` and every original evidence ref is retained.
 
-Reviewers then receive the normalized candidate findings — not necessarily the full reports, which limits anchoring and context cost — and mark each with a disposition drawn from `confirmed | rejected | duplicate | uncertain`, together with evidence and confidence. Review severity, closed to `critical | major | minor | suggestion`, is a separate axis from disposition; a confirmed finding may be minor and a rejected finding may have been proposed as critical.
+When the run has multiple reviewers, reviewers then receive the normalized candidate findings — not necessarily the full reports, which limits anchoring and context cost — and mark each with a disposition drawn from `confirmed | rejected | duplicate | uncertain`, together with evidence and confidence. Review severity, closed to `critical | major | minor | suggestion`, is a separate axis from disposition; a confirmed finding may be minor and a rejected finding may have been proposed as critical.
 
 The coordinator or adjudicator produces the final disposition per finding and preserves unresolved material disagreement as recorded dissent. Manufacturing consensus by discarding a dissenting reviewer is forbidden. Vote counts inform adjudication; they do not replace reasoning, and a finding supported by evidence is not dismissed for being in the minority.
 
 ### 7.6 Output and follow-on actions
 
-Review produces one versioned Review artifact rendered in Rich Text with a Markdown toggle, from the same version, containing target identity and hash, configuration and reviewer identities, executive result, confirmed findings, rejected and duplicate findings, uncertain findings, the agreement matrix and dissent, evidence, and suggested next actions. The artifact is read-only. A concise summary appears in the thread and links the artifact and the card.
+Review produces one versioned Review artifact rendered in Rich Text with a Markdown toggle, from the same version, containing target identity and hash, configuration and reviewer identities, executive result, confirmed findings, rejected and duplicate findings, uncertain findings, the agreement matrix and dissent when applicable, evidence, and suggested next actions. A single-pass result omits reviewer agreement and consensus sections. The artifact is read-only. A concise summary appears in the thread and links the artifact and the card.
 
 Review never automatically repairs the target, never edits files, and never starts remediation on its own. Follow-on actions are explicit: `Send Findings To Agent`, `Create To-Dos`, `Run Another Review`, `Export`, and `Open Panel`. `Send Findings To Agent` fills the empty message box with a fix request and never sends it (CWR-031, DL-125, 2026-09-27). `Create To-Dos` converts selected confirmed findings into bounded To-Do items through the To-Do owner with lineage back to the finding; its default selection, the display-only re-run comparison and the partial and stale actions are specified by CWR-026 (2026-09-27). The `assistant.multi_agent.review.auto_repair` setting is locked off for this feature and is not a user-reachable escape hatch.
 
@@ -359,7 +359,7 @@ ContractRef: ContractName:Plans/Personas.md, ContractName:Plans/Skills_System.md
 
 ## 10. Exact commands and required result boundaries
 
-The exact collaborative command IDs owned by this document are listed below. They are canonical owner requests. They are **not registered** until the central command catalog, event catalog, and production wiring rows adopt them. Until that registration closes, GUI controls bound to them remain disabled with `command_not_registered`; no page-local handler, alias, or fixture may simulate success. Existing IDs must be censused before new rows are added, and a legacy ID becomes a compatibility alias only where one-to-one semantics are provable.
+The exact collaborative command IDs owned by this document are listed below. They are canonical owner requests: a row the central command catalog carries is registered, and a row it does not carry stays unregistered. A registered row starts `handler_unavailable`, so GUI controls bound to it read that exact disabled reason until a source-hashed native dispatcher and handler exist; an unregistered row is disabled with `command_not_registered`; no page-local handler, alias, or fixture may simulate success. Existing IDs must be censused before new rows are added, and a legacy ID becomes a compatibility alias only where one-to-one semantics are provable.
 
 | Command ID | Kind | Request / Result | Required result boundary |
 |---|---|---|---|
@@ -452,9 +452,9 @@ review.finding_dispositioned
 review.artifact_finalized
 ```
 
-These names require central EventRecord registration and payload schema adjudication before any emission. Until that registration closes, emission remains disabled and no surface may treat a rendered state change as an emitted event. Event envelopes carry project, thread, collaboration, run, and participant identity where applicable, definition revision, actor, correlation and causation IDs, idempotency key, currentness, and redacted source refs. A failed or replayed command emits no duplicate event.
+These names required central EventRecord registration and payload schema adjudication before any emission, and that registration closed for all 18 in admission merge 2 of PNC-019 (DL-2255..DL-2266, DL-2152..DL-2154, DL-2371..DL-2373). Registry membership supplies no producer adoption or native-installation proof, so emission stays disabled until each edition's producer is adopted: the application editions keep `requires_owner_adoption`, native execution stays NOT_RUN, and no surface may treat a rendered state change as an emitted event. Event envelopes carry project, thread, collaboration, run, and participant identity where applicable, definition revision, actor, correlation and causation IDs, idempotency key, currentness, and redacted source refs. A failed or replayed command emits no duplicate event.
 
-`collaboration.failed` is the recorded ending of a run that fails, with its reason, beside `collaboration.completed` and `collaboration.cancelled` (DL-091, 2026-09-25); `failed` is already a closed run state (section 2.1). DL-090 and DL-091 select all 18 names above for registration, each through its own Storage admission landing, one family per landing, and DL-092, superseded in part by DL-292, keeps their recorded history as long as the run's chat exists, in an application chat as in a Project chat. Each name's contract is in the Collaborative Event Authority Addendum at the end of this document: CWR-105 for the shared rules and CWR-106 to CWR-123, one per name, with their closed payloads (`Plans/Contracts_V0.md` CV-460 to CV-478), persistence (`Plans/storage-plan.md` SP-460 to SP-478) and oracles (`Plans/Automated_Testing_System.md` ATS-230 to ATS-248). They are prepared without admission: the rule above stays in force for each name until its own admission landing.
+`collaboration.failed` is the recorded ending of a run that fails, with its reason, beside `collaboration.completed` and `collaboration.cancelled` (DL-091, 2026-09-25); `failed` is already a closed run state (section 2.1). DL-090 and DL-091 select all 18 names above for registration, each through its own Storage admission landing, one family per landing, and DL-092, superseded in part by DL-292, keeps their recorded history as long as the run's chat exists, in an application chat as in a Project chat. Each name's contract is in the Collaborative Event Authority Addendum at the end of this document: CWR-105 for the shared rules and CWR-106 to CWR-123, one per name, with their closed payloads (`Plans/Contracts_V0.md` CV-460 to CV-478), persistence (`Plans/storage-plan.md` SP-460 to SP-478) and oracles (`Plans/Automated_Testing_System.md` ATS-230 to ATS-248). They are registered at family revision 1.0.0 in `Plans/event_family_registry.json` (admission merge 2 of PNC-019, DL-2255..DL-2266, DL-2152..DL-2154, DL-2371..DL-2373); registry membership supplies no producer adoption or native-installation proof, and the rule above stays in force for each name until its producer is adopted.
 
 The participant activity projection (CWR-030) is derived on read from these events, the run and attempt records, `tool.execution_*` events and the assistant-turn presentation stream of EP-128; it adds no event name and is never emitted (2026-09-27). A message in progress (CWR-040, EP-129) adds no event name either: `collaboration.message_added` is emitted once for a participant's or coordinator's message, when it is written, and never for a streamed frame or for a message in progress that is never written (EP-130, EP-131, DL-137).
 
@@ -817,14 +817,14 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Review is a primary mode with Single Agent and Multi-Pass strategies; the retirement of Multi-Pass Review is reversed and it is restored as a user-facing capability. Single Agent creates a fresh-context reviewer subagent with the selected model and Persona. Multi-Pass supports one to eight reviewers with a default of three, and repeated model choices are allowed. Initial reviews run concurrently and blind against the same frozen target pack; findings are then normalized and exchanged for corroboration and disagreement. Mixed target versions cannot form one consensus, and a pass run against a different frozen pack is excluded from corroboration and reported as such. The final result is a Rich Text and Markdown review artifact plus a concise thread summary. Review is read-only and never automatically repairs; follow-on actions such as creating To-Dos or sending findings to the agent are explicit.
+  Review is a primary mode with Single Agent and Multi-Pass strategies; the retirement of Multi-Pass Review is reversed and it is restored as a user-facing capability. Single Agent creates a fresh-context reviewer subagent with the selected model and Persona. Multi-Pass supports one to eight reviewers with a default of three, and repeated model choices are allowed. With multiple reviewers, initial reviews run concurrently and blind against the same frozen target pack. Findings are normalized and exchanged for corroboration and disagreement. With one reviewer, run one fresh independent review, skip corroboration, and report a single-pass result (PART-007..010). Mixed target versions cannot form one consensus, and a pass run against a different frozen pack is excluded from corroboration and reported as such. The final result is a Rich Text and Markdown review artifact plus a concise thread summary. Review is read-only and never automatically repairs; follow-on actions such as creating To-Dos or sending findings to the agent are explicit.
 gui_related: true
 gui_classification_reason: This defines the Review submenu, both modals, the reviewer count control, and the review artifact surface.
 depends_on: [CWR-002]
 unblocks: []
 acceptance_criteria:
   - Multi-Pass Review is available with 1-8 reviewers defaulting to 3 and repeated models allowed.
-  - Initial passes are concurrent, blind, and share one frozen target pack.
+  - With multiple reviewers, initial passes are concurrent, blind, and share one frozen target pack. With one reviewer, perform one fresh independent review with no peer corroboration.
   - Mixed target versions cannot form one consensus.
   - Review performs no automatic repair.
 validation_surfaces:
@@ -1501,8 +1501,9 @@ APR-021, APR-022, APR-029, APR-030, APR-051, APR-052, APR-053, APR-054, and APR-
 - **State Preservation on Toggle:** If the user toggles back from Single Agent to Multi-Pass Review,
   the previous multi-reviewer roster configuration is restored intact without requiring re-entry of
   reviewer parameters and without resurrecting deleted rows.
-- **Pass Semantics Independent of Reviewer Count:** Multi-Pass Review (§7.4) preserves multi-pass
-  semantics across 1 to 8 reviewers, independent of reviewer count. Single Agent Review strategy
+- **Reviewer Count and Pass Behavior:** Multi-Pass Review (§7.4) supports 1 to 8 reviewers.
+  A run with one reviewer performs one fresh independent review and reports a single-pass result
+  without corroboration or consensus under PART-007..010. Single Agent Review strategy
   execution renders as a single-reviewer result omitting consensus or agreement sections in transcript
   cards and Activity Detail.
 
@@ -1615,7 +1616,7 @@ canonical_text: >-
   reduces the active draft reviewer roster to exactly one reviewer. Switching back to Multi-Pass restores
   the prior multi-reviewer roster without loss of choices and without resurrecting deleted rows. Single
   Agent Review strategy execution renders as a single-reviewer result omitting consensus sections,
-  whereas Multi-Pass Review preserves multi-pass semantics across 1 to 8 reviewers independent of reviewer count.
+  whereas Multi-Pass Review supports 1 to 8 reviewers. With one reviewer, it performs one fresh independent review, skips peer corroboration, and reports a single-pass result without agreement or consensus sections (PART-007..010).
 gui_related: true
 gui_classification_reason: Governs the reactive reviewer roster count and single-pass rendering invariant in Review configuration.
 depends_on: [CWR-015]
@@ -1623,7 +1624,7 @@ unblocks: []
 acceptance_criteria:
   - Single Agent Review immediately sets active draft reviewer roster to exactly 1.
   - Toggling back to Multi-Pass restores the multi-reviewer roster without resurrecting deleted rows.
-  - Multi-Pass Review supports 1 to 8 reviewers with multi-pass semantics independent of count.
+  - Multi-Pass Review supports 1 to 8 reviewers. With one reviewer, it performs one fresh independent review and labels it a single-pass result, with no peer corroboration, agreement, or consensus.
   - Single Agent Review execution renders as a single-reviewer result omitting agreement and consensus sections.
 validation_surfaces:
   - python3 scripts/pm-plans-verify.py run-gates
@@ -3781,7 +3782,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-045, ContractName
 
 This addendum is a **newly authored owner contract under DL-090** (and DL-091 for `collaboration.failed`) for exactly the 18 names of section 13: `collaboration.created`, `collaboration.started`, `collaboration.paused`, `collaboration.resumed`, `collaboration.cancelled`, `collaboration.completed`, `collaboration.failed`, `collaboration.participant_started`, `collaboration.participant_completed`, `collaboration.message_added`, `collaboration.artifact_added`, `collaboration.configuration_changed`, `brainstorm.proposal_added`, `brainstorm.vote_added`, `brainstorm.plan_synthesized`, `review.finding_added`, `review.finding_dispositioned`, `review.artifact_finalized`. DL-090 grants the Collaborative Workflows, Contracts and Storage owners a bounded technical-binding permission for these names on DL-045's terms: technical consumer, projector, checkpoint, identity, scope, replay, recovery and withdrawal bindings for behavior this document already specifies, each after a documented per-family search. That search is `reports/event-authority-20261104/DC-binding-search.md`: for each family it names the scope searched, the partial contracts found and the negative evidence for every binding defined here. Nothing here chooses a feature, a user-visible behavior, a retention or deletion policy, or which owner wins a conflict.
 
-Nothing here admits a family. Each of the 18 is **prepared without admission**: it stays absent from `Plans/event_family_registry.json`, quarantined before append or projection, and section 13's rule holds for it, so emission stays disabled, until its own Storage admission landing, one family per landing, after its own blind form-driven review (DL-090). The prepared registry rows are in `Plans/collaboration_event_admission.json`.
+Nothing here admitted a family when this addendum was authored. Admission merge 2 of PNC-019 has since registered all 18: each holds exactly one row in `Plans/event_family_registry.json` at family revision 1.0.0 (DL-2255..DL-2266, DL-2152..DL-2154, DL-2371..DL-2373), one family per landing, after its own blind form-driven review (DL-090), and the ledger this addendum authored, `Plans/collaboration_event_admission.json`, records each of the 18 at `admission_status` `admitted_static_contract`. That status admits the static contract only: registry membership supplies no producer adoption or native-installation proof, native execution stays NOT_RUN, and every application edition keeps `requires_owner_adoption`, so a registered family here is a closed contract, not a running producer.
 
 Each family has its own contract in each owner: its semantics and producer here (CWR-106 to CWR-123), its closed payload in `Plans/Contracts_V0.md` (CV-461 to CV-478), its persistence, identity, transitions, consumers, custody and withdrawal in `Plans/storage-plan.md` (SP-461 to SP-478) and its oracles in `Plans/Automated_Testing_System.md` (ATS-231 to ATS-248). The shared rules below (CWR-105, with CV-460, SP-460 and ATS-230) are mechanisms each family adopts by name in its own units; no family's binding is inferred from a sibling.
 
@@ -3799,7 +3800,7 @@ The answers were re-read against today's text before they were applied:
 - **Prepared event.** The owner commit persists, in the same owner transaction as its record, the prepared event: its `event_id`, `idempotency_key`, `recovery_epoch`, family timestamp, `currentness_hash` and producer semantic digest (SP-460). Recovery appends exactly that prepared identity and never mints a new one. SP-460 now registers the immutable typed source holder and its family-specific schemas, without altering existing owner codecs. The source and prepared semantic request commit atomically; the source digest, required-slot snapshot, original Storage instance/epoch and recovery joins must validate before an admitted append. Native producer/install/transaction proof remains NOT_RUN.
 - **Original owner joins.** Prepared admission and recovery recompute SP-460's field-level joins to original state, full roster/requiredness, nested application instance/Server/thread, original attempt, vote constraints, Plan-create output and Review vote targets/counts. Independently captured remaining owner facts cannot be replaced by caller facts or updated digests. Application source commits use SP-460's explicit V2 wrapper/reference successors while retaining the original logical record codecs and historical V1 wrapper readers.
 - **Fences.** An uncertain append fences its run: no later event of that run is appended until Storage resolves the original identity. A definition event fences its `collaboration_id` the same way.
-- **Scope.** Every family has two closed payload editions: project scope (`scope_kind` `project`, a real `project_id`) and application scope (`scope_kind` `application`, `project_id` null, the actual `server_id`) for the application chats of CWR-045 and DL-292. The scope is fixed when the run is admitted. This owner now explicitly adopts CV-366's application source graph for all 18 named families: the actual CollaborationRuntime commits the unchanged SP-351 typed owner and SP-460 prepared holder in one canonical transaction, appends only an admitted edition, resolves the original receipt and publishes the immutable result. Exact read/checkpoint/backup/restore/retention roles are SP-460, SP-278, SP-286 and BRS-033; application roots and Server joins are never inferred from Project context. Prepared payload versions retain the conservative `requires_owner_adoption` marker until their later admission validates this adoption; no event append is enabled here. Conversion (CWR-045's N25, CV-367) never re-scopes, moves or rewrites an event: a linked destination run records its own events, and the source run's events stay with the source chat.
+- **Scope.** Every family has two closed payload editions: project scope (`scope_kind` `project`, a real `project_id`) and application scope (`scope_kind` `application`, `project_id` null, the actual `server_id`) for the application chats of CWR-045 and DL-292. The scope is fixed when the run is admitted. This owner now explicitly adopts CV-366's application source graph for all 18 named families: the actual CollaborationRuntime commits the unchanged SP-351 typed owner and SP-460 prepared holder in one canonical transaction, appends only an admitted edition, resolves the original receipt and publishes the immutable result. Exact read/checkpoint/backup/restore/retention roles are SP-460, SP-278, SP-286 and BRS-033; application roots and Server joins are never inferred from Project context. Application payload versions keep the conservative `requires_owner_adoption` marker past their registration, which adopted no producer, while the project editions carry `existing_project_policy`; no event append is enabled here. Conversion (CWR-045's N25, CV-367) never re-scopes, moves or rewrites an event: a linked destination run records its own events, and the source run's events stay with the source chat.
 - **No text in events.** No event carries user or participant text: no definition name or purpose, message body, proposal, vote, finding, dissent, waiver reason, Plan text, provider error text or tool output. Events carry identities, closed codes, counts, hashes and references (section 13's "redacted source refs"). The text stays in the record that the event's reference names, under that record's own owner and lifetime.
 - **Envelope.** Section 13's envelope list maps as follows: project and thread to the EventRecord's `project_id` and `thread_id`; collaboration, run and participant identity, definition revision and currentness to the payload; the run also to the envelope's `run_id`, and a participant attempt to `attempt_id`; the actor to `actor_ref`, which names the command's actor for an event a command caused and `component:collaboration_runtime` otherwise; correlation and causation to `correlation_id` and `causation_event_id`; and the idempotency key to both (CV-460).
 - **Record lifetime answer.** Run, participant, transcript, proposal and finding records in both scopes, including vote and disposition custody attached to those owners, live as long as their chat exists (Jared, E-CARDS-1 item 1c option A, recorded in landed DL-404). This replaces SP-351's app one-year rule. Chat deletion hides them immediately through the tombstone, purges unheld active bytes within 24 hours and backup bytes within 30 days; chat/legal holds postpone physical purge without restoring visibility. Shared artifacts and original receipts retain independent custody; deleting a card/message never deletes a shared artifact. The historical DL-092 quotation remains historical.
@@ -3814,7 +3815,8 @@ status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
   Newly authored owner contract under DL-090 for the 18 collaborative workflow event families of section 13,
-  prepared without admission. CollaborationRuntime is their only producer; Tools, provider adapters, the
+  prepared before admission; all 18 are registered at family revision 1.0.0 in admission merge 2 of PNC-019
+  (DL-2255..DL-2266, DL-2152..DL-2154, DL-2371..DL-2373) with no producer adopted. CollaborationRuntime is their only producer; Tools, provider adapters, the
   child-run lifecycle and the crew board never emit them. Each event records one owner fact after its owner
   commit: owner commit with the prepared event, append through storage.collaboration_append.v1, first
   AppendReceipt through storage.first_append_receipt.resolve.v2, then the typed result, adopting CV-366's
@@ -3900,7 +3902,7 @@ ContractRef: ContractName:Plans/Decision_Log.md#DL-090, ContractName:Plans/Decis
 
 **Withdrawal.** New Start admissions that would create a definition are refused while it is withdrawn; runs of existing definitions are unaffected. SP-461 states the fences.
 
-**Bindings.** Payload CV-461: `pm.collaboration_event.collaboration_created.v1` and `pm.collaboration_event.collaboration_created.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-461. Oracles ATS-231. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.created`.
+**Bindings.** Payload CV-461: `pm.collaboration_event.collaboration_created.v1` and `pm.collaboration_event.collaboration_created.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-461. Oracles ATS-231. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-created` at revision 1.0.0 (DL-2259); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.created`.
 
 ```yaml
 plan_unit_id: CWR-106
@@ -3908,7 +3910,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.created, prepared without admission. It records
+  Newly authored owner contract under DL-090 for collaboration.created, prepared before admission and registered as family event-family-collaboration-created at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2259). It records
   the first committed revision of a Collaboration definition, pm.collaboration.definition.v1 (or its
   application edition pm.collaboration.definition.application.v1), at revision 1. It is emitted when a Start
   admission commits revision 1 of a new collaboration_id. That happens only in a Start admission:
@@ -3938,7 +3940,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-461, its persistence SP-461 and its oracles ATS-231, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-461, its persistence SP-461 and its oracles ATS-231, and it is registered as family event-family-collaboration-created at revision 1.0.0 (DL-2259); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -3972,7 +3974,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_created.v1"
   - "pm.collaboration_event.collaboration_created.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.created before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.created from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.created from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -3998,7 +4000,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no run of any kind can be admitted, because every other run family needs a started run; existing runs keep their recorded history and continue only through the families still admitted. SP-462 states the fences.
 
-**Bindings.** Payload CV-462: `pm.collaboration_event.collaboration_started.v1` and `pm.collaboration_event.collaboration_started.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-462. Oracles ATS-232. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.started`.
+**Bindings.** Payload CV-462: `pm.collaboration_event.collaboration_started.v1` and `pm.collaboration_event.collaboration_started.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-462. Oracles ATS-232. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-started` at revision 1.0.0 (DL-2266); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.started`.
 
 ```yaml
 plan_unit_id: CWR-107
@@ -4006,7 +4008,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.started, prepared without admission. It records
+  Newly authored owner contract under DL-090 for collaboration.started, prepared before admission and registered as family event-family-collaboration-started at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2266). It records
   the admission of one CollaborativeRun (pm.collaboration.run.v1 or pm.collaboration.run.application.v1) with
   its frozen roster. It is emitted when the Start admission has committed the run record: the run leaves
   admission in running, waiting or blocked, with its effective roster frozen (CWR-002). It is the first event
@@ -4032,7 +4034,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-462, its persistence SP-462 and its oracles ATS-232, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-462, its persistence SP-462 and its oracles ATS-232, and it is registered as family event-family-collaboration-started at revision 1.0.0 (DL-2266); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4066,7 +4068,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_started.v1"
   - "pm.collaboration_event.collaboration_started.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.started before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.started from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.started from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4092,7 +4094,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn the runtime cannot record a pause, so `cmd.collaboration.pause` is unavailable with `owner_unavailable`; runs keep running. SP-463 states the fences.
 
-**Bindings.** Payload CV-463: `pm.collaboration_event.collaboration_paused.v1` and `pm.collaboration_event.collaboration_paused.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-463. Oracles ATS-233. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.paused`.
+**Bindings.** Payload CV-463: `pm.collaboration_event.collaboration_paused.v1` and `pm.collaboration_event.collaboration_paused.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-463. Oracles ATS-233. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-paused` at revision 1.0.0 (DL-2264); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.paused`.
 
 ```yaml
 plan_unit_id: CWR-108
@@ -4100,7 +4102,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.paused, prepared without admission. It records
+  Newly authored owner contract under DL-090 for collaboration.paused, prepared before admission and registered as family event-family-collaboration-paused at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2264). It records
   the run reaching the paused state at a safe boundary after a user's cmd.collaboration.pause. It is emitted
   when the pause has reached its safe boundary and the owner has committed the run record in state paused,
   with participant state, the pending inbox, transcript, artifacts and composer-target text preserved. The
@@ -4125,7 +4127,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-463, its persistence SP-463 and its oracles ATS-233, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-463, its persistence SP-463 and its oracles ATS-233, and it is registered as family event-family-collaboration-paused at revision 1.0.0 (DL-2264); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4159,7 +4161,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_paused.v1"
   - "pm.collaboration_event.collaboration_paused.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.paused before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.paused from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.paused from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4185,7 +4187,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn a paused run cannot be resumed (`cmd.collaboration.resume` unavailable with `owner_unavailable`); it can still be cancelled. SP-464 states the fences.
 
-**Bindings.** Payload CV-464: `pm.collaboration_event.collaboration_resumed.v1` and `pm.collaboration_event.collaboration_resumed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-464. Oracles ATS-234. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.resumed`.
+**Bindings.** Payload CV-464: `pm.collaboration_event.collaboration_resumed.v1` and `pm.collaboration_event.collaboration_resumed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-464. Oracles ATS-234. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-resumed` at revision 1.0.0 (DL-2265); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.resumed`.
 
 ```yaml
 plan_unit_id: CWR-109
@@ -4193,7 +4195,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.resumed, prepared without admission. It records
+  Newly authored owner contract under DL-090 for collaboration.resumed, prepared before admission and registered as family event-family-collaboration-resumed at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2265). It records
   a paused run continuing as the same run after a user's cmd.collaboration.resume. It is emitted when the
   owner has committed the run record out of paused into running, waiting or blocked. A resume that fails
   closed because an owner condition still blocks records nothing. Never for a quota reset, a scheduling window
@@ -4215,7 +4217,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-464, its persistence SP-464 and its oracles ATS-234, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-464, its persistence SP-464 and its oracles ATS-234, and it is registered as family event-family-collaboration-resumed at revision 1.0.0 (DL-2265); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4249,7 +4251,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_resumed.v1"
   - "pm.collaboration_event.collaboration_resumed.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.resumed before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.resumed from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.resumed from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4275,7 +4277,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no run can be cancelled through the runtime, so new run admissions are refused (a run must be able to reach every ending); runs already active continue and can still complete or fail. SP-465 states the fences.
 
-**Bindings.** Payload CV-465: `pm.collaboration_event.collaboration_cancelled.v1` and `pm.collaboration_event.collaboration_cancelled.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-465. Oracles ATS-235. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.cancelled`.
+**Bindings.** Payload CV-465: `pm.collaboration_event.collaboration_cancelled.v1` and `pm.collaboration_event.collaboration_cancelled.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-465. Oracles ATS-235. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-cancelled` at revision 1.0.0 (DL-2256); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.cancelled`.
 
 ```yaml
 plan_unit_id: CWR-110
@@ -4283,7 +4285,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.cancelled, prepared without admission. It
+  Newly authored owner contract under DL-090 for collaboration.cancelled, prepared before admission and registered as family event-family-collaboration-cancelled at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2256). It
   records a run ending cancelled: by the user's cmd.collaboration.cancel (stop_reason user_cancel) or by
   reaching its own time, cost or token limit (limit_time, limit_cost, limit_tokens, CWR-029, DL-131). It is
   emitted when the owner has fenced every participant attempt and synthesis callback, recorded each fenced
@@ -4308,7 +4310,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-465, its persistence SP-465 and its oracles ATS-235, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-465, its persistence SP-465 and its oracles ATS-235, and it is registered as family event-family-collaboration-cancelled at revision 1.0.0 (DL-2256); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4342,7 +4344,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_cancelled.v1"
   - "pm.collaboration_event.collaboration_cancelled.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.cancelled before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.cancelled from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.cancelled from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4368,7 +4370,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no run can complete through the runtime, so new run admissions are refused; active runs can still be cancelled or fail, and none is ever inferred complete. SP-466 states the fences.
 
-**Bindings.** Payload CV-466: `pm.collaboration_event.collaboration_completed.v1` and `pm.collaboration_event.collaboration_completed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-466. Oracles ATS-236. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.completed`.
+**Bindings.** Payload CV-466: `pm.collaboration_event.collaboration_completed.v1` and `pm.collaboration_event.collaboration_completed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-466. Oracles ATS-236. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-completed` at revision 1.0.0 (DL-2257); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.completed`.
 
 ```yaml
 plan_unit_id: CWR-111
@@ -4376,7 +4378,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.completed, prepared without admission. It
+  Newly authored owner contract under DL-090 for collaboration.completed, prepared before admission and registered as family event-family-collaboration-completed at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2257). It
   records a run ending completed. It is emitted when the owner has settled the run record completed: the
   kind's completion predicate, the required participant dispositions, output and artifact finalisation and
   every pending user decision are resolved, or, for a Chat Room only, the user ended the discussion with
@@ -4398,7 +4400,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-466, its persistence SP-466 and its oracles ATS-236, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-466, its persistence SP-466 and its oracles ATS-236, and it is registered as family event-family-collaboration-completed at revision 1.0.0 (DL-2257); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4432,7 +4434,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_completed.v1"
   - "pm.collaboration_event.collaboration_completed.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.completed before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.completed from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.completed from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4460,7 +4462,7 @@ The required-slot set is retained from the definition/source snapshot committed 
 
 **Withdrawal.** While it is withdrawn no run can be recorded failed, so new run admissions are refused; an active run that cannot reach an admitted ending stays non-terminal in the projection and is never inferred failed. SP-467 states the fences.
 
-**Bindings.** Payload CV-467: `pm.collaboration_event.collaboration_failed.v1` and `pm.collaboration_event.collaboration_failed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-467. Oracles ATS-237. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.failed`.
+**Bindings.** Payload CV-467: `pm.collaboration_event.collaboration_failed.v1` and `pm.collaboration_event.collaboration_failed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-467. Oracles ATS-237. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-failed` at revision 1.0.0 (DL-2260); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.failed`.
 
 ```yaml
 plan_unit_id: CWR-112
@@ -4468,7 +4470,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-091 and DL-090 for collaboration.failed, prepared without admission.
+  Newly authored owner contract under DL-091 and DL-090 for collaboration.failed, prepared before admission and registered as family event-family-collaboration-failed at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2260).
   It records a run ending in the closed run state failed, with its reason (DL-091). It is emitted when the
   owner has settled the run record in state failed. Its failure_reason is the section 11 typed error that
   ended the run, which the run record names. Never for a participant failure (that is
@@ -4491,7 +4493,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-467, its persistence SP-467 and its oracles ATS-237, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-467, its persistence SP-467 and its oracles ATS-237, and it is registered as family event-family-collaboration-failed at revision 1.0.0 (DL-2260); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4525,7 +4527,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_failed.v1"
   - "pm.collaboration_event.collaboration_failed.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.failed before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.failed from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.failed from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4551,7 +4553,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no attempt can be admitted, so new run admissions are refused; open attempts can still close. SP-468 states the fences.
 
-**Bindings.** Payload CV-468: `pm.collaboration_event.collaboration_participant_started.v1` and `pm.collaboration_event.collaboration_participant_started.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-468. Oracles ATS-238. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.participant_started`.
+**Bindings.** Payload CV-468: `pm.collaboration_event.collaboration_participant_started.v1` and `pm.collaboration_event.collaboration_participant_started.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-468. Oracles ATS-238. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-participant-started` at revision 1.0.0 (DL-2263); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.participant_started`.
 
 ```yaml
 plan_unit_id: CWR-113
@@ -4559,8 +4561,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.participant_started, prepared without
-  admission. It records the admission of one participant attempt for one slot of a started run. It is emitted
+  Newly authored owner contract under DL-090 for collaboration.participant_started, prepared before
+  admission and registered as family event-family-collaboration-participant-started at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2263). It records the admission of one participant attempt for one slot of a started run. It is emitted
   when the runtime has admitted an attempt for a roster slot under its current assignment revision and
   committed the attempt's assignment record (requested and effective identity). A participant realized by a
   child run is admitted after the orchestrator's child-run admission returns; the child run keeps its own
@@ -4583,7 +4585,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-468, its persistence SP-468 and its oracles ATS-238, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-468, its persistence SP-468 and its oracles ATS-238, and it is registered as family event-family-collaboration-participant-started at revision 1.0.0 (DL-2263); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4617,7 +4619,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_participant_started.v1"
   - "pm.collaboration_event.collaboration_participant_started.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.participant_started before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.participant_started from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.participant_started from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4643,7 +4645,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no outcome can be recorded, so new attempts and new runs are refused; an open attempt stays open in the projection and is never inferred finished. SP-469 states the fences.
 
-**Bindings.** Payload CV-469: `pm.collaboration_event.collaboration_participant_completed.v1` and `pm.collaboration_event.collaboration_participant_completed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-469. Oracles ATS-239. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.participant_completed`.
+**Bindings.** Payload CV-469: `pm.collaboration_event.collaboration_participant_completed.v1` and `pm.collaboration_event.collaboration_participant_completed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-469. Oracles ATS-239. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-participant-completed` at revision 1.0.0 (DL-2262); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.participant_completed`.
 
 ```yaml
 plan_unit_id: CWR-114
@@ -4651,8 +4653,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.participant_completed, prepared without
-  admission. It records one terminal outcome: of one attempt (completed, failed, timed_out, canceled, or
+  Newly authored owner contract under DL-090 for collaboration.participant_completed, prepared before
+  admission and registered as family event-family-collaboration-participant-completed at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2262). It records one terminal outcome: of one attempt (completed, failed, timed_out, canceled, or
   explicitly_waived of a started attempt), or of a slot with no attempt under its assignment revision
   (unavailable, or explicitly_waived before any attempt). It is emitted when the executing owner has reported
   the attempt's terminal result (or the cancel fence closed it as canceled, or a recorded waiver or
@@ -4677,7 +4679,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; a waiver's reason stays in the disposition record."
-  - "Its payload is CV-469, its persistence SP-469 and its oracles ATS-239, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-469, its persistence SP-469 and its oracles ATS-239, and it is registered as family event-family-collaboration-participant-completed at revision 1.0.0 (DL-2262); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4711,7 +4713,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_participant_completed.v1"
   - "pm.collaboration_event.collaboration_participant_completed.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.participant_completed before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.participant_completed from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.participant_completed from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4737,7 +4739,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no message can be written through the runtime, so `cmd.collaboration.message` is unavailable and new runs are refused. SP-470 states the fences.
 
-**Bindings.** Payload CV-470: `pm.collaboration_event.collaboration_message_added.v1` and `pm.collaboration_event.collaboration_message_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-470. Oracles ATS-240. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.message_added`.
+**Bindings.** Payload CV-470: `pm.collaboration_event.collaboration_message_added.v1` and `pm.collaboration_event.collaboration_message_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-470. Oracles ATS-240. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-message-added` at revision 1.0.0 (DL-2261); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.message_added`.
 
 ```yaml
 plan_unit_id: CWR-115
@@ -4745,7 +4747,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.message_added, prepared without admission. It
+  Newly authored owner contract under DL-090 for collaboration.message_added, prepared before admission and registered as family event-family-collaboration-message-added at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2261). It
   records one CollaborationMessage written to a run's transcript, with its sequence. It is emitted when the
   message record is written once: a participant's or coordinator's complete turn under its allocated
   collaboration_message_id (EP-130), a user message delivered by cmd.collaboration.message, a Wonderer pass
@@ -4771,7 +4773,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; the message body stays in the message record that body_ref names."
-  - "Its payload is CV-470, its persistence SP-470 and its oracles ATS-240, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-470, its persistence SP-470 and its oracles ATS-240, and it is registered as family event-family-collaboration-message-added at revision 1.0.0 (DL-2261); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4805,7 +4807,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_message_added.v1"
   - "pm.collaboration_event.collaboration_message_added.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.message_added before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.message_added from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.message_added from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4831,7 +4833,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no artifact can be attached, so new Review runs are refused (they must finalize an artifact) and other kinds continue without attaching. SP-471 states the fences.
 
-**Bindings.** Payload CV-471: `pm.collaboration_event.collaboration_artifact_added.v1` and `pm.collaboration_event.collaboration_artifact_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-471. Oracles ATS-241. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.artifact_added`.
+**Bindings.** Payload CV-471: `pm.collaboration_event.collaboration_artifact_added.v1` and `pm.collaboration_event.collaboration_artifact_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-471. Oracles ATS-241. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-artifact-added` at revision 1.0.0 (DL-2255); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.artifact_added`.
 
 ```yaml
 plan_unit_id: CWR-116
@@ -4839,7 +4841,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.artifact_added, prepared without admission. It
+  Newly authored owner contract under DL-090 for collaboration.artifact_added, prepared before admission and registered as family event-family-collaboration-artifact-added at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2255). It
   records a run's artifact_refs gaining one version of an ordinary Puppet Master artifact that the artifact
   owner created. It is emitted when the artifact owner has returned the created artifact version and the
   runtime has committed the run's reference to it. Never for an export (cmd.collaboration.export exports an
@@ -4861,7 +4863,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-471, its persistence SP-471 and its oracles ATS-241, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-471, its persistence SP-471 and its oracles ATS-241, and it is registered as family event-family-collaboration-artifact-added at revision 1.0.0 (DL-2255); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4895,7 +4897,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_artifact_added.v1"
   - "pm.collaboration_event.collaboration_artifact_added.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.artifact_added before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.artifact_added from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.artifact_added from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -4921,7 +4923,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn no revision after the first can be committed, so `cmd.collaboration.reconfigure` is unavailable (retry, replacement, waiver, added rounds and Grill Me mid-run with it) and re-running an existing collaboration is refused; new collaborations can still start. SP-472 states the fences.
 
-**Bindings.** Payload CV-472: `pm.collaboration_event.collaboration_configuration_changed.v1` and `pm.collaboration_event.collaboration_configuration_changed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-472. Oracles ATS-242. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `collaboration.configuration_changed`.
+**Bindings.** Payload CV-472: `pm.collaboration_event.collaboration_configuration_changed.v1` and `pm.collaboration_event.collaboration_configuration_changed.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-472. Oracles ATS-242. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-collaboration-configuration-changed` at revision 1.0.0 (DL-2258); prepared row: `Plans/collaboration_event_admission.json`, row for `collaboration.configuration_changed`.
 
 ```yaml
 plan_unit_id: CWR-117
@@ -4929,8 +4931,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for collaboration.configuration_changed, prepared without
-  admission. It records a committed definition revision after the first: a mid-run
+  Newly authored owner contract under DL-090 for collaboration.configuration_changed, prepared before
+  admission and registered as family event-family-collaboration-configuration-changed at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2258). It records a committed definition revision after the first: a mid-run
   cmd.collaboration.reconfigure (change_source reconfigure) or a Start that commits a bumped revision of an
   existing collaboration_id (start_commit). It is emitted when the owner has committed the new definition
   revision under the expected-revision check. A reconfigure also writes its system transcript entry, recorded
@@ -4955,7 +4957,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-472, its persistence SP-472 and its oracles ATS-242, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-472, its persistence SP-472 and its oracles ATS-242, and it is registered as family event-family-collaboration-configuration-changed at revision 1.0.0 (DL-2258); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -4989,7 +4991,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.collaboration_configuration_changed.v1"
   - "pm.collaboration_event.collaboration_configuration_changed.application.v1"
 negative_constraints:
-  - "Do not emit collaboration.configuration_changed before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit collaboration.configuration_changed from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer collaboration.configuration_changed from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -5015,7 +5017,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn new BrainStorm runs are refused; an active BrainStorm cannot normalize proposals and waits, never inferring a proposal. SP-473 states the fences.
 
-**Bindings.** Payload CV-473: `pm.collaboration_event.brainstorm_proposal_added.v1` and `pm.collaboration_event.brainstorm_proposal_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-473. Oracles ATS-243. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `brainstorm.proposal_added`.
+**Bindings.** Payload CV-473: `pm.collaboration_event.brainstorm_proposal_added.v1` and `pm.collaboration_event.brainstorm_proposal_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-473. Oracles ATS-243. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-brainstorm-proposal-added` at revision 1.0.0 (DL-2153); prepared row: `Plans/collaboration_event_admission.json`, row for `brainstorm.proposal_added`.
 
 ```yaml
 plan_unit_id: CWR-118
@@ -5023,7 +5025,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for brainstorm.proposal_added, prepared without admission. It
+  Newly authored owner contract under DL-090 for brainstorm.proposal_added, prepared before admission and registered as family event-family-brainstorm-proposal-added at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2153). It
   records one normalized BrainstormProposal record committed in a BrainStorm run. It is emitted when the
   Normalize phase has committed the normalized proposal record. A blind-round proposal is committed only after
   every blind proposal of that round is in or its slot has an outcome, so the event is never appended while
@@ -5050,7 +5052,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; proposal text stays in the proposal record and the event neither holds nor extends it."
-  - "Its payload is CV-473, its persistence SP-473 and its oracles ATS-243, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-473, its persistence SP-473 and its oracles ATS-243, and it is registered as family event-family-brainstorm-proposal-added at revision 1.0.0 (DL-2153); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -5084,7 +5086,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.brainstorm_proposal_added.v1"
   - "pm.collaboration_event.brainstorm_proposal_added.application.v1"
 negative_constraints:
-  - "Do not emit brainstorm.proposal_added before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit brainstorm.proposal_added from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer brainstorm.proposal_added from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -5110,7 +5112,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn new BrainStorm runs are refused; an active BrainStorm cannot record votes and never infers one. SP-474 states the fences.
 
-**Bindings.** Payload CV-474: `pm.collaboration_event.brainstorm_vote_added.v1` and `pm.collaboration_event.brainstorm_vote_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-474. Oracles ATS-244. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `brainstorm.vote_added`.
+**Bindings.** Payload CV-474: `pm.collaboration_event.brainstorm_vote_added.v1` and `pm.collaboration_event.brainstorm_vote_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-474. Oracles ATS-244. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-brainstorm-vote-added` at revision 1.0.0 (DL-2154); prepared row: `Plans/collaboration_event_admission.json`, row for `brainstorm.vote_added`.
 
 ```yaml
 plan_unit_id: CWR-119
@@ -5118,7 +5120,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for brainstorm.vote_added, prepared without admission. It records
+  Newly authored owner contract under DL-090 for brainstorm.vote_added, prepared before admission and registered as family event-family-brainstorm-vote-added at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2154). It records
   one BrainstormVote record committed in the Vote phase. It is emitted when a core participant's vote record
   is committed in the Vote phase. Never for the Wonderer (it abstains and is excluded from the denominators
   without a vote record), Grill Me (a switch with no vote), a superseded attempt, a Review reviewer vote
@@ -5138,7 +5140,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; the vote's reason and evidence stay in the vote record."
-  - "Its payload is CV-474, its persistence SP-474 and its oracles ATS-244, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-474, its persistence SP-474 and its oracles ATS-244, and it is registered as family event-family-brainstorm-vote-added at revision 1.0.0 (DL-2154); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -5172,7 +5174,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.brainstorm_vote_added.v1"
   - "pm.collaboration_event.brainstorm_vote_added.application.v1"
 negative_constraints:
-  - "Do not emit brainstorm.vote_added before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit brainstorm.vote_added from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer brainstorm.vote_added from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -5198,7 +5200,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn new BrainStorm runs are refused; an active BrainStorm cannot record its Plan and cannot complete. SP-475 states the fences.
 
-**Bindings.** Payload CV-475: `pm.collaboration_event.brainstorm_plan_synthesized.v1` and `pm.collaboration_event.brainstorm_plan_synthesized.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-475. Oracles ATS-245. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `brainstorm.plan_synthesized`.
+**Bindings.** Payload CV-475: `pm.collaboration_event.brainstorm_plan_synthesized.v1` and `pm.collaboration_event.brainstorm_plan_synthesized.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-475. Oracles ATS-245. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-brainstorm-plan-synthesized` at revision 1.0.0 (DL-2152); prepared row: `Plans/collaboration_event_admission.json`, row for `brainstorm.plan_synthesized`.
 
 ```yaml
 plan_unit_id: CWR-120
@@ -5206,7 +5208,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for brainstorm.plan_synthesized, prepared without admission. It
+  Newly authored owner contract under DL-090 for brainstorm.plan_synthesized, prepared before admission and registered as family event-family-brainstorm-plan-synthesized at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2152). It
   records the one Deep Plan a BrainStorm run produced, as the Plan owner created it. It is emitted when
   cmd.brainstorm.synthesize_plan has returned the Plan owner's committed AssistantPlanCreateResult, and the
   runtime has committed the run's synthesis binding to that Plan identity and version. Never for a synthesis
@@ -5228,7 +5230,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-475, its persistence SP-475 and its oracles ATS-245, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-475, its persistence SP-475 and its oracles ATS-245, and it is registered as family event-family-brainstorm-plan-synthesized at revision 1.0.0 (DL-2152); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -5262,7 +5264,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.brainstorm_plan_synthesized.v1"
   - "pm.collaboration_event.brainstorm_plan_synthesized.application.v1"
 negative_constraints:
-  - "Do not emit brainstorm.plan_synthesized before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit brainstorm.plan_synthesized from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer brainstorm.plan_synthesized from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -5288,7 +5290,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn new Review runs are refused; an active Review cannot normalize findings and cannot finalize. SP-476 states the fences.
 
-**Bindings.** Payload CV-476: `pm.collaboration_event.review_finding_added.v1` and `pm.collaboration_event.review_finding_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-476. Oracles ATS-246. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `review.finding_added`.
+**Bindings.** Payload CV-476: `pm.collaboration_event.review_finding_added.v1` and `pm.collaboration_event.review_finding_added.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-476. Oracles ATS-246. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-review-finding-added` at revision 1.0.0 (DL-2372); prepared row: `Plans/collaboration_event_admission.json`, row for `review.finding_added`.
 
 ```yaml
 plan_unit_id: CWR-121
@@ -5296,7 +5298,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for review.finding_added, prepared without admission. It records
+  Newly authored owner contract under DL-090 for review.finding_added, prepared before admission and registered as family event-family-review-finding-added at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2372). It records
   one normalized ReviewFinding record committed in a Review run. It is emitted when after the initial passes
   complete, normalization commits a finding record under its finding_key with every originating reviewer.
   Nothing is added while an initial pass is still blind. Never for a reviewer's raw pass output, a candidate
@@ -5320,7 +5322,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; finding text stays in the finding record and the event neither holds nor extends it."
-  - "Its payload is CV-476, its persistence SP-476 and its oracles ATS-246, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-476, its persistence SP-476 and its oracles ATS-246, and it is registered as family event-family-review-finding-added at revision 1.0.0 (DL-2372); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -5354,7 +5356,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.review_finding_added.v1"
   - "pm.collaboration_event.review_finding_added.application.v1"
 negative_constraints:
-  - "Do not emit review.finding_added before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit review.finding_added from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer review.finding_added from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -5380,7 +5382,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn new Review runs are refused; an active Review cannot record dispositions and cannot finalize. SP-477 states the fences.
 
-**Bindings.** Payload CV-477: `pm.collaboration_event.review_finding_dispositioned.v1` and `pm.collaboration_event.review_finding_dispositioned.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-477. Oracles ATS-247. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `review.finding_dispositioned`.
+**Bindings.** Payload CV-477: `pm.collaboration_event.review_finding_dispositioned.v1` and `pm.collaboration_event.review_finding_dispositioned.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-477. Oracles ATS-247. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-review-finding-dispositioned` at revision 1.0.0 (DL-2373); prepared row: `Plans/collaboration_event_admission.json`, row for `review.finding_dispositioned`.
 
 ```yaml
 plan_unit_id: CWR-122
@@ -5388,7 +5390,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for review.finding_dispositioned, prepared without admission. It
+  Newly authored owner contract under DL-090 for review.finding_dispositioned, prepared before admission and registered as family event-family-review-finding-dispositioned at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2373). It
   records the coordinator's or adjudicator's final disposition of one finding. It is emitted when the
   adjudication has committed the finding record's final disposition with its confidence and preserved dissent.
   Never for a reviewer's corroboration vote (votes live in the finding record's reviewer_votes), for a vote
@@ -5410,7 +5412,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; dissent and reasoning stay in the finding record."
-  - "Its payload is CV-477, its persistence SP-477 and its oracles ATS-247, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-477, its persistence SP-477 and its oracles ATS-247, and it is registered as family event-family-review-finding-dispositioned at revision 1.0.0 (DL-2373); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -5444,7 +5446,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.review_finding_dispositioned.v1"
   - "pm.collaboration_event.review_finding_dispositioned.application.v1"
 negative_constraints:
-  - "Do not emit review.finding_dispositioned before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit review.finding_dispositioned from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer review.finding_dispositioned from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:
@@ -5470,7 +5472,7 @@ ContractRef: ContractName:Plans/Collaborative_Workflows.md#CWR-105, ContractName
 
 **Withdrawal.** While it is withdrawn new Review runs are refused; an active Review cannot finalize and cannot complete. SP-478 states the fences.
 
-**Bindings.** Payload CV-478: `pm.collaboration_event.review_artifact_finalized.v1` and `pm.collaboration_event.review_artifact_finalized.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-478. Oracles ATS-248. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Prepared registry row: `Plans/collaboration_event_admission.json`, row for `review.artifact_finalized`.
+**Bindings.** Payload CV-478: `pm.collaboration_event.review_artifact_finalized.v1` and `pm.collaboration_event.review_artifact_finalized.application.v1` in `Plans/collaboration_event_payloads.schema.json`. Persistence SP-478. Oracles ATS-248. Retention: kept as long as the run's chat exists (DL-092, DL-292), `RP-CHAT-THREAD-LIFETIME@1.0.0` materialized in the Storage registry. Registry row: `Plans/event_family_registry.json`, `event-family-review-artifact-finalized` at revision 1.0.0 (DL-2371); prepared row: `Plans/collaboration_event_admission.json`, row for `review.artifact_finalized`.
 
 ```yaml
 plan_unit_id: CWR-123
@@ -5478,7 +5480,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Collaborative_Workflows.md
 canonical_text: >-
-  Newly authored owner contract under DL-090 for review.artifact_finalized, prepared without admission. It
+  Newly authored owner contract under DL-090 for review.artifact_finalized, prepared before admission and registered as family event-family-review-artifact-finalized at revision 1.0.0 in admission merge 2 of PNC-019 (DL-2371). It
   records the publication of a Review run's one versioned, read-only Review artifact. It is emitted when every
   finding has its final disposition and the artifact owner has created the Review artifact version, which
   collaboration.artifact_added has recorded for the run; the runtime commits the finalization. Never for a
@@ -5500,7 +5502,7 @@ acceptance_criteria:
   - "It is never emitted in the cases this unit lists under Never emitted."
   - "Its typed result or next protocol step follows its first receipt, and recovery appends only its prepared identity."
   - "It carries no user or participant text; only identities, closed codes, counts, hashes and references."
-  - "Its payload is CV-478, its persistence SP-478 and its oracles ATS-248, and it stays prepared without admission until its own Storage admission landing."
+  - "Its payload is CV-478, its persistence SP-478 and its oracles ATS-248, and it is registered as family event-family-review-artifact-finalized at revision 1.0.0 (DL-2371); registry membership supplies no producer adoption or native-installation proof."
 validation_surfaces:
   - "python3 scripts/pm_collaboration_events.py"
   - "Plans/collaboration_event_contract_fixtures.json"
@@ -5534,7 +5536,7 @@ preserved_exact_tokens:
   - "pm.collaboration_event.review_artifact_finalized.v1"
   - "pm.collaboration_event.review_artifact_finalized.application.v1"
 negative_constraints:
-  - "Do not emit review.artifact_finalized before its own admission landing or from any producer other than CollaborationRuntime."
+  - "Do not emit review.artifact_finalized from any producer other than CollaborationRuntime, or read its registry row as producer adoption or native-installation proof."
   - "Do not infer review.artifact_finalized from a sibling family, a rendered card or a provider signal."
   - "Do not carry user or participant text in its payload."
 owner_hints:

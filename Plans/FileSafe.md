@@ -1422,7 +1422,7 @@ ContractRef: ContractName:Plans/FileSafe.md, ContractName:Plans/WorktreeGitImpro
   - [ ] Consume declared Settings Computer/Project own guard values; filesafe.project_scope_overrides is compatibility input, not a new resolver
   - [ ] Carry exact Project or application working-root/Host/Environment identity under F2-213
 - [ ] **Event logging**
-  - [ ] Emit structured `filesafe.blocked` events with reason codes, matched rule ids, and resolved path context
+  - [ ] Emit the applicable `filesafe.command_denied`, `filesafe.path_denied`, or `filesafe.guard_init_failed` event under its selected payload schema. A rendered blocked episode uses `blocked_reason_code = filesafe_blocked` and mints no eighth family.
   - [ ] Emit compatibility `filesafe.snapshot_created`, `filesafe.snapshot_conflict`, and `filesafe.snapshot_restore` events only when they map to the Contracts-owned `safe_point.created` / `safe_point.restored` payload contract, with stable snapshot/safe-point identifiers and conflict or restore outcome fields where applicable
   - [ ] Ensure logs distinguish dry-run validation from hard blocking
 
@@ -1511,7 +1511,7 @@ ContractRef: ContractName:Plans/Architecture_Invariants.md, ContractName:Plans/T
 
 #### 11.1.2 Atomic write and /durability contract
 
-All FileSafe-managed file mutations MUST use the atomic write pattern `temp -> fsync -> rename` in the target directory. Direct `os.WriteFile`-style writes are not allowed for managed mutations.
+All FileSafe-managed file mutations MUST use the durable atomic-replace pattern `temp -> fsync -> rename -> fsync(parent directory)` in the target directory, fsyncing the affected parent directory before reporting durable success and failing closed when the platform cannot establish equivalent directory-entry durability. Direct `os.WriteFile`-style writes are not allowed for managed mutations.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Architecture_Invariants.md
 
@@ -1720,7 +1720,7 @@ Credential and tool-list resilience is security-relevant when it affects compile
 
 Auto-loaded executable surfaces such as `/custom-tool/plugin/executable` require explicit approval or `/signing` evidence before FileSafe allows execution-modifying behavior. Path matching shared with `Plans/Permissions_System.md` remains filesystem-aware case-folding, using the same case probe and normalization rules as Section 11.1.3.
 
-Atomic replacement uses the atomic-write contract from Section 11.1.2: same-directory temp-dir files, `temp -> fsync -> rename`, and boot/startup `/janitor` cleanup for stale rewrite remnants. File records remain bounded by the LRU cap above, and LRU eviction must rebuild from canonical event state before it influences write-scope decisions.
+Atomic replacement uses the atomic-write contract from Section 11.1.2: same-directory temp-dir files, `temp -> fsync -> rename -> fsync(parent directory)`, and boot/startup `/janitor` cleanup for stale rewrite remnants. Fail closed when equivalent directory-entry durability is unavailable under INV-017. File records remain bounded by the LRU cap above, and LRU eviction must rebuild from canonical event state before it influences write-scope decisions.
 
 Rewrite-conflict detection is not mtime-based alone: every managed-mutation records `read_revision={mtime_ns, content_sha256}` and re-checks both components before promotion. Mismatches emit the canonical `concurrent_edit_conflict` / `error.concurrent_edit_conflict` GuardError, preserve same-directory-only replacement safety, and never fall back through `unwrap_or_else(|_| resolved_path)` or `canonicalize()` failure; `unwrap_or_else(\|_\| resolved_path)` is retained only as stale escaped legacy-row wording.
 
@@ -2908,9 +2908,9 @@ Use this section to derive a phased implementation plan. Dependencies are stated
 19. Persist approved_commands; ensure runtime blocklist checks whitelist from config.
 
 **Phase 3 -- Assistant Chat and YOLO**  
-20. When YOLO is on and FileSafe enabled: show **warning chip** "YOLO active -- FileSafe guards still apply" (§15.5, FinalGUISpec §7.16).  
-21. **In-chat approval UI:** On block, show inline card (orange border, command in mono, guard name, "Approve once" / "Approve & add to list"), 60s timeout, log to event log.  
-22. Terminal: on block, output RED with "[BLOCKED] Blocked by FileSafe".  
+20. In guarded YOLO with FileSafe guards active, show **warning chip** "[!] YOLO active -- FileSafe guards still apply." For accepted No guards, show the distinct "[!] No guards" warning under §15.5 and DL-2612 (FinalGUISpec §7.16).
+21. **In-chat approval UI:** On block, show inline card (tinted surface and text label for its state, command in mono, guard name, "Approve once" / "Approve & add to list"), 60s timeout, log to event log.  
+22. Terminal: on block, output the active terminal scheme's red under the contrast floor (`Plans/FinalGUISpec.md#F3-642`) with "[BLOCKED] Blocked by FileSafe".  
 23. Optional: Dashboard FileSafe status card with link to Settings > Advanced.
 
 **Phase 4 -- Prompt Pipeline-owned context compilation follow-up**  
@@ -2940,7 +2940,7 @@ Required rule:
 
 When FileSafe allows user recovery, runtime/UI surfaces must expose exact options.
 - Per DL-430, a FileSafe block saves only its dedicated FileSafe refusal entry and never emits `tool.denied`; general tool-denial history is reserved for policy or user refusals. The tool view shows the FileSafe reason and ordered allowed recovery actions using the normalized `filesafe_blocked` outcome taxonomy. The block is distinct from execution failure and is never retried automatically.
-- Blocked-state payloads use `blocked_reason_code`, ordered `allowed_action_ids[]`, `blocked_sequence`, `preserved-local-work`, prerequisite metadata, and `detail_ref?`; deprecated field names such as `allowed_actions[]` and `blocked_reason` must not appear in new canonical schemas.
+- Blocked-state payloads use `blocked_reason_code`, ordered `allowed_action_ids[]`, `blocked_sequence`, `preserved_local_work`, `requires_safe_point_restore?`, prerequisite metadata, `failure_class?`, `timeout_class?`, `wait_state_class?` and `detail_ref?`; the optional class fields appear only when the block's origin or known wait justifies them, and deprecated field names such as `allowed_actions[]` and `blocked_reason` must not appear in new canonical schemas.
 - Graph-local `Retry/Replan/Reopen/Approve/Deny` and `/Replan/Reopen/Approve/Deny` labels normalize to canonical `cmd.runtime` / `cmd.runtime.*` recovery commands before display or persistence.
 - `/interview` and `/remediation` flows use the shared `failure_class`, `blocked_reason_code`, and `allowed_action_ids[]` taxonomy; wizard/interview blocked-state is persistent runtime state, not thread-local conversational metadata.
 - Durable FileSafe event families include switch outcomes such as `threshold_preemptive_switch` and `no eligible backup` instead of relying only on notification copy.
@@ -2961,13 +2961,12 @@ If recovery is not allowed for the specific guard, the runtime must say so expli
 
 FileSafe event payloads must remain rich enough for both analytics and runtime recovery surfaces.
 
-Minimum fields:
-- `guard_type`
-- `pattern_id` or pattern name
-- `timestamp`
-- `command_or_path_summary`
-- `recovery_allowed`
-- `allowed_action_ids[]`
+The closed v2 payloads are selected by the event family registry under DL-2301, DL-2305 and DL-2306. Both denial payloads require `schema_version`, `operation_id`, `scope`, `ts`, `guard_type`, `denial_code`, `project_id` (nullable per scope), and `execution_context`.
+- CV-550 (`filesafe.command_denied`) also requires `command_preview` and `normalized_command_identity`. It carries `pattern_matched` when the command matched a pattern.
+- CV-555 (`filesafe.path_denied`) also requires `path_preview`, `path_kind`, and `operation`.
+- Either denial may carry `run_id`, `worktree_id`, and ordered `allowed_action_ids[]` for applicable recovery under its selected schema. CV-554 (`filesafe.guard_init_failed`) uses its own diagnostic payload.
+
+Resolve all required, nullable and optional fields through the selected schema for the exact family and scope.
 
 ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md
 ### 4. Safe-point interaction
@@ -3001,8 +3000,11 @@ This section defines fileSafe Action Mapping and Persistence.
 FileSafe blocked payloads MUST use the canonical blocked payload:
 - `blocked_reason_code = filesafe_blocked`
 - `allowed_action_ids[]`
+- `blocked_sequence`
 - `preserved_local_work`
 - `requires_safe_point_restore?`
+- prerequisite metadata
+- `failure_class?`, `timeout_class?` and `wait_state_class?` only when the block's origin or known wait justifies them
 - `detail_ref?`
 
 ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/storage-plan.md
@@ -6703,10 +6705,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe event logging checklist coverage emits filesafe.blocked events with reason codes,
-  matched rule ids, and resolved path context, emits compatibility snapshot events only when
-  they map to Contracts-owned safe_point.created or safe_point.restored payload contracts, and
-  distinguishes dry-run validation from hard blocking.
+  FileSafe event logging emits filesafe.command_denied, filesafe.path_denied, or
+  filesafe.guard_init_failed under the selected schema for the applicable family. The derived
+  blocked episode uses blocked_reason_code = filesafe_blocked. FileSafe emits compatibility
+  snapshot events only when they map to Contracts-owned safe_point.created or safe_point.restored
+  payload contracts and distinguishes dry-run validation from hard blocking.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend logging checklist and compatibility behavior.
@@ -6748,7 +6751,8 @@ preserved_exact_tokens:
 negative_constraints: []
 compatibility_only_notes:
 - "Compatibility FileSafe snapshot events are emitted only when they map to Contracts-owned safe_point.created / safe_point.restored payload contracts."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "filesafe.blocked, reason codes, matched rule ids, and resolved path context preserve the old checklist wording. Only the selected per-family schema governs event fields. The blocked projection uses filesafe_blocked."
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/FileSafe.md"
 owner_hints:
@@ -7249,9 +7253,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  All FileSafe-managed file mutations use the atomic write pattern temp -> fsync -> rename in
-  the target directory, and direct os.WriteFile-style writes are not allowed for managed
-  mutations.
+  All FileSafe-managed file mutations follow INV-017 and section 11.1.2. In the target directory,
+  use temp -> fsync -> rename -> fsync(parent directory) before reporting durable success.
+  Fail closed when equivalent directory-entry durability is unavailable.
+  Direct os.WriteFile-style writes are prohibited for managed mutations.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend atomic replacement requirements.
@@ -10438,15 +10443,16 @@ preserved_exact_tokens:
 - "Default: false (no plan yet)"
 - "Research may need to read `.env`"
 - "Security filter should be more permissive"
+- "DRY:FN:is_interview_operation"
 - "interview_"
 negative_constraints:
 - "No stored setting relaxes the security filter for an interview; each sensitive read needs its own SensitiveReadApproval naming the file and the reason, and that approval expires."
 - "A SensitiveReadApproval supplies no command authority and never stands in for the destructive-command override in verification, which still needs its scoped operator override or an exact F2-213 action (FileSafe section 11.4)."
 compatibility_only_notes:
-- "The starts_with(\"interview_\") helper is source-lineage compatibility only against F2-113 fixed PUPPET_MASTER_OPERATION_TYPE value interview."
+- "The prefix-form helper is source-lineage compatibility only against F2-113's fixed PUPPET_MASTER_OPERATION_TYPE value interview; the live body tests equality on `interview`."
 - "The tokens allow_sensitive_file_read, Default: true for research and Security filter should be more permissive are retired lineage since 2026-12-01 (CEN1, DL-2608); the per-read approval replaces them and the token list needs the owner's migration note. InterviewFileSafeConfig remains live for strict_file_guard."
 stale_retired_dispositions:
-- "starts_with(\"interview_\") is stale/compatibility helper wording and must not replace the fixed interview operation value."
+- "The interview_ prefix form is stale helper wording, retired from section 15.3 in favour of equality against the fixed interview operation value."
 owner_boundary_notes: []
 owner_hints:
 - "Plans/FileSafe.md"
@@ -12599,7 +12605,8 @@ preserved_exact_tokens:
 - "Dashboard FileSafe status card"
 negative_constraints:
 - "This sequence is planning guidance only and must not become an executable build queue."
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The tokens orange border and \"YOLO active -- FileSafe guards still apply\" are retired lineage since 2026-10-09 (DL-184, F2-135); the card's tinted surface and text label, the actions and the blocked prefix stand, and the chip carries its [!] mark and full stop as F2-135 freezes them."
 stale_retired_dispositions: []
 owner_boundary_notes: []
 owner_hints:
@@ -12770,8 +12777,9 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe blocked-state payloads use canonical blocked fields including blocked_reason_code,
-  ordered allowed_action_ids, blocked_sequence, preserved-local-work, prerequisites, and
-  detail_ref, while deprecated allowed_actions and blocked_reason fields must not appear.
+  ordered allowed_action_ids, blocked_sequence, preserved_local_work, requires_safe_point_restore,
+  prerequisites, failure_class, timeout_class and wait_state_class where the block justifies them,
+  and detail_ref, while deprecated allowed_actions and blocked_reason fields must not appear.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -12801,6 +12809,7 @@ preserved_exact_tokens:
 - "blocked_reason_code"
 - "allowed_action_ids[]"
 - "blocked_sequence"
+- "preserved_local_work"
 - "preserved-local-work"
 - "prerequisite metadata"
 - "detail_ref?"
@@ -12808,7 +12817,8 @@ preserved_exact_tokens:
 - "blocked_reason"
 negative_constraints:
 - "Deprecated field names such as allowed_actions[] and blocked_reason must not appear in new canonical schemas."
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The exact legacy spelling preserved-local-work is retired field-name lineage. The canonical field is preserved_local_work."
 stale_retired_dispositions:
 - "Deprecated blocked payload field names are retired for canonical FileSafe schemas."
 owner_boundary_notes: []
@@ -12983,9 +12993,12 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  FileSafe event payloads must remain rich enough for analytics and recovery surfaces with
-  guard_type, pattern_id or pattern name, timestamp, command_or_path_summary, recovery_allowed,
-  and allowed_action_ids.
+  FileSafe analytics and recovery use the selected closed schemas. The v2 denial payloads require
+  schema_version, operation_id, scope, ts, guard_type, denial_code, project_id (nullable per scope),
+  and execution_context. CV-550 requires command_preview and normalized_command_identity and carries
+  pattern_matched when a command matched a pattern. CV-555 requires path_preview, path_kind and
+  operation. Both may carry run_id?, worktree_id?, and ordered allowed_action_ids[]? per schema and
+  guard recovery eligibility. CV-554 owns the separate guard-initialization diagnostic payload.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime, policy, integration, or governance behavior rather than visual
@@ -13020,7 +13033,8 @@ preserved_exact_tokens:
 - "recovery_allowed"
 - "allowed_action_ids[]"
 negative_constraints: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "The tokens pattern_id, pattern name, timestamp, command_or_path_summary and recovery_allowed are retired from this minimum-field list since DL-2301, DL-2305 and DL-2306 registered the payload rows, where `ts` is the registered time field; guard_type and allowed_action_ids[] stand, and section 6's FileSafeEvent field `timestamp` (F2-056) is unchanged."
 stale_retired_dispositions: []
 owner_boundary_notes:
 - "ContractRef: ContractName:Plans/Contracts_V0.md, ContractName:Plans/Permissions_System.md"
@@ -13283,8 +13297,10 @@ status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
   FileSafe blocked payloads must use the canonical blocked payload fields blocked_reason_code =
-  filesafe_blocked, allowed_action_ids, preserved_local_work, requires_safe_point_restore, and
-  detail_ref.
+  filesafe_blocked, allowed_action_ids, blocked_sequence, preserved_local_work,
+  requires_safe_point_restore, prerequisite metadata, and detail_ref, plus optional
+  failure_class, timeout_class and wait_state_class where the block's origin or known wait
+  justifies them.
 gui_related: false
 gui_classification_reason: >-
   This unit defines runtime blocked-state, recovery, persistence, or migration behavior rather
@@ -15058,9 +15074,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileSafe.md
 canonical_text: >-
-  The File Manager rail panel MAY render filesafe.blocked and filesafe.path_denied episodes that
-  affect its visible scope as blocked-with-reason rows carrying blocked_reason_code plus ordered
-  allowed_action_ids[] exactly as issued by canonical FileSafe recovery payloads. This extends
+  The File Manager rail panel MAY render derived FileSafe blocked episodes with
+  blocked_reason_code = filesafe_blocked in its visible scope as blocked-with-reason rows.
+  Carry ordered allowed_action_ids[] as supplied by the canonical blocked projection. This extends
   the blocked-state attention-routing surface list (Dashboard, Orchestrator, chat-thread) with
   the File Manager panel as a display and consumption surface only: the Settings > Advanced
   FileSafe card remains the sole control surface per F2-121 and F2-132; the panel derives
@@ -15073,7 +15089,7 @@ gui_classification_reason: Blocked-with-reason rows in the File Manager panel ar
 depends_on: [F2-055, F2-121]
 unblocks: []
 acceptance_criteria:
-  - filesafe.blocked and filesafe.path_denied episodes render with blocked_reason_code and the payload's ordered allowed_action_ids[].
+  - Derived FileSafe episodes render with blocked_reason_code = filesafe_blocked and carry ordered allowed_action_ids[] as supplied by the canonical blocked projection.
   - The panel is display-only; enforcement-state controls remain in the Settings FileSafe card.
   - Episode data comes from the canonical stream or derived projections, never a filesafe-only mirror.
   - The panel discloses nothing beyond the episode payload; no leaked blocked names or counts.
@@ -15099,6 +15115,8 @@ negative_constraints:
   - Do not invent, reorder, or filter allowed actions outside the canonical payload ordering.
 compatibility_only_notes:
   - "Slint compatibility: blocked rows render as opaque precomputed surfaces; no arbitrary-content backdrop blur, no SVG filters, precomputed color math; any glass treatment uses a single blur over a known wallpaper as a pre-blurred asset."
+stale_retired_dispositions:
+  - "filesafe.blocked is retired source wording for the derived filesafe_blocked episode, while filesafe.path_denied is a registered source event family."
 owner_boundary_notes:
   - "Plans/FinalGUISpec.md owns rail placement and the shared expander/blocked presentation chrome; this unit owns which FileSafe episodes the panel may consume and under what fidelity constraints."
 owner_hints: [Plans/FileSafe.md, Plans/FileManager.md, Plans/FinalGUISpec.md]
@@ -15477,10 +15495,11 @@ canonical_text: 'One Settings resolver supplies the existing FileSafe switch and
   project_id, thread/run, owning Computer/Host/Environment and exact recorded roots/paths; the original Project
   variant still requires its real Project and applicable run/worktree. Both require authenticated operator/reason/expiry.
   The original Project variant retains its historical security event/receipt contract and exact payloads;
-  the application variant requires a durable scope-bound owner override receipt. No filesafe.* application
-  EventRecord edition is registered or selected by CV-366; app emission stays
-  missing_event_registration/non-emitting until separate Event Authority admission and complete owner
-  adoption. Missing durable receipt custody blocks the override before effect. PUPPET_MASTER_ALLOW_DESTRUCTIVE=1 is only a request signal and is never sufficient
+  the application variant requires a durable scope-bound owner override receipt. Every filesafe.* family is registered for application_or_project with an application payload version
+  selected by CV-366 (DL-2301 through DL-2307), so app emission uses the registered application edition
+  and a missing-registration refusal applies only when that exact current registration is absent.
+  Registration supplies no producer adoption: each surface still requires its own owner adoption before
+  it emits. Missing durable receipt custody blocks the override before effect. PUPPET_MASTER_ALLOW_DESTRUCTIVE=1 is only a request signal and is never sufficient
   authority.
 
 

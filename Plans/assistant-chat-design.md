@@ -195,9 +195,9 @@ Required controls (placement: the chat header selector row, in the order Persona
 |---|---|
 | **Persona** | Selector-row entrypoint to the Personas system (persona control canon later in this document). Selection applies to the current thread and the next turn. |
 | **Model** | Dropdown listing models for the currently selected provider entry. Models are dynamically discovered where supported, cached, and user-manageable via Settings or a manage-models entrypoint. Fallback model lists come from the shared provider/model registry and capability resolver, never `platform_specs::fallback_model_ids(platform)`. Selecting a model follows ACD-438: keep one picker open with supported depth levels beside the model list on desktop and inside the same picker on phone, then commit the model/depth pair atomically. A model without supported levels shows none. |
-| **Mode** | Selector-row slot for the chat mode (Ask, Agent, Debug, Plan, Deep Plan). Mode selection is part of the selector row, not a separate button strip. |
+| **Mode** | Selector-row slot for the chat mode (Ask, Agent, Debug, Plan, Deep Plan, Review). Mode selection is part of the selector row, not a separate button strip. |
 | **Reasoning / effort** | Reached through model-selection chaining rather than a standing header dropdown. Shown only when the active platform supports it. Applies to the next turn rather than interrupting an in-flight response. |
-| **Worktree** | Icon button (rightmost in header strip, appended after the selector row). Dropdown for per-thread worktree binding: create, unbind, merge, PR, remove. Visual states: unbound (dimmed glyph), bound-clean (lit glyph), bound-dirty (lit glyph + dot indicator), bound-conflict (lit glyph + warning triangle). Hidden when the active project has no git repository. Full specification in the "Worktrees in Assistant" section below. |
+| **Worktree** | Icon button (rightmost in header strip, appended after the selector row). Dropdown for per-thread worktree binding: create, unbind, merge, PR, remove. Visual states: unbound (dimmed glyph), bound-clean (lit glyph), bound-dirty (lit glyph + dot indicator), bound-conflict (lit glyph + warning triangle). Hidden when the thread has no admitted worktree route under CV-159's backend-aware admission rather than on a missing `.git` directory, so an admitted Jujutsu project keeps it visible. Full specification in the "Worktrees in Assistant" section below. |
 
 Platform selection (assistant chat surface): the requested platform/provider for a thread is selected from the assistant chat surface, listing available provider entries from the account-bound Provider -> models registry. Selection applies to the current thread and the next turn. Data comes from Models/Multi-Account/Contracts capability snapshots; no hardcoding and no legacy `platform_specs` authority. There is no status-bar platform chip and the chat header re-introduces no standalone platform dropdown.
 
@@ -538,7 +538,7 @@ Core rules:
 - Question flows are locked to PM-managed draft state, required visible options plus a freeform path, resumable multi-question drafts, and explicit dismissed or paused behavior instead of fabricated answers.
 - Question schema canonical names and enums are locked, including QuestionItem fields, canonical freeform and multi-select field names, and answer source metadata.
 - The question tool contract is locked to a multi-question envelope, normalized output statuses, object-array options, included answer source, and top-level orchestrator ownership of user questioning.
-- The multi-question lifecycle is `draft → incomplete → ready_to_submit → submitted → paused`: `draft → incomplete` when the user begins answering, `incomplete → ready_to_submit` when all `required` questions are answered, `ready_to_submit → submitted` when the user confirms submit, and `paused` when the user dismisses without submitting.
+- The multi-question lifecycle is `draft → incomplete → ready_to_submit → submitted`, with `paused` as a UI-only overlay for a backgrounded or navigated-away widget and `dismissed`, `timed_out` and `unavailable` as the remaining states of the envelope's closed set: `draft → incomplete` when the user begins answering, `incomplete → ready_to_submit` when all `required` questions are answered, `ready_to_submit → submitted` when the user confirms submit, `dismissed` when the user dismisses without submitting, and `timed_out` / `unavailable` when the flow expires or the surface cannot serve it.
 - Multi-select support is an MVP UX requirement where the schema sets `multi_select`: render options as a checkbox group, preserve selected option IDs in order, show required validation before submit, and keep freeform input additive when `allow_freeform` is true.
 - Subagent question tool access follows default-denial and cannot address users directly unless explicitly re-enabled by run config; subagents escalate to the parent orchestrator, and the parent owns the `assistant-chat-design.md §15.2` user-question surface decision. Subagent-direct question flows are prohibited product behavior, not a configurable local default.
 - `allow_freeform` is canonical. `allow_other` is a retired alias, and the historical `allow_freeform? / allow_other?` slash-ambiguity resolves to `allow_freeform`.
@@ -681,7 +681,7 @@ Core rules:
 - Visible plan/checklist review is checklist-forward execution-tracker behavior: Plan and Deep Plan show a reviewable plan artifact plus the normalized TODO/checklist projection before execution, keep live execution progress connected to that projection, and do not hide planning inside an opaque unified planning/execution loop.
 - Plan/TODO review exposes `/add/remove/reorder` structural controls before approval; after approval, structural edits require a new revision while status-only execution progress remains thread-visible through the sticky panel and `chat.plan_todo_updated` history.
 - User edits to a Deep Plan artifact reconcile through PM-extracted `/diffs`: TODO changes are normalized into the thread TODO list, committed by ToDoController under TDR-012, with future durable events emitted only after individual admission, and execution continues from the updated TODO projection rather than from a stale artifact copy.
-- Thread `/run-level` plan state distinguishes draft, approved, executing, completed, blocked, and superseded states; `/replans` create explicit new draft/revision records instead of mutating prior plan history invisibly.
+- Thread `/run-level` plan state distinguishes the card's one control reading `Build`, `Building…`, `Completed` or `Canceled` (APR-007); `superseded` is retired as a state, label and relationship (APR-005); `/replans` create explicit new draft/revision records instead of mutating prior plan history invisibly.
 - Competitive rationale: Cursor is the closest comparator because it emphasizes explicit Plan mode, visible plan/checklist review, and live execution progress; Codex is weaker as a direct checklist-forward template because its planning/execution loop is more unified; Claude Code remains relevant for visible task/todo management patterns but does not become PM's primary planning template without stronger direct-doc evidence.
 
 Fields:
@@ -708,18 +708,17 @@ Labels and values:
 - Deep Plan
 ### 8.2 Plan Thoroughness (PT)
 
-**Plan Thoroughness (PT)** replaces the old planning-depth control.
+**Plan strategy** replaces the old planning-depth control; Plan Thoroughness (PT) is its retired name.
 
-PT is visible in the Assistant Chat GUI whenever **Plan** or **Deep Plan** is active.
+The strategy control is visible in the Assistant Chat GUI whenever **Plan** or **Deep Plan** is active.
 
-Canonical PT enum:
-- `Light`
-- `Balanced`
-- `Comprehensive`
+Canonical strategy enum (section 8.3 supersedes the PT labels):
+- Plan: `Quick`, `Standard`, `Thorough`
+- Deep Plan: `Thorough`, `Exhaustive`, `BrainStorm`
 
 Defaults:
-- Plan default PT: `Balanced`
-- Deep Plan default PT: `Balanced`
+- Plan default strategy: `Standard`
+- Deep Plan default strategy: `Thorough`
 
 PT controls:
 - clarifying-question budget
@@ -952,7 +951,7 @@ Escalation signals include:
 ### 8.10 Acceptance criteria
 
 - Plan and Deep Plan both remain read-only with respect to project files while planning.
-- PT appears in the Assistant Chat GUI for both planning overlays and uses the canonical enum `Light | Balanced | Comprehensive`.
+- The plan strategy control (formerly Plan Thoroughness, PT) appears in the Assistant Chat GUI for both planning overlays and carries the depth of the active workflow: the Plan submenu renders exactly `Quick`, `Standard`, and `Thorough`, and the Deep Plan submenu exactly `Thorough`, `Exhaustive`, and `BrainStorm` plus the additive Grill Me check, per `Plans/Assistant_Plan_Runtime.md#APR-002`; the retired `Light | Balanced | Comprehensive` labels appear nowhere in a live selector.
 - Deep Plan at a given PT performs more research and produces a richer artifact than Plan at the same PT.
 - Both planning overlays emit a normalized TODO list suitable for later execution.
 - Deep Plan documents open in an editor/preview-capable surface and support durable annotations plus targeted revision.
@@ -1793,7 +1792,7 @@ ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Prompt_Pipeline.md,
 Subagent work remains visible in the parent thread while preserving transcript compactness.
 
 Required thread-surface behavior:
-- each active subagent shows a real-time status chip with the subagent name, current status (`running`, `waiting`, `done`, or `failed`), and elapsed time
+- each active subagent shows a real-time status chip with the subagent name, its current canonical child lifecycle status (`queued`, `running`, `awaiting_parent`, `blocked`, `complete`, `failed`, or `cancelled`), and elapsed time
 - the thread header shows an active subagent count badge
 - subagent output streams inline into the thread as collapsible cards
 - users may collapse any subagent output card to a one-line summary and later expand it without losing streamed history
@@ -3047,11 +3046,11 @@ Inline diagnostics may render the same persisted object as `json { "Changes": tr
 
 The fixed section order is Changes, Worktrees, Branches/Stash, History, Graph; user reordering is outside MVP, scroll position is not persisted, and each project's `accordion_state` is independent.
 
-Source Control owns the Worktrees row layout and filters that Assistant Chat links to. The accordion uses a two-level scroll model: expanded sections may scroll internally under their max-height, and the outer accordion container scrolls when combined section content exceeds the panel. The Worktrees filter is `All | Threads | Orchestrator | Manual`; its per-project state persists at `config:project:{pid}:source_control.worktree_filter` as `worktree_filter`, defaults to `All`, and is not shared across projects.
+Source Control owns the Worktrees row layout and filters that Assistant Chat links to. The accordion uses a two-level scroll model: expanded sections may scroll internally under their max-height, and the outer accordion container scrolls when combined section content exceeds the panel. The Worktrees filter is `All | Threads | Orchestrator | Agents | Manual`; its per-project state persists at `config:project:{pid}:source_control.worktree_filter` as `worktree_filter`, defaults to `All`, and is not shared across projects.
 
 ### W.1 Chat header worktree button
 
-**Placement:** Chat header strip, after the selector row (rightmost control). The header strip contains the selector row: Persona, Model, Mode. The Worktree button is appended after these. Mode selection (Ask, Agent, Debug, Plan, Deep Plan) is the third selector-row slot rather than a separate button strip adjacent to this button.
+**Placement:** Chat header strip, after the selector row (rightmost control). The header strip contains the selector row: Persona, Model, Mode. The Worktree button is appended after these. Mode selection (Ask, Agent, Debug, Plan, Deep Plan, Review) is the third selector-row slot rather than a separate button strip adjacent to this button.
 
 **Visual states:**
 - **Unbound (default):** Dimmed worktree glyph icon. No label text. Tooltip: "No worktree — click to create"
@@ -3094,8 +3093,8 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Contra
 - `Unbind` sets the optional binding to None; the next turn resolves the owning Project root, or for an app thread the exact Computer/chat-folder/granted root. No current-focus/main-Project fallback is permitted.
 - `Remove Worktree` calls `WorktreeManager::remove_worktree`, then sets binding to None
 - Remove is blocked with error toast if worktree has an active run in any thread or orch tier
-- The button is visible in all chat modes (Ask, Agent, Debug, Plan, Deep Plan)
-- Hidden when the active project has no git repository
+- The button is visible in all chat modes (Ask, Agent, Debug, Plan, Deep Plan, Review)
+- Hidden when the thread has no admitted worktree route under CV-159's backend-aware admission (no active thread on an actual Project/repository, no backend worktree/change/review capability, or an unsupported remote target); `projectIsGitRepo` is the original Git-reader guard only, so an admitted Jujutsu project keeps it visible
 
 ContractRef: ContractName:Plans/Run_Modes.md, ContractName:Plans/WorktreeGitImprovement.md
 
@@ -3142,7 +3141,7 @@ Thread-to-worktree binding is durable, explicit, and identity-bearing.
 
 **0..1 enforcement:** One optional managed worktree per thread and at most one owning thread per worktree. A PM Project worktree operation needs its real target/binding. An ordinary app chat creates no PM Project worktree; its permitted raw history folder remains actual source context. A duplicate binding refuses and links the owning thread when visible.
 
-**Mode-worktree invariant:** Worktree binding is thread-level state, orthogonal to Ask, Agent, Debug, Plan, and Deep Plan mode. Mode transitions never rebind, unbind, or change the frozen `working_directory` for an in-flight turn; the next turn observes the same bound worktree unless the user explicitly changes the binding.
+**Mode-worktree invariant:** Worktree binding is thread-level state, orthogonal to Ask, Agent, Debug, Plan, Deep Plan, and Review mode. Mode transitions never rebind, unbind, or change the frozen `working_directory` for an in-flight turn; the next turn observes the same bound worktree unless the user explicitly changes the binding.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/Contracts_V0.md, ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/GitHub_Integration.md
 ### W.3 Create worktree dialog
@@ -3408,7 +3407,7 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/storag
 
 #### W.8.7 Natural language merge
 
-The agent emits a structured system action `{ "action": "cmd.chat.worktree.merge", "params": { "strategy": "squash|merge|rebase", "target_branch": "string", "commit_message": "string" } }`. This follows the same structured-command pattern as `cmd.chat.revert`; the agent does not run merge directly via bash. PM shows dialog pre-filled with agent's parameters. The merge is user-confirmed regardless of entry path: even yolo or auto-approve posture still shows the dialog before mutation.
+The agent emits a structured system action `{ "action": "cmd.chat.worktree.merge", "params": { "strategy": "squash|merge|rebase", "target_branch": "string", "message": "string" } }`. This follows the same structured-command pattern as `cmd.chat.revert`; the agent does not run merge directly via bash. PM shows dialog pre-filled with agent's parameters. The merge is user-confirmed regardless of entry path: even yolo or auto-approve posture still shows the dialog before mutation.
 
 For example, "merge my changes into main" may emit `{ "action": "cmd.chat.worktree.merge", "params": { "strategy": "squash", "target_branch": "main" } }` after resolving intent and parameters.
 
@@ -3524,7 +3523,7 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Wiring
 
 | Command | Visible when | Enabled when |
 |---------|-------------|-------------|
-| `cmd.chat.worktree.create` | No binding AND project has git | Always (when visible) |
+| `cmd.chat.worktree.create` | No binding and an admitted backend worktree route under CV-159 | Always (when visible) |
 | `cmd.chat.worktree.unbind` | Has binding | No active run |
 | `cmd.chat.worktree.remove` | Has binding | No active run |
 | `cmd.chat.worktree.merge` | Has binding (or SC row) | No active run AND no merge lock AND not dirty AND no conflicts AND not detached HEAD |
@@ -3967,7 +3966,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Assistant exposes stable Ask, Agent, Debug, Plan, and Deep Plan choices.
+  Assistant exposes stable Ask, Agent, Debug, Plan, Deep Plan, and Review choices. Review opens the Single Agent and Multi-Pass Review sidecar under F3-531.
   Specialized Interview, BrainStorm, and Crew workflows remain overlays or
   routed flows that normalize through the shared requested/effective runtime
   and overlay model.
@@ -3976,7 +3975,7 @@ gui_classification_reason: The Assistant mode strip and workflow choices are vis
 depends_on: []
 unblocks: []
 acceptance_criteria:
-  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, and Deep Plan as stable choices.
+  - The Assistant mode strip exposes Ask, Agent, Debug, Plan, Deep Plan, and Review as stable choices. Review exposes Single Agent and Multi-Pass Review under F3-531.
   - Specialized workflows remain overlays rather than replacements for the primary mode strip.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -5476,14 +5475,14 @@ plan_unit_id: ACD-035
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: Plan Thoroughness is a visible Assistant Chat GUI control for Plan and Deep Plan with the enum Light, Balanced, and Comprehensive; both Plan and Deep Plan default to Balanced.
+canonical_text: The plan strategy sidecar is a visible Assistant Chat GUI control on the Plan and Deep Plan entries, offering Quick, Standard and Thorough under Plan with Standard the default and Thorough, Exhaustive and BrainStorm under Deep Plan with Thorough the default (APR-002, F3-531); Plan Thoroughness (PT) is the retired name of the former selector, whose enum is not rendered.
 gui_related: true
-gui_classification_reason: Plan Thoroughness is a visible Assistant Chat GUI control.
+gui_classification_reason: The Plan strategy sidecar is a visible Assistant Chat GUI control.
 depends_on: [ACD-032]
 unblocks: [ACD-036, ACD-037]
 acceptance_criteria:
-  - The Plan Thoroughness enum is limited to Light, Balanced, and Comprehensive.
-  - Plan and Deep Plan default Plan Thoroughness is Balanced.
+  - 'The strategy choices are the closed set owned by `Plans/Assistant_Plan_Runtime.md` section 3: Quick, Standard and Thorough under Plan, Thorough, Exhaustive and BrainStorm under Deep Plan.'
+  - Plan defaults to Standard and Deep Plan defaults to Thorough.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -5501,9 +5500,11 @@ source_lineage:
 preserved_exact_tokens:
   - "Plan Thoroughness (PT)"
   - "Assistant Chat GUI"
-  - "Light"
-  - "Balanced"
-  - "Comprehensive"
+  - "Quick"
+  - "Standard"
+  - "Thorough"
+  - "Exhaustive"
+  - "BrainStorm"
 negative_constraints: []
 owner_hints:
   - Plans/assistant-chat-design.md
@@ -5554,7 +5555,7 @@ plan_unit_id: ACD-037
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: The PT budget matrix is the deterministic first-implementation ceiling/default baseline, including Plan budgets 2, 4, and 6, Deep Plan budgets 4, 6, and 8, web-research rules, and primary or official source preference for platform-capability research.
+canonical_text: The PT budget matrix is the deterministic first-implementation ceiling/default baseline, including the six strategies' base question ceilings of 3 (Quick), 6 (Standard), 8 (Thorough), 10 (Deep Plan Thorough), 15 (Deep Plan Exhaustive) and 20 (Deep Plan BrainStorm), the shared Grill Me extension of 25, web-research rules, and primary or official source preference for platform-capability research.
 gui_related: false
 gui_classification_reason: Budget ceilings and research-source posture are planning workflow constraints, not GUI implementation.
 depends_on: [ACD-035, ACD-036]
@@ -5578,12 +5579,12 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:assistant-chat-design-S0037
 preserved_exact_tokens:
   - "ceilings/defaults"
-  - "Plan | Light | 2"
-  - "Plan | Balanced | 4"
-  - "Plan | Comprehensive | 6"
-  - "Deep Plan | Light | 4"
-  - "Deep Plan | Balanced | 6"
-  - "Deep Plan | Comprehensive | 8"
+  - "Plan | Quick | 3"
+  - "Plan | Standard | 6"
+  - "Plan | Thorough | 8"
+  - "Deep Plan | Thorough | 10"
+  - "Deep Plan | Exhaustive | 15"
+  - "Deep Plan | BrainStorm | 20"
   - "primary/official sources"
 negative_constraints: []
 owner_hints:
@@ -13155,7 +13156,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
-  Context Lens is a top-right chat control immediately right of chat search,
+  Context Lens is a top-right chat control immediately to the left of Thread Search (F3-531),
   rendered as an icon plus dropdown exposing `Mute`, `Focus`, `Subcompact`,
   and `Turn Off`. The dropdown is a click-to-open corner-origin sprout popover
   per the header chrome menu contract (ACD-442); hover does not open it and
@@ -13166,7 +13167,7 @@ depends_on: [ACD-191]
 unblocks: [ACD-193]
 acceptance_criteria:
   - Context Lens lives in the top-right of the chat window.
-  - The control appears immediately to the right of chat search.
+  - The control appears immediately to the left of Thread Search.
   - Dropdown exposes Mute, Focus, Subcompact, and Turn Off.
   - The popover opens on click as a corner-origin sprout with aria-expanded tracked on the trigger; hover alone does not open it.
 validation_surfaces:
@@ -19105,7 +19106,7 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Source Control section order remains Changes, Worktrees, Branches/Stash, History, Graph; scroll position
   is not persisted and expanded sections may scroll internally. Worktree filter retains All | Threads |
-  Orchestrator | Manual and default All, using exact owner-admitted preference/state levels and
+  Orchestrator | Agents | Manual and default All, using exact owner-admitted preference/state levels and
   app/Project root context. Independent explicit view choices are not silently shared across Projects or
   overwritten on conversion; broader defaults exist only through the Settings-owned resolver/transaction.
   No null Project key or fake Orchestrator target is created.
@@ -19136,7 +19137,7 @@ source_lineage:
   - "Jared, 2026-11-03: Plan mode and scheduled tasks are also available in no project. It's only planning wizard/prd builder/orchestrator that isn't."
 preserved_exact_tokens:
   - "Changes, Worktrees, Branches/Stash, History, Graph"
-  - "All | Threads | Orchestrator | Manual"
+  - "All | Threads | Orchestrator | Agents | Manual"
   - "config:project:{pid}:source_control.worktree_filter"
   - "worktree_filter"
   - "All"
@@ -19159,8 +19160,11 @@ canonical_text: >-
   Chat header appends the Worktree button after the Persona, Model, Mode
   selector row (ACD-437); the button is a click-to-open trigger for the
   worktree sprout popout (ACD-442); the button is visible in Ask, Agent,
-  Debug, Plan, and Deep Plan and hidden when the active project has no git
-  repository.
+  Debug, Plan, and Deep Plan and hidden when the thread has no admitted
+  worktree route under CV-159's backend-aware admission: no active thread on
+  an actual Project/repository, no backend worktree/change/review capability,
+  or an unsupported remote target. projectIsGitRepo stays the original
+  Git-reader guard and never hides the button on an admitted Jujutsu route.
 gui_related: true
 gui_classification_reason: Chat header placement, visibility, and mode presentation are visible Assistant Chat UI.
 depends_on: [ACD-318]
@@ -19168,7 +19172,7 @@ unblocks: [ACD-323]
 acceptance_criteria:
   - The Worktree button appears after the Persona, Model, Mode selector row in the chat header strip.
   - Clicking the button toggles the worktree sprout popout; hover alone does not open it.
-  - The button is visible in Ask, Agent, Debug, Plan, and Deep Plan and hidden when no git repository is active.
+  - The button is visible in Ask, Agent, Debug, Plan, Deep Plan, and Review and hidden when the thread has no admitted worktree route under CV-159's backend-aware admission, so an admitted Jujutsu project keeps it visible.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -19554,7 +19558,7 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Worktree binding is thread-level and orthogonal to Ask, Agent, Debug, Plan,
-  and Deep Plan; mode transitions do not rebind, unbind, or change frozen
+  Deep Plan, and Review; mode transitions do not rebind, unbind, or change frozen
   `working_directory` for an in-flight turn.
 gui_related: false
 gui_classification_reason: Mode/worktree orthogonality is runtime invariant behavior.
@@ -24758,7 +24762,7 @@ This addendum is canonical chat/assistant GUI spec text for deferred non-runtime
 
 Repairs row `sfk-1809229e72ce853d4db0d8d8`.
 
-The PT budget matrix counts user-facing clarification questions, not research calls. `Light = 2`, `Balanced = 4`, and `Comprehensive = 6` are maximum question counts per planning turn. Research/tool calls are governed separately by the run budget and must not consume these question slots unless their result is converted into a user-facing question.
+The question budget counts user-facing clarification questions, not research calls. The base ceilings are the deterministic table values in section 8.3, one per strategy: `Quick` 3, `Standard` 6 and `Thorough` 8 under Plan, then `Deep Plan Thorough` 10, `Deep Plan Exhaustive` 15 and `Deep Plan BrainStorm` 20, plus the shared Grill Me extension of `25` when it is enabled (`Plans/Assistant_Plan_Runtime.md#QMAX-001..004`); the retired `Light`/`Balanced`/`Comprehensive` labels carry no budget of their own. Research and tool calls are governed separately by the run budget and must not consume these question slots unless their result is converted into a user-facing question.
 
 ### Subagent Question Unavailable And Debug Promotion Surfaces
 
@@ -25078,7 +25082,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: |-
-  The chat composer uses one open model/depth picker. Selecting a model keeps its list open and shows that concrete route’s supported depth levels beside the list on desktop and inside the same picker on phone. Model and depth are committed together as one atomic value and apply on the next turn; a model without supported levels commits with no depth. The options come from Models §7.3/§10.4.1, ACD-424 and F3-400 capability truth. High, Medium and Low appear only when supported by that route; no proven levels means no depth choices or empty depth panel, and Unknown support is not inferred as Unsupported. At most one of the combined model/depth picker, mode, thoroughness or persona popouts, or the footer fan-out stack is open. Plan Thoroughness keeps its separate Light, Balanced and Comprehensive control. Every Settings model picker reuses this same interaction, with depth inside the one open picker, while saving the whole pair in its own declared scope.
+  The chat composer uses one open model/depth picker. Selecting a model keeps its list open and shows that concrete route’s supported depth levels beside the list on desktop and inside the same picker on phone. Model and depth are committed together as one atomic value and apply on the next turn; a model without supported levels commits with no depth. The options come from Models §7.3/§10.4.1, ACD-424 and F3-400 capability truth. High, Medium and Low appear only when supported by that route; no proven levels means no depth choices or empty depth panel, and Unknown support is not inferred as Unsupported. The combined model/depth picker, mode popout with its Plan and Deep Plan strategy sidecar, persona popout, and footer fan-out stack are mutually exclusive. The mode sidecar offers the planning choices owned by APR-002. Every Settings model picker reuses this same interaction, with depth inside the one open picker, while saving the whole pair in its own declared scope.
 gui_related: true
 gui_classification_reason: Defines the visible shared model/depth picker and single-overlay behavior.
 depends_on:
@@ -25092,8 +25096,8 @@ acceptance_criteria:
 - The model list stays open while supported depth levels appear beside it on desktop and inside the same picker on phone; depth stays in this same open picker.
 - Only route-proven depth choices are offered; High/Medium/Low are not a universal enum. A model without proven levels shows no depth choices, and Unknown remains Unknown.
 - Model and depth commit atomically and apply on the next turn; Settings saves the whole pair in the selected row’s declared scope.
-- At most one combined model/depth picker, mode, thoroughness or persona popout, or footer fan-out is open at a time.
-- Effort and Plan Thoroughness Light/Balanced/Comprehensive remain distinct controls with distinct labels.
+- At most one combined model/depth picker, mode popout with its strategy sidecar, persona popout, or footer fan-out is open at a time.
+- The mode sidecar offers the exact Plan and Deep Plan strategies per APR-002, while the model picker shows route-supported effort.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -25117,7 +25121,7 @@ preserved_exact_tokens:
 - Medium
 - Low
 negative_constraints:
-- Effort High/Medium/Low labels must not be merged with Plan Thoroughness Light/Balanced/Comprehensive.
+- The standalone Plan Thoroughness control must stay retired. Light, Balanced and Comprehensive are migration-read labels only (APR-002).
 compatibility_only_notes:
 - 'Slint portability: one native popup anchored to the model button contains both the model list and its supported depth choices; no arbitrary-content backdrop blur, no SVG filters, precomputed color math.'
 - The old fixed High/Medium/Low wording is limited by Models §7.3 and F3-400 route-supported capability truth. Jared’s approved v2 screenshots and the lead’s r2 correction define the current combined model/depth interaction.
@@ -25149,7 +25153,7 @@ Recovery-unavailable UI consumes, without reordering, either `[open_details, loc
 
 ## PMConcept7 Concept Promotion Addendum - 2026-07-23
 
-This addendum promotes user-approved PMConcept7 chat behaviors (ChatGuiUpdates2 workstreams, revs 4-9.2) into canonical PlanUnits: the corner-origin sprout popout motion family, the effort/thoroughness option-count resize in place, the context ring click sprout and glow, the header chrome menu sprouts with theme-matched popout chrome, the chat more-options kebab menu, and the Chats rail cleanup with resize-driven collapse. `Concepts/PMConcept7.html` and `Concepts/ChatGuiUpdates2.md` remain illustrative source-lineage only. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, generated wiring rows, production build tasks, final manifests, or PNC-019 receipts.
+This addendum promotes user-approved PMConcept7 chat behaviors (ChatGuiUpdates2 workstreams, revs 4-9.2) into canonical PlanUnits: the corner-origin sprout popout motion family, the model-depth and mode-sidecar option-count resize in place, the context ring click sprout and glow, the header chrome menu sprouts with theme-matched popout chrome, the chat more-options kebab menu, and the Chats rail cleanup with resize-driven collapse. `Concepts/PMConcept7.html` and `Concepts/ChatGuiUpdates2.md` remain illustrative source-lineage only. This addendum creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime artifacts, generated wiring rows, production build tasks, final manifests, or PNC-019 receipts.
 
 ### ACD-439 - Corner-Origin Sprout Popout Motion Contract
 
@@ -25159,16 +25163,16 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: |-
-  Chat transient popouts - the combined model/depth picker and the mode, persona, and thoroughness selector popouts, the header chrome menus, and the context status module - share one corner-origin sprout motion contract: each popout sprouts from and collapses into the corner or edge nearest its trigger, opening in roughly 300ms with overshoot easing from a non-uniform closed scale and closing in roughly 220ms with opacity held until late followed by a short fade. Search-driven size changes in the model and persona popouts spring the height with overshoot and a brief size-bounce. The modes popout opens directly on its Ask, Agent, Debug, Plan, and Deep Plan options with no search field, while model and persona popouts keep search. Under reduced motion, open and close render as instant show/hide. The single-overlay invariant of ACD-438 is preserved. L8 B, Jared 2026-10-30: DR-079 is the single menu sprout lifecycle for chat, Usage, Home and every other menu consumer. Chat retains this unit's visible motion, search, focus and single-overlay contracts and delegates origin/fade, timely painted entrance completion, close completion with cancellation/reopen guards and bounded fallback, instant/Reduced Motion settle, in-flight drag/hidden gates, resize/morph and teardown to DR-079. No chat-specific lifecycle, script registration, selector, class or JavaScript signature is required. Shared presentation creates no new product command or saved key.
+  Chat transient popouts - the combined model/depth picker and the mode and persona selector popouts, the header chrome menus, and the context status module - share one corner-origin sprout motion contract: each popout sprouts from and collapses into the corner or edge nearest its trigger, opening in roughly 300ms with overshoot easing from a non-uniform closed scale and closing in roughly 220ms with opacity held until late followed by a short fade. Search-driven size changes in the model and persona popouts spring the height with overshoot and a brief size-bounce. The modes popout opens directly on its Ask, Agent, Debug, Plan, Deep Plan, and Review options with no search field, while model and persona popouts keep search. Under reduced motion, open and close render as instant show/hide. The single-overlay invariant of ACD-438 is preserved. L8 B, Jared 2026-10-30: DR-079 is the single menu sprout lifecycle for chat, Usage, Home and every other menu consumer. Chat retains this unit's visible motion, search, focus and single-overlay contracts and delegates origin/fade, timely painted entrance completion, close completion with cancellation/reopen guards and bounded fallback, instant/Reduced Motion settle, in-flight drag/hidden gates, resize/morph and teardown to DR-079. No chat-specific lifecycle, script registration, selector, class or JavaScript signature is required. Shared presentation creates no new product command or saved key.
 gui_related: true
 gui_classification_reason: Defines visible open/close motion and search behavior for chat popouts.
 split_recommended: false
 depends_on: [ACD-438]
 unblocks: [ACD-440, ACD-441, ACD-442]
 acceptance_criteria:
-- The combined model/depth picker and the mode, persona, and thoroughness popouts sprout from and collapse into the corner or edge nearest their trigger, with an overshoot open and a late-fade close.
+- The combined model/depth picker and the mode and persona popouts sprout from and collapse into the corner or edge nearest their trigger, with an overshoot open and a late-fade close.
 - Search-driven size changes in the model and persona popouts spring the height with overshoot and a brief size-bounce.
-- The modes popout opens directly on Ask, Agent, Debug, Plan, and Deep Plan options with no search field, while model and persona popouts keep search.
+- The modes popout opens directly on Ask, Agent, Debug, Plan, Deep Plan, and Review options with no search field, while model and persona popouts keep search.
 - At most one popout, flyout, or fan-out is open at a time per ACD-438, and reduced motion renders open and close as instant show/hide.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
@@ -25210,16 +25214,16 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: |-
-  The supported-depth region of the one open model/depth picker resizes in place when the selected or hovered model changes the available option count: beside the still-visible model list on desktop, inside the same picker on phone. It spring-resizes its height with overshoot and a brief size-bounce rather than closing the model list or re-running the sprout open. First open uses ACD-439; hovering the same row again only repositions and refreshes content. The mode Plan/Deep Plan thoroughness flyout keeps this same in-place resize treatment in its own single-overlay interaction, separate from model depth.
+  The supported-depth region of the one open model/depth picker resizes in place when the selected or hovered model changes the available option count: beside the still-visible model list on desktop, inside the same picker on phone. It spring-resizes its height with overshoot and a brief size-bounce rather than closing the model list or re-running the sprout open. First open uses ACD-439; hovering the same row again only repositions and refreshes content. The Plan and Deep Plan strategy sidecar uses the same in-place resize treatment within the mode popout.
 gui_related: true
-gui_classification_reason: Defines in-place resize of supported depth inside the model picker and of the separate Plan Thoroughness flyout.
+gui_classification_reason: Defines in-place resize of supported depth inside the model picker and of the strategy sidecar in the mode popout.
 split_recommended: false
 depends_on: [ACD-438, ACD-439]
 unblocks: []
 acceptance_criteria:
 - While the model/depth picker stays open, changing the model’s supported depth count spring-resizes the depth region beside the list on desktop or inside the same picker on phone, with overshoot and a brief size-bounce; the model list remains visible.
 - First open uses the corner-origin sprout; same-row hover repositions and refreshes content only.
-- The mode Plan/Deep Plan thoroughness flyout shares the in-place resize treatment, while model depth stays inside its combined picker.
+- The Plan and Deep Plan strategy sidecar resizes in place within the mode popout.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -25242,10 +25246,10 @@ preserved_exact_tokens:
 negative_constraints:
   - "An option-count change while the flyout is open must not re-sprout the flyout from its origin."
 compatibility_only_notes:
-- 'Slint portability: the depth region resizes inside the one native model/depth popup; the separate mode thoroughness popup shares the same height-animation treatment. Use opaque precomputed surfaces and Slint property animations with overshoot easing; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed.'
+- 'Slint portability: the depth region resizes inside the one native model/depth popup; the strategy sidecar shares that height-animation treatment within the mode popup. Use opaque precomputed surfaces and Slint property animations with overshoot easing; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed.'
 stale_retired_dispositions: []
 owner_boundary_notes:
-  - "Effort/thoroughness option semantics and label distinctness stay owned by ACD-438; this unit owns the resize-in-place presentation behavior."
+  - "ACD-438 owns the model picker and single-overlay behavior, APR-002 owns the planning strategies, and this unit owns resize in place."
 owner_hints:
   - Plans/assistant-chat-design.md
 ```
@@ -30180,21 +30184,21 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (assistant-chat-design.md:3383); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
+          source: "W.11 parameters { thread_id, branch_name?, base_ref? } (W.11 cmd.chat.worktree.create row); overlay UCC-056..UCC-060 required identity thread_id (always); UCC-230 envelope common optional thread_id restated required"
         branch_name:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name branch_name? is canon (W.11, assistant-chat-design.md:3383); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name branch_name? is canon (W.11 cmd.chat.worktree.create); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         base_ref:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name base_ref? is canon (W.11, assistant-chat-design.md:3383); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
+          gap_note: "The name base_ref? is canon (W.11 cmd.chat.worktree.create); canon states no type beyond the name and no length bound, so a string of 1..256 is chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30221,7 +30225,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3384); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.unbind row); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30248,7 +30252,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3385); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.remove row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         confirmation_ref:
           type: ref
           required: false
@@ -30281,28 +30285,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (assistant-chat-design.md:3386); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, strategy?, target_branch?, message? } (W.11 cmd.chat.worktree.merge row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         strategy:
           type: enum
           values: [squash, merge, rebase]
           required: false
           default: squash
           provenance: canon
-          source: "W.11 strategy? (assistant-chat-design.md:3386); values squash|merge|rebase in the W.8.7 structured action (assistant-chat-design.md:3280); W.8.1 merge dialog Strategy Squash / Merge / Rebase with default Squash (assistant-chat-design.md:3183)"
+          source: "W.11 strategy? (W.11 cmd.chat.worktree.merge row); values squash|merge|rebase in the W.8.7 structured merge action; W.8.1 Strategy row (Squash / Merge / Rebase, default Squash)"
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3386; W.8.7 :3280 types it string); W.8.1 (:3184) says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11 cmd.chat.worktree.merge; W.8.7 structured merge action types it string). The W.8.1 Target branch row says it must be an existing local branch and defaults from branching.assistant_worktree_base_ref or branching.base_branch, which the handler resolves, so default none here. Canon states no length bound; min_length 1 and max_length 256 are chosen here."
         message:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 4096}
           provenance: gap
-          gap_note: "The name message? is W.11's (assistant-chat-design.md:3386); W.8.7 (:3280) names the same field commit_message, a canon conflict this definition does not settle (W.11 is the command parameter table, kept here). W.8.1 (:3185) auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
+          gap_note: "The W.11 cmd.chat.worktree.merge row and W.8.7 structured merge action name message?. The W.8.1 Commit message row auto-generates it per strategy and hides it for Rebase. Canon states no length bound; min_length 1 and max_length 4096 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30329,28 +30333,28 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (assistant-chat-design.md:3387); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id, title?, body?, target_branch? } (W.11 cmd.chat.worktree.pr row); overlay UCC-056..UCC-060 required identity thread_id (always)"
         title:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name title? is canon (W.11, assistant-chat-design.md:3387); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name title? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
         body:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 65536}
           provenance: gap
-          gap_note: "The name body? is canon (W.11, assistant-chat-design.md:3387); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
+          gap_note: "The name body? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 65536 are chosen here."
         target_branch:
           type: string
           required: false
           default: none
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
-          gap_note: "The name target_branch? is canon (W.11, assistant-chat-design.md:3387); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
+          gap_note: "The name target_branch? is canon (W.11 cmd.chat.worktree.pr); canon states no length bound, so min_length 1 and max_length 256 are chosen here."
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -30368,7 +30372,7 @@ command_payload_definitions:
           gap_note: "The 2.6.1 row (UI_Command_Catalog.md:770) states no command_kind. PR opens the PR creation flow for the bound branch (W.8.6), an owner interaction with the forge."
         - key: aliases
           choice: [cmd.chat.worktree.*, cmd.chat.worktree.create_pr]
-          gap_note: "CV-160 lets cmd.chat.worktree.create_pr route to the canonical assistant worktree commands (Contracts_V0.md:1889, :11253) but names none of the six as its target. It is recorded here because this is the six's Create PR command (UI_Command_Catalog.md:770; Contracts_V0.md:1886). The other CV-160 alias, cmd.chat.worktree.open_files, is recorded on cmd.git.worktree.open, through which the catalog routes Open Files (UI_Command_Catalog.md:773)."
+          gap_note: "CV-160 lets cmd.chat.worktree.create_pr route to the canonical assistant worktree commands (Contracts_V0.md:1889, :11253) and names this command, cmd.chat.worktree.pr, as its target. It is recorded here because this is the six's Create PR command (UI_Command_Catalog.md:770; Contracts_V0.md:1886). The other CV-160 alias, cmd.chat.worktree.open_files, is recorded on cmd.git.worktree.open, through which the catalog routes Open Files (UI_Command_Catalog.md:773)."
         - key: disabled_reason_codes
           choice: [blocked_state_required, not_configured, unsupported, permission_required]
           gap_note: "Canon names no disabled code. projectHasGitHubRemote false (UI_Command_Catalog.md:770) is read as not_configured; activeThreadHasWorktree visibility and !activeThreadHasActiveRun && !worktreeDetachedHead enablement as blocked states; the CV-159 admission states as for create (Contracts_V0.md:11194), not the older Git-only base clause (UI_Command_Catalog.md:762)."
@@ -30382,7 +30386,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "W.11 parameters { thread_id } (assistant-chat-design.md:3388); overlay UCC-056..UCC-060 required identity thread_id (always)"
+          source: "W.11 parameters { thread_id } (W.11 cmd.chat.worktree.info row); overlay UCC-056..UCC-060 required identity thread_id (always)"
       owner_request: Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2
       result:
         response: Plans/ui_command_response.schema.json
@@ -33222,7 +33226,7 @@ DL-406 and DL-427 authorize this newly authored saved result on the actual assis
 
 The record is immutable per (actual Storage instance, Server, scope partition, Computer, thread, assistant turn, Stop request). SP-627 defines its exact key and physical custody. Commit absent-to-present by whole-value CAS and verified durable readback; an identical repeat returns the saved result, differing result bytes conflict and never overwrite it. cancelled requires verified all-target stopping within the original three-second grace; timeout requires the original grace to have expired with targeted work unresolved. Stop delivery alone proves neither. The canonical outcome and pending-operation first-receipt/source custody survive restart and coherent backup recovery; never reconstruct an outcome from the request event, partial reply, live state or missing row. A missing or unresolved outcome holds the queue. Historical reads validate the written schema/recipe and exact original request/source/Storage custody with current authorization, deletion and hold checks, irrespective of later turn state. They cannot cancel anything, release the queue or make a partial reply complete.
 
-DL-427 requires the replacement to be fully specified and verified to survive restart and recovery before old outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and preserves original readable bytes. The saved record's Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json. SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value. Original sources and coherent backups retain their independent policies.
+DL-427 requires the replacement to be fully specified and verified to survive restart and recovery before old outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and preserves original readable bytes. The saved record's Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json. The `status` field in `Plans/dch_stop_contracts.json` is the phase-1 fixture discriminator. Its `prepared_without_admission` value records the fixture phase. `Plans/event_family_registry.json` (family ordinal 323) records the exact `chat.response_stop_requested` Project and Application 1.0.0 editions registered by `Plans/Decision_Log.md#DL-2240`. SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value. Original sources and coherent backups retain their independent policies.
 
 ```yaml
 plan_unit_id: ACD-628
@@ -33262,7 +33266,9 @@ canonical_text: '### ACD-628 — saved assistant-turn Stop outcome
   outcome names retire. ATS-306 specifies these verification obligations; static models are contract evidence only
   and native execution remains NOT_RUN. SP-628 records the three separate conditional retirement applications and
   preserves original readable bytes. The saved record''s Historical preparation snapshot (2026-11-19, received 2bda6aeed0):
-  «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json.
+  «retention_policy_ref is PENDING_RETENTION_DECISION»; the preparation question was recorded in SP-627 and Plans/dch_stop_contracts.json. The status field in Plans/dch_stop_contracts.json is the phase-1 fixture discriminator.
+  Its prepared_without_admission value records the fixture phase. Plans/event_family_registry.json (family ordinal 323)
+  records the exact chat.response_stop_requested Project and Application 1.0.0 editions registered by Plans/Decision_Log.md#DL-2240.
   SP-627 records the signed E8-2 assignment of RP-CHAT-THREAD-LIFETIME@1.0.0 for the saved value.
   Original sources and coherent backups retain their independent policies.'
 gui_related: true

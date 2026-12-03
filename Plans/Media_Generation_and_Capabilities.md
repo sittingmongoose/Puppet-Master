@@ -75,20 +75,26 @@ ContractRef: ToolID:capabilities.get, ContractName:Plans/Tools.md
     {
       "id": "media.image",
       "category": "media",
-      "enabled": true,
+      "enabled_on_instance": true,
+      "usable_now": true,
+      "blocked_reason": null,
       "disabled_reason": null,
       "setup_hint": null
     },
     {
       "id": "media.video",
       "category": "media",
-      "enabled": false,
+      "enabled_on_instance": false,
+      "usable_now": false,
+      "blocked_reason": "NOT_CONFIGURED",
       "disabled_reason": "NOT_CONFIGURED",
       "setup_hint": "Configure an eligible media provider route in Settings -> Providers."
     }
   ]
 }
 ```
+
+The sample above is abbreviated: when `usable_now` is `false` the entry also carries `caller_scope`, `execution_role`, the identity disclosure level, and the evaluated caller/runtime identity that `MGAC-092` requires.
 
 ## Ledger Compile Addendum - pldg-20260624-001-provider-updates
 
@@ -310,8 +316,12 @@ owner_hints: [Plans/Media_Generation_and_Capabilities.md, Plans/Models_System.md
 Each entry:
 - `id` (string, required): stable capability identifier.
 - `category` (string, required): `"media"` or `"provider_tool"`.
-- `enabled` (bool, required): whether the capability is currently usable.
-- `disabled_reason` (string | null, required): one of the canonical disabled-reason values (§1.3) when `enabled` is `false`; `null` when `enabled` is `true`.
+- `enabled_on_instance` (bool, required): whether the capability is enabled for the resolved provider entry and account on this instance; it does not state current usability.
+- `usable_now` (bool, required): whether the capability is usable for the invoking caller and runtime identity right now, computed from the caller-scoped inputs `MGAC-092` lists and never inferred from `enabled_on_instance` or from global provider enablement alone.
+- `disabled_reason` (string | null, required): the applicable media or setup reason from section 1.3. Use `null` when no such reason applies or when `usable_now` is `true`.
+- `blocked_reason` (string | null, required): the caller-scoped denial reason required by CV-294 and MGAC-092, including a permission, mode or lane denial where applicable. Use `null` when `usable_now` is `true`.
+- `caller_scope`, `execution_role`, and the identity disclosure level (required when the capability is visible but not currently usable): the evaluated caller and runtime identity `MGAC-092` requires in that state.
+- the remaining caller-scoped fields `Plans/Contracts_V0.md` CV-294 requires, where applicable: `provider_entry_id`, `account_profile_ref`, `model_id`, `media_route_id`, `permission_snapshot_id`, `redaction_profile`, `verification_state`, `artifact_refs`, and `source_confidence`.
 - `setup_hint` (string | null, optional): human-readable guidance for resolving the disabled state.
 
 ContractRef: ToolID:capabilities.get, ContractName:Plans/Contracts_V0.md
@@ -335,7 +345,7 @@ ContractRef: ToolID:capabilities.get, PolicyRule:Decision_Policy.md§2
 
 ### 1.4 Disabled-reason evaluation precedence
 
-When multiple disabled causes apply to the same capability at the same time, `capabilities.get` MUST return exactly one `disabled_reason` using this deterministic precedence (highest to lowest): `BACKEND_UNSUPPORTED` → `NOT_CONFIGURED` → `RATE_LIMITED` → `QUOTA_EXCEEDED` → `ADMIN_DISABLED` → `MODEL_UNAVAILABLE`.
+When multiple section 1.3 disabled causes apply to the same capability at the same time, `capabilities.get` MUST return exactly one `disabled_reason` using this deterministic precedence (highest to lowest): `BACKEND_UNSUPPORTED` → `NOT_CONFIGURED` → `RATE_LIMITED` → `QUOTA_EXCEEDED` → `ADMIN_DISABLED` → `MODEL_UNAVAILABLE`.
 
 ContractRef: ToolID:capabilities.get, PolicyRule:Decision_Policy.md§2
 
@@ -352,7 +362,7 @@ ContractRef: ToolID:capabilities.get, PolicyRule:Decision_Policy.md§2
 
 **Provider tool capabilities:**
 
-The `provider_tool` capability category is the umbrella bucket for all non-media tool capabilities exposed by Puppet Master, including registered provider-exposed tools (e.g., OpenCode tools) and existing internal tools (e.g., read/grep/write/task). Each is reported with the same `enabled` / `disabled_reason` / `setup_hint` shape. Tool IDs follow existing tool-registry conventions (`Plans/Tools.md`).
+The `provider_tool` capability category is the umbrella bucket for all non-media tool capabilities exposed by Puppet Master, including registered provider-exposed tools (e.g., OpenCode tools) and existing internal tools (e.g., read/grep/write/task). Each is reported with the same caller-scoped `enabled_on_instance` / `usable_now` / `blocked_reason` / `disabled_reason` / `setup_hint` shape. Tool IDs follow existing tool-registry conventions (`Plans/Tools.md`).
 
 ContractRef: ToolID:capabilities.get, ContractName:Plans/Tools.md
 
@@ -1003,7 +1013,7 @@ These criteria are testable assertions that MUST hold for any conforming impleme
 ContractRef: ContractName:Plans/Media_Generation_and_Capabilities.md, ContractName:Plans/Progression_Gates.md
 
 <a id="AC-MED01"></a>
-**AC-MED01:** `capabilities.get` MUST return all media capabilities (`media.image`, `media.video`, `media.tts`, `media.music`) and all registered provider-tool capabilities, each with `enabled`, `disabled_reason`, and `setup_hint` fields.
+**AC-MED01:** `capabilities.get` MUST return all media capabilities (`media.image`, `media.video`, `media.tts`, `media.music`) and all registered provider-tool capabilities, each with `enabled_on_instance`, `usable_now`, `blocked_reason`, `disabled_reason`, and `setup_hint` fields.
 
 ContractRef: ToolID:capabilities.get
 
@@ -1381,7 +1391,7 @@ plan_unit_id: MGAC-005
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: The capabilities.get response is a capabilities array whose entries carry id, category, enabled, disabled_reason, and setup_hint fields, including media.image/media.video examples and route-specific NOT_CONFIGURED setup guidance.
+canonical_text: The capabilities.get response is a capabilities array whose entries carry id, category, enabled_on_instance, usable_now, blocked_reason, disabled_reason, and setup_hint fields, plus the remaining caller-scoped CV-294 fields where applicable, including media.image/media.video examples and route-specific NOT_CONFIGURED setup guidance.
 gui_related: true
 gui_classification_reason: The unit defines user-visible media, capability picker, GUI copy, artifact display, or interaction behavior.
 split_recommended: false
@@ -1492,7 +1502,7 @@ plan_unit_id: MGAC-007
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: When multiple disabled causes apply, capabilities.get returns exactly one disabled_reason using the deterministic precedence BACKEND_UNSUPPORTED, NOT_CONFIGURED, RATE_LIMITED, QUOTA_EXCEEDED, ADMIN_DISABLED, then MODEL_UNAVAILABLE.
+canonical_text: When multiple section 1.3 disabled causes apply, capabilities.get returns exactly one disabled_reason using the deterministic precedence BACKEND_UNSUPPORTED, NOT_CONFIGURED, RATE_LIMITED, QUOTA_EXCEEDED, ADMIN_DISABLED, then MODEL_UNAVAILABLE.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: false
@@ -1597,7 +1607,7 @@ plan_unit_id: MGAC-009
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: The provider_tool category is the umbrella for all non-media Puppet Master tool capabilities, including registered provider-exposed tools and internal tools, reported with the same enabled, disabled_reason, and setup_hint shape using tool-registry conventions.
+canonical_text: The provider_tool category is the umbrella for all non-media Puppet Master tool capabilities, including registered provider-exposed tools and internal tools, reported with the same caller-scoped enabled_on_instance, usable_now, blocked_reason, disabled_reason, and setup_hint shape using tool-registry conventions.
 gui_related: false
 gui_classification_reason: The unit defines media/capability runtime, tool, routing, storage, parsing, or contract behavior rather than direct GUI presentation.
 split_recommended: true
@@ -4811,7 +4821,7 @@ plan_unit_id: MGAC-067
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Media_Generation_and_Capabilities.md
-canonical_text: AC-MED01 requires capabilities.get to return all media capabilities and registered provider-tool capabilities with enabled, disabled_reason, and setup_hint fields.
+canonical_text: AC-MED01 requires capabilities.get to return all media capabilities and registered provider-tool capabilities with enabled_on_instance, usable_now, blocked_reason, disabled_reason, and setup_hint fields.
 gui_related: false
 gui_classification_reason: The unit defines a testable acceptance criterion or contract assertion rather than direct GUI presentation.
 split_recommended: true

@@ -71,12 +71,12 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, SchemaID:Wiring_Matrix.sc
 | menu.lsp.find_refs | File Editor context menu | cmd.lsp.find_references | handlers::lsp::find_references | tool.invoked | Handler registered in dispatcher; Dispatch emits tool.invoked with tool_name=lsp; References panel populated | (EXAMPLE) |
 | btn.widget.add | Dashboard widget picker | cmd.widget.add | handlers::widget_layout::add | (none — UI-only) | Handler registered in dispatcher; Widget instance added to layout state; Widget rendered in target page grid | (EXAMPLE) |
 | btn.widget.remove | Dashboard widget header | cmd.widget.remove | handlers::widget_layout::remove | (none — UI-only) | Handler registered in dispatcher; Widget instance removed from layout state; Widget no longer rendered in grid | (EXAMPLE) |
-| node.graph.select | Orchestrator > Node Graph Display | cmd.graph.select_node | handlers::run_graph::select_node | (none — UI-only) | Handler registered in dispatcher; Selection state updated to target node_id; Detail panel reflects selected node | (EXAMPLE) |
-| btn.graph.retry | Orchestrator > Node Graph Display detail panel | cmd.graph.retry_node | handlers::run_graph::retry_node | tool.invoked, tool.denied | Handler registered in dispatcher; Dispatch emits tool.invoked or tool.denied; Node state transitions to retrying when invocation succeeds | (EXAMPLE) |
+| node.graph.select | Orchestrator > Node Graph Display | cmd.run_graph.set_selection | handlers::run_graph::set_selection | (none — UI-only) | Handler registered in dispatcher; Selection state updated to target node_id; Detail panel reflects selected node | (EXAMPLE) |
+| btn.graph.retry | Orchestrator > Node Graph Display detail panel | cmd.runtime.retry_now | handlers::runtime::retry_now | receipt, no event | Handler registered in dispatcher; Dispatch records the retry receipt and emits no event; Node state transitions to retrying when the retry is accepted | (EXAMPLE) |
 | tab.orchestrator.switch | Orchestrator page tab bar | cmd.orchestrator.switch_tab | handlers::orchestrator::switch_tab | (none — UI-only) | Handler registered in dispatcher; Active tab state updated to target tab_id; Tab content panel switches | (EXAMPLE) |
 | btn.chat.new | Assistant chat input | cmd.chat.new | handlers::chat::new_thread | chat.thread.created | Handler registered in dispatcher; Dispatch emits chat.thread.created; New empty thread displayed in chat panel | (EXAMPLE) |
 
-ContractRef: UICommand:cmd.github.connect, UICommand:cmd.github.disconnect, UICommand:cmd.lsp.goto_definition, UICommand:cmd.lsp.find_references, UICommand:cmd.widget.add, UICommand:cmd.widget.remove, UICommand:cmd.graph.select_node, UICommand:cmd.graph.retry_node, UICommand:cmd.orchestrator.switch_tab, UICommand:cmd.chat.new
+ContractRef: UICommand:cmd.github.connect, UICommand:cmd.github.disconnect, UICommand:cmd.lsp.goto_definition, UICommand:cmd.lsp.find_references, UICommand:cmd.widget.add, UICommand:cmd.widget.remove, UICommand:cmd.run_graph.set_selection, UICommand:cmd.runtime.retry_now, UICommand:cmd.orchestrator.switch_tab, UICommand:cmd.chat.new
 
 ---
 
@@ -562,7 +562,7 @@ This wiring addendum also covers Search, File Manager action handoff, chat resto
 | Add file to chat | `cmd.chat.add_file_reference` | `Plans/assistant-chat-design.md` | Visible composer chips; file-only in MVP |
 | Revert last agent edit | `cmd.chat.revert` | `Plans/assistant-chat-design.md` | Refreshes editors via canonical mutation pipeline |
 | Rewind chat only | `cmd.chat.rewind` | `Plans/assistant-chat-design.md` | Must not restore files |
-| Source Control subview switch | `cmd.source_control.switch_subview` | `Plans/GitHub_Integration.md` | Keeps Source Control in the right-hand side-panel slot |
+| Source Control tab selection | `cmd.source_control.select_tab` | `Plans/UI_Command_Catalog.md` + `Plans/Source_Control_System.md#SCS-005` + `Plans/Jujutsu_Integration.md#JJI-006` | Keeps Source Control in the right-hand side-panel slot |
 | Source Control review, diff, and conflict actions | `cmd.source_control.open_review`, `cmd.source_control.set_compare_target`, `cmd.source_control.toggle_generated_filter`, `cmd.source_control.open_conflict`, `cmd.source_control.open_merge_editor`, `cmd.source_control.resolve_conflict_side`, `cmd.source_control.mark_conflict_resolved`; `cmd.git.diff_set_compare_target { target_kind: "head"\|"index"\|"merge_base"\|"branch"\|"commit"\|"parent", ref? }`, `cmd.git.diff_search { query, direction?: "next"\|"prev" }`, `cmd.git.stage_hunks { path, hunk_ids: string[] }`, `cmd.git.unstage_hunks { path, hunk_ids: string[] }`, `cmd.git.discard_hunks { path, hunk_ids: string[] }`, and `cmd.git.conflict_apply_resolution { path, conflict_id, resolution: "ours"\|"theirs"\|"both" }` remain lower-level diff operations | `Plans/UI_Command_Catalog.md` + `Plans/WorktreeGitImprovement.md` | Review mode and Conflict assistant stay Source Control owned; `cmd.git.*` rows are lower-level diff/git operations, not substitutes for `cmd.source_control.*` GUI entrypoints. Diff-local `local-search` belongs to the git diff/review surface and must not route through project-wide `cmd.search.find_in_files`; `/hunk/conflict/search-in-diff` affordances route through Source Control review and the git diff command family. |
 | Host-aware LSP session projection | `(host_id, server_id, root_identity)` session key | `Plans/LSPSupport.md` | Consumed by editor, Problems, status, and persistence |
 | Remote reconnect compatibility wrapper | `cmd.remote.reconnect` resolves one exact `ExecutionEnvironmentId` into canonical `cmd.environment.reconnect` | `Plans/Commands_System.md` + `Plans/Shared_Integration_Runtime.md` | `Plans/GitHub_Integration.md` and remote UI are consumers; one bounded auto-retry precedes this explicit action and no peer connection lifecycle is created. |
@@ -604,12 +604,12 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/UI_Com
 |---|---|---|---|
 | Project open | IndexBuilder `build_full` or `validate` | Project-ready signal | project_id + current anchor -> validation or full build |
 | Git fetch (remote) | IndexBuilder `build_incremental` | New commits detected | `old_anchor..new_HEAD` diff -> dirty paths -> incremental rebuild |
-| `cmd.search.rebuild_regex_index` | IndexBuilder `build_full` | User action or command | project_id -> full rebuild |
+| `cmd.search.rebuild_index` | IndexBuilder `build_full` | User action or command | project_id -> full rebuild |
 | Startup recovery | IndexSnapshot `load` | project open / app restart | highest valid generation -> checksum validation -> mmap / rebuild |
 | IndexBuilder completion | ArcSwap publish | New generation ready | new `IndexSnapshot` -> atomic pointer swap through the `arc-swap` crate's production-proven, wait-free read-mostly `ArcSwap<T>` pattern used by tokio, hyper, and other production Rust projects |
 | Status bar | IndexBuilder state | Build or refresh lasts >2s | build_state + progress -> `Indexing` / `Refreshing index` indicator |
 | `cmd.search.evict_remote_cache` | RemoteCacheManager `evict_project` | User confirms per-project eviction | remove `r/{hash8}` cache root |
-| `cmd.search.clear_all_remote_caches` | RemoteCacheManager `evict_all` | User confirms global clear | remove all remote cache roots |
+| Clear All Remote Caches (command binding pending Search owner resolution) | RemoteCacheManager `evict_all` | User confirms global clear | remove all remote cache roots |
 
 ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/storage-plan.md, ContractName:Plans/GitHub_Integration.md
 ## Route-aware wiring reconciliation
@@ -2573,7 +2573,7 @@ plan_unit_id: WM-029
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: Search-panel regex, status-bar Indexing / Refreshing index, cmd.search.rebuild_regex_index, cmd.search.evict_remote_cache, and cmd.search.clear_all_remote_caches expose index state and cache control without re-owning storage or remote correctness.
+canonical_text: Search-panel regex, status-bar Indexing / Refreshing index, cmd.search.rebuild_index, and cmd.search.evict_remote_cache expose index state and cache control without re-owning storage or remote correctness. Clear All Remote Caches requires separate global confirmation. The Search owner still needs to define its command binding and the meaning of omitted remote_cache_id.
 gui_related: true
 gui_classification_reason: The unit covers user-visible Search panel regex behavior, status-bar indicators, and cache control commands.
 split_recommended: false
@@ -2616,7 +2616,8 @@ negative_constraints: []
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/storage-plan.md, ContractName:Plans/GitHub_Integration.md'
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- cmd.search.clear_all_remote_caches is the original wiring-table spelling retained as source lineage. The command binding for Clear All Remote Caches awaits the Search owner.
 owner_hints:
 - Plans/Wiring_Matrix.md
 - Plans/FinalGUISpec.md
@@ -8530,7 +8531,7 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.chat.memory.prune_archive, cmd.chat.memory.rebuild_lexical_index, cmd.chat.memory.rebuild_semantic_index,
   cmd.chat.memory.summarize_monthly, cmd.chat.memory.toggle_auto_save_unverified, cmd.chat.memory.verification_sweep,
   cmd.chat.memory.verify, cmd.chat.mode, cmd.chat.model, cmd.chat.new, cmd.chat.open_debug_target_picker,
-  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin, cmd.chat.plan_thoroughness,
+  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin,
   cmd.chat.platform, cmd.chat.queue.remove, cmd.chat.rename, cmd.chat.resend_last_user_message, cmd.chat.retry_message,
   cmd.chat.revoke_investigation_item, cmd.chat.rewind, cmd.chat.run_user_command, cmd.chat.search, cmd.chat.send,
   cmd.chat.settings, cmd.chat.stop, cmd.chat.switch_thread, cmd.chat.toggle_message_details, cmd.chat.web.cancel,
@@ -8548,7 +8549,8 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.terminal.stop_agent, cmd.terminal.take_over, cmd.terminal.appearance.set, cmd.terminal.appearance.import_scheme,
   cmd.terminal.clear, cmd.terminal.revoke_agent_input, cmd.terminal.send_signal, cmd.chat.queue.send_now,
   cmd.chat.processes.open. cmd.chat.worktree.bind_existing is not one of them: DL-335 retires it as a non-alias
-  because UCC-058 forbids exposing it, and its Touch row TCP-FB-259 stays blocked. Native availability remains
+  because UCC-058 forbids exposing it, and its Touch row TCP-FB-259 stays blocked. APR-002 retires
+  cmd.chat.plan_thoroughness as a non-alias and its Touch row TCP-FB-234 stays blocked. Native availability remains
   handler_unavailable. Resolve the selected WorkflowScopeV2:
   application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required
   thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their
@@ -8607,8 +8609,8 @@ acceptance_criteria:
   one manifest/copy-check/cutover/report/Undo engine; stop/fence Goal/Crew/Plan/timers and use linked
   destination records by default. No new work plus seven days bounds chat Undo, not independent canonical
   custody. Screen use is off until exact chat/app/controller/disclosure admission, with one targeted Stop.
-- Pointer/keyboard/agent origins resolve one canonical owner and sole handler with exact selected request/result,
-  per-action state selector and closed disabled reason; new primary identity occurs exactly once in production
+- Pointer/keyboard/agent origins resolve one canonical owner and sole handler with exact selected request/result
+  (request_schema_ref and result_schema_ref), per-action state selector and closed disabled reason; new primary identity occurs exactly once in production
   intent.
 - Stale scope/root/target/revision/source/preview/permission/Stop/return mismatch refuses with zero unadmitted
   effects; matching replay returns authentic original custody and no duplicate effect.

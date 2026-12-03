@@ -109,7 +109,7 @@ The Orchestrator UI composes exactly one consumer widget: the `Progress` widget 
 
 ### Catalog source and drill linkage
 
-The Progress widget ID (`widget-orchestrator-progress`) is defined in the current promoted widget catalog in `Plans/FinalGUISpec.md` Appendix C (§ C.2, § C.4). Widget_System consumes that named catalog source directly and does not invent an independent catalog or additional widget cards.
+The 13-widget Progress catalog below is this document's own, under `Catalog source and drill linkage`; Appendix C.4 names only the four dashboard widgets, C.4.1 sends anything outside them to its owning doc, and the Progress widget ID itself stays Appendix C.2's; Widget_System does not invent an independent catalog or additional widget cards.
 
 The full 13-widget Progress catalog and default drill targets are:
 1. `progress.run-overview` → Execution unit tree scoped to `focused_run_id`
@@ -743,7 +743,7 @@ plan_unit_id: WS-011
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Widget_System.md
-canonical_text: 'The Progress catalog source is `Plans/FinalGUISpec.md` Appendix C. Widget_System consumes the named catalog and preserves the 13 Progress IDs and their default drill targets without inventing an independent catalog.'
+canonical_text: 'The Progress widget ID is defined in the promoted widget catalog in `Plans/FinalGUISpec.md` Appendix C § C.2. The 13 Progress IDs and their default drill targets are defined by this document under `## 4. Orchestrator Progress widget scope and catalog linkage` (`Catalog source and drill linkage`). Widget_System preserves both without inventing an independent catalog.'
 gui_related: true
 gui_classification_reason: 'The unit defines user-visible Progress widget catalog linkage and drill targets.'
 split_recommended: false

@@ -10,7 +10,7 @@ Owner split:
 
 - this document owns capture modes, target policies, requested/effective capture state, capture sessions, segments, clocks, cadence, health, privacy/masking stages, crash recovery, immutable raw capture, derivation manifests, playback, comparison, and capture provenance;
 - `Plans/Section15_MVP_Promoted_Features_Spec.md` owns BrowserRuntimeService, BrowserProgram, BrowserWorkspace, BrowserPage, browser controller leases, Browser-specific routing, and the protected `AuthBrowserSession` exclusion;
-- `Plans/Automated_Testing_System.md` owns test-run policy, assertions, test outcomes, and executable acceptance matrices;
+- `Plans/Automated_Testing_System.md` owns test-run policy, assertions, test outcomes, executable acceptance matrices, and visual/browser/device evidence policy;
 - `Plans/Runtime_Artifacts_Panel.md` owns cross-producer artifact inventory, retention presentation, open/watch entry points, and provenance reveal placement;
 - `Plans/Shared_Integration_Runtime.md` owns `RuntimeResourceGovernor`, `ObservableWork`, host/environment runtime identity, admission, and shared lifecycle mechanics;
 - `Plans/Permissions_System.md`, `Plans/FileSafe.md`, and `Plans/storage-plan.md` own capability grants, safe transfer, retention, deletion, and storage mechanics;

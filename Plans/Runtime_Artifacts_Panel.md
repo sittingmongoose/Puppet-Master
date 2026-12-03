@@ -3646,6 +3646,8 @@ command_payload_definitions:
 
 ## Runtime artifact event contracts prepared without admission — 2026-11-04
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ### RAP-100 — runtime_artifact.api_web_call
 
 ```yaml

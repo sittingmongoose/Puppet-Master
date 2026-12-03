@@ -150,7 +150,7 @@ Rules that hold for every continuation evaluation:
 - Continuation is idempotent per `(goal_id, goal_revision, owning_run_id, next_attempt_ref)`. A crash-and-restart replays the decision without duplicating a completed effect.
 - Continuation survives compaction, restart, model switch, provider switch, and account switch, because the Goal record is durable and the continuation decision is recomputed from it rather than carried in conversation context.
 
-Manual Stop, Pause, and Cancel are authoritative and terminal for automation. They defeat Goal continuation, scheduled resume, Usage-reset resume, execution-window resume, Crew Auto, and provider-native retry until the user explicitly resumes or creates a new schedule. Nothing auto-resumes a manually stopped Goal — not a quota reset, not a window opening, not a successful dependency, not a later approval. This document defers to `Plans/Scheduling_and_Quota_Resume.md` for window and quota mechanics and takes precedence over it on this one point.
+Manual Stop, Pause, and Cancel are authoritative and terminal for automation. They defeat Goal continuation, scheduled resume, Usage-reset resume, execution-window resume, Crew Auto, and provider-native retry until the user explicitly resumes or creates a new schedule. Nothing auto-resumes a manually stopped Goal — not a quota reset, not a window opening, not a successful dependency, not a later approval. This document defers to `Plans/Scheduling_and_Quota_Resume.md` for window and quota mechanics and for the precedence of a manual stop over every automatic resume; this paragraph applies that rule to Goal continuation and claims no precedence of its own.
 
 Provider quota may put a run into the shared quota wait. That wait belongs to the scheduling/quota owner. It does not mutate `objective_text`, does not create a Goal phase, and does not change `state` on its own; the Goal stays `active` with its run waiting, exactly as the Build control stays `Building…` during a quota pause.
 
@@ -675,8 +675,9 @@ canonical_text: >-
   continuation, scheduled resume, Usage-reset resume, execution-window resume, Crew Auto, and
   provider-native retry until the user explicitly resumes or creates a new schedule. A continuation
   decided before a Stop that would dispatch after it is discarded by stop-epoch comparison at dispatch
-  time. Goal Runtime consumes Scheduling and Quota Resume for window and quota mechanics and takes
-  precedence over it on this one point. Quota waiting does not mutate objective_text, does not create a
+  time. Goal Runtime consumes Scheduling and Quota Resume for window and quota mechanics and for the
+  precedence of a manual stop over every automatic resume; this unit applies that rule to Goal
+  continuation and claims no precedence of its own. Quota waiting does not mutate objective_text, does not create a
   phase, and does not change state by itself; the Goal stays active with its run waiting. The app-scope
   SQR-020 latch participates independently of a Project latch. No new schedule, conversion, YOLO
   continuation or reconnect clears either scope latch; a per-run new user-schedule exception never clears
@@ -887,7 +888,7 @@ status: accepted
 owner_doc: Plans/Goal_Runtime_System.md
 canonical_text: >-
   Goal and To-Dos are Activity domains, not transcript cards. The Activity bar renders a compact Goal
-  projection with state and a truncated objective, and a hover menu offering Pause, Resume, Cancel, and an
+  projection with state and a truncated objective, and a hover menu offering Pause/Resume, Cancel, and an
   edit icon that opens Goal Activity Detail in edit mode. Goal Activity Detail shows the full objective,
   an editable field with Save and Cancel edit, the lifecycle controls, and a compact revision History
   listing revision number, timestamp, change_source, and the objective text at that revision. The detail
@@ -902,7 +903,7 @@ depends_on: [GRS-048, GRS-054]
 unblocks: []
 acceptance_criteria:
   - No Goal or To-Do card is rendered in the transcript.
-  - The Goal hover menu offers Pause, Resume, Cancel, and edit-to-panel.
+  - The Goal hover menu offers Pause/Resume, Cancel, and edit-to-panel.
   - The detail view exposes none of the retired fields.
   - Every control dispatches a registered command and renders disabled with command_not_registered until registration closes.
   - Active updated-v3 refresh uses GRS-064/SP-299 current body/control and accepted history readers with final visibility/owner guards; event observation never supplies current text, pending afterimages or action authority.
@@ -2878,7 +2879,7 @@ Goal Runtime requires these data-shape families:
 - Goal event log: append-only events using the Contracts_V0 registered names `goal.created`, `goal.scheduled`, `goal.progressed`, `goal.tool_check_recorded`, `goal.updated`, `goal.replanned`, `goal.child_status_changed`, `goal.evidence_captured`, `goal.verification_decided`, `goal.receipt_recorded`, `goal.completed`, `goal.degraded`, `goal.stopped`, `goal.blocked`, and `goal.cancelled`, plus Orchestrator GoalRun projections from `goal_run.started`, `goal_run.replanned`, `goal_run.blocked`, `goal_run.certified`, `goal_run.cancelled`, and `goal_run.stopped`. `goal.child_status_changed` (GRS-060/CV-334), `goal.degraded` (GRS-061/CV-335), and `goal.scheduled` (GRS-062/CV-336) are historical-only and admit no current writes under their individual owner rulings. The independent exact-family rulings for `goal.progressed` (GRS-069/CV-343), `goal.replanned` (GRS-070/CV-344), `goal.stopped` (GRS-071/CV-345), and `goal.verification_decided` (GRS-072/CV-346) likewise prohibit their current writes and preserve original historical interpretation. Historical records preserve original custody and cannot rebuild retired current Goal states or child topology.
 - **Compatibility/source lineage only:** older Goal update event fields goal_revision/previous_revision/objective_update/constraint_added/active_subgoals_notified/stale child goals do not define active body/event writers. Current updates consume GRS-048/054/064/068 and app GRS-086 with exact two-source objective history, no child Goals or constraint-role fields.
 - Progress state: `progress_fingerprint`, `blocker_signature`, artifact hashes, retry count, `repeat_count`, and no-progress continuation markers.
-- Write authority: canonical `write_mode` enum values are `read_only`, `proposal_only`, `isolated_worktree`, `direct_write_single_owner`, `direct_write_partitioned`, and `leased_writer`. The phrase "parent-granted single-writer lease" is a human-readable description of `leased_writer`, not a separate enum value.
+- Write authority: canonical `write_mode` values are `read_only`, `proposal_only`, `patch_only`, `isolated_worktree`, and `leased_writer`, the Goal's own write ceiling with `read_only` as its default; `direct_write_single_owner`, `direct_write_partitioned` and the `parent_writer` option are retired by DL-478. The phrase "parent-granted single-writer lease" is a human-readable description of `leased_writer`, not a separate enum value.
 
 ### Goal and GoalRun payload minima
 
@@ -2912,7 +2913,7 @@ Event-specific minima:
 
 Routing note, 2026-09-24: the `goal_run.certified` row of `Plans/event_family_registry.json` keeps this section as its `semantic_owner_doc` and SP-214 as its `payload_owner_doc`, while its version and source refs have advanced to v3 under GRS-084. The `goal_run.certified` row above therefore names the units that govern v3, and the `goal_run.started` and `goal_run.cancelled` rows name theirs as the `goal.cancelled` row does. For these three `goal_run` rows the listed event-specific fields are unchanged inside the active v3 payloads; v3 changes the envelope (required `expected_goal_run_revision`, `goal_run_revision` and `idempotency_key`; no `expected_goal_revision` or `parent_goal_id`) under GRS-079, GRS-080 and the schema GRS-084 selects. This note changes no payload, schema, registry row, admission or behavior.
 
-Runtime records:
+Goal-linked uses of workflow and Auditor records. The `CertificationReceipt`, `AuditCycle`, `AuditFinding` and `AuditClosure` rows describe these records in a Goal-linked use. A `goal_id` shown here applies to that use. The workflow and Auditor define the underlying records for their own scopes (PWIZ-011, GRS-041, DL-478). Goal event writers use the fields and record references selected by the registered schema for each family and scope.
 
 | Record | Spec-level minimum |
 | --- | --- |
@@ -3739,7 +3740,7 @@ The only successful path is the listed order. `goal_run.started` commits `start_
 | --- | --- |
 | `ExecutionRole` | `user`, `worker`, `planner`, `evaluator`, `reducer`, `verifier`, `adjudicator`, `runtime_controller` |
 | `CertificationTier` | `lightweight`, `standard`, `strong` |
-| `WriteMode` | `read_only`, `proposal_only`, `patch_only`, `isolated_worktree`, `leased_writer`, `parent_writer` |
+| `WriteMode` | `read_only`, `proposal_only`, `patch_only`, `isolated_worktree`, `leased_writer` |
 | `VerificationDecision` | `passed`, `failed`, `blocked` |
 | `FinalCertifierDecision` | `certified`, `certified_with_approved_exception`, `rejected`, `blocked` |
 | `CurrentnessState` | `current`, `stale`, `superseded`, `unknown` |
@@ -3791,12 +3792,12 @@ Hashes are SHA-256 over canonical bytes defined by the owning artifact contract.
 
 #### 6. Machine-oriented 21-row materialization table
 
-The original v2 materialization below remains authoritative for the whole retained `goal.created` v2 resource and for the other twenty v2 rows under their individual dispositions. Only active `goal.created` instead selects family `3.0.0`, root `pm.goal_runtime_event.goal_created.schema.v3`, CV-341's content-free payload and SP-294's complete original producer recipe; the old row identity tuple does not apply to that successor. The original v2 rows use family revision `2.0.0`, registry `scope_policy=project_only`, payload root pointer `#` (the retained goal.created resource is now at `#/$defs/legacy_v2_reader`), event payload pointer `#/$defs/event_payload`, registry redaction `{mode:"reject_unhandled_secrets",transform_id:null,transform_version:null}`, and replay `dedupe_by_idempotency_key`. `identity` supplies the ordered event-semantic tuple appended after the common identity tuple in Section 7.
+The original v2 materialization below remains authoritative for the retained resources under each row’s disposition. Active `goal.created` selects family `3.0.0`, root `pm.goal_runtime_event.goal_created.schema.v3`, CV-341’s content-free payload and SP-294’s complete original producer recipe. Current `goal.updated` and `goal.cancelled` use their separately specified v3 owners. The original v2 rows use family revision `2.0.0`, registry `scope_policy=project_only`, resource-relative payload root pointer `#`, and event payload pointer `#/$defs/event_payload`. Locate the whole retained resource at `#/$defs/legacy_v2_reader` in the `goal.created` and `goal.updated` schema files and at `#/legacy_v2_reader` in the `goal.cancelled` schema file. The original v2 rows use registry redaction `{mode:"reject_unhandled_secrets",transform_id:null,transform_version:null}`, and replay `dedupe_by_idempotency_key`. `identity` supplies the ordered event-semantic tuple appended after the common identity tuple in Section 7.
 
 | Obligation | Event / alias | Family ID | Row schema ID | Row path | Ordered semantic identity |
 | --- | --- | --- | --- | --- | --- |
 | `EA-UND-0001-GOAL` | `goal.blocked` | `event-family-goal-blocked` | `pm.goal_runtime_event.goal_blocked.schema.v2` | `Plans/event_payloads/goal_runtime/goal_blocked.schema.json` | `blocker_class,blocked_reason_code,cause.cause_code,affected_scope.scope_kind` |
-| `EA-UND-0002-GOAL` | `goal.cancelled` | `event-family-goal-cancelled` | `pm.goal_runtime_event.goal_cancelled.schema.v2` | `Plans/event_payloads/goal_runtime/goal_cancelled.schema.json` | `cancel_reason,cancellation_scope.scope_kind,mutation_started` |
+| `EA-UND-0002-GOAL` | `goal.cancelled` | `event-family-goal-cancelled` | `pm.goal_runtime_event.goal_cancelled.schema.v3` | `Plans/event_payloads/goal_runtime/goal_cancelled.schema.json` (v3 root; retained v2 resource at `#/legacy_v2_reader`) | GRS-073/CV-366 active-v3 exact fields; complete v2 remains retained only |
 | `EA-UND-0003-GOAL` | `goal.child_status_changed` | `event-family-goal-child-status-changed` | `pm.goal_runtime_event.goal_child_status_changed.schema.v2` | `Plans/event_payloads/goal_runtime/goal_child_status_changed.schema.json` | `child_goal_id,previous_status,next_status` |
 | `EA-UND-0004-GOAL` | `goal.completed` | `event-family-goal-completed` | `pm.goal_runtime_event.goal_completed.schema.v2` | `Plans/event_payloads/goal_runtime/goal_completed.schema.json` | `completion_receipt_ref,final_certifier_decision` |
 | `EA-UND-0005-GOAL` | `goal.created` | `event-family-goal-created` | `pm.goal_runtime_event.goal_created.schema.v2` | `Plans/event_payloads/goal_runtime/goal_created.schema.json` | `goal_id,goal_revision,agent_control_envelope_hash` |
@@ -3823,7 +3824,7 @@ The original v2 materialization below remains authoritative for the whole retain
 
 ##### 7.1 Exact idempotency construction
 
-For each new write, the producer computes:
+For each new write of a row that binds the retained v2 payload, the producer computes:
 
 ```text
 idempotency_key =
@@ -3839,7 +3840,7 @@ idempotency_key =
   ])))
 ```
 
-`JCS` means RFC 8785 JSON canonicalization. `scope_partition` is the reversible Storage-owned partition resolved from the exact `project_id`; this matrix does not create a second partition algorithm. Optional identity positions use the literal empty string when absent, never null. The inner `idempotency_key`, when present, must byte-equal the outer key.
+`JCS` means RFC 8785 JSON canonicalization. `scope_partition` is the reversible Storage-owned partition resolved from the exact `project_id`; this matrix does not create a second partition algorithm. Optional identity positions use the literal empty string when absent, never null. The inner `idempotency_key`, when present, must byte-equal the outer key. Each active v3 row uses its exact producer recipe. The GRS-079 goal_run.started, GRS-080 goal_run.cancelled and GRS-3100/EP-3101 goal_run.replanned recipes use the `pm.goal-runtime-event.v3:` prefix with `pm.goal-runtime-event-idempotency.v3` over the JCS recipe and the respective v3 identity positions. Goal creation, update and cancellation use the separate Storage-owned `goal.created.command.v1:{D}` (SP-294), `goal.updated.command.v1:{D}` (SP-421) and `goal.cancelled.command.v1:{D}` (SP-422) keys. A write uses one producer recipe.
 
 The lifetime identity domain is `(scope_partition,event_type,idempotency_key)`:
 
@@ -5367,8 +5368,7 @@ unblocks: []
 acceptance_criteria:
   - >-
     Exactly 21 authoritative v2 resources remain at the approved Section 6 paths
-    and `$id` values, with exactly goal.created retained whole at its nested
-    legacy_v2_reader resource and active-v3 separately selected under CV-341/GRS-066.
+    and `$id` values. The whole v2 resources are at `#/$defs/legacy_v2_reader` for goal.created and goal.updated and at `#/legacy_v2_reader` for goal.cancelled. CV-341/GRS-066, CV-342/GRS-068 and CV-366/GRS-073 select the respective active-v3 contracts.
     Each complete v2 resource is a self-contained Draft 2020-12 root with only local
     `#/$defs/...` references, exact row const discriminators, closed root/common
     objects and event payload, and no external schema dependency.
@@ -5377,8 +5377,7 @@ acceptance_criteria:
     and the JCS value of every shared common `$defs` member equals its local copy in
     all 21 complete v2 resources, including the retained whole goal.created v2 resource.
   - >-
-    Exactly 21 registry rows remain; twenty retain their v2 bindings and exactly
-    goal.created selects active v3 under CV-341/GRS-066. The original v2 bindings
+    Exactly 21 registry rows remain, and each row holds the family revision and payload schema ID its own owner contract assigns in `Plans/event_family_registry.json`; this creation exception migrates only goal.created to active v3 under CV-341/GRS-066, and a row another owner has moved to an active v3 binding holds it under that owner's contract. The original v2 bindings
     retain family revision `2.0.0`, payload root pointer `#` within each whole
     resource and event payload pointer `#/$defs/event_payload`, the approved semantic identities and replay/redaction
     settings, and the sole admitted legacy alias `GoalRunStarted` only for
@@ -5785,8 +5784,8 @@ hierarchy, and bound PlanRun synchronization in accordance with APR-059 and reta
 - **Concise Hierarchy and Objective Control:** Goal Activity Detail presents a focused, compact view:
   1. *Objective Headline:* Current approved goal objective with inline Edit affordance.
   2. *Inline Edit Controls:* Save and Cancel controls appearing only when editing the objective text.
-  3. *Lifecycle Status and Action Row:* Clear primary status badge and quiet action buttons: Pause,
-     Resume, and Cancel.
+  3. *Lifecycle Status and Action Row:* Clear primary status badge and quiet action buttons: Pause/Resume
+     and Cancel Goal.
   4. *Revision History:* Chronological log of objective revisions and lifecycle state transitions.
   5. *Bound Plan Linking:* Direct clickable route link to the bound Plan; Plan Details links back to
      the Goal.
@@ -5796,7 +5795,7 @@ hierarchy, and bound PlanRun synchronization in accordance with APR-059 and reta
 - **Reference-Layout Supersession (USER-REFERENCE-LAYOUT-ROLLBACK-20260908):** Per user correction
   USER-REFERENCE-LAYOUT-ROLLBACK-20260908, Goal Activity Detail presentation restores native card and
   panel hierarchy rather than reference-derived forced flat-row CSS, strictly preserving Simple Goal
-  objective editing, lifecycle actions (Pause, Resume, Cancel), revision history, and bidirectional PlanRun links.
+  objective editing, lifecycle actions (Pause/Resume and Cancel Goal), revision history, and bidirectional PlanRun links.
 
 ```yaml
 plan_unit_id: GRS-058
@@ -5805,7 +5804,7 @@ status: accepted
 owner_doc: Plans/Goal_Runtime_System.md
 canonical_text: >-
   Goal Activity Detail projects a concise hierarchy featuring objective headline, inline Edit/Save/Cancel
-  controls, lifecycle actions (Pause, Resume, Cancel), revision history, and direct bidirectional links
+  controls, lifecycle actions (Pause/Resume and Cancel Goal), revision history, and direct bidirectional links
   to the bound PlanRun. Goal state remains strictly in Activity without transcript cards or duplicated
   objective sections on Plan cards.
 gui_related: true
@@ -10233,6 +10232,8 @@ negative_constraints:
 ContractRef: ContractName:Plans/goal_run_projection_reference_contracts/certified.md
 
 ## GRS-1558 — `goal.continuation_evaluated`: newly authored owner contract
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: GRS-1558

@@ -286,7 +286,7 @@ Core rules:
 
 Fields:
 - authenticated | expired | not_authenticated
-- connected | disabled | needs_auth | needs_client_registration | failed
+- working | not_configured | needs_auth | untrusted_folder | unhealthy | unsupported | external_not_managed
 - LoggedIn | LoggedOut | AuthExpired | AuthFailed
 - {server_slug}_{tool_name}
 
@@ -2885,7 +2885,7 @@ plan_unit_id: N2-036
 unit_type: requirement
 status: accepted
 owner_doc: Plans/newtools.md
-canonical_text: Settings guidance preserves authenticated/expired/not_authenticated, connected/disabled/needs_auth/needs_client_registration/failed, LoggedIn/LoggedOut/AuthExpired/AuthFailed, {server_slug}_{tool_name}, provider ID firecrawl, display Firecrawl, priority below Exa/Tavily and above DDG, and default disabled.
+canonical_text: Settings guidance preserves authenticated/expired/not_authenticated, working/not_configured/needs_auth/untrusted_folder/unhealthy/unsupported/external_not_managed, LoggedIn/LoggedOut/AuthExpired/AuthFailed, {server_slug}_{tool_name}, provider ID firecrawl, display Firecrawl, priority below Exa/Tavily and above DDG, and default disabled.
 gui_related: true
 gui_classification_reason: The unit covers GUI/user-visible testing, settings, or evidence behavior.
 split_recommended: false

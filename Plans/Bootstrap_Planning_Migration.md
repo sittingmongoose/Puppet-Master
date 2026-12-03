@@ -180,7 +180,7 @@ canonical_text: >-
   shards_generate, shards_check, shard_evidence_sync, spec_lock_refresh, final_index_validate,
   readiness_projection_check, spec_lock_verify, plan_graph_validate, and evidence_validate. The four
   repository-wide operations run_gates, audit_governance, migration_snapshot, and migration_validate
-  are omitted from a per-plan seal and run at landing and on a nightly schedule instead. Every
+  are omitted from a per-plan seal; BPM-009 owns when each of the four runs (DL-055). Every
   plan-layer seal record is labelled with seal_profile plan_layer, omitted_operations naming exactly
   those four, full_repository_qualified false, and repository_gates_status not_run_in_this_seal. A
   plan-layer seal is a production seal because it states what it did not run; it never claims

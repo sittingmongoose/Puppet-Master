@@ -9,6 +9,7 @@ import re
 # alias; its Touch row stays, blocked. DL-335: UCC-058 forbids exposing Bind Existing as
 # cmd.chat.worktree.bind_existing, which was binding row 258 of 494 (TCP-FB-259).
 RETIRED_PROJECTS_REFRESH_COMMANDS = {
+    'cmd.chat.plan_thoroughness': 'TCP-FB-234',  # APR-002
     'cmd.chat.worktree.bind_existing': 'TCP-FB-259',
 }
 

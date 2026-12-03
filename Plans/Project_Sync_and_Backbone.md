@@ -35,7 +35,7 @@ Conflict outcomes are `no_conflict`, `source_wins_approved`, `destination_wins_a
 
 A Sync bundle is a versioned manifest plus content-addressed payload references. It records Project/Vault identity, source topology generation, selection digest, entry digests, excluded paths, metadata support, redaction/secret scan result, producer version, and verification instructions. It contains no raw credential or local credential path.
 
-Resume and recovery compare journal state, bundle/source digests, destination read-back, and the current topology generation. Outcomes are `resumed`, `replayed`, `rolled_back`, `quarantined`, `manual_recovery_required`, or `terminal_unknown_with_disclosure`. Missing evidence never becomes success.
+Resume and recovery compare journal state, bundle/source digests, destination read-back, and the current topology generation. Outcomes are `resumed`, `replayed`, `rolled_back`, `cleaned`, `quarantined`, `manual_recovery_required`, or `terminal_unknown_with_disclosure`. Missing evidence never becomes success.
 
 ## 5. Onboarding, Doctor, and platform consumers
 

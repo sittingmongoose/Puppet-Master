@@ -191,7 +191,7 @@ ContractRef: Primitive:Gate, ContractName:Plans/Executor_Protocol.md, ContractNa
 ### `package_complete_gate`
 
 Pass condition:
-- all nodes in the package are in a terminal resolved state: `completed`, `skipped`, or `failed` with remediation recorded
+- all nodes in the package are in a terminal resolved state: `status` `done`, `status` `failed` with remediation recorded, or a skip recorded as `resolution` `skipped` on `node.prerequisite_resolved`
 - the gate prevents the package from reporting completion until every constituent node is resolved
 
 ContractRef: Primitive:Gate, ContractName:Plans/Executor_Protocol.md, ContractName:Plans/human-in-the-loop.md

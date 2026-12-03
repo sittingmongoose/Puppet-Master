@@ -82,7 +82,7 @@ acceptance_criteria:
   - Lineage refs remain available for navigation and audit without producing grouping.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: cross_source_or_cross_thread_todo_grouping
 reasoning_tier: standard
 context_scope: todo_runtime_list_scope
@@ -128,7 +128,7 @@ acceptance_criteria:
   - A parent or dependency cycle is rejected with a typed error.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: unbounded_todo_leaf_or_cyclic_graph
 reasoning_tier: standard
 context_scope: todo_runtime_hierarchy
@@ -170,7 +170,7 @@ acceptance_criteria:
   - A parent cannot complete while a child is unfinished.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: single_current_item_assumption
 reasoning_tier: high
 context_scope: todo_runtime_concurrency
@@ -214,7 +214,7 @@ acceptance_criteria:
   - blocked always names its owner condition.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: verification_status_reintroduced
 reasoning_tier: high
 context_scope: todo_runtime_status_enum
@@ -268,7 +268,7 @@ acceptance_criteria:
   - Every accepted change validates against the current graph.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: whole_list_model_authority
 reasoning_tier: high
 context_scope: todo_runtime_controller
@@ -313,7 +313,7 @@ acceptance_criteria:
   - Five item changes emit five separate status events.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: unreceipted_or_bulk_completion
 reasoning_tier: high
 context_scope: todo_runtime_transitions
@@ -356,7 +356,7 @@ acceptance_criteria:
   - Concurrent in-progress items are individually visible.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
   - node tests/activity-detail-verify.mjs
 risk_class: done_section_or_transcript_todo_card
 reasoning_tier: standard
@@ -401,7 +401,7 @@ acceptance_criteria:
   - A constrained adapter is disclosed as constrained, never as full control.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: provider_native_todo_authority_transfer
 reasoning_tier: high
 context_scope: todo_runtime_provider_reconciliation
@@ -1021,6 +1021,8 @@ ContractRef: ContractName:Plans/ToDo_Runtime.md, ContractName:Plans/FinalGUISpec
 
 ## TDR-1575 — `todo.created`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1575
 unit_type: interface_contract
@@ -1032,7 +1034,7 @@ canonical_text: 'For exactly todo.created@1.0.0, the adjacent twelve-criterion c
   authority. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search.
   Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1092,6 +1094,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1576 — `todo.dependency_changed`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1576
 unit_type: interface_contract
@@ -1103,7 +1107,7 @@ canonical_text: 'For exactly todo.dependency_changed@1.0.0, the adjacent twelve-
   display order; a resulting status change is individually receipted separately. Newly authored technical bindings
   follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1163,6 +1167,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1577 — `todo.removed_from_current_list`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1577
 unit_type: interface_contract
@@ -1174,7 +1180,7 @@ canonical_text: 'For exactly todo.removed_from_current_list@1.0.0, the adjacent 
   before commit; no work is orphaned. Historical removed edges cannot later mutate parent rollup. Newly authored
   technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1234,6 +1240,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1578 — `todo.reordered`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1578
 unit_type: interface_contract
@@ -1245,7 +1253,7 @@ canonical_text: 'For exactly todo.reordered@1.0.0, the adjacent twelve-criterion
   in-progress item. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
   search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1305,6 +1313,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1579 — `todo.status_changed`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1579
 unit_type: interface_contract
@@ -1318,7 +1328,7 @@ canonical_text: 'For exactly todo.status_changed@1.0.0, the adjacent twelve-crit
   Bulk completion without each item’s proof fails atomically. Newly authored technical bindings follow deck-1 4b
   A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1378,6 +1388,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1580 — `todo.updated`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1580
 unit_type: interface_contract
@@ -1389,7 +1401,7 @@ canonical_text: 'For exactly todo.updated@1.0.0, the adjacent twelve-criterion c
   bindings or status authority. Status/dependency/order changes use their own actual per-item facts. Newly authored
   technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -1449,6 +1461,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## TDR-1581 — `todo.work_bound`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: TDR-1581
 unit_type: interface_contract
@@ -1460,7 +1474,7 @@ canonical_text: 'For exactly todo.work_bound@1.0.0, the adjacent twelve-criterio
   status. Any resulting real status transition has its own TodoTransition and todo.status_changed. Newly authored
   technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.

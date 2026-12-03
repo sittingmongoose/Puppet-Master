@@ -30,15 +30,15 @@ This section defines the canonical contract for this surface.
 Core rules:
 - requested and effective MCP availability remain distinct disclosure surfaces
 - Requested availability uses `authenticated | expired | not_authenticated`.
-- Effective availability uses `connected | disabled | needs_auth | needs_client_registration | failed`.
-- The individual auth-state tokens are `authenticated`, `expired`, and `not_authenticated`; the individual effective-state tokens are `connected`, `disabled`, `needs_auth`, `needs_client_registration`, and `failed`.
+- Effective availability uses the canonical `availability_state` values of section 5 (`working | not_configured | needs_auth | untrusted_folder | unhealthy | unsupported | external_not_managed`); `connected`, `disabled` and `failed` are lifecycle component states rather than availability states (`connected` and `failed` on `transport`, `disabled` on `configured`, `failed` again on `auth`, `catalog` and `subscription`), and client-registration state stays the `auth` component's.
+- The individual auth-state tokens are `authenticated`, `expired`, and `not_authenticated`; the individual effective-state tokens are `working`, `not_configured`, `needs_auth`, `untrusted_folder`, `unhealthy`, `unsupported`, and `external_not_managed`.
 - requested vs effective MCP availability remains canonical across runtime and GUI surfaces.
 - effective state depends on resolved home/reach and exact optional-Project switches, enabled flag, work Computer launch/readiness, auth, server health and current policy/permission state. No project omits the Project tier and Project-owned servers; MI-044 owns that form.
 - Traceability label `/effective-state` maps to this requested-versus-effective availability owner section; consumer-style paraphrases must not replace the stored enum values.
 
 Fields:
 - authenticated | expired | not_authenticated
-- connected | disabled | needs_auth | needs_client_registration | failed
+- working | not_configured | needs_auth | untrusted_folder | unhealthy | unsupported | external_not_managed
 
 Labels and values:
 - requested availability
@@ -167,7 +167,7 @@ CLI-provider MCP reference facts:
 - Gemini CLI MCP docs/config/command facts (`geminicli.com/docs/tools/mcp-server/`, `mcpServers`, `settings.json`, `gemini mcp add`, enablement files, and redacted env/header diagnostics) remain exact source-lineage tokens only. Active MCP projection for current providers must be proven per provider/runtime.
 - Cursor CLI provider-native MCP inspection includes `cursor-agent mcp list`; PM still treats the central MCP records as authoritative and maps provider-native output into those records.
 - Cursor CLI MCP durable base lives in the PM-managed Cursor profile root. PM generates or `/refreshed` syncs `.cursor/mcp.json` / `cursor/mcp.json` only when workspace-local MCP visibility is required; this workspace adapter is derived from central records and is not the MCP source of truth.
-- DirectApi providers (`Gemini`, `Codex`, `GitHub Copilot`, `Alibaba Coding Plan`, `MiniMax Coding Plan`, `Z.AI Coding Plan`) use PM-native MCP only; no provider-side MCP config files are canonical for `DirectApi` rows, including `MiniMax` and `Z.AI` coding-plan surfaces.
+- DirectApi providers (`Gemini`, `Codex`, `GitHub Copilot`, `Alibaba Coding Plan`, `MiniMax M Plan`, `Z.AI Coding Plan`) use PM-native MCP only; no provider-side MCP config files are canonical for `DirectApi` rows, including `MiniMax` and `Z.AI` coding-plan surfaces.
 - CLI bridge state remains long-lived provider/profile configuration. Project-vs-user mapping consumes central library/Project home and reach plus exact Computer installation/auth readiness. Per-run files are generated only for required cwd visibility, using the actual worktree or owned app thread area; no-project never grants visibility to Project-local definitions.
 - Cursor CLI evidence includes `cursor-agent` headless output modes such as `/stream-json`, auth status, MCP management, model listing, and about `/version` probing; those probes feed MCP availability instead of redefining the account boundary.
 - Native CLI probes include `claude mcp list`, which returns server locations plus connection `/auth` status, and `gemini mcp list`, which reports configured-server state even when no MCP servers are present in the current profile.
@@ -195,7 +195,7 @@ Core rules:
 
 Fields:
 - authenticated | expired | not_authenticated
-- connected | disabled | needs_auth | needs_client_registration | failed
+- working | not_configured | needs_auth | untrusted_folder | unhealthy | unsupported | external_not_managed
 
 Labels and values:
 - effective tool availability
@@ -453,7 +453,7 @@ plan_unit_id: MI-005
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MCP_Integration.md
-canonical_text: Requested and effective MCP availability remain distinct with requested states authenticated, expired, and not_authenticated and effective states connected, disabled, needs_auth, needs_client_registration, and failed.
+canonical_text: Requested and effective MCP availability remain distinct with requested states authenticated, expired, and not_authenticated and effective states working, not_configured, needs_auth, untrusted_folder, unhealthy, unsupported, and external_not_managed.
 gui_related: false
 gui_classification_reason: The unit defines MCP runtime, identity, config, auth, provider, storage, or ownership behavior rather than direct GUI presentation.
 split_recommended: true

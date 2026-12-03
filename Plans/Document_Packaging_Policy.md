@@ -75,7 +75,7 @@ ContractRef: PolicyRule:Decision_Policy.md§2, Gate:GATE-014
 
 ### 2.0 Local auth detection packaging note
 
-Document packaging and local detection bundles may record Gemini auth evidence such as `google_accounts.json.active`, `json.active`, and `google_accounts`, but those file hints are not sufficient readiness by themselves. If OAuth is present but `/project` selection, `/onboarding`, or account/project context is incomplete, the packaged evidence must preserve that incomplete state and defer interpretation to `Plans/Multi-Account.md`.
+Document packaging and local detection bundles may record Google-lane auth evidence (Antigravity CLI or retired Gemini CLI lineage; a Gemini Direct row is API-key-only) such as `google_accounts.json.active`, `json.active`, and `google_accounts`, but those file hints are not sufficient readiness by themselves. If OAuth is present but `/project` selection, `/onboarding`, or account/project context is incomplete, the packaged evidence must preserve that incomplete state and defer interpretation to `Plans/Multi-Account.md`.
 
 Provider/account packaging keeps `provider_definition`, `provider_account`, and `provider_account_policy` as separate data-model classes so account evidence, provider capability definitions, and policy overlays do not collapse into one ambiguous package record.
 

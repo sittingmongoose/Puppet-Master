@@ -480,7 +480,7 @@ This flow is transport-agnostic. CLI-backed providers, direct providers, and ser
 `persona_selection_source` remains the canonical requested-Persona source enum.
 
 `runtime_selection_source` is additive and SHOULD distinguish at least:
-- `manual_ui`
+- `manual_override`
 - `surface_default`
 - `config_default`
 - `account_default` (only a manually selected account and no earlier model)

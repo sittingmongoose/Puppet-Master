@@ -85,7 +85,7 @@ Mutation and deprecation gates are first-class command constraints. `GATE-010` m
 
 Command availability and summary vocabulary are consumer constraints, not local decorations. Command definitions and UICommands must declare whether each action is `live-run only`, `historical-safe`, or `record-only/export-only` / `/export-only` before palette, shortcut, or route dispatch; Commands must not infer historical safety from a label alone. Project summaries and command-palette summaries preserve the distinction between user-attention problems and internal degraded-trust warnings, so title-bar project badges, Projects page cards, command-palette summaries, and attention-center rows reuse the same status vocabulary and precedence rules. Runtime-detail, queue-analysis, remediation-lineage, and safe-point-history commands remain surface-specific commands, not a generalized subject-open family; they may normalize through route/subject contracts only as typed wrappers.
 
-Discoverability does not weaken confirmation. Any command palette, shortcut surface, or User Command surface that invokes a `strong`, `hard_gate`, `non_reversible`, or `compensating_action_only` action must preserve the owner-defined confirmation, gating, preview, and blocked-action checks before dispatch.
+Discoverability does not weaken confirmation. Any command palette, shortcut surface, or User Command surface that invokes an action whose confirmation level is `strong` or `hard_gate`, or whose reversibility class is `non_reversible` or `compensating_action_only`, must preserve the owner-defined confirmation, gating, preview, and blocked-action checks before dispatch.
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Run_Modes.md, ContractName:Plans/Prompt_Pipeline.md, ContractName:Plans/FileSafe.md, ContractName:Plans/storage-plan.md, ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Executor_Protocol.md
 
@@ -515,13 +515,13 @@ Rules:
 
 <a id="GUI-COMMANDS"></a>
 
-The Commands settings screen is part of the **Rules & Commands** tab in the unified Settings page (`Plans/FinalGUISpec.md` §7.4). All GUI surfaces described here are normative; `Plans/FinalGUISpec.md` references this section as the SSOT for Commands GUI behavior.
+The Commands settings screen is the **Commands & Shortcuts** manager in the unified Settings page, as one of the Code & Tools workspaces (SSYS-001 and SSYS-003). Its `extensions` inventory rows remain under `Skills, Plugins & Commands` in `Plans/settings_inventory.json`. SSYS-038 owns the preference bindings. All GUI surfaces described here are normative; `Plans/FinalGUISpec.md` references this section as the SSOT for Commands GUI behavior.
 
 ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/DRY_Rules.md
 
 ### 6.1 Commands management section
 
-A **Commands** section within Settings > Rules & Commands MUST provide the following.
+A **Commands** section within the **Commands & Shortcuts** manager in Settings MUST provide the following.
 
 ContractRef: ContractName:Plans/Commands_System.md#GUI-COMMANDS
 
@@ -540,7 +540,7 @@ A table listing all resolved commands (project + global, project-local indicated
 - **Description** (truncated to 1 line)
 - **Persona** (if set; otherwise "—")
 - **Mode** (if set; otherwise "inherit")
-- **Model** (if set; otherwise "inherit")
+
 - **Subtask** indicator (checkbox icon if `true`)
 
 Sorted alphabetically by name; project-local entries sort before global when names match (indicating override).
@@ -723,7 +723,7 @@ OpenCode loads commands from four sources: built-in commands (`init`, `review`),
 ### 9.2 Puppet Master deltas
 
 1. **Discovery paths:** Puppet Master uses `.puppet-master/commands/<name>.md` (project) and `~/.config/puppet-master/commands/<name>.md` (global) instead of `.opencode/` paths.
-2. **Persona integration:** OpenCode commands specify `agent` (agent name). Puppet Master commands specify `persona` (Persona ID per `Plans/Personas.md`), which is a higher-level role definition decoupled from provider-native agent concepts.
+2. **Persona integration:** OpenCode commands specify `agent` (agent name). Puppet Master commands specify `persona_override` (Persona ID per `Plans/Personas.md`, with `persona` as its GUI label per section 3.2), which is a higher-level role definition decoupled from provider-native agent concepts.
 3. **Permissions profile override:** OpenCode commands have no per-command permissions override. Puppet Master adds `permissions_profile_override` for fine-grained control.
 4. **No built-in commands:** OpenCode bundles `init` and `review` as built-in commands. Puppet Master does not bundle built-in User Commands; equivalent functionality is provided through reserved slash commands (`Plans/assistant-chat-design.md` §5) and Orchestrator actions.
 5. **MCP prompt integration:** OpenCode auto-converts MCP prompts to commands. Puppet Master treats MCP prompts as a separate mechanism; they are not auto-registered as User Commands.
@@ -1171,7 +1171,7 @@ acceptance_criteria:
   - Section15_MVP_Promoted_Features_Spec remains verification-only unless upstream reconciliation requires direct edits.
   - GATE-010 evaluates subject-open commands, wrappers, route-payload completeness, alias /deprecation, blocked-action admissibility, allowed_action_ids, and stale or /degraded projection revalidation.
   - Command definitions and UICommands declare live-run only, historical-safe, or record-only/export-only before palette, shortcut, or route dispatch.
-  - strong, hard_gate, non_reversible, and compensating_action_only actions preserve owner-defined confirmation, gating, preview, and blocked-action checks before dispatch.
+  - Actions whose confirmation level is strong or hard_gate, or whose reversibility class is non_reversible or compensating_action_only, preserve owner-defined confirmation, gating, preview, and blocked-action checks before dispatch.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -2217,7 +2217,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
-  The Commands settings screen is part of Settings > Rules & Commands, this
+  The Commands settings screen is the Commands & Shortcuts manager in Settings, this
   document is the SSOT for Commands GUI behavior, and the GUI shows whether each
   command is local/manual, catalog-installed, or catalog-installed with local
   override.
@@ -2229,7 +2229,7 @@ depends_on: [CS-026]
 unblocks: [CS-028, CS-029, CS-030, CS-040, CS-046, CS-049]
 acceptance_criteria:
   - GUI-COMMANDS remains the anchor for Commands GUI behavior.
-  - The Commands settings screen is part of the Rules & Commands tab in the unified Settings page.
+  - The Commands settings screen is the Commands & Shortcuts manager in the Code & Tools workspace of the unified Settings page (SSYS-001 and SSYS-003).
   - All GUI surfaces described in Commands_System.md remain normative.
   - FinalGUISpec references this section as the SSOT for Commands GUI behavior.
   - The GUI shows whether a command is local/manual, catalog-installed, or catalog-installed with local override.
@@ -2250,7 +2250,7 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Commands_System-S0037
 preserved_exact_tokens:
   - "GUI-COMMANDS"
-  - "Rules & Commands"
+  - "Commands & Shortcuts"
   - "local/manual"
   - "catalog-installed"
   - "catalog-installed with local override"
@@ -2269,7 +2269,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
-  Settings > Rules & Commands includes a Commands section with a top reach
+  Settings > Commands & Shortcuts includes a Commands section with a top reach
   selector labelled Every project for library commands from ~/.config/puppet-master/commands/
   and This project for commands from <project_root>/.puppet-master/commands/ when a
   project is active.
@@ -2279,7 +2279,7 @@ split_recommended: false
 depends_on: [CS-012, CS-027]
 unblocks: [CS-029, CS-046]
 acceptance_criteria:
-  - The Commands section within Settings > Rules & Commands provides a top-level reach selector using Every project and This project.
+  - The Commands section within Settings > Commands & Shortcuts provides a top-level reach selector using Every project and This project.
   - Every project manages library commands in ~/.config/puppet-master/commands/.
   - This project is visible when a project is active and manages commands in <project_root>/.puppet-master/commands/.
 validation_surfaces:
@@ -2297,7 +2297,7 @@ source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Commands_System-S0038
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Commands_System-S0039
 preserved_exact_tokens:
-  - "Settings > Rules & Commands"
+  - "Settings > Commands & Shortcuts"
   - "Every project"
   - "This project"
   - "~/.config/puppet-master/commands/"
@@ -2316,7 +2316,7 @@ status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
   The Commands GUI lists resolved project and global commands in a table with
-  name, scope, description, Persona, Mode, Model, and Subtask columns, shows
+  name, scope, description, Persona, Mode, and Subtask columns, shows
   project-local badges and /x- prefixes, and sorts alphabetically with
   project-local overrides before matching global commands.
 gui_related: true
@@ -2327,10 +2327,10 @@ unblocks: [CS-046]
 acceptance_criteria:
   - The table lists all resolved project and global commands.
   - Project-local commands are indicated with a badge.
-  - Columns include Name, Scope, Description, Persona, Mode, Model, and Subtask.
+  - Columns include Name, Scope, Description, Persona, Mode, and Subtask.
   - Name is bold with /x- prefix shown.
   - Description is truncated to one line.
-  - Persona, Mode, and Model show unset inherited states as specified.
+  - Persona and Mode show unset inherited states as specified.
   - Subtask true is indicated with a checkbox icon.
   - The table sorts alphabetically by name with project-local entries before global entries when names match.
 validation_surfaces:
@@ -2351,7 +2351,7 @@ preserved_exact_tokens:
   - "Scope"
   - "Persona"
   - "Mode"
-  - "Model"
+
   - "Subtask"
   - "inherit"
 negative_constraints: []
@@ -4453,10 +4453,10 @@ status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: >-
   cmd.panel.switch remains a pure view-state command whose controlled destination vocabulary
-  is the canonical panel-id inventory owned by Plans/FinalGUISpec.md Section 4.1: search,
-  chat, files, source_control, github_actions, docker_manager, testing, agents, artifacts,
-  and run_debug. Commands consume that inventory by reference and must not define, extend,
-  reorder, or fork it locally; an unknown destination refuses before dispatch. Panel
+  is the closed Plans/UI_Command_Catalog.md cmd.panel.switch inventory. Commands consume that inventory
+  by reference and refuse an unknown destination before dispatch. Catalog examples include
+  docker_manager, source_control and run_debug. The catalog’s github_actions destination
+  routes to the provider-neutral repository_automation shell with the exact GitHub automation binding. Panel
   detachment is adjudicated as cmd.panel.undock with cmd.panel.redock as its inverse;
   detach (cmd.panel.detach) is a recorded compatibility alias of cmd.panel.undock, never a
   second handler or peer command.
@@ -4467,7 +4467,7 @@ split_recommended: false
 depends_on: [CS-006, CS-011, CS-060, DL-180]
 unblocks: []
 acceptance_criteria:
-  - cmd.panel.switch accepts only the ten canonical panel ids from the Plans/FinalGUISpec.md Section 4.1 inventory; any other destination refuses before dispatch.
+  - cmd.panel.switch accepts only the closed destination enum in the Plans/UI_Command_Catalog.md cmd.panel.switch row; any other destination refuses before dispatch.
   - cmd.panel.switch stays view-state only; it may consume normalized routing context but never replaces the canonical route_target model.
   - Undock and redock resolve to single handlers; cmd.panel.detach exists only as recorded alias metadata of cmd.panel.undock with no separate handler, row semantics, or event meaning.
 validation_surfaces:
@@ -4494,7 +4494,7 @@ preserved_exact_tokens:
   - run_debug
 negative_constraints:
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit.
-  - Do not enumerate a second panel-id vocabulary in this document; Plans/FinalGUISpec.md Section 4.1 owns the inventory.
+  - Do not enumerate a second dispatch vocabulary. UI_Command_Catalog.md owns the cmd.panel.switch enum and FinalGUISpec.md Section 4.1 owns shell occupants.
   - Do not promote cmd.panel.detach to a canonical command or let cmd.panel.switch become an object-first navigation command.
 stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-180): undock and redock are the chat's Pop out and Dock back from the home layout."
@@ -4517,8 +4517,10 @@ canonical_text: >-
   cmd.git.discard_hunks, cmd.source_control.stash.drop, cmd.git.worktree.remove,
   cmd.docker.container.delete, cmd.docker.image.delete, cmd.docker.compose.scenario.delete,
   cmd.docker.cleanup.prune, cmd.search.replace_all, and cmd.testing.quarantine carry
-  owner-assigned destructive confirmation classes (strong, hard_gate, non_reversible, or
-  compensating_action_only as assigned by the catalog) and dispatch only through the shared
+  owner-assigned destructive confirmation classes (strong or hard_gate as assigned by the
+  catalog) together with a separately recorded reversibility class drawn from the owner's
+  `immediate_undo`, `compensating_action_only`, and `non_reversible` values, and dispatch only
+  through the shared
   confirm surface referenced by the unified expander contract. Commands never infers
   historical safety from a label; a panel command without a declared availability class
   refuses palette, shortcut, and route dispatch. Blocked panel commands surface the owner
@@ -6490,7 +6492,7 @@ All owner-authored contract schema documents referenced in the table must exist 
 
 ### Typed error vocabulary
 
-Every command in this wave returns one of the shared owner error kinds: `invalid_request`, `owner_unavailable`, `command_not_registered`, `permission_denied`, `stale_revision`, `stale_currentness`, `target_not_found`, `precondition_failed`, `idempotency_conflict`, `quota_exhausted`, `manual_stop_latched`, or `cancelled`. A failure stays a failure: it never advances a Goal, Plan, To-Do, workflow, BSD assignment, or schedule, and never returns a success-shaped receipt. `manual_stop_latched` is terminal against every scheduled or quota-driven auto-resume path and can only be cleared by an explicit user action.
+Every command in this wave returns one of the shared owner error kinds `invalid_request`, `owner_unavailable`, `command_not_registered`, `permission_denied`, `stale_revision`, `stale_currentness`, `target_not_found`, `precondition_failed`, `idempotency_conflict`, `quota_exhausted`, `manual_stop_latched`, or `cancelled`, or one of the exact owner-specific kinds that the single owner document named by its row closes for that command - the Goal, To-Do, Back Seat Driver and Scheduling and quota resume lists are such sets - and no kind outside those two sets. A failure stays a failure: it never advances a Goal, Plan, To-Do, workflow, BSD assignment, or schedule, and never returns a success-shaped receipt. `manual_stop_latched` is terminal against every scheduled or quota-driven auto-resume path and can only be cleared by an explicit user action.
 
 ### Semantic event candidates requiring Event Authority adjudication
 
@@ -6562,7 +6564,8 @@ canonical_text: 'The Puppet Master Assistant redesign registers eighty-four exac
   eleven owner documents, each with one typed request, one typed result, and one sole future handler, plus
   a shared typed error vocabulary of invalid_request, owner_unavailable, command_not_registered, permission_denied,
   stale_revision, stale_currentness, target_not_found, precondition_failed, idempotency_conflict, quota_exhausted,
-  manual_stop_latched, and cancelled. cmd.chat.goal.start, cmd.chat.goal.update, and cmd.bsd.set are pre-existing
+  manual_stop_latched, and cancelled, which the single owner document named by a row may widen only with the exact
+  owner-specific kinds that document closes for that command. cmd.chat.goal.start, cmd.chat.goal.update, and cmd.bsd.set are pre-existing
   registrations whose contracts are revised in place with no peer row and no second handler. Sixty-seven semantic
   event names and thirty-nine runtime record families are proposed and remain requires_central_adjudication;
   no owner may emit an event or admit a storage writer until Event Authority and storage registration close
@@ -6965,7 +6968,7 @@ is exactly this closed set and only this document may extend it.
 | # | Exact selected control | Typed owner action | Effect |
 |---|---|---|---|
 | F1 | `Create command` (New-command dialog commit; scope `project` or `global` from the dialog) | `commands.create` | Creates one command file; asserts the target is absent. |
-| F2 | Hero-sheet immediate fields: `Text`, `Arguments hint`, `One line`, `Scope`, `Persona`, `Mode`, `Model`, `Permissions profile`, `Enabled` | `commands.update` | Mutates one field of one command file; asserts exact current content. `Scope` moves the file across roots (target absent + source verified, atomic with rollback). |
+| F2 | Hero-sheet immediate fields: `Text`, `Arguments hint`, `One line`, `Scope`, `Persona`, `Mode`, `Permissions profile`, `Enabled` | `commands.update` | Mutates one field of one command file; asserts exact current content. `Scope` moves the file across roots (target absent + source verified, atomic with rollback). |
 | F3 | `Delete command` (hero sheet; danger confirmation modal naming the target) | `commands.delete` | Unlinks one command file; carries modal proof naming the target; resolution reveal follows §2.3. |
 | F4 | `Preview (dry run)` (hero-sheet primary) | `commands.preview` | No mutation. Sample-argument substitution only with inert file/shell placeholders (§6.2/CS-035). |
 | F5 | `Import commands` (file choice) | `commands.import_preview` | No mutation. Parses the picked file and binds a create/update/skip plan. |
@@ -6982,7 +6985,7 @@ changes nothing.
 
 ### Settings-transaction bindings (actual Settings-owned values only)
 
-These selected controls mutate Project-scoped Settings values, so they reuse the Settings-owned
+These selected controls mutate Settings values at the levels the inventory's layering object offers (Everywhere and optional Device for the screen and shortcut rows), so they reuse the Settings-owned
 `cmd.settings.transaction.preview` → `cmd.settings.transaction.apply` route (SSYS-009) instead of
 minting `commands.*` actions. The census binds control to exact setting ID; the transaction
 envelope, restore point, and result stay Settings-owned.
@@ -6994,8 +6997,8 @@ envelope, restore point, and result stay Settings-owned.
 | S3 | `Reset all shortcuts` (confirmation modal) | `extensions.commands.keyboard-shortcuts` | Preview + apply restoring defaults (`extensions.commands.reset-shortcuts` is the reset row). |
 | S4 | `Import` / `Export` for shortcuts | `extensions.commands.keyboard-shortcuts` | Import parses a picked backup, shows the merge/replace plan, then preview + apply; export collects the nonsecret delta + defaults (`extensions.commands.backup-shortcuts` is the backup row). No typed paths: the file comes from the OS picker as an opaque handle. |
 | S5 | `Show shortcut hints` | `extensions.commands.shortcut-hints` | Preview + apply the toggle. |
-| S6 | `Keyboard layout` | `extensions.commands.keyboard-layout` | Preview + apply the Project-scoped layout select; `Auto-detect` is a stored choice whose effective layout follows the system. The browser fixture applies it locally. |
-| S7 | `Show your commands in the command palette` | `extensions.commands.command-palette-visibility` | Preview + apply the Project-scoped toggle (`true` ↔ `on`, `false` ↔ `off`); it scopes user commands in the palette only, not UICommand registration or execution permission. |
+| S6 | `Keyboard layout` | `extensions.commands.keyboard-layout` | Preview + apply the Everywhere/Device layout select; no Project own write is offered for a screen row; `Auto-detect` is a stored choice whose effective layout follows the system. The browser fixture applies it locally. |
+| S7 | `Show your commands in the command palette` | `extensions.commands.command-palette-visibility` | Preview + apply the Everywhere/Device toggle; no Project own write is offered for a screen row (`true` ↔ `on`, `false` ↔ `off`); it scopes user commands in the palette only, not UICommand registration or execution permission. |
 | S8 | `When two actions share keys` (Warn me / Keep the older one / The newer one wins; added 2026-09-27) | `extensions.commands.conflict-handling` | Preview + apply the Project-scoped choice; `warn` is the default. |
 
 Per-binding-ID semantics stay with each action's owner: this census routes the manager control,
@@ -9837,7 +9840,7 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.chat.memory.prune_archive, cmd.chat.memory.rebuild_lexical_index, cmd.chat.memory.rebuild_semantic_index,
   cmd.chat.memory.summarize_monthly, cmd.chat.memory.toggle_auto_save_unverified, cmd.chat.memory.verification_sweep,
   cmd.chat.memory.verify, cmd.chat.mode, cmd.chat.model, cmd.chat.new, cmd.chat.open_debug_target_picker,
-  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin, cmd.chat.plan_thoroughness,
+  cmd.chat.open_thread, cmd.chat.open_thread_context_details, cmd.chat.pin,
   cmd.chat.platform, cmd.chat.queue.remove, cmd.chat.rename, cmd.chat.resend_last_user_message, cmd.chat.retry_message,
   cmd.chat.revoke_investigation_item, cmd.chat.rewind, cmd.chat.run_user_command, cmd.chat.search, cmd.chat.send,
   cmd.chat.settings, cmd.chat.stop, cmd.chat.switch_thread, cmd.chat.toggle_message_details, cmd.chat.web.cancel,
@@ -9855,7 +9858,8 @@ canonical_text: 'No project is genuine application scope, with a named fixed Com
   cmd.terminal.stop_agent, cmd.terminal.take_over, cmd.terminal.appearance.set, cmd.terminal.appearance.import_scheme,
   cmd.terminal.clear, cmd.terminal.revoke_agent_input, cmd.terminal.send_signal, cmd.chat.queue.send_now,
   cmd.chat.processes.open. cmd.chat.worktree.bind_existing is not one of them: DL-335 retires it as a non-alias
-  because UCC-058 forbids exposing it, and its Touch row TCP-FB-259 stays blocked. Native availability remains
+  because UCC-058 forbids exposing it, and its Touch row TCP-FB-259 stays blocked. APR-002 retires
+  cmd.chat.plan_thoroughness as a non-alias and its Touch row TCP-FB-234 stays blocked. Native availability remains
   handler_unavailable. Resolve the selected WorkflowScopeV2:
   application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required
   thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their
@@ -11252,6 +11256,8 @@ command_payload_definitions:
 ```
 
 ## CS-1565 — Automation pause event route (newly authored, no admission)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CS-1565

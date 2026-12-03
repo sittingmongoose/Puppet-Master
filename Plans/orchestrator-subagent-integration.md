@@ -778,7 +778,7 @@ write policy, and the exact compatibility aliases consumed, if any.
 
 `scm_lineage_snapshot` is a projector-owned Orchestrator consumer snapshot assembled from canonical runtime, storage, and Source Control records for UI inspection, run receipts, blocked `/recovery`, and later `/reconciliation`. It does not replace the owner records. Every run, node, `/tier/attempt`, and attempt consumer must be able to resolve `project_id`, `repo_id`, `repo_root`, `worktree_id`, `worktree_path`, `worktree_status`, `branch_name`, `base_branch`, `upstream_remote`, `upstream_branch`, `head_commit_oid`, `baseline_commit_oid`, `compare_target_ref`, `ahead_count`, `behind_count`, `dirty_file_count`, `conflict_file_count`, `owner_run_id`, `owner_node_id`, compatibility `owner_tier_id`, `owner_attempt_id`, `safe_point_id`, `requires_safe_point_restore`, active git operation, last commit summary, and `pr_ref`.
 
-`worktree_status` uses explicit states: `clean`, `dirty`, `conflict`, `orphaned`, `unknown_ownership`, `locked`, `repairable`, and `prunable`. `Progress > Current Task`, `Progress > Orchestrator Status`, graph/detail views, History rows, blocked cards, and run receipts consume this snapshot as projection data only; mutation authority, safe-point restore rules, compare target calculation, and persisted SCM evidence remain owned by `Plans/WorktreeGitImprovement.md`, `Plans/storage-plan.md`, and `Plans/Contracts_V0.md`.
+`worktree_status` carries the `WorktreeValidity` result its owner defines and adds no state of its own: `exists_valid`, `missing`, `gitdir_missing`, `wrong_repo`, `wrong_branch`, `permission_denied`, `unknown_error`. Worktree lifecycle remains the owner's separate `worktree_lifecycle_state` (`reserved`, `active`, `blocked_preserved`, `released`, `orphaned`) and is never a `worktree_status` value; `locked`, `prunable`, `dirty` and `repairable` are separate row flags, not status values. `Progress > Current Task`, `Progress > Orchestrator Status`, graph/detail views, History rows, blocked cards, and run receipts consume this snapshot as projection data only; mutation authority, safe-point restore rules, compare target calculation, and persisted SCM evidence remain owned by `Plans/WorktreeGitImprovement.md`, `Plans/storage-plan.md`, and `Plans/Contracts_V0.md`.
 
 ### Compatibility retirement
 
@@ -1118,7 +1118,7 @@ ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Contra
 ### 6. Doctor -- Provider Access and Plan Mode Check
 
 - **Check:** In `doctor/` (new check or inside existing config check): if any tier selects Gemini Direct, Antigravity, or another provider family, validate the resolved provider entry, account/profile, auth mode, and model capability rather than assuming a Gemini API key is the primary `/only` settings surface. Gemini Direct requires an API-key-backed account; Antigravity uses its own active CLI-runtime setup/probe contract. Gemini CLI auth modes are retired/source-lineage only.
-- **Project-context UX:** Gemini OAuth checks expose explicit `project-context` fields/UX: optional configured Google Cloud project id, effective resolved project id, and `validation-required` / `onboarding-needed` states before onboarding or plan-mode execution continues. These values are account readiness evidence, not Orchestrator-owned project artifacts.
+- **Project-context UX:** Google-lane OAuth checks (the Antigravity CLI route; a Gemini Direct API-key row takes no project-context step) expose explicit `project-context` fields/UX: optional configured Google Cloud project id, effective resolved project id, and `validation-required` / `onboarding-needed` states before onboarding or plan-mode execution continues. These values are account readiness evidence, not Orchestrator-owned project artifacts.
 - **GUI/spec copy:** Config, Wizard, and Doctor GUI text must name the resolved provider setup path. It MUST NOT use "Configure Gemini access" as generic media/provider setup copy, and MUST NOT frame "Gemini API key" as the primary or `/only` settings path for non-Gemini provider entries.
 
 ### 7. Implementation Checklist (GUI & Backend -- Add/Expand)
@@ -6600,7 +6600,7 @@ The orchestrator is the primary consumer of the canonical runtime scheduler cont
 ### Runtime consumption rules
 - consume canonical event names and identities from `Plans/Contracts_V0.md`
 - reevaluate directly affected runnable units in the same wake cycle after `node.prerequisite_resolved`
-- treat shortage of slots as `non_selected_reason = capacity_deferred`, not as a blocked outcome
+- treat shortage of slots as `exclusion_reason_code = capacity_deferred`, not as a blocked outcome
 - preserve completed local work for blocked outcomes and surface only the canonical `allowed_action_ids[]`
 - do not hide retries, fallback loops, or provider-local resubmission inside orchestrator code paths
 
@@ -31225,14 +31225,14 @@ source_lineage:
 preserved_exact_tokens:
 - canonical event names and identities
 - node.prerequisite_resolved
-- non_selected_reason = capacity_deferred
+- exclusion_reason_code = capacity_deferred
 - allowed_action_ids[]
 - completed local work
 - hidden retries
 - fallback loops
 - provider-local resubmission
 negative_constraints:
-- Treat shortage of slots as non_selected_reason = capacity_deferred, not as a blocked outcome.
+- Treat shortage of slots as exclusion_reason_code = capacity_deferred, not as a blocked outcome.
 - Do not hide retries, fallback loops, or provider-local resubmission inside orchestrator code paths.
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -32644,7 +32644,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: "config.validation.failed@1.0.0 consumes its exact closed payload and the independently stated owner contract\
-  \ immediately above; prepared without admission under DL-045.\n\nPNC-019 s4r retention binding for `config.validation.failed`\
+  \ immediately above. This binding was prepared without admission under DL-045. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2275. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.\n\nPNC-019 s4r retention binding for `config.validation.failed`\
   \ (2026-11-14).\n\nEvent history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.\n\nUse\
   \ the existing policy object unchanged: {\"anchor_kind\": \"run_completion\", \"cardinality_scope\"\
   : \"run\", \"expiry_action\": \"compact\", \"max_cardinality\": 1000000, \"overflow_action\": \"roll_successor\"\
@@ -33048,7 +33048,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: "parser.error@1.0.0 consumes its exact closed payload and the independently stated owner contract immediately\
-  \ above; prepared without admission under DL-045.\n\nPNC-019 s4r retention binding for `parser.error`\
+  \ above. This binding was prepared without admission under DL-045. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2340. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.\n\nPNC-019 s4r retention binding for `parser.error`\
   \ (2026-11-14).\n\nEvent history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.\n\nUse\
   \ the existing policy object unchanged: {\"anchor_kind\": \"run_completion\", \"cardinality_scope\"\
   : \"run\", \"expiry_action\": \"compact\", \"max_cardinality\": 1000000, \"overflow_action\": \"roll_successor\"\
@@ -33123,7 +33123,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/orchestrator-subagent-integration.md
 canonical_text: "phase.force_completed@1.0.0 consumes its exact closed payload and the independently stated owner contract\
-  \ immediately above; prepared without admission under DL-045.\n\nPNC-019 s4r retention binding for `phase.force_completed`\
+  \ immediately above. This binding was prepared without admission under DL-045. The exact 1.0.0 Project edition is registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-2347. Return missing_event_registration only if the exact family or Project source edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.\n\nPNC-019 s4r retention binding for `phase.force_completed`\
   \ (2026-11-14).\n\nEvent history `retention_policy_ref = RP-RUNTIME-365D@1.0.0`, under DL-086.\n\nUse\
   \ the existing policy object unchanged: {\"anchor_kind\": \"run_completion\", \"cardinality_scope\"\
   : \"run\", \"expiry_action\": \"compact\", \"max_cardinality\": 1000000, \"overflow_action\": \"roll_successor\"\

@@ -228,7 +228,7 @@ These requirements are canonical live specification text for this owner document
 
 ### Owner-first canonicalization order
 
-Contracts_V0 owns only stable cross-surface record envelopes, shared primitive names, and typed payload minima. Domain-specific docs own their behavior and may reference these contracts without copying them. When an owner-specific section and a consumer note disagree, the owner section wins; compatibility/source-lineage tokens remain traceable but do not create peer canon.
+Contracts_V0 owns only stable cross-surface record envelopes, shared primitive names, typed payload minima, and the non-persisted cross-surface boundaries listed in §0 (`EventEnvelopeV1`, the provider normalized stream boundary, `UICommand`, and the auth state/event contracts). Domain-specific docs own their behavior and may reference these contracts without copying them. When an owner-specific section and a consumer note disagree, the owner section wins; compatibility/source-lineage tokens remain traceable but do not create peer canon.
 
 ### Requested/effective account identity contract
 
@@ -237,7 +237,7 @@ Contracts_V0 owns only stable cross-surface record envelopes, shared primitive n
 - Account-bearing envelopes use `requested_account_id`, `requested_account_binding`, `requested_account_policy`, `effective_account_id`, `effective_provider_identity`, `execution_role`, and `operational_identity`. Provider-native labels such as login names or provider account ids are display/audit metadata and never replace the stable PM identity.
 ### Shared governance/runtime record envelope
 
-Shared governance/runtime records carry `record_id`, `record_kind`, `schema_version`, `created_at`, `updated_at`, `owner_ref`, `source_event_refs[]`, `subject_ref`, `status`, `visibility_level`, `redaction_profile`, and `evidence_refs[]`. Records may project into multiple UI or audit surfaces, but the persisted record remains one typed family.
+Shared governance/runtime records carry the required shared envelope fields `record_id`, `record_kind`, `project_id`, `scope_ref?`, `source_refs[]?`, `artifact_refs[]?`, `evidence_refs[]?`, `supersedes_record_id?`, `superseded_by_record_id?`, `status`, `created_at_utc`, and `updated_at_utc?`; `owner_ref`, `subject_ref`, `visibility_level`, `redaction_profile`, and `source_event_refs[]` are family-payload fields and do not replace any shared envelope field, and `schema_version` stays a base-record key as :626 has it.
 
 ### Concern record family definition
 
@@ -281,7 +281,7 @@ Runtime attribution uses `package_id`, `run_id`, `node_id`, `attempt_id`, `execu
 
 ### Approval scope key and approver identity
 
-`approval_scope_key` is a stable string composed as `scope_kind:scope_id:action_family:normalized_subject_hash`. The approver identity is stored as `approver_ref`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
+`approval_scope_key` is a stable string composed as `scope_kind:scope_id:action_family:normalized_subject_hash`. The approver identity is stored as `approver_identity`, with optional `approval_lease_id`, `permission_snapshot_id`, and `expires_at`. Approval keys are not reusable across different normalized command identities, projects, worktrees, or purpose strings.
 
 ### Concern update heuristics
 
@@ -916,7 +916,7 @@ Closed runtime enum families:
 | --- | --- |
 | `wake_reason` | `prerequisite_resolved`, `approval_resolved`, `clarification_resolved`, `auth_recovered`, `startup_recovered`, `backoff_expired`, `verification_completed`, `remediation_resolved`, `safe_point_restored`, `capacity_available`, `replan_applied`, `watchdog_recheck` |
 | `stop_reason_code` | `user_stopped`, `forbidden_action`, `missing_source_ledger`, `missing_plans_or_target`, `permission_or_filesystem_failure`, `unsafe_or_destructive_scope`, `contradictory_goal`, `infrastructure_blocker`, `budget_exhausted`, `verification_terminal_failure` |
-| `attention_required_reason_code` | `approval_required`, `clarification_required`, `auth_required`, `permission_required`, `budget_review_required`, `recovery_action_required`, `verification_review_required`, `conflict_resolution_required`, `external_resource_required`, `policy_decision_required` |
+| `attention_required_reason_code` | `approval_required`, `clarification_required`, `auth_required`, `permission_required`, `budget_review_required`, `recovery_action_required`, `verification_review_required`, `conflict_resolution_required`, `external_resource_required`, `policy_decision_required`, `auth_handoff_required`, `manual_repro_required`, `manual_verification_required`, `external_app_start_required`, `session_reconnect_required`, `missing_credentials_or_secret`, `degraded_evidence_review_required`, `sensitive_capture_review_required`, `adapter_switch_recommended`, `target_selection_required`, `workspace_binding_required`, `import_bundle_required` |
 | `budget_kind` | `wall_time`, `model_tokens`, `cost`, `attempt_count`, `retry_count`, `tool_call_count`, `parallel_agent_count`, `context_window` |
 | `node.unblocked.resolution` | `approval_granted`, `clarification_provided`, `auth_recovered`, `prerequisite_resolved`, `safe_point_restored`, `remediation_resolved`, `replan_applied`, `policy_or_permission_changed`, `capacity_available`, `manual_override_granted` |
 | `conflict_reason_code` | `worktree_path_mismatch`, `branch_mismatch`, `head_mismatch`, `baseline_stale`, `snapshot_missing`, `snapshot_corrupt`, `snapshot_scope_unsupported`, `target_path_conflict`, `restore_conflict`, `concurrent_edit_conflict`, `historical_commit_missing`, `restore_recovery_required`, `canonicalization_failed`, `permission_denied` |
@@ -1016,7 +1016,7 @@ Field contract:
 | `sequence_id`, `producer_sequence_id` | Required monotonic ordering fields. `sequence_id` is the storage-assigned canonical replay sequence; `producer_sequence_id` is nullable and may preserve an upstream monotonic source sequence. |
 | `correlation_id`, `causation_event_id`, `parent_event_id` | Required causality/correlation fields; nullable causality fields remain present when no parent or cause exists. |
 | `idempotency_key` | Required duplicate-delivery key. Replay and append paths MUST use it with `event_id` according to `replay_policy` instead of inventing timestamp-based dedupe. |
-| `payload_schema_id`, `payload`, `payload_ref` | Required payload dispatch fields. `payload_schema_id` selects the registered event-type payload schema, `payload` carries the bounded in-envelope value, and `payload_ref` points to external blob/detail storage when the payload is too large or separately governed. Amended 2026-10-31 (DL-270): `payload` carries at most 16 KiB of inline body per record. A larger body is replaced by a `payload_ref` holding a BLAKE3 id, byte size and media type that points into the content-addressed payload pack store, and a base64 body inline in a record is an admission error. SP-337 in Plans/storage-plan.md owns the mechanics. |
+| `payload_schema_id`, `payload`, `payload_ref` | Required payload dispatch fields. `payload_schema_id` selects the registered event-type payload schema, `payload` carries the bounded in-envelope value, and `payload_ref` points to external blob/detail storage when the payload is too large or separately governed. Amended 2026-10-31 (DL-270): `payload` carries at most 16 KiB of inline body per record. For a family that has adopted the `3.0.0` successor of section 1.2.1, a larger body is replaced by a `payload_ref` holding a BLAKE3 id, byte size and media type that points into the content-addressed payload pack store; an unmigrated `2.0.0` writer keeps its own unit's reference form or its refusal. A base64 body inline in a record is an admission error. SP-337 in Plans/storage-plan.md owns the mechanics. |
 | `redaction_profile` | Required enum: `no_secrets`, `redacted`, or `secret_refs_only`. Raw secrets are never valid EventRecord content. |
 | `replay_policy` | Required enum: `append_once`, `dedupe_by_event_id`, `dedupe_by_idempotency_key`, or `projector_replay_only`. |
 | `migration` | Required closed object carrying nullable `migrated_from_schema_id`, `migrated_from_schema_version`, `migration_id`, and `compatibility_event_type`. |
@@ -1061,8 +1061,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.api.compatibility_changed@1.0.0 only; FGI-1200 owns meaning
   and Plans/event_payloads/forge/forge_api_compatibility_changed.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-584. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1161,8 +1163,11 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.connection.capabilities_changed@1.0.0 only; FGI-1201
   owns meaning and Plans/event_payloads/forge/forge_connection_capabilities_changed.schema.json# is the closed payload.
-  Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership remains ABSENT and every writer remains
-  unavailable before separately reviewed admission and native adoption.
+  Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership was ABSENT at preparation. The exact
+  1.0.0 Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-585. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1261,8 +1266,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.connection.reauthorized@1.0.0 only; FGI-1202 owns meaning
   and Plans/event_payloads/forge/forge_connection_reauthorized.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-586. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1361,8 +1368,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.connection.validated@1.0.0 only; FGI-1203 owns meaning
   and Plans/event_payloads/forge/forge_connection_validated.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-587. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1461,8 +1470,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.mirror.connected@1.0.0 only; FGI-1204 owns meaning and
   Plans/event_payloads/forge/forge_mirror_connected.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-588. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1561,8 +1572,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.mirror.degraded@1.0.0 only; FGI-1205 owns meaning and
   Plans/event_payloads/forge/forge_mirror_degraded.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-589. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1660,8 +1673,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.mirror.detached@1.0.0 only; FGI-1206 owns meaning and
   Plans/event_payloads/forge/forge_mirror_detached.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-590. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1759,8 +1774,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.mirror.status_changed@1.0.0 only; FGI-1207 owns meaning
   and Plans/event_payloads/forge/forge_mirror_status_changed.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-591. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1859,8 +1876,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.mirror.sync_completed@1.0.0 only; FGI-1208 owns meaning
   and Plans/event_payloads/forge/forge_mirror_sync_completed.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-592. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -1959,8 +1978,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.mirror.sync_started@1.0.0 only; FGI-1209 owns meaning
   and Plans/event_payloads/forge/forge_mirror_sync_started.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-593. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2059,8 +2080,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.pipeline.cancelled@1.0.0 only; FGI-1210 owns meaning
   and Plans/event_payloads/forge/forge_pipeline_cancelled.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-594. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2159,8 +2182,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.pipeline.completed@1.0.0 only; FGI-1211 owns meaning
   and Plans/event_payloads/forge/forge_pipeline_completed.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-595. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2259,8 +2284,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.pipeline.retried@1.0.0 only; FGI-1212 owns meaning and
   Plans/event_payloads/forge/forge_pipeline_retried.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-596. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2359,8 +2386,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.pipeline.started@1.0.0 only; FGI-1213 owns meaning and
   Plans/event_payloads/forge/forge_pipeline_started.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-597. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2459,8 +2488,11 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.repository.authority_changed@1.0.0 only; FGI-1214 owns
   meaning and Plans/event_payloads/forge/forge_repository_authority_changed.schema.json# is the closed payload.
-  Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership remains ABSENT and every writer remains
-  unavailable before separately reviewed admission and native adoption.
+  Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership was ABSENT at preparation. The exact
+  1.0.0 Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-598. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2559,8 +2591,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.repository.created@1.0.0 only; FGI-1215 owns meaning
   and Plans/event_payloads/forge/forge_repository_created.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-599. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2659,8 +2693,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.repository.discovered@1.0.0 only; FGI-1216 owns meaning
   and Plans/event_payloads/forge/forge_repository_discovered.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-600. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2759,8 +2795,11 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.repository.eligibility_changed@1.0.0 only; FGI-1217 owns
   meaning and Plans/event_payloads/forge/forge_repository_eligibility_changed.schema.json# is the closed payload.
-  Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership remains ABSENT and every writer remains
-  unavailable before separately reviewed admission and native adoption.
+  Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership was ABSENT at preparation. The exact
+  1.0.0 Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-601. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2859,8 +2898,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.approved@1.0.0 only; FGI-1218 owns meaning and
   Plans/event_payloads/forge/forge_review_approved.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-602. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -2957,8 +2998,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.changes_requested@1.0.0 only; FGI-1219 owns meaning
   and Plans/event_payloads/forge/forge_review_changes_requested.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-603. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3056,8 +3099,11 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.closed@1.0.0 only; FGI-1220 owns meaning and Plans/event_payloads/forge/forge_review_closed.schema.json#
-  is the closed payload. Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership remains ABSENT
-  and every writer remains unavailable before separately reviewed admission and native adoption.
+  is the closed payload. Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership was ABSENT at
+  preparation. The exact 1.0.0 Project and Application editions are registered in Plans/event_family_registry.json
+  under Plans/Decision_Log.md#DL-604. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3155,8 +3201,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.created@1.0.0 only; FGI-1221 owns meaning and
   Plans/event_payloads/forge/forge_review_created.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-605. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3254,8 +3302,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.marked_ready@1.0.0 only; FGI-1222 owns meaning
   and Plans/event_payloads/forge/forge_review_marked_ready.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-606. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3353,8 +3403,11 @@ unit_type: interface_contract
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.merged@1.0.0 only; FGI-1223 owns meaning and Plans/event_payloads/forge/forge_review_merged.schema.json#
-  is the closed payload. Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership remains ABSENT
-  and every writer remains unavailable before separately reviewed admission and native adoption.
+  is the closed payload. Adopt EventRecord/CV-317/CV-366; do not define a peer envelope. Membership was ABSENT at
+  preparation. The exact 1.0.0 Project and Application editions are registered in Plans/event_family_registry.json
+  under Plans/Decision_Log.md#DL-607. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3452,8 +3505,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.reopened@1.0.0 only; FGI-1224 owns meaning and
   Plans/event_payloads/forge/forge_review_reopened.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-608. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3551,8 +3606,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.thread.reopened@1.0.0 only; FGI-1225 owns meaning
   and Plans/event_payloads/forge/forge_review_thread_reopened.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-609. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3651,8 +3708,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.thread.replied@1.0.0 only; FGI-1226 owns meaning
   and Plans/event_payloads/forge/forge_review_thread_replied.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-610. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3751,8 +3810,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.thread.resolved@1.0.0 only; FGI-1227 owns meaning
   and Plans/event_payloads/forge/forge_review_thread_resolved.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-611. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3851,8 +3912,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.updated@1.0.0 only; FGI-1228 owns meaning and
   Plans/event_payloads/forge/forge_review_updated.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-612. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -3950,8 +4013,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.review.version_created@1.0.0 only; FGI-1229 owns meaning
   and Plans/event_payloads/forge/forge_review_version_created.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-613. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -4050,8 +4115,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.webhook.delivery_failed@1.0.0 only; FGI-1230 owns meaning
   and Plans/event_payloads/forge/forge_webhook_delivery_failed.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-614. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -4150,8 +4217,11 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.webhook.delivery_recovered@1.0.0 only; FGI-1231 owns
   meaning and Plans/event_payloads/forge/forge_webhook_delivery_recovered.schema.json# is the closed payload. Adopt
-  EventRecord/CV-317/CV-366; do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable
-  before separately reviewed admission and native adoption.
+  EventRecord/CV-317/CV-366; do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0
+  Project and Application editions are registered in Plans/event_family_registry.json under
+  Plans/Decision_Log.md#DL-615. Return missing_event_registration only if the exact family or selected source
+  edition is missing. If required producer adoption or native writer enablement is unavailable, keep the operation
+  receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -4250,8 +4320,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.webhook.received@1.0.0 only; FGI-1232 owns meaning and
   Plans/event_payloads/forge/forge_webhook_received.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-616. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -4350,8 +4422,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.webhook.redelivery_queued@1.0.0 only; FGI-1233 owns meaning
   and Plans/event_payloads/forge/forge_webhook_redelivery_queued.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-617. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -4450,8 +4524,10 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored envelope binding for forge.webhook.rejected@1.0.0 only; FGI-1234 owns meaning and
   Plans/event_payloads/forge/forge_webhook_rejected.schema.json# is the closed payload. Adopt EventRecord/CV-317/CV-366;
-  do not define a peer envelope. Membership remains ABSENT and every writer remains unavailable before separately
-  reviewed admission and native adoption.
+  do not define a peer envelope. Membership was ABSENT at preparation. The exact 1.0.0 Project and Application
+  editions are registered in Plans/event_family_registry.json under Plans/Decision_Log.md#DL-618. Return
+  missing_event_registration only if the exact family or selected source edition is missing. If required producer
+  adoption or native writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord.
 
 
   Original fact identity F is the ordered tuple (actual WorkflowScopeV2.server_id, scope_partition, admitted provider,
@@ -5067,7 +5143,7 @@ Prompt-based web action payloads use `prompt: string` for natural-language brows
 
 The [Research decision review profile](#research-decision-review-profile) is a DL-036 specialization bound to this questionnaire contract; it adds decision payload/disposition identity without extending the general questionnaire mode, response_kind, source or lifecycle enums.
 
-Question and `/questionnaire` payloads share one lifecycle contract. Allowed flow states are `draft`, `incomplete`, `ready_to_submit`, `submitted`, and `paused`. Runtime state triggers are `pending` to `active` when the question is presented, `active` to `answered` or `submitted` when the user submits a response, `active` to `dismissed` when the user dismisses it, and `active` to `expired` when a configured timeout is reached. The UI lifecycle maps `pending` to `draft`, `active` with missing required answers to `incomplete`, `active` with all required answers present to `ready_to_submit`, submitted multi-question completion to `submitted`, and dismissed-but-resumable branches to `paused`; `answered`, `submitted`, `dismissed`, and `expired` remain terminal or explicitly restorable question outcomes according to the owning surface.
+Question and `/questionnaire` payloads share one lifecycle contract. Allowed flow states are `draft`, `incomplete`, `ready_to_submit`, `submitted`, and `paused`. Runtime state triggers are `pending` to `active` when the question is presented, `active` to `answered` or `submitted` when the user submits a response, `active` to `dismissed` when the user dismisses it, and `active` to `timed_out` when a configured timeout is reached. The UI lifecycle maps `pending` to `draft`, `active` with missing required answers to `incomplete`, `active` with all required answers present to `ready_to_submit`, submitted multi-question completion to `submitted`, and dismissed-but-resumable branches to `paused`; `answered`, `submitted`, `dismissed`, and `timed_out` remain terminal or explicitly restorable question outcomes according to the owning surface.
 
 Question responses use `answers: Array<{question_id, values: string[], source?: "option" | "other" | "freeform"}>` for structured multi-answer submission, may include `answer_text?` for free-form display text, and use runtime status exactly `"answered" | "submitted" | "dismissed" | "timed_out" | "unavailable"`. Question item/action payload fields include `question_id`, `draft_value?`, `default_values?`, `response_kind`, `validation_state`, `value?: string`, `description?: string`, `tool_use_id`, `adapter_id`, and `adapter_selection_reason`. `response_kind?: "selection" | "freeform" | "mixed"` and `validation_state?: "valid" | "invalid" | "pending"` are both optional. Selectable question options use `options?: Array<{id, label, description?}>` in multi-question and `/questionnaire` payloads; `options` format is locked as `Array<{id: string, label: string, description?: string}>` object-array wire format. `string[]` remains backwards-compatible only for legacy `single_question` inputs and is auto-expanded to `{id: str, label: str}` before persistence or rendering.
 
@@ -5799,7 +5875,7 @@ canonical_text: 'Newly authored owner contract under DL-045 for exactly debug.in
   run/thread joins equal the original owner. No ambient focus or invented Project is permitted; CV-365/366
   and SP-349 retain the separately unadmitted application edition.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-533 registers `debug.investigation.instrumentation_state_changed@1.0.0` for Project only in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-533 registers `debug.investigation.instrumentation_state_changed@1.0.0` for Project only in Plans/event_family_registry.json. Consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   Newly authored source binding: the instrumentation coordinator in MiscPlan M-079 owns the original instrumentation_manifest
@@ -6464,7 +6540,7 @@ canonical_text: 'Newly authored owner contract under DL-045 for exactly debug.in
   run/thread across owner, envelope and payload; no invented Project or ambient selection. CV-365/366
   and SP-349 retain the distinct application edition without admission here.
 
-  Current registration (2026-11-19): Plans/Decision_Log.md#DL-534 registers `debug.investigation.state_changed@1.0.0` for Project only in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-534 registers `debug.investigation.state_changed@1.0.0` for Project only in Plans/event_family_registry.json. Consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.
 
 
   The investigation lifecycle coordinator emits only after it accepts an actual change to the original
@@ -6651,7 +6727,7 @@ Rules:
 - `auth_family` is the provider-facing auth bucket used for account/setup routing. Canonical values are `api_key`, `oauth_user`, `vertex_adc`, `vertex_service_account`, `vertex_api_key`, `subscription`, `chatgpt_oauth`, `server_managed`, or a provider-specific equivalent.
 - Auth-surface separation is explicit for providers that can host mixed account pools. Gemini-style reference implementations expose separate `type: "oauth"` and `type: "api"` choices; key-based/API-key-derived accounts and bearer-token OAuth accounts are not one interchangeable credential. OAuth request preparation removes API-key headers and uses bearer-token auth for Code Assist-style endpoints, while quota commands that require OAuth must report an explicit error for API-key-based auth.
 - Provider calls that depend on expiring credentials use proactive token refresh by check-before-use. Before each provider call, if the credential is within the provider-defined pre-expiry window, default `20%` of remaining lifetime where no stronger owner contract exists, refresh first; no background timer is required, and a reactive refresh after `401` is only fallback recovery.
-- Account-state is orthogonal rather than one provider-specific enum. `credential_state` closes to `missing | present | expired | invalid | revoked`, `configuration_state` closes to `ready | needs_configuration | validation_required`, and `availability_state` closes to `eligible | cooldown | hard_blocked | disabled`. UI `/provider-level` chips such as `LoggedOut`, `LoggedIn`, `AuthExpired`, and `AuthFailed` are derived from lower-level account-state dimensions, and provider-jargon such as `needs_project` maps to user-facing `needs_configuration` where the missing setup is broader than a project id.
+- Account-state is orthogonal rather than one provider-specific enum. `credential_state` closes to `missing | present | expired | invalid | revoked`, `configuration_state` closes to `ready | needs_configuration | validation_required`, and `availability_state` closes to `eligible | eligible_pending_recheck | cooldown | hard_blocked | disabled`. UI `/provider-level` chips such as `LoggedOut`, `LoggedIn`, `AuthExpired`, and `AuthFailed` are derived from lower-level account-state dimensions, and provider-jargon such as `needs_project` maps to user-facing `needs_configuration` where the missing setup is broader than a project id.
 - Multi-account status summaries carry `control_mode` and `drift_state`; when the account is not `In Sync`, they also carry one-line remediation text plus primary actions.
 - Filesystem and cache roots that depend on provider/account identity use stable IDs such as `account_id` and `connection_profile_id` rather than display names, avoiding rename drift and case-collision problems.
 - Provider-normalized payloads must not introduce a second canonical field named `provider` where it would collide with `AuthState.provider`; use explicit names such as `requested_provider`, `effective_provider`, or `provider_identity` for non-auth-state meanings.
@@ -6695,7 +6771,7 @@ ContractRef: ContractName:Plans/GitHub_API_Auth_and_Flows.md, ContractName:Plans
 ContractRef: ContractName:Plans/Multi-Account.md, ContractName:Plans/rewrite-tie-in-memo.md, ContractName:Plans/Prompt_Pipeline.md#EFFECTIVE-RESOLUTION-RECORD
 
 - `auto` resolves auth-surface preference before account selection and then chooses an eligible account inside the first viable surface.
-- Same-provider accounts are not interchangeable. Policy precedence is: provider default -> account override -> role-by-provider override -> role-by-account override -> run snapshot -> attempt/message resolution.
+- Same-provider accounts are not interchangeable. Policy precedence is: account override -> role-by-provider override -> role-by-account override -> run snapshot -> attempt/message resolution.
 - Manual `set active` / preferred-account selection is an override/debug control, not the default operating model.
 - Manual `active-account` selection is an `/operator` override/control mode for debugging or explicit operator control. It is not the default operating model and must be recorded as requested state before effective resolution.
 - For GitHub, default interactive auth MUST be OAuth device-code flow.
@@ -6953,7 +7029,7 @@ Six UICommand registrations for assistant worktree operations. All require `acti
 | `cmd.chat.worktree.pr` | Create PR | `git-pull-request-create` | chat | `activeThreadHasWorktree && projectHasGitHubRemote` |
 | `cmd.chat.worktree.info` | Worktree Info | `info` | chat | `activeThreadHasWorktree` |
 
-Compatibility aliases such as `cmd.chat.worktree.open_files` and `cmd.chat.worktree.create_pr` MAY route to the canonical assistant worktree commands above, but they are not replacements for the canonical six command IDs. `cmd.chat.worktree.bind_existing` is not an alias and does not route: DL-335 (2026-11-05) retires it, because Plans/UI_Command_Catalog.md UCC-058 says Arbitrary Bind Existing must not be exposed as `cmd.chat.worktree.bind_existing`.
+Compatibility aliases such as `cmd.chat.worktree.create_pr` MAY route to the canonical assistant worktree commands above, while `cmd.chat.worktree.open_files` routes to the project-scope `cmd.git.worktree.open` (DL-341); neither is a replacement for the canonical six command IDs. `cmd.chat.worktree.bind_existing` is not an alias and does not route: DL-335 (2026-11-05) retires it, because Plans/UI_Command_Catalog.md UCC-058 says Arbitrary Bind Existing must not be exposed as `cmd.chat.worktree.bind_existing`.
 
 ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Commands_System.md, ContractName:Plans/assistant-chat-design.md
 
@@ -7503,7 +7579,7 @@ Minimum payload:
 - `available_slots`
 - `ready_nodes[]`
 - `selected_nodes[]` with per-node `{ node_id, score_tuple, lane }`
-- `non_selected_nodes[]` with per-node `{ node_id, non_selected_reason }`
+- `non_selected_nodes[]` with per-node `{ node_id, exclusion_reason_code, ready_state, dependency_ref? }`
 - `ts`
 
 ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md
@@ -7787,8 +7863,9 @@ Required fields:
 - `available_slots`
 - `ready_nodes[]` with score breakdown terms
 - `selected_nodes[]`
-- `non_selected[]` with `non_selected_reason`
-- capacity summary
+- `non_selected_nodes[]` with per-node `{ node_id, exclusion_reason_code, ready_state, dependency_ref? }`
+
+The original addendum's capacity summary wording is source lineage. The registered payload schema defines `available_slots` and the node arrays.
 
 ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing
 
@@ -7931,6 +8008,8 @@ Domain blocked-payload details for SCM, GitHub Actions, and Docker/Kubernetes ar
 - `skip_node`
 - `abort_run`
 - `open_details`
+- `locate_and_verify_recovery`
+- `abandon_recovery`
 
 Command shorthand `/abort` resolves to `abort_run` or the provider-specific stream cancellation action for an in-progress provider call; persisted approval and blocked-state payloads keep the canonical `allowed_action_id` rather than storing the slash command as a separate action identity.
 
@@ -8756,26 +8835,26 @@ owner_hints: [Plans/Contracts_V0.md, Plans/UI_Command_Catalog.md, Plans/storage-
 
 ## Known-37 Goal Runtime v2 schema registration
 
-The following 21 project-scoped payload roots are authoritative Goal/GoalRun validation schemas; current emission follows each exact event owner disposition. `goal.child_status_changed` (GRS-060/CV-334), `goal.degraded` (GRS-061/CV-335), and `goal.scheduled` (GRS-062/CV-336) are historical-only and admit no current writes under their individual owner rulings. The independent exact-family rulings for `goal.progressed` (GRS-069/CV-343), `goal.replanned` (GRS-070/CV-344), `goal.stopped` (GRS-071/CV-345), and `goal.verification_decided` (GRS-072/CV-346) likewise prohibit their current writes and preserve original historical interpretation. Except for active `goal.created` v3 under CV-341/GRS-066, active `goal.updated` v3 under CV-342/GRS-068, and active `goal.cancelled` v3 under CV-347/GRS-073, each family revision remains `2.0.0`. Each entire prior v2 resource remains authoritative retained decoding: `#/$defs/legacy_v2_reader` for created/updated and `#/legacy_v2_reader` for cancelled. Its old payload minima and joins apply to that whole resource only. These three active rows use family revision `3.0.0`. The registry selects each active root `#`, every root is closed and self-contained, and its schema ID is byte-equal across the file `$id`, event-family `payload_schema_id`, and `payload_schema_ref.schema_id`. The EventRecord remains Contracts-owned `2.0.0`; outer/inner project, account, actor, correlation, causation, run, and optional thread joins must agree. `GoalRunStarted` is the sole admitted alias for `goal_run.started`; `BuildStarted` and all other aliases are rejected. Legacy v1 input is reader/upgrader-only and cannot be a new write.
+The following 21 project-scoped payload roots are authoritative Goal/GoalRun validation schemas; current emission follows each exact event owner disposition. `goal.child_status_changed` (GRS-060/CV-334), `goal.degraded` (GRS-061/CV-335), and `goal.scheduled` (GRS-062/CV-336) are historical-only and admit no current writes under their individual owner rulings. The independent exact-family rulings for `goal.progressed` (GRS-069/CV-343), `goal.replanned` (GRS-070/CV-344), `goal.stopped` (GRS-071/CV-345), and `goal.verification_decided` (GRS-072/CV-346) likewise prohibit their current writes and preserve original historical interpretation. Each family holds the family revision and exact schema ID its own row binds in `Plans/event_family_registry.json`; a family whose row still selects a v2 payload remains `2.0.0`. Each entire prior v2 resource remains authoritative retained decoding: `#/$defs/legacy_v2_reader` for created/updated and `#/legacy_v2_reader` for cancelled. Its old payload minima and joins apply to that whole resource only. A row that selects a v3 payload uses family revision `3.0.0`. The registry selects each active root `#`, every root is closed and self-contained, and its schema ID is byte-equal across the file `$id`, event-family `payload_schema_id`, and `payload_schema_ref.schema_id`. The EventRecord remains Contracts-owned `2.0.0`; outer/inner project, account, actor, correlation, causation, run, and optional thread joins must agree. `GoalRunStarted` is the sole admitted alias for `goal_run.started`; `BuildStarted` and all other aliases are rejected. Legacy v1 input is reader/upgrader-only and cannot be a new write.
 
 | Event type | Current root | Exact schema ID |
 |---|---|---|
-| `goal.blocked` | `Plans/event_payloads/goal_runtime/goal_blocked.schema.json#` | `pm.goal_runtime_event.goal_blocked.schema.v2` |
+| `goal.blocked` | `Plans/event_payloads/goal_runtime/goal_blocked.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_blocked.schema.json#`) | `pm.goal_runtime_event.goal_blocked.schema.v3` |
 | `goal.cancelled` | `Plans/event_payloads/goal_runtime/goal_cancelled.schema.json#` | `pm.goal_runtime_event.goal_cancelled.schema.v3` |
 | `goal.child_status_changed` | `Plans/event_payloads/goal_runtime/goal_child_status_changed.schema.json#` | `pm.goal_runtime_event.goal_child_status_changed.schema.v2` |
-| `goal.completed` | `Plans/event_payloads/goal_runtime/goal_completed.schema.json#` | `pm.goal_runtime_event.goal_completed.schema.v2` |
+| `goal.completed` | `Plans/event_payloads/goal_runtime/goal_completed.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_completed.schema.json#`) | `pm.goal_runtime_event.goal_completed.schema.v3` |
 | `goal.created` | `Plans/event_payloads/goal_runtime/goal_created.schema.json#` | `pm.goal_runtime_event.goal_created.schema.v3` |
 | `goal.degraded` | `Plans/event_payloads/goal_runtime/goal_degraded.schema.json#` | `pm.goal_runtime_event.goal_degraded.schema.v2` |
 | `goal.evidence_captured` | `Plans/event_payloads/goal_runtime/goal_evidence_captured.schema.json#` | `pm.goal_runtime_event.goal_evidence_captured.schema.v2` |
 | `goal.progressed` | `Plans/event_payloads/goal_runtime/goal_progressed.schema.json#` | `pm.goal_runtime_event.goal_progressed.schema.v2` |
 | `goal.receipt_recorded` | `Plans/event_payloads/goal_runtime/goal_receipt_recorded.schema.json#` | `pm.goal_runtime_event.goal_receipt_recorded.schema.v2` |
 | `goal.replanned` | `Plans/event_payloads/goal_runtime/goal_replanned.schema.json#` | `pm.goal_runtime_event.goal_replanned.schema.v2` |
-| `goal_run.blocked` | `Plans/event_payloads/goal_runtime/goal_run_blocked.schema.json#` | `pm.goal_runtime_event.goal_run_blocked.schema.v2` |
-| `goal_run.cancelled` | `Plans/event_payloads/goal_runtime/goal_run_cancelled.schema.json#` | `pm.goal_runtime_event.goal_run_cancelled.schema.v2` |
-| `goal_run.certified` | `Plans/event_payloads/goal_runtime/goal_run_certified.schema.json#` | `pm.goal_runtime_event.goal_run_certified.schema.v2` |
-| `goal_run.replanned` | `Plans/event_payloads/goal_runtime/goal_run_replanned.schema.json#` | `pm.goal_runtime_event.goal_run_replanned.schema.v2` |
-| `goal_run.started` | `Plans/event_payloads/goal_runtime/goal_run_started.schema.json#` | `pm.goal_runtime_event.goal_run_started.schema.v2` |
-| `goal_run.stopped` | `Plans/event_payloads/goal_runtime/goal_run_stopped.schema.json#` | `pm.goal_runtime_event.goal_run_stopped.schema.v2` |
+| `goal_run.blocked` | `Plans/executor_cancellation_contracts/schemas/goal-run-blocked.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_blocked.schema.json#`) | `pm.goal_runtime_event.goal_run_blocked.schema.v3` |
+| `goal_run.cancelled` | `Plans/executor_cancellation_contracts/schemas/goal-run-cancelled.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_cancelled.schema.json#`) | `pm.goal_runtime_event.goal_run_cancelled.schema.v3` |
+| `goal_run.certified` | `Plans/workflow_standard_source_contracts/schemas/goal-run-certified.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_certified.schema.json#`) | `pm.goal_runtime_event.goal_run_certified.schema.v3` |
+| `goal_run.replanned` | `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_replanned.schema.json#`) | `pm.goal_runtime_event.goal_run_replanned.schema.v3` |
+| `goal_run.started` | `Plans/executor_cancellation_contracts/schemas/goal-run-started.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_started.schema.json#`) | `pm.goal_runtime_event.goal_run_started.schema.v3` |
+| `goal_run.stopped` | `Plans/executor_cancellation_contracts/schemas/goal-run-stopped.v3.schema.json#` (retained v2 resource `Plans/event_payloads/goal_runtime/goal_run_stopped.schema.json#`) | `pm.goal_runtime_event.goal_run_stopped.schema.v3` |
 | `goal.scheduled` | `Plans/event_payloads/goal_runtime/goal_scheduled.schema.json#` | `pm.goal_runtime_event.goal_scheduled.schema.v2` |
 | `goal.stopped` | `Plans/event_payloads/goal_runtime/goal_stopped.schema.json#` | `pm.goal_runtime_event.goal_stopped.schema.v2` |
 | `goal.tool_check_recorded` | `Plans/event_payloads/goal_runtime/goal_tool_check_recorded.schema.json#` | `pm.goal_runtime_event.goal_tool_check_recorded.schema.v2` |
@@ -9178,9 +9257,9 @@ status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Gemini account resolution uses the same requested-vs-effective identity
-  contract and supports multiple API-key accounts and multiple OAuth accounts
-  simultaneously; OAuth-backed Gemini entries may require project-context and
-  /project quota resolution beyond token presence.
+  contract and supports multiple API-key accounts simultaneously; OAuth accounts
+  belong only to routes that verify Google OAuth (the Antigravity CLI lane) and
+  may require project-context and /project quota resolution beyond token presence.
 gui_related: false
 gui_classification_reason: This unit defines provider/account resolution semantics rather than visible presentation.
 split_recommended: false
@@ -9188,8 +9267,8 @@ depends_on: [CV-013, CV-014]
 unblocks: [CV-018]
 acceptance_criteria:
   - Gemini uses the shared requested-vs-effective identity contract.
-  - Gemini can support multiple API-key accounts and multiple OAuth accounts simultaneously.
-  - OAuth-backed Gemini entries may require project-context and /project quota resolution beyond token presence.
+  - Gemini Direct can support multiple API-key accounts simultaneously, and OAuth accounts exist only on routes that verify Google OAuth.
+  - OAuth-backed Antigravity CLI entries may require project-context and /project quota resolution beyond token presence.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -13628,9 +13707,9 @@ depends_on: [CV-101]
 unblocks: [CV-108, CV-109, CV-110]
 acceptance_criteria:
   - Allowed flow states draft, incomplete, ready_to_submit, submitted, and paused are preserved.
-  - Runtime state transitions from pending to active and from active to answered, submitted, dismissed, or expired are preserved.
+  - Runtime state transitions from pending to active and from active to answered, submitted, dismissed, or timed_out are preserved.
   - UI lifecycle mapping from runtime state to draft, incomplete, ready_to_submit, submitted, and paused is preserved.
-  - answered, submitted, dismissed, and expired remain terminal or explicitly restorable according to the owning surface.
+  - answered, submitted, dismissed, and timed_out remain terminal or explicitly restorable according to the owning surface.
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -13656,7 +13735,10 @@ preserved_exact_tokens:
   - "`active`"
   - "`answered`"
   - "`dismissed`"
+  - "`timed_out`"
   - "`expired`"
+stale_retired_dispositions:
+  - "The original expired timeout spelling is historical source lineage. The live runtime outcome is timed_out."
 owner_hints:
   - Plans/Contracts_V0.md
 ```
@@ -14709,7 +14791,7 @@ unblocks: [CV-129, CV-137]
 acceptance_criteria:
   - credential_state closes to missing, present, expired, invalid, revoked.
   - configuration_state closes to ready, needs_configuration, validation_required.
-  - availability_state closes to eligible, cooldown, hard_blocked, disabled.
+  - availability_state closes to eligible, eligible_pending_recheck, cooldown, hard_blocked, disabled.
   - Provider-level chips are derived from lower-level account-state dimensions.
   - Provider jargon such as needs_project maps to user-facing needs_configuration where the missing setup is broader than a project id.
 validation_surfaces:
@@ -16310,16 +16392,17 @@ unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  Compatibility aliases for assistant worktree commands may route to the
-  canonical assistant worktree command IDs, but they are not replacements for
-  the canonical six command IDs.
+  Compatibility aliases for assistant worktree commands normalize through the canonical command IDs, their targets
+  being cmd.chat.worktree.pr for cmd.chat.worktree.create_pr and the project-scope cmd.git.worktree.open for
+  cmd.chat.worktree.open_files (DL-341), but they are not replacements for the canonical six command IDs.
 gui_related: false
 gui_classification_reason: This unit defines command alias compatibility.
 split_recommended: true
 depends_on: [CV-159]
 unblocks: []
 acceptance_criteria:
-  - "cmd.chat.worktree.open_files and cmd.chat.worktree.create_pr may route to canonical assistant worktree commands."
+  - "cmd.chat.worktree.create_pr normalizes to cmd.chat.worktree.pr."
+  - "cmd.chat.worktree.open_files normalizes to the project-scope cmd.git.worktree.open under UCC-058 and DL-341."
   - "cmd.chat.worktree.bind_existing does not route: it is retired as a non-alias (DL-335; UCC-058 forbids exposing it)."
   - "Aliases normalize through canonical command IDs."
   - "Aliases are not replacements for the canonical six command IDs."
@@ -16343,7 +16426,7 @@ preserved_exact_tokens:
   - "`cmd.chat.worktree.create_pr`"
   - "`alias_of_command_id`"
 compatibility_only_notes:
-  - "Compatibility aliases may route to canonical assistant worktree commands."
+  - "Compatibility aliases may route to canonical assistant worktree commands, except that cmd.chat.worktree.open_files takes the project-scope cmd.git.worktree.open target UCC-058 names (DL-341)."
 stale_retired_dispositions:
   - "Amended 2026-11-05 (DL-335): cmd.chat.worktree.bind_existing is retired as a non-alias and is no longer listed as a compatibility alias; it has no primary handler, production-wiring row or dispatch alias."
 negative_constraints:
@@ -18451,10 +18534,11 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  Gemini usage and account wording keeps OAuth bucket semantics distinct from
+  Google-lane usage and account wording keeps OAuth bucket semantics distinct from
   API-key semantics; provider-settings and auth UI expose OAuth login,
   re-auth/logout, status, what each mode unlocks, which bucket each mode uses,
-  and precedence when both are present.
+  and precedence when both are present on routes that verify Google OAuth; the
+  Gemini Direct row is API-key-only and exposes no OAuth surface.
 gui_related: true
 gui_classification_reason: This unit defines provider-settings and auth UI copy/surfaces.
 split_recommended: false
@@ -18462,8 +18546,8 @@ depends_on: [CV-201]
 unblocks: []
 acceptance_criteria:
   - "OAuth and API key modes remain distinct in usage and account wording."
-  - "Provider-settings/auth UI exposes OAuth login, re-auth/logout, status, unlocks, bucket use, and precedence."
-  - "GUI/spec copy does not over-focus API key or under-specify OAuth."
+  - "Gemini Direct exposes API-key setup only."
+  - "On routes that verify Google OAuth, provider-settings/auth UI exposes OAuth login, re-auth/logout, status, what each mode unlocks, which bucket it uses, and precedence when both modes are present."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -19098,10 +19182,12 @@ unit_type: compatibility_disposition
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
-  scheduler.pass owns canonical wake_reason values including prerequisite,
-  approval, clarification, auth, startup, backoff, verification, remediation,
-  startup_recovered, and watchdog_recheck; run.scheduler_analysis is a
-  deprecated legacy alias accepted only during migration.
+  scheduler.pass owns canonical wake_reason values, closed to prerequisite_resolved,
+  approval_resolved, clarification_resolved, auth_recovered, startup_recovered,
+  backoff_expired, verification_completed, remediation_resolved, safe_point_restored,
+  capacity_available, replan_applied, and watchdog_recheck;
+  run.scheduler_analysis is a deprecated legacy alias accepted only during
+  migration.
 gui_related: false
 gui_classification_reason: This unit defines scheduler event compatibility rather than visual presentation.
 split_recommended: false
@@ -19160,7 +19246,7 @@ unblocks: []
 acceptance_criteria:
   - "scheduler_pass_id is the canonical identity and analysis_id is a legacy alias."
   - "selected_nodes entries include node_id, score_tuple, and lane."
-  - "non_selected_nodes entries include node_id and non_selected_reason."
+  - "Each closed non_selected_nodes entry requires node_id, exclusion_reason_code, and ready_state. dependency_ref is optional."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -19183,9 +19269,12 @@ preserved_exact_tokens:
   - "`non_selected_nodes[]`"
   - "`score_tuple`"
   - "`lane`"
+  - "`exclusion_reason_code`"
   - "`non_selected_reason`"
   - "ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
+stale_retired_dispositions:
+  - "non_selected_reason is historical source lineage. Current entries carry exclusion_reason_code."
 owner_hints:
   - Plans/Contracts_V0.md
   - Plans/Executor_Protocol.md
@@ -20157,15 +20246,17 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   Runtime scheduler addendum fields preserve run_id, thread_id,
   replan_generation, wake_reason, available_slots, ready_nodes with score
-  breakdown terms, selected_nodes, non_selected with non_selected_reason, and
-  capacity summary.
+  breakdown terms, selected_nodes, and non_selected_nodes. The closed
+  non_selected_nodes entries require node_id, exclusion_reason_code, and ready_state,
+  with optional dependency_ref.
 gui_related: false
 gui_classification_reason: This unit defines scheduler event payload fields.
 split_recommended: false
 depends_on: [CV-215, CV-216]
 unblocks: [CV-238, CV-239]
 acceptance_criteria:
-  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, non_selected, non_selected_reason, and capacity summary."
+  - "Scheduler pass fields preserve run_id, thread_id, replan_generation, wake_reason, available_slots, ready_nodes, selected_nodes, and non_selected_nodes."
+  - "Each closed non_selected_nodes entry requires node_id, exclusion_reason_code, and ready_state. dependency_ref is optional."
   - "Wake reason semantics remain aligned with Executor Protocol."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -20189,11 +20280,16 @@ preserved_exact_tokens:
   - "`available_slots`"
   - "`ready_nodes[]`"
   - "`selected_nodes[]`"
+  - "`non_selected_nodes[]`"
+  - "`exclusion_reason_code`"
   - "`non_selected[]`"
   - "`non_selected_reason`"
   - "capacity summary"
   - "ContractRef: Plans/Executor_Protocol.md#Wake reasons and coalescing"
 negative_constraints: []
+stale_retired_dispositions:
+  - "non_selected[] and non_selected_reason are historical source spellings. The non_selected alias is migration-reader-only."
+  - "capacity summary is historical addendum wording. The registered payload has available_slots and node arrays."
 owner_hints:
   - Plans/Contracts_V0.md
   - Plans/Executor_Protocol.md
@@ -20814,7 +20910,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: >-
   allowed_action_id values include approve, decline, retry_now,
   resume_after_prerequisite, restore_safe_point_then_retry, start_fresh_attempt,
-  replan, skip_node, abort_run, and open_details; command shorthand /abort
+  replan, skip_node, abort_run, open_details, locate_and_verify_recovery, and abandon_recovery; command shorthand /abort
   resolves to abort_run or provider stream cancellation, while persisted payloads
   keep canonical action identity.
 gui_related: false
@@ -20851,6 +20947,8 @@ preserved_exact_tokens:
   - "`skip_node`"
   - "`abort_run`"
   - "`open_details`"
+  - "`locate_and_verify_recovery`"
+  - "`abandon_recovery`"
   - "`/abort`"
 negative_constraints:
   - "Persisted approval and blocked-state payloads must not store slash command shorthand as separate action identity."
@@ -23139,7 +23237,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Contracts_V0.md
 canonical_text: |-
-  Contracts_V0 registers concrete persisted Goal Runtime event names and cross-contract payload minima. Canonical goal events are goal.created, goal.progressed, goal.tool_check_recorded, goal.updated, goal.replanned, goal.evidence_captured, goal.receipt_recorded, goal.completed, goal.degraded, goal.stopped, goal.blocked, and goal.cancelled. Canonical Orchestrator GoalRun events are goal_run.started, goal_run.replanned, goal_run.blocked, goal_run.certified, goal_run.cancelled, and goal_run.stopped. Existing transactional-outbox tokens GoalRunStarted and BuildStarted remain aliases for producer/outbox integration and must normalize into the canonical persisted event family before projection. Goal Runtime owns behavior and event semantics; storage-plan owns persistence, replay, projection keys, retention, and concrete stored payload schemas; Executor remains the producer/consumer boundary for scheduler, safe-point, WorkNode, and remediation events and is not re-owned by this goal event family. Every goal event payload carries event_name, schema_version, occurred_at_utc, project_id, optional thread_id, goal_id, optional parent_goal_id, goal_revision, optional expected_goal_revision, actor_ref, execution_role, requested and effective provider/model/account refs, correlation_id, optional causation_event_ref, optional idempotency_key, evidence_refs, artifact_refs, approval refs, and block refs. goal.created additionally carries objective, acceptance criteria, scope, constraints, budget, attachment refs, and model policy. goal.updated carries previous revision and objective/scope/constraint deltas. goal.replanned carries interruption class, impact, affected child goals or WorkNodes, stale/re-steer/cancel decisions, remaining evidence, new revision, and next action. goal.blocked carries blocker class, cause, affected scope, last attempted recovery, why autonomous recovery stopped, next safe action, and allowed_action_ids. Receipt events carry receipt kind, certification tier, validator outputs, child/worknode receipt refs, unresolved risks, and final certifier decision.
+  Contracts_V0 registers concrete persisted Goal Runtime event names and cross-contract payload minima. Canonical goal events are goal.created, goal.updated, goal.paused, goal.resumed, goal.blocked, goal.completed, goal.cancelled, and goal.continuation_evaluated; goal.progressed, goal.replanned and goal.stopped were already read-only history under GRS-069 to GRS-072, goal.evidence_captured, goal.receipt_recorded and goal.tool_check_recorded become read-only history under DL-079, and goal.degraded keeps the historical-only registration qualified below. Canonical Orchestrator GoalRun events are goal_run.started, goal_run.replanned, goal_run.blocked, goal_run.certified, goal_run.cancelled, and goal_run.stopped. Existing transactional-outbox tokens GoalRunStarted and BuildStarted remain aliases for producer/outbox integration and must normalize into the canonical persisted event family before projection. Goal Runtime owns behavior and event semantics; storage-plan owns persistence, replay, projection keys, retention, and concrete stored payload schemas; Executor remains the producer/consumer boundary for scheduler, safe-point, WorkNode, and remediation events and is not re-owned by this goal event family. Current writers use the exact Event Authority payload schema and scope edition for their own family and follow its producer-admission policy. The common and family-specific minima that follow describe original v2 resources only where those resources define them. The original common v2 payload carries event_name, schema_version, occurred_at_utc, project_id, optional thread_id, goal_id, optional parent_goal_id, goal_revision, optional expected_goal_revision, actor_ref, execution_role, requested and effective provider/model/account refs, correlation_id, optional causation_event_ref, optional idempotency_key, evidence_refs, artifact_refs, approval refs, and block refs. goal.created additionally carries objective, acceptance criteria, scope, constraints, budget, attachment refs, and model policy. goal.updated carries previous revision and objective/scope/constraint deltas. goal.replanned carries interruption class, impact, affected child goals or WorkNodes, stale/re-steer/cancel decisions, remaining evidence, new revision, and next action. goal.blocked carries blocker class, cause, affected scope, last attempted recovery, why autonomous recovery stopped, next safe action, and allowed_action_ids. Receipt events carry receipt kind, certification tier, validator outputs, child/worknode receipt refs, unresolved risks, and final certifier decision.
 
   For exactly goal.degraded, the registered payload is authoritative historical validation only under GRS-061/CV-335; this registration does not admit its retired current lifecycle transition. Existing other-row qualifications remain unchanged.
 
@@ -23157,7 +23255,8 @@ depends_on:
 unblocks: [CV-288, SP-214, SP-215, GRS-012, GRS-019]
 acceptance_criteria:
   - Concrete persisted goal and goal_run event names are enumerated and distinguish transactional-outbox aliases from canonical persisted names.
-  - Payload minima include revision/CAS, actor/execution role, provider/model/account refs, correlation/causation/idempotency, evidence/artifact refs, approval/block refs, and family-specific fields for created, updated, replanned, blocked, and receipt events.
+  - Current writers use the exact registered family payload schema and scope edition and meet its producer-admission policy.
+  - Readers of original v2 resources enforce the revision/CAS, actor/execution role, provider/model/account refs, correlation/causation/idempotency, evidence/artifact refs, approval/block refs, and family-specific minima where the retained resource defines them.
   - Storage projection and replay responsibilities are owned by storage-plan; Goal_Runtime_System remains semantic owner; Executor scheduler/safe-point/WorkNode/remediation events are not re-owned here.
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -27091,7 +27190,7 @@ unblocks: []
 acceptance_criteria:
   - Validate the central envelope, registered payload schema ID and event_type pair, payload, project scope, and parity for project, thread, Run, and attempt where applicable before checkpoint advance.
   - Require exact Home Server, Execution Host, Environment, Source Location and row-specific workspace, session, page/generation, program, segment, ProgramWorkspace or routine context; pre-allocation identities remain null only where the selected transition permits them.
-  - Payloads keep the separate 65536 UTF-8 JSON-byte total-body budget, at most 64 artifact refs and closed typed facts; the exact canonical MessagePack body is inline only through 16384 bytes (inclusive), and a larger body is carried by the verified EventRecord 3.0.0 BLAKE3 payload-store reference, and inline base64 is an admission error; owner-record schema ID, transition receipt, permission snapshot and capability snapshot refs do not substitute for resolving and authenticating the actual producer and transition.
+  - Payloads keep the separate 65536 UTF-8 JSON-byte total-body budget, at most 64 artifact refs and closed typed facts; the exact canonical MessagePack body is inline only through 16384 bytes (inclusive); a larger body is carried by the verified EventRecord 3.0.0 BLAKE3 payload-store reference in a family that has adopted the 3.0.0 successor, while a family that retains 2.0.0 refuses `payload_inline_limit` (or `payload_byte_budget`) before append and never moves the body to a `payload_ref`, and inline base64 is an admission error; owner-record schema ID, transition receipt, permission snapshot and capability snapshot refs do not substitute for resolving and authenticating the actual producer and transition.
   - Application-scope, mismatched scope, unknown family, stale generation, protected-auth content, unhandled inline data, mismatched schema identity and oversized payloads fail closed without checkpoint advance.
   - App-root-global event_id and scope-partition/event_type/idempotency_key use the existing producer-semantic digest; a matching retry returns the original with zero effects while conflicting identity is quarantined.
   - Storage-assigned sequence and observation/persistence times do not change producer-semantic digest; producer sequence and correlation retain their existing meaning.
@@ -33793,6 +33892,7 @@ Current selected assignment (2026-11-19): review.finding_dispositioned@1.0.0 is 
 | `participant_slot_ids` | yes | unique identifiers, at least 1 | the slot IDs of the committed participant specs |
 | `coordinator_kind` | yes | CW section 12 `coordinator_kind` | the committed coordinator_spec kind (CWR-037) |
 | `definition_record_ref` | yes | `non_secret_ref` | the committed definition record, kind collaboration_definition |
+| `required_slot_ids` | yes | unique identifiers, at least 0 | the committed definition's immutable required-slot snapshot (SP-460) |
 
 **Rules.** `definition_revision` is exactly 1. The family timestamp is `created_at_utc`, which the EventRecord's `occurred_at_utc` equals. Its idempotency key and event ID follow SP-460 with the subject `collaboration_id, definition_revision` (SP-461). The definition's name and purpose are user text and stay in the definition record; the event carries the identity, the admission source, the slot IDs and the coordinator kind only.
 
@@ -33804,7 +33904,7 @@ owner_doc: Plans/Contracts_V0.md
 canonical_text: 'Newly authored owner contract under DL-090. The closed payload of collaboration.created is pm.collaboration_event.collaboration_created.v1
   for project scope and pm.collaboration_event.collaboration_created.application.v1 for application scope in Plans/collaboration_event_payloads.schema.json,
   with CV-460''s common fields and its own fields: definition_revision, created_at_utc, admission_source, participant_slot_ids,
-  coordinator_kind, definition_record_ref. definition_revision is exactly 1. occurred_at_utc equals created_at_utc;
+  coordinator_kind, definition_record_ref, required_slot_ids. definition_revision is exactly 1. occurred_at_utc equals created_at_utc;
   the identity subject is collaboration_id, definition_revision (SP-461). It carries no user or participant text.
   Historical preparation snapshot (2026-11-19, received 2bda6aeed0): «Nothing is admitted».'
 gui_related: false
@@ -34761,6 +34861,7 @@ Current selected assignment (2026-11-19): collaboration.artifact_added@1.0.0 is 
 | `accept_stale_target` | yes | boolean | reconfigure only: finish_stale on a Review (CWR-031); false for start_commit |
 | `command_instance_ref` | yes | `non_secret_ref` | the reconfigure or Start command instance |
 | `system_message_id` | no | identifier | reconfigure: the system transcript entry's message ID |
+| `required_slot_ids` | yes | unique identifiers, at least 0 | the committed definition's immutable required-slot snapshot after the change (SP-460) |
 
 **Rules.** `definition_revision` is at least 2 and `previous_definition_revision` is one less. `start_commit` carries no change kinds, affected slots or system message and `accept_stale_target` false; `reconfigure` names its system message and at least one change kind unless `accept_stale_target` is true. The family timestamp is `changed_at_utc`, which the EventRecord's `occurred_at_utc` equals. Its idempotency key and event ID follow SP-460 with the subject `collaboration_id, definition_revision` (SP-472). A waiver's reason, a replacement's Persona text and any job text stay in the definition record; the event carries change kinds, slot IDs and refs only.
 
@@ -34773,7 +34874,7 @@ canonical_text: 'Newly authored owner contract under DL-090. The closed payload 
   is pm.collaboration_event.collaboration_configuration_changed.v1 for project scope and pm.collaboration_event.collaboration_configuration_changed.application.v1
   for application scope in Plans/collaboration_event_payloads.schema.json, with CV-460''s common fields and its
   own fields: definition_revision, previous_definition_revision, changed_at_utc, change_source, change_kinds, affected_slot_ids,
-  accept_stale_target, command_instance_ref, system_message_id. definition_revision is at least 2 and previous_definition_revision
+  accept_stale_target, command_instance_ref, system_message_id, required_slot_ids. definition_revision is at least 2 and previous_definition_revision
   is one less. start_commit carries no change kinds, affected slots or system message and accept_stale_target false;
   reconfigure names its system message and at least one change kind unless accept_stale_target is true. occurred_at_utc
   equals changed_at_utc; the identity subject is collaboration_id, definition_revision (SP-472). It carries no user
@@ -42586,8 +42687,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.created@
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -42701,8 +42803,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.state_ch
   Envelope Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt
   null together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -42816,8 +42919,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.closed@1
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -42931,8 +43035,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.promoted
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -43046,8 +43151,9 @@ canonical_text: 'Newly authored owner contract, exactly browser.session.takeover
   scope. Envelope Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have
   Run/Attempt null together and no invented node. The existing owner first reserves one original operation ID with
   its immutable source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives
-  restart/recovery/backup. Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application
-  idempotency is exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  restart/recovery/backup. Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -43161,8 +43267,9 @@ canonical_text: 'Newly authored owner contract, exactly memory.gist_state_change
   Project/thread/Run/Attempt joins match the genuine source; non-execution manual operations have Run/Attempt null
   together and no invented node. The existing owner first reserves one original operation ID with its immutable
   source and event obligation; that ID is unique for the lifetime of its actual Home Server and survives restart/recovery/backup.
-  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID. Application idempotency is
-  exactly application@1:{hex(server_id)}:{hex(component)} under CV-366; Project uses card2@1:{hex(server_id)}:{hex(component)}
+  Its per-effect component is exact UTF-8 event_type + '':'' + original operation ID, and that exact string is
+  the effect''s owner_operation_id. Application idempotency is exactly application@1:{hex(server_id)}:{hex(owner_operation_id)}
+  under CV-366; Project uses card2@1:{hex(server_id)}:{hex(owner_operation_id)}
   within the unchanged (scope_partition,event_type,idempotency_key) lifetime. Project partition is project~ plus
   unpadded base64url of exact UTF-8 project_id; application is app. Global event_id is ''card2:'' followed by colon-separated
   lowercase UTF-8 hex of storage_instance_id, server_id, original operation ID and exact event_type. It is reserved
@@ -43983,6 +44090,8 @@ negative_constraints:
 
 
 ## Runtime artifact event contracts prepared without admission — 2026-11-04
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ### CV-520 — runtime_artifact.api_web_call
 
@@ -52044,6 +52153,8 @@ negative_constraints:
 
 ## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 remains PARTIAL until the shared number/time rules and guard-isolation tool pass review and phase 2 runs.
 
 ### CV-1450 - autonomy.ceiling_checked Resolved Payload And Owner Contract
@@ -53363,6 +53474,8 @@ negative_constraints:
 
 ## W3G event authority phase 1 - prepared without admission (2026-11-05)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ### CV-1500 - assistant_plan.build_started: closed payload and identity
 
 ```yaml
@@ -53435,7 +53548,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_build_started.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_build_started.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1500, ContractName:Plans/storage-plan.md#SP-1500
 
@@ -53511,7 +53624,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_cancelled.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_cancelled.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1501, ContractName:Plans/storage-plan.md#SP-1501
 
@@ -53587,7 +53700,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_completed.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_completed.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1502, ContractName:Plans/storage-plan.md#SP-1502
 
@@ -53663,7 +53776,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_created.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_created.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1503, ContractName:Plans/storage-plan.md#SP-1503
 
@@ -53739,7 +53852,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_exported.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_exported.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1504, ContractName:Plans/storage-plan.md#SP-1504
 
@@ -53815,7 +53928,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_version_created.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_version_created.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1505, ContractName:Plans/storage-plan.md#SP-1505
 
@@ -53891,7 +54004,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_wizard_handoff_created.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/assistant_plan_wizard_handoff_created.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1506, ContractName:Plans/storage-plan.md#SP-1506
 
@@ -53966,7 +54079,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_budget_denied.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1507, ContractName:Plans/storage-plan.md#SP-1507
 
@@ -54041,7 +54154,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_finding_classified.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1508, ContractName:Plans/storage-plan.md#SP-1508
 
@@ -54116,7 +54229,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_job_terminal.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1509, ContractName:Plans/storage-plan.md#SP-1509
 
@@ -54191,7 +54304,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_packet_delivered.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1510, ContractName:Plans/storage-plan.md#SP-1510
 
@@ -54266,7 +54379,7 @@ Payload selectors:
 
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/external_research_topic_started.schema.json#/$defs/ProjectPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/External_Research.md#ERS-1511, ContractName:Plans/storage-plan.md#SP-1511
 
@@ -54337,7 +54450,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/goal_paused.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/goal_paused.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-1512, ContractName:Plans/storage-plan.md#SP-1512
 
@@ -54408,7 +54521,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/goal_resumed.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/goal_resumed.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-1513, ContractName:Plans/storage-plan.md#SP-1513
 
@@ -54484,7 +54597,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_checkpoint_committed.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_checkpoint_committed.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Working_Notebook.md#WN-1514, ContractName:Plans/storage-plan.md#SP-1514
 
@@ -54560,7 +54673,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_checkpoint_failed.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_checkpoint_failed.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Working_Notebook.md#WN-1515, ContractName:Plans/storage-plan.md#SP-1515
 
@@ -54636,7 +54749,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_entry_committed.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_entry_committed.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Working_Notebook.md#WN-1516, ContractName:Plans/storage-plan.md#SP-1516
 
@@ -54712,7 +54825,7 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_entry_superseded.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_entry_superseded.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Working_Notebook.md#WN-1517, ContractName:Plans/storage-plan.md#SP-1517
 
@@ -54788,11 +54901,13 @@ Payload selectors:
 - `ProjectPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_transition_state_changed.schema.json#/$defs/ProjectPayloadV1`.
 - `ApplicationPayloadV1`: `Plans/event_authority_w3g/payloads/notebook_transition_state_changed.schema.json#/$defs/ApplicationPayloadV1`.
 
-Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body above 16384 encoded UTF-8 bytes: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
+Each selected payload must join the exact original source wrapper, scope partition, Server, actor/permission, thread, subject, run/node/attempt and causality. Null joins remain null; no synthetic run, Project or source is supplied. For research, a job/topic ID is not an Executor run ID. For notebook worker lineage, real run/node/attempt joins come from its scope owner; thread-private forms leave unrelated joins null. Plan events use the actual PlanRun only when present; Goal active_run_ref is separately resolved to the native execution owner. SP-337 externalizes any body whose SP-236 canonical MessagePack payload map exceeds 16384 bytes, measuring encoded bytes and never JSON characters or the envelope: inline payload is null and payload_ref selects exact original decoded payload/schema/hash/size; inline form has null payload_ref. Both forms have identical semantic dispatch and restriction checks. Every redb stored part is independently bounded under SP-340. No base64 copy or stringified JSON body is admitted.
 
 ContractRef: ContractName:Plans/Working_Notebook.md#WN-1518, ContractName:Plans/storage-plan.md#SP-1518
 
 ## CV-1550 — `assistant_plan.schedule_invalidated` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1550
@@ -54852,6 +54967,8 @@ ContractRef: ContractName:Plans/Assistant_Plan_Runtime.md#APR-1550, ContractName
 
 ## CV-1551 — `docker.compose.scenario.deleted` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1551
 unit_type: interface_contract
@@ -54909,6 +55026,8 @@ Family-specific source predicates are scenario_project — scenario and original
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1551, ContractName:Plans/storage-plan.md#SP-1551, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1552 — `docker.compose.scenario.edited` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1552
@@ -54968,6 +55087,8 @@ ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1552, Con
 
 ## CV-1553 — `docker.compose.scenario.run` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1553
 unit_type: interface_contract
@@ -55025,6 +55146,8 @@ Family-specific source predicates are scenario_project — scenario and original
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1553, ContractName:Plans/storage-plan.md#SP-1553, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1554 — `docker.compose.scenario.saved` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1554
@@ -55084,6 +55207,8 @@ ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-1554, Con
 
 ## CV-1555 — `execution_window.created` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1555
 unit_type: interface_contract
@@ -55141,6 +55266,8 @@ Family-specific source predicates are schedule_target — exact target identity/
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1555, ContractName:Plans/storage-plan.md#SP-1555, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1556 — `execution_window.invalidated` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1556
@@ -55200,6 +55327,8 @@ ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1556, Contrac
 
 ## CV-1557 — `execution_window.updated` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1557
 unit_type: interface_contract
@@ -55257,6 +55386,8 @@ Family-specific source predicates are schedule_target — exact target identity/
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1557, ContractName:Plans/storage-plan.md#SP-1557, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1558 — `goal.continuation_evaluated` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1558
@@ -55316,6 +55447,8 @@ ContractRef: ContractName:Plans/Goal_Runtime_System.md#GRS-1558, ContractName:Pl
 
 ## CV-1559 — `named_plan.archived` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1559
 unit_type: interface_contract
@@ -55373,6 +55506,8 @@ Family-specific source predicates are named_identity — immutable Project and n
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1559, ContractName:Plans/storage-plan.md#SP-1559, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1560 — `named_plan.child_refs_changed` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1560
@@ -55432,6 +55567,8 @@ ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1560, ContractName:Pl
 
 ## CV-1561 — `named_plan.created` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1561
 unit_type: interface_contract
@@ -55489,6 +55626,8 @@ Family-specific source predicates are named_identity — immutable Project and n
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1561, ContractName:Plans/storage-plan.md#SP-1561, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1562 — `named_plan.priority_changed` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1562
@@ -55548,6 +55687,8 @@ ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1562, ContractName:Pl
 
 ## CV-1563 — `named_plan.renamed` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1563
 unit_type: interface_contract
@@ -55605,6 +55746,8 @@ Family-specific source predicates are named_identity — immutable Project and n
 ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1563, ContractName:Plans/storage-plan.md#SP-1563, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1564 — `named_plan.restored` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1564
@@ -55664,6 +55807,8 @@ ContractRef: ContractName:Plans/Named_Plan_System.md#NPLAN-1564, ContractName:Pl
 
 ## CV-1565 — `runtime.automation_pause_changed` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1565
 unit_type: interface_contract
@@ -55721,6 +55866,8 @@ Family-specific source predicates are pause_user — actual original actor is th
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1565, ContractName:Plans/storage-plan.md#SP-1565, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1566 — `runtime.quota_resume_attempted` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1566
@@ -55780,6 +55927,8 @@ ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1566, Contrac
 
 ## CV-1567 — `runtime.quota_resume_consent_changed` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1567
 unit_type: interface_contract
@@ -55837,6 +55986,8 @@ Family-specific source predicates are quota_route — run/provider/account and a
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1567, ContractName:Plans/storage-plan.md#SP-1567, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1568 — `runtime.quota_wait_started` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1568
@@ -55896,6 +56047,8 @@ ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1568, Contrac
 
 ## CV-1569 — `scheduled_dispatch.cancelled` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1569
 unit_type: interface_contract
@@ -55953,6 +56106,8 @@ Family-specific source predicates are snapshot_exact — text/attachment/destina
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1569, ContractName:Plans/storage-plan.md#SP-1569, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1570 — `scheduled_dispatch.created` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1570
@@ -56012,6 +56167,8 @@ ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1570, Contrac
 
 ## CV-1571 — `scheduled_dispatch.dispatched` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1571
 unit_type: interface_contract
@@ -56069,6 +56226,8 @@ Family-specific source predicates are snapshot_exact — text/attachment/destina
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1571, ContractName:Plans/storage-plan.md#SP-1571, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1572 — `scheduled_dispatch.failed` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1572
@@ -56128,6 +56287,8 @@ ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1572, Contrac
 
 ## CV-1573 — `scheduled_dispatch.held` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1573
 unit_type: interface_contract
@@ -56185,6 +56346,8 @@ Family-specific source predicates are snapshot_exact — text/attachment/destina
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1573, ContractName:Plans/storage-plan.md#SP-1573, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1574 — `scheduled_dispatch.updated` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1574
@@ -56244,6 +56407,8 @@ ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1574, Contrac
 
 ## CV-1575 — `todo.created` closed payload and identity (newly authored, no admission)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1575
 unit_type: interface_contract
@@ -56301,6 +56466,8 @@ Family-specific source predicates are todo_thread — exact current thread/list/
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1575, ContractName:Plans/storage-plan.md#SP-1575, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1576 — `todo.dependency_changed` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1576
@@ -56360,6 +56527,8 @@ ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1576, ContractName:Plans/sto
 
 ## CV-1577 — `todo.removed_from_current_list` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1577
 unit_type: interface_contract
@@ -56417,6 +56586,8 @@ Family-specific source predicates are todo_thread — exact current thread/list/
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1577, ContractName:Plans/storage-plan.md#SP-1577, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1578 — `todo.reordered` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1578
@@ -56476,6 +56647,8 @@ ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1578, ContractName:Plans/sto
 
 ## CV-1579 — `todo.status_changed` closed payload and identity (newly authored)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1579
 unit_type: interface_contract
@@ -56534,6 +56707,8 @@ ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1579, ContractName:Plans/sto
 
 ## CV-1580 — `todo.updated` closed payload and identity (newly authored, no admission)
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: CV-1580
 unit_type: interface_contract
@@ -56591,6 +56766,8 @@ Family-specific source predicates are todo_thread — exact current thread/list/
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1580, ContractName:Plans/storage-plan.md#SP-1580, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
 ## CV-1581 — `todo.work_bound` closed payload and identity (newly authored)
+
+The heading records the preparation state. Current registration and producer status are specified below.
 
 ```yaml
 plan_unit_id: CV-1581

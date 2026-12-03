@@ -1785,7 +1785,7 @@ Boundary rules:
 - The broad `universal-search` surface is `Ctrl+K` / command-palette search over settings, pages, commands, files, symbols, recent items, runs, artifacts, and chat threads; `Open setting: {name}` remains settings deep-link copy. Dedicated editor `/code-intelligence` keeps `Ctrl+Shift+O`, symbol/ref navigation, and `/repair` flows separate; Assistant Chat owns `Chat History Search`, `chatsearch`, `codesearch`, and `logsearch` rather than turning the Search side panel into a chat-domain index.
 - The command palette (`Ctrl+K`) may list files and searches across the full project navigation targets, not scoped to the active worktree. `Ctrl+P` is not the palette's key: it is the panels' Open a file picker, the same picker as the "+" menu's File..., which places through F3-634 into the panel it was opened from, Alt+Enter a new panel (F3-632; amended 2026-10-17, DL-228). This is distinct from File Manager search, which follows the current file manager root, and from chat `@file` resolution, which resolves relative to the thread's `working_directory` when a worktree is bound.
 - Auto-retrieval (Tantivy search, `@file` resolution) remains project-scoped, not worktree-scoped; GUI search surfaces may expose the results, but they must not imply that the retrieval corpus was narrowed to only the active worktree.
-- The Search command-family is canonical at the GUI shell boundary: `cmd.search.show { project_id, focus?: "query"|"results"|"replace", workspace_tab_id? }`; `cmd.search.find_in_files { project_id, query, include_globs?, exclude_globs?, regex?, case_sensitive?, whole_word? }`; `cmd.search.replace_in_files` as the `- canonical replace-in-files action -`; `cmd.search.open_result` with `result_ref` that `- opens the file/location through the canonical open-file contract -`; plus `cmd.search.next_result`, `cmd.search.prev_result`, `cmd.search.toggle_regex`, `cmd.search.toggle_case_sensitive`, `cmd.search.toggle_whole_word`, `cmd.search.clear_scope`, `cmd.search.expand_all`, `cmd.search.collapse_all`, `cmd.search.replace_one`, and `cmd.search.replace_all`.
+- The Search command-family is canonical at the GUI shell boundary: `cmd.search.show { project_id, focus?: "query"|"results"|"replace", workspace_tab_id? }`; `cmd.search.find_in_files { project_id, query, include_globs?, exclude_globs?, regex?, case_sensitive?, whole_word? }`; `cmd.search.replace_in_files` as the `- canonical replace-in-files action -`; `cmd.search.open_result` with `result_ref` that `- opens the file/location through the canonical open-file contract -`; plus `cmd.search.next_result`, `cmd.search.previous_result`, `cmd.search.toggle_regex`, `cmd.search.toggle_case`, `cmd.search.toggle_word`, `cmd.search.replace_selected`, and `cmd.search.replace_all`. The historical spellings `cmd.search.clear_scope`, `cmd.search.expand_all`, and `cmd.search.collapse_all` are source lineage only.
 - Search-domain GUI taxonomy stays explicit: Command Palette owns project-scoped broad-search / universal navigation, including recent-file and quick-open targeting for `/commands/files`; Search side panel owns find-in-files, replace-in-files, regex/case/whole-word (`/case/whole-word`) toggles, include/exclude scope, persistent result trees, and replace preview/confirmation; File Manager search stays local type-ahead; LSP search owns semantic symbols/refs; Chat-domain search owns `/history/message` retrieval. These are all shell-wide discoverable surfaces, but they are not one vague search box.
 
 ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/LSPSupport.md, ContractName:Plans/Wiring_Matrix.md
@@ -1821,7 +1821,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Fil
 
 | Shortcut | Action |
 |----------|--------|
-| `Ctrl+1` through `Ctrl+8` | Jump to activity-bar item 1-8 in current order |
+| `Ctrl+1` through `Ctrl+9` | Jump to activity-bar item 1-9 in current order |
 | `Ctrl+Enter` | Send message (in chat) |
 | `Ctrl+Enter` | Confirm dialog (primary action), dialog-scoped (F3-568) |
 | `Tab` | Queue message (in chat, steer mode; composer-scoped) |
@@ -2276,7 +2276,7 @@ ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/storage
 #### Progress catalog source and default drills
 
 
-Orchestrator consumes the named Progress catalog from FinalGUISpec Appendix C. The promoted 13-widget Progress catalog and default drill targets are:
+Orchestrator consumes the named Progress catalog from `Plans/Widget_System.md` (`Catalog source and drill linkage`, under its Orchestrator Progress widget scope; Appendix C.4.2 assigns composed page widgets there and Appendix C itself carries only the four named dashboard widgets). The promoted 13-widget Progress catalog and default drill targets are:
 1. `progress.run-overview` → Execution unit tree scoped to `focused_run_id`
 2. `progress.current-task` → Node inspector for the active execution unit
 3. `progress.lane-health` → Lane row filtered to the selected lane/worktree
@@ -2374,7 +2374,7 @@ The Indexing settings subsection exposes the project search index as an admin su
 
 Settings provider and web rows must preserve row-level health/error disclosure, last-failure messaging, availability plus support-tier visibility in Settings, and availability plus support-tier visibility in /web help/autocomplete. The row contract includes provider identity, support tier, readiness state, last failure, and contextual help without moving provider routing ownership out of `Plans/Tools.md`.
 
-Canonical Settings surface (search-first, per F3-432 and the Settings System addendum - 2026-07-16): the Settings home is the s4 search-first one-box model — a single search box with fuzzy multi-token relevance (F3-433), twelve category chips with derived-status attention dots opening per-category bloom panels (F3-434), and a shelves home of Fix These, Recents, and Suggested (F3-435, F3-436, F3-437). Rows render per the setting-row contract (F3-438) from the canonical inventory registry `Plans/settings_inventory.json` (F3-441), apply instantly (F3-439), and live-apply through the wiring map (F3-440). There is no visible tab bar.
+The Settings shell follows SSYS-001 and SSYS-003: workspace tabs open the continuous category document with its page index and details inspector. Settings search follows F3-433 where incorporated by the Settings owner. Rows come from Plans/settings_inventory.json (F3-441) and apply through the Settings owner and each row’s wiring. The s4 search-first one-box, category-chip blooms and Fix These, Recents and Suggested shelves are historical F3-432 lineage.
 
 Settings Tab Registry (owner-routing and search lineage):
 
@@ -2402,7 +2402,7 @@ The registry below is preserved as an owner-routing and search/migration lineage
 | Skills | Skill registry visibility, readiness, source, and persona references | Skills_System and Agent Config |
 | Plugins | Plugin registry visibility, readiness, source, and capability disclosure | Plugins_System and MCP/Tools owners |
 
-This table is preserved as owner-routing and search lineage; the visible Settings surface is the search-first model (F3-432). Older `24 tabs across 5 groups` risk rows and the legacy `Nodes, Branching, Verification, Memory, Budgets, Advanced, Interview, YAML` migration list are stale migration/source-lineage notes only.
+This table is preserved as owner-routing and search lineage; the live Settings shell follows SSYS-001 and SSYS-003. Older `24 tabs across 5 groups` risk rows and the legacy `Nodes, Branching, Verification, Memory, Budgets, Advanced, Interview, YAML` migration list are stale migration/source-lineage notes only.
 
 Settings is the tooltip-heavy `/help` surface for explaining what a setting does and what wins when multiple settings apply; it links to owner docs rather than duplicating runtime policy.
 
@@ -2814,7 +2814,7 @@ Bundle Controls govern revision loops and approval readiness for reviewed docume
 Required behavior:
 - `Resubmit` in bundle review sends all unresolved notes as revision context; it dispatches `cmd.prd_builder.revision.resubmit` (the PRDB-014 targeted revision pass, DL-2602) with `bundle_id`, the open annotation ids in deterministic order and `expected_bundle_revision`
 - final approval is blocked until every note is resolved, responded to, or dismissed
-- bundle status progression is `draft -> in_review -> all_notes_resolved -> approved -> merged`
+- bundle status is the closed `bundle_registry.v1` set `draft`, `in_review`, `approved`, `rejected`, `merged`; the progression reads `draft -> in_review -> approved -> merged` with `rejected` as the terminal refusal, and all notes resolved is the review gate above, not a stored status
 - bundle-level persistence uses `bundle_registry.v1:{project_id}:{bundle_id}` with linked `note_record.v1:*` entries
 
 ### 7.20 Bottom runtime zone
@@ -2935,15 +2935,14 @@ The Agent-Config surface must show a canonical instruction editor for PM-owned i
 
 The now-locked Agent-Config `/provider` model is the visible provider/model/account/instruction management surface. Settings and `/inspector` language must name Agent-Config, persistent Effective Runtime inspectors, provider entries, account/profile rows, instruction projections, and skill/MCP status rather than generic provider settings.
 
-Per-target control state is closed to:
-- `controlled`
-- `manual_override`
-- `projection_failed`
+Per-target control state is the Multi-Account owner record's `control_mode` and `drift_state`:
+- `control_mode`: `pm_controlled` | `manual_override`
+- `drift_state`: `in_sync` | `pm_outdated` | `provider_modified` | `projection_failed` | `unknown`
 
 Rules:
-- `controlled` means PM owns semantic sync for that target and regenerates provider-native projection text from the canonical instruction editor.
+- `pm_controlled` means PM owns semantic sync for that target and regenerates provider-native projection text from the canonical instruction editor; freshness is the separate `drift_state` field, so a failed write is a drift value rather than a third control mode.
 - `manual_override` means the target has been detached by the user; the GUI must show that semantic sync is broken for that target only.
-- `projection_failed` means PM could not generate or write the target projection and must expose repair/retry actions without pretending the target is current.
+- `projection_failed` means PM could not generate or write the target projection and must expose repair/retry actions without pretending the target is current; the visible drift labels and their actions are the owner's (`In Sync`, `PM Outdated`, `Provider Modified`, `Projection Failed`, `Unknown`, with `Repair`, `Detach`, and `View diff`).
 
 The visible label for `manual_override` is Manual Override. Direct edits to a PM-controlled provider-native projection target require switching only that target to Manual Override first; otherwise the GUI treats the edit as a canonical-source change and regenerates provider projections.
 
@@ -4024,7 +4023,7 @@ cargo check
 | **Font family change requires restart** (retired 2026-10-17, DL-230) | Low | Retired: no restart prompt is shown, because a family switch is live under the look's cover (DL-216, F3-077); the earlier mitigation "Detect font family change in settings. Show restart prompt." is lineage only. Pre-load fonts for all themes on startup so within-family switches (Dark <-> Light) and cross-family switches are drawn without a restart. Auto-mode transitions are equally instant: an OS appearance change resolves the selected family to its other variant with no restart. |
 | **4-split terminal performance** (amended 2026-10-09, DL-181: now the performance of many visible terminal tabs, one session per tab) | Medium | Live terminal panes use native screen/buffer state, diff-based painting, and off-UI-thread PTY/buffer ingestion and processing per SMPFS-073 (Native Buffer Render Performance Model). Keep bounded ring buffers per pane (max 10k retained rows) and one PTY per pane. `VecModel`/`ListView` holds only bounded transcript/plain-log projection windows (~500 visible rows plus small overscan), not the terminal core. Batch/throttle projection updates (max 30fps). Since DL-181 each terminal tab holds one session with one PTY and one bounded ring buffer, several terminals show at once only as several panels, a hidden terminal tab stops its animation work, and there is no four-pane grid to budget for (F3-245). |
 | **Platform-specific window manager issues** | Medium | Test: macOS window snapping with floating panels, Linux compositing with overlay effects, Windows DPI scaling. Handle gracefully with fallback behaviors. |
-| **Large Settings page complexity** | Medium | The old tab counts and two-level-sidebar mandate are retired migration lineage. F3-432 owns one search-first Settings surface with category blooms, shelves, command-palette deep links, and real-data testing. |
+| **Large Settings page complexity** | Medium | The old tab counts and two-level-sidebar mandate are retired migration lineage. SSYS-001 and SSYS-003 own the workspace tabs and category document. Use owner-routed search, deep links, and real-data testing. |
 | **Migration scope** | High | 18 existing views + 5 new = 23 total. Prioritize: (1) Theme system + shell layout, (2) Dashboard + Settings, (3) Chat + File Manager, (4) remaining views. Each view can be migrated independently. |
 | **invoke_from_event_loop saturation** | High | High-frequency terminal output (1000+ lines/sec) can saturate the event loop if treated as line-widget churn. Mitigation: keep PTY/buffer ingestion and diff computation off the UI thread; push bounded paint/projection deltas to the GUI with a 33ms (30fps) throttle timer. Do not model the live terminal core as raw lines pushed into `VecModel` per frame. |
 | **Chat message memory bounds** | Medium | No cap on messages per thread could cause memory issues with very long sessions. Mitigation (amended 2026-10-31, DL-270): no soft cap and no separate disk archive. Chat opens from the derived render-page store (`thread_head`, hot tail, sealed 50-item pages of at most 256 KiB), the list holds only the loaded pages, and older pages load through the mandatory load-older paging (SP-338, ACD-242, F3-667). CI gates a 100k-event thread's first page at 150 ms at p95, warm or cold. This replaces the former soft cap (e.g., 5000 messages per thread). |
@@ -4069,6 +4068,8 @@ Amended 2026-12-01 (DL-2612): all former future considerations except custom the
 | Run/debug configurations | Run & Debug side-panel surface + Settings > Debug |
 | Debug Mode workflows | Assistant Debug Mode contract in `Plans/assistant-chat-design.md` §1.0B |
 | Browser/terminal tabs, pinning, and preview modes | `Plans/FileManager.md` §9 and §14 + Rendering Surface Addendum |
+
+Catalog / one-click install is superseded: the live row is the Settings search row `extensions.plugins.add-from-catalog` (`Install Plugin from Catalog`, Skills, Plugins & Commands > Plugins) in `Plans/settings_inventory.json`, and `Plans/Plugins_System.md` owns the catalog plugin lifecycle. Sync bundle manager is left with its owner: `Plans/Project_Sync_and_Backbone.md` section 4 owns Sync bundles and names no Settings surface, and `Plans/settings_inventory.json` registers no Sync category row. Both old cells stay findable as lineage.
 
 ContractRef: ContractName:Plans/FileManager.md, ContractName:Plans/GitHub_Integration.md, ContractName:Plans/LSPSupport.md
 
@@ -4209,7 +4210,7 @@ ContractRef: ContractName:Plans/Widget_System.md#4
 Two distinct catalogs now exist. To avoid confusion:
 
 - **Section 8 of this document** (FinalGUISpec Widget Catalog) = **atomic UI components**: StyledButton, StyledInput, StyledBadge, TreeView, CodeBlock, and other building-block primitives. These are reusable across all views and are NOT page widgets.
-- **Plans/Widget_System.md section 2** = **composed page widgets**: OrchestratorStatus, BudgetDonuts, NodeTree, LedgerTable, and other content panels built FROM atomic components. These are the widgets users can add/remove/move/resize on the Dashboard, Usage page, and Orchestrator `Progress` only.
+- **Plans/Widget_System.md section 2** = **composed page widgets** (hostability and data contracts; the 13-widget Progress catalog itself is section 4, `Catalog source and drill linkage`): OrchestratorStatus, BudgetDonuts, NodeTree, LedgerTable, and other content panels built FROM atomic components. These are the widgets users can add/remove/move/resize on the Dashboard, Usage page, and Orchestrator `Progress` only.
 
 The relationship: page widgets (Widget_System.md) are composed of atomic components (FinalGUISpec section 8).
 
@@ -4427,7 +4428,7 @@ Chat messages that contain renderable Markdown/Mermaid content must support:
 
 Chat must not execute arbitrary HTML from message content.
 
-Context Lens placement is fixed in the Chat panel: the control lives in the top-right of the chat window immediately to the right of the search bar, renders as an icon plus dropdown arrow, supports multi-select in all modes, and exposes `Mute`, `Focus`, `Subcompact`, and `Turn Off`.
+Context Lens placement is fixed in the Chat panel: the control lives in the top-right of the chat window immediately to the left of Thread Search per F3-531, renders as an icon plus dropdown arrow, supports multi-select in all modes, and exposes `Mute`, `Focus`, `Subcompact`, and `Turn Off`.
 
 ### File editor behavior
 
@@ -4516,14 +4517,14 @@ Assistant Chat planning controls must expose both **Plan** and **Deep Plan** as 
 Required controls:
 - planning-mode selector entry for `Plan`
 - planning-mode selector entry for `Deep Plan`
-- `Plan Thoroughness (PT)` control visible when either planning overlay is active
+- plan strategy sidecar on each of the two planning entries (`Plan ▶`, `Deep Plan ▶`)
 
-PT control contract:
-- control type: segmented control, dropdown, or equivalent compact selector
-- canonical labels: `Light`, `Balanced`, `Comprehensive`
-- default selection: `Balanced`
-- Deep Plan and Plan share the same PT labels
-- tooltip/help copy must explain that Deep Plan is more intensive than Plan at the same PT
+Plan strategy contract:
+- control type: a submenu sidecar on the primary mode entry with fixed-width sprout rows, beside the persistent `Grill Me` check under Deep Plan (F3-531)
+- Plan strategies: `Quick`, `Standard` (default), `Thorough`
+- Deep Plan strategies: `Thorough` (default), `Exhaustive`, `BrainStorm`
+- selecting a strategy fixes it before the Plan is created; `Light`, `Balanced` and `Comprehensive` are retired labels and survive only as migration read aliases for the three regular strategies (`Plans/Assistant_Plan_Runtime.md` sections 3 and 7)
+- tooltip/help copy must explain that Deep Plan is more intensive than Plan at the same strategy
 
 ### 2. Plan vs Deep Plan visible behavior
 
@@ -4549,7 +4550,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/PRD
 - inline chat updates are milestone-style, not a competing tracker
 - TODO statuses support at least `pending`, `in_progress`, `completed`, `blocked`, and `skipped`
 - the same TODO identity must survive single-agent, subagent, and crew execution
-- plan state transitions (`draft`, `approved`, `executing`, `completed`, `blocked`, `superseded`) must remain visible and restorable
+- plan state changes must remain visible and restorable: the one Plan card control reads `Build`, `Building…`, `Completed` or `Canceled` with no fifth label, `control_state` is `build` or `building` while a Plan is current, and `superseded` is not a state, label or relationship (APR-005, APR-007)
 
 ContractRef: ContractName:Plans/Tools.md, ContractName:Plans/Permissions_System.md, ContractName:Plans/storage-plan.md
 
@@ -4612,7 +4613,7 @@ If a project is already active, the wizard should open on the preloaded feature/
 ### 7. Acceptance criteria
 
 - Assistant Chat visibly exposes both Plan and Deep Plan.
-- PT is shown for both planning overlays using the canonical labels `Light`, `Balanced`, and `Comprehensive`.
+- Strategy is shown for both planning overlays: `Quick`, `Standard` and `Thorough` under Plan, `Thorough`, `Exhaustive` and `BrainStorm` under Deep Plan.
 - Deep Plan documents open in a preview-capable editor/document surface and support durable annotations plus targeted revision.
 - When the wizard is recommended, the user sees an explicit CTA and can decline without leaving chat.
 - Accepting the CTA opens the Planning Wizard intake/interview flow with visible imported context.
@@ -4894,7 +4895,7 @@ Currentness and fidelity carry-through rules:
 - `FID-009`: Search-then-read citation locality is preserved; final citations come from the actual read path.
 - `FID-021`: `progress_event` carry-through includes `tool_use_id`, `operation`, `phase`, `detail`, `pages_completed`, `pages_total`, `elapsed_ms`, `estimated_remaining_ms`, and `cancelled: true`.
 - `FID-041`: Planning widgets consume `todowrite` statuses/notes and `todoread` active thread/run scope.
-- `FID-040`: `chat.plan_todo_updated` remains the owner-contract definition for durable normalized TODO mutation.
+- `FID-040`: `chat.plan_todo_updated` is historical only under DL-042 - existing records stay readable under their original identity and existing access, retention and deletion rules - and future durable normalized TODO mutation reaches the individually admitted `todo.*` events through ToDo Runtime's operation-by-operation mapping.
 - `FID-043` / `FID-043B`: Question cards preserve `response_kind`, `validation_state`, and the compatibility rule that `allow_other is a deprecated alias`; `allow_other` normalizes to `allow_freeform` and must not become a new canonical field.
 - `FID-038`: Queue semantics stay transient, and stale `chat_state:v1` restore residue must not rehydrate queued work across reload or restart.
 - `FID-061`: Runtime identity carry-through includes `requested_account_binding`, `operational_identity`, `effective_account_label`, `effective_provider_identity`, and `effective_project_id`; it never revives `requested_persona_id` as GUI identity canon.
@@ -4908,7 +4909,7 @@ Final GUI ownership includes chat-visible queue behavior, chat widgets, the stic
 This section consumes the linked owner contract and stays aligned with it.
 
 Core rules:
-- Operation cards preserve the three-way rendering distinction across terminal, search, and diff/web cards; card-level status badges use the lifecycle `idle→running→success|error|timeout` while owner runtimes keep their richer internal taxonomies.
+- Operation cards preserve the three-way rendering distinction across terminal, search, and diff/web cards; terminal command-card badges use `starting`, `running`, `exited`, `failed`, `terminated`, `disconnected`, `restoring`, and `attention_required`, search and diff/web cards keep the shared widget statuses `pending|running|completed|failed|cancelled|blocked`, and owner runtimes keep their richer internal taxonomies.
 - Inline mini-terminal and operation cards are locked to bounded inline previews, persistent per-command cards, narrative-order placement, and shared card anatomy: header, status badge, body, and action row with per-type specialization.
 - Terminal promotion and handoff are locked so interactive or long-running work binds to a stable terminal session while chat retains only bounded preview and audit ownership.
 - Terminal action canon must preserve the distinct terminal actions and give Rerun in Terminal owned command-table treatment rather than collapsing actions into one normalized target.
@@ -10932,8 +10933,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Orchestrator consumes the named Progress catalog from FinalGUISpec Appendix C, with the promoted
-  13-widget Progress catalog and each widget's default drill target preserved.
+  Orchestrator consumes the named Progress catalog from `Plans/Widget_System.md` (`Catalog source and drill
+  linkage`, under its Orchestrator Progress widget scope), with the promoted 13-widget Progress catalog and
+  each widget's default drill target preserved.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible Progress widgets and their user-facing drill targets.
@@ -11487,8 +11489,8 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The unified Settings surface is the search-first one-box model (F3-432) with category chips,
-  bloom panels, and shelves; the former 19-tab registry is preserved as owner-routing and
+  The unified Settings surface uses the SSYS-001 and SSYS-003 workspace tabs and continuous category document.
+  The former 19-tab registry is preserved as owner-routing and
   search/migration lineage so run-touched settings content keeps a resolvable owner mapping,
   unsupported or hidden items remain searchable and command-addressable, and placement routes to
   owner docs instead of copying their detailed behavior.
@@ -14640,10 +14642,11 @@ unit_type: constraint
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Per-target projection control state is closed to `controlled`, `manual_override`, and
-  `projection_failed`; Manual Override is the visible label for manual override state, direct
-  edits to controlled targets require switching only that target first, and failed projections
-  expose repair or retry actions without pretending they are current.
+  Per-target projection control state carries the Multi-Account owner record's `control_mode`
+  (`pm_controlled`, `manual_override`) with a separate `drift_state` (`in_sync`, `pm_outdated`,
+  `provider_modified`, `projection_failed`, `unknown`); Manual Override is the visible label for
+  manual override state, direct edits to pm_controlled targets require switching only that target
+  first, and failed projections expose repair or retry actions without pretending they are current.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible projection state labels, repair actions, and edit gating in the
@@ -19164,9 +19167,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Large Settings page complexity` risk preserves the stale `24 tabs across 5 groups` label
-  only as migration lineage; the live Settings surface is the search-first one-box model over the
-  19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, command-palette deep links, and real-data testing. Superseded mitigation
+  only as migration lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links, the category document’s page index, and real-data testing. Superseded mitigation
   lineage (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible group
   headers, sidebar search, deep links.
 gui_related: true
@@ -20026,9 +20028,8 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The `Settings page tab count (24 tabs)` risk preserves the stale `24 tabs across 5 groups`
-  label only as risk-lineage; the live Settings surface is the search-first one-box model over
-  the 19-item owner-routing registry, mitigated by the fuzzy search contract, category bloom
-  navigation, shelves, and command-palette deep links. Superseded mitigation lineage
+  label only as risk-lineage. SSYS-001 and SSYS-003 own the live shell. Mitigations include the owner-routed
+  search and deep links and the category document’s page index. Superseded mitigation lineage
   (2026-07-16, kept findable): mandatory two-level sidebar navigation, collapsible groups, top
   search/filter.
 gui_related: true
@@ -22461,7 +22462,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Context Lens placement is fixed in the top-right of Chat immediately to the right of search,
+  Context Lens placement is fixed in the top-right of Chat immediately to the left of Thread Search (F3-531),
   renders as icon plus dropdown arrow, supports multi-select in all modes, and exposes Mute,
   Focus, Subcompact, and Turn Off.
 gui_related: true
@@ -23097,10 +23098,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  Plan Thoroughness (PT) appears when either planning overlay is active as a compact selector
-  presented as a mode-dropdown flyout (superseding the standalone segmented control
-  presentation), with canonical labels Light, Balanced, and Comprehensive, default Balanced,
-  shared across Plan and Deep Plan, and tooltip/help copy explaining Deep Plan intensity.
+  The planning strategy appears as the mode entry's sidecar when Plan or Deep Plan is active:
+  Quick, Standard (default) and Thorough under Plan, Thorough (default), Exhaustive and
+  BrainStorm under Deep Plan (F3-531, APR-002). The retired Plan Thoroughness three-label
+  control is not rendered and Light, Balanced and Comprehensive survive only as migration read aliases.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible Plan Thoroughness controls.
@@ -23130,11 +23131,11 @@ preserved_exact_tokens:
 - "segmented control"
 - "dropdown"
 - "compact selector"
-- "Light"
-- "Balanced"
-- "Comprehensive"
-- "default selection: `Balanced`"
-- "Deep Plan and Plan share the same PT labels"
+- "Quick"
+- "Standard"
+- "Thorough"
+- "Exhaustive"
+- "BrainStorm"
 - "tooltip/help copy"
 negative_constraints: []
 compatibility_only_notes: []
@@ -23256,8 +23257,8 @@ canonical_text: >-
   The sticky plan panel is the authoritative TODO tracker; inline chat updates are
   milestone-style rather than a competing tracker; TODO statuses include pending, in_progress,
   completed, blocked, and skipped; TODO identity survives single-agent, subagent, and crew
-  execution; and plan states draft, approved, executing, completed, blocked, and superseded
-  remain visible and restorable.
+  execution; and plan state changes remain visible and restorable through the card's one control,
+  which reads Build, Building…, Completed or Canceled with no Superseded state or label.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible FinalGUISpec GUI behavior.
@@ -23293,10 +23294,10 @@ preserved_exact_tokens:
 - "single-agent"
 - "subagent"
 - "crew"
-- "draft"
-- "approved"
-- "executing"
-- "superseded"
+- "Build"
+- "Building…"
+- "Completed"
+- "Canceled"
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -25055,8 +25056,9 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Planning widgets consume todowrite statuses and notes plus todoread active thread/run scope,
-  and chat.plan_todo_updated remains the owner-contract definition for durable normalized TODO
-  mutation.
+  and chat.plan_todo_updated stays readable history under its original identity rather than
+  the owner-contract definition for durable normalized TODO mutation, which ToDo Runtime maps
+  operation by operation to individually admitted todo.* events under DL-042.
 gui_related: true
 gui_classification_reason: >-
   This unit defines visible FinalGUISpec GUI behavior.
@@ -25277,7 +25279,9 @@ status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Operation cards preserve the three-way rendering distinction across terminal, search, and
-  diff/web cards; card-level status badges use idle, running, success, error, and timeout
+  diff/web cards; terminal command-card badges use starting, running, exited, failed,
+  terminated, disconnected, restoring, and attention_required, and search and diff/web cards
+  keep the shared widget statuses pending, running, completed, failed, cancelled, and blocked
   while owner runtimes keep richer internal taxonomies; inline mini-terminal and operation
   cards stay bounded previews with persistent per-command cards, narrative-order placement,
   and shared card anatomy.
@@ -25308,7 +25312,7 @@ source_lineage:
 preserved_exact_tokens:
 - "Operation cards"
 - "terminal, search, and diff/web cards"
-- "idle→running→success|error|timeout"
+- "starting, running, exited, failed, terminated, disconnected, restoring, and attention_required"
 - "bounded inline previews"
 - "persistent per-command cards"
 - "header, status badge, body, and action row"
@@ -29693,11 +29697,11 @@ All CTA cards share fields `card_id`, `card_kind`, `severity`, `title`, `body`, 
 
 | card_kind | Required primary action | Secondary actions | Required fields |
 | --- | --- | --- | --- |
-| `hitl_approval` | `cmd.runtime.approve` | `cmd.runtime.decline`, `cmd.runtime.view_details` | `approval_scope_key`, `permission_snapshot_id` |
+| `hitl_approval` | `cmd.runtime.approve` | `cmd.runtime.decline`, `cmd.runtime.open_attempt_details` | `approval_scope_key`, `permission_snapshot_id` |
 | `run_interrupted` | `cmd.run.resume` | `cmd.run.view_log`, `cmd.run.stop` | `run_id`, `interruption_reason_code` |
 | `rate_limit` | `cmd.provider.retry_after` | `cmd.provider.switch_route`, `cmd.usage.view_budget` | `provider_id`, `retry_after_ms` |
 | `warning` | `cmd.warning.acknowledge` | `cmd.warning.open_owner` | `warning_code`, `owner_doc_ref` |
-| `wizard_attention_required` | `cmd.planning_wizard.open_topic` | `cmd.planning_wizard.defer` | `planning_run_id`, `topic_card_id` |
+| `wizard_attention_required` | `cmd.planning_wizard.topic.open` | `cmd.planning_wizard.topic.defer` | `planning_run_id`, `topic_card_id` |
 
 CTA cards must never rely on generic "function identically" prose without the row-specific fields above.
 
@@ -29714,13 +29718,13 @@ The four Activity Bar groups are:
 
 PMConcept7 trim (2026-07-23): the former `work` group (Orchestrator, Run Graph, Planning Wizard) is removed in full, Notifications is removed from `communication`, and Settings and Usage are removed from `system`. The removed pages stay reachable through the title-bar page tabs, and the alerts affordance is the title-bar notification stack and count badge (F3-460, F3-461), not an activity-bar shortcut.
 
-`Ctrl+1..8` binds to the first eight visible side-panel items in group order after policy and feature availability filtering. Hidden or unsupported items remain command-palette addressable but do not consume a shortcut slot. The binding mechanics are unchanged by the PMConcept7 trim; the shortcuts simply resolve over the remaining visible items (F3-419 mechanics unchanged).
+`Ctrl+1..9` binds to the first nine visible side-panel items in group order after policy and feature availability filtering. Hidden or unsupported items remain command-palette addressable but do not consume a shortcut slot. The binding mechanics are unchanged by the PMConcept7 trim; the shortcuts simply resolve over the remaining visible items (F3-419 mechanics unchanged).
 
 ### Settings Registry And Numbering Supersession
 
 Repairs rows `sfk-66fc2872ed5f759cc6aaa0f5`, `sfk-832d3cce203e9e0009e0b90b`, and `sfk-affcf9f0d9b8260854b1bfc4`.
 
-- The former 19-entry Settings table remains owner-routing and migration lineage only. F3-432 owns the search-first visible surface; Catalog, Sync, SSH, and Debug route to their named subsections or owner panels rather than becoming new tabs.
+- The former 19-entry Settings table remains owner-routing and migration lineage only. SSYS-001 and SSYS-003 own the current Settings shell. Catalog, Sync, SSH, and Debug retain their named subsection or owner-panel routes.
 - `Settings > Terminal` is owned by the terminal settings subsection; `Agent Config Skills` is owned by Agent Config and Skills owner docs.
 - The duplicate promoted-widget `## 15` heading is superseded by the named promoted-widget addendum anchor. Any "Section 15 terminal-core architecture" reference resolves to the terminal-core screen/buffer section, not the promoted-widget catalog. Clarified 2026-11-26 (DL-2602): no separate addendum anchor exists; the promoted-widget heading stays as the declared alias below and is cited by its full heading name. The terminal-core screen/buffer section is `Terminal-Core Section Anchor`, and its model is SMPFS-073 (Native Buffer Render Performance Model).
 - New citations must use explicit heading names instead of bare `§7.4` or `§15` when more than one migration-era alias exists.
@@ -31405,24 +31409,19 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
-  The Settings home surface is the s4 search-first one-box model: a single settings search
-  box at the top of the surface, a row of category chips with attention dots, a per-category
-  bloom modal opened from a chip, and a shelves home beneath the search box composed of the
-  Fix These, Recents, and Suggested shelves. This model supersedes the 19-tab two-level-sidebar
-  Settings registry as the visible Settings surface; the registry table in the Settings
-  (Unified) panel specification is preserved as owner-routing and search/migration lineage
-  only, so its owner-doc mappings continue to route settings detail ownership while no visible
-  tab bar or two-level sidebar renders. Every setting remains searchable and
-  command-addressable: hidden or unsupported settings surface unavailable or unsupported state
-  instead of disappearing silently, and command-palette deep links resolve into the
-  search-first surface.
+  The current Settings shell and information architecture follow SSYS-001 and SSYS-003, with workspace tabs,
+  a continuous category document, a page index and a details inspector. Owner mappings in the former 19-tab
+  registry remain resolvable as routing and search/migration lineage. Every setting remains searchable and
+  command-addressable, including unavailable and unsupported results. Owner-routed deep links open the current
+  Settings shell. The s4 search-first one-box, category-chip bloom and Fix These, Recents and Suggested shelves
+  describe the superseded 2026-07-16 presentation (F3-434 through F3-437).
 gui_related: true
 gui_classification_reason: This unit defines the visible Settings home surface model of search box, category chips, bloom modals, and shelves.
 split_recommended: false
 depends_on: [F3-109, F3-441]
 unblocks: []
 acceptance_criteria:
-- "The Settings home renders one search box, category chips with attention dots, per-category bloom modals, and the Fix These, Recents, and Suggested shelves; no tab bar or two-level sidebar renders."
+- "Superseded (`Plans/Settings_System.md#SSYS-001`): the Fix These, Recents and Suggested shelves, the category-chip bloom and the no-visible-tab home are retired as the visible Settings architecture; the Settings owner's shell and information architecture hold instead (`Plans/Settings_System.md#SSYS-003`, K3 Tome Tabs geometry)."
 - "The former 19-tab registry table is preserved as owner-routing and search/migration lineage and every owner mapping in it remains resolvable."
 - "Every setting, including hidden or unsupported items, remains searchable and command-addressable and shows unavailable or unsupported state instead of disappearing silently."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
@@ -31456,7 +31455,7 @@ stale_retired_dispositions:
 - "The 19-tab two-level-sidebar Settings registry is superseded as the visible Settings surface per the 2026-07-16 theme and settings canon promotion; its table in the Settings (Unified) panel specification is preserved as owner-routing and search/migration lineage only."
 owner_boundary_notes:
 - "Owner-doc mappings in the preserved registry table continue to route settings detail ownership; this unit changes surface presentation, not owner boundaries."
-- "The tooltip, scope, origin-badge, and override-display grammar prose of the Settings (Unified) panel specification carries over unchanged to the search-first surface."
+- "The Settings owner controls current tooltip, scope, origin-badge and override presentation. The search-first surface is historical."
 owner_hints:
 - "Plans/FinalGUISpec.md"
 ```
@@ -31479,7 +31478,7 @@ canonical_text: >-
   render grouped by category with match highlighting on the matched label and description
   characters. Search input is debounced at 80ms. Keyboard navigation over results: ArrowUp
   and ArrowDown move the active result, Enter opens the active result through the category
-  deep-link contract, and Escape clears the query and returns to the shelves home.
+  deep-link contract, and Escape clears the query in All Settings under SSYS-005.
 gui_related: true
 gui_classification_reason: This unit defines visible settings search behavior including matching, ranking, result caps, highlighting, and keyboard navigation.
 split_recommended: false
@@ -31489,7 +31488,7 @@ acceptance_criteria:
 - "Search tokenizes on whitespace, requires every token to match, and scores each token by case-insensitive subsequence over the registry id, label, desc, and search[] fields."
 - "Relevance boosts are +40 curated, +22 simple-tier, and +10 non-ok derived status, consuming registry fields and the F3-435 derived-status feed."
 - "Results cap at the best 60 matches, group by category, and highlight matched characters in label and description text."
-- "Input is debounced at 80ms; ArrowUp and ArrowDown move the active result, Enter opens it through the deep-link contract, and Escape clears the query and returns to the shelves home."
+- "Input is debounced at 80ms; ArrowUp and ArrowDown move the active result, Enter opens it through the deep-link contract, and Escape clears the query in All Settings under SSYS-005."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -31551,11 +31550,11 @@ split_recommended: false
 depends_on: [F3-432, F3-435, F3-441]
 unblocks: []
 acceptance_criteria:
-- "12 category chips render, one per registry category, and a chip shows an attention dot exactly when its category contains a setting with non-ok derived status."
-- "Activating a chip opens the category bloom modal with a morph from the chip; reduced motion opens the modal without the morph."
-- "The bloom lists simple-tier rows first with a Show N advanced expander that reveals the category's advanced-tier rows in place."
-- "Per-category Reset is two-step: first activation arms confirmation, a second activation within the confirmation timeout performs the reset, and timeout expiry disarms without resetting."
-- "open(category, focusSettingId) opens the category bloom, scrolls the focused row into view, and flash-highlights it."
+- "Historical presentation (F3-432): 12 category chips render, one per registry category, and a chip shows an attention dot exactly when its category contains a setting with non-ok derived status."
+- "Historical presentation (F3-432): Activating a chip opens the category bloom modal with a morph from the chip; reduced motion opens the modal without the morph."
+- "Historical presentation (F3-432): The bloom lists simple-tier rows first with a Show N advanced expander that reveals the category's advanced-tier rows in place."
+- "Historical presentation (F3-432): The bloom's first per-category Reset activation arms confirmation, a second activation within the confirmation timeout performs the reset, and timeout expiry disarms without resetting."
+- "Historical presentation (F3-432): open(category, focusSettingId) opens the category bloom, scrolls the focused row into view, and flash-highlights it."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -31579,7 +31578,8 @@ negative_constraints:
 - "No per-setting favorites or copy-id surfaces render on chips, shelves, bloom rows, or search results."
 compatibility_only_notes:
 - "Slint portability: chips, dots, and the bloom modal render as opaque precomputed surfaces, and the chip-to-modal morph maps to a geometry animation between two opaque surfaces; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed; the settings-modal backdrop-filter budget is enumerated by F3-431."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the category chips, attention dots and bloom modal as the visible Settings architecture. The acceptance criteria marked historical describe that 2026-07-16 presentation; the derived-status feed (F3-435) and setting search stay current."
 owner_boundary_notes:
 - "Command-palette invocation of the deep link reuses the existing Open setting: {name} palette pattern; this unit mints no new command IDs, and command registration is a separate UI_Command_Catalog and Wiring_Matrix round."
 owner_hints:
@@ -31614,8 +31614,8 @@ acceptance_criteria:
 - "Per-setting status (ok, needs-setup, attention, with optional note) is derived from live subsystem state; the settings inventory registry carries no status values."
 - "Provider and auth subsystems publish needs-setup for unauthenticated provider-scoped settings, and path and probe validation publishes attention for failing values."
 - "Status publishers re-emit on subsystem state change and on settings surface open."
-- "The Fix These shelf lists non-ok settings, capped at 12, ordered attention before needs-setup and then by category order."
-- "Category-chip attention dots and the +10 non-ok search boost consume this same derived-status feed."
+- "Historical presentation (F3-432): The Fix These shelf lists non-ok settings, capped at 12, ordered attention before needs-setup and then by category order."
+- "The +10 non-ok search boost consumes this same derived-status feed; the category-chip attention dots it fed are historical presentation (F3-432)."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -31642,6 +31642,7 @@ compatibility_only_notes:
 - "Slint portability: attention dots and status presentation render as opaque precomputed surfaces; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."
 stale_retired_dispositions:
 - "The concept sidecar's static per-setting status values are demo residue; the canonical settings inventory registry excludes status fields and status is derived at runtime."
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the Fix These shelf as visible Settings architecture; the derived status, its publishers and re-emit triggers stay current."
 owner_boundary_notes:
 - "Provider, auth, path, and probe subsystem behavior remains owned by the respective subsystem docs; this unit owns the GUI-facing status vocabulary, the publisher obligations and re-emit triggers, and the Fix These shelf presentation."
 owner_hints:
@@ -31670,7 +31671,7 @@ depends_on: [F3-432, F3-444]
 unblocks: []
 acceptance_criteria:
 - "User edits append settings to a most-recent-first deduplicated Recents list capped at 8, persisted at settings_recents:v1; re-editing a listed setting moves it to the front."
-- "A fresh profile starts with an empty Recents shelf; the concept's seeded theme and ui-scale recents rows are not promoted as defaults."
+- "A fresh profile starts with an empty Recents list; the concept's seeded theme and ui-scale recents rows are not promoted as defaults."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -31694,7 +31695,8 @@ negative_constraints:
 - "Do not promote the concept's seeded theme and ui-scale recents rows as default Recents content; the shelf reflects real user edits only."
 compatibility_only_notes:
 - "Slint portability: the Recents shelf renders as an ordered list bound to typed persisted state; no arbitrary-content backdrop blur, no SVG filters, and color styling is precomputed rather than runtime-mixed."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the Recents shelf as a visible home shelf; the recents list, its real-edits-only rule and settings_recents:v1 persistence are unchanged by that supersession."
 owner_boundary_notes:
 - "Storage-key registration for settings_recents:v1 is owned by F3-444; cross-shelf dedupe precedence is owned by F3-437."
 owner_hints:
@@ -31743,8 +31745,8 @@ unblocks: []
 acceptance_criteria:
 - "Suggested candidates merge exactly three layers: registry curated flags (24 curated at promotion, ranked by inventory order), available-but-default context signals from the F3-435 status publishers plus project capability detection, and related_features usage signals from local per-project rolling 30-day feature-usage counters."
 - "Ranking is deterministic: layer weights context 300, usage 200, curated 100, plus a usage-recency bonus of 0-50 scaled by days since last use and a curation-rank tiebreak, stable-sorted and capped at 12."
-- "Dedupe precedence Fix These over Recents over Suggested leaves each setting on exactly one shelf, and per-card dismissals persist at settings_suggestions_dismissed:v1 with 90-day expiry, project-scoped when the driving signal was project-scoped and global otherwise."
-- "The service refreshes debounced on settings surface open, subsystem status change, and project switch; empty context and usage layers fall back to the curated baseline only, all-empty layers hide the shelf, and the service collects no telemetry and makes no network calls."
+- "Dedupe precedence Fix These over Recents over Suggested places each included setting in exactly one result list. Dismissals persist at settings_suggestions_dismissed:v1 with 90-day expiry, project-scoped when the driving signal was project-scoped and global otherwise."
+- "The service refreshes debounced on settings surface open, subsystem status change, and project switch; empty context and usage layers fall back to the curated baseline only, three empty layers produce no suggestions, and the service collects no telemetry and makes no network calls."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
@@ -31779,7 +31781,8 @@ negative_constraints:
 - "Available-but-default context signals must not be conflated with needs-setup or attention statuses, which route to Fix These."
 compatibility_only_notes:
 - "Slint portability: the curation service is pure local computation over typed state feeding a list model; suggestion cards render as opaque precomputed surfaces with no arbitrary-content backdrop blur, no SVG filters, and color math precomputed rather than runtime-mixed."
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- "F3-432 and Settings_System SSYS-001/SSYS-003 supersede the Suggested shelf as a visible home shelf; the curation service, its ranking, dedupe precedence and settings_suggestions_dismissed:v1 persistence are unchanged by that supersession."
 owner_boundary_notes:
 - "Subsystem status publishers are owned by F3-435; the curated and related_features registry fields are owned by F3-441; settings_suggestions_dismissed:v1 key registration is owned by F3-444; command-catalog registration for the dismiss control is handled by the command and wiring registration seal, and this unit mints no cmd IDs."
 owner_hints:
@@ -43734,7 +43737,7 @@ canonical_text: >-
   The transcript Plan card reads, top to bottom: its kicker (Plan, the version and strategy), the title and a summary
   of at most two lines, then one hairline that opens the card's status zone. The zone holds the schedule line when
   the Plan has a scheduled build (F3-607), the step count with the Plan's status in words ("6 steps · Ready"), and
-  the action row. The action row is Build, Revise only while the Plan is Ready, and Open plan, which opens the
+  the action row. The action row carries the eligible card actions their owner names (`Plans/Assistant_Plan_Runtime.md` section 7.1; F3-533), with Build the row's one primary control, and `Open plan` opens the
   version the card shows (cmd.chat.plan.open_version, DL-157). It sits on the card's
   content edge with the card's own padding below it: no tinted band, no inset of its own and no second hairline.
   Every place a Plan shows actions uses one action row (DR-047): the transcript card, the editor's sticky footer and
@@ -43756,7 +43759,7 @@ split_recommended: false
 depends_on: [DL-156, DR-047, F3-566, F3-597, F3-589]
 unblocks: [F3-607]
 acceptance_criteria:
-  - "Build, Revise, Open plan and every other control in a Plan action row have the same height and type size in all ten themes."
+  - "Build, Revise, Open plan and every other eligible control in a Plan action row have the same height and type size in all ten themes."
   - "Open plan on the card, on a Build-started or Plan-revised receipt and on a build schedule's row opens the version that surface names through cmd.chat.plan.open_version, never Plan Details (DL-157)."
   - "The transcript card's action row starts on the card's content edge with no tinted band, and one hairline separates the summary from the status zone."
   - "Building…, Completed and Canceled render at full contrast while disabled."
@@ -46346,7 +46349,7 @@ canonical_text: >-
   edge strip that opens it again, unless the user turned on "Keep the chat open in narrow windows" (F3-637).
   Each step undoes itself only when C has come back 48 px past its threshold, so a window near a boundary never
   flickers. None of these states is ever saved: widening the window or opening it again shows the saved layout.
-  Measured with the default rail and chat: at a 1920 px window the rail is 240, the chat 600 and C 1041; at 1680
+  Measured with the default rail and chat (measured figures, not limits: F3-637's default-width clamp, amended 2026-10-29 by DL-254, governs the current default, and the 960 figures are the superseded 960-budget examples it names): at a 1920 px window the rail is 240, the chat 600 and C 1041; at 1680
   the chat is 441 and C 960; at 1470 the rail is folded, the chat 473 and C 960; at 1440 the chat is 443; at
   1280 the chat is 400 and C 847; at 1024 the centre is one panel column with C 567; at 900 the chat is its edge
   strip and C 811. Everything inside a tab responds to its own tab body, never to the window (F3-635): a
@@ -51795,9 +51798,10 @@ canonical_text: >-
   guided GUI command rows table (UI_Command_Catalog.md:21769-21777, one row per command in the order listed
   above), the only catalog table that states kinds here. teach_session_id is the UCC-101..UCC-105 row-group
   optional identity, made required on guide.* steps by their teacher_guidance_active precondition. UCC-102
-  and F3-403 list the degraded states the disabled codes stand for (target surface unavailable, route or
-  control no longer exists, context stale, permission blocked, capability unavailable, model fallback or
-  clamp); the table states no disabled reasons. No wiring row of these commands (Wiring_Matrix.production.json
+  lists the degraded states the disabled codes stand for (missing target, stale navigation, permission
+  denied, unavailable command, model/capability fallback, missing help entry, and user stop, each with a
+  visible next action); F3-403 requires degraded state recovery and names no disabled reason codes. The
+  table states no disabled reasons. No wiring row of these commands (Wiring_Matrix.production.json
   entries catalog.teacher_*) names a request_schema_ref or result_schema_ref, so owner_request is none
   throughout.
 gui_related: true

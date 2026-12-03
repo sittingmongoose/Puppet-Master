@@ -790,17 +790,21 @@ The selected concept (PMConcept7 Settings, Backup restore dialog) initializes th
 
 ### 3.4 Event Authority candidates
 
-The following names are candidate event identities for Event Authority adjudication, not accepted or admitted
-`EventRecord` identities:
+The candidate heading records the preparation stage. These event families were registered on 2026-11-18.
+
+The following names were prepared as candidate event identities and are now individually registered `EventRecord`
+families (DL-2150, DL-2151, DL-2370):
 
 - `backup.state_changed`
 - `backup.destination_changed`
 - `restore.state_changed`
 
-They remain non-emitting unless and until Event Authority registers each identity together with its producer, payload,
-retention, redaction, and consumer contract. Until that admission, backup/restore evidence is carried only by the typed
-receipts owned in section 3.1. `recovery_required` is a recovery state, not a candidate or admitted `EventRecord`
-identity; entering that state does not authorize an event emission.
+Each registered identity still emits only after its payload version’s producer completes owner adoption together with
+the payload, retention, redaction and consumer contract its registering decision names. Until a producer is adopted, backup/restore
+evidence is carried only by the typed receipts owned in section 3.1. Registration grants no producer adoption, native execution
+proof, readiness clearance or governance seal, and append and checkpoint advance still require every existing schema, scope,
+retention, original-source, receipt, permission and withdrawal check. `recovery_required` is a recovery state, not a registered
+or emitting `EventRecord` identity; entering that state does not authorize an event emission.
 
 ContractRef: SchemaID:pm.backup_restore_system.contracts.v2, ContractName:Plans/Contracts_V0.md, ContractName:Plans/event_family_registry.json
 
@@ -808,7 +812,7 @@ ContractRef: SchemaID:pm.backup_restore_system.contracts.v2, ContractName:Plans/
 
 ### W3E per-family Event Authority drafts - phase 1 (2026-11-05)
 
-Newly authored, prepared without admission. Existing candidate and handler gates remain in force.
+Newly authored owner contracts; each family below was prepared before admission and is now individually registered (2026-11-18). Existing handler gates, owner-adoption requirements and every append check remain in force.
 
 ### BRS-1400 - backup.destination_changed prepared owner contract
 
@@ -1902,16 +1906,16 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - The isolated drill can prove required retained operation heads, views, objects, conflicts, and selected historical-operation
-  inspection/restore without relying on captured indexes; missing or corrupt history cannot be masked by a readable
+  inspection/restore from retained native history alone; missing or corrupt history cannot be masked by a readable
   cache.
 - Rebuild and historical restore run only in the disposable restored environment, never against the original active
-  repository; retained-operation and object verification remain required even when a captured compatible index accelerates
+  repository; retained-operation and object verification remain required even when a rebuilt compatible index accelerates
   other reads.
-- Captured index omission does not count as omitted native history when reconstruction is proved; failed reconstruction,
+- A rebuilt index is neither coverage evidence nor a substitute for proved reconstruction; failed reconstruction,
   unavailable native dependencies, incompatible format, or an incomplete drill stays an explicit unproved or failed
   coverage result.
-- Optional speed-aid capture does not silently expand an existing backup policy, cloud upload scope, or historical
-  snapshot coverage label. Backup completion and activation retain BRS-019 gates.
+- Derived indexes are never captured in a backup and never silently expand an existing backup policy, cloud upload
+  scope, or historical snapshot coverage label. Backup completion and activation retain BRS-019 gates.
 validation_surfaces:
 - future focused BRS-021 acceptance fixtures
 - python3 scripts/pm-plan-index.py validate

@@ -477,20 +477,20 @@ All Project Plan Package artifacts are **canonical in seglog**. The filesystem t
 
 ### 8.1 Required seglog fields (per artifact event)
 
-Each persisted artifact event MUST include:
+Each persisted artifact event is one `Plans/Contracts_V0.md#EventRecord` envelope. Envelope fields are owned there and are not restated here; the event's `payload_schema_id` selects the project-artifact payload schema, and that payload MUST include:
 
 ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, Primitive:Seglog
 
 - `artifact_id`
 - `artifact_type`
-- `schema_version`
 - `logical_path`
 - `content_bytes`
 - `content_hash`
-- `ts`
 - Correlation fields for traceability:
   - `session_id`
   - `agent_id`
+
+The artifact event's time is the envelope's `occurred_at_utc` and `persisted_at_utc`, and the artifact payload schema's version is the envelope's `payload_schema_id`; this section defines no `schema_version` and no `ts` of its own.
 
 Field semantics (normative):
 
@@ -514,7 +514,7 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, Primitive:Seglog
 - `auto_decisions` → `.puppet-master/project/auto_decisions.jsonl`
 - `ui_wiring_matrix` → `.puppet-master/project/ui/wiring_matrix.json` (optional GUI)
 - `ui_command_catalog` → `.puppet-master/project/ui/ui_command_catalog.json` (optional GUI)
-- `auditor_cycle_report` / legacy `validation_pass_report` → `.puppet-master/project/validation/auditor_cycle_<N>_report.json` (legacy imports/exports may also expose `.puppet-master/project/validation/pass_<N>_report.json`; Pass 1 / Pass 2 / Pass 3 are compatibility aliases only; see §10 for lineage, History/Ledger, and export requirements)
+- `auditor_cycle_report` / legacy `validation_pass_report` → `.puppet-master/project/validation/auditor_cycle_<N>_report.json` (legacy imports/exports may also expose `.puppet-master/project/validation/pass_<N>_report.json`; Pass 1 / Pass 2 / Pass 3 are compatibility aliases only; see [§10](#auditor-cycle-report-lineage) for lineage, History/Ledger, and export requirements)
 - `requirements_quality_report` → `.puppet-master/project/traceability/requirements_quality_report.json` (derived verification output; see §11)
 - `requirements_coverage_json` → `.puppet-master/project/traceability/requirements_coverage.json` (derived verification output; see §11)
 - `requirements_coverage_md` → `.puppet-master/project/traceability/requirements_coverage.md` (derived verification output; see §11)
@@ -552,7 +552,7 @@ ContractRef: Gate:GATE-001, Gate:GATE-005, Gate:GATE-009
    - `.puppet-master/project/plan_graph/exports/plan_graph.monolithic.json` validates (`pm.project-plan-graph.v1`)
    - it is consistent with the canonical sharded graph (same node IDs, same node fields, same `entrypoints`)
 
-8) **Auditor validation loop artifact completeness (see §10)**
+8) **Auditor validation loop artifact completeness (see [§10](#auditor-cycle-report-lineage))**
    - One or more Auditor cycle report events exist in seglog for each validation sweep run, sharing the same `workflow_run_id` and recording audit, bounded repair, re-audit, and certified or critical-block terminal state
    - Legacy `validation_pass_report`, `pass_number`, and Pass 1 / Pass 2 / Pass 3 names may be mirrored only as compatibility aliases for import/export/search with `compatibility_only: true` and `cycle_report_ref`
    - Certification-cycle `changes_applied_summary` contains no write-protected artifact paths (no requirements.md, plan.md); derived outputs such as `quickstart.md` may be regenerated
@@ -581,6 +581,10 @@ ContractRef: SchemaID:pm.project-plan-graph-index.v1, ContractName:Plans/Project
     - `quickstart.md` command count MUST be <= 20 and file size MUST be <= 16384 bytes
 
 ContractRef: SchemaID:pm.requirements_quality_report.schema.v1, SchemaID:pm.requirements_coverage.schema.v1, SchemaID:pm.acceptance_manifest.schema.v1, Gate:GATE-011, ContractName:Plans/Project_Output_Artifacts.md
+
+<a id="auditor-cycle-report-lineage"></a>
+
+**10. Auditor cycle report lineage**
 
 Auditor cycle reports remain upstream governance artifacts, and they require strong lineage into execution and artifact history. `auditor_cycle_report` is the canonical artifact family for active validation-loop results. `validation_pass_report` is a legacy artifact family name for requirements-quality lineage only; every legacy mirror must carry `compatibility_only: true` and `cycle_report_ref`, and it is not a user-facing validation-pass model setting. New plans-to-code audit, verification, certification, quality-gate, and evidence-review model routing uses Auditor Model semantics.
 
@@ -814,7 +818,7 @@ ContractRef: SchemaID:pm.acceptance_manifest.schema.v1, ContractName:Plans/Proje
 - 2026-07-24: Added §11 Traceability outputs (requirements_coverage.json + requirements_coverage.md under `.puppet-master/project/traceability/`); added item 9 in §2 required artifact set; added `traceability/` to §2.1 staging tree; added `requirements_coverage_json` and `requirements_coverage_md` `artifact_type` values to §8.2; added acceptance criterion item 10 in §9. ContractRefs: SchemaID:pm.requirements_coverage.schema.v1, SchemaID:pm.project-plan-node.v1, SchemaID:pm.acceptance_manifest.schema.v1, Gate:GATE-011.
 - 2026-06-18: Retired fixed Pass 1 / Pass 2 / Pass 3 model settings for validation reports; provider/model parity now points to the single Auditor validation loop setting resolved at sweep start.
 - 2026-02-25: Hardened validation sweep acceptance contracts: added provider/model-to-settings linkage later superseded by the single Auditor validation loop, deterministic/headless sweep provenance requirement, post-loop artifact finality requirement, and fixed `unresolved_findings[]` naming in the certification-cycle write-protection invariant.
-- 2026-02-25: Added legacy `validation_pass_report` artifact typing in §8.2 and the former §10 validation-pass artifact lineage section, including execution-bridge lineage and validation-sweep acceptance requirements. This title is now superseded by Auditor cycle report lineage, with validation-pass rows retained only as compatibility mirrors.
+- 2026-02-25: Added legacy `validation_pass_report` artifact typing in §8.2 and the §10 validation-pass artifact lineage section, including execution-bridge lineage and validation-sweep acceptance requirements. That section now carries the title Auditor cycle report lineage, with validation-pass rows retained only as compatibility mirrors.
 - 2026-02-24: Locked decision: user-project plan graph is **sharded-only**; canonical entrypoint is `.puppet-master/project/plan_graph/index.json`; monolithic export (if materialized) lives at `.puppet-master/project/plan_graph/exports/plan_graph.monolithic.json`.
 - 2026-02-24: Marked `.puppet-master/project/plan_graph/exports/plan_graph.monolithic.json` as an **optional, non-canonical** derived export (may be generated, but must not be required; path was previously `.puppet-master/project/plan_graph.json`).
 - 2026-02-24: Replaced this document to be the canonical SSOT for user-project **Project Plan Package** outputs under `.puppet-master/project/**`.
@@ -2020,7 +2024,8 @@ preserved_exact_tokens:
   - "agent_id"
   - "workspace-root relative"
   - "SHA-256"
-negative_constraints: []
+negative_constraints:
+  - "`schema_version` and `ts` are preserved source tokens only, never artifact-event field names; the EventRecord envelope's writer version, `payload_schema_id`, `occurred_at_utc` and `persisted_at_utc` carry those meanings."
 preserved_contractrefs:
   - "ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, Primitive:Seglog"
 owner_hints:

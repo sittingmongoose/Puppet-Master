@@ -1136,13 +1136,16 @@ def expected_svr_rows(root: Path = ROOT) -> dict[str, dict[str, Any]]:
             "commit; inline and referenced text require current same-source access/deletion/hold fences."
         ),
         "legacy_canonical_crosswalk_status": (
-            "Materialized in place by SP-320 (DL-045) from the CV-353 payload definitions, as a nonstored keyed "
-            "value composition with one member per key shape (Plans/storage-plan.md section 2.3.1). "
-            "Materializing admits no event: every coordination family stays quarantined before append or "
-            "projection, and absent from the event family registry, until its own Storage admission landing. "
-            "coordination.debug_mirror_exported is prepared, not admitted, and has no producer here. "
-            "SP-720..722 append each exact board key/member, with original AgentCoordinator source, "
-            "application counterpart and run anchor. Board members remain prepared without admission."
+            "Materialized in place by SP-320 (DL-045) from the CV-353 payload definitions, as a nonstored keyed value "
+            "composition with one member per key shape (Plans/storage-plan.md section 2.3.1). The materialization "
+            "preceded Event Authority registration. The seven agent members have exact Project 1.0.0 registrations "
+            "and the three SP-720..722 board members have exact Project and Application 1.0.0 registrations in "
+            "Plans/event_family_registry.json. SP-720..722 append each exact board key/member, with original "
+            "AgentCoordinator source, application counterpart and run anchor. Return missing_event_registration only "
+            "if the exact family or selected source edition is missing. If required producer adoption or native "
+            "writer enablement is unavailable, keep the operation receipt separate and emit no EventRecord or derived "
+            "projection for that operation. coordination.debug_mirror_exported is prepared, not admitted, and has no "
+            "producer here."
         ),
         "compatibility_key_shapes": [],
         "recovery_disposition": {

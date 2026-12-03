@@ -62,9 +62,9 @@ This file uses primitive names as **routing labels** only; detailed schemas belo
 - `Primitive:SessionStore` -- persistent store boundaries (see `Plans/storage-plan.md`).
 - `Primitive:PatchPipeline` -- Git + PR workflows (see `Plans/WorktreeGitImprovement.md` and `Plans/GitHub_API_Auth_and_Flows.md`).
 - `Primitive:DocumentPane` -- embedded document navigation and editing surface contract (see `Plans/FinalGUISpec.md` and `Plans/FileManager.md`).
-- `Primitive:DocumentReviewSurface` -- workflow-level document review routing and tri-location pointers (see `Plans/chain-wizard-flexibility.md`, `Plans/interview-subagent-integration.md`, and `Plans/assistant-chat-design.md`).
-- `Primitive:ReviewFindingsSummary` -- structured Multi-Pass findings summary and rendering contract (see `Plans/chain-wizard-flexibility.md`, `Plans/interview-subagent-integration.md`, and `Plans/FinalGUISpec.md`).
-- `Primitive:ReviewApprovalGate` -- final approval gate contract for revised document bundles (see `Plans/chain-wizard-flexibility.md`, `Plans/interview-subagent-integration.md`, and `Plans/Project_Output_Artifacts.md`).
+- `Primitive:DocumentReviewSurface` -- workflow-level document review routing and tri-location pointers (see `Plans/interview-subagent-integration.md` and `Plans/assistant-chat-design.md`; `Plans/chain-wizard-flexibility.md` is historical source-lineage only for the unmoved document-review material, DL-472).
+- `Primitive:ReviewFindingsSummary` -- structured Multi-Pass findings summary and rendering contract (see `Plans/interview-subagent-integration.md` and `Plans/FinalGUISpec.md`; `Plans/chain-wizard-flexibility.md` is historical source-lineage only for the unmoved findings-summary material, DL-472).
+- `Primitive:ReviewApprovalGate` -- final approval gate contract for revised document bundles (see `Plans/interview-subagent-integration.md` and `Plans/Project_Output_Artifacts.md`; `Plans/chain-wizard-flexibility.md` is historical source-lineage only for the unmoved approval-gate material, DL-472).
 - `Primitive:DocumentCheckpoint` -- checkpoint and restore contracts for document revisions (see `Plans/storage-plan.md`, `Plans/Project_Output_Artifacts.md`, and `Plans/FileManager.md`).
 - `Primitive:RouteTarget` -- canonical route, focus, and cross-surface target identity boundary for GUI, CLI, help, and service navigation. `resume_url`, `route_target`, and `/open-by-identity` serialize or transport this identity; they do not own it.
 - `Primitive:OpenSubject` -- identity-native open/focus primitive for `doc:` / `artifact:` subject IDs and other open-oriented `subject_id` values. Non-subject domain objects route by `object_kind` plus object identity before any path-based `OpenFile` realization.
@@ -216,7 +216,7 @@ ContractRef: ContractName:Plans/orchestrator-subagent-integration.md, ContractNa
 | Per-interview reviewer cap (`max_subagents_spawn`) | `Plans/interview-subagent-integration.md` |
 | Shell environment isolation, `shell-isolation`, and shell lifecycle | `Plans/orchestrator-subagent-integration.md` + `Plans/Tools.md` jointly |
 | Context-shaping transitions and compaction-state events | `Plans/Prompt_Pipeline.md` + `Plans/storage-plan.md` |
-| Crew lifecycle and message-board events | `Plans/storage-plan.md` |
+| Crew board event families and their persisted coordination records | `Plans/Contracts_V0.md` (event families) + `Plans/storage-plan.md` (persisted records) |
 | Requested vs effective runtime surface for child runs | `Plans/Models_System.md` + `Plans/CLI_Bridged_Providers.md` |
 
 ContractRef: ContractName:Plans/Run_Modes.md, ContractName:Plans/Tools.md
@@ -447,7 +447,7 @@ ContractRef: ContractName:Plans/interview-subagent-integration.md, ContractName:
 ---
 
 ### 3.16 FinalReviewGate
-**Owner:** Workflow semantics in `Plans/chain-wizard-flexibility.md`, `Plans/PRD_Builder.md#PRDB-014`, and `Plans/interview-subagent-integration.md`; artifact taxonomy and restore semantics in `Plans/storage-plan.md`.
+**Owner.** This section governs the explicit final Multi-Pass Review gate. `Plans/PRD_Builder.md#PRDB-014` governs targeted revision of open annotations before final review (DL-472). `Plans/interview-subagent-integration.md` supplies workflow integration. Artifact taxonomy and restore semantics route through `Plans/storage-plan.md`. `Plans/chain-wizard-flexibility.md` supplies historical source lineage.
 
 Rules:
 - Multi-Pass Review is final-review only: enabled only when all bundle docs are Approved/Done and no durable annotations remain open.
@@ -509,7 +509,7 @@ Rules:
 - Source Control and GitHub worktree views stay /worktree-centric while attaching package-lane and /seam/lane-aware visibility; legacy run/tier row ownership is compatibility metadata, not the shared worktree identity model. Archive and /prune/remove cleanup is gated by active-run ownership, unresolved blocked recovery, safe-point restore targeting that exact worktree/baseline, unresolved conflict inspection, and newer lineage operations depending on the lane/worktree.
 - `Plans/WorktreeGitImprovement.md` owns `worktree_id`, base-branch, and worktree lifecycle semantics; canonical blocked-emitter behavior routes through Contracts and runtime owner docs instead of being inferred from Source Control rows.
 - Source Control reconciles the legacy split across `FinalGUISpec`, `GitHub_Integration`, and `WorktreeGitImprovement`; `Git (GitHub)` is a migration alias only, and live `/surfaces` route through Source Control plus WorktreeGitImprovement rather than preserving a combined Git/GitHub panel.
-- Direct git/diff command anchors are owned by `GitHub_Integration.md`: `cmd.git.stage`, `cmd.git.unstage`, `cmd.git.discard`, `cmd.git.diff_open`, and `cmd.git.diff_toggle_mode`. Chat rollback/recovery anchors such as `cmd.chat.rewind` and `cmd.chat.revert` remain owned by `UI_Command_Catalog.md`; Crosswalk only routes the boundary between git-native Source Control actions and chat-owned recovery commands.
+- Direct git/diff command anchors are owned by `Source_Control_System.md#SCS-024`, which declares `cmd.git.stage` and `cmd.git.unstage` Source Control's Git-only adapter commands; the diff anchors `cmd.git.diff_open` and `cmd.git.diff_toggle_mode` stay registered Source Control review rows in `UI_Command_Catalog.md`, whose only registered discard ID is `cmd.git.discard_hunks` and not `cmd.git.discard`. `GitHub_Integration.md` names none of these IDs and owns no git/diff anchor. Chat rollback/recovery anchors such as `cmd.chat.rewind` and `cmd.chat.revert` remain owned by `UI_Command_Catalog.md`; Crosswalk only routes the boundary between git-native Source Control actions and chat-owned recovery commands.
 - Per-project Source Control panel state, Actions & Pipelines state, richer Docker Manager state, and run receipts spanning SCM/automation/Docker/Kubernetes are not underdefined local UI extras. They route through this Crosswalk as `/Actions/Docker/Kubernetes` ownership boundaries, then to the feature owners listed in this addendum.
 - Orchestrator, Dashboard, history, and graph cards may expose cross-surface actions named exactly `Open in Source Control`, `Open in Actions & Pipelines`, and `Open in Docker Manager` when canonical context exists. `Open in GitHub Actions` is a migration-read label that normalizes to the same automation occupant with a GitHub binding. The same actions are used by blocked cards and destination panels so requested action and effective outcome remain explainable.
 - The canonical `panel-switch` navigation contract consumes `route_target` instead of panel-local ad hoc arguments. Every cross-surface deep link carries explicit scope and one primary selector; Source Control adds exact repository/worktree context, Actions & Pipelines binds `automation_binding_id`, `binding_generation`, `currentness_ref`, and provider-native definition/run/job/step identity, and Docker Manager adds its owner-defined runtime/context/resource refs. These are validated context refinements, not peer selectors or copied domain records.
@@ -2398,8 +2398,10 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  FinalReviewGate routes final-review-only Multi-Pass Review through workflow
-  and storage owners; it is enabled only when all bundle docs are Approved/Done
+  FinalReviewGate governs the explicit final Multi-Pass Review under section 3.16.
+  PRDB-014 governs targeted revision of open annotations before final review.
+  Interview supplies workflow integration and storage-plan owns artifact taxonomy
+  and restore semantics. Final review is enabled only when all bundle docs are Approved/Done
   and no durable annotations remain open, pending Send selection to chat chips
   do not satisfy or bypass it, reruns are explicit, and the gate decision is
   Accept, Reject, or Edit.
@@ -2420,7 +2422,6 @@ reasoning_tier: high
 context_scope: final_review_gate_boundary
 implementation_surfaces:
   - Plans/Crosswalk.md
-  - Plans/chain-wizard-flexibility.md
   - Plans/PRD_Builder.md
   - Plans/interview-subagent-integration.md
   - Plans/storage-plan.md
@@ -2429,6 +2430,7 @@ node_compile_hint:
   create_worknodes: false
 source_lineage:
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Crosswalk-S0027
+  - Plans/chain-wizard-flexibility.md (historical workflow lineage under DL-472)
 preserved_exact_tokens:
   - "`Multi-Pass Review`"
   - "`Approved/Done`"
@@ -2438,7 +2440,6 @@ negative_constraints:
   - "Pending Send selection to chat chips do not satisfy or bypass the final review gate."
 owner_hints:
   - Plans/Crosswalk.md
-  - Plans/chain-wizard-flexibility.md
   - Plans/PRD_Builder.md
   - Plans/interview-subagent-integration.md
   - Plans/storage-plan.md
@@ -2692,9 +2693,9 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/Crosswalk.md
 canonical_text: >-
-  Git/diff command anchors are owned by GitHub_Integration, chat rollback and
-  recovery anchors remain owned by UI_Command_Catalog, and compatibility
-  shorthands such as local-git and worktree/push route through
+  Source_Control_System (SCS-024) owns Git adapter semantics. UI_Command_Catalog
+  owns the registered Git/diff command rows and chat rollback and recovery anchors.
+  Compatibility shorthands such as local-git and worktree/push route through
   Primitive:PatchPipeline and Source Control owners without letting consumer
   help text define conflict precedence.
 gui_related: true
@@ -2704,7 +2705,7 @@ split_recommendation_reason: Crosswalk-S0031 is split across Source Control oper
 depends_on: [C-039, C-040]
 unblocks: [C-042]
 acceptance_criteria:
-  - "Git/diff commands remain owned by GitHub_Integration."
+  - "Source_Control_System SCS-024 owns Git adapter semantics. UI_Command_Catalog owns the registered Git/diff command rows."
   - "Chat rollback/recovery commands remain owned by UI_Command_Catalog."
   - "Compatibility shorthands route through Primitive:PatchPipeline and Source Control owner docs."
 validation_surfaces:
@@ -2715,7 +2716,7 @@ reasoning_tier: high
 context_scope: git_diff_commands_chat_recovery_boundary
 implementation_surfaces:
   - Plans/Crosswalk.md
-  - Plans/GitHub_Integration.md
+  - Plans/Source_Control_System.md
   - Plans/UI_Command_Catalog.md
 node_compile_hint:
   mode: git_diff_commands_chat_recovery_boundary
@@ -2737,9 +2738,11 @@ preserved_exact_tokens:
 negative_constraints:
   - "Chat rollback/recovery anchors remain owned by UI_Command_Catalog."
   - "Consumer help text must not define conflict precedence."
+stale_retired_dispositions:
+  - "The former Plans/GitHub_Integration.md Git/diff attribution and cmd.git.discard spelling are source lineage. The registered discard command is cmd.git.discard_hunks."
 owner_hints:
   - Plans/Crosswalk.md
-  - Plans/GitHub_Integration.md
+  - Plans/Source_Control_System.md
   - Plans/UI_Command_Catalog.md
 ```
 

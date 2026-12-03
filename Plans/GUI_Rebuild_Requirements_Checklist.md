@@ -77,7 +77,7 @@ Status recording rule (2026-11-25). Each row records one status, `pass`, `fail`,
 
 ## Command Catalog Coverage Check
 
-The following command groups introduced by the 2026-02-23 docs are now listed in the canonical command registry:
+Verify the following current command groups and IDs in the canonical command registry.
 
 - `cmd.widget.*`
 - `cmd.graph.*`
@@ -88,8 +88,8 @@ The following command groups introduced by the 2026-02-23 docs are now listed in
 - `cmd.orchestrator.build_run`
 - `cmd.orchestrator.open_build_artifact`
 - `cmd.chat.compact_context`
-- `cmd.chat.open_usage_popout`
-- `cmd.chat.close_usage_popout`
+
+`Plans/assistant-chat-design.md#ACD-252` retires the detached usage pop-out and its former `cmd.chat.open_usage_popout` and `cmd.chat.close_usage_popout` command IDs.
 
 REF: `Plans/UI_Command_Catalog.md` sections 2.3 through 2.6.
 
@@ -111,7 +111,7 @@ ContractRef: ContractName:Plans/Widget_System.md, ContractName:Plans/Run_Graph_V
 | Docker Manager breadth | Containers, images, compose, registries, build/bake, Publish / Unraid, networks/volumes/contexts, and project-focused Kubernetes | `Plans/Containers_Registry_and_Unraid.md`, `Plans/newtools.md` |
 | DockerHub auth UX | Browser login plus PAT, requested-vs-effective capability display, and disabled-with-explanation controls when capability is partial | `Plans/Containers_Registry_and_Unraid.md`, `Plans/newtools.md` |
 | Repo creation safety | Missing-repo creation is explicit, non-bypassable, and distinct from image-push approval | `Plans/Containers_Registry_and_Unraid.md`, `Plans/Permissions_System.md` |
-| Orchestrator pivots | Orchestrator exposes `Open in Source Control`, `Open in GitHub Actions`, and `Open in Docker Manager` with preserved context | `Plans/Orchestrator_Page.md`, `Plans/UI_Command_Catalog.md` |
+| Orchestrator pivots | Orchestrator exposes `Open in Source Control`, `Open in Actions & Pipelines`, and `Open in Docker Manager` with preserved context | `Plans/Orchestrator_Page.md`, `Plans/UI_Command_Catalog.md` |
 | Usage/Ledger linkage | cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger, not a feature-local cost view | `Plans/usage-feature.md`, `Plans/Runtime_Artifacts_Panel.md` |
 | GitHub auth boundary | Git transport auth and GitHub API auth are separate; `github_api` tokens never transfer to SSH remotes, and GitHub API auth failure is a canonical blocked/runtime condition rather than a panel-local refresh | `Plans/GitHub_API_Auth_and_Flows.md`, `Plans/GitHub_Integration.md`, `Plans/Permissions_System.md` |
 | Actions readiness | Opening `GitHub Actions > Current Branch`, dispatch forms, `GitHub Actions > Settings`, workflow-file saves, branch/worktree changes, and secrets/variables/environments CRUD re-evaluate readiness; readiness is event-driven plus bounded refresh, not timer-only or manual-only, and stale snapshots cannot authorize Actions-gated Orchestrator steps | `Plans/GitHub_Integration.md`, `Plans/storage-plan.md`, `Plans/Orchestrator_Page.md` |
@@ -130,7 +130,7 @@ Stale checklist proof text is not a readiness signal. Checklist consumers must u
 
 
 - [ ] Artifacts panel in view inventory and panel system (FinalGUISpec §7.1, §4.1, §5).
-- [ ] Panel toggling: Git, Docker, Source Control, Unraid, Artifacts, Chat, Files (single side-panel slot, last-click wins).
+- [ ] Git, Docker, Source Control, Unraid, Artifacts and Files share the single side-panel slot with last-click wins. The Chat entry shows or hides the chat column on every page (DL-187, D40).
 - [ ] Usage/Ledger linkage from cost_usage artifact (Show in Ledger / Show in Usage actions).
 
 ## Concern lifecycle verification checklist
@@ -857,7 +857,7 @@ plan_unit_id: GRRC-014
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The command groups introduced by the 2026-02-23 docs must remain listed in the canonical command registry, including widget, graph, Orchestrator preview/open/build, and chat usage popout commands, with coverage in UI_Command_Catalog sections 2.3 through 2.6.
+canonical_text: Verify the current widget, Run Graph, Orchestrator preview/open/build, and chat compact-context IDs against UI_Command_Catalog sections 2.3 through 2.6. ACD-252 retires the detached usage pop-out and its cmd.chat.open_usage_popout and cmd.chat.close_usage_popout command IDs.
 gui_related: true
 gui_classification_reason: This unit covers user-facing command palette, shortcut, context-menu, and command registry behavior.
 split_recommended: false
@@ -897,7 +897,8 @@ preserved_exact_tokens:
 - 2.3 through 2.6
 negative_constraints: []
 compatibility_only_notes: []
-stale_retired_dispositions: []
+stale_retired_dispositions:
+- ACD-252 retires cmd.chat.open_usage_popout and cmd.chat.close_usage_popout. Both IDs document detached usage pop-out lineage.
 owner_boundary_notes:
 - Plans/UI_Command_Catalog.md owns command registry details; this checklist verifies coverage.
 owner_hints:
@@ -1127,7 +1128,7 @@ plan_unit_id: GRRC-019
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: Orchestrator exposes Open in Source Control, Open in GitHub Actions, and Open in Docker Manager with preserved context, and cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger rather than feature-local cost views.
+canonical_text: Orchestrator exposes Open in Source Control, Open in Actions & Pipelines, and Open in Docker Manager with preserved context, and cost-bearing receipts from these surfaces deep-link into canonical Usage/Ledger rather than feature-local cost views. Open in GitHub Actions is migration-read input only and normalizes to repository_automation with an explicit GitHub AutomationBinding (Crosswalk C-042).
 gui_related: true
 gui_classification_reason: This unit defines visible Orchestrator pivot actions and Usage/Ledger navigation.
 split_recommended: true
@@ -1404,7 +1405,7 @@ plan_unit_id: GRRC-024
 unit_type: requirement
 status: accepted
 owner_doc: Plans/GUI_Rebuild_Requirements_Checklist.md
-canonical_text: The rebuilt GUI checklist verifies the Artifacts panel in view inventory and panel system, single side-panel slot toggling for Git, Docker, Source Control, Unraid, Artifacts, Chat, and Files with last-click wins behavior, and Usage/Ledger linkage from cost_usage artifacts through Show in Ledger and Show in Usage actions.
+canonical_text: The rebuilt GUI checklist verifies the Artifacts panel in view inventory and panel system, single side-panel slot toggling for Git, Docker, Source Control, Unraid, Artifacts, and Files with last-click wins behavior, while the Chat entry shows or hides the chat column instead (DL-187, D40), and Usage/Ledger linkage from cost_usage artifacts through Show in Ledger and Show in Usage actions.
 gui_related: true
 gui_classification_reason: This unit governs visible panel inventory, side-panel toggling, and user-facing Usage/Ledger actions.
 split_recommended: false
@@ -2132,7 +2133,7 @@ tab marks, notifications, secrets in saved scrollback and the total cap) and the
 | `GUI-PNL-006` | In the file tree a single click opens the preview tab, a double click or Enter keeps it, Alt+click opens a new panel, Ctrl+click opens in the background, an open file is revealed where it is, the context menu starts with Open, Open in new panel and Open to the side, and no Open in Panel 1 to 4 submenu exists. | `Plans/FileManager.md` F-090 | future ATS-075 file-tree cases | pending | `NOT_RUN` |
 | `GUI-PNL-007` | Each of the fifteen tab kinds registers once with its id prefixes and content minimum; tab bodies size by their own box; the shared header row follows its widths and heights; every menu opens in the one overlay root; no internal id appears as text. Amended 2026-10-10 (DL-187, D33): the Debug Console is one tab whose session sub-tabs switch the session shown as view state, and old per-session ids fold into it. | `Plans/FinalGUISpec.md` F3-635; `Plans/DRY_Rules.md` DR-065, DR-067 | future ATS-075 kind, header row, overlay and census cases | pending | `NOT_RUN` |
 | `GUI-PNL-008` | The narrow ladder folds by centre width in its fixed order with 48 px hysteresis, matches the measured rail, chat and centre widths at 1920, 1680, 1470, 1440, 1280, 1024 and 900 px, and saves none of its states. | `Plans/FinalGUISpec.md` F3-636 | future ATS-075 width matrix | pending | `NOT_RUN` |
-| `GUI-PNL-009` | The chat is a fixed column on the right from the title bar to the status bar, never a tab and never moved inside the window; its default width follows the window, its drag range keeps the centre at 960 px or wider, and Pop out is its only way to move, returning to its column. Amended 2026-10-10 (DL-187): the centre floor reads 960 px as F3-637 says (this row's earlier 600 px was the panels contract's first figure), and neither the default width nor a drag ever leaves the Usage page's board under 400 px; a popped-out chat starts back in its column after a restart (D32); the left rail's Chat entry shows or hides the column on every page (D40); a stored Chat Layout value of Overlay or Detached is cleared on first read with no pop-out and no notice; Keep the chat open in narrow windows is on the chat's header menu. | `Plans/FinalGUISpec.md` F3-637; `Plans/assistant-chat-design.md` ACD-500 | future ATS-075 chat-column cases | pending | `NOT_RUN` |
+| `GUI-PNL-009` | The chat is a fixed column on the right from the title bar to the status bar, never a tab and never moved inside the window; its default width follows the window, its drag range runs to the active centre's or page's own floor, and Pop out is its only way to move, returning to its column. Amended 2026-10-10 (DL-187): the drag floor is the active centre's or page's own floor as F3-637 now says (superseded 2026-10-29, DL-254: 960 px was a measured example, not a width limit; this row's earlier 600 px was the panels contract's first figure), and neither the default width nor a drag ever leaves the Usage page's board under 400 px; a popped-out chat starts back in its column after a restart (D32); the left rail's Chat entry shows or hides the column on every page (D40); a stored Chat Layout value of Overlay or Detached is cleared on first read with no pop-out and no notice; Keep the chat open in narrow windows is on the chat's header menu. | `Plans/FinalGUISpec.md` F3-637; `Plans/assistant-chat-design.md` ACD-500 | future ATS-075 chat-column cases | pending | `NOT_RUN` |
 | `GUI-PNL-010` | Several dashboard tabs can be open, each one board with its own widget layout, any Usage widget can be added, the Home board is pinned in the default layout, and widget gestures stay inside the tab. Amended 2026-10-10 (DL-186): the old Dashboard layout is converted into no board (this row's earlier "today's Dashboard layout becomes the Home board's without a reset" is retired), and the old Home widgets leave Home; every board but Agents runs on the Usage board engine with the Usage page's gravity, Tidy and previews; boards are kept per project; a person makes, renames and deletes custom dashboards while Home, Metrics, Monitoring and Agents only reset; Reset and Start from use `set_id`; presets are per person with no command; range and scope are per board; a closed custom dashboard that leaves the reopen list is forgotten; named layouts keep their boards within 64 KB (Amended 2026-10-31 (DL-270): SP-340 caps every redb value at 16 KiB, below this 64 KB allowance; board snapshots over the family's cap are held in the payload store (SP-337) and the named-layout record keeps their reference, and SP-330 restates the 64 KB figure and its storage home, which this row follows); boards sit on Home's tab surface in every look; Details opens the Usage inspector; the tour's widget step adds Upcoming resets. | `Plans/Widget_System.md` WS-030, WS-019; `Plans/FinalGUISpec.md` F3-638; `Plans/Planning_Wizard.md` PWIZ-035 | future ATS-075 dashboard cases | pending | `NOT_RUN` |
 | `GUI-PNL-011` | Artifacts open in the artifact viewer tab through `cmd.nav.open_subject`, with a subtype per type, versioned tabs, honest loading, stale, error and tombstone states, and no other viewer. | `Plans/Runtime_Artifacts_Panel.md` RAP-065 | future ATS-075 artifact viewer cases | pending | `NOT_RUN` |
 | `GUI-PNL-012` | The named layouts Home, Build, Terminals 2x2 and Focus apply with their exact trees and proportions and keep every tab, terminal session and unsaved buffer; Restore home layout applies Home the same way; saved layouts keep shape, sizes and slot kinds. | `Plans/FinalGUISpec.md` F3-630; `Plans/Settings_System.md` SSYS-050 | future ATS-075 layout cases | pending | `NOT_RUN` |
@@ -2222,7 +2223,7 @@ negative_constraints:
 compatibility_only_notes: []
 stale_retired_dispositions:
   - "Superseded 2026-10-09 (DL-180, DL-181): the 2026-08-04 PMConcept7 Home Workspace checklist, including its more-options popup, surface movement, terminal caps, collapse chevron, Move Workgroup and kebab rows."
-  - "Amended 2026-10-10 (DL-186, DL-187, DL-188): rows GUI-PNL-003, 007, 009, 010 and 017 and GUI-TRM-002, 003 and 008 carry the 2026-10-10 answers; GUI-PNL-009's centre floor reads 960 px as F3-637 says."
+  - "Amended 2026-10-10 (DL-186, DL-187, DL-188): rows GUI-PNL-003, 007, 009, 010 and 017 and GUI-TRM-002, 003 and 008 carry the 2026-10-10 answers; DL-254 superseded GUI-PNL-009's former 960 px floor wording on 2026-10-29. F3-637 follows the active centre or page floor."
 owner_hints:
   - Plans/GUI_Rebuild_Requirements_Checklist.md
   - Plans/Automated_Testing_System.md

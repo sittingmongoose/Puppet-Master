@@ -457,12 +457,12 @@ Rust: `CleanupConfig { untracked: bool, clean_ignored: bool, clear_agent_output:
 
 ### 7.5 GUI gaps and updates (consolidated)
 
-The Config view remains an **8-tab** surface. Cleanup and evidence controls must live inside the existing **Advanced** tab instead of creating a cleanup-only tab; Doctor is a separate view. The following GUI updates are required or recommended so cleanup, evidence, and related behavior are visible and wired.
+Settings uses the SSYS-003 category-document shell with workspace tabs. The legacy `8-tab` Config list is retired compatibility lineage. Cleanup and evidence controls live in the existing **Advanced** settings category instead of a cleanup-only surface; Doctor is a separate view. The following GUI updates are required or recommended so cleanup, evidence, and related behavior are visible and wired.
 
 **Where to put cleanup and evidence UI**
 
-- **Option A (recommended):** Add a **"Workspace" or "Cleanup" subsection** inside the **Advanced** tab. Advanced already has Execution, Checkpointing, Loop Guard, Network; add a collapsible section "Workspace / Cleanup" with toggles and the optional "Clean workspace now" action. No new tab; keeps Config tab count at 8. **GuiConfig** would gain `advanced.cleanup` (or a top-level `cleanup` block if preferred for YAML clarity) and `advanced.evidence` (or top-level `evidence`).
-- **Option B:** Add a **ninth tab "Workspace"** (or "Cleanup") for cleanup and evidence only. More visible but increases tab count; consider only if Advanced becomes too crowded.
+- **Option A (recommended):** Add a **"Workspace" or "Cleanup" subsection** inside the **Advanced** settings category. Advanced already has Execution, Checkpointing, Loop Guard, Network; add a collapsible section "Workspace / Cleanup" with toggles and the optional "Clean workspace now" action. No new tab; the retired `8-tab` count no longer applies. **GuiConfig** would gain `advanced.cleanup` (or a top-level `cleanup` block if preferred for YAML clarity) and `advanced.evidence` (or top-level `evidence`).
+- **Option B (retired with the tabbed Config view):** a **ninth tab "Workspace"** (or "Cleanup") was the alternative for cleanup and evidence only; the Settings owner places cleanup within Advanced, so this fallback is retired Settings lineage.
 - **Recommendation:** Use Option A: add `CleanupGuiConfig` and `EvidenceRetentionGuiConfig` (or nest under `AdvancedConfig` as `advanced.cleanup` and `advanced.evidence`). When building run config from GuiConfig (Option B in Worktree §5), map these into `CleanupConfig` and evidence retention config so the run sees them.
 
 **Concrete GUI elements to add**
@@ -2536,7 +2536,7 @@ depends_on:
 - M-019
 unblocks: []
 acceptance_criteria:
-- Config remains an 8-tab surface unless Advanced becomes too crowded enough to justify the documented ninth-tab fallback.
+- Settings follows the SSYS-003 workspace tabs and category document, with the legacy `8-tab` Config list preserved as retired compatibility lineage.
 - The recommended placement is Advanced -> Workspace / Cleanup with cleanup/evidence toggles and optional worktree cleanup controls.
 - The UI uses existing widgets from docs/gui-widget-catalog.md and runs catalog checks after widget changes.
 - GUI controls map into CleanupConfig and evidence retention config through the shared run-config build path.
@@ -2578,9 +2578,9 @@ preserved_exact_tokens:
 - scripts/check-widget-reuse.sh
 negative_constraints:
 - Do not create a cleanup-only config file.
-- Do not create a cleanup-only tab unless the documented Advanced-crowding fallback is intentionally selected.
+- Do not create a cleanup-only Settings surface; cleanup and evidence controls live in the Advanced settings category.
 compatibility_only_notes:
-- The documented ninth tab is a fallback, not the preferred canonical placement.
+- The documented ninth tab is retired legacy Config placement; live Settings routing follows SSYS-003.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Plans/MiscPlan.md owns cleanup UX requirements; FinalGUISpec and UI catalog docs own final widget implementation conventions.

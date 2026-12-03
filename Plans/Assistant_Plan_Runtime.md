@@ -743,7 +743,7 @@ acceptance_criteria:
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - node tests/assistant-plan-verify.mjs
-  - node tests/todo-verify.mjs
+  - node tests/todo-runtime-verify.mjs
 risk_class: silent_plan_divergence
 reasoning_tier: standard
 context_scope: assistant_plan_adherence
@@ -2714,6 +2714,8 @@ ContractRef: ContractName:Plans/goal_own_c_contracts/protocol.md, ContractName:P
 
 ## APR-1550 — `assistant_plan.schedule_invalidated`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: APR-1550
 unit_type: interface_contract
@@ -2726,7 +2728,7 @@ canonical_text: 'For exactly assistant_plan.schedule_invalidated@1.0.0, the adja
   revision or Build completion emits it. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented
   exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): Plans/Decision_Log.md#DL-560 registers only assistant_plan.schedule_invalidated; consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN; membership grants no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.

@@ -1625,7 +1625,7 @@ depends_on: [PRDB-005, NPLAN-006]
 unblocks: []
 acceptance_criteria:
   - The workspace shows a PRD switcher plus New Plan entry carrying explicit Project+NamedPlan identity.
-  - Each selected Plan has exactly one current primary PRD; other Plans' PRDs never merge into it.
+  - Each selected Plan has zero or one current primary PRD; other Plans' PRDs never merge into it.
   - Switching Plans preserves background work in every Plan and restores route, tab, filters, inspector, scroll, and focus.
   - Plan actions use only the existing six cmd.named_plan commands with no new lifecycle or approval bypass.
   - Every PRD record and Approved PRD Pack carries its resolved parent edge through the NPLAN-006 join.

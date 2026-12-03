@@ -354,7 +354,7 @@ Recovery reason codes include `cooldown_expired`, `health_recovered`, `credentia
 
 Per-profile usage reconstruction may inspect account-specific config/session data, but history isolation or merge decisions, auth/session state, trust, chat `/project` history, runtime caches, and provider-native ephemeral state remain provider/runtime facts rather than usage-ledger truth.
 
-Direct providers with coding-plan-branded products keep provider-specific reset semantics. `Alibaba Coding Plan` has fixed reset windows at 5-hour, weekly, and monthly boundaries from official docs; PM must preserve those window labels and evidence instead of flattening them into a generic quota bucket. `MiniMax Coding Plan` exposes dedicated remains and `/quota` state with 5-hour resets, so PM preserves the MiniMax reset label and source evidence.
+Direct providers with coding-plan-branded products keep provider-specific reset semantics. `Alibaba Coding Plan` has fixed reset windows at 5-hour, weekly, and monthly boundaries from official docs; PM must preserve those window labels and evidence instead of flattening them into a generic quota bucket. `MiniMax M Plan` exposes dedicated remains and `/quota` state with 5-hour resets, so PM preserves the MiniMax reset label and source evidence.
 
 `Z.AI Coding Plan` usage remains `Z.AI` provider usage with plan-dependent quota/reset semantics on the coding-plan endpoint. Until the active plan proves exact windows, PM labels the reset evidence as plan-dependent instead of presenting a fixed reset countdown.
 
@@ -603,7 +603,7 @@ Rules:
 - `billing_cycle` means quota pressure is tied to the plan or billing period rather than a short cooldown.
 - `session_only` means PM has authoritative session/tool stats from the local runtime but no durable provider quota window.
 - `unknown` means the UI may show inferred/estimated usage only if it labels the evidence source and avoids pretending to know reset semantics.
-- `MiniMax Coding Plan` is modeled as `MiniMax` direct-provider usage metadata with a fixed 5-hour window plus explicit remains endpoint from official docs. The Usage view must preserve that provider-specific `fixed_reset` evidence instead of flattening it into a generic 5h column.
+- `MiniMax M Plan` is modeled as `MiniMax` direct-provider usage metadata with a fixed 5-hour window plus explicit remains endpoint from official docs. The Usage view must preserve that provider-specific `fixed_reset` evidence instead of flattening it into a generic 5h column.
 
 ContractRef: ContractName:Plans/Multi-Account.md, ContractName:Plans/Models_System.md, ContractName:Plans/storage-plan.md
 
@@ -801,7 +801,7 @@ Usage analytics consumers interpret grep/Search acceleration through `tool.invok
 ### Grid-Based Resizing
 
 - Uses the grid system of `Plans/Widget_System.md#WS-017` (tracks, width classes and size presets) with layout persistence per `Plans/Widget_System.md#section=3. Layout persistence`; the former "section 3" grid citation resolves to these anchors.
-- Column count is responsive: 2 columns (<1200px), 3 columns (1200-1600px), 4 columns (>1600px) per Plans/FinalGUISpec.md section 12.3.
+- Column count follows the board's own measured width, never the window: the board's tracks are `Plans/Widget_System.md#WS-017`'s 12, 20, 24 or 30 by that width (Superseded 2026-10-09, DL-180; amended 2026-10-10, DL-186).
 - Each widget can be independently resized within its declared min/max grid constraints.
 - Resizing a widget can affect what data it shows: e.g., a wider `widget.analytics_chart` shows more time granularity, a taller `widget.ledger_table` shows more rows.
 
@@ -3898,7 +3898,7 @@ plan_unit_id: UF-056
 unit_type: requirement
 status: accepted
 owner_doc: Plans/usage-feature.md
-canonical_text: The widget-composed Usage page ships with a default 4-column layout, starts non-empty, and allows customization after first load; the detailed table continues in usage-feature-S0093.
+canonical_text: The widget-composed Usage page ships with a curated, non-empty default board per room whose track count follows the board's own measured width on the 12, 20, 24 and 30 track ladder (UF-094, DL-176), and allows customization after first load; the detailed table continues in usage-feature-S0093.
 gui_related: true
 gui_classification_reason: The unit defines visible default Usage layout seed behavior.
 split_recommended: true
@@ -6540,7 +6540,7 @@ canonical_text: >-
   exactly 4, 6, and 8, the replaced page's count), and all thirteen rooms remain reachable at every
   supported physical viewport width by scrolling the rail of rooms, which keeps no overflow surface
   (amended 2026-10-17, DL-228; it read: even when the secondary rail collapses into an overflow surface).
-  Active room, scope, date range, disclosure level, the expanded-room rail state, and the Live / Paused
+  Active room, scope, date range, disclosure level, and the Live / Paused
   choice (UF-107) are local view projections unless an existing canonical command owner explicitly
   requires a command; changing them does not justify a new command family. Usage refresh and object-backed
   Usage/Ledger drill-through continue through their existing authorities. A PMConcept7 Ledger attempt row
@@ -6580,7 +6580,7 @@ acceptance_criteria:
   - All thirteen named rooms are addressable in the Usage workspace at every supported physical viewport width by scrolling the rail of rooms (amended 2026-10-17, DL-228: no overflow surface), and each renders its room-specific card catalog at the current disclosure level (amended 2026-10-17, DL-230, a Usage widget is a card; earlier panel catalog).
   - The only user-facing disclosure labels are At a glance, Detailed, and Diagnostics; Essen, Std, Adv, essentials, standard, and advanced are not disclosure labels.
   - Switching disclosure materially changes mounted card types or content facts, Source authority mounts 7/8/9 cards for At a glance/Detailed/Diagnostics (amended 2026-10-17, DL-228; earlier 4/6/8; DL-230, earlier panels), a room whose cards are all At a glance (Attention, Prompt cache, Signals) changes content facts rather than the mounted set, and no disclosure switch deletes an existing widget instance or stored layout.
-  - Active room, scope, date range, disclosure, expanded-room rail state, and the Live / Paused choice remain local projection actions unless an existing owner requires otherwise; no duplicate command family is introduced, Usage refresh retains its authority, and a PMConcept7 Ledger attempt row dispatches cmd.nav.open_usage_subject as a usage_attempt/attempt_id object route without OpenSubject while retaining usage_event_ref as correlation; event-primary callers retain usage_event/usage_event_ref, and aggregate provider, account, and panel cards open local inspectors without a route command, command receipt, or domain event.
+  - Active room, scope, date range, disclosure, and the Live / Paused choice remain local projection actions unless an existing owner requires otherwise; no duplicate command family is introduced, Usage refresh retains its authority, and a PMConcept7 Ledger attempt row dispatches cmd.nav.open_usage_subject as a usage_attempt/attempt_id object route without OpenSubject while retaining usage_event_ref as correlation; event-primary callers retain usage_event/usage_event_ref, and aggregate provider, account, and panel cards open local inspectors without a route command, command receipt, or domain event.
   - In the Accounts room, "Use this account" dispatches cmd.account.select_profile only where supports_manual_set_active is true, and a provider's Auto-switch toggle and switch level (scope=provider) and each account's own switch level (scope=account, D43 2026-10-10) dispatch cmd.settings.transaction.preview then cmd.settings.transaction.apply on the Settings rows, show the same value Settings shows, and keep no Usage copy; opening a card or its Details still dispatches no command.
   - Provider setup absence renders the exact `Provider Setup Required` state with explicit `Host/Environment` and preserved operation and continuation identity; its CTA reuses `cmd.settings.open` with `target_type=setting` and `setting_id=ai.accounts.provider-connections`, mints no new setup command, keeps installation and authentication separate, performs no automatic acquisition or silent reroute, and leaves UF-090, UF-092, and CBP-028 as the underlying policy owners.
 validation_surfaces:
@@ -6845,9 +6845,9 @@ unit_type: data_contract
 status: accepted
 owner_doc: Plans/usage-feature.md
 canonical_text: >-
-  Usage restores the current workspace from nine view/layout state families: active `room`, disclosure
+  Usage restores the current workspace from eight view/layout state families: active `room`, disclosure
   `detail` (whose values are `glance`, `detailed` and `diagnostics` for At a glance, Detailed and Diagnostics, the
-  values every Usage consumer of the detail level uses, the Tidy `arrange` field included), date `range`, account/provider `scope`, expanded-room rail `more`, per-room widget `hidden` state,
+  values every Usage consumer of the detail level uses, the Tidy `arrange` field included), date `range`, account/provider `scope`, per-room widget `hidden` state,
   per-room settled widget `layout`, per-room widget `order`, and the Live / Paused choice `live` (DL-177), a
   remembered view-only preference that is Live by default and holds no Settings-owned value. The product
   implementation stores these through the current storage and widget-layout owners, not through the PMConcept7
@@ -6865,7 +6865,7 @@ gui_classification_reason: These fields determine what Usage shows after reload 
 depends_on: [UF-060, UF-093, UF-094, WS-019, WS-020, SP-248]
 unblocks: []
 acceptance_criteria:
-  - Reload restores room, disclosure, date range, scope, expanded-room rail state, per-room visibility, per-room order, committed size/layout, and the Live / Paused choice according to the current model; with no stored choice the page is Live.
+  - Reload restores room, disclosure, date range, scope, per-room visibility, per-room order, committed size/layout, and the Live / Paused choice according to the current model; with no stored choice the page is Live.
   - Visibility, order, supported geometry, and semantic size are written only for settled operations through existing widget-layout authorities.
   - No pointer-preview rectangle, ghost, placeholder, animation state, or per-frame draft is persisted.
   - Missing or retired room, widget, scope, or geometry references migrate or evict to a named safe current default.

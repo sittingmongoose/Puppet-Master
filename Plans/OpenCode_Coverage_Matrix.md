@@ -249,8 +249,8 @@ Provider/account/model reconciliation for OpenCode coverage stays linked to `Pla
 ## 6. Summary
 | Coverage Status | Count | Examples |
 |---|---|---|
-| **Covered** | 36 | Run modes, permissions, provider transform/error classification, context handling/compaction, MCP lifecycle, GitHub auth, models, subagents, LSP |
-| **Partial** | 2 | Skills agent surface as-commands (#17), any future external-only bridge work not yet packetized |
+| **Covered** | 41 | Run modes, permissions, provider transform/error classification, context handling/compaction, MCP lifecycle, GitHub auth, models, subagents, LSP |
+| **Partial** | 1 | Skills agent surface as-commands (#17) |
 | **Missing** | 0 | - |
 
 ContractRef: ContractName:Plans/CLI_Bridged_Providers.md, ContractName:Plans/Prompt_Pipeline.md

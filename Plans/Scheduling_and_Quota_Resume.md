@@ -809,6 +809,8 @@ pm.schedule.message_projection.v1
   held_reason, failure_reason, currentness_hash
 ```
 
+`scheduled_message_id` is the frozen snapshot's `scheduled_dispatch_id` under the projection's name: one durable record, named `scheduled_dispatch_id` in commands, snapshots and events and `scheduled_message_id` in this projection, in `pm.schedule.attachment_snapshot.v1`, and in the `scheduled_message` storage row. `dispatched_message_id` stays the chat message the dispatch creates, and no card, Schedule Manager row or attachment snapshot joins on any other key.
+
 Visible states are `Scheduled`, `Held`, `Sent`, `Canceled`, `Failed`, and `Expired`, mapped from
 owner state with no local inference. A message missed while Puppet Master was closed under the
 `hold` policy is `Held` with a missed reason, never a seventh state. Each state carries truthful
@@ -2160,6 +2162,8 @@ ContractRef: ContractName:Plans/goal_own_c_contracts/protocol.md, ContractName:P
 
 ## SQR-1555 — `execution_window.created`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1555
 unit_type: interface_contract
@@ -2170,7 +2174,7 @@ canonical_text: 'For exactly execution_window.created@1.0.0, the adjacent twelve
   exact ExecutionSchedule. Build At never emits a second create command. Window creation alone starts no work. Newly
   authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2228,6 +2232,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1556 — `execution_window.invalidated`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1556
 unit_type: interface_contract
@@ -2240,7 +2246,7 @@ canonical_text: 'For exactly execution_window.invalidated@1.0.0, the adjacent tw
   latest or retries a dead target. This is the window-side fact distinct from Assistant Plan’s version-change fact.
   Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2298,6 +2304,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1557 — `execution_window.updated`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1557
 unit_type: interface_contract
@@ -2309,7 +2317,7 @@ canonical_text: 'For exactly execution_window.updated@1.0.0, the adjacent twelve
   write or silently changes admission. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented
   exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2367,6 +2375,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1566 — `runtime.quota_resume_attempted`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1566
 unit_type: interface_contract
@@ -2379,7 +2389,7 @@ canonical_text: 'For exactly runtime.quota_resume_attempted@1.0.0, the adjacent 
   resumes only the same unfinished binding and never redoes committed work. Newly authored technical bindings follow
   deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2436,6 +2446,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1567 — `runtime.quota_resume_consent_changed`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1567
 unit_type: interface_contract
@@ -2448,7 +2460,7 @@ canonical_text: 'For exactly runtime.quota_resume_consent_changed@1.0.0, the adj
   never clears it. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
   search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2505,6 +2517,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1568 — `runtime.quota_wait_started`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1568
 unit_type: interface_contract
@@ -2517,7 +2531,7 @@ canonical_text: 'For exactly runtime.quota_wait_started@1.0.0, the adjacent twel
   of quota. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search.
   Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2574,6 +2588,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1569 — `scheduled_dispatch.cancelled`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1569
 unit_type: interface_contract
@@ -2585,7 +2601,7 @@ canonical_text: 'For exactly scheduled_dispatch.cancelled@1.0.0, the adjacent tw
   Stop command for already admitted work. Newly authored technical bindings follow deck-1 4b A (DL-411) and the
   documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2643,6 +2659,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1570 — `scheduled_dispatch.created`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1570
 unit_type: interface_contract
@@ -2655,7 +2673,7 @@ canonical_text: 'For exactly scheduled_dispatch.created@1.0.0, the adjacent twel
   bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation;
   criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2713,6 +2731,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1571 — `scheduled_dispatch.dispatched`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1571
 unit_type: interface_contract
@@ -2725,7 +2745,7 @@ canonical_text: 'For exactly scheduled_dispatch.dispatched@1.0.0, the adjacent t
   the original result without sending again. Newly authored technical bindings follow deck-1 4b A (DL-411) and the
   documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2783,6 +2803,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1572 — `scheduled_dispatch.failed`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1572
 unit_type: interface_contract
@@ -2794,7 +2816,7 @@ canonical_text: 'For exactly scheduled_dispatch.failed@1.0.0, the adjacent twelv
   refused operation. Missing or uncertain original outcome is unavailable and never a fresh send. Newly authored
   technical bindings follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2852,6 +2874,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1573 — `scheduled_dispatch.held`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1573
 unit_type: interface_contract
@@ -2863,7 +2887,7 @@ canonical_text: 'For exactly scheduled_dispatch.held@1.0.0, the adjacent twelve-
   custody is unavailable, never off. Re-observing the same hold is no new change. Newly authored technical bindings
   follow deck-1 4b A (DL-411) and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2921,6 +2945,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1574 — `scheduled_dispatch.updated`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1574
 unit_type: interface_contract
@@ -2933,7 +2959,7 @@ canonical_text: 'For exactly scheduled_dispatch.updated@1.0.0, the adjacent twel
   or route substitution. Newly authored technical bindings follow deck-1 4b A (DL-411) and the documented exact-family
   search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.
@@ -2991,6 +3017,8 @@ ContractRef: ContractName:Plans/Contracts_V0.md#EventRecord, ContractName:Plans/
 
 ## SQR-1565 — `runtime.automation_pause_changed`: newly authored owner contract
 
+The heading records the preparation state. Current registration and producer status are specified below.
+
 ```yaml
 plan_unit_id: SQR-1565
 unit_type: interface_contract
@@ -3005,7 +3033,7 @@ canonical_text: 'For exactly runtime.automation_pause_changed@1.0.0, the adjacen
   whole-value CAS and unavailable/null-pause branch. Newly authored technical bindings follow deck-1 4b A (DL-411)
   and the documented exact-family search. Registry membership was absent at preparation; criterion 12 was PARTIAL in phase 1. The W3H per-family inventory in ATS-1270 records the phase-2 static PASS.
 
-  Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
+  Current registration (2026-11-19): consult the exact live row and selected version in Plans/event_family_registry.json. The preparation-time pending marker above does not fence an already registered family whose retention is assigned. Absence, an unsupported selected version, unresolved retention, missing required producer adoption, authorization or original custody still refuses append/publication. Native execution remains NOT_RUN. Registration confers no owner adoption, effect, checkpoint permission or governance seal.'
 gui_related: false
 gui_classification_reason: Persisted semantic facts and source/recovery contracts only; existing presentation owners
   remain authoritative.

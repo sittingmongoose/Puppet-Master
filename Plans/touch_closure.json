@@ -19446,60 +19446,46 @@
     {
       "profile_id": "TCP-FB-234",
       "requirement_refs": [
-        "Plans/assistant-chat-design.md#ACD-508",
+        "Plans/Assistant_Plan_Runtime.md#APR-002",
         "Plans/UI_Command_Catalog.md#UCC-216",
         "Plans/Wiring_Matrix.md#WM-102"
       ],
-      "owner_plan": "Plans/assistant-chat-design.md",
-      "plan_unit": "ACD-508",
+      "owner_plan": "Plans/Assistant_Plan_Runtime.md",
+      "plan_unit": "APR-002",
       "dry_contract_ref": "Plans/DRY_Rules.md#DR-087",
-      "payload_schema_ref": "Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandRequestV2",
-      "result_schema_ref": "Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandResultV2",
+      "payload_schema_ref": "absent_retired_non_alias",
+      "result_schema_ref": "absent_retired_non_alias",
       "error_schema_ref": "Plans/ui_command_response.schema.json#/$defs/UICommandError",
-      "availability_rule": "No project is genuine application scope, with a named fixed Computer after first message, lazy visible chat folder and no invented Project/Vault. Admit ordinary files/browser/editor/terminal/tools/notebook/history/recovery under exact app roots and owner versions, retaining private notebook/memory isolation and counterpart limits. Six projects.* read tools return explicit requested/looked_in/not_looked_in/partial coverage; source read grants do not authorize writes. Existing cmd.thread.request/spawn Send uses current local previews and receiver authority; maximum three automatic round trips. Two equal conversion choices share one manifest/copy-check/cutover/report/Undo engine; stop/fence Goal/Crew/Plan/timers and use linked destination records by default. No new work plus seven days bounds chat Undo, not independent canonical custody. Screen use is off until exact chat/app/controller/disclosure admission, with one targeted Stop. Resolve the selected WorkflowScopeV2: application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their actual Server scope without fabricating a thread; view-only and metadata reads require only their declared owner targets. Project operations use actual immutable Project identity. Never use focus, an empty ID, a sentinel Project, HOME or CWD as authority. Resolve the selected WorkflowScopeV2: application has an actual Server/Computer, scope_partition=app and project_id=null, with owner-required thread or pre-message draft and Host/root identity. Server-owned pause/trust/home operations use their actual Server scope without fabricating a thread; view-only and metadata reads require only their declared owner targets. Project operations use actual immutable Project identity. Never use focus, an empty ID, a sentinel Project, HOME or CWD as authority.",
-      "permission_gate": "Permissions PS-144–148 alone composes actual human|mode|build_grant evidence with retained FileSafe, trust, secrets, capabilities, root and parent/receiver ceilings. An app chat or copied receipt conveys no Project mutation/build-grant authority.",
-      "disabled_reason_rule": "Closed per-action selected owner reasons: invalid_request, command_not_registered, handler_unavailable, owner_unavailable, source_unavailable, target_not_found, wrong_scope, stale_projection, stale_revision, stale_currentness, stale_preview, permission_denied, read_only, target_not_answering, retained_approval, active_work_not_stopped, manual_stop_latched, application_automation_paused, app_automation_pause_unavailable, recovery_required, idempotency_conflict, dedupe_unavailable, undo_ineligible. A local/view/read path uses only its applicable reasons. Missing intrinsic Project target is distinct from valid application scope.",
-      "handler_owner": "handlers::chat::plan_thoroughness",
-      "handler_status": "specified",
-      "wiring_status": "specified",
-      "production_or_simulation": "Production contract intention only; all executable/native/storage/event/rendered/accessibility/restart evidence remains unproved. Scope-aware definitions are specified; native adoption remains unproved.",
+      "availability_rule": "Never available. APR-002 retires cmd.chat.plan_thoroughness and its standalone selector.",
+      "permission_gate": "Grants no permission.",
+      "disabled_reason_rule": "No control renders it, so it has no disabled reason. A stray dispatch is refused with UICommandError code unknown_command and reaches no handler.",
+      "handler_owner": "No handler. APR-002 retires the command as a non-alias.",
+      "handler_status": "absent",
+      "wiring_status": "absent",
+      "production_or_simulation": "Blocked retirement. The command has no Projects refresh binding, production wiring, handler or dispatch alias.",
       "gui_triggers": [
-        "Assistant Chat > Plan thoroughness popout"
+        "None. The mode sidecar uses cmd.chat.plan.strategy.set under its own contract."
       ],
-      "return_route": "Preserve initiating Client, captured source scope/object, invocation/correlation token, route, focus, context revision and continuation generation/expiry; return the exact owner result, refusal or paused recovery there. Never retarget to a newly focused tab. A late capture, attachment or draft insertion preserves both the originating thread AND composer destination, or refuses before draft mutation.",
+      "return_route": "No dispatch, so nothing returns.",
       "reverse_consumers": [
-        "Plans/assistant-chat-design.md",
-        "Plans/FinalGUISpec.md",
         "Plans/UI_Command_Catalog.md",
         "Plans/Commands_System.md",
         "Plans/Wiring_Matrix.md",
-        "Plans/projects_refresh_command_bindings.json"
+        "Plans/Wiring_Matrix.production.exclusions.json"
       ],
-      "event_refs": [
-        "No new EventRecord admission; existing precise owner version/admission disposition retained."
-      ],
-      "receipt_refs": [
-        "Plans/application_workflow_contracts.schema.json#/$defs/ChatOwnerCommandResultV2"
-      ],
-      "observable_work": [
-        "Existing owner ObservableWork/History only; local previews create none."
-      ],
-      "persistence_refs": [
-        "Plans/assistant-chat-design.md#ACD-508",
-        "Plans/storage-plan.md#SP-349",
-        "cmd.chat.plan_thoroughness has no declared persisted event; dispatch must still record a no-persist command receipt or route/open disposition."
-      ],
+      "event_refs": [],
+      "receipt_refs": [],
+      "observable_work": [],
+      "persistence_refs": [],
       "migration_refs": [
-        "Preserve historical Project resources/keys/hash/replay; explicit selected scope-aware sibling only. N25 uses linked birth by default; no private immutable rebind."
+        "cmd.chat.plan_thoroughness stays as source lineage. APR-002 preserves old depth labels as migration-read aliases. TCP-FB-234 keeps its number."
       ],
       "test_refs": [
-        "Plans/projects_refresh_command_bindings.json",
         "scripts/pm-touch-closure-verify.py",
-        "scripts/pm-projects-refresh-contracts.py",
-        "tests/test_pm_touch_closure_source.py"
+        "scripts/pm_wiring_inventory.py"
       ],
       "evidence_refs": [
-        "NOT_RUN: native dispatch, handler, storage/accepted source, event admission, visual/motion/accessibility and readiness. Static draft verification only."
+        "blocked_retired_non_alias"
       ],
       "command_ids": [
         "cmd.chat.plan_thoroughness"
@@ -46743,8 +46729,8 @@
       "TCP-FB-234",
       "command",
       "cmd.chat.plan_thoroughness",
-      "partial",
-      "Partial design closure only; selected request/result/schema/source/permission/Stop/return joins and real native evidence are required. cmd.chat.plan_thoroughness has no declared persisted event; dispatch must still record a no-persist command receipt or route/open disposition."
+      "blocked",
+      "APR-002 retires cmd.chat.plan_thoroughness as a non-alias and removes its standalone selector. The blocked row preserves TOUCH-FB-138 and TCP-FB-234."
     ],
     [
       "TOUCH-FB-139",

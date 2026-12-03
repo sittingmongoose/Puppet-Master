@@ -21528,7 +21528,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/application-workflows/1.0.0/contracts.schema.json",
-      "resource_sha256": "539d1ee8e0dde9959378e2328a3c9cecf91a08e55265910a75363db6bb594e8d",
+      "resource_sha256": "3dae1736da0d6b029a0b093c8058c1e78e016f5396decc7e409f27e90cc5a7f3",
       "node_sha256": "04a7457b09e55c8a371f4c8a54126938d6612d14a44c8f95942097ac00538219",
       "profile": "owner_schema",
       "classification": "wildcard_non_timestamp",

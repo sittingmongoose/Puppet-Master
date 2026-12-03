@@ -150,7 +150,7 @@ This consolidation addendum defines the rewrite-era MVP for repository operation
 **Key capabilities**
 ### GUI and views
 - first-class `Source Control` side-panel surface with Changes, History, Graph, Worktrees, and Branches / Stash
-- first-class `GitHub Actions` side-panel surface with Current Branch, Workflows, and Settings
+- first-class `Actions & Pipelines` (`repository_automation`) side-panel surface with Current Branch, Workflows, and Settings under a selected GitHub binding
 - first-class `Docker Manager` side-panel surface with Containers, Images, Compose, Registries, Build / Bake, Publish / Unraid, and project-focused Kubernetes
 - external `/current` reference research validates these as parity-plus feature families, not speculative extras: Source Control carries `/history/stash/merge-editor/worktree` expectations, GitHub Actions readiness is split into name/scope-based sub-capabilities, and Docker/Kubernetes scope is project-focused rather than cluster-administration.
 - Source Control keeps `Worktrees` as the primary subview and `/object` list; lane-first is an overlay or filter when lane/package ownership is known, not the replacement object model.
@@ -159,17 +159,17 @@ ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/GitHub_Integ
 
 ### Orchestration and recovery
 - run-to-repo lineage and worktree ownership surfaced across Orchestrator tabs
-- `Run-to-repo lineage` remains a GUI cross-surface differentiator, not optional polish: Orchestrator run detail and history rows show `to-repo` pivots into Source Control, GitHub Actions, and Docker Manager `destination-panel` views so users can trace which worktree, branch, commits, PR, Actions runs, publish artifacts, `/deploy` outputs, and Operation receipts came from a given run or `/attempt`.
+- `Run-to-repo lineage` remains a GUI cross-surface differentiator, not optional polish: Orchestrator run detail and history rows show `to-repo` pivots into Source Control, Actions & Pipelines, and Docker Manager `destination-panel` views so users can trace which worktree, branch, commits, PR, Actions runs, publish artifacts, `/deploy` outputs, and Operation receipts came from a given run or `/attempt`.
 - run-to-workflow and workflow-to-diff correlation
 - publish/runtime/template and Kubernetes rollout linkage surfaced in Orchestrator and Run Graph
-- cross-surface `Open in Source Control`, `Open in GitHub Actions`, and `Open in Docker Manager` pivots
+- cross-surface `Open in Source Control`, `Open in Actions & Pipelines`, and `Open in Docker Manager` pivots
 
 ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md
 
 ### State and commands
-- Source Control, GitHub Actions, and Docker Manager panel state persisted per project where applicable
+- Source Control, Actions & Pipelines, and Docker Manager panel state persisted per project where applicable
 - Run-to-repo lineage state includes lineage detail level, derived artifact category visibility, and retain-after-cleanup `/settings`; `/event/storage` receipt joins preserve SCM, Actions, publish, and Kubernetes identifiers across restarts, while partial chains remain visible with unresolved labels instead of hiding known lineage. `/disabled` fallback and `/tradeoffs` are explicit: lineage must survive cleanup and restarts without overclaiming incomplete joins.
-- new canonical command families for Source Control, GitHub Actions, Docker Manager, and cross-surface pivots
+- new canonical command families for Source Control, Actions & Pipelines, Docker Manager, and cross-surface pivots
 - blocked-state and requested-vs-effective rules remain product-wide behavior, not panel-local polish
 
 **Detailed spec:** `Plans/FinalGUISpec.md`, `Plans/GitHub_Integration.md`, [storage-plan](#storage-plan-ref)
@@ -1067,7 +1067,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  The Source Control, GitHub Actions, and Docker Manager MVP consolidation exposes lineage and operational pivots across coordinated first-class panels without fragmenting state ownership or inventing panel-local recovery semantics.
+  The Source Control, Actions & Pipelines, and Docker Manager MVP consolidation exposes lineage and operational pivots across coordinated first-class panels without fragmenting state ownership or inventing panel-local recovery semantics.
 gui_related: true
 gui_classification_reason: This unit summarizes first-class coordinated GUI panel scope for Source Control, GitHub Actions, and Docker Manager.
 split_recommended: false
@@ -1117,7 +1117,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  Source Control, GitHub Actions, and Docker Manager expose first-class side-panel views for source history/worktrees, workflow visibility/settings, containers/images/compose/registries/build/publish/Unraid, and project-focused Kubernetes.
+  Source Control, Actions & Pipelines, and Docker Manager expose first-class side-panel views for source history/worktrees, workflow visibility/settings, containers/images/compose/registries/build/publish/Unraid, and project-focused Kubernetes.
 gui_related: true
 gui_classification_reason: This unit enumerates visible side-panel subviews and project-focused container/runtime views.
 split_recommended: false
@@ -1178,7 +1178,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  Run-to-repo lineage is a GUI cross-surface differentiator across Orchestrator, Source Control, GitHub Actions, Docker Manager, Run Graph, and runtime/publish/Kubernetes rollout surfaces, with explicit cross-panel pivots.
+  Run-to-repo lineage is a GUI cross-surface differentiator across Orchestrator, Source Control, Actions & Pipelines, Docker Manager, Run Graph, and runtime/publish/Kubernetes rollout surfaces, with explicit cross-panel pivots.
 gui_related: true
 gui_classification_reason: This unit summarizes user-visible orchestration pivots across panels and run history/details.
 split_recommended: false
@@ -1215,10 +1215,12 @@ preserved_exact_tokens:
 - Open in Docker Manager
 - publish/runtime/template
 - Kubernetes rollout linkage
-- ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md
+- "ContractRef: ContractName:Plans/Orchestrator_Page.md, ContractName:Plans/Run_Graph_View.md, ContractName:Plans/storage-plan.md"
 negative_constraints: []
-compatibility_only_notes: []
-stale_retired_dispositions: []
+compatibility_only_notes:
+- Open in GitHub Actions is a migration-read label that normalizes to Open in Actions & Pipelines with the exact GitHub binding (C-042).
+stale_retired_dispositions:
+- Open in GitHub Actions is retired as an active pivot label (C-042).
 owner_boundary_notes:
 - Orchestrator_Page, Run_Graph_View, and storage-plan own detailed lineage and pivot behavior.
 owner_hints:
@@ -1288,7 +1290,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/feature-list.md
 canonical_text: >-
-  Source Control, GitHub Actions, Docker Manager, and cross-surface pivots use new canonical command families, while blocked-state and requested-vs-effective rules remain product-wide behavior rather than panel-local polish.
+  Source Control, Actions & Pipelines, Docker Manager, and cross-surface pivots use new canonical command families, while blocked-state and requested-vs-effective rules remain product-wide behavior rather than panel-local polish.
 gui_related: true
 gui_classification_reason: This unit covers user-invoked command families and visible blocked-state/requested-vs-effective behavior across panels.
 split_recommended: true
