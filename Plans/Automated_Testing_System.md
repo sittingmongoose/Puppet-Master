@@ -16808,7 +16808,7 @@ acceptance_criteria:
   - "Produce failed, skipped, cancelled and inconclusive checks in one build. Each status stays distinct in the WorkNode, feature and user summary, and none counts as passed."
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
-  - "Compare the user's one plain summary with the receipts for two items with the same observed value. Each shown item identifies its action, result and evidence from its own check at the reported build, an unchecked item stays unshown despite a passing gate, and the summary lists every check that did not run and why."
+  - "Run passing checks for two distinct acceptance-item IDs at the same build with the same observed value. Compare their receipts with the user's plain summary. Both items are shown working, and each resolves by its ID to its own action, result and proof at that build. Include an unchecked item alongside a passing gate. The summary lists that item and every other unrun check with its reason and attributes passing evidence only to the items whose checks passed."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_status_false_positive
