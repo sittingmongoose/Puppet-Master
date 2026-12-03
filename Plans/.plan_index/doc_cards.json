@@ -9109,7 +9109,7 @@
         "future Executor intake",
         "scripts/pm-implementation-readiness.py"
       ],
-      "line_count": 13232,
+      "line_count": 13233,
       "path": "Plans/Executor_Protocol.md",
       "plan_unit_count": 160,
       "plan_unit_ids": [
@@ -9319,7 +9319,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "0b79544a7a1497eba68cac355fe16369e9b6530f318d0a32d481b8268ef056a6",
+      "sha256": "1233d0ae1a2b755c0b3434ba276ef1665ea333a5078ef4a08dc207593aef5a7d",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -25370,7 +25370,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T01:55:21Z",
+  "generated_at_utc": "2026-12-03T02:15:22Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

@@ -166823,7 +166823,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-03T01:55:21Z",
+  "generated_at_utc": "2026-12-03T02:15:22Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -231605,8 +231605,8 @@
       "source_location": {
         "heading": "EP-3103 - Feature folders, walls and file rules during the build",
         "heading_level": 3,
-        "heading_line": 13113,
-        "line": 13115,
+        "heading_line": 13114,
+        "line": 13116,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",
@@ -231622,8 +231622,8 @@
       "source_location": {
         "heading": "EP-3104 - A repeated mistake climbs to a stronger guard",
         "heading_level": 3,
-        "heading_line": 13189,
-        "line": 13191,
+        "heading_line": 13190,
+        "line": 13192,
         "path": "Plans/Executor_Protocol.md"
       },
       "status": "accepted",

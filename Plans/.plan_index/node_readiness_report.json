@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3281,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T01:57:56Z",
+  "generated_at_utc": "2026-12-03T02:17:51Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -47951,7 +47951,7 @@
       {
         "actual": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
         "error": "pnc019_source_hash_stale",
-        "expected": "0b79544a7a1497eba68cac355fe16369e9b6530f318d0a32d481b8268ef056a6",
+        "expected": "1233d0ae1a2b755c0b3434ba276ef1665ea333a5078ef4a08dc207593aef5a7d",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
