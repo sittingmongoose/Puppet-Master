@@ -3163,6 +3163,12 @@
             }
           }
         },
+        "recovered_commit_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "recovered_range": {
+          "$ref": "#/$defs/managed_path_admission/properties/outgoing_range"
+        },
         "consent_ref": {
           "$ref": "#/$defs/ref"
         },
@@ -3218,6 +3224,47 @@
             "required": [
               "reason"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "recovered"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "if": {
+              "required": [
+                "candidate_commit_ref"
+              ]
+            },
+            "then": {
+              "required": [
+                "recovered_commit_ref"
+              ],
+              "properties": {
+                "recovered_range": false
+              }
+            },
+            "else": {
+              "required": [
+                "recovered_range"
+              ],
+              "properties": {
+                "recovered_commit_ref": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "recovered_commit_ref": false,
+              "recovered_range": false
+            }
           }
         }
       ]

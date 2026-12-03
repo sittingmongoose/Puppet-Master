@@ -2278,6 +2278,34 @@ def iter_schema_dicts(value: Any, path: str = "$") -> list[tuple[str, dict[str, 
 HANDOFF_MATRIX_ROW_IDS = [f"H-{index:03d}" for index in range(1, 18)]
 
 
+def managed_path_recovery_error(definition: str, receipt: dict[str, Any]) -> str | None:
+    admission = receipt.get("managed_path_admission", {})
+    if admission.get("outcome") != "recovered":
+        return None
+    if definition == "source_control_finalization_receipt":
+        candidate = admission.get("candidate_commit_ref")
+        recovered = admission.get("recovered_commit_ref")
+        if candidate is None or recovered is None:
+            return "recovered_finalization_requires_commit_identities"
+        if recovered.removeprefix("oid:") == candidate.removeprefix("oid:"):
+            return "recovery_retains_inspected_commit"
+        if receipt["commit_ref"] != recovered:
+            return "finalization_commit_does_not_match_recovered_commit"
+    elif definition == "merge_or_promotion_receipt":
+        outgoing_range = admission.get("outgoing_range")
+        recovered_range = admission.get("recovered_range")
+        if outgoing_range is None or recovered_range is None:
+            return "recovered_promotion_requires_range_identities"
+        inspected_head = outgoing_range["head_ref"].removeprefix("oid:")
+        recovered_head = recovered_range["head_ref"].removeprefix("oid:")
+        if recovered_head == inspected_head:
+            return "recovery_retains_inspected_range_head"
+        promoted_head = receipt["source_control_context"].get("head_commit_oid")
+        if promoted_head and promoted_head.removeprefix("oid:") != recovered_head:
+            return "promotion_head_does_not_match_recovered_range_head"
+    return None
+
+
 def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[str, Any]:
     schema_path = PLANS / "plans_to_code_handoff.schema.json"
     failures: list[dict[str, Any]] = []
@@ -3052,6 +3080,7 @@ def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[
             "promotion_admitted": (promotion, True),
             "promotion_blocked": (promotion, True),
             "finalization_recovered": (finalization, True),
+            "finalization_recovered_commits_carrying_candidate": (finalization, False),
             "promotion_kept": (promotion, True),
             "promotion_keep_without_consent": (promotion, False),
             "finalization_skipped": (finalization, True),
@@ -3069,18 +3098,27 @@ def cmd_validate_plans_to_code_handoff_schema(args: argparse.Namespace) -> dict[
                     "payload": case["value"],
                 }
                 errors = list(validator.iter_errors(artifact))
+                recovery_error = (
+                    managed_path_recovery_error(case["definition"], case["value"]) if not errors else None
+                )
                 expected_consent_error = (
                     len(errors) == 1
                     and list(errors[0].absolute_path) == ["payload", "managed_path_admission"]
                     and errors[0].validator == "required"
                     and errors[0].validator_value == ["consent_ref"]
                 )
-                if (case["valid"] and errors) or (not case["valid"] and not expected_consent_error):
+                if case["valid"]:
+                    verdict_matches = not errors and recovery_error is None
+                elif case["name"] == "promotion_keep_without_consent":
+                    verdict_matches = expected_consent_error
+                else:
+                    verdict_matches = not errors and recovery_error == "finalization_commit_does_not_match_recovered_commit"
+                if not verdict_matches:
                     failures.append({
                         "path": rel(receipt_fixture_path),
                         "case": case["name"],
                         "error": "managed_path_admission_fixture_verdict_mismatch",
-                        "detail": [error.message for error in errors],
+                        "detail": [error.message for error in errors] if errors else recovery_error,
                     })
                 receipt_fixture_count += 1
     except (ImportError, OSError, ValueError, TypeError, KeyError) as exc:

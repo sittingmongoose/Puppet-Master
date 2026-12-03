@@ -25312,7 +25312,7 @@
         "worktree_panel_filter_drift",
         "worktree_row_presentation_drift"
       ],
-      "sha256": "46aefa0b6741c6d0b6d63d080a71bb18eae4e564d99899b1b0df09758ee69000",
+      "sha256": "21b1abb433a0a431aa5887223eb6a3c2996e22dbbccead6295e2486d6c039373",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 86
@@ -25352,7 +25352,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T00:50:33Z",
+  "generated_at_utc": "2026-12-03T02:43:29Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {

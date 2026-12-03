@@ -395,14 +395,13 @@ def expected_inventory() -> tuple[dict[str, tuple[str, str, str]], list[str]]:
     scm_alias = {"cmd.source_control.select_worktree"}
     add("TCP-SCM", "command", {item for item in scm if item.startswith("cmd.source_control.")} - scm_alias)
     add("TCP-SCM-ALIAS", "command_alias", scm_alias)
-    add(
-        "TCP-GIT-ADAPTER",
-        "command",
-        schema_enum_actions(
-            "Plans/git_adapter_command_contracts.schema.json",
-            "/$defs/git_adapter_command_id/enum",
-        ),
+    git_adapter_commands = schema_enum_actions(
+        "Plans/git_adapter_command_contracts.schema.json",
+        "/$defs/git_adapter_command_id/enum",
     )
+    stop_tracking = {"cmd.source_control.stop_tracking_managed_plans"}
+    add("TCP-GIT-ADAPTER", "command", git_adapter_commands - stop_tracking)
+    add("TCP-GIT-ADAPTER-STOP-TRACKING", "command", git_adapter_commands & stop_tracking)
 
     jj_text = read("Plans/Jujutsu_Integration.md")
     jj = tokens(between(jj_text, "### 3.1 Canonical command inventory", "### 3.2 JJ receipt extension"))
@@ -1981,7 +1980,7 @@ def verify() -> tuple[list[str], dict[str, Any]]:
         "row_count": 1046,
         # ATS-048 / RAP-056 split seven existing consumers out of capture's
         # ten-ID schema. No row, command, handler or evidence promotion added.
-        "profile_count": 657,
+        "profile_count": 658,
         "excluded_token_count": 59,
         "alias_binding_count": 65,
         # 2026-11-05 Q5 resolution 9b (DL-333, UCC-100..102, UCC-230): +32 production-intent

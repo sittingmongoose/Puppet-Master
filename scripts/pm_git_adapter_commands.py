@@ -702,8 +702,9 @@ def run_checks() -> dict[str, Any]:
         if verdict != expected:
             problems.append(f"join/{name}: verdict {verdict} ({detail}) != pinned {expected}")
         expected_detail = EXPECTED_STOP_TRACKING_REFUSALS.get(name, join.get("expect_detail"))
-        if expected_detail is not None and (join.get("expect_detail") != expected_detail or detail != expected_detail):
-            problems.append(f"join/{name}: detail {detail!r} != pinned {expected_detail!r}")
+        if name in EXPECTED_STOP_TRACKING_REFUSALS or "expect_detail" in join:
+            if join.get("expect_detail") != expected_detail or detail != expected_detail:
+                problems.append(f"join/{name}: detail {detail!r} != pinned {expected_detail!r}")
 
     report["counts"]["request_commands"] = sorted(request_commands)
     report["counts"]["negative_commands"] = sorted(c for c in negative_commands if c)

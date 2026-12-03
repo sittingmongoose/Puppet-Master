@@ -4830,6 +4830,58 @@
       ]
     },
     {
+      "profile_id": "TCP-GIT-ADAPTER-STOP-TRACKING",
+      "requirement_refs": [
+        "Plans/Source_Control_System.md#SCS-024",
+        "Plans/WorktreeGitImprovement.md#W-096"
+      ],
+      "owner_plan": "Plans/Source_Control_System.md",
+      "plan_unit": "SCS-024",
+      "dry_contract_ref": "Plans/git_adapter_command_contracts.schema.json",
+      "payload_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_request",
+      "result_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result",
+      "error_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_error",
+      "availability_rule": "Exact Git worktree and index, managed path selection, current immutable preview, and an available Git writer.",
+      "permission_gate": "Require the current target-bound permission, FileSafe and Git writer lease, with explicit human confirmation bound to the preview.",
+      "disabled_reason_rule": "Expose the typed availability or refusal reason and the refused path when the result carries one.",
+      "handler_owner": "Source Control Git adapter uses handlers::source_control::stop_tracking_managed_plans as the sole handler.",
+      "handler_status": "specified",
+      "wiring_status": "specified",
+      "production_or_simulation": "Static owner schema, fixtures and production-intent wiring. Native dispatch and index effect proof are pending.",
+      "gui_triggers": [
+        "Source Control Stop tracking Puppet Master's plan files"
+      ],
+      "return_route": "Return the typed terminal result or path-specific refusal to the initiating caller.",
+      "reverse_consumers": [
+        "Plans/Project_Output_Artifacts.md#POA-052",
+        "Plans/Wiring_Matrix.production.json"
+      ],
+      "event_refs": [
+        "none_pending_event_authority"
+      ],
+      "receipt_refs": [
+        "Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result"
+      ],
+      "observable_work": [
+        "The owner result reports the affected paths, new index generation and operation receipt on success or the exact refusal on failure."
+      ],
+      "persistence_refs": [
+        "The selected Git worktree index and the existing Source Control operation receipt."
+      ],
+      "migration_refs": [
+        "Plans/WorktreeGitImprovement.md#W-096"
+      ],
+      "test_refs": [
+        "Plans/git_adapter_command_contract_fixtures.json",
+        "scripts/pm_git_adapter_commands.py",
+        "scripts/pm-touch-closure-verify.py",
+        "tests/test_pm_touch_closure_source.py"
+      ],
+      "evidence_refs": [
+        "static_contract_only"
+      ]
+    },
+    {
       "profile_id": "TCP-PM7-WORK",
       "requirement_refs": [
         "Plans/Shared_Integration_Runtime.md#SIR-054",
@@ -45356,7 +45408,7 @@
     ],
     [
       "TOUCH-GITADAPTER-008",
-      "TCP-GIT-ADAPTER",
+      "TCP-GIT-ADAPTER-STOP-TRACKING",
       "command",
       "cmd.source_control.stop_tracking_managed_plans",
       "partial",

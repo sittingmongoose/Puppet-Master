@@ -1321,6 +1321,76 @@
         "receipt_id": "fixture:receipt:finalization_recovered",
         "repo_ref": "repo:alpha",
         "branch_ref": "refs/heads/feature/package",
+        "commit_ref": "oid:3333333333333333333333333333333333333333",
+        "final_status": "complete",
+        "evidence_refs": [],
+        "handoff": {
+          "row_id": "H-016",
+          "transition": "Source-control finalization or optional promotion",
+          "source_artifact": "verified changes and source-control receipts",
+          "destination_artifact": "final source-control or promotion receipt",
+          "producer": "WorktreeGitImprovement / GitHub optional promotion",
+          "consumer": "Runtime Artifacts / Project_Output_Artifacts projection",
+          "owner": "WorktreeGitImprovement + GitHub_Integration + FileSafe",
+          "validator": "local truth, final branch/commit, PR/checks when configured",
+          "receipt": "source_control_finalization_receipt",
+          "schema_payload": [
+            "source_control_finalization_receipt",
+            "merge_or_promotion_receipt"
+          ],
+          "retry_route": "fixture:ref",
+          "rollback_route": "fixture:ref",
+          "user_escalation_condition": "fixture:ref",
+          "evidence_refs": [],
+          "plan_unit_refs": [
+            "Plans/WorktreeGitImprovement.md#W-096"
+          ]
+        },
+        "source_control_context": {
+          "repo_id": "repo:alpha",
+          "worktree_id": "git-worktree:alpha-main",
+          "worktree_path": "/workspace/alpha",
+          "branch_ref": "refs/heads/feature/package",
+          "branch_head_state": "clean",
+          "baseline_commit_oid": "1111111111111111111111111111111111111111",
+          "head_commit_oid": "3333333333333333333333333333333333333333",
+          "safe_point_id": "fixture:ref",
+          "changed_files": [],
+          "conflict_refs": [],
+          "dirty_state_policy": "require_clean",
+          "conflict_policy": "block",
+          "merge_policy": "no_merge",
+          "github_policy": "local_only",
+          "rollback_available": true,
+          "rollback_ref": "fixture:ref",
+          "restore_command_or_action": "fixture:ref",
+          "owner_lane": "parent",
+          "lease_state": "unleased"
+        },
+        "managed_path_admission": {
+          "pinned_destination_ref": "refs/heads/main@1111111111111111111111111111111111111111",
+          "managed_paths_inspected": [
+            ".puppet-master/project/plan.md"
+          ],
+          "carried_paths": [
+            ".puppet-master/project/plan.md"
+          ],
+          "decision": "leave_out",
+          "outcome": "recovered",
+          "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+          "candidate_commit_ref": "oid:2222222222222222222222222222222222222222",
+          "recovered_commit_ref": "oid:3333333333333333333333333333333333333333"
+        }
+      }
+    },
+    {
+      "name": "finalization_recovered_commits_carrying_candidate",
+      "definition": "source_control_finalization_receipt",
+      "valid": false,
+      "value": {
+        "receipt_id": "fixture:receipt:finalization_recovered_commits_carrying_candidate",
+        "repo_ref": "repo:alpha",
+        "branch_ref": "refs/heads/feature/package",
         "commit_ref": "oid:2222222222222222222222222222222222222222",
         "final_status": "complete",
         "evidence_refs": [],
@@ -1378,7 +1448,8 @@
           "decision": "leave_out",
           "outcome": "recovered",
           "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
-          "candidate_commit_ref": "oid:2222222222222222222222222222222222222222"
+          "candidate_commit_ref": "oid:2222222222222222222222222222222222222222",
+          "recovered_commit_ref": "oid:3333333333333333333333333333333333333333"
         }
       }
     },
