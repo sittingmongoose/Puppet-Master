@@ -54080,7 +54080,7 @@ owner_hints:
 ContractRef: ContractName:Plans/storage-plan.md#SP-330, ContractName:Plans/storage-plan.md#SP-273, ContractName:Plans/Contracts_V0.md#CV-361, ContractName:Plans/Decision_Log.md#DL-045, ContractName:Plans/Decision_Log.md#DL-270
 
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 ### SP-520 — runtime_artifact.api_web_call
 
@@ -72563,7 +72563,7 @@ negative_constraints:
 
 
 Current selected assignment (2026-11-19): server.identity_mismatch_detected@1.0.0 is registered for application_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2404. Its event history selects RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0; exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.
-## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+## Event Authority W3F Phase 1 (2026-11-05)
 
 Phase 1 prepared owner contracts under deck 2 item 9.a A without admission or native writer enablement. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Phase 2 (2026-11-13) adopts the gated shared number/time rules and guard-isolation tool and runs the executable synthetic oracles named in each family's CV unit paragraph 12; native work stays NOT_RUN.
 
@@ -73532,7 +73532,7 @@ negative_constraints:
 ContractRef: ContractName:Plans/Contracts_V0.md#CV-1459, ContractName:Plans/storage-plan.md#SP-278, ContractName:Plans/storage-plan.md#SP-286
 
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 ### SP-1500 - assistant_plan.build_started: Storage adoption and value reuse
 

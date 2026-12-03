@@ -43982,7 +43982,7 @@ negative_constraints:
 ```
 
 
-## Runtime artifact event contracts prepared without admission — 2026-11-04
+## Runtime artifact event contracts — 2026-11-04
 
 ### CV-520 — runtime_artifact.api_web_call
 
@@ -52042,7 +52042,7 @@ negative_constraints:
 ```
 
 
-## Event Authority W3F Phase 1 — Prepared Without Admission (2026-11-05)
+## Event Authority W3F Phase 1 (2026-11-05)
 
 Newly authored owner contracts under deck 2 item 9.a A. This section adds no admitted family and enables no native writer. The per-family base search is recorded in `reports/event-authority-20261105/W3F-search.json`. Criterion 12 remains PARTIAL until the shared number/time rules and guard-isolation tool pass review and phase 2 runs.
 
@@ -53361,7 +53361,7 @@ negative_constraints:
 ```
 
 
-## W3G event authority phase 1 - prepared without admission (2026-11-05)
+## W3G event authority phase 1 (2026-11-05)
 
 ### CV-1500 - assistant_plan.build_started: closed payload and identity
 
@@ -56242,7 +56242,7 @@ Family-specific source predicates are snapshot_exact — text/attachment/destina
 
 ContractRef: ContractName:Plans/Scheduling_and_Quota_Resume.md#SQR-1574, ContractName:Plans/storage-plan.md#SP-1574, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
-## CV-1575 — `todo.created` closed payload and identity (newly authored, no admission)
+## CV-1575 — `todo.created` closed payload and identity (newly authored)
 
 ```yaml
 plan_unit_id: CV-1575
@@ -56532,7 +56532,7 @@ Family-specific source predicates are todo_thread — exact current thread/list/
 
 ContractRef: ContractName:Plans/ToDo_Runtime.md#TDR-1579, ContractName:Plans/storage-plan.md#SP-1579, ContractName:Plans/Contracts_V0.md#CV-317, ContractName:Plans/Contracts_V0.md#CV-339
 
-## CV-1580 — `todo.updated` closed payload and identity (newly authored, no admission)
+## CV-1580 — `todo.updated` closed payload and identity (newly authored)
 
 ```yaml
 plan_unit_id: CV-1580
