@@ -4997,4 +4997,6 @@ SCS-024 also admits `cmd.source_control.stop_tracking_managed_plans` under W-096
 
 The Source Control status projection produces `pm.git_adapter.stop_tracking_managed_plans_preview.v1` before dispatch. This immutable preview records the bound repository context, currentness, worktree, index identity and generations, selected paths with HEAD and index blobs and on-disk identities, and availability or a path-specific refusal. Each change requires a new `preview_id`. The human confirmation binds that ID. Before effect, dispatch checks preview and worktree identity, exact selection and index identity, expiry, current repository and index state, permission and FileSafe, and the recorded path findings. A substituted or stale preview requires a fresh preview and confirmation. Three distinct versions produce the W-096 refusal naming the affected path.
 
+SCS-025 uses W-096 before cmd.source_control.remote.sync local reconciliation makes commits reachable. The source_control_command_result_v2 for that reconciliation and the separate cmd.source_control.remote.publish operation binds its own admission by operation_id.
+
 ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/git_adapter_command_contracts.schema.json, ContractName:Plans/git_adapter_command_contract_fixtures.json
