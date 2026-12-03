@@ -1484,7 +1484,7 @@
       "definition": "stop_tracking_managed_plans_result",
       "value": {
         "command_id": "cmd.source_control.stop_tracking_managed_plans",
-        "workspace_id": "git-worktree:alpha-planning",
+        "workspace_id": "git-worktree:alpha-diverged",
         "outcome": "refused",
         "operation_receipt_ref": "receipt:stop-tracking:004",
         "return_context": {
@@ -1540,7 +1540,7 @@
         "schema_id": "pm.git_adapter.stop_tracking_managed_plans_preview.v1",
         "preview_id": "preview:stop-tracking:13",
         "repo_id": "repo:alpha",
-        "workspace_id": "git-worktree:alpha-planning",
+        "workspace_id": "git-worktree:alpha-unrelated",
         "scm_backend": "git",
         "expected_git_state": {
           "kind": "git",
@@ -1557,7 +1557,7 @@
         "produced_at_utc": "2026-09-26T23:55:00Z",
         "expires_at_utc": "2026-09-27T01:00:00Z",
         "repository_context_ref": "repo-ctx:alpha:1",
-        "index_identity_ref": "git-index:alpha-planning",
+        "index_identity_ref": "git-index:alpha-unrelated",
         "selected_paths": [
           {
             "path": ".puppet-master/plans/roadmap.md",
@@ -1577,7 +1577,7 @@
       "definition": "stop_tracking_managed_plans_result",
       "value": {
         "command_id": "cmd.source_control.stop_tracking_managed_plans",
-        "workspace_id": "git-worktree:alpha-planning",
+        "workspace_id": "git-worktree:alpha-unrelated",
         "outcome": "succeeded",
         "operation_receipt_ref": "receipt:stop-tracking:006",
         "preview_ref": "preview:stop-tracking:13",
