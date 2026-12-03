@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3697-L3847
+Source lines: L3697-L3852
 
-Source SHA256: `336976b7b3a66dedce9c20d8f074980f6412344fe4a5b9164beffdc188110ac3`
+Source SHA256: `11ea392b964abe5c3229d8fb74e981d4da30947854d717e37c8d7785889271bb`
 
 ---
 
@@ -36,10 +36,13 @@ canonical_text: >-
 
   The gate records a separate machine-readable state for each of its five checks, with the evidence or the reason
   the plan makes that part inapplicable. The Verifier applies PG-018: only PASS allows normal progression. The
-  corresponding check can pass as inapplicable if the Verifier confirms and records that the plan declines the
-  layout, the feature has no journey, compilation merged the feature's units into one so its journey is a check of
-  that unit, or the accepted compile assigns that feature's journey binding to a different WorkNode. This records no test run. An applicable check that could not run remains a blocking non-pass for normal
-  progression.
+  wall check can pass as inapplicable when the Verifier confirms the plan declines the layout. At feature
+  completion, check 2 can pass as inapplicable only when the accepted compile places the feature in one WorkNode,
+  including when its former journey is now a check of that unit. A feature spanning multiple compiled WorkNodes
+  needs its required journey and joined-build replay. If either is missing, check 2 stays non-passing for that
+  feature. A sibling that does not carry the binding can record replay as inapplicable for its own WorkNode.
+  The Verifier records each reason for inapplicability. This records no test run. An applicable check that could
+  not run remains a blocking non-pass for normal progression.
 
   1. Wall check. Apply PWIZ-118's recorded layout, limited to new and touched features in an existing project. The
   shared place holds only types and contracts and imports neither side, and both sides may import it. An import
@@ -74,9 +77,11 @@ canonical_text: >-
   protected test harness or helper, meaning a file the plan names that PWIZ-124's accepted checks run through, an
   assertion weakened or skipped, an error check disabled, or a new silencing switch. A lint suppression, type-checker
   ignore, compiler warning allowance, test skip or expected-failure marker is a silencing switch; a formatter switch
-  is not. A planned change of this kind passes only when the frozen plan and its unit name the exact line, the check
-  it affects and the place under PWIZ-119, and the session that accepts checks under PWIZ-124, not the builder,
-  approved it before the build. A change the plan named that this session did not approve still fails. If a listed
+  is not. A planned change of this kind passes only when the frozen plan names the change, its affected check
+  and its place under PWIZ-119. The PWIZ-124 session that accepts checks must be independent of the builder
+  and approve the change before the build. For a planned silencing switch, also match the unit's named line or
+  setting to the frozen entry for its file or path and scope. A change the plan named that this session did not
+  approve still fails. If a listed
   silencing switch is refused before the build, remove it from the unit through a successor version under PWIZ-119
   before building the unit and fix the code. If a switch asked for during the build is refused, remove the line and
   fix the code. A change asked for during the build passes only when the session that accepts checks under PWIZ-124,
@@ -126,7 +131,7 @@ acceptance_criteria:
   - "Before enabling independent replay by default, demonstrate both paths in an ordinary user project. With one model, run the journey in a fresh session after the build and verify the feature summary identifies the same model. Remove a required capability and verify the ATS-004 blocker and non-pass. An ATS-005 verification exception never produces a passing receipt or passing replay."
   - "Submit new lint-off, test-skip and expected-failure lines, a weakened assertion, a disabled error check and a protected helper edit. The diff audit rejects each before accepting receipts. It fails a switch the plan named that the check-accepting session did not approve, refuses a named switch that hides an unawaited save, does not flag a formatter switch, accepts a switch whose silenced rule the check-accepting session judged faulty, pedantic or style-only at that place, in the frozen plan or during the build with that session's identity recorded, and accepts ordinary code changes that leave checks intact. A switch added during the build without non-builder approval fails."
   - "Run a normal build with a planted disallowed comment and a notes file its unit does not name. Check both failures, then check the clean build, a requested README or plan export its unit names and the named feature-map and driver files. Each allowed file passes. Confirm pre-existing comments are left alone and the stored plan remains available."
-  - "In the default mode, add a constraint comment linking an outside RFC, one linking the project's own issue and a one-line copyright notice. The RFC sentence and the copyright notice pass and the own-issue comment fails. Switch the project to off and verify the planted comment passes while the unnamed notes file still fails."
+  - "On work bound to the default rule, add a constraint comment linking an outside RFC, one linking the project's own issue, a one-line copyright notice and an unnamed notes file. The gate keeps the RFC sentence and the copyright notice and rejects the own-issue comment and notes file. Set the project rule to off and repeat the same changes on work bound to that choice. Observe the Verifier skip comment inspection, reject the notes file in the document check and run the diff audit."
   - "Give the gate a blocking claim without evidence on an otherwise clean candidate. Check that no repair begins, check 5 records PASS and the candidate progresses. Give it a claim with an unrelated command result and verify that the presence check lets the judge examine it and the MS-200 judge rejects it. With a clean audited change, verify no blocking finding is produced."
   - "Observe the five machine-readable states for a passing candidate and a candidate with an applicable non-PASS check. The Verifier progresses the first and blocks the second while preserving that check's state."
 validation_surfaces:

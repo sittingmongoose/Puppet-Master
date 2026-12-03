@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L13026-L13230
+Source lines: L13026-L13232
 
-Source SHA256: `b7f1b65133496ba64ced58ac50e48a8f6ff89445c07b9b55e99ed15b2d8e7528`
+Source SHA256: `0b79544a7a1497eba68cac355fe16369e9b6530f318d0a32d481b8268ef056a6`
 
 ---
 
@@ -36,11 +36,13 @@ canonical_text: >-
   requirement-derived check through the real surface and have it accepted under PWIZ-124 before building the
   change. A builder never edits, replaces or weakens an accepted check alone; such a change goes back through that
   acceptance. For behaviour that
-  changes, run it on the unpatched build and show it failing for the reason the requirement names. For a new
-  surface, accept the first driver unit's own checks before building it and prove the driver inside that unit under
-  PWIZ-117. Every other check that uses the driver, including a journey, is accepted after that proof. Show the
-  driver reaching the intended target before counting a dependent check's failure as missing behaviour. For behaviour
-  that must stay the same, show the check passing on the unpatched build and failing on a copy broken on purpose.
+  changes, run it on the unpatched build and show it failing for the reason the requirement names. For a surface
+  that needs a first driver unit under PWIZ-117, accept that unit's own checks before building it and prove the
+  driver inside it. If the project starts with no build, use the recorded absence of a build and the first unit's
+  ATS-402 driver proof in place of the prior-build receipts below for those driver-proof items only. Every other
+  check that uses the driver, including a journey, is accepted after that proof. Show the driver reaching the
+  intended target before counting a dependent check's failure as missing behaviour. For behaviour that must
+  stay the same, show the check passing on the unpatched build and failing on a copy broken on purpose.
 
   After building, run the same check and verify both the telling result and the second look that only the promised
   behaviour can satisfy. A second look can use a fresh session, close and reopen, or an independent read through
@@ -167,7 +169,7 @@ negative_constraints:
 owner_hints: ["Plans/Executor_Protocol.md", "Plans/Progression_Gates.md", "Plans/Settings_System.md", "Plans/Project_Output_Artifacts.md"]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Project_Output_Artifacts.md#POA-002
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Plan_To_Node_Compilation.md, ContractName:Plans/Planning_Wizard.md#PWIZ-117, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-119, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Planning_Wizard.md#PWIZ-124, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Settings_System.md#SSYS-078, ContractName:Plans/Project_Output_Artifacts.md#POA-002
 
 ### EP-3104 - A repeated mistake climbs to a stronger guard
 

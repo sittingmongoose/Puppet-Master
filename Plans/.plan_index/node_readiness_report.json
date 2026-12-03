@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3281,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T01:26:06Z",
+  "generated_at_utc": "2026-12-03T01:57:56Z",
   "gui_related_units": {
     "count": 3954,
     "units": [
@@ -47951,13 +47951,13 @@
       {
         "actual": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
         "error": "pnc019_source_hash_stale",
-        "expected": "b7f1b65133496ba64ced58ac50e48a8f6ff89445c07b9b55e99ed15b2d8e7528",
+        "expected": "0b79544a7a1497eba68cac355fe16369e9b6530f318d0a32d481b8268ef056a6",
         "source_path": "Plans/Executor_Protocol.md"
       },
       {
         "actual": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
         "error": "pnc019_source_hash_stale",
-        "expected": "83d75bfd7718d56dceaa8718a933845cfd674551b4bfe83aec70efadc4670810",
+        "expected": "ffeb17ab5fd188c870126453a29fd74163b617592a9bc403f3957f2fd92a6d86",
         "source_path": "Plans/Automated_Testing_System.md"
       },
       {
@@ -47981,7 +47981,7 @@
       {
         "actual": "72df37706b4be279175bd902815fa3c1e190d8ed0cc4ee16755ec08299d8f855",
         "error": "pnc019_source_hash_stale",
-        "expected": "336976b7b3a66dedce9c20d8f074980f6412344fe4a5b9164beffdc188110ac3",
+        "expected": "11ea392b964abe5c3229d8fb74e981d4da30947854d717e37c8d7785889271bb",
         "source_path": "Plans/Progression_Gates.md"
       },
       {

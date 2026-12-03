@@ -2485,7 +2485,7 @@
         "wonderer_grilling_contract_coverage",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "83d75bfd7718d56dceaa8718a933845cfd674551b4bfe83aec70efadc4670810",
+      "sha256": "ffeb17ab5fd188c870126453a29fd74163b617592a9bc403f3957f2fd92a6d86",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 211,
@@ -9109,7 +9109,7 @@
         "future Executor intake",
         "scripts/pm-implementation-readiness.py"
       ],
-      "line_count": 13230,
+      "line_count": 13232,
       "path": "Plans/Executor_Protocol.md",
       "plan_unit_count": 160,
       "plan_unit_ids": [
@@ -9319,7 +9319,7 @@
         "unverified_execution_completion",
         "workflow_activation_original_source_or_lifetime_drift"
       ],
-      "sha256": "b7f1b65133496ba64ced58ac50e48a8f6ff89445c07b9b55e99ed15b2d8e7528",
+      "sha256": "0b79544a7a1497eba68cac355fe16369e9b6530f318d0a32d481b8268ef056a6",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 159,
@@ -17887,7 +17887,7 @@
         "scripts/pm-implementation-readiness.py",
         "scripts/pm-plans-verify.py"
       ],
-      "line_count": 3847,
+      "line_count": 3852,
       "path": "Plans/Progression_Gates.md",
       "plan_unit_count": 62,
       "plan_unit_ids": [
@@ -17966,7 +17966,7 @@
         "residual_bridge_overreach",
         "stale_or_forbidden_behavior"
       ],
-      "sha256": "336976b7b3a66dedce9c20d8f074980f6412344fe4a5b9164beffdc188110ac3",
+      "sha256": "11ea392b964abe5c3229d8fb74e981d4da30947854d717e37c8d7785889271bb",
       "source_preserving_unit_ids": [],
       "status_counts": {
         "accepted": 61,
@@ -25370,7 +25370,7 @@
       ]
     }
   ],
-  "generated_at_utc": "2026-12-03T01:23:34Z",
+  "generated_at_utc": "2026-12-03T01:55:21Z",
   "schema_id": "pm.plan_index.doc_cards.v1",
   "source_scope": "top-level live Plans/*.md; excludes ledgers, generated shards, evidence, and pipeline artifacts",
   "summary": {
