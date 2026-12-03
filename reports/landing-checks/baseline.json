@@ -1139,7 +1139,7 @@
    }
   }
  },
- "commit": "c137a4e3f91113793232ae1e7356f019533230c4",
+ "commit": "aee149e2d75d7669ef3dedfa3e6a84175004a2a9",
  "export_buckets": [
   {
    "check": "audit-governance",
@@ -9822,8 +9822,8 @@
   },
   "schema_id": "pm.landing_check.readiness_audit_inputs.v1"
  },
- "recorded_at_utc": "2026-12-03T01:37:34Z",
- "run_dir": "Plans/.plan_migration/pds-20261203-001-current-planunit-snapshot",
+ "recorded_at_utc": "2026-12-03T04:17:03Z",
+ "run_dir": "Plans/.plan_migration/pds-20261203-002-current-planunit-snapshot",
  "schema_id": "pm.landing_check.baseline.v1",
  "untracked_inputs": [
   "tests/agent_packet_restrictions"
