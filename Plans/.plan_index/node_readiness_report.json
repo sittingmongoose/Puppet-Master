@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T13:10:14Z",
+  "generated_at_utc": "2026-12-03T15:27:21Z",
   "gui_related_units": {
     "count": 3952,
     "units": [
@@ -30525,8 +30525,8 @@
         "source_location": {
           "heading": "PLS-017 - P2-AI-TRIAGE-CLOSURE-CONFIDENCE",
           "heading_level": 3,
-          "heading_line": 1165,
-          "line": 1167,
+          "heading_line": 1197,
+          "line": 1199,
           "path": "Plans/Planning_Ledger_System.md"
         }
       },
@@ -31405,8 +31405,8 @@
         "source_location": {
           "heading": "PRDB-013 - PRD Switcher And New Plan Under Selected Plan Scope",
           "heading_level": 3,
-          "heading_line": 1606,
-          "line": 1608,
+          "heading_line": 1642,
+          "line": 1644,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -31427,8 +31427,8 @@
         "source_location": {
           "heading": "PRDB-024 - PRD Builder Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 1667,
-          "line": 1669,
+          "heading_line": 1703,
+          "line": 1705,
           "path": "Plans/PRD_Builder.md"
         }
       },
@@ -47919,6 +47919,12 @@
         "source_path": "Plans/storage_value_registry.json"
       },
       {
+        "actual": "67530190012d2d1047b325596524a7d225dbd6d351daf8df3cccd76943b053e7",
+        "error": "pnc019_source_hash_stale",
+        "expected": "be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142",
+        "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
         "actual": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c",
         "error": "pnc019_source_hash_stale",
         "expected": "2632acf9eb180ba2602af219d8bac9476f7ea690fd4f0fad160a6f4bb04d2dde",
@@ -48118,6 +48124,14 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Planning_Ledger_System.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/Planning_Wizard.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/Plugins_System.md"
       },
       {
@@ -48250,6 +48264,10 @@
       },
       {
         "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/interview-subagent-integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/newfeatures.md"
       },
       {
@@ -48259,6 +48277,14 @@
       {
         "error": "event_authority_currentness_source_drift",
         "source_path": "Plans/orchestrator-subagent-integration.md"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/plans_to_code_handoff.schema.json"
+      },
+      {
+        "error": "event_authority_currentness_source_drift",
+        "source_path": "Plans/prd_planning_runtime_contracts.json"
       },
       {
         "error": "event_authority_currentness_source_drift",
@@ -48299,7 +48325,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "44685810febedb5dc96a0651b6d74e663d8a582e1869288aaf07c983ea6673d3"
+        "recomputed_sha256": "28f453ad5dd89ce794f125858586da9161f25636da2587fb8c26aaa1a5dcbad7"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
@@ -48307,7 +48333,7 @@
         "pin": "holding_authority_source_sha256"
       },
       {
-        "count": 4896,
+        "count": 4902,
         "error": "event_authority_closure_token_ledger_stale",
         "sample": [
           {
@@ -48341,6 +48367,10 @@
           {
             "detail": "stale pin: Plans/Automated_Testing_System.md",
             "exact_token": "anchor.retained_event_count"
+          },
+          {
+            "detail": "stale pin: Plans/Planning_Ledger_System.md",
+            "exact_token": "anchor.v1"
           },
           {
             "detail": "stale pin: Plans/Settings_System.md",
@@ -48385,10 +48415,6 @@
           {
             "detail": "stale pin: Plans/00-plans-index.md",
             "exact_token": "artifacts_index.v1"
-          },
-          {
-            "detail": "stale pin: Plans/Runtime_Artifacts_Panel.md",
-            "exact_token": "artifacts_project_state.v1"
           }
         ]
       },

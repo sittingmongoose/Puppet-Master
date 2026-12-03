@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-01T22:13:56Z",
+  "generated_at_utc": "2026-12-03T15:24:00Z",
   "index_path": "Plans/_shards/planning_ledger_system/00-index.md",
-  "index_sha256": "0967faf206d78aa64194207df51a284fe98e889bb1dd9e9a9a895f1118f24aec",
+  "index_sha256": "51a4ce6550975910c76d579b30ec4fdef0a16a593551dec913743cbfeaaa1567",
   "manifest_path": "Plans/_shards/planning_ledger_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/planning_ledger_system/001-preamble.md",
-      "sha256": "281e024f3cc84b6a12aa3c25aebaba7ddeae4042ca66376eaf05e716afcc853d",
+      "sha256": "cccedf6cbe853c5cf5c9caa2a922ca8a8312a423ad2570e4b5211dea0e84e75b",
       "shard_id": "001",
       "source_line_end": 3,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/planning_ledger_system/002-0.-scope.md",
-      "sha256": "4c1025edee2f17ead84dd20841eb988e5cf58c79b5ea207a6cbe8196db9cae6e",
+      "sha256": "a3abf3256f6e2c1195473c025440c0e5dfe1d8c6232dc7118636286c1c3ff981",
       "shard_id": "002",
       "source_line_end": 11,
       "source_line_start": 5,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Architecture Summary",
       "path": "Plans/_shards/planning_ledger_system/003-1.-architecture-summary.md",
-      "sha256": "f9003ffe07099757a47355d3b28ac7b8c16bd1dca5b81a5a09d83873c1c83c19",
+      "sha256": "fd64fc82bf9e827a724bc8bcbdc654ed2d3da32024846724a64d54a96a7aad3e",
       "shard_id": "003",
       "source_line_end": 25,
       "source_line_start": 13,
@@ -35,7 +35,7 @@
     {
       "heading": "2. PlanUnits",
       "path": "Plans/_shards/planning_ledger_system/004-2.-planunits.md",
-      "sha256": "a131c33a9baaf613ad7deb1f27702d354a96d802538b0c309edec1b9cfda920e",
+      "sha256": "6a7c6f0e3458f5d5b66ba3dc30666e4ef0f5899627408381b0da7a13be7799c4",
       "shard_id": "004",
       "source_line_end": 419,
       "source_line_start": 27,
@@ -44,7 +44,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/planning_ledger_system/005-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "dab3edcb0df0245e52359a728c92b94961492dc7641e3a7573636b90b0df0526",
+      "sha256": "67c21471b4048c6e37bf2fa1d730191cd6241c447fbbbaff47fda484061ef4ee",
       "shard_id": "005",
       "source_line_end": 511,
       "source_line_start": 421,
@@ -53,7 +53,7 @@
     {
       "heading": "Semantic Audit Closure Addendum - 2026-06-17",
       "path": "Plans/_shards/planning_ledger_system/006-semantic-audit-closure-addendum-2026-06-17.md",
-      "sha256": "43ab518cfe70d276ac9c33439c3dda86ae648ff6e7a492f7b32b219dca5cbbbd",
+      "sha256": "b44cc01e133cf372985b298a29c9c2fd72b25b0abc5c8daa034e299c5fa98e2f",
       "shard_id": "006",
       "source_line_end": 673,
       "source_line_start": 513,
@@ -62,7 +62,7 @@
     {
       "heading": "3. Compilation Coverage",
       "path": "Plans/_shards/planning_ledger_system/007-3.-compilation-coverage.md",
-      "sha256": "d885b8f22dfb0f66a1253afc451852085eef2d76443921dcd3fcdcd11601d91a",
+      "sha256": "995a130c2e05673a691744a8c72646a91c64faa15cb1e8d19f6390443aa3600e",
       "shard_id": "007",
       "source_line_end": 699,
       "source_line_start": 675,
@@ -71,7 +71,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/planning_ledger_system/008-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "0e4bf2cbccd30e769bc500199da62e1ec205a298b280824754e6baa34556fe93",
+      "sha256": "bc515f5114f82cef60962b9997f82ec11236fdd39b3c8c270f9c8d4cf6134be3",
       "shard_id": "008",
       "source_line_end": 758,
       "source_line_start": 701,
@@ -80,7 +80,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/planning_ledger_system/009-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "b97fc67f2810e9bfea21f188f1ccd2718cd092071288fcce14eb075fee227c6c",
+      "sha256": "11ad0f5427c9632a7ff481964031f9d0f5a032dec8cd979131d70ba42a79bded",
       "shard_id": "009",
       "source_line_end": 957,
       "source_line_start": 761,
@@ -89,7 +89,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/planning_ledger_system/010-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "2d23070c115da5818d922295097af92104d0c5c80fd4e8a9f58fbdf30f3d25fd",
+      "sha256": "7311d080367949e641e3506d6eeae213e420eeecdecfcfb6590ee884b249b6e9",
       "shard_id": "010",
       "source_line_end": 1032,
       "source_line_start": 959,
@@ -98,70 +98,70 @@
     {
       "heading": "FABLE Residual Planning Ledger Service Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/planning_ledger_system/011-fable-residual-planning-ledger-service-cleanup-addendum-2026-07-.md",
-      "sha256": "3f5f07c4516e69f048f12b603e8f71e2c857094c14df770d03b33e82b21afc6e",
+      "sha256": "f55572f588fba5be914344ee369493f7a5d66fe0c9ab3eb012909e1304e3481d",
       "shard_id": "011",
-      "source_line_end": 1298,
+      "source_line_end": 1330,
       "source_line_start": 1034,
       "split_rule": "heading-##"
     },
     {
       "heading": "4. Assistant Deep Plan Ledger Profile",
       "path": "Plans/_shards/planning_ledger_system/012-4.-assistant-deep-plan-ledger-profile.md",
-      "sha256": "7c71126338f172777957e4b300bcd6bb7384eb07a423c7f738880c009c6954f6",
+      "sha256": "86477381e9f7f2807465ed2409c5b1b6b4403d8e26849cf6cabf79b04be6a5b5",
       "shard_id": "012",
-      "source_line_end": 1448,
-      "source_line_start": 1300,
+      "source_line_end": 1480,
+      "source_line_start": 1332,
       "split_rule": "heading-##"
     },
     {
       "heading": "Additive Correction v4 \u2014 One Question Registry Per Run (2026-09-03)",
       "path": "Plans/_shards/planning_ledger_system/013-additive-correction-v4-one-question-registry-per-run-2026-09-03.md",
-      "sha256": "846dedf4d72e224def50d52403eb93da1c2aebd40cc59d1652b18a605d4a5743",
+      "sha256": "5de104c8765e7c3d29b36cc84a5616d00be142149d995ec2f7414fe709c9b788",
       "shard_id": "013",
-      "source_line_end": 1467,
-      "source_line_start": 1450,
+      "source_line_end": 1499,
+      "source_line_start": 1482,
       "split_rule": "heading-##"
     },
     {
       "heading": "Working Notebook Boundary Addendum (2026-09-05)",
       "path": "Plans/_shards/planning_ledger_system/014-working-notebook-boundary-addendum-2026-09-05.md",
-      "sha256": "1566328ee8dd3bc8f8fe459c1ab2e9e62ffe4190c6cd0101fc42bbed9f797da5",
+      "sha256": "91a0976b2bf65794fa1e593a776995ef72b51522295d6cb6a26687bc1b18088f",
       "shard_id": "014",
-      "source_line_end": 1503,
-      "source_line_start": 1469,
+      "source_line_end": 1535,
+      "source_line_start": 1501,
       "split_rule": "heading-##"
     },
     {
       "heading": "External Research Landing Boundary Addendum (2026-09-17)",
       "path": "Plans/_shards/planning_ledger_system/015-external-research-landing-boundary-addendum-2026-09-17.md",
-      "sha256": "ad934178a3bb0fbcab63394cc0843d0a8ee47ff4f56842efe38d36791f9772bc",
+      "sha256": "54504fef35cd1debf2895061f4652345bcfad4f74fc97fb4d622e2718af0ed74",
       "shard_id": "015",
-      "source_line_end": 1608,
-      "source_line_start": 1505,
+      "source_line_end": 1640,
+      "source_line_start": 1537,
       "split_rule": "heading-##"
     },
     {
       "heading": "Closure Re-Audit And Anchor-Scoped Evidence Addendum (2026-11-04)",
       "path": "Plans/_shards/planning_ledger_system/016-closure-re-audit-and-anchor-scoped-evidence-addendum-2026-11-04.md",
-      "sha256": "9809bc88ad57c55a609ddd2c867b4eeab1869c6a8797bb4f7a2af0daf66a65b0",
+      "sha256": "ccc8b748ea0f6d735b4cca1c0c2f4dcf8b499932b63411edf5b378e09b3b0322",
       "shard_id": "016",
-      "source_line_end": 1684,
-      "source_line_start": 1610,
+      "source_line_end": 1716,
+      "source_line_start": 1642,
       "split_rule": "heading-##"
     },
     {
       "heading": "Legacy Audit Format Rule And Supplemental Closure Addendum (2026-11-05)",
       "path": "Plans/_shards/planning_ledger_system/017-legacy-audit-format-rule-and-supplemental-closure-addendum-2026-.md",
-      "sha256": "53af98fad7a5024a3941f95a9565f92d1761adbaf00ced6c82dd31d8a1f51ceb",
+      "sha256": "9ec4946aa8869677a57824fbca1356b3fdbd7bd6fd069efc3c5f83bbf4d7d083",
       "shard_id": "017",
-      "source_line_end": 1894,
-      "source_line_start": 1686,
+      "source_line_end": 1926,
+      "source_line_start": 1718,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1894,
+    "line_count": 1926,
     "path": "Plans/Planning_Ledger_System.md",
-    "sha256": "b0eb18414c30824233d747a72f6db6025786219e609bfbe150130eea0e648cba"
+    "sha256": "cf0b53793fc3679c1d0650102112f7dcf2476937297241db94e625ed2433c88a"
   }
 }
