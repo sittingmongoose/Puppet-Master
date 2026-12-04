@@ -69,7 +69,8 @@ CONTRACT_GAPS = [
 
 
 def event_time(w):
-    rows = load("event_time_cases.json")["cases"]
+    document = load("event_time_cases.json")
+    rows = document["cases"]
     count = lambda test: sum(1 for row in rows if test(row))
     n_event = count(lambda r: r["profile"] == "event_record" and r["expect"] == "accept")
     n_storage = count(lambda r: r["profile"] == "storage_utc_z")
@@ -178,6 +179,25 @@ def event_time(w):
                          f"{n_storage_accept} rows return Ok; the test asserts it read exactly {n_storage} rows.",
                          empty, fx)),
     ]
+    generated_ids = [row["id"] for row in document["generated_inputs"]]
+    w["acceptance_items"].append({
+        "item_id": "WN-H-001-I06", "source_acceptance_unit_ids": ["CV-1101-A002"],
+        "action": "Build the generated boundary inputs: a 100,000-level nested-array text, one timestamp with a "
+                  "100,000-digit fraction, and one timestamp input padded by fractional digits to at least 64 MiB. "
+                  "Run each through the event_record profile, then drop every test-owned copy.",
+        "result": "The nested-array text is refused with date_time_syntax exactly as its shallow equivalent is; both "
+                  "timestamp inputs are accepted with exactly the input string returned. The implementation scans "
+                  "without recursion, binary floating point, or a digit ceiling. Cleanup runs after success and "
+                  "after refusal: no temporary buffer, cache entry, or partial timestamp object remains reachable.",
+        "second_look": "The 64 MiB accepted result is byte-identical to its shallow equivalent's result apart from "
+                       "the input's extra fraction digits, and the returned slice aliases the caller's input.",
+        "still_works": "All fixture-row checks keep passing.",
+        "check": check("event_time_generated_input_bounds", target, source,
+                       ["generated inputs: " + ", ".join(generated_ids)],
+                       "The deep text and both timestamp inputs match their generated outcomes byte for byte; recursion depth "
+                       "stays constant, cleanup runs on success and refusal, and the test names every generated input.",
+                       "the base has no event_time implementation; on a recursive or digit-capped copy the large "
+                       "generated inputs fail while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
                                             f"{CRATE}/tests/fixtures/event_time_cases.json"]
     w["request"]["implementation_surfaces"] = [source]
@@ -213,12 +233,18 @@ def event_time(w):
                  "builds only A002, so its gui_related is false. Owner question for CV-253: should A002 drop "
                  "gui_related?",
          "disposition": "owner_question", "severity": "low"},
+        {"finding_id": "F-WN-H-001-envelope-inventory", "kind": "contract_gap", "plan_unit_id": "CV-1101",
+         "text": "The registered envelope validator for envelope-observed_at_utc-offset returns "
+                 "datetime_inventory_invalid at the pinned plan head; the envelope-level check waits for the "
+                 "event-authority answer.",
+         "disposition": "owner_question", "severity": "medium"},
     ]
     return w
 
 
 def exact_json(w):
-    rows = load("exact_json_cases.json")["cases"]
+    document = load("exact_json_cases.json")
+    rows = document["cases"]
     slot_ops = ("token", "slot", "integer", "boolean", "current_json_slot")
     in_i02 = lambda r: r["op"] in ("uint64", "current_json") or "bounds" in r
     in_i03 = lambda r: r["op"] in ("parse", "parse_token", "json_number")
@@ -315,6 +341,28 @@ def exact_json(w):
                         f"All {n03} rows match expect and returns; the test asserts it read exactly {n03} rows.",
                         empty, fx)},
     ]
+    generated_ids = [row["id"] for row in document["generated_inputs"]]
+    w["acceptance_items"].append({
+        "item_id": "WN-H-002-I04", "source_acceptance_unit_ids": ["CV-1100-A001"],
+        "action": "Generate each fixture-described large input: 100,000-level nested arrays and objects, malformed "
+                  "deep inputs, arrays padded to at least 64 MiB, and objects with 100,000 distinct keys. Feed the "
+                  "parse_exact forms through parse_exact and the current forms through current_json, then drop every "
+                  "test-owned copy.",
+        "result": "Each generated input gives the same outcome as its shallow equivalent named in the fixture row; "
+                  "accepted deep and 64 MiB inputs are read without recursion failure, malformed deep inputs are "
+                  "refused, and cleanup runs after success and error. Each 100,000-distinct-key object completes "
+                  "within 10 seconds.",
+        "second_look": "The implementation uses an explicit work stack and hash-based key lookup rather than "
+                       "recursive descent or quadratic key comparison; the test records wall time for each wide "
+                       "object and fails above 10 seconds.",
+        "still_works": "All small fixture rows keep passing.",
+        "check": check("exact_json_generated_input_bounds", target, source,
+                       ["generated inputs: " + ", ".join(generated_ids)],
+                       "Every generated input matches its fixture outcome; deep accepted results equal shallow "
+                       "equivalents, cleanup runs on success and error, and each 100,000-key object finishes within "
+                       "10 seconds.",
+                       "the base has no exact_json implementation; on a recursive or linear-key copy the generated "
+                       "inputs fail while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
                                             f"{CRATE}/tests/fixtures/exact_json_cases.json"]
     w["request"]["implementation_surfaces"] = [source]
@@ -340,16 +388,18 @@ def exact_json(w):
                          "json_utf8", "json_nonfinite", "duplicate_key", "unicode_scalar", "json_number_token"]
     w["findings"] = [
         {"finding_id": "F-WN-H-002-scope", "kind": "split_or_merge", "plan_unit_id": "CV-1100",
-         "text": "CV-1100's JCS route qualification and digest recipes are left over; they need CV-339/SP-236 "
-                 "canonical bytes and belong to a later hashing WorkNode.",
-         "disposition": "resolved", "severity": "low"},
+         "text": "Left for a later WorkNode: CV-1100-A002's other domains, together with CV-1100's JCS route "
+                 "qualification and digest recipes; the digest clauses need CV-339/SP-236 canonical bytes.",
+         "disposition": "build_time", "severity": "low"},
     ]
+    w["unit_parts"][0]["coverage"] = "part"
     return w
 
 
 def backoff(w):
-    rows = load("backoff_started_payload_cases.json")["cases"]
-    i01 = [r["id"] for r in rows if r["id"] == "plan-positive" or r["id"].startswith("plan-missing_")]
+    document = load("backoff_started_payload_cases.json")
+    rows = document["cases"]
+    i01 = [r["id"] for r in rows if r["id"] in ("plan-positive", "authored-distinct-readback") or r["id"].startswith("plan-missing_")]
     i03 = [r["id"] for r in rows if r["id"].startswith(("authored-ts-", "authored-until-"))
            or r["id"] in ("plan-F7-shape-LF-ts", "plan-F10-shape-valid-clock-backoff-before-observation")]
     i02 = [r["id"] for r in rows if r["id"] not in i01 and r["id"] not in i03]
@@ -418,9 +468,8 @@ def backoff(w):
          "action": "Parse the timestamp rows: ts with a trailing LF, an offset, a lowercase z or t, February 30 or a "
                    "leap second; backoff_until_utc with a lowercase t, a leap second, earlier than ts, later by a "
                    "22nd fraction digit, equal with different trailing zeros, or on the next day.",
-         "result": "ts and backoff_until_utc must pass event_time::date_time under StorageUtcZ and have no second "
-                   "60; backoff_until_utc also needs an uppercase T and must not be before ts. A lowercase t in ts "
-                   "is accepted.",
+         "result": "ts and backoff_until_utc must pass event_time::date_time under StorageUtcZ, have no second "
+                   "60, and use an uppercase T before comparison; backoff_until_utc must be after ts. A lowercase t in either field is refused.",
          "second_look": "The comparison is exact: date and time fields, then the fraction as a decimal with trailing "
                         "zeros ignored. .1000000000000000000001Z then .1000000000000000000002Z is accepted, the "
                         "reverse is refused, and .5Z equals .500Z in both orders.",
@@ -430,6 +479,24 @@ def backoff(w):
                         "Every listed row matches expect and, when refused, field() equals its defect_field; the "
                         f"test asserts it read exactly {len(i03)} rows.", empty, fx)},
     ]
+    generated_ids = [row["id"] for row in document["generated_inputs"]]
+    w["acceptance_items"].append({
+        "item_id": "WN-H-003-I04", "source_acceptance_unit_ids": ["CV-512-A001"],
+        "action": "Generate the fixture-described large payload inputs: a valid payload padded with JSON whitespace "
+                  "to at least 64 MiB, a payload carrying an unknown 100,000-level nested value, and an unknown "
+                  "100,000-distinct-key object. Feed each to parse and drop every test-owned copy.",
+        "result": "The 64 MiB padded valid payload is accepted with the same values as its shallow equivalent; the "
+                  "deep and wide unknown values are refused with field() naming the unknown field. Cleanup runs "
+                  "after success and error, and the wide input finishes within 10 seconds.",
+        "second_look": "The parser does not recurse or retain a partial payload after refusal; the padded accepted "
+                       "payload exercises the full input length rather than truncating whitespace.",
+        "still_works": "All payload fixture rows keep passing.",
+        "check": check("backoff_started_generated_input_bounds", target, source,
+                       ["generated inputs: " + ", ".join(generated_ids)],
+                       "Every generated input matches its fixture outcome and defect field; cleanup runs on success "
+                       "and error, and the 100,000-key input finishes within 10 seconds.",
+                       "the base has no payload parser; on a recursive or truncating copy the generated inputs fail "
+                       "while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{folder}/failure_class.rs", f"{CRATE}/tests/{target}.rs",
                                             f"{CRATE}/tests/fixtures/backoff_started_payload_cases.json"]
     w["request"]["implementation_surfaces"] = [source, f"{folder}/failure_class.rs"]
@@ -450,8 +517,7 @@ def backoff(w):
                   "source refs, fences, transport, identity, retry budget) stay with the EP-222 adapter WorkNode.",
          "source_ref": "Plans/executor_event_contract_fixtures.json run.node_backoff_started cases"},
         {"key": "reading:backoff-clock-uppercase-t", "kind": "reading",
-         "value": "backoff_until_utc is a backoff clock observation, so it needs an uppercase T before comparison; "
-                  "ts is an ordinary timestamp and admits a lowercase t.",
+         "value": "ts and backoff_until_utc are backoff clock observations in this family comparison, so both need an uppercase T before comparison.",
          "source_ref": "CV-512 timestamp paragraph; scripts/pm_executor_event_semantics.py instant(backoff=True)"},
     ]
     w["exact_tokens"] = ["run.node_backoff_started", "1.0.0", "provider_transient", "structured_output_invalid",
@@ -464,7 +530,12 @@ def backoff(w):
                  "schema; the later source join refuses a value no Storage sequence can hold. Owner question for "
                  "CV-512: should the payload schema carry maximum 18446744073709551615?",
          "disposition": "owner_question", "severity": "low"},
+        {"finding_id": "F-WN-H-003-boundary-scope", "kind": "split_or_merge", "plan_unit_id": "CV-512",
+         "text": "Left for a later WorkNode: CV-512-A001's identity, source-reading and publication fences; they "
+                 "need Executor records and adapters outside this payload boundary.",
+         "disposition": "build_time", "severity": "low"},
     ]
+    w["unit_parts"][1]["coverage"] = "part"
     return w
 
 
@@ -487,6 +558,8 @@ def main():
              "account": "claude_jmtashjian", "round": 3, "verdict": None},
             {"stage": "candidate_review", "run_id": "vm.worknode-lead--review-20261204001951-fd7c",
              "model": "muse-wonder-full-1.0-high", "account": "muse", "round": 3, "verdict": "pass 0/0/0"},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-1",
+             "model": "swe-2-1-medium", "account": "devin", "round": 4, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")

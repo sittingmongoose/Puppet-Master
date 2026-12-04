@@ -104,6 +104,13 @@ def event_time(root: Path) -> dict[str, Any]:
         values.setdefault(f"{day}T23:58:60Z", f"leap-minute-before-{day}")
     for day in NOT_LEAP_DAYS:
         values.setdefault(f"{day}T23:59:60Z", f"not-leap-{day}")
+    long_fraction = "2026-01-01T00:00:00." + "1234567890" * 10 + "Z"
+    for value, origin in (
+            ("2016-12-31T20:29:60-03:30", "review-negative-offset-leap-valid"),
+            ("2016-12-31T21:29:60-03:30", "review-negative-offset-leap-invalid"),
+            (long_fraction, "review-fraction-100-digits"),
+            ("2026-13-01T00:00:00Z\n", "review-month13-trailing-lf")):
+        values.setdefault(value, origin)
     cases = []
     for value, origin in values.items():
         for profile in PROFILES:
@@ -134,6 +141,14 @@ def event_time(root: Path) -> dict[str, Any]:
                           "date_time_offset_minute", "date_time_leap_second", "date_time_utc_z",
                           "date_time_legacy_fraction"],
         "guide": EVENT_TIME_GUIDE, "case_count": len(cases), "cases": cases, "excluded": excluded,
+        "generated_inputs": [
+            {"id": "timestamp-deep-text-100000", "kind": "nested_array_text", "depth": 100000,
+             "expect": "date_time_syntax", "cleanup": "error"},
+            {"id": "timestamp-fraction-100000", "kind": "timestamp_fraction", "fraction_digits": 100000,
+             "expect": "accept", "cleanup": "success"},
+            {"id": "timestamp-fraction-64mib", "kind": "timestamp_fraction", "min_bytes": 67108864,
+             "expect": "accept", "cleanup": "success"},
+        ],
     }
 
 
@@ -288,7 +303,7 @@ def exact_json(root: Path) -> dict[str, Any]:
         if op == "parse_token" and expect == "accept":
             row["output"] = case["output"]
         cases.append(row)
-    from pm_event_numbers import Refusal, loads_exact
+    from pm_event_numbers import Refusal, JsonNumber, current_integer, loads_current_json, loads_exact
     for position, raw_hex in enumerate(PARSE_PRECEDENCE):
         row = {"id": f"precedence-{position:02d}", "op": "parse", "raw_hex": raw_hex}
         try:
@@ -297,6 +312,149 @@ def exact_json(root: Path) -> dict[str, Any]:
         except Refusal as error:
             row["expect"] = error.reason
         cases.append(row)
+
+    def add_parse(case_id: str, text: str, intended: str, note: str | None = None):
+        raw_hex = text.encode("utf-8").hex()
+        row = {"id": case_id, "op": "parse", "raw_hex": raw_hex}
+        try:
+            returned = loads_exact(bytes.fromhex(raw_hex))
+            actual = "accept"
+            row["returns"] = neutral_tree(returned)
+        except Refusal as error:
+            actual = error.reason
+        if actual != intended:
+            raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row["expect"] = actual
+        if note:
+            row["note"] = note
+        cases.append(row)
+
+    def expected_current_tree(raw: str, kinds: dict[tuple, str]):
+        def walk(value, at=()):
+            if type(value) is JsonNumber:
+                if value.integer:
+                    current_integer(value)
+                    return {"int": value.token}
+                return {"dec": value.token, "kind": kinds.get(at, "float")}
+            if type(value) is list:
+                return {"arr": [walk(item, at + (position,)) for position, item in enumerate(value)]}
+            if type(value) is dict:
+                return {"obj": [[key, walk(item, at + (key,))] for key, item in value.items()]}
+            return neutral(value)
+        return walk(loads_exact(raw))
+
+    def kind_map(numeric_kinds):
+        return {tuple(path): kind for path, kind in (numeric_kinds or [])}
+
+    def add_current(case_id: str, raw: str, intended: str, numeric_kinds=None, note: str | None = None,
+                    reference_judges: bool = True):
+        row = {"id": case_id, "op": "current_json", "raw": raw}
+        if numeric_kinds:
+            row["numeric_kinds"] = numeric_kinds
+        if intended == "accept":
+            row["returns"] = expected_current_tree(raw, kind_map(numeric_kinds))
+            actual = "accept"
+            if reference_judges:
+                try:
+                    loads_current_json(raw, numeric_kinds=kind_map(numeric_kinds))
+                except (Refusal, ValueError) as error:
+                    raise SystemExit(f"{case_id}: reference refuses accepted row: {error}")
+        else:
+            try:
+                loads_current_json(raw, numeric_kinds=kind_map(numeric_kinds))
+                actual = "accept"
+            except Refusal as error:
+                actual = error.reason
+            if actual != intended:
+                raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row["expect"] = intended
+        if note:
+            row["note"] = note
+        cases.append(row)
+
+    def add_slot(case_id: str, raw: str, path: list, intended: str):
+        row = {"id": case_id, "op": "current_json_slot", "raw": raw, "path": path}
+        try:
+            tree = loads_current_json(raw)
+            value = tree
+            for step in path:
+                value = value[step]
+            returned = current_integer(value)
+            actual = "accept"
+            row["returns"] = {"int": str(returned)}
+        except Refusal as error:
+            actual = error.reason
+        if actual != intended:
+            raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row["expect"] = actual
+        cases.append(row)
+
+    def add_token(case_id: str, raw: str, bounds: dict[str, str], intended: str):
+        numeric_bounds = {key: int(value) for key, value in bounds.items()}
+        row = {"id": case_id, "op": "token", "raw": raw, "bounds": bounds}
+        try:
+            returned = current_integer_token(raw, **numeric_bounds)
+            actual = "accept"
+            row["returns"] = {"int": str(returned)}
+        except Refusal as error:
+            actual = error.reason
+        if actual != intended:
+            raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row["expect"] = actual
+        cases.append(row)
+
+    from pm_event_numbers import current_integer_token
+    ordered = '{"z":0,"a":1}'
+    add_parse("parse-order-z-a", ordered, "accept")
+    add_parse("parse-duplicate-escaped-a", r'{"a":1,"\u0061":2}', "duplicate_key")
+    add_parse("parse-surrogate-not-replacement", r'{"\ud800":1,"\ufffd":2}', "unicode_scalar")
+    nan_ff = {"id": "parse-precedence-nan-then-ff", "op": "parse", "raw_hex": "4e614eff"}
+    try:
+        loads_exact(bytes.fromhex(nan_ff["raw_hex"]))
+        raise SystemExit("parse-precedence-nan-then-ff: reference accepts")
+    except Refusal as error:
+        if error.reason != "json_utf8":
+            raise SystemExit(f"parse-precedence-nan-then-ff: reference gives {error.reason}")
+        nan_ff["expect"] = error.reason
+    cases.append(nan_ff)
+    add_current("current-order-z-a", ordered, "accept")
+    add_current("current-nonfinite-before-minus-zero", "[-0,NaN]", "json_nonfinite")
+    declarations = [[["x"], "float"], [["x"], "decimal"]]
+    add_current("current-kind-float-then-decimal", '{"x":1.0}', "accept", declarations)
+    add_current("current-kind-decimal-then-float", '{"x":1.0}', "accept", list(reversed(declarations)))
+    huge_exponent = "1e1000000000000000000"
+    add_current("current-lexical-huge-exponent", huge_exponent, "accept", reference_judges=False,
+                note="The reference carrier raises decimal.InvalidOperation for this valid token, so the expected "
+                     "result comes from the lexical contract: the non-integer token is preserved exactly and its "
+                     "undeclared kind is float.")
+    add_slot("current-slot-null", '{"n":null}', ["n"], "integer_type")
+    add_slot("current-slot-array", '{"n":[]}', ["n"], "integer_type")
+    add_slot("current-slot-object", '{"n":{}}', ["n"], "integer_type")
+    negative_bounds = {"minimum": "-10", "maximum": "-2"}
+    add_token("token-negative-minimum-equal", "-10", negative_bounds, "accept")
+    add_token("token-negative-maximum-equal", "-2", negative_bounds, "accept")
+    add_token("token-negative-below-minimum", "-11", negative_bounds, "integer_range")
+    add_token("token-negative-above-maximum", "-1", negative_bounds, "integer_range")
+    generated_inputs = [
+        {"id": "parse-deep-array-100000", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
+         "leaf": "0", "expect": "accept", "cleanup": "success"},
+        {"id": "parse-deep-object-100000", "surface": "parse_exact", "kind": "nested_object", "depth": 100000,
+         "key": "k", "leaf": "0", "expect": "accept", "cleanup": "success"},
+        {"id": "parse-deep-array-100000-trailing", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
+         "leaf": "0", "trailing": " x", "expect": "json_syntax", "cleanup": "error"},
+        {"id": "parse-deep-array-100000-unclosed", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
+         "leaf": "0", "omit_closers": 1, "expect": "json_syntax", "cleanup": "error"},
+        {"id": "parse-large-array-64mib", "surface": "parse_exact", "kind": "zero_array", "min_bytes": 67108864,
+         "expect": "accept", "cleanup": "success"},
+        {"id": "parse-wide-object-100000", "surface": "parse_exact", "kind": "wide_object", "keys": 100000,
+         "expect": "accept", "max_seconds": 10, "cleanup": "success"},
+        {"id": "current-deep-array-100000", "surface": "current_json", "kind": "nested_array", "depth": 100000,
+         "leaf": "0", "expect": "accept", "cleanup": "success"},
+        {"id": "current-large-array-64mib", "surface": "current_json", "kind": "zero_array", "min_bytes": 67108864,
+         "expect": "accept", "cleanup": "success"},
+        {"id": "current-wide-object-100000", "surface": "current_json", "kind": "wide_object", "keys": 100000,
+         "expect": "accept", "max_seconds": 10, "cleanup": "success"},
+    ]
     return {
         "fixture_id": "pm.bootstrap.fixture.exact_json", "fixture_version": FIXTURE_VERSION,
         "plan_head": plan_head(root),
@@ -309,6 +467,7 @@ def exact_json(root: Path) -> dict[str, Any]:
                         "dec": "non-integer number token exactly as written, with its kind (float unless declared at that path)",
                         "arr": "array in order", "obj": "object as [key, value] pairs in input order"},
         "case_count": len(cases), "cases": cases, "excluded": excluded,
+        "generated_inputs": generated_inputs,
     }
 
 
@@ -325,9 +484,18 @@ def backoff_payload(root: Path) -> dict[str, Any]:
             payload = loads_current_json(raw)
             semantics.schema_validate(BACKOFF_SCHEMA, payload)
             semantics.admit_integer_slots(BACKOFF_SCHEMA, payload)
-            observed = semantics.instant(payload["ts"])
+            observed = semantics.instant(payload["ts"], backoff=True)
             until = semantics.instant(payload["backoff_until_utc"], backoff=True)
         except (Refusal, ValueError, KeyError, TypeError):
+            return "reject"
+        for identifier in (payload["project_id"], payload["run_id"], payload["node_id"], payload["attempt_id"]):
+            if len(identifier) > 256 or any(character.isspace() for character in identifier) or identifier.startswith("/"):
+                return "reject"
+        if payload["failure_class"] in ("graph_integrity", "verification_failed", "reviewer_findings", "quota_exceeded"):
+            return "reject"
+        if payload["failure_class"] in ("structured_output_invalid", "auth_expired"):
+            return "reject"
+        if payload["retry_count"] == 0:
             return "reject"
         return "reject" if until < observed else "accept"
 
@@ -363,23 +531,27 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "empty-attempt-id": ({"attempt_id": ""}, "attempt_id"),
         "attempt-id-number": ({"attempt_id": 7}, "attempt_id"),
         "retry-count-negative": ({"retry_count": -1}, "retry_count"),
-        "retry-count-zero": ({"retry_count": 0}, None),
+        "retry-count-zero": ({"retry_count": 0}, "retry_count"),
         "sequence-zero": ({"event_sequence": 0}, None),
         "sequence-uint64-max": ({"event_sequence": 18446744073709551615}, None),
         "sequence-beyond-uint64": ({"event_sequence": 18446744073709551616}, None),
         "replan-generation-negative": ({"replan_generation": -1}, "replan_generation"),
         "failure-class-uppercase": ({"failure_class": "PROVIDER_TRANSIENT"}, "failure_class"),
         "failure-class-storage-io": ({"failure_class": "storage_io"}, None),
-        "failure-class-graph-integrity": ({"failure_class": "graph_integrity"}, None),
+        "failure-class-graph-integrity": ({"failure_class": "graph_integrity"}, "failure_class"),
         "ts-offset": ({"ts": "2026-11-04T12:00:00+00:00"}, "ts"),
         "ts-lowercase-z": ({"ts": "2026-11-04T12:00:00z"}, "ts"),
-        "ts-lowercase-t": ({"ts": "2026-11-04t12:00:00Z"}, None),
+        "ts-lowercase-t": ({"ts": "2026-11-04t12:00:00Z"}, "ts"),
         "ts-leap-second": ({"ts": "2016-12-31T23:59:60Z", "backoff_until_utc": "2017-01-01T00:00:00Z"}, "ts"),
         "ts-feb-30": ({"ts": "2026-02-30T12:00:00Z"}, "ts"),
         "until-lowercase-t": ({"backoff_until_utc": "2026-11-04t12:00:01Z"}, "backoff_until_utc"),
         "until-leap-second": ({"ts": "2016-12-31T23:59:59Z", "backoff_until_utc": "2016-12-31T23:59:60Z"},
                               "backoff_until_utc"),
         "until-later": ({"backoff_until_utc": "2026-11-04T12:00:04Z"}, None),
+        "until-unequal-width-later": ({"ts": "2026-11-04T12:00:00.11Z",
+                                       "backoff_until_utc": "2026-11-04T12:00:00.9Z"}, None),
+        "until-unequal-width-earlier": ({"ts": "2026-11-04T12:00:00.9Z",
+                                         "backoff_until_utc": "2026-11-04T12:00:00.11Z"}, "backoff_until_utc"),
         "until-fraction-later": ({"ts": "2026-11-04T12:00:00.1000000000000000000001Z",
                                   "backoff_until_utc": "2026-11-04T12:00:00.1000000000000000000002Z"}, None),
         "until-fraction-earlier": ({"ts": "2026-11-04T12:00:00.1000000000000000000002Z",
@@ -390,11 +562,18 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "until-trailing-zero-equal-reversed": ({"ts": "2026-11-04T12:00:00.500Z",
                                                 "backoff_until_utc": "2026-11-04T12:00:00.5Z"}, None),
         "until-next-day": ({"ts": "2026-12-31T23:59:59.9Z", "backoff_until_utc": "2027-01-01T00:00:00Z"}, None),
+        "distinct-readback": ({"project_id": "project-distinct", "run_id": "run-distinct", "node_id": "node-distinct",
+                                 "attempt_id": "attempt-distinct", "event_sequence": 7, "retry_count": 2,
+                                 "replan_generation": 3,
+                                 "ts": "2026-11-04T12:00:01Z", "backoff_until_utc": "2026-11-04T12:00:02Z"}, None),
+        "run-id-local-absolute-path": ({"run_id": "/tmp/example-run"}, "run_id"),
+        "node-id-whitespace": ({"node_id": "node 1"}, "node_id"),
+        "attempt-id-overlong": ({"attempt_id": "a" * 257}, "attempt_id"),
         "sequence-negative": ({"event_sequence": -1}, "event_sequence"),
     }
     for failure_class in ("structured_output_invalid", "verification_failed", "reviewer_findings", "auth_expired",
                           "quota_exceeded", "rate_limited"):
-        authored["failure-class-" + failure_class.replace("_", "-")] = ({"failure_class": failure_class}, None)
+        authored["failure-class-" + failure_class.replace("_", "-")] = ({"failure_class": failure_class}, "failure_class")
     for name, (changes, field) in authored.items():
         raw = raw_with(changes)
         row = {"id": "authored-" + name, "raw": raw, "expect": reference(raw), "origin": "authored_reference"}
@@ -429,6 +608,14 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                                   "scripts/pm_executor_event_semantics.py", "scripts/pm_event_numbers.py",
                                   "scripts/pm_event_datetime.py"]),
         "case_count": len(cases), "cases": cases,
+        "generated_inputs": [
+            {"id": "payload-deep-unknown-100000", "kind": "payload_nested_unknown", "depth": 100000,
+             "expect": "reject", "defect_field": "nested", "cleanup": "error"},
+            {"id": "payload-large-64mib", "kind": "payload_padded", "min_bytes": 67108864,
+             "expect": "accept", "cleanup": "success"},
+            {"id": "payload-wide-unknown-100000", "kind": "payload_wide_unknown", "keys": 100000,
+             "expect": "reject", "defect_field": "nested", "max_seconds": 10, "cleanup": "error"},
+        ],
     }
 
 
