@@ -3859,7 +3859,7 @@ class BatchCheckTests(BatchFixture):
         self.put(land.CLOSURE_REGISTRY, registry)
         self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": fixture["pnc_source_hashes"]}) + "\n")
         run = fixture["current_run"]
-        self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
+        self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run, "run_path": f"Plans/.plan_migration/{run}"}) + "\n")
         self.put(f"Plans/.plan_migration/{run}/inventory.json",
                  json.dumps({"docs": [{"path": path} for path in fixture["inventory_docs"]]}) + "\n")
         self.base = self.commit("archived batch-start state")
@@ -4229,7 +4229,7 @@ class BatchClassRuleTests(BatchFixture):
         run = "run-fixture"
         if checker:
             self.commit_marked_checker()
-        self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
+        self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run, "run_path": f"Plans/.plan_migration/{run}"}) + "\n")
         self.put(f"Plans/.plan_migration/{run}/inventory.json", json.dumps({"docs": [{"path": "Plans/A.md"}]}) + "\n")
         predecessor = self.commit("snapshot predecessor")
         self.set_main(predecessor)
@@ -4339,6 +4339,22 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn("TRIGGER batch_rows_differ", out)
         self.assertIn(new_key, out)
         self.assertIn(exact_key, out)
+
+    def test_snapshot_lag_rows_knock_out_under_a_pointer_whose_run_path_disagrees_with_its_run_id(self):
+        evidence, _old_key, new_key, exact_key = self.snapshot_case()
+        self.assertTrue(evidence.snapshot_key_excused(new_key))
+        self.assertTrue(evidence.snapshot_key_excused(exact_key))
+        run = "run-fixture"
+        for run_path in ("Plans/.plan_migration/run-other", None):
+            pointer = {"run_id": run} if run_path is None else {"run_id": run, "run_path": run_path}
+            self.put(land.CURRENT_RUN_POINTER, json.dumps(pointer) + "\n")
+            self.put("Plans/A.md", f"member edit {run_path}\n")
+            member = self.commit(f"inconsistent pointer {run_path}")
+            moved = land.BatchEvidence(self.shared, member, evidence.batch_start, evidence.own,
+                                       evidence.exports, evidence.previous_exports)
+            self.assertIsNone(moved.current_run_id(), run_path)
+            self.assertFalse(moved.snapshot_key_excused(new_key), run_path)
+            self.assertFalse(moved.snapshot_key_excused(exact_key), run_path)
 
     def test_snapshot_lag_rows_knock_out_for_a_different_run_than_current_run_json(self):
         (code, out), _old_key, new_key, exact_key = self.run_snapshot_batch_check(
@@ -5644,7 +5660,7 @@ class BatchVerifyTests(unittest.TestCase):
 
     def test_verify_batch_start_prints_excused_snapshot_lag_and_blocks_third_kind(self):
         run = "run-verify"
-        self.put(self.shared, land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
+        self.put(self.shared, land.CURRENT_RUN_POINTER, json.dumps({"run_id": run, "run_path": f"Plans/.plan_migration/{run}"}) + "\n")
         self.put(self.shared, f"Plans/.plan_migration/{run}/inventory.json",
                  json.dumps({"docs": [{"path": "Plans/A.md"}]}) + "\n")
         self.git(self.shared, "add", "-A")

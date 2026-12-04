@@ -574,16 +574,30 @@ def snapshot_run_prefixes_from(run_dir: str) -> tuple[str, ...]:
     } if prefix)
 
 
-def committed_snapshot_run_dir(root: Path, commit: str = "HEAD") -> str:
+def committed_snapshot_pointer(root: Path, commit: str = "HEAD") -> tuple[str, str | None]:
     shown = subprocess.run(["git", "show", f"{commit}:{CURRENT_RUN_POINTER}"], cwd=root, capture_output=True)
     if shown.returncode != 0:
-        return ""
+        return "", None
     try:
         doc = json.loads(shown.stdout)
     except ValueError:
-        return ""
-    run_path = doc.get("run_path") if isinstance(doc, dict) else None
-    return run_path if isinstance(run_path, str) and run_path else ""
+        return "", f"{CURRENT_RUN_POINTER} at {commit[:12]} is not JSON"
+    if not isinstance(doc, dict):
+        return "", f"{CURRENT_RUN_POINTER} at {commit[:12]} is not a JSON object"
+    run_id = doc.get("run_id")
+    if not isinstance(run_id, str) or not run_id or "/" in run_id or run_id in {".", ".."}:
+        return "", f"{CURRENT_RUN_POINTER} at {commit[:12]} names no usable run_id ({run_id!r})"
+    canonical = f"Plans/.plan_migration/{run_id}"
+    run_path = doc.get("run_path")
+    if not isinstance(run_path, str) or run_path.rstrip("/") != canonical:
+        return run_id, (f"{CURRENT_RUN_POINTER} at {commit[:12]} names run_id {run_id} but run_path {run_path!r}, "
+                        f"not {canonical}")
+    return run_id, None
+
+
+def committed_snapshot_run_dir(root: Path, commit: str = "HEAD") -> str:
+    run_id, _problem = committed_snapshot_pointer(root, commit)
+    return f"Plans/.plan_migration/{run_id}" if run_id else ""
 
 
 def resolved_snapshot_run_dir(root: Path, run_dir: str | None) -> str:
@@ -1525,6 +1539,14 @@ def apply_pm7_inventory(code: int, message: str | None, json_mode: bool) -> int:
         return code
     print(message, file=sys.stderr if json_mode else sys.stdout)
     return 2
+
+
+def snapshot_pointer_refusal(problem: str | None, plan_migration_touched: list[str]) -> str | None:
+    if not problem or not plan_migration_touched:
+        return None
+    return (f"pm-landing-check: {problem}. This landing touches {', '.join(plan_migration_touched[:5])}, so the "
+            "snapshot backstop cannot tell which run is current: rewrite the pointer with snapshot-current so its "
+            "run_path is Plans/.plan_migration/<run_id>, then rerun the check.")
 
 
 def split_touched(paths: list[str]) -> tuple[list[str], list[str]]:
@@ -2614,6 +2636,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     checked_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
                                     text=True).stdout.strip()
     snapshot_run_dir = committed_snapshot_run_dir(root, checked_commit) if checked_commit else ""
+    snapshot_pointer_problem = committed_snapshot_pointer(root, checked_commit)[1] if checked_commit else None
 
     # In compare mode the baseline and the branch paths are read before the checks run: they take
     # about ten minutes, and a missing baseline or an unknown base should say so at once.
@@ -3000,6 +3023,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     totals = subcheck_totals(counts, listed, did_not_finish)
 
     inventory_message = pm7_inventory_stale(touched, root)
+    pointer_message = snapshot_pointer_refusal(snapshot_pointer_problem, plan_migration_touched)
     if args.row_report:
         write_row_report(Path(args.row_report).resolve(), root, args.base, touched, all_items, counts, listed,
                          did_not_finish, partial, paired, known, require_final_edition, known_nonstale,
@@ -3256,8 +3280,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                   "reports by the same rules before pushing main.")
 
     return apply_pm7_inventory(
-        exit_code(reported, grown, subcheck_growth, blocking, infrastructure),
-        inventory_message, args.json)
+        apply_pm7_inventory(exit_code(reported, grown, subcheck_growth, blocking, infrastructure),
+                            inventory_message, args.json),
+        pointer_message, args.json)
 
 
 def untracked_check_inputs(root: Path) -> list[str]:
