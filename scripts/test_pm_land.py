@@ -5225,6 +5225,39 @@ class BatchVerifyTests(unittest.TestCase):
             with self.assertRaisesRegex(land.Refusal, "must include reports/landing-checks/baseline.json"):
                 land.require_batch_close(self.shared, member1, head)
 
+    def plans_history(self):
+        self.put(self.shared, "Plans/A.md", "member one edits a plan\n")
+        self.git(self.shared, "add", "-A")
+        self.git(self.shared, "commit", "-qm", "member 1 edits a plan")
+        member1 = land.revision(self.shared, "HEAD")
+        self.git(self.shared, "push", "origin", f"{member1}:{land.MAIN_REF}")
+        self.git(self.shared, "reset", "--keep", self.base)
+        return member1
+
+    def test_a_baseline_only_close_of_a_batch_that_changed_plans_is_refused(self):
+        member1 = self.plans_history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        head = self.follow_up(member1, ("reports/landing-checks/baseline.json",))
+        self.assertEqual(land.changed_paths(self.shared, member1, head), {"reports/landing-checks/baseline.json"})
+        with patch.object(land, "LOCK_DIR", self.lock):
+            with self.assertRaisesRegex(land.Refusal, "a batch that changed Plans/ closes with snapshot-current"):
+                land.require_batch_close(self.shared, member1, head)
+
+    def test_a_close_of_a_batch_that_changed_plans_is_accepted_with_snapshot_current(self):
+        member1 = self.plans_history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        head = self.follow_up(member1, (land.CURRENT_RUN_POINTER, "Plans/.plan_migration/run-2/inventory.json",
+                                        "reports/landing-checks/baseline.json"))
+        with patch.object(land, "LOCK_DIR", self.lock):
+            self.assertEqual(land.require_batch_close(self.shared, member1, head), self.base)
+
+    def test_a_baseline_only_close_of_a_batch_without_plans_is_still_accepted(self):
+        member1, _head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        head = self.follow_up(member1, ("reports/landing-checks/baseline.json",))
+        with patch.object(land, "LOCK_DIR", self.lock):
+            self.assertEqual(land.require_batch_close(self.shared, member1, head), self.base)
+
     def test_a_holder_cleared_during_the_witness_refuses_the_close(self):
         """R8-N3: the witness runs for a while; the close must be bound to the holder it read."""
         member1, _head = self.history()
