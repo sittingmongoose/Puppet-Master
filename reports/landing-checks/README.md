@@ -1192,9 +1192,10 @@ Snapshot-lag rows (`historical_successor_terminal_current_snapshot_invalid` and
 the row names the current run at the member commit and the member changed a snapshot-covered
 `Plans/` path. Both kinds read the bound `validate-plan-migration` export (the predecessor's bound
 export for a row gone since the predecessor): the historical-successor row must appear there
-exactly once with that terminal run, and an exact-mismatch row must appear there exactly once as
-that failure, or exactly once as a kind in that historical-successor row's
-`terminal_failure_errors` for that terminal run, the bound export being the historical run's
+exactly once with that terminal run, and an exact-mismatch row must appear there at most once as
+that failure and at most once as a kind in a historical-successor row's
+`terminal_failure_errors` for that terminal run, and at least once in one of those two forms
+(once in each form also counts), the bound export being the historical run's
 validation, in which the current run's exact failures are listed by kind; a receipt without that
 bound export gets no snapshot-lag excuse for either kind. They are safe to excuse inside a batch
 because the batch closes with `snapshot-current`: on any landing that touches a
