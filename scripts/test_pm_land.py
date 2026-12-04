@@ -4924,6 +4924,91 @@ class BatchClassRuleTests(BatchFixture):
                 self.assertNotIn(f"excused by the reopened closure-row rule: {new_key}", out)
                 self.assertIsNotNone(refusal)
 
+    def concepts_receipt(self, name, head, concepts_base, drift=None):
+        report = self.report_file(f"{name}.concepts.json", "{}")
+        record = {"schema": 2, "host": "nas1", "kind": land.CONCEPTS_ONLY, "head": head, "base": self.base,
+                  "exit_code": 0, "report": str(report), "report_sha256": land.file_hash(report),
+                  "concepts_base": concepts_base, "shard_exit_code": 0}
+        if drift is not None:
+            record["drift_standing"] = drift
+        path = self.reports / f"{name}.record.json"
+        land.write_json(path, record)
+        return path
+
+    def test_concepts_only_members_check_every_holder_marker_before_either_judgment(self):
+        self.put("Concepts/a.html", "a\n")
+        member1 = self.commit("concepts member 1")
+        self.put("Concepts/b.html", "b\n")
+        member2 = self.commit("concepts member 2")
+        self.set_main(member2)
+        self.put("Concepts/c.html", "c\n")
+        member3 = self.commit("concepts member 3")
+        first = self.concepts_receipt("concepts-1", member1, self.base, drift=False)
+        second = self.concepts_receipt("concepts-2", member2, member1, drift=False)
+        third = self.concepts_receipt("concepts-3", member3, member2)
+        cases = (
+            ("agreeing markers", "", False, None),
+            ("marker on an unapproved older row", " drift-standing", False, "disagree about drift-standing"),
+            ("non-Boolean older receipt", "", "not-a-bool", "not a JSON Boolean"),
+        )
+        for name, marker, first_flag, refusal in cases:
+            with self.subTest(name=name):
+                record = json.loads(first.read_text(encoding="utf-8"))
+                record["drift_standing"] = first_flag
+                land.write_json(first, record)
+                self.holder(start=self.base, rows=[f"fix/a {member1} {first}{marker}", f"fix/b {member2} {second}"])
+                judged = []
+                with patch.object(land, "require_concepts_batch", side_effect=lambda *args: judged.append(args)):
+                    code, out = self.batch_check("--receipt", third, "--repo", self.shared, "--lock-dir", self.lock)
+                    rows, malformed = land.batch_rows(land.holder_verdict(self.lock)["fields"])
+                    self.assertEqual(malformed, [])
+                    verified = None
+                    try:
+                        land.require_batch_judgment(self.shared, self.base, member3, member2,
+                                                    json.loads(third.read_text(encoding="utf-8")), rows, 3,
+                                                    receipt_folder=third.parent)
+                    except land.Refusal as exc:
+                        verified = str(exc)
+                if refusal is None:
+                    self.assertEqual(code, 0, out + self.stderr)
+                    self.assertIsNone(verified)
+                    self.assertEqual(len(judged), 2)
+                else:
+                    self.assertEqual(code, 3, out + self.stderr)
+                    self.assertIn(refusal, self.stderr)
+                    self.assertIn("repair the holder, then rerun", self.stderr)
+                    self.assertIsNotNone(verified)
+                    self.assertIn(refusal, verified)
+                    self.assertIn("repair the holder, then rerun", verified)
+                    self.assertEqual(judged, [])
+
+    def test_check_topic_forwards_drift_standing_with_the_concepts_options(self):
+        self.put("Concepts/a.html", "a\n")
+        head = self.commit("concepts topic")
+        self.git(self.shared, "branch", "-f", "fix/concepts", head)
+        seen = []
+
+        class FreeHost:
+            def __init__(self, *args):
+                pass
+
+            def until_free(self):
+                pass
+
+        for options in ({"drift_standing": True}, {"drift_standing": True, "concepts_only": True},
+                        {"drift_standing": True, "concepts_only": True, "compare_full": True}):
+            with self.subTest(options=options):
+                seen.clear()
+                with (patch.object(land, "origin_refs", return_value={land.MAIN_REF: self.base}),
+                      patch.object(land, "require_concepts_diff"),
+                      patch.object(land, "HostWait", FreeHost),
+                      patch.object(land, "pinned_check", side_effect=lambda *args, **kwargs: seen.append(kwargs))):
+                    self.assertEqual(land.check_topic(self.shared, "fix/concepts", "nas1", **options), 0)
+                self.assertEqual(len(seen), 1)
+                self.assertIs(seen[0].get("drift_standing"), True)
+                self.assertEqual(bool(seen[0].get("concepts_only")), bool(options.get("concepts_only")))
+                self.assertEqual(bool(seen[0].get("compare_full")), bool(options.get("compare_full")))
+
     def test_a_retained_reopened_row_that_moved_with_the_registry_stays(self):
         (code, out, refusal), old_key, new_key = self.retained_closure_pair("line-move", 3, 3)
         self.assertEqual(code, 0, out)
@@ -6139,6 +6224,21 @@ class ConceptsLandingTests(unittest.TestCase):
         self.assertIn("Landing checker exit 0", output.getvalue())
         self.assertIn("Concepts-only comparison exit 0", output.getvalue())
 
+    def test_pinned_check_refuses_a_receipt_whose_drift_standing_is_not_the_requested_one(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        for requested in (True, False):
+            with self.subTest(requested=requested):
+                record = land.read_json(self.path)
+                record["drift_standing"] = not requested
+                land.write_json(self.path, record)
+                with (patch.object(land, "new_run", return_value=self.folder),
+                      patch.object(land, "start_remote_job"),
+                      patch.object(land, "verify_record"),
+                      patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO()),
+                      self.assertRaisesRegex(land.Refusal, "drift_standing does not match the requested check")):
+                    land.check_topic(self.shared, self.branch, "nas1", concepts_only=True, drift_standing=requested)
+
     def test_publish_rejects_light_member_after_a_full_batch_predecessor(self):
         self.put(self.shared, "scripts/first.py", "full check\n")
         self.git(self.shared, "add", "--", "scripts/first.py")
@@ -6198,7 +6298,8 @@ class ConceptsLandingTests(unittest.TestCase):
         with patch.object(land, "capture", side_effect=lint):
             current = land.run_concepts_check(second, self.shared, head, prior_head, 0, 1)
         current.update(kind="concepts-only", concepts_base=prior_head, shard_exit_code=0)
-        rows = [{"sha": prior_head, "receipt": str(prior_path)}]
+        rows, malformed = land.batch_rows({"batch-landing": [f"fix/first {prior_head} {prior_path}"]})
+        self.assertEqual(malformed, [])
         land.require_batch_judgment(self.shared, self.base, head, prior_head, current, rows, 2,
                                     receipt_folder=second)
         prior.pop("kind")
