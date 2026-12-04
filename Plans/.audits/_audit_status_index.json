@@ -5,35 +5,22 @@
         "audit-20260618-006-prd-planning-wizard-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260618-006-prd-planning-wizard-semantic-fidelity-repair-008",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: the PRD Planning Wizard audit-20260618-006 repair-008 closure credits refresh-hashes rewriting/restamping registry evidence hashes. At R cmd_refresh_hashes docstring states \"It never writes: restamping closure-registry hashes without a re-audit is forbidden (DL-039)\" and the non-dry-run path fails with \"refresh-hashes no longer writes the registry\"; PLS-025 still forbids writing a refreshed evidence hash without the re-audit that justifies it and forbids rewriting/restamping/deleting any row. Per the worker brief this is not_supported with an in_stream fix, not stale_retired: only the mechanism was retired, not the obligation that registry hashes be current. The stage-1 validate at R still reports unsuperseded stale hashes, so the in_stream condition is unmet. Any matrix/coverage half of the closure still holds but does not back the restamping claim.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260618-006-prd-planning-wizard-semantic-fidelity-repair-008",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1247 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The Wizard matrix still links the failed validator item to its historical registry closure. The command named by that closure now only reports differences; the still-failing current registry needs valid re-audit supersessions before this finding can close. Second read: The PRD Planning Wizard matrix documents its audit coverage, but that historical coverage does not clear the live registry\u2019s hash failures. PLS-025 permits current evidence only through independently reviewed append-only re-audit. Valid successor closures for the remaining stale evidence are still missing. Final review: The audit matrix still contains the linked closure rows, and PDS-014 still requires registry linkage. The other half of the cited repair depends on refresh-hashes writing stale hashes, which the command refuses to do. PLS-025 requires a re-audit successor to replace stale evidence.",
       "closure_status": "reopened",
       "finding_key": "sfk-01940353f4c656a5be5a4ffd",
-      "line": 1247
+      "line": 1872
     },
     {
       "audit_ids": [
         "fable-20260706",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0358-7c618e0928",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B03/review-sol-max-s1b03.jsonl, B03/review-astra-max-s1b03.jsonl). B03/review-sol-max-s1b03.jsonl: The old FABLE note names an off-by-default GUI routing toggle, which is not present in the live Settings contract. Settings now exposes Design and layout in the shared Default models list with named inheritance, while PDS-007 and PNC-005 still describe a separate enablement setting. The old closure no longer resolves that discrepancy. B03/review-astra-max-s1b03.jsonl: PNC-005 still conditions gui_related routing on separate GUI model routing being enabled, and the PDS repair note names gui_related_model_routing.enabled=false. Settings > Models has a Design and layout picker with a live catalog and an inherited default. Its inventory and PNC-005 supply no mapping from that picker to the enable condition, leaving the claimed routing switch undefined.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0358-7c618e0928",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1406 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: Settings and Models define Design and layout as a live-catalog job picker with an inherited Everyday default. PDS-007 and PNC-005 still describe conditional GUI model routing, and the old enable flag appears only in the historical repair note. The owner contracts still need a rule connecting the picker to PNC-005's enable condition. Since Dec 1 the inventory row moved from /settings/162 to /settings/160 with the same picker, so the dependency was reanchored and the routing gap remains. Second read: The discrepancy the claim records is still there at R: the PDS repair note still states the default as `gui_related_model_routing.enabled=false`, PNC-005 still conditions routing on 'separate GUI model routing is enabled', and nothing defines that switch. Settings carries the picker instead: `ai.models.gui-worker-model`, label 'Design and layout', with a live catalog, `inherit_from` the shared default-model row and `requires_enabled: []`, so it switches the GUI model on by being set and supplies no condition that maps onto PNC-005's enable clause. I found no passage anywhere in live governed text that ties the picker to that enable condition, so the routing switch the claim calls undefined remains undefined. What changed since Dec 1: the anchor moved, not the substance - `settings/162` used to be the Design-and-layout record and now resolves to `ai.models.auditor-model`, because two settings were inserted above it; I re-anchored the dependency to `settings/160` and the stale pointer is now `not_a_dependency`. The change matters only to the anchor, not to the verdict. Final review: The live Settings inventory defines Design and layout as a model picker that inherits the Everyday model by default. PDS-007 and PNC-005 still describe a separate enablement condition, and the old FABLE note specifies a toggle that the current inventory does not offer. The mapping from the picker to compiler enablement remains undefined.",
       "closure_status": "reopened",
       "finding_key": "sfk-11f205ee23abc3f24bb103af",
-      "line": 1406
-    },
-    {
-      "audit_ids": [
-        "audit-20260617-012-plans-to-code-handoff-deep-fidelity",
-        "audit-20260618-003-plans-to-code-implementation-readiness-fidelity-repair",
-        "audit-20260618-004-plans-to-code-currentness-compatibility-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260617-012-plans-to-code-handoff-deep-fidelity-034",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Settled by max_pair at 10ba97e699d51287673d6f1db4d994f54c59b4ed using review-sol-max-s2b03.jsonl, review-astra-max-s2b03.jsonl. gpt-6.2-sol (max): The exact \u201cPlans to code completion\u201d and \u201cAuditor verifies\u201d wording survives only in retired GRS-030 and PNC-014 no longer carries the repaired exact chain. Workflow-owned artifact-backed completion remains an active requirement. gpt-6.2-astra (max): The combined \u201cPlans to code completion\u201d and \u201cAuditor verifies\u201d rule survives only inside retired GRS-030. PNC-014 expressly retires H-018 and no longer carries all four literals in its canonical body, while atom-0060 still specifies them.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-13965d3a0e168644559110e4",
-      "line": 1622
+      "line": 1898
     },
     {
       "audit_ids": [
@@ -41,22 +28,22 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0139-65d736bc7f",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The owner still names configured, allowed, injected and model/UI visibility as a list. Tool Turn Contract Minima adds some of those names to a different contract, with no receipt-specific field types, example or persistence owner.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0139-65d736bc7f",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1334 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: The owner now supplies a typed receipt, typed namespace entries and a wire example. The original finding also required a persistence location, and the owner explicitly leaves a storage registration open. A governed redb value family or admitted seglog family for this receipt is still missing. Since Dec 1 nested dispatch rules were clarified, which does not supply receipt storage ownership. Second read: Two of the three parts hold: the receipt has a typed field table (receipt_id through schema_version plus the `ToolNamespaceEntry` fields) and a full wire example in JSON. Persistence ownership does not hold. The section says in terms that persistence is not settled there, that it needs a storage registration in `Plans/storage-plan.md`, and that the section does not create it; I searched `Plans/storage-plan.md` and `Plans/storage_value_registry.json` at R and neither names `ActiveToolNamespaceReceipt`, so no registration exists anywhere. The finding therefore stays open on exactly the third clause, and nothing in the current text promises it elsewhere. What changed since Dec 1: the section's nested-call and `tool_call_id` prose moved, but the persistence sentence is byte-identical, so the change does not touch this defect. Final review: The owner now defines an immutable namespace receipt by generation, types its entries and supplies a JSON example. It expressly leaves the storage registration unsettled. Persistence ownership remains the open part of the claim.",
       "closure_status": "reopened",
       "finding_key": "sfk-14f1edcd99e2501fd3ac3427",
-      "line": 1334
+      "line": 1884
     },
     {
       "audit_ids": [
         "fable-20260706",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0019-a872e3eedc",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from split_round (SPLIT/review-sol-max-split-s1.jsonl, SPLIT/review-astra-max-split-s1.jsonl). SPLIT/review-sol-max-split-s1.jsonl: The PDS repair note requires behavioral acceptance for active GUI and other critical PlanUnits. F3-003 still has only preservation and traceability criteria for its live concern-search behavior. The finding called for replacing those boilerplate criteria in affected units, which the policy statement alone has not accomplished. SPLIT/review-astra-max-split-s1.jsonl: The quality rule is present, but the underlying finding asked for boilerplate acceptance to be replaced on active GUI units. F3-003 specifies where a concern-search result must land, while its acceptance criteria only require preservation, traceability and migration boundaries and never check the destination.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0019-a872e3eedc",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1329 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: F3-003 now has behavioral checks for tab-local filtering and canonical result routing. F3-004 replaces it as the counterexample: its accepted GUI behavior still has preservation-only acceptance criteria. The broader finding needs behavioral criteria in the remaining affected units. Second read: F3-003 now has behavioral tests for routing search results. The original finding applies across active GUI and P0 units, and F3-004 still lists only preservation and migration criteria despite defining user-visible concern views. F3-004 replaces the corrected example as the evidence for the remaining gap. Final review: F3-003 now tests the destinations and selections for concern search. The broader finding still applies to F3-004, an accepted GUI unit whose criteria only trace the source, document placement and phase boundaries. The PDS addendum requires behavioral criteria, and none of F3-004\u2019s criteria checks its concern views or record fields.",
       "closure_status": "reopened",
       "finding_key": "sfk-22dc78d1dd563f9d4e6b3e9b",
-      "line": 1329
+      "line": 1881
     },
     {
       "audit_ids": [
@@ -76,11 +63,11 @@
         "audit-20260628-001-feature-intake-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260628-001-feature-intake-closed-world-semantic-fidelity-repair-003",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: the row credits refreshing registry owner and closure evidence hashes through pm-audit-closure. At R cmd_refresh_hashes forbids restamping without a re-audit (DL-039) and its non-dry-run path fails with \"refresh-hashes no longer writes the registry\"; PLS-025 still forbids a refreshed hash without that re-audit. Per the worker brief this remains not_supported with an in_stream fix, not stale_retired. The registry jsonlset still shows the repair-003 re-audit row reopened and the five feature-intake closure rows present (coverage half holds), but the restamping claim is unbacked and the registry still does not validate at R, so the in_stream condition is unmet.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260628-001-feature-intake-closed-world-semantic-fidelity-repair-003",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1253 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: Five feature-intake matrix rows are present, including the one for registry validation. The remaining stale hashes still need reviewed supersessions before the global validator finding can close. Second read: The feature-intake closure rows account for the audit\u2019s finding coverage. Their presence does not establish current registry hashes. PLS-025 permits current evidence only through independently reviewed append-only re-audit. Valid successor closures for the remaining stale evidence are still missing. Final review: The matrix and registry still record the five original feature-intake closures. The owner now requires recorded re-audits for changed evidence, and the refresh command cannot write either hash group. The latest registry row for the stale-hash finding is still reopened.",
       "closure_status": "reopened",
       "finding_key": "sfk-2c2724eecefb5f4a899ed133",
-      "line": 1253
+      "line": 1874
     },
     {
       "audit_ids": [
@@ -99,11 +86,11 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0339-59d7c52912",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The old addendum names states and command-era suggestions; the current runtime packet has concrete scoped topic operations. Neither supplies the original requested state-to-trigger-to-next-state table for all eleven states.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0339-59d7c52912",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1603 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: PWIZ-013 and the older repair addendum enumerate different topic-card states. The typed runtime commands define individual operations such as Defer and Reopen, with guards and receipts. The owner still needs a complete legal transition map from the active states to their exact triggers and destinations. Second read: PWIZ-013 and the old addendum contain different topic state lists, while the current runtime packet defines individual commands such as defer and reopen. Neither owner connects each live topic-card state to its trigger, guard and next state. The complete transition contract is still missing. Final review: PWIZ-013 describes displayed states and progress, and the runtime contract gives individual topic commands guards and receipt effects. The old addendum lists a different state vocabulary and command spellings. The owner still lacks a complete map from each legal source state and exact trigger to a destination state.",
       "closure_status": "reopened",
       "finding_key": "sfk-32ef50717ffba6844b8fd1b1",
-      "line": 1603
+      "line": 1943
     },
     {
       "audit_ids": [
@@ -135,22 +122,22 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0171-f42c38eb78",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Owner card vm.pm-closure-lead--C-FP2-SPLIT, choice B, applied split_majority_of_three. Majority reading is NO. worker [NO]: Final pass at 10ba97e699: The Manifest has exact fields and the action table carries retention_until_utc, but neither defines a numeric retention policy or naming/storage recipe for the cited browser-session artifacts. sol [NO]: The Browser owner names manifest fields and reuses the GUI-automation artifact pipeline. SMPFS-328 still expressly records a missing typed DevTools result contract, so the manifest list supplies only part of the compound fix. astra [SU]: D follows the Browser owner\u2019s explicit adoption of GUI automation naming, retention and manifest shape. The exported evidence has a schema and step-based names, Testing owns retention in days with a retain-all default, and the session owner distinguishes ordinary restore from ephemeral authenticated browsing.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0171-f42c38eb78",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1785 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The owner now defines the typed BrowserArtifactManifest and names its GUI automation item schema. The existing naming layout is scoped to a GUI automation run, and the generic retain-all setting does not supply a per-class deadline rule. The specific browser action section leaves the per-class durations and the interactive capture naming and storage template with Testing as open follow-ups. The Browser Action Table already carries the manifest evidence, so the DevTools command-payload definition is dropped as a dependency. Second read: SMPFS-328 now gives DevTools a typed request and result, and the action table binds the manifest to the GUI-automation schema and Testing retention. The claimed browser-session artifact contract is still incomplete because the owner explicitly leaves numeric retention and expiry derivation, as well as the interactive capture storage and naming template, unresolved. Final review: The browser owner defines the manifest as a typed per-action view of GUI automation evidence, and DL-2602 now types the DevTools open result. The more specific Browser Action Table still leaves the retention duration by class and browser-artifact naming and storage to follow-up. The general GUI automation layout and retain-all default leave those choices open.",
       "closure_status": "reopened",
       "finding_key": "sfk-428ef01929e71a57d1398c6c",
-      "line": 1785
+      "line": 1954
     },
     {
       "audit_ids": [
         "audit-20260701-003-doctor-onboarding-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260701-003-doctor-onboarding-closed-world-semantic-fidelity-repair-011",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Short delta at 99c9ce8d8e: row 1256 is the reopened successor of 1103 and 351 for Doctor/onboarding audit-20260701-003 repair-011. The per-audit coverage half still holds (direct read-only validate_audit_dir with require_matrix=True at R2b reports 12/12 repaired rows, 0 errors, 0 warnings, matching the 12 registry entries), and the sole stale anchor, validate_registry, moved only for split-only anchor currentness and batch-resolver checks (T275/T282-T285/T308) while continuing to detect and fail on unsuperseded stale hashes. However, the original closure also credits refreshing closure registry hashes; at R2b cmd_refresh_hashes still refuses non-dry-run writes (direct run exited 2 under DL-039), PLS-025 still forbids restamping and requires bound append-only re-audit successors, and the registry still fails validation at R2b with unsuperseded stale hashes across 15 rows (53 stale hashes verified directly at R2b) and open rows. Per WORKER-BRIEF.md, this remains not_supported with fix.kind in_stream because the registry-currentness obligation is still live and unmet at R2b.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260701-003-doctor-onboarding-closed-world-semantic-fidelity-repair-011",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1800 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: All twelve Doctor/onboarding matrix rows link to matching registry closures, covering ten semantic risks and two validator findings. The registry detects changed evidence, but the refresh command exits before any write under DL-039. The historical currentness claim still needs a valid append-only successor. Since Dec 1 the migration snapshot pointer advanced, leaving all twelve links and the registry rule unchanged. Second read: The row credits two mechanisms; the first (final closure rows for the twelve actionable Doctor/onboarding findings) is not what fails, and the second (closure tooling detecting and refreshing stale hashes) does, because the refresh half no longer writes: the non-dry-run branch fails closed under DL-039 and the help text says writing is disabled. The tool still detects: the dry-run path reports which stored evidence hashes differ, which is exactly the half the claim says still holds. With the refresh half gone, the Doctor/onboarding closure is not backed as written and the row stays `reopened`. What changed since Dec 1: one of 31 dependencies moved; the refusal path is unchanged, so the change does not matter to this claim. Final review: Ten Doctor and onboarding semantic findings and two validator findings have matching repaired matrix and registry rows. The historical closure also credits an in-place hash refresh, which the current command refuses. PLS-025 requires a reviewed append for changed evidence, so the registry currentness defect stays open.",
       "closure_status": "reopened",
       "finding_key": "sfk-4295336d87f4f0b9df21a400",
-      "line": 1800
+      "line": 1959
     },
     {
       "audit_ids": [
@@ -158,11 +145,11 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0193-7e4000d7e7",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: newtools provides a key and fields but does not bind that key to a Storage table or other owner. The persisted investigation record stores a target binding for an investigation, which does not establish a separate debug target registry.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0193-7e4000d7e7",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1573 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The Debug target design supplies a key template and the redb inventory names an investigation record. That record persists the binding for one investigation. The separate target registry still needs a backing owner and storage lifecycle. Second read: The Debug owner supplies a logical key and distinguishes target kinds. Storage binds a target inside an investigation record, and its registered redb key is for the investigation itself. The independent Debug target registry still needs an explicit physical storage location and owner. Final review: The feature addendum provides a key and fields for a debug target but does not select its backing store or lifecycle. The authoritative Storage registry has a redb investigation record with a different key and ownership scope. Persisting a target binding within an investigation does not register an independent target record.",
       "closure_status": "reopened",
       "finding_key": "sfk-44fc5bdffa0bcce04abbbff6",
-      "line": 1573
+      "line": 1934
     },
     {
       "audit_ids": [
@@ -181,67 +168,56 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0111-9fa7a8da50",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Settled by split_round at 10ba97e699d51287673d6f1db4d994f54c59b4ed using review-sol-max-split-s2.jsonl, review-astra-max-split-s2.jsonl. gpt-6.2-sol (max): The addendum lists logical keys and route fields, leaving the two requested registered schemas without complete definitions. The prepared continuity.actor_identified contract expressly disclaims equivalence with runtime_continuity, so it cannot supply the missing registration. gpt-6.2-astra (max): C distinguishes the specified key names from the two registered schemas the finding requested. The addendum lists route fields and continuity names, but the concrete continuity family has its own identity and Storage expressly rules out automatic conversion of the proposed keys.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0111-9fa7a8da50",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1541 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The addendum inventories the two storage keys and the route fields. The actor-identification contract has its own family, and Storage explicitly rules out conversion to the proposed continuity or route keys. The requested runtime-continuity and shared route-object schemas still need complete registrations. Second read: Contracts names logical keys, proposed event families and route fields. The typed actor-identification event has its own admitted identity, and Storage expressly refuses an automatic mapping to either requested contract. Registered schemas for runtime continuity and the shared route object are still missing. Final review: Contracts names continuity events, storage keys and route fields but does not register the two requested schemas. The exact actor_identified schema is for the separately owned continuity family, and Storage expressly excludes automatic conversion to runtime_continuity or the shared route object. The named logical objects therefore lack the registered schema coverage the finding asks for.",
       "closure_status": "reopened",
       "finding_key": "sfk-47950052a2c183c71b3ec22f",
-      "line": 1541
+      "line": 1928
     },
     {
       "audit_ids": [
         "fable-20260706",
-        "fable-20260706-deferred-action-repair",
+        "fable-20260706-pnc019-runtime-certification-currentness",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0317-f362821405",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B04/review-sol-max-s1b04.jsonl, B04/review-astra-max-s1b04.jsonl). B04/review-sol-max-s1b04.jsonl: GI-025 requires \"patch point, concern refs, structural change summary, affected generation, and requester identity\". The addendum publishes a different graph_patch_request field list and gives no types or explicit owner binding for those required joins, while compare and pinned-workflow records remain untyped lists. B04/review-astra-max-s1b04.jsonl: The addendum lists fields such as \u201cverification_state\u201d and \u201cpinned_ref\u201d, but gives them no wire types or allowed values. Graph patch request/result and pinned workflow remain field inventories, so the typed payload finding is only partly addressed.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-5467cea0ac748953795213ff",
-      "line": 1390
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-pnc019-runtime-certification-currentness"
-      ],
-      "closure_id": "reopen-fable-20260706-remaining-registry-pnc019-20260810",
-      "closure_reason": "Reopened during the explicit 2026-08-10 governance currentness refresh because the governed PNC-019 receipt has stale source bindings, the event-family denominator is unresolved, node readiness is blocked_runtime_certification_incomplete, and buildability_gate_passed is false. Prior runtime-ready and buildable closure claims are no longer current authority.",
+      "closure_id": "closure-reaudit-20261104--reopen-fable-20260706-remaining-registry-pnc019-20260810",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 736 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: The August reopening still describes an unresolved certification defect at this pin. The receipt pass has stale source bindings, and the currentness projection reports an unresolved live denominator and blocked node readiness. The buildability report prints true against a different receipt, so its saved value does not establish current buildability. Closing the row requires a reverified Event Authority edition, a current executable certification receipt, and consistent readiness projections. Since Dec 1 the receipt and validator pin moved and readiness switched to blocked, so the finding remains open. Second read: Under the brief's rule for reopened rows the verdict is not_supported because the defect is still present: three of the four reopen clauses describe R exactly - stale receipt source bindings, an unresolved event-family denominator, and node readiness at blocked_runtime_certification_incomplete. Only 'buildability_gate_passed is false' no longer holds literally, since buildability_gate_report.json now stores true; that stored true is unearned because PNC-021 permits it only with complete executable lifecycle certification and current report source hashes, and both fail. The plan-index report also still lists event_family_contract_depth_unresolved, so the registry-sync half of this finding is unrepaired. IRB-005 and IRB-011 stay closed on paper while IRB-005's own acceptance condition is violated, so nothing in the current text closes the finding. What changed since Dec 1: the receipt was re-landed on Dec 2 and drifted again, which keeps the stale-source-binding clause true rather than retiring it; the gate report flipping to true changes the wording of one clause, not the outcome. Dependencies: the fable sync document is now section-scoped because the claim's tokens are quoted from that section. Final review: The August stale-source defect persists and the pinned node-readiness report still blocks runtime. Its effective Event Authority checkpoint is open despite the recorded denominator seal, while the older buildability summary still prints true. The summary's pass requires current sources and complete executable certification.",
       "closure_status": "reopened",
       "finding_key": "sfk-5e3e2e181221c2aeea675f79",
-      "line": 736
+      "line": 1868
     },
     {
       "audit_ids": [
         "audit-20260703-001-external-repo-import-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260703-001-external-repo-import-closed-world-semantic-fidelity-repair-005",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: the external-repo-import audit-20260703-001 repair-005 closure credits refresh-hashes rewriting/restamping registry evidence hashes. At R cmd_refresh_hashes docstring states \"It never writes: restamping closure-registry hashes without a re-audit is forbidden (DL-039)\" and the non-dry-run path fails with \"refresh-hashes no longer writes the registry\"; PLS-025 still forbids writing a refreshed evidence hash without the re-audit that justifies it and forbids rewriting/restamping/deleting any row. Per the worker brief this is not_supported with an in_stream fix, not stale_retired: only the mechanism was retired, not the obligation that registry hashes be current. The stage-1 validate at R still reports unsuperseded stale hashes, so the in_stream condition is unmet. Any matrix/coverage half of the closure still holds but does not back the restamping claim.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260703-001-external-repo-import-closed-world-semantic-fidelity-repair-005",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1258 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The external repository import finding still needs current registry evidence for both hash groups. The live validator detects stale hashes, and the named `refresh-hashes` route is limited to reporting them. A reviewed append is the supported way to resolve them. Second read: The external-repo-import closure credits a write through a command that now refuses writes. PLS-025 permits current evidence only through independently reviewed append-only re-audit. Valid successor closures for the remaining stale evidence are still missing. Final review: The validator still reports differences in stored owner and closure evidence hashes. Refresh-hashes can calculate those differences for a report, but its non-dry-run path fails before writing. PLS-025 still requires current evidence through re-audit, so the original repair mechanism cannot close the finding.",
       "closure_status": "reopened",
       "finding_key": "sfk-5efdc99245444addb8f240df",
-      "line": 1258
+      "line": 1875
     },
     {
       "audit_ids": [
         "audit-20260627-001-feature-name-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260627-001-feature-name-closed-world-semantic-fidelity-repair-005",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: the feature-name audit-20260627-001 repair-005 closure credits refresh-hashes rewriting/restamping registry evidence hashes. At R cmd_refresh_hashes docstring states \"It never writes: restamping closure-registry hashes without a re-audit is forbidden (DL-039)\" and the non-dry-run path fails with \"refresh-hashes no longer writes the registry\"; PLS-025 still forbids writing a refreshed evidence hash without the re-audit that justifies it and forbids rewriting/restamping/deleting any row. Per the worker brief this is not_supported with an in_stream fix, not stale_retired: only the mechanism was retired, not the obligation that registry hashes be current. The stage-1 validate at R still reports unsuperseded stale hashes, so the in_stream condition is unmet. Any matrix/coverage half of the closure still holds but does not back the restamping claim.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260627-001-feature-name-closed-world-semantic-fidelity-repair-005",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1252 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The feature-name matrix still records the earlier hash update and retains the audit coverage. Its global-currentness finding needs a passing registry after the remaining stale rows are re-audited under the append-only contract. Second read: The feature-name repair matrix records closure coverage, while the registry still has live stale dependencies. PLS-025 permits current evidence only through independently reviewed append-only re-audit. Valid successor closures for the remaining stale evidence are still missing. Final review: The five feature-name matrix rows and the historical passing result are still recorded. The recorded repair attributed the stale-hash fix to refresh-hashes, but that command now rejects writes. The obligation to keep evidence current remains under PLS-025.",
       "closure_status": "reopened",
       "finding_key": "sfk-65dd43de0c564ca0c4e7998e",
-      "line": 1252
+      "line": 1873
     },
     {
       "audit_ids": [
         "fable-20260706",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l0939",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Settled by split_round at 10ba97e699d51287673d6f1db4d994f54c59b4ed using review-sol-max-split-s2.jsonl, review-astra-max-split-s2.jsonl. gpt-6.2-sol (max): PLUG-064 defines the signature result record and blocks unsigned privileged activation. The Plugins and Release contracts still name algorithm, verification key and trust-root references without prescribing which algorithms or trusted key custody the original finding calls for. gpt-6.2-astra (max): C distinguishes the verification record from the trust decision required by the finding. PLUG-064 records the algorithm and key, but the package schema types the algorithm and trust root as generic identifiers, leaving algorithm selection and trusted key custody unspecified.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l0939",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1450 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: Plugins and Release require a verification result, publisher and trust references, and fail-closed handling. The package schema still types the algorithm and trust root as generic IDs, and the more specific owner text does not prescribe admitted algorithms or the custody of trusted verification keys. Those two policy choices are still missing. Since Dec 1 PLUG-064 added schema references for permission and capability fields, which did not supply the signing policy. Second read: The repair half holds: PLUG-064 defines the signature result record with `signature_algorithm`, `key_id`, `trust_root_ref`, both hashes, `verification_status` and `failure_reason_code`, and it fails install validation for unsigned privileged packages before activation. The gap half also holds: the Release supply-chain proof lists `signature_algorithm, key_id, trust_root_ref` as proof fields, and the schema types both algorithm and trust root as `$ref: #/$defs/Id`, a free identifier. No closed algorithm set and no trusted key-custody rule exists in either owner, so the finding's second half is unrepaired. That the finding stays open is exactly what this row's own claim says, so the row keeps `reopened`. What changed since Dec 1: PLUG-064 gained typed schema refs for permission and capability requests and a prose change on plugin event families; neither touches signature algorithms or custody, so the change does not matter to this claim. Final review: PLUG-064 defines the verification record and rejects unsigned privileged activation. The package schema leaves signature_algorithm and trust_root_ref as generic identifiers, and the supply-chain owner still gives no algorithm admission set or key-custody policy for plugin verification.",
       "closure_status": "reopened",
       "finding_key": "sfk-68413ab8d5b1d00d71103b3a",
-      "line": 1450
+      "line": 1907
     },
     {
       "audit_ids": [
@@ -249,22 +225,22 @@
         "fable-20260706-deferred-action-repair",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0215-f40ee849e9",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Settled by split_round at 10ba97e699d51287673d6f1db4d994f54c59b4ed using review-sol-max-split-s2.jsonl, review-astra-max-split-s2.jsonl. gpt-6.2-sol (max): The published example and required-field matrix use plan_unit as an execution_unit_type. The closed schema excludes that value, so the example supplied by the claimed repair cannot validate against the current owner contract. gpt-6.2-astra (max): C is confirmed by validating the published example against the Executor schema at R. The example\u2019s plan_unit type fails the enum, unit_id and owner_doc_refs are unrecognized, and the conditional list also relies on the undefined tool_attempt and repair_slice types.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0215-f40ee849e9",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1576 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: Validating the published example against the current schema rejects `plan_unit` and three additional fields. The conditional rules also name types outside the closed enum. The example and per-type requirements still need to match the active schema. Second read: Validation of the published example against the Executor schema rejects plan_unit and the undocumented unit_id and owner_doc_refs fields, among other errors. The conditional list also uses tool_attempt and repair_slice, which the schema does not accept as types. A conforming example and conditional requirements for the supported types are still missing. Final review: The published example selects plan_unit and the conditional matrix also refers to tool_attempt and repair_slice. The closed execution_unit_type enum contains none of those values, and the object definition also excludes the example\u2019s unit_id and owner_doc_refs fields. The example therefore fails the more specific owner schema.",
       "closure_status": "reopened",
       "finding_key": "sfk-6bc02f560e72cfd9cf9067ee",
-      "line": 1576
+      "line": 1936
     },
     {
       "audit_ids": [
         "audit-20260618-006-prd-planning-wizard-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260618-006-prd-planning-wizard-semantic-fidelity-repair-007",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: the PRD Planning Wizard audit-20260618-006 repair-007 closure credits refresh-hashes rewriting/restamping registry evidence hashes. At R cmd_refresh_hashes docstring states \"It never writes: restamping closure-registry hashes without a re-audit is forbidden (DL-039)\" and the non-dry-run path fails with \"refresh-hashes no longer writes the registry\"; PLS-025 still forbids writing a refreshed evidence hash without the re-audit that justifies it and forbids rewriting/restamping/deleting any row. Per the worker brief this is not_supported with an in_stream fix, not stale_retired: only the mechanism was retired, not the obligation that registry hashes be current. The stage-1 validate at R still reports unsuperseded stale hashes, so the in_stream condition is unmet. Any matrix/coverage half of the closure still holds but does not back the restamping claim.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260618-006-prd-planning-wizard-semantic-fidelity-repair-007",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1246 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The PRD Planning Wizard stale-hash finding still lacks a passing current registry validation. The existing refresh helper can compare hashes for the report, and the governed write path is a reviewed append. The S11 reseal records remaining closure-validator errors. Second read: The PRD Planning Wizard finding concerns live registry validity and the command can now only report stale hashes. PLS-025 permits current evidence only through independently reviewed append-only re-audit. Valid successor closures for the remaining stale evidence are still missing. Final review: The validator still checks stored owner and closure evidence hashes. The command that the original repair credited rejects calls without dry-run and has no registry write path. PLS-025 keeps hash currentness and requires a justified re-audit successor, so the finding stays open.",
       "closure_status": "reopened",
       "finding_key": "sfk-6df766d47ca025434f401848",
-      "line": 1246
+      "line": 1871
     },
     {
       "audit_ids": [
@@ -283,46 +259,23 @@
         "audit-20260617-012-plans-to-code-handoff-deep-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260617-012-plans-to-code-handoff-deep-fidelity-041",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The command now refuses every write attempt and supports inspection only. PLS-025 makes an evidence-backed append the replacement. This finding still concerns registry currentness even though the credited mechanism was withdrawn.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260617-012-plans-to-code-handoff-deep-fidelity-041",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1700 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The validator still detects stale evidence in both hash formats. The refresh helper mutates the loaded hash map, but the CLI returns before its write path and only offers a dry-run report. PLS-025 replaces that operation with an append-only re-audit, and the finding still lacks a current closure demonstrating that replacement for the stale registry evidence. Second read: The inspection-only refresh command still refuses writes, and PLS-025 requires a valid re-audit append for changed evidence. The pinned registry still has unsuperseded stale evidence and the reopened row has no closing successor. The currentness obligation is still missing its reviewed successors. Final review: The validator still checks legacy file hashes and anchor-scoped owner and closure hashes. The refresh command refuses writes, and PLS-025 requires an evidence-backed append when a dependency changes. Its in-memory hash calculation supplies the dry-run comparison only.",
       "closure_status": "reopened",
       "finding_key": "sfk-82517a9255593eef1eeb042b",
-      "line": 1700
+      "line": 1948
     },
     {
       "audit_ids": [
         "fable-20260706",
-        "fable-20260706-deferred-action-repair",
+        "fable-20260706-pnc019-runtime-certification-currentness",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0210-67af560b63",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B04/review-sol-max-s1b04.jsonl, B04/review-astra-max-s1b04.jsonl). B04/review-sol-max-s1b04.jsonl: The actual catalog table lists only \"LSP Server | Extensions | Requirements\". The addendum supplies manual_setup as a fallback but the server-registry support_classification list uses a different vocabulary, so the table still cannot instantiate the required values per server. B04/review-astra-max-s1b04.jsonl: The published catalog still exposes only \u201cLSP Server | Extensions | Requirements\u201d. Its new inherited \u201cmanual_setup\u201d classification is outside the registry vocabulary, which uses \u201ctoolchain-bound/manual\u201d and four other classes; concrete row classifications cannot be derived consistently.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-8524d65d7ec5c7823b5a5de1",
-      "line": 1341
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-pnc019-runtime-certification-currentness"
-      ],
-      "closure_id": "reopen-fable-20260706-pnc019-currentness-20260810",
-      "closure_reason": "Reopened during the explicit 2026-08-10 governance currentness refresh because the governed PNC-019 receipt is stale. Current Event Authority facts are 39 live registry rows, 37 evidence-registered rows, a persisted floor of >=285, an unregistered floor of >=248, an unresolved floor of >=40, and 68 excluded rows; the denominator is UNKNOWN_OPEN and material contract depth is incomplete. IRB-005 and IRB-011 are therefore effectively open, runtime remains disabled, and the prior current-receipt and buildability-pass claims are not current authority.",
+      "closure_id": "closure-reaudit-20261104--reopen-fable-20260706-pnc019-currentness-20260810",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 737 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: The August inventory counts are historical, but the pinned projection again reports UNKNOWN_OPEN, unresolved contract depth and disabled runtime. Both blocker rows still print closed, but their receipt-backed acceptance rests on current certification and the pinned receipt's source hashes fail that test. The finding still needs live denominator and depth clearance and a current executable lifecycle receipt reflected in readiness. Since Dec 1 the receipt source map and Event Authority pin changed and the readiness projection moved to blocked, so the finding cannot close on the stored pass. Second read: Every clause of the 2026-08-10 reopen still holds at R: the governed receipt is stale with nine dead pins, the live report raises event_denominator_unresolved and event_family_contract_depth_unresolved so the denominator is still UNKNOWN_OPEN with incomplete material contract depth, runtime_enabled is false, and IRB-005/IRB-011 remain closed only on paper. The reopen text's exact counts (39 live rows, floor >=285, >=248 unregistered, >=40 unresolved, 68 excluded) are not re-derivable from pinned text alone, but the two failure classes that carry them are present, so the substance is confirmed. Nothing in the current text closes the finding, so the row stays reopened. What changed since Dec 1: the receipt's pins moved in the Dec 2 re-land and nine drifted again before R, which the reopen text anticipated in substance though not in count; the count changing does not matter to the verdict. Dependencies: the July currentness verdict is now section-scoped because the claim's tokens are quoted from that section. Final review: The August counts describe a historical inventory. The December reseal records a closed Event Authority edition, but the pinned node-readiness projection reports an unresolved effective denominator and contract depth. Stale owner and authority bindings leave the PNC-019 receipt without current authority to clear IRB-005 or IRB-011.",
       "closure_status": "reopened",
       "finding_key": "sfk-8d83d4bcc29328c680b11986",
-      "line": 737
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0138-c8855be715",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The addendum names invocation kinds and the separate shell_string/argv/script fields. The bash contract still takes command text and a terminal handle without specifying how that call maps into CommandInvocationContract.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-8edca9229715226a36196dfa",
-      "line": 1333
+      "line": 1869
     },
     {
       "audit_ids": [
@@ -334,18 +287,6 @@
       "closure_status": "reopened",
       "finding_key": "sfk-929f4dfbd5cc1201eff2a369",
       "line": 1250
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0136-12f1d4e5e8",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The Tool Turn Contract Minima and the settlement precedence repair some key pieces. The broad finding remains open because the namespace receipt is still a field inventory without its complete typed and persisted contract, and the invocation shape lacks a bash adapter binding.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-92bf0270fc6a556e5cb9f258",
-      "line": 1331
     },
     {
       "audit_ids": [
@@ -422,11 +363,11 @@
         "fable-20260706",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l1173",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B03/review-sol-max-s1b03.jsonl, B03/review-astra-max-s1b03.jsonl). B03/review-sol-max-s1b03.jsonl: PNC-023 names failed_plan_unit_ids[], reason_code and related properties, but the authoritative compile_wave_retry_route schema closes the object around route_kind, target_stage, reason and optional resume_ref. The enum is present, but the row's claimed payload and schema no longer agree. B03/review-astra-max-s1b03.jsonl: The enum exists, but PNC-023 says the route records \u201creason_code, failed_plan_unit_ids[], retry_after_ms?, and owner_doc_refs[]\u201d. The authoritative schema requires route_kind, target_stage and reason, allows resume_ref, and forbids additional properties. A route carrying the promised fields fails validation.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-residual-feature-contract-l1173",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1296 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: The authoritative schema now lists the route kinds, addressing the original missing-enum symptom. The active PNC-023 acceptance criterion still specifies a different payload, including fields the schema refuses. The PlanUnit and schema need to agree before the retry-route contract can close. Second read: The schema is the exact wire authority and still enumerates the route kinds. Its closed shape rejects the extra keys demanded by PNC-023, whose acceptance criterion also omits required target_stage and reason. The owner criterion still needs to be aligned with the schema. Final review: PNC-023 promises a retry-route payload with failed plan-unit IDs, reason code, retry delay and owner references. The closed schema requires route_kind, target_stage and reason and adds only resume_ref as an optional field. The route enum exists, but the more specific schema rejects the payload promised by the PlanUnit.",
       "closure_status": "reopened",
       "finding_key": "sfk-b3ec7b5e5bd3a8899d18d858",
-      "line": 1296
+      "line": 1879
     },
     {
       "audit_ids": [
@@ -445,22 +386,22 @@
         "audit-20260701-001-containerized-hosts-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260701-001-containerized-hosts-closed-world-semantic-fidelity-repair-001",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Short delta at 99c9ce8d8e: row 1255 is the reopened successor of 1096 and 338 for Containerized Hosts audit-20260701-001 repair-001, whose original closure credited refreshing stale registry hashes with scripts/pm-audit-closure.py refresh-hashes. The sole stale anchor, validate_registry, moved only for split-only anchor currentness and batch-resolver checks (T275/T282-T285/T308) and still calls validate_hashes and reports unsuperseded stale hashes as errors; validate_current_hashes still detects stale whole-file hashes and the Containerized Hosts matrix retains its 3 rows. However, at R2b cmd_refresh_hashes still refuses non-dry-run writes (direct run exited 2 under DL-039), PLS-025 still forbids restamping and requires bound append-only re-audit successors, and the registry still fails validation at R2b with unsuperseded stale hashes across 15 rows (53 stale hashes verified directly at R2b) and open rows. Per WORKER-BRIEF.md, this remains not_supported with fix.kind in_stream because the currentness obligation is still live and unmet at R2b.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260701-001-containerized-hosts-closed-world-semantic-fidelity-repair-001",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1799 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: All three Containerized Hosts matrix rows still match their recorded registry closures. Whole-file validation detects changed evidence, and the CLI refuses a writing refresh before processing any rows. Currentness still requires a valid re-audit successor under PLS-025. Since Dec 1 the migration snapshot pointer advanced, leaving detection and append-only policy unchanged. Second read: The detection half still holds and the restamping half still fails: `refresh-hashes` reports stale whole-file hashes in dry-run only, and its writing branch returns 'refresh-hashes no longer writes the registry' under DL-039, directing closures to PLS-025's reaudit-append. The whole-file staleness the row quotes is still staleness at R - `Plans/00-plans-index.md` hashes to a value different from both the stored value in the row and the row's 'current' value, so the file has moved again rather than being reconciled. The Containerized Hosts closure is therefore still unbacked by the mechanism it credited, and the row stays `reopened`. What changed since Dec 1: one dependency moved and the index file moved again; neither touches the refusal path, so the change does not matter to this claim. Final review: Whole-file hash comparison still runs for legacy entries. The Containerized Hosts closure credits a restamp, which the refresh command now refuses. PLS-025 leaves the evidence obligation active and the registry has no later closing successor for the finding.",
       "closure_status": "reopened",
       "finding_key": "sfk-bd12e603e3d781b949823e2e",
-      "line": 1799
+      "line": 1958
     },
     {
       "audit_ids": [
         "fable-20260706",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0320-b435d7d9f4",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Stage 1 final adjudication at df303e4707c1036bc30e56838c1502eaa9cee585 from max_pair (B02/review-sol-max-s1b02.jsonl, B02/review-astra-max-s1b02.jsonl). B02/review-sol-max-s1b02.jsonl: PG-061 documents that the gates are manual-pending, but the original finding explicitly asks for the enforcement qualification in DRY_Rules itself. DRY_Rules still cites Gate:GATE-011 for the coverage rules without saying it is manual-pending. The duplicate closure does not supply that requested local qualification. B02/review-astra-max-s1b02.jsonl: PG-061 supplies the manual enforcement status, but the original finding explicitly asks for the limitation in DRY_Rules.md itself. DR-034 says \u201cAuthoritative requirement coverage lives only in\u201d the shard and coverage JSON, and the inline-tag section merely cites GATE-011. Closing the gate-owner row did not supply the requested consumer-side qualification.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0320-b435d7d9f4",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1393 (DL-039: re-checked, not restamped). Two blind reads on Dec 1 agreed; every dependency they read and every quote they cite is unchanged at 9755ebecf7, where a Sol max final review reached the same verdict independently. First read: PG-034 and PG-061 identify the traceability gates as manual-pending. DRY Rules still cites GATE-011 for its coverage rules without stating that enforcement limitation there. The finding still needs the local qualification explicitly requested. Second read: The gate owner explicitly records the three gates as manual-pending. DRY\u2019s local coverage rule still cites GATE-011 without qualifying its enforcement. The requested notice in DRY_Rules itself is still missing. Final review: Progression Gates labels the traceability checks manual-pending and says a run-gates pass is insufficient. DRY_Rules still points at GATE-011 without disclosing the enforcement limitation in its coverage rule. The older duplicate disposition addressed the gate owner and leaves the requested consumer qualification open.",
       "closure_status": "reopened",
       "finding_key": "sfk-c593ef7870fc7b387e2d92dc",
-      "line": 1393
+      "line": 1897
     },
     {
       "audit_ids": [
@@ -483,18 +424,6 @@
       "closure_status": "reopened",
       "finding_key": "sfk-d5e922a7a5e8a59632917871",
       "line": 1477
-    },
-    {
-      "audit_ids": [
-        "fable-20260706",
-        "fable-20260706-deferred-action-repair",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-action-plan-repair-0222-3bed484f69",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at df303e4707: The route row records a verification reference, verification time and optional cache expiry. Cursor admission requires a verified route, but the owner still does not define which generated-image probe establishes verification, its required result fields, or the cache refresh rule.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-db57c1cc2e037bcbcb52266d",
-      "line": 1345
     },
     {
       "audit_ids": [
@@ -545,25 +474,14 @@
     },
     {
       "audit_ids": [
-        "fable-20260706",
-        "closure-reaudit-20261104"
-      ],
-      "closure_id": "closure-reaudit-20261104--closure-fable-20260706-remaining-registry-l0217-repaired-superseded-22052c2a9f",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Final pass at 10ba97e699: The matrix assigns a class and retry limit to malformed structured output. Separate subagent handoff checks describe parsing and validation but do not supply the Executor classifier handoff or match its retry semantics.",
-      "closure_status": "reopened",
-      "finding_key": "sfk-f63df887f2bd12f54e9ae8ea",
-      "line": 1497
-    },
-    {
-      "audit_ids": [
         "audit-20260629-001-free-models-closed-world-semantic-fidelity",
         "closure-reaudit-20261104"
       ],
-      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260629-001-free-models-closed-world-semantic-fidelity-repair-001",
-      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: Short delta at 99c9ce8d8e: row 1254 is the reopened successor of 1095 and 335 for Free Models audit-20260629-001 repair-001, whose original closure credited refreshing owner/closure evidence hashes with pm-audit-closure and then validating the registry and repair matrix. The sole stale anchor, validate_registry, moved only for split-only anchor currentness and batch-resolver checks (T275/T282-T285/T308) and still calls validate_hashes and fails on unsuperseded stale hashes; validate_current_hashes still detects stale whole-file hashes and the Free Models matrix retains its 3 rows. However, at R2b cmd_refresh_hashes still refuses non-dry-run writes (direct run exited 2 under DL-039), PLS-025 still forbids writing refreshed hashes without a re-audit, and the registry still fails validation at R2b with unsuperseded stale hashes across 15 rows (53 stale hashes verified directly at R2b) and open rows. Per WORKER-BRIEF.md, this remains not_supported with fix.kind in_stream because only the restamping writer was withdrawn, not the registry-currentness obligation, and that obligation is still unmet at R2b.",
+      "closure_id": "closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-reaudit-20261104--closure-audit-20260629-001-free-models-closed-world-semantic-fidelity-repair-001",
+      "closure_reason": "Re-audit closure-reaudit-20261104 reopened this finding: S12 re-audit of registry row 1798 after a dependency moved after Dec 1 (DL-039: re-checked, not restamped). At 9755ebecf7 a Sol high re-check and a blind DeepSeek read agreed, and a Sol max final review reached the same verdict independently. First read: All three Free Models matrix rows still match their recorded registry closures. The validator detects stale owner and closure hashes, while refresh-hashes only reports differences and leaves the registry untouched. This finding still needs an append-only re-audit successor. Since Dec 1 the migration snapshot pointer advanced, leaving stale detection and the writing rule unchanged. Second read: The claim's two halves resolve in opposite directions at R: detection still holds (the dry-run path reports stale owner and closure evidence hashes), but the restamping half does not, because the non-dry-run branch refuses to write under DL-039 and points at PLS-025's reaudit-append instead. The stale hashes it cites are still different at R: I re-hashed `Plans/.plan_index/plan_units.jsonl` and `Plans/ledgers/v2/ledger_registry.json` and both differ from the stored values, so nothing has been restamped since. The defect the reopen names therefore persists and the row stays `reopened`. What changed since Dec 1: one dependency moved; the refusal path and the stale hashes are unchanged in substance, so the change does not matter to this claim. Final review: The pinned validator still flags legacy file hash mismatches and the Free Models matrix has three matched closure entries. The audit's credited refresh route now reports differences only. The finding's latest registry row remains reopened pending a reviewed append.",
       "closure_status": "reopened",
       "finding_key": "sfk-f6f7b1a8d1ba5658b04fb84f",
-      "line": 1798
+      "line": 1957
     },
     {
       "audit_ids": [
@@ -578,7 +496,7 @@
       "line": 1533
     }
   ],
-  "generated_at_utc": "2026-12-03T22:24:36Z",
+  "generated_at_utc": "2026-12-04T15:21:38Z",
   "reports": [
     {
       "audit_id": "audit-20260615-001-part-3-fable-cleanup",
@@ -604,9 +522,9 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "repaired": 6
+          "repaired": 7
         },
-        "matching_rows": 6,
+        "matching_rows": 7,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -757,10 +675,10 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "repaired": 18,
+          "repaired": 19,
           "stale_retired": 9
         },
-        "matching_rows": 27,
+        "matching_rows": 28,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -999,11 +917,11 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 6,
+          "reopened": 7,
           "repaired": 115,
-          "stale_retired": 1
+          "stale_retired": 2
         },
-        "matching_rows": 122,
+        "matching_rows": 124,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1095,9 +1013,9 @@
           "reopened": 4,
           "repaired": 100,
           "source_lineage_only": 24,
-          "stale_retired": 1
+          "stale_retired": 2
         },
-        "matching_rows": 139,
+        "matching_rows": 140,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1116,9 +1034,10 @@
         "closure_status_counts": {
           "reopened": 3,
           "repaired": 61,
-          "source_lineage_only": 36
+          "source_lineage_only": 36,
+          "stale_retired": 1
         },
-        "matching_rows": 100,
+        "matching_rows": 101,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1152,11 +1071,11 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 4,
+          "reopened": 6,
           "repaired": 32,
           "stale_retired": 3
         },
-        "matching_rows": 39,
+        "matching_rows": 41,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1174,11 +1093,11 @@
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
           "not_for_plan": 42,
-          "repaired": 238,
+          "repaired": 239,
           "source_lineage_only": 6,
-          "stale_retired": 27
+          "stale_retired": 28
         },
-        "matching_rows": 313,
+        "matching_rows": 315,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1315,9 +1234,9 @@
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
           "false_positive": 3,
-          "repaired": 58
+          "repaired": 60
         },
-        "matching_rows": 61,
+        "matching_rows": 63,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1543,10 +1462,10 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 2,
+          "reopened": 3,
           "repaired": 15
         },
-        "matching_rows": 17,
+        "matching_rows": 18,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1580,10 +1499,10 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 2,
+          "reopened": 3,
           "repaired": 14
         },
-        "matching_rows": 16,
+        "matching_rows": 17,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1617,10 +1536,10 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 3,
+          "reopened": 4,
           "repaired": 8
         },
-        "matching_rows": 11,
+        "matching_rows": 12,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1654,10 +1573,10 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 3,
+          "reopened": 4,
           "repaired": 8
         },
-        "matching_rows": 11,
+        "matching_rows": 12,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1691,11 +1610,11 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 3,
+          "reopened": 4,
           "repaired": 36,
           "stale_retired": 1
         },
-        "matching_rows": 40,
+        "matching_rows": 41,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1729,10 +1648,10 @@
       "closure_registry_basis": {
         "basis_note": "finding_level_closure_authority_not_report_body_rewrite",
         "closure_status_counts": {
-          "reopened": 2,
-          "repaired": 19
+          "reopened": 3,
+          "repaired": 20
         },
-        "matching_rows": 21,
+        "matching_rows": 23,
         "registry_path": "Plans/.audits/_semantic_closure_registry.jsonl"
       },
       "current_blocker": false,
@@ -1943,10 +1862,10 @@
     "reports_glob": "Plans/.audits/audit-*/FINAL_REPORT.md"
   },
   "summary": {
-    "closure_registry_row_count": 1867,
-    "current_blocker_count": 50,
-    "current_open_finding_count": 50,
-    "current_reopened_finding_count": 50,
+    "closure_registry_row_count": 1959,
+    "current_blocker_count": 43,
+    "current_open_finding_count": 43,
+    "current_reopened_finding_count": 43,
     "current_report_blocker_count": 0,
     "historical_blocked_or_fail_report_count": 25,
     "report_count": 71,
