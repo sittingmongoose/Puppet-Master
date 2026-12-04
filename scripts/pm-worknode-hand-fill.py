@@ -182,7 +182,7 @@ def event_time(w):
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
         "item_id": "WN-H-001-I06", "source_acceptance_unit_ids": ["CV-1101-A001", "CV-1101-A002", "CV-1101-A003"],
-        "action": "Build the generated boundary inputs from their recipes, asserting each row's bytes and sha256: a "
+        "action": "Build the generated boundary inputs from their recipes, asserting each row's bytes and fnv1a64: a "
                   "100,000-level nested-array text, one timestamp with a 100,000-digit fraction, and one timestamp "
                   "input padded by fractional digits to at least 64 MiB. Run each through both EventRecord and "
                   "StorageUtcZ, then drop every test-owned copy.",
@@ -196,7 +196,7 @@ def event_time(w):
         "still_works": "All fixture-row checks keep passing.",
         "check": check("event_time_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "Every generated input's built bytes and sha256 match its row; the deep text and both "
+                       "Every generated input's built bytes and fnv1a64 match its row; the deep text and both "
                        "timestamp inputs match their generated outcomes under both profiles byte for byte; recursion "
                        "depth stays constant, cleanup runs on success and refusal, and the test names every "
                        "generated input.",
@@ -245,14 +245,15 @@ def event_time(w):
     ]
     composition = ("the EventRecord envelope validator composition (storage_utc_z on observed_at_utc and "
                    "persisted_at_utc, event_record on occurred_at_utc), installing the predicate as the registered "
-                   "JSON Schema format checker, and the Storage writer's persisted-timestamp binding")
+                   "JSON Schema format checker, the Storage writer's persisted-timestamp binding, and selecting the "
+                   "coordination_utc_z and legacy_normalization_output profiles in their owner contexts")
     w["unit_parts"][0]["coverage"] = "part"
     w["unit_parts"][0]["leftover"] += " Left for the same later WorkNode: " + composition + "."
     w["unit_parts"][1]["coverage"] = "part"
     w["unit_parts"][1]["leftover"] += " Left for the same later WorkNode: " + composition + "."
     w["findings"].append({"finding_id": "F-WN-H-001-envelope-composition", "kind": "split_or_merge",
         "plan_unit_id": "CV-1101",
-        "text": "Left for a later WorkNode: " + composition + ". CV-1101-A001..A003 and CV-253-A002 close only "
+        "text": "Left for a later WorkNode: " + composition + ". CV-1101-A001..A004 and CV-253-A002 close only "
                 "after that WorkNode passes.",
         "disposition": "build_time", "severity": "low"})
     return w
@@ -262,7 +263,7 @@ def exact_json(w):
     document = load("exact_json_cases.json")
     rows = document["cases"]
     slot_ops = ("token", "slot", "integer", "boolean", "current_json_slot")
-    in_i02 = lambda r: r["op"] in ("uint64", "current_json") or "bounds" in r
+    in_i02 = lambda r: r["op"] in ("uint64", "current_json", "exact_integer") or "bounds" in r
     in_i03 = lambda r: r["op"] in ("parse", "parse_token", "json_number")
     in_i01 = lambda r: r["op"] in slot_ops and not in_i02(r)
     n01, n02, n03 = (sum(1 for r in rows if test(r)) for test in (in_i01, in_i02, in_i03))
@@ -311,8 +312,8 @@ def exact_json(w):
     w["acceptance_items"] = [
         dict(original[0],
              action="Run every token, slot, integer, boolean and current_json_slot row of "
-                    "fixtures/exact_json_cases.json that has no bounds: 1.0, 1e0, 01, +1, -0, a space, a non-ASCII "
-                    "digit, true, \"1\", null, [] and {} where an integer or boolean is expected.",
+                    "fixtures/exact_json_cases.json that has no bounds: 1.0, 1e0, 01, +1, -0, an empty token, a "
+                    "space, a non-ASCII digit, true, \"1\", null, [] and {} where an integer or boolean is expected.",
              result="Each row returns what it expects. Through current_integer_token, every token outside 0 or "
                     "-?[1-9][0-9]* gives integer_token. At a parsed slot, fractions and exponents give integer_type "
                     "and -0 gives integer_token, while 01 and +1 are not JSON and give json_syntax from parse_exact. "
@@ -327,60 +328,68 @@ def exact_json(w):
                          f"All {n01} rows match expect and, where given, returns; the test asserts it read exactly "
                          f"{n01} rows.", empty, fx)),
         dict(original[1],
-             action="Run every uint64 and current_json row and every row with bounds, including a 4,400-digit "
-                    "integer, 18446744073709551615 and 18446744073709551616.",
+             action="Run every uint64, current_json and exact_integer row and every row with bounds, including a "
+                    "4,400-digit integer, 18446744073709551615 and 18446744073709551616, plus direct "
+                    "ExactInteger::from_decimal and to_u64 rows.",
              result="Integers keep their exact value with no global ceiling; storage_uint64 admits 0 through "
                     "18446744073709551615 and refuses -1 and 18446744073709551616 with integer_range; bounds are "
-                    "compared exactly.",
+                    "compared exactly. ExactInteger::from_decimal returns None for +1, 01, -0, empty and \" 1\"; "
+                    "to_u64 returns None at -1 and 18446744073709551616 and Some at 0 and 18446744073709551615.",
              second_look="9007199254740993 (2^53+1) is accepted at a slot whose maximum, or minimum, is "
                          "9007199254740993 and refused against maximum 9007199254740992; current_json keeps 1.5, "
-                         "1e0, 1.0 and -0.0 as written, with kind float or the kind declared at that path.",
+                         "1e0, 1.0 and -0.0 as written, with kind float or the kind declared at that path. The "
+                         "direct ExactInteger rows assert the exact Option shape, not only a refusal code.",
              still_works="The integer admission rows keep passing.",
              check=check("exact_json_ranges", target,
-                         source, [f"the {n02} rows with op uint64 or current_json, or with bounds"],
+                         source, [f"the {n02} rows with op uint64, current_json or exact_integer, or with bounds"],
                          f"All {n02} rows match expect and returns in the fixture's neutral form; the test asserts "
                          f"it read exactly {n02} rows.", empty, fx)),
         {"item_id": "WN-H-002-I03", "source_acceptance_unit_ids": ["CV-1100-A001"],
-         "action": "Run every parse, parse_token and json_number row: NaN, Infinity, a UTF-8 BOM, invalid UTF-8, a "
-                   "duplicate key, lone surrogate escapes, trailing data, 1e9999, 1e-9999, and the precedence rows "
-                   "that break two rules at once.",
+         "action": "Run every parse, parse_token and json_number row: empty input, whitespace-only input, uppercase "
+                   "hex escapes, NaN, Infinity, a UTF-8 BOM, invalid UTF-8, a duplicate key, lone surrogate escapes, "
+                   "trailing data, 1e9999, 1e-9999, and the precedence rows that break two rules at once.",
          "result": "parse_exact refuses with json_utf8, json_syntax, json_nonfinite, duplicate_key or unicode_scalar "
                    "as each row expects, and returns accepted trees in the fixture's neutral form. Precedence: "
                    "invalid UTF-8 first; then, in reading order, syntax and non-finite errors and duplicate keys, a "
                    "duplicate reported only when its object closes (so {\"a\":1,\"a\":2, is json_syntax); lone "
-                   "surrogates only after the whole text reads (so [\"\\ud800\", NaN] is json_nonfinite).",
+                   "surrogates only after the whole text reads (so [\"\\ud800\", NaN] is json_nonfinite). On every "
+                   "accepted parse, parse_token or json_number row, every non-integer number asserts "
+                   "exact_integer().is_none().",
          "second_look": "Number tokens survive byte for byte: 1.0, 1e0, -0, 1e9999 and 1e-9999 come back as written, "
-                        "with integer true only for tokens without fraction or exponent; the surrogate pair "
-                        "\\ud83d\\ude00 reads as one character.",
+                        "with integer true only for tokens without fraction or exponent; the uppercase-hex surrogate "
+                        "pair \\uD83D\\uDE00 reads as one character, and \\u004A reads as J.",
          "still_works": "The integer and range rows keep passing.",
          "check": check("exact_json_reading", target,
                         source, [f"the {n03} rows with op parse, parse_token or json_number"],
-                        f"All {n03} rows match expect and returns; the test asserts it read exactly {n03} rows.",
-                        empty, fx)},
+                        f"All {n03} rows match expect and returns; every accepted non-integer number asserts "
+                        "exact_integer().is_none(); the test asserts it read exactly "
+                        f"{n03} rows.", empty, fx)},
     ]
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
         "item_id": "WN-H-002-I04", "source_acceptance_unit_ids": ["CV-1100-A001"],
-        "action": "Generate each fixture-described large input from its recipe, asserting its bytes and sha256: "
+        "action": "Generate each fixture-described large input from its recipe, asserting its bytes and fnv1a64: "
                   "100,000-level nested arrays and objects, malformed deep inputs, 64 MiB wide objects with "
                   "distinct long keys, and objects with 100,000 distinct keys. Feed the parse_exact forms through "
                   "parse_exact and the current forms through current_json, then drop every test-owned copy.",
         "result": "Each generated input's result matches its row's expect. For an accepted nested input, walking "
-                  "down depth levels without recursion reaches the leaf, which equals the leaf text parsed alone: "
-                  "JsonNumber \"0\" for parse_exact, integer 0 or decimal \"1.5\" for current_json as the rows' "
-                  "leaves give. For each accepted wide object the member count equals keys, "
-                  "members are in ascending key order, and every value is the parsed 0. Malformed deep inputs are "
-                  "refused, cleanup runs after success and error, and every generated input with max_seconds (the "
-                  "four wide-object inputs) finishes within 10 seconds.",
+                  "down depth levels without recursion reaches the leaf. When the row has numeric_kind_leaf, that "
+                  "leaf equals current_json of the leaf text with the root path [] declared as that kind "
+                  "(CurrentValue::Decimal { token: \"1.5\", kind: \"decimal\" }); otherwise it equals the leaf text "
+                  "parsed alone (JsonNumber \"0\" for parse_exact, integer 0 for current_json). For each accepted "
+                  "wide object the member count equals keys, members are in ascending key order, and every value is "
+                  "the parsed 0. Malformed deep inputs are refused, cleanup runs after success and error, and every "
+                  "generated input with max_seconds (the four wide-object inputs) finishes within 10 seconds.",
         "second_look": "The implementation uses an explicit work stack and hash-based key lookup rather than "
                        "recursive descent or quadratic key comparison; the test records wall time for each of the "
                        "four wide-object inputs and fails above 10 seconds.",
         "still_works": "All small fixture rows keep passing.",
         "check": check("exact_json_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "Every generated input's built bytes and sha256 match its row, and its result matches the "
+                       "Every generated input's built bytes and fnv1a64 match its row, and its result matches the "
                        "row's expect; accepted nested inputs are walked down depth levels without recursion to a "
-                       "leaf equal to the leaf text parsed alone, accepted wide "
+                       "leaf equal to current_json of the leaf text with root path [] declared as numeric_kind_leaf "
+                       "when present, or to the leaf text parsed alone otherwise; accepted wide "
                        "objects have keys members in ascending order with every value parsed 0, cleanup runs on "
                        "success and error, and the four wide-object inputs finish within 10 seconds.",
                        "the base has no exact_json implementation; on a recursive or linear-key copy the generated "
@@ -511,8 +520,9 @@ def backoff(w):
                          f"{len(i02)} rows.", empty, fx)),
         {"item_id": "WN-H-003-I03", "source_acceptance_unit_ids": ["CV-512-A001"],
          "action": "Parse the timestamp rows: ts with a trailing LF, an offset, a lowercase z or t, February 30 or a "
-                   "leap second; backoff_until_utc with a lowercase t, a leap second, earlier than ts, later by a "
-                   "22nd fraction digit, equal with different trailing zeros, or on the next day.",
+                   "leap second; backoff_until_utc with an offset, lowercase z, trailing LF, impossible day, "
+                   "lowercase t, leap second, earlier than ts, later by a 22nd fraction digit, equal with different "
+                   "trailing zeros, or on the next day.",
          "result": "ts and backoff_until_utc must pass event_time::date_time under StorageUtcZ, have no second "
                    "60, and use an uppercase T before comparison; backoff_until_utc is not before ts (until >= ts). A lowercase t in either field is refused.",
          "second_look": "The comparison is exact: date and time fields, then the fraction as a decimal with trailing "
@@ -528,7 +538,7 @@ def backoff(w):
     w["acceptance_items"].append({
         "item_id": "WN-H-003-I04", "source_acceptance_unit_ids": ["CV-512-A001"],
         "action": "Generate the fixture-described large payload inputs from their recipes, asserting each row's "
-                  "bytes and sha256: a valid payload padded with JSON whitespace immediately before its final "
+                  "bytes and fnv1a64: a valid payload padded with JSON whitespace immediately before its final "
                   "closing brace to at least 64 MiB, a payload carrying an unknown field named nested with a "
                   "100,000-level nested value, and an unknown field named nested holding a 100,000-distinct-key "
                   "object. Feed each to parse and drop every test-owned copy.",
@@ -540,7 +550,7 @@ def backoff(w):
         "still_works": "All payload fixture rows keep passing.",
         "check": check("backoff_started_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "Every generated input's built bytes and sha256 match its row, and its outcome and defect "
+                       "Every generated input's built bytes and fnv1a64 match its row, and its outcome and defect "
                        "field match the row; cleanup runs on success and error, and the 100,000-key input finishes "
                        "within 10 seconds.",
                        "the base has no payload parser; on a recursive or truncating copy the generated inputs fail "
@@ -581,17 +591,27 @@ def backoff(w):
         {"finding_id": "F-WN-H-003-boundary-scope", "kind": "split_or_merge", "plan_unit_id": "CV-512",
          "text": "Left for a later WorkNode: every unchecked CV-512 clause: immutable identity; the source-backed "
                  "reader; publication and withdrawal fences; Event Authority admission before current writes; "
-                 "EP-222 RE02_timed_backoff and RL05_ordinal; legacy import normalization Case L-5; SP-512 retained "
-                 "write-time editions; and the restriction against secrets, source bodies, local absolute paths and "
-                 "capability content. Those checks must pass before CV-512-A001 closes.",
+                 "EventRecord envelope equality (project_id equals EventRecord.project_id, payload run_id and "
+                 "attempt_id equal the corresponding envelope values when present, and scope_partition is "
+                 "project~ plus unpadded base64url of UTF-8 project_id); SP-337 payload transport; EP-222 "
+                 "RE02_timed_backoff and RL05_ordinal; EP-222 conditional minima beyond schema shape checks "
+                 "(lifecycle classified_failure -> active, retry.body.classification_state=recorded, per-error "
+                 "limits, budgets, clocks, deadlines, timer_creations=1 and worker_dispatches=0); legacy import "
+                 "normalization Case L-5; SP-512 retained write-time editions; and the restriction against secrets, "
+                 "source bodies, local absolute paths and capability content. Those checks must pass before "
+                 "CV-512-A001 closes.",
          "disposition": "build_time", "severity": "low"},
     ]
     w["unit_parts"][1]["coverage"] = "part"
     w["unit_parts"][1]["leftover"] = ("Every unchecked CV-512 clause: immutable identity; the source-backed reader; "
-        "publication and withdrawal fences; Event Authority admission before current writes; EP-222 "
-        "RE02_timed_backoff and RL05_ordinal; legacy import normalization Case L-5; SP-512 retained write-time "
-        "editions; and the restriction against secrets, source bodies, local absolute paths and capability "
-        "content. Those checks must pass before CV-512-A001 closes.")
+        "publication and withdrawal fences; Event Authority admission before current writes; EventRecord envelope "
+        "equality (project_id equals EventRecord.project_id, payload run_id and attempt_id equal the corresponding "
+        "envelope values when present, and scope_partition is project~ plus unpadded base64url of UTF-8 project_id); "
+        "SP-337 payload transport; EP-222 RE02_timed_backoff and RL05_ordinal; EP-222 conditional minima beyond "
+        "schema shape checks (lifecycle classified_failure -> active, retry.body.classification_state=recorded, "
+        "per-error limits, budgets, clocks, deadlines, timer_creations=1 and worker_dispatches=0); legacy import "
+        "normalization Case L-5; SP-512 retained write-time editions; and the restriction against secrets, source "
+        "bodies, local absolute paths and capability content. Those checks must pass before CV-512-A001 closes.")
     w["findings"].append({"finding_id": "F-WN-H-003-content-restriction", "kind": "unsettled_detail",
         "plan_unit_id": "CV-512",
         "text": "CV-512 says payloads hold no secrets, source bodies, local absolute paths or capability content, "
@@ -627,6 +647,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 5, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-3",
              "model": "swe-2-1-medium", "account": "devin", "round": 6, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-4",
+             "model": "swe-2-1-medium", "account": "devin", "round": 7, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")

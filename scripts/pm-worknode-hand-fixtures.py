@@ -14,7 +14,7 @@ from typing import Any
 
 FIXTURE_VERSION = "2"
 NUMBER_OPS = ("token", "slot", "integer", "uint64", "boolean", "parse", "parse_token",
-              "current_json", "current_json_slot", "json_number")
+              "current_json", "current_json_slot", "json_number", "exact_integer")
 BACKOFF_SCHEMA = "Plans/event_payload_run_node_backoff_started.schema.json"
 BACKOFF_FAMILY = "run.node_backoff_started"
 PLAN_PAYLOAD_CASES = {
@@ -31,6 +31,8 @@ TIME_EDGES = (
     "2026-01-01 00:00:00Z", "2026-01-01T00:00:00", "2026-01-01T00:00:00Z\n", " 2026-01-01T00:00:00Z",
     "2026-01-01T24:00:00Z", "2026-01-01T23:60:00Z", "2026-01-01T23:59:61Z", "2026-01-01T00:00:00+24:00",
     "2026-01-01T00:00:00+23:60", "2026-01-01T00:00:00-00:00", "2026-01-01T00:00:00+0000",
+    "0000-01-01T00:00:60Z", "0000-01-01T00:00:60+00:01", "2026-01-01T00:00:00-24:00",
+    "2026-01-01T00:00:00-00:60",
     "２０２６-01-01T00:00:00Z", "2026-1-01T00:00:00Z", "20260101T000000Z",
     "2026-01-01T00:00:00.123456789Z", "2026-01-01T00:00:00.12345678Z", "2026-01-01T00:00:00.1234567890Z",
     "2026-01-01t00:00:00Z",
@@ -52,7 +54,9 @@ PARSE_PRECEDENCE = (
     "7b2261223a312c2261223a32", "5b4e614e2c2030315d", "225c75646330305c756438303022",
 )
 GENERATED_GUIDE = ("For every generated_inputs row the test builds the input from its kind recipe, asserts the byte "
-                   "length equals bytes and the SHA-256 of the built bytes equals sha256, then runs it.")
+                   "length equals bytes and the 64-bit FNV-1a hash of the built bytes equals fnv1a64 with a few "
+                   "lines of std-only code, before and outside any max_seconds timing window, then runs it. sha256 "
+                   "stays in the row for the gate and reviewers only.")
 EVENT_TIME_GUIDE = {
     "rows": "Each row: call date_time(value, profile) with the row's profile (event_record -> EventRecord, "
             "storage_utc_z -> StorageUtcZ, coordination_utc_z -> CoordinationUtcZ, legacy_normalization_output -> "
@@ -135,6 +139,14 @@ def build_generated_input(row: dict[str, Any], base_cases: dict[str, str] | None
     raise SystemExit(f"unknown generated input kind {kind}")
 
 
+def fnv1a64(data: bytes) -> str:
+    value = 0xcbf29ce484222325
+    for byte in data:
+        value ^= byte
+        value = (value * 0x100000001b3) & 0xffffffffffffffff
+    return f"{value:016x}"
+
+
 def finish_generated_inputs(rows: list[dict[str, Any]], base_cases: dict[str, str] | None = None) -> None:
     for row in rows:
         data = build_generated_input(row, base_cases)
@@ -142,10 +154,11 @@ def finish_generated_inputs(rows: list[dict[str, Any]], base_cases: dict[str, st
             raise SystemExit(f"{row['id']}: built input is {len(data)} bytes, below {row['min_bytes']}")
         row["bytes"] = len(data)
         row["sha256"] = hashlib.sha256(data).hexdigest()
+        row["fnv1a64"] = fnv1a64(data)
 
 
 def prepare_repinned_copy(root: Path) -> Path:
-    scratch = Path("/tmp/wn-hand-fix3")
+    scratch = Path("/tmp/wn-hand-fix4")
     if scratch.exists():
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
@@ -360,7 +373,9 @@ EXACT_JSON_GUIDE = {
             "that many closing brackets from the end.",
     "generated:nested_object": "For depth D, key K and leaf L, build exactly '{\"K\":' repeated D times, then L, "
             "then '}' repeated D times. When numeric_kind_leaf is present, pass one numeric_kinds declaration whose "
-            "path is K repeated exactly D times and whose kind is that value.",
+            "path is K repeated exactly D times and whose kind is that value; the walked leaf then equals current_json "
+            "of the leaf text with the root path [] declared as that kind. Otherwise it equals the leaf text parsed "
+            "alone.",
     "generated:wide_object": "Build exactly one object with keys k00000000, k00000001 and so on in ascending index "
             "order through keys - 1, every value 0, no whitespace, commas between members and braces at the ends.",
     "generated:wide_object_long_keys": "Build exactly one object with keys in ascending index order through keys - 1. "
@@ -371,6 +386,9 @@ EXACT_JSON_GUIDE = {
                          "bounds); a decimal, string, boolean, null, array or object at the path refuses integer_type",
     "json_number": "JsonNumber::new(token, integer); accept returns num and integer, plus exact_int (the exact integer, "
                    "so -0 gives 0) when integer is true",
+    "exact_integer": "method from_decimal calls ExactInteger::from_decimal(raw); method to_u64 calls "
+                     "ExactInteger::from_decimal(raw) and then to_u64() when the first result is Some. expect accept "
+                     "means Some with returns int as a decimal string; expect none means None.",
     "bounds": "minimum and maximum, when present, are exact integers written as decimal strings",
     "rows": "Rows under 'excluded' are not run. Each test reads every row of its ops and asserts how many it read.",
 }
@@ -524,7 +542,9 @@ def exact_json(root: Path) -> dict[str, Any]:
 
     def add_token(case_id: str, raw: str, bounds: dict[str, str], intended: str):
         numeric_bounds = {key: int(value) for key, value in bounds.items()}
-        row = {"id": case_id, "op": "token", "raw": raw, "bounds": bounds}
+        row = {"id": case_id, "op": "token", "raw": raw}
+        if bounds:
+            row["bounds"] = bounds
         try:
             returned = current_integer_token(raw, **numeric_bounds)
             actual = "accept"
@@ -534,6 +554,26 @@ def exact_json(root: Path) -> dict[str, Any]:
         if actual != intended:
             raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
         row["expect"] = actual
+        cases.append(row)
+
+    def exact_decimal(text: str) -> int | None:
+        if text == "0":
+            return 0
+        digits = text[1:] if text.startswith("-") else text
+        if not digits or digits[0] not in "123456789" or any(not "0" <= char <= "9" for char in digits):
+            return None
+        return int(text)
+
+    def add_exact_integer(case_id: str, method: str, raw: str, intended: str):
+        value = exact_decimal(raw)
+        if method == "to_u64" and value is not None and not 0 <= value <= 18446744073709551615:
+            value = None
+        actual = "none" if value is None else "accept"
+        if actual != intended:
+            raise SystemExit(f"{case_id}: intended {intended}, reference gives {actual}")
+        row = {"id": case_id, "op": "exact_integer", "method": method, "raw": raw, "expect": actual}
+        if actual == "accept":
+            row["returns"] = {"int": str(value)}
         cases.append(row)
 
     from pm_event_numbers import current_integer_token
@@ -547,6 +587,10 @@ def exact_json(root: Path) -> dict[str, Any]:
         add_parse("parse-escape-" + escape_name, '"\\' + escape + '"', "accept")
     add_parse("parse-invalid-escape-x", '"\\x"', "json_syntax")
     add_parse("parse-json-whitespace-four-bytes", " \t\r\n1\r\n\t ", "accept")
+    add_parse("parse-empty-input", "", "json_syntax")
+    add_parse("parse-whitespace-only", " \t\r\n", "json_syntax")
+    add_parse("parse-uppercase-unicode-j", r'"\u004A"', "accept")
+    add_parse("parse-uppercase-unicode-grinning", r'"\uD83D\uDE00"', "accept")
     add_parse("parse-vertical-tab-refused", "\x0b1", "json_syntax")
     add_parse("parse-form-feed-byte-refused", "\x0c1", "json_syntax")
     add_parse("parse-nbsp-refused", "\u00a01", "json_syntax")
@@ -580,6 +624,14 @@ def exact_json(root: Path) -> dict[str, Any]:
     add_token("token-negative-maximum-equal", "-2", negative_bounds, "accept")
     add_token("token-negative-below-minimum", "-11", negative_bounds, "integer_range")
     add_token("token-negative-above-maximum", "-1", negative_bounds, "integer_range")
+    add_token("token-empty", "", {}, "integer_token")
+    for name, raw in (("plus-one", "+1"), ("leading-zero", "01"), ("negative-zero", "-0"), ("empty", ""),
+                      ("leading-space", " 1")):
+        add_exact_integer("exact-integer-from-decimal-" + name, "from_decimal", raw, "none")
+    for name, raw, intended in (("minus-one", "-1", "none"), ("zero", "0", "accept"),
+                                ("uint64-max", "18446744073709551615", "accept"),
+                                ("beyond-uint64", "18446744073709551616", "none")):
+        add_exact_integer("exact-integer-to-u64-" + name, "to_u64", raw, intended)
     generated_inputs = [
         {"id": "parse-deep-array-100000", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
          "leaf": "0", "expect": "accept", "cleanup": "success"},
@@ -691,6 +743,10 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "ts-leap-second": ({"ts": "2016-12-31T23:59:60Z", "backoff_until_utc": "2017-01-01T00:00:00Z"}, "ts"),
         "ts-feb-30": ({"ts": "2026-02-30T12:00:00Z"}, "ts"),
         "until-lowercase-t": ({"backoff_until_utc": "2026-11-04t12:00:01Z"}, "backoff_until_utc"),
+        "until-offset": ({"backoff_until_utc": "2026-11-04T12:00:00+00:00"}, "backoff_until_utc"),
+        "until-lowercase-z": ({"backoff_until_utc": "2026-11-04T12:00:00z"}, "backoff_until_utc"),
+        "until-trailing-lf": ({"backoff_until_utc": "2026-11-04T12:00:00Z\n"}, "backoff_until_utc"),
+        "until-feb-30": ({"backoff_until_utc": "2026-02-30T12:00:00Z"}, "backoff_until_utc"),
         "until-leap-second": ({"ts": "2016-12-31T23:59:59Z", "backoff_until_utc": "2016-12-31T23:59:60Z"},
                               "backoff_until_utc"),
         "until-later": ({"backoff_until_utc": "2026-11-04T12:00:04Z"}, None),
