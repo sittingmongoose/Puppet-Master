@@ -4794,6 +4794,86 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn("TRIGGER batch_rows_differ", out)
         self.assertIn(new_key, out)
 
+    def commit_marked_checker(self):
+        self.put("scripts/pm-landing-check.py", self.source_file().read_text(encoding="utf-8"))
+
+    def both_routes(self, receipt, predecessor, head):
+        code, out = self.batch_check("--receipt", receipt, "--repo", self.shared,
+                                     "--check-source", self.source_file(), "--lock-dir", self.lock)
+        batch_code = code
+        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
+        refusal = None
+        try:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                land.require_verified_batch_member(self.shared, self.base, predecessor, head, record,
+                                                   land.holder_verdict(self.lock), receipt_folder=Path(receipt).parent)
+        except land.Refusal as exc:
+            refusal = str(exc)
+        return batch_code, out, refusal
+
+    def closure_rows_pair(self, name, predecessor, member, previous_failures, failures, *, old_rows=(), new_rows=(),
+                          old_counts=None, new_counts=None):
+        command = "validate-audit-closure"
+        subcheck = "audit-governance/audit_closure"
+        m1 = self.member(f"m1-{name}", head=predecessor,
+                         totals={subcheck: len(old_rows)}, counts=old_counts or {},
+                         subchecks={subcheck: {"reported": len(old_rows), "complete": True,
+                                               "rows": [self.row(key) for key in old_rows]}},
+                         bound_exports={f"{command}.json": self.export_doc(command, previous_failures)})
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        return self.member(f"m2-{name}", head=member,
+                           totals={subcheck: len(new_rows)}, counts=new_counts or {},
+                           subchecks={subcheck: {"reported": len(new_rows), "complete": True,
+                                                 "rows": [self.row(key) for key in new_rows]}},
+                           bound_exports={f"{command}.json": self.export_doc(command, failures)})
+
+    def test_a_u2028_registry_string_cannot_shift_a_reopened_row_onto_another_rows_staleness(self):
+        self.commit_marked_checker()
+        registry = [
+            {"closure_id": "wrapped-closure", "finding_key": "wrapped", "closure_status": "repaired",
+             "closure_reason": "before\u2028after"},
+            {"closure_id": "reopened-closure", "finding_key": "reopened", "closure_status": "reopened",
+             "hashes": {"owner_evidence_hashes": {"Plans/Other.md": "0" * 64}}},
+            {"closure_id": "unrelated-closure", "finding_key": "unrelated", "closure_status": "repaired",
+             "hashes": {"owner_evidence_hashes": {"Plans/A.md": "0" * 64}}},
+        ]
+        self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
+                                                for row in registry))
+        self.assertIn("\u2028", (self.shared / land.CLOSURE_REGISTRY).read_text(encoding="utf-8"))
+        self.base = self.commit("registry at the batch-start")
+        predecessor = self.commit("u2028 predecessor")
+        self.set_main(predecessor)
+        self.put("Plans/A.md", "member edit\n")
+        member = self.commit("u2028 member")
+        stale = {"error": "audit_closure_validator_error", "path": land.CLOSURE_REGISTRY,
+                 "detail": (f"{land.CLOSURE_REGISTRY}:3: owner_evidence_hashes for Plans/A.md is stale "
+                            f"(stored {'0' * 64}, current {'f' * 64})")}
+        aggregate = {"error": "audit_closure_reopened_rows_present", "path": land.CLOSURE_REGISTRY, "row_count": 1,
+                     "rows": [{"closure_id": "reopened-closure", "finding_key": "reopened", "line": 2}]}
+        bucket = f"audit-governance|audit_closure|audit_closure_reopened_rows_present|{land.CLOSURE_REGISTRY}"
+        key = f"{bucket}|{'b' * 12}"
+        m2 = self.closure_rows_pair("u2028", predecessor, member, [stale], [stale, aggregate],
+                                    new_rows=[key], new_counts={bucket: 1})
+        code, out, refusal = self.both_routes(m2, predecessor, member)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn("stale on no file this landing touched", out)
+        self.assertNotIn("excused by the reopened closure-row rule", out)
+        self.assertIsNotNone(refusal)
+        self.assertIn("stale on no file this landing touched", refusal)
+        parsed = {row["closure_id"]: row["_line"] for row in land.BatchEvidence(
+            self.shared, member, self.base, (), [], []).registry_rows(member)}
+        self.assertEqual((parsed["reopened-closure"], parsed["unrelated-closure"]), (2, 3))
+
+    def test_an_exported_reopened_row_on_another_registry_line_is_not_excused(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture("Plans/A.md")
+        exports_list[0]["document"]["report"]["failures"][0]["rows"][0]["line"] = 2
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("different registry line", reasons[0])
+
 
 class PutBackTests(BatchFixture):
     def test_a_path_in_the_members_own_range_that_the_batch_diff_lacks_closes_it(self):
