@@ -847,14 +847,6 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    change, including deletions, any skip-worktree or assume-unchanged flag, and visible
    untracked checker inputs anywhere in the checkout. It names the affected paths.
    If the base or the branch moved, repeat the rebase, push and check.
-   Each full batch receipt also binds every complete keyed subcheck export by path and SHA-256,
-   and batch verification reads exports only through those bindings. A later member may keep a
-   reopened closure row only when it traces to a PNC-019 pin the member changed, or when the row was
-   already reopened at its predecessor and its row or closing successor leaf is stale on a path the
-   member changed. It may likewise keep current-snapshot rows only when they name the current run at
-   the member commit and the member changed a snapshot-covered Plans path; the batch-closing
-   snapshot-current follow-up is the backstop, because a surviving row fails that follow-up's own
-   landing check.
 5. With the lock held, fast-forward only after `verify` passes immediately beforehand.
    Run `git merge --ff-only --no-overwrite-ignore "$PM_LAND_COMMIT"`.
    Confirm that shared HEAD and its tree match the receipt. If Git refuses because an ignored
@@ -1177,6 +1169,21 @@ bucket, or exactly bucket-sized subcheck-total movement in `event_authority_clos
 or `event_authority_closure_frozen_pin_stale` may differ between batch members. The holder row records
 the same approval by carrying `drift-standing` as its optional fourth token, and `verify` and
 `batch-check` refuse a row whose marker and receipt disagree.
+
+`pm-land.py check` also binds every complete keyed subcheck export (`subchecks/exports/*.json`) by
+path and SHA-256 in `record.json`, and `batch-check` and `verify --batch-start` read exports only
+through those bound digests; a receipt without bound exports gets no export-based excuse. Using those
+bound exports and git objects at the bound commits, a later member may stay with two further classes
+of its own staleness (printed as excused with their rule): an `audit_closure_reopened_rows_present`
+difference where every reopened row added since the predecessor's bound export either traces to a
+PNC-019 `source_hashes` pin the member changed or was already `closure_status: reopened` in the
+predecessor's registry and is stale (itself or its closing successor leaf) on a path the member
+changed, and snapshot-lag rows (`historical_successor_terminal_current_snapshot_invalid` and
+`plan-migration-validate`'s `current_snapshot_<artifact>_exact_mismatch`) when the member changed a
+snapshot-covered `Plans/` path and the row names the current run at the member commit. Snapshot lag
+is safe to excuse inside a batch because the batch closes with `snapshot-current` and the follow-up's
+own landing check, where any surviving `current_snapshot_<artifact>_exact_mismatch` or
+`historical_successor_terminal_current_snapshot_invalid` row on the refreshed snapshot exits 2.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete
