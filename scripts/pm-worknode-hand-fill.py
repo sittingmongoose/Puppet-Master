@@ -182,20 +182,24 @@ def event_time(w):
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
         "item_id": "WN-H-001-I06", "source_acceptance_unit_ids": ["CV-1101-A001", "CV-1101-A002", "CV-1101-A003"],
-        "action": "Build the generated boundary inputs: a 100,000-level nested-array text, one timestamp with a "
-                  "100,000-digit fraction, and one timestamp input padded by fractional digits to at least 64 MiB. "
-                  "Run each through both EventRecord and StorageUtcZ, then drop every test-owned copy.",
-        "result": "The nested-array text is refused with date_time_syntax under both profiles exactly as its shallow equivalent is; both "
-                  "timestamp inputs are accepted under both profiles with exactly the input string returned. The implementation scans "
-                  "without recursion, binary floating point, or a digit ceiling. Cleanup runs after success and "
-                  "after refusal: no temporary buffer, cache entry, or partial timestamp object remains reachable.",
-        "second_look": "The 64 MiB accepted result is byte-identical to its shallow equivalent's result apart from "
-                       "the input's extra fraction digits, and the returned slice aliases the caller's input.",
+        "action": "Build the generated boundary inputs from their recipes, asserting each row's bytes and sha256: a "
+                  "100,000-level nested-array text, one timestamp with a 100,000-digit fraction, and one timestamp "
+                  "input padded by fractional digits to at least 64 MiB. Run each through both EventRecord and "
+                  "StorageUtcZ, then drop every test-owned copy.",
+        "result": "The nested-array text is refused with date_time_syntax under both profiles; both timestamp inputs "
+                  "are accepted under both profiles, and each returned &str is the input itself with the same pointer "
+                  "and length. The implementation scans without recursion, binary floating point, or a digit "
+                  "ceiling. Cleanup runs after success and after refusal: no temporary buffer, cache entry, or "
+                  "partial timestamp object remains reachable.",
+        "second_look": "For the 64 MiB timestamp the returned &str is the input itself, with the same pointer and "
+                       "length, not a copy or a shorter prefix.",
         "still_works": "All fixture-row checks keep passing.",
         "check": check("event_time_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "The deep text and both timestamp inputs match their generated outcomes under both profiles byte for byte; recursion depth "
-                       "stays constant, cleanup runs on success and refusal, and the test names every generated input.",
+                       "Every generated input's built bytes and sha256 match its row; the deep text and both "
+                       "timestamp inputs match their generated outcomes under both profiles byte for byte; recursion "
+                       "depth stays constant, cleanup runs on success and refusal, and the test names every "
+                       "generated input.",
                        "the base has no event_time implementation; on a recursive or digit-capped copy the large "
                        "generated inputs fail while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
@@ -239,6 +243,18 @@ def event_time(w):
                  "WorkNode's generated envelope rows come from the mechanically repinned copy.",
          "disposition": "owner_question", "severity": "medium"},
     ]
+    composition = ("the EventRecord envelope validator composition (storage_utc_z on observed_at_utc and "
+                   "persisted_at_utc, event_record on occurred_at_utc), installing the predicate as the registered "
+                   "JSON Schema format checker, and the Storage writer's persisted-timestamp binding")
+    w["unit_parts"][0]["coverage"] = "part"
+    w["unit_parts"][0]["leftover"] += " Left for the same later WorkNode: " + composition + "."
+    w["unit_parts"][1]["coverage"] = "part"
+    w["unit_parts"][1]["leftover"] += " Left for the same later WorkNode: " + composition + "."
+    w["findings"].append({"finding_id": "F-WN-H-001-envelope-composition", "kind": "split_or_merge",
+        "plan_unit_id": "CV-1101",
+        "text": "Left for a later WorkNode: " + composition + ". CV-1101-A001..A003 and CV-253-A002 close only "
+                "after that WorkNode passes.",
+        "disposition": "build_time", "severity": "low"})
     return w
 
 
@@ -345,23 +361,28 @@ def exact_json(w):
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
         "item_id": "WN-H-002-I04", "source_acceptance_unit_ids": ["CV-1100-A001"],
-        "action": "Generate each fixture-described large input: 100,000-level nested arrays and objects, malformed "
-                  "deep inputs, 64 MiB wide objects with distinct long keys, and objects with 100,000 distinct keys. Feed the "
-                  "parse_exact forms through parse_exact and the current forms through current_json, then drop every "
-                  "test-owned copy.",
-        "result": "Each generated input gives the same outcome as its shallow equivalent named in the fixture row; "
-                  "accepted deep and 64 MiB wide-object inputs are read without recursion failure or quadratic duplicate-key work, malformed deep inputs are "
-                  "refused, and cleanup runs after success and error. Each 100,000-distinct-key object completes "
-                  "within 10 seconds.",
+        "action": "Generate each fixture-described large input from its recipe, asserting its bytes and sha256: "
+                  "100,000-level nested arrays and objects, malformed deep inputs, 64 MiB wide objects with "
+                  "distinct long keys, and objects with 100,000 distinct keys. Feed the parse_exact forms through "
+                  "parse_exact and the current forms through current_json, then drop every test-owned copy.",
+        "result": "Each generated input's result matches its row's expect. For an accepted nested input, walking "
+                  "down depth levels without recursion reaches the leaf, which equals the leaf text parsed alone: "
+                  "JsonNumber \"0\" for parse_exact, integer 0 or decimal \"1.5\" for current_json as the rows' "
+                  "leaves give. For each accepted wide object the member count equals keys, "
+                  "members are in ascending key order, and every value is the parsed 0. Malformed deep inputs are "
+                  "refused, cleanup runs after success and error, and every generated input with max_seconds (the "
+                  "four wide-object inputs) finishes within 10 seconds.",
         "second_look": "The implementation uses an explicit work stack and hash-based key lookup rather than "
-                       "recursive descent or quadratic key comparison; the test records wall time for each wide "
-                       "object and fails above 10 seconds.",
+                       "recursive descent or quadratic key comparison; the test records wall time for each of the "
+                       "four wide-object inputs and fails above 10 seconds.",
         "still_works": "All small fixture rows keep passing.",
         "check": check("exact_json_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "Every generated input matches its fixture outcome; deep accepted results equal shallow "
-                       "equivalents, cleanup runs on success and error, and each 100,000-key object finishes within "
-                       "10 seconds.",
+                       "Every generated input's built bytes and sha256 match its row, and its result matches the "
+                       "row's expect; accepted nested inputs are walked down depth levels without recursion to a "
+                       "leaf equal to the leaf text parsed alone, accepted wide "
+                       "objects have keys members in ascending order with every value parsed 0, cleanup runs on "
+                       "success and error, and the four wide-object inputs finish within 10 seconds.",
                        "the base has no exact_json implementation; on a recursive or linear-key copy the generated "
                        "inputs fail while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{CRATE}/tests/{target}.rs",
@@ -395,11 +416,13 @@ def exact_json(w):
     ]
     w["unit_parts"][0]["coverage"] = "part"
     w["unit_parts"][0]["leftover"] = ("CV-1100-A002's distinct JCS, typed, physical, payload and local-source "
-        "domains, plus the JCS route qualification and digest recipes in A003/A004. A later canonical-hashing "
-        "WorkNode must check those domains before CV-1100-A002 may close.")
+        "domains, plus the JCS route qualification and digest recipes in A003/A004, including CV-1100-A004's "
+        "SP-1101 authenticated retained-recipe reading. A later canonical-hashing WorkNode must check those "
+        "domains before CV-1100-A002 may close.")
     w["findings"][0]["text"] = ("Left for a later WorkNode: CV-1100-A002's other domains (distinct JCS, typed, "
-        "physical, payload and local-source), together with CV-1100's JCS route qualification and digest recipes; "
-        "the successor canonical-hashing checks must pass before CV-1100-A002 closes.")
+        "physical, payload and local-source), together with CV-1100's JCS route qualification and digest recipes, "
+        "including CV-1100-A004's SP-1101 authenticated retained-recipe reading; the successor canonical-hashing "
+        "checks must pass before CV-1100-A002 closes.")
     return w
 
 
@@ -452,7 +475,8 @@ def backoff(w):
                     "for authored-distinct-readback they are the distinct fixture values, not all one or equal timestamps. "
                     "schema_version is validated as 1.0.0 on input only and is not a struct field. Each payload missing a field is refused and field() names it.",
              second_look="For authored-distinct-readback assert project_id, event_sequence 7, ts, run_id, node_id, "
-                         "attempt_id, replan_generation 3, failure_class, backoff_until_utc and retry_count 2 individually.",
+                         "attempt_id, replan_generation 3, failure_class RateLimited, backoff_until_utc and "
+                         "retry_count 2 individually.",
              still_works="The event_time and exact_json tests still pass.",
              check=check("backoff_started_required_fields", target,
                          source, [f"the {len(i01)} rows: " + ", ".join(i01)],
@@ -471,15 +495,19 @@ def backoff(w):
                     "field() equals the row's defect_field, or is None for the three rows without one "
                     "(authored-duplicate-key, authored-not-an-object, authored-trailing-bytes); zero, "
                     "18446744073709551615 and 18446744073709551616 are accepted at event_sequence because the schema "
-                    "sets only minimum 0.",
+                    "sets only minimum 0. On every accepted authored-failure-class-* row parsed.failure_class equals "
+                    "the row's class, and on every accepted sequence row parsed.event_sequence's decimal string "
+                    "equals the payload digits.",
              second_look="All nine FailureClass variants round-trip directly through from_wire and as_str; "
-                         "PROVIDER_TRANSIENT is refused with field() failure_class.",
+                         "PROVIDER_TRANSIENT is refused with field() failure_class. The accepted sequence rows "
+                         "assert decimal strings \"0\", \"18446744073709551615\" and \"18446744073709551616\".",
              still_works="The required-field rows keep passing.",
              check=check("backoff_started_closed_payload", target,
                          source, [f"the {len(i02)} rows: " + ", ".join(i02)],
                          "Every listed row matches expect; each refusal's field() equals its defect_field, or is None "
-                         "when the row has none; all nine FailureClass variants round-trip through from_wire and as_str(); the test "
-                         "asserts it read exactly "
+                         "when the row has none; all nine FailureClass variants round-trip through from_wire and as_str(); "
+                         "accepted authored-failure-class-* rows assert parsed.failure_class and accepted sequence "
+                         "rows assert parsed.event_sequence as a decimal string; the test asserts it read exactly "
                          f"{len(i02)} rows.", empty, fx)),
         {"item_id": "WN-H-003-I03", "source_acceptance_unit_ids": ["CV-512-A001"],
          "action": "Parse the timestamp rows: ts with a trailing LF, an offset, a lowercase z or t, February 30 or a "
@@ -499,19 +527,22 @@ def backoff(w):
     generated_ids = [row["id"] for row in document["generated_inputs"]]
     w["acceptance_items"].append({
         "item_id": "WN-H-003-I04", "source_acceptance_unit_ids": ["CV-512-A001"],
-        "action": "Generate the fixture-described large payload inputs: a valid payload padded with JSON whitespace "
-                  "to at least 64 MiB, a payload carrying an unknown field named nested with a 100,000-level nested value, and an unknown "
-                  "field named nested holding a 100,000-distinct-key object. Feed each to parse and drop every test-owned copy.",
-        "result": "The 64 MiB padded valid payload is accepted with the same values as its shallow equivalent; the "
-                  "deep and wide unknown values are refused with field() exactly Some(\"nested\"). Cleanup runs "
-                  "after success and error, and the wide input finishes within 10 seconds.",
+        "action": "Generate the fixture-described large payload inputs from their recipes, asserting each row's "
+                  "bytes and sha256: a valid payload padded with JSON whitespace immediately before its final "
+                  "closing brace to at least 64 MiB, a payload carrying an unknown field named nested with a "
+                  "100,000-level nested value, and an unknown field named nested holding a 100,000-distinct-key "
+                  "object. Feed each to parse and drop every test-owned copy.",
+        "result": "The 64 MiB padded valid payload is accepted with the same values as base_case plan-positive; "
+                  "the deep and wide unknown values are refused with field() exactly Some(\"nested\"). Cleanup "
+                  "runs after success and error, and the wide input finishes within 10 seconds.",
         "second_look": "The parser does not recurse or retain a partial payload after refusal; the padded accepted "
                        "payload exercises the full input length rather than truncating whitespace.",
         "still_works": "All payload fixture rows keep passing.",
         "check": check("backoff_started_generated_input_bounds", target, source,
                        ["generated inputs: " + ", ".join(generated_ids)],
-                       "Every generated input matches its fixture outcome and defect field; cleanup runs on success "
-                       "and error, and the 100,000-key input finishes within 10 seconds.",
+                       "Every generated input's built bytes and sha256 match its row, and its outcome and defect "
+                       "field match the row; cleanup runs on success and error, and the 100,000-key input finishes "
+                       "within 10 seconds.",
                        "the base has no payload parser; on a recursive or truncating copy the generated inputs fail "
                        "while ordinary rows pass.", fx, loop="stays")})
     w["request"]["write_set_candidates"] = [source, f"{folder}/failure_class.rs", f"{CRATE}/tests/{target}.rs",
@@ -548,20 +579,24 @@ def backoff(w):
                  "CV-512: should the payload schema carry maximum 18446744073709551615?",
          "disposition": "owner_question", "severity": "low"},
         {"finding_id": "F-WN-H-003-boundary-scope", "kind": "split_or_merge", "plan_unit_id": "CV-512",
-         "text": "Left for a later WorkNode: CV-512-A001's identity, source-reading and publication fences; they "
-                 "need Executor records and adapters outside this payload boundary.",
+         "text": "Left for a later WorkNode: every unchecked CV-512 clause: immutable identity; the source-backed "
+                 "reader; publication and withdrawal fences; Event Authority admission before current writes; "
+                 "EP-222 RE02_timed_backoff and RL05_ordinal; legacy import normalization Case L-5; SP-512 retained "
+                 "write-time editions; and the restriction against secrets, source bodies, local absolute paths and "
+                 "capability content. Those checks must pass before CV-512-A001 closes.",
          "disposition": "build_time", "severity": "low"},
     ]
     w["unit_parts"][1]["coverage"] = "part"
-    w["unit_parts"][1]["leftover"] = ("CV-512-A001's identity, source-reading and publication fences; the EP-222 "
-        "adapter rules RE02_timed_backoff for structured_output_invalid/auth_expired and RL05_ordinal for "
-        "retry_count 0; legacy import and retained editions. CV-512 also says payload content has no secrets, "
-        "source bodies or local absolute paths, but the plan does not make that restriction checkable here. Those "
-        "successor checks must pass before CV-512-A001 closes.")
+    w["unit_parts"][1]["leftover"] = ("Every unchecked CV-512 clause: immutable identity; the source-backed reader; "
+        "publication and withdrawal fences; Event Authority admission before current writes; EP-222 "
+        "RE02_timed_backoff and RL05_ordinal; legacy import normalization Case L-5; SP-512 retained write-time "
+        "editions; and the restriction against secrets, source bodies, local absolute paths and capability "
+        "content. Those checks must pass before CV-512-A001 closes.")
     w["findings"].append({"finding_id": "F-WN-H-003-content-restriction", "kind": "unsettled_detail",
         "plan_unit_id": "CV-512",
-        "text": "CV-512 says payloads hold no secrets, source bodies or local absolute paths, but does not name "
-                "which fields are covered, how a local path is recognized, or which refusal code applies. Owner "
+        "text": "CV-512 says payloads hold no secrets, source bodies, local absolute paths or capability content, "
+                "but does not name which fields are covered, how a local path is recognized, or which refusal code "
+                "applies. Owner "
                 "question: what exact checkable rule should the payload boundary enforce?",
         "disposition": "owner_question", "severity": "medium"})
     return w
@@ -590,6 +625,8 @@ def main():
              "model": "swe-2-1-medium", "account": "devin", "round": 4, "verdict": None},
             {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-2",
              "model": "swe-2-1-medium", "account": "devin", "round": 5, "verdict": None},
+            {"stage": "nodeseed_candidate_drafting", "run_id": "WN-H-fix-astra-3",
+             "model": "swe-2-1-medium", "account": "devin", "round": 6, "verdict": None},
         ]
         (HAND / f"{name}.json").write_text(json.dumps(w, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         shutil.copyfile(SKELETON / f"{name}.context.md", HAND / f"{name}.context.md")
