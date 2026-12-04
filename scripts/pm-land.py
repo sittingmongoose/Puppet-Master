@@ -2230,7 +2230,7 @@ def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MI
     if concepts_only:
         # Reject an ineligible branch before waiting for a check slot, then recheck the pin after waiting.
         require_concepts_diff(root, origin_refs(root, MAIN_REF)[MAIN_REF], head)
-        options = {"concepts_only": True, "compare_full": compare_full}
+        options.update(concepts_only=True, compare_full=compare_full)
     # The wait comes before the pins, so waiting for a busy host cannot leave the pinned main behind.
     waiter = HostWait(host, host_wait_minutes)
     while True:
@@ -2296,6 +2296,8 @@ def pinned_check(root, branch, host, base, ref, head, before_start=None, **optio
         if (record.get("kind") == CONCEPTS_ONLY) != bool(options.get("concepts_only")) or (
                 "concepts_comparison" in record) != bool(options.get("compare_full")):
             raise Refusal("remote receipt kind does not match the requested check")
+        if (record.get("drift_standing") is True) != bool(options.get("drift_standing")):
+            raise Refusal("remote receipt drift_standing does not match the requested check")
         require_concepts_scope(root, record, main, head)
     except TransportFailure:
         raise
@@ -4336,8 +4338,11 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
         raise Refusal(f"the receipt's commit {resolved_head} is not a descendant of the batch's current main "
                       f"{predecessor}: the push would not be a fast-forward")
     require_concepts_scope(shared, record, predecessor, resolved_head)
+    marker_problems = older_marker_problems(earlier_rows)
     if light_only(record):
         try:
+            if marker_problems:
+                raise Refusal("; ".join(marker_problems))
             require_concepts_batch(shared, start, resolved_head, predecessor, record, earlier_rows)
         except Refusal as exc:
             say(f"This landing cannot stay in the batch: {exc}")
@@ -4576,7 +4581,10 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
         raise Refusal(f"this verification pins origin/main at {predecessor}, but holder.txt lists no `batch-landing` "
                       f"row and its batch-start is {start}: the record of what landed inside the batch is gone. Repair "
                       "the holder with every landing, then rerun")
+    marker_problems = older_marker_problems(rows)
     if light_only(record):
+        if marker_problems:
+            raise Refusal("this landing cannot stay in the batch: " + "; ".join(marker_problems))
         require_concepts_batch(shared, start, head, predecessor, record, rows)
         return
     earlier: list[dict[str, Any]] = []
