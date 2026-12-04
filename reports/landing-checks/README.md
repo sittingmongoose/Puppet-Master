@@ -1180,17 +1180,31 @@ of its own staleness, printed as excused with their rule.
 
 An `audit_closure_reopened_rows_present` difference may be excused only when every reopened row
 added since the predecessor's bound export either traces to a PNC-019 `source_hashes` pin on a file
-this member changed, or was already `closure_status: reopened` in the registry at the batch-start
+this member changed whose recorded hash in
+`Plans/.implementation_readiness/pnc019_certification_receipt.json` at the member commit differs
+from that file's blob at the member commit (the member changed a pinned file without re-pinning
+it), or was already `closure_status: reopened` in the registry at the batch-start
 and is stale, itself or its closing successor leaf, on a path this member changed. When a closing
 successor pins a line, that pin counts only as an exact integer match to the row it supersedes.
 
 Snapshot-lag rows (`historical_successor_terminal_current_snapshot_invalid` and
 `plan-migration-validate`'s `current_snapshot_<artifact>_exact_mismatch`) may be excused only when
 the row names the current run at the member commit and the member changed a snapshot-covered
-`Plans/` path. They are safe to excuse inside a batch because the batch closes with
-`snapshot-current`, and the batch-close follow-up's own landing check exits 2 on any surviving
-`current_snapshot_<artifact>_exact_mismatch` or
-`historical_successor_terminal_current_snapshot_invalid` row.
+`Plans/` path. Both kinds read the bound `validate-plan-migration` export (the predecessor's bound
+export for a row gone since the predecessor): the historical-successor row must appear there
+exactly once with that terminal run, and an exact-mismatch row must appear there exactly once as
+that failure, or exactly once as a kind in that historical-successor row's
+`terminal_failure_errors` for that terminal run, the bound export being the historical run's
+validation, in which the current run's exact failures are listed by kind; a receipt without that
+bound export gets no snapshot-lag excuse for either kind. They are safe to excuse inside a batch
+because the batch closes with `snapshot-current`: on any landing that touches a
+`Plans/.plan_migration/` path, which is the batch-close follow-up's shape, a
+`current_snapshot_<artifact>_exact_mismatch` row naming a file under the current run's directory,
+or a `historical_successor_terminal_current_snapshot_invalid` row whose `terminal_run_id` is the
+current run (both read from `Plans/.plan_migration/current_run.json` at the checked commit), is
+neither governance staleness nor pre-existing, whichever snapshot artifact the branch rewrote and
+whatever the baseline it carries says, so that landing's own check exits 2 while any such row
+survives.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete
