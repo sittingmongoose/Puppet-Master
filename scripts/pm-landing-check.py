@@ -227,6 +227,7 @@ STALENESS_ERRORS = {
     "event_authority_currentness_validator_drift",
 }
 STALENESS_ERROR_PREFIXES = ("current_snapshot_",)
+CURRENT_SNAPSHOT_EXACT_RE = re.compile(r"\Acurrent_snapshot_.+_exact_mismatch\Z")
 # The readiness validator checks the Spec Lock hash of every file it certifies, one kind per family:
 # event_record_, execution_unit_context_, non_executable_closure_ and storage_value_registry_ so far.
 # An edited Spec-Locked file reads stale in each of them until the reseal, like `stale_hash` itself.
@@ -813,6 +814,10 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
     path = str(scrubbed.get("path", "")) if not isinstance(scrubbed.get("path"), (dict, list)) else ""
     rest = {k: v for k, v in scrubbed.items() if k not in {"error", "path"}}
     fingerprint = hashlib.sha256(canonical(rest).encode("utf-8")).hexdigest()[:12] if rest else "-"
+    stale = is_staleness(error, scrubbed, raw)
+    if (stale and CURRENT_SNAPSHOT_EXACT_RE.match(error) and context is not None
+            and path in context.touched and path.startswith("Plans/.plan_migration/")):
+        stale = False
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -820,7 +825,7 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
         "error": error,
         "path": path,
         "fields": rest,
-        "stale": is_staleness(error, scrubbed, raw) or renamed_shard_ref(error, raw, root, context),
+        "stale": stale or renamed_shard_ref(error, raw, root, context),
         # The unscrubbed failure, for the branch-path match only. Scrubbing replaces the measured
         # `actual`/`expected` with a type tag, and some failures name a document only inside those
         # lists, so matching against the scrubbed fields would miss them. Keys starting with an
