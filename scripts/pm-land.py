@@ -3239,15 +3239,7 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         old_total_only = (check, subcheck) in (previous.get("partial") or set())
         seen_buckets = set(buckets_by_subcheck.get(name, ()))
         seen_buckets |= {bucket_of_key(a_row) for a_row in set(now_keys) | set(old_keys)}
-        if drift_standing and not (now_total_only or old_total_only):
-            row_net = sum(count for a_row, count in added.items() if not drift_standing_key(a_row))
-            row_net -= sum(count for a_row, count in gone.items() if not drift_standing_key(a_row))
-            bucket_net = sum(now_buckets.get(bucket, 0) - old_buckets.get(bucket, 0)
-                             for bucket in seen_buckets if drift_standing_bucket(bucket))
-        else:
-            row_net = sum(added.values()) - sum(gone.values())
-            bucket_net = 0
-        expected = old_totals[name] + row_net + bucket_net
+        expected = old_totals[name] + sum(added.values()) - sum(gone.values())
         if now_totals[name] != expected:
             differences.append(("batch_totals_differ",
                                 f"{name}'s total is {now_totals[name]} but the rows {where} and this report "
@@ -3270,7 +3262,7 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         came_by_bucket = bucket_totals(added)
         for bucket in sorted(seen_buckets):
             expected = old_buckets.get(bucket, 0) + came_by_bucket.get(bucket, 0) - went_by_bucket.get(bucket, 0)
-            if now_buckets.get(bucket, 0) != expected and not (drift_standing and drift_standing_bucket(bucket)):
+            if now_buckets.get(bucket, 0) != expected:
                 differences.append(("batch_buckets_differ",
                                     f"bucket {bucket} is counted as {now_buckets.get(bucket, 0)} here and "
                                     f"{old_buckets.get(bucket, 0)} in {where}, and the rows added or gone do not account for the "
