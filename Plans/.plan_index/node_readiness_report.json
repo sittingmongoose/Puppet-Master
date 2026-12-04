@@ -12,7 +12,7 @@
     "unblocks_edge_count": 3238,
     "unresolved_reference_count": 0
   },
-  "generated_at_utc": "2026-12-03T22:17:06Z",
+  "generated_at_utc": "2026-12-04T00:21:31Z",
   "gui_related_units": {
     "count": 3952,
     "units": [
@@ -32978,8 +32978,8 @@
         "source_location": {
           "heading": "RAP-052 - Retention, Pin, And Tombstone Surface",
           "heading_level": 3,
-          "heading_line": 2618,
-          "line": 2620,
+          "heading_line": 2672,
+          "line": 2674,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -32989,8 +32989,8 @@
         "source_location": {
           "heading": "RAP-058 — Deleted restore-point evidence admission",
           "heading_level": 3,
-          "heading_line": 3041,
-          "line": 3043,
+          "heading_line": 3095,
+          "line": 3097,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33000,8 +33000,8 @@
         "source_location": {
           "heading": "RAP-059 — Restore-point created consumers",
           "heading_level": 3,
-          "heading_line": 2940,
-          "line": 2942,
+          "heading_line": 2994,
+          "line": 2996,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33011,8 +33011,8 @@
         "source_location": {
           "heading": "RAP-060 — Expired restore-point evidence admission",
           "heading_level": 3,
-          "heading_line": 3103,
-          "line": 3105,
+          "heading_line": 3157,
+          "line": 3159,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33022,8 +33022,8 @@
         "source_location": {
           "heading": "RAP-065 - The Artifact Viewer Tab",
           "heading_level": 3,
-          "heading_line": 3170,
-          "line": 3172,
+          "heading_line": 3224,
+          "line": 3226,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -33033,8 +33033,8 @@
         "source_location": {
           "heading": "RAP-129 - Runtime Artifacts Navigation Command Payload Definitions",
           "heading_level": 3,
-          "heading_line": 3281,
-          "line": 3283,
+          "heading_line": 3335,
+          "line": 3337,
           "path": "Plans/Runtime_Artifacts_Panel.md"
         }
       },
@@ -48325,7 +48325,7 @@
       {
         "edition_sha256": "900d3d28035a07d069bc185b7fbb72a87e63c5a767bd60996a37483e96775e85",
         "error": "event_authority_closure_census_mismatch",
-        "recomputed_sha256": "28f453ad5dd89ce794f125858586da9161f25636da2587fb8c26aaa1a5dcbad7"
+        "recomputed_sha256": "d453de34aa8e83ee89bdd998e8c05c13adddf3e21e093ee7076aef883991b2f4"
       },
       {
         "error": "event_authority_closure_frozen_pin_stale",
