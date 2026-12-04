@@ -4306,7 +4306,7 @@ class BatchClassRuleTests(BatchFixture):
 
     def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True, *,
                         predecessor_text=None, member_text="member edit\n", recorded_hash=None,
-                        row_count=None, gone_from_member=False):
+                        row_count=None, gone_from_member=False, pnc_pin_hash=None):
         target_path = leaf_ref.split("#", 1)[0]
         if predecessor_text is not None:
             self.put(target_path, predecessor_text)
@@ -4318,7 +4318,8 @@ class BatchClassRuleTests(BatchFixture):
             {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired",
              "supersedes": {"closure_id": "old-closure", "line": 1},
              "hashes": {"owner_evidence_hashes": {leaf_ref: stored}}}])
-        self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": {"Plans/Pinned.md": "1" * 64}}) + "\n")
+        self.put(land.PNC019_RECEIPT, json.dumps(
+            {"source_hashes": {"Plans/Pinned.md": pnc_pin_hash if pnc_pin_hash is not None else "1" * 64}}) + "\n")
         predecessor = self.commit("closure predecessor")
         self.set_main(predecessor)
         if not predecessor_reopened:
@@ -4353,6 +4354,17 @@ class BatchClassRuleTests(BatchFixture):
         state, reasons = evidence.closure_comparison()
         self.assertEqual((state, reasons), ("excused", []))
         self.assertEqual(evidence.closure_excuse_summary(), " (1 PNC-019)")
+
+    def test_a_repinned_pnc019_trace_is_not_excused(self):
+        current = land.hashlib.sha256(b"member edit\n").hexdigest()
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "Plans/Pinned.md", export_detail=False, recorded_hash=current, pnc_pin_hash=current)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("stale on no file this landing touched", reasons[0])
+        self.assertEqual(evidence.closure_excuse_summary(), "")
 
     def test_a_reopened_row_is_excused_by_its_closing_leafs_own_edit_staleness(self):
         predecessor, member, exports_list, previous_exports = self.closure_fixture("Plans/A.md")
