@@ -7,6 +7,7 @@ import datetime
 import difflib
 import hashlib
 import json
+import random
 import re
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from typing import Any
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPILER_VERSION = "0.2.0"
+COMPILER_VERSION = "0.3.0"
 SCHEMA_ID = "pm.bootstrap.worknode.v0"
 FILL = "__fill__"
 
@@ -92,6 +93,10 @@ def criterion_text(criterion: Any) -> str:
     if isinstance(criterion, str):
         return criterion
     return " ".join(f"{key}: {value}" for key, value in criterion.items())
+
+
+def plain_text(value: Any) -> str:
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
 def is_boilerplate(text: str) -> bool:
@@ -183,7 +188,7 @@ class PlanIndex:
         return unit["canonical_text"] + "\n\n" + body
 
     def unit_families(self, unit_id: str) -> list[str]:
-        tokens = {token.strip("`") for token in self.units[unit_id].get("preserved_exact_tokens", [])}
+        tokens = {plain_text(token).strip("`") for token in self.units[unit_id].get("preserved_exact_tokens") or []}
         return sorted(token for token in tokens if token in self.families)
 
     def text_mentions(self, unit: dict[str, Any]) -> set[str]:
@@ -326,6 +331,23 @@ def deduped_chars(index: PlanIndex, unit_ids: list[str]) -> int:
     return index.text_cost.deduped(unit_ids)
 
 
+def unit_items(index: PlanIndex, unit_id: str) -> int:
+    return max(len(index.real_acceptance(unit_id)), 1)
+
+
+def within_items(index: PlanIndex, unit_ids: list[str], limits: dict[str, int]) -> bool:
+    cap = limits.get("max_items", 0)
+    return not cap or sum(unit_items(index, unit_id) for unit_id in unit_ids) <= cap
+
+
+def acceptance_slices(index: PlanIndex, unit_id: str, cap: int) -> list[list[str] | None]:
+    ids = [record["acceptance_unit_id"] for record in index.real_acceptance(unit_id)]
+    if not cap or len(ids) <= cap:
+        return [None]
+    size = -(-len(ids) // -(-len(ids) // cap))
+    return [ids[start:start + size] for start in range(0, len(ids), size)]
+
+
 def pack_groups(index: PlanIndex, families: list[list[str]], limits: dict[str, int]) -> list[list[str]]:
     groups: list[list[str]] = []
     current: list[str] = []
@@ -336,8 +358,8 @@ def pack_groups(index: PlanIndex, families: list[list[str]], limits: dict[str, i
                 current = []
             chunk: list[str] = []
             for unit_id in family:
-                if chunk and (len(chunk) >= limits["max_units"] or deduped_chars(index, chunk + [unit_id]) > limits[
-                        "hard_chars"]):
+                if chunk and (len(chunk) >= limits["max_units"] or not within_items(index, chunk + [unit_id], limits)
+                              or deduped_chars(index, chunk + [unit_id]) > limits["hard_chars"]):
                     groups.append(chunk)
                     chunk = []
                 chunk.append(unit_id)
@@ -345,7 +367,8 @@ def pack_groups(index: PlanIndex, families: list[list[str]], limits: dict[str, i
             continue
         candidate = current + family
         same_doc = not current or index.units[current[0]]["owner_doc"] == index.units[family[0]]["owner_doc"]
-        fits = len(candidate) <= limits["max_units"] and deduped_chars(index, candidate) <= limits["max_chars"]
+        fits = len(candidate) <= limits["max_units"] and within_items(index, candidate, limits) and deduped_chars(
+            index, candidate) <= limits["max_chars"]
         if same_doc and fits:
             current = candidate
         else:
@@ -359,8 +382,8 @@ def pack_groups(index: PlanIndex, families: list[list[str]], limits: dict[str, i
         previous = merged[-1] if merged else None
         small = len(group) < limits["min_units"]
         if previous and small and index.units[previous[0]]["owner_doc"] == index.units[group[0]]["owner_doc"] and len(
-                previous) + len(group) <= limits["max_units"] and deduped_chars(index, previous + group) <= limits[
-                "max_chars"] and len(template_families(index, previous, 0.85)) > 1:
+                previous) + len(group) <= limits["max_units"] and within_items(index, previous + group, limits) and deduped_chars(
+                index, previous + group) <= limits["max_chars"] and len(template_families(index, previous, 0.85)) > 1:
             previous.extend(group)
         else:
             merged.append(list(group))
@@ -584,16 +607,17 @@ def tokens_and_constraints(index: PlanIndex, group: list[str]) -> tuple[list[str
     constraints: list[dict[str, str]] = []
     for unit_id in group:
         for raw in index.units[unit_id].get("preserved_exact_tokens") or []:
-            token = raw.replace("`", "").strip()
+            token = plain_text(raw).replace("`", "").strip()
             if token and token not in tokens:
                 tokens.append(token)
         for text in index.units[unit_id].get("negative_constraints") or []:
-            constraints.append({"plan_unit_id": unit_id, "text": text})
+            constraints.append({"plan_unit_id": unit_id, "text": plain_text(text)})
     return tokens, constraints
 
 
 def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, str]]:
-    limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000} | scope.get("limits", {})
+    limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000, "max_items": 8} | scope.get(
+        "limits", {})
     excluded = set(scope.get("shown_not_built", []))
     coverage: dict[str, str] = {}
     planned: list[dict[str, Any]] = []
@@ -611,18 +635,28 @@ def group_scope(index: PlanIndex, scope: dict[str, Any]) -> tuple[list[dict[str,
             else:
                 product.append(unit_id)
         families = template_families(index, product, scope.get("template_threshold", 0.9))
-        for group in pack_groups(index, families, limits):
-            worknode_id = f"WN-{scope['set']}-{counter:03d}"
-            counter += 1
+        for group in ([product] if part.get("one_group") and product else pack_groups(index, families, limits)):
+            slices = acceptance_slices(index, group[0], limits["max_items"]) if len(group) == 1 else [None]
+            pieces: list[dict[str, Any]] = []
+            for acceptance in slices:
+                worknode_id = f"WN-{scope['set']}-{counter:03d}"
+                counter += 1
+                pieces.append({"worknode_id": worknode_id, "part": part, "units": group, "acceptance": acceptance,
+                               "after": pieces[-1]["worknode_id"] if pieces else None})
+            piece_ids = [piece["worknode_id"] for piece in pieces]
+            for piece in pieces:
+                piece["pieces"] = piece_ids
             for unit_id in group:
-                coverage[unit_id] = worknode_id
-            planned.append({"worknode_id": worknode_id, "part": part, "units": group})
+                coverage[unit_id] = piece_ids[-1]
+            planned.extend(pieces)
     return planned, coverage
 
 
 def workgraph_edges(index: PlanIndex, planned: list[dict[str, Any]], coverage: dict[str, str]) -> dict[str, set[str]]:
     edges: dict[str, set[str]] = {plan["worknode_id"]: set() for plan in planned}
     for plan in planned:
+        if plan.get("after"):
+            edges[plan["worknode_id"]].add(plan["after"])
         for unit_id in plan["units"]:
             for target in index.units[unit_id]["depends_on"]:
                 owner = coverage.get(target, "")
@@ -701,10 +735,20 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
         blockers = [index.deferrals[unit_id]["item_id"] for unit_id in group if unit_id in index.deferrals]
         tokens, constraints = tokens_and_constraints(index, group)
         findings = findings_for(index, group)
-        left = {source for declared in part.get("unit_parts", {}).values()
-                for source in declared.get("left_acceptance_unit_ids", [])}
+        declared_parts = dict(part.get("unit_parts", {}))
+        if plan.get("acceptance") is not None:
+            unit_left = sorted({record["acceptance_unit_id"] for record in index.real_acceptance(group[0])}
+                               - set(plan["acceptance"]))
+            others = [piece_id for piece_id in plan["pieces"] if piece_id != worknode_id]
+            declared_parts[group[0]] = {
+                "covers": f"acceptance units {', '.join(plan['acceptance'])}",
+                "leftover": f"its other acceptance units are built by {', '.join(others)}",
+                "left_acceptance_unit_ids": unit_left}
+        left = {source for declared in declared_parts.values() for source in declared.get("left_acceptance_unit_ids", [])}
         request = build_request(index, group, kind, layout, is_risky, chars, blockers, context, part.get("write_folder"),
                                 left)
+        if scope.get("write_set_from_drafter") and not part.get("write_folder"):
+            request["write_set_candidates"] = [FILL]
         request["ordering"]["depends_on"] = sorted(edges[worknode_id])
         request["ordering"]["required_before_start"] = sorted(edges[worknode_id])
         request["ordering"]["unblocks"] = sorted(unblocks[worknode_id])
@@ -719,7 +763,7 @@ def compile_scope(index: PlanIndex, scope: dict[str, Any], out_dir: Path) -> dic
             "variant": variant,
             "request": request,
             "acceptance_items": item_skeletons(index, worknode_id, group, left),
-            "unit_parts": [unit_part(unit_id, part.get("unit_parts", {})) for unit_id in group],
+            "unit_parts": [unit_part(unit_id, declared_parts) for unit_id in group],
             "assumptions": [],
             "decision_records": decision_refs(index, group, context),
             "context": {key: value for key, value in context.items() if key != "decision_log_ids"},
@@ -1160,37 +1204,42 @@ def percentile(values: list[int], share: float) -> int:
     return ordered[min(len(ordered) - 1, int(share * len(ordered)))] if ordered else 0
 
 
-def unit_items(index: PlanIndex, unit_id: str) -> int:
-    return max(len(index.real_acceptance(unit_id)), 1)
+def plan_items(index: PlanIndex, plan: dict[str, Any]) -> int:
+    if plan.get("acceptance") is not None:
+        return len(plan["acceptance"])
+    return sum(unit_items(index, unit_id) for unit_id in plan["units"])
+
+
+def product_parts(index: PlanIndex, by: str, docs: list[str] | None) -> dict[tuple[str, ...], list[str]]:
+    parts: dict[tuple[str, ...], list[str]] = collections.defaultdict(list)
+    for unit_id in sorted(index.units, key=index.order.__getitem__):
+        unit = index.units[unit_id]
+        if index.kind(unit_id) != "product" or (docs and unit["owner_doc"] not in docs):
+            continue
+        key = (unit["owner_doc"],) if by == "doc" else (unit["owner_doc"], unit["context_scope"] or "")
+        parts[key].append(unit_id)
+    return parts
 
 
 def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold: float,
-                    docs: list[str] | None, max_items: int) -> dict[str, Any]:
-    product = [unit_id for unit_id in sorted(index.units, key=index.order.__getitem__)
-               if index.kind(unit_id) == "product" and (not docs or index.units[unit_id]["owner_doc"] in docs)]
-    parts: dict[tuple[str, ...], list[str]] = collections.defaultdict(list)
-    for unit_id in product:
-        unit = index.units[unit_id]
-        key = (unit["owner_doc"],) if by == "doc" else (unit["owner_doc"], unit["context_scope"] or "")
-        parts[key].append(unit_id)
+                    docs: list[str] | None) -> dict[str, Any]:
+    parts = product_parts(index, by, docs)
+    product = [unit_id for units in parts.values() for unit_id in units]
     scope = {"set": "S1", "parts": [{"part_id": "/".join(key), "kind": "core", "select": {"units": units}}
                                     for key, units in parts.items()],
              "limits": limits, "template_threshold": threshold}
     planned, _ = group_scope(index, scope)
     sizes = [len(plan["units"]) for plan in planned]
     chars = [index.text_cost.deduped(plan["units"]) for plan in planned]
-    items = [sum(unit_items(index, unit_id) for unit_id in plan["units"]) for plan in planned]
-    pieces = [max(1, -(-count // max_items)) if max_items else 1 for count in items]
-    per_doc: dict[str, int] = collections.Counter()
-    for plan, piece_count in zip(planned, pieces):
-        per_doc[index.units[plan["units"][0]]["owner_doc"]] += piece_count
+    items = [plan_items(index, plan) for plan in planned]
+    per_doc: dict[str, int] = collections.Counter(index.units[plan["units"][0]]["owner_doc"] for plan in planned)
     criteria = collections.Counter(index.criteria_state(unit_id) for unit_id in product)
     return {
         "by": by, "limits": limits, "template_threshold": threshold, "product_units": len(product),
-        "criteria_states": dict(criteria), "parts": len(parts), "groups": len(planned), "max_items": max_items,
-        "worknodes": sum(pieces), "groups_split_by_items": sum(count > 1 for count in pieces),
-        "items_per_group": {"median": percentile(items, 0.5), "p90": percentile(items, 0.9), "max": max(items or [0]),
-                            "total": sum(items)},
+        "criteria_states": dict(criteria), "parts": len(parts), "worknodes": len(planned),
+        "units_split_by_items": len({plan["units"][0] for plan in planned if plan.get("acceptance") is not None}),
+        "items_per_worknode": {"median": percentile(items, 0.5), "p90": percentile(items, 0.9), "max": max(items or [0]),
+                               "total": sum(items)},
         "units_per_worknode": {"median": percentile(sizes, 0.5), "p10": percentile(sizes, 0.1),
                                "p90": percentile(sizes, 0.9), "mean": round(sum(sizes) / max(len(sizes), 1), 1)},
         "worknodes_under_5_units": sum(size < 5 for size in sizes),
@@ -1203,6 +1252,109 @@ def count_worknodes(index: PlanIndex, by: str, limits: dict[str, int], threshold
                                         for plan in planned),
         "per_doc": dict(per_doc.most_common()),
     }
+
+
+DEPTH_BANDS = ((0, "0"), (1, "1-5"), (6, "6-15"), (16, "16-30"), (31, "31+"))
+
+
+def depth_band(depth: int | None) -> str:
+    if depth is None:
+        return "none"
+    return [label for low, label in DEPTH_BANDS if depth >= low][-1]
+
+
+def items_band(count: int) -> str:
+    return "1" if count <= 1 else ("2-3" if count <= 3 else ("4-8" if count <= 8 else "9+"))
+
+
+def doc_slug(owner_doc: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", Path(owner_doc).stem.lower()).strip("_")
+
+
+def sample_kind(index: PlanIndex, units: list[str]) -> str:
+    if any(unit_id in index.deferrals for unit_id in units):
+        return "deferred"
+    if sum(bool(index.units[unit_id]["gui_related"]) for unit_id in units) * 2 > len(units):
+        return "screen"
+    if all(index.units[unit_id]["owner_doc"] == "Plans/storage-plan.md" for unit_id in units):
+        return "storage"
+    return "core"
+
+
+def draw_sample(index: PlanIndex, size: int, seed: int, map_path: Path | None, by: str, limits: dict[str, int],
+                threshold: float) -> tuple[dict[str, Any], dict[str, Any]]:
+    mapped: dict[str, dict[str, Any]] = {}
+    if map_path:
+        with map_path.open(encoding="utf-8") as handle:
+            for line in handle:
+                row = json.loads(line)
+                mapped[row["unit"]] = row
+    parts = product_parts(index, by, None)
+    planned, _ = group_scope(index, {"set": "ALL", "parts": [
+        {"part_id": "/".join(key), "kind": "core", "select": {"units": units}} for key, units in parts.items()],
+        "limits": limits, "template_threshold": threshold})
+    homes: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+    for plan in planned:
+        for unit_id in plan["units"]:
+            homes[unit_id].append(plan)
+    product = [unit_id for units in parts.values() for unit_id in units]
+    pending = {unit_id for unit_id in product if mapped.get(unit_id, {}).get("changes")}
+    eligible = [unit_id for unit_id in product if unit_id not in pending]
+
+    def traits(unit_id: str) -> dict[str, Any]:
+        unit = index.units[unit_id]
+        return {"gui": bool(unit["gui_related"]), "criteria": index.criteria_state(unit_id),
+                "risky": bool(RISKY_TEXT.search(index.text(unit_id))),
+                "depth": depth_band(mapped.get(unit_id, {}).get("depth")), "items": items_band(unit_items(index, unit_id))}
+
+    described = {unit_id: traits(unit_id) for unit_id in eligible}
+    ordered = sorted(eligible, key=lambda unit_id: (
+        described[unit_id]["gui"], described[unit_id]["criteria"], described[unit_id]["risky"],
+        described[unit_id]["depth"], described[unit_id]["items"], index.units[unit_id]["owner_doc"], index.order[unit_id]))
+    chooser = random.Random(seed)
+    step = len(ordered) / size
+    start = chooser.random() * step
+    picks = [ordered[int(start + position * step)] for position in range(size)]
+    chosen: dict[tuple[str, ...], dict[str, Any]] = {}
+    rows = []
+    for unit_id in picks:
+        home = chooser.choice(homes[unit_id])
+        key = tuple(home["units"])
+        group = chosen.setdefault(key, {"units": list(home["units"]), "sampled": [], "pieces": len(home["pieces"]),
+                                        "items": sum(plan_items(index, plan) for plan in homes[unit_id]
+                                                     if plan["units"] == home["units"])})
+        group["sampled"].append(unit_id)
+        rows.append({"plan_unit_id": unit_id, "owner_doc": index.units[unit_id]["owner_doc"], **described[unit_id],
+                     "depth_value": mapped.get(unit_id, {}).get("depth"), "acceptance_items": unit_items(index, unit_id),
+                     "worknode_units": len(home["units"]), "worknode_pieces": len(home["pieces"])})
+
+    def spread(unit_ids: list[str]) -> dict[str, dict[str, int]]:
+        return {trait: dict(sorted(collections.Counter(str(described[unit_id][trait]) for unit_id in unit_ids).items()))
+                for trait in ("gui", "criteria", "risky", "depth", "items")}
+
+    head = git_head(index.root)
+    groups = sorted(chosen.values(), key=lambda group: index.order[group["units"][0]])
+    sample = {
+        "plan_head": head, "seed": seed, "size": size, "by": by, "limits": limits, "template_threshold": threshold,
+        "map": str(map_path) if map_path else None, "product_units": len(product),
+        "excluded_pending_plan_changes": len(pending), "eligible_units": len(eligible),
+        "method": "systematic draw with a seeded random start over eligible product units sorted by gui, criteria "
+                  "state, risky text, map depth band, acceptance item band, owner doc and plan order; each drawn unit brings the small "
+                  "WorkNode it belongs to under the item cap",
+        "population": spread(eligible), "drawn": spread(picks), "units": rows,
+        "worknode_groups": [{"units": group["units"], "sampled_units": group["sampled"], "pieces": group["pieces"],
+                             "acceptance_items": group["items"]} for group in groups],
+    }
+    scope = {
+        "compile_id": f"sample-{head[:10]}-{seed}", "set": "D", "variant": "with_scout", "limits": limits,
+        "write_set_from_drafter": True,
+        "template_threshold": threshold,
+        "layout": {doc: f"crates/puppet-master-core/src/{doc_slug(doc)}" for doc in sorted(
+            {index.units[unit_id]["owner_doc"] for group in groups for unit_id in group["units"]})},
+        "parts": [{"part_id": f"sample-{position + 1:03d}", "kind": sample_kind(index, group["units"]), "one_group": True,
+                   "select": {"units": group["units"]}} for position, group in enumerate(groups)],
+    }
+    return sample, scope
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1232,7 +1384,15 @@ def main(argv: list[str] | None = None) -> int:
     count.add_argument("--hard-chars", type=int, default=120000)
     count.add_argument("--threshold", type=float, default=0.9)
     count.add_argument("--doc", action="append", default=None, help="limit to these owner docs (repeatable)")
-    count.add_argument("--max-items", type=int, default=0, help="acceptance items one WorkNode may carry; larger groups split into parts (0: no cap)")
+    count.add_argument("--max-items", type=int, default=8, help="acceptance items one WorkNode may carry; a unit with more is split into chained pieces (0: no cap)")
+    sample = commands.add_parser("sample", help="draw product units at random and write the scope of the small WorkNodes they belong to")
+    sample.add_argument("--size", type=int, default=200)
+    sample.add_argument("--seed", type=int, required=True)
+    sample.add_argument("--map", type=Path, default=None, help="build map units.jsonl giving depth and pending plan changes per unit")
+    sample.add_argument("--by", choices=("scope", "doc"), default="doc", help="group within owner doc and context scope, or owner doc")
+    sample.add_argument("--max-items", type=int, default=8)
+    sample.add_argument("--threshold", type=float, default=0.9)
+    sample.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "scout-diff":
         print(json.dumps(scout_diff(args.left, args.right), indent=1))
@@ -1254,8 +1414,17 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if problems else 0
     if args.command == "count":
         limits = {"max_units": args.max_units, "min_units": args.min_units, "max_chars": args.max_chars,
-                  "hard_chars": args.hard_chars}
-        print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc, args.max_items), indent=1))
+                  "hard_chars": args.hard_chars, "max_items": args.max_items}
+        print(json.dumps(count_worknodes(index, args.by, limits, args.threshold, args.doc), indent=1))
+        return 0
+    if args.command == "sample":
+        limits = {"max_units": 30, "min_units": 5, "max_chars": 60000, "hard_chars": 120000, "max_items": args.max_items}
+        drawn, scope = draw_sample(index, args.size, args.seed, args.map, args.by, limits, args.threshold)
+        args.out.mkdir(parents=True, exist_ok=True)
+        (args.out / "sample.json").write_text(json.dumps(drawn, indent=1) + "\n", encoding="utf-8")
+        (args.out / "scope.json").write_text(json.dumps(scope, indent=1) + "\n", encoding="utf-8")
+        print(f"{len(drawn['units'])} units drawn into {len(drawn['worknode_groups'])} WorkNode groups "
+              f"({sum(group['pieces'] for group in drawn['worknode_groups'])} WorkNodes)")
         return 0
     if args.command == "brief":
         worknode = json.loads(args.worknode.read_text(encoding="utf-8"))
