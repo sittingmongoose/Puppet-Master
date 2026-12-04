@@ -2739,9 +2739,10 @@ class BatchFixture(unittest.TestCase):
         path.write_text(marks + "\n", encoding="utf-8")
         return path
 
-    def receipt(self, name, report, rows, head, base, code=0, export_docs=None):
+    def receipt(self, name, report, rows, head, base, code=0, export_docs=None, folder=None):
         """The record.json `check` prints: commit, base, report, row report, their digests and the checker exit."""
-        path = self.reports / name
+        path = (folder or self.reports) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
         record = {"schema": 2, "host": "nas1", "head": head, "base": base, "exit_code": code,
                   "report": str(report), "report_sha256": land.file_hash(report),
                   "row_report": str(rows), "row_report_sha256": land.file_hash(rows),
@@ -2769,13 +2770,14 @@ class BatchFixture(unittest.TestCase):
                                "row_report": None, "row_report_sha256": None})
         return path
 
-    def member(self, name, *, head, base=None, code=0, totals=None, counts=None, subchecks=None, bound_exports=None, **report):
+    def member(self, name, *, head, base=None, code=0, totals=None, counts=None, subchecks=None, bound_exports=None,
+               folder=None, **report):
         """One member's receipt, its bound JSON report and row report, as `check --base <batch-start>` writes them."""
         base = base or self.base
         report_path = self.report_file(f"{name}.json", json_report(
             totals=totals, counts=counts, commit=head, base=base, **report))
         rows_path = self.rows_for(report_path, subchecks, name=f"{name}.rows.json", base=base)
-        return self.receipt(f"{name}.record.json", report_path, rows_path, head, base, code, bound_exports)
+        return self.receipt(f"{name}.record.json", report_path, rows_path, head, base, code, bound_exports, folder)
 
     def row_line(self, branch, sha, name=None):
         """A `batch-landing` row with a receipt path, for tests that only read the holder."""
@@ -4089,8 +4091,10 @@ class BatchClassRuleTests(BatchFixture):
         return land.BatchEvidence(self.shared, head or self.rev("HEAD"), batch_start or self.base, own,
                                   list(exports), list(previous_exports))
 
-    def prepare_snapshot_commits(self, touched=True):
+    def prepare_snapshot_commits(self, touched=True, checker=False):
         run = "run-fixture"
+        if checker:
+            self.commit_marked_checker()
         self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
         self.put(f"Plans/.plan_migration/{run}/inventory.json", json.dumps({"docs": [{"path": "Plans/A.md"}]}) + "\n")
         predecessor = self.commit("snapshot predecessor")
@@ -4120,8 +4124,9 @@ class BatchClassRuleTests(BatchFixture):
     def run_snapshot_batch_check(self, name, *, touched=True, bind_exports=True, terminal_run=None, exact_run=None,
                                  extra_new_rows=(), duplicate_hist=False, extra_bucket_count=0,
                                  tamper_member_export=False, tamper_predecessor_export=False,
-                                 escape_predecessor_export=False):
-        predecessor, member, run = self.prepare_snapshot_commits(touched)
+                                 escape_predecessor_export=False, link_parent=None, routes=False):
+        predecessor, member, run = self.prepare_snapshot_commits(touched, checker=routes)
+        folders = {side: self.reports / f"{name}-{side}" for side in ("predecessor", "member")}
         path = "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json"
         error = "historical_successor_terminal_current_snapshot_invalid"
         hist_bucket = f"audit-governance|plan_migration|{error}|{path}"
@@ -4144,7 +4149,7 @@ class BatchClassRuleTests(BatchFixture):
                 "audit-governance/plan_migration": {"reported": 1, "complete": True, "rows": [self.row(old_key)]},
                 "plan-migration-validate/-": {"reported": 0, "complete": True, "rows": []},
             },
-            bound_exports=prev_exports,
+            bound_exports=prev_exports, folder=folders["predecessor"],
         )
         if tamper_predecessor_export:
             rec = json.loads(Path(m1).read_text(encoding="utf-8"))
@@ -4169,11 +4174,20 @@ class BatchClassRuleTests(BatchFixture):
                 "audit-governance/plan_migration": {"reported": len(pm_rows), "complete": True, "rows": pm_rows},
                 "plan-migration-validate/-": {"reported": 1, "complete": True, "rows": [self.row(exact_key)]},
             },
-            bound_exports=curr_exports,
+            bound_exports=curr_exports, folder=folders["member"],
         )
         if tamper_member_export:
             rec = json.loads(Path(m2).read_text(encoding="utf-8"))
             Path(rec["export_reports"][0]["path"]).write_text("{\"tampered\":true}\n", encoding="utf-8")
+        if link_parent is not None:
+            side, component = link_parent
+            linked = folders[side] / "subchecks" / ("exports" if component == "exports" else "")
+            linked = linked if component == "exports" else folders[side] / "subchecks"
+            moved = self.root / f"{name}-moved-{component}"
+            linked.rename(moved)
+            linked.symlink_to(moved, target_is_directory=True)
+        if routes:
+            return self.both_routes(m2, predecessor, member), old_key, new_key, exact_key
         return self.batch_check("--receipt", m2, "--repo", self.shared,
                                 "--check-source", self.source_file(), "--lock-dir", self.lock), old_key, new_key, exact_key
 
@@ -4234,6 +4248,21 @@ class BatchClassRuleTests(BatchFixture):
         self.assertIn("TRIGGER batch_rows_differ", out)
         self.assertIn(exact_key, out)
         self.assertNotIn(f"excused by the snapshot-lag rule: {exact_key}", out)
+
+    def test_an_export_behind_a_symlinked_parent_is_refused_for_member_and_predecessor(self):
+        (control, *_rest) = self.run_snapshot_batch_check("snap-link-control", routes=True)
+        self.assertEqual(control[0], 0, control[1])
+        self.assertIsNone(control[2])
+        for side in ("member", "predecessor"):
+            for component in ("exports", "subchecks"):
+                with self.subTest(side=side, component=component):
+                    self.put("Plans/A.md", f"before {side} {component}\n")
+                    (code, out, refusal), *_keys = self.run_snapshot_batch_check(
+                        f"snap-link-{side}-{component}", link_parent=(side, component), routes=True)
+                    self.assertEqual(code, 3, out)
+                    self.assertIn("symlink", self.stderr)
+                    self.assertIsNotNone(refusal)
+                    self.assertIn("symlink", refusal)
 
     def test_a_predecessor_export_outside_its_folder_is_refused_by_batch_check(self):
         (code, _out), *_ = self.run_snapshot_batch_check("snap-outside-p", escape_predecessor_export=True)
