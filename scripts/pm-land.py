@@ -2862,6 +2862,18 @@ class BatchEvidence:
         if SNAPSHOT_EXACT_RE.match(error or ""):
             if check != "plan-migration-validate" or subcheck != "":
                 return False
+            failures = self.export_failures("validate-plan-migration", previous=previous)
+            if failures is None:
+                return False
+            direct = [row for row in failures
+                      if row.get("error") == error and row.get("path") == path]
+            terminal = [row for row in failures
+                        if row.get("error") == "historical_successor_terminal_current_snapshot_invalid"
+                        and row.get("terminal_run_id") == run
+                        and isinstance(row.get("terminal_failure_errors"), list)
+                        and error in row["terminal_failure_errors"]]
+            if len(direct) > 1 or len(terminal) > 1 or (len(direct) != 1 and len(terminal) != 1):
+                return False
             parts = PurePosixPath(path).parts
             return (bool(path) and not path.startswith("/") and ".." not in parts
                     and PurePosixPath(path).parent == PurePosixPath(f"Plans/.plan_migration/{run}"))

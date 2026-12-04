@@ -4403,7 +4403,8 @@ class BatchClassRuleTests(BatchFixture):
         exact_error = "current_snapshot_inventory_json_exact_mismatch"
         exact_path = f"Plans/.plan_migration/{exact_run or run}/inventory.json"
         exact_key = f"plan-migration-validate||{exact_error}|{exact_path}|-"
-        exports_list = [self.export_entry("validate-plan-migration", [new_failure])] if exports else []
+        exports_list = [self.export_entry("validate-plan-migration",
+                                          [new_failure, {"error": exact_error, "path": exact_path}])] if exports else []
         previous_exports = [self.export_entry("validate-plan-migration", [old_failure])] if exports else []
         evidence = self.evidence(exports_list, previous_exports, member, predecessor,
                                  set(land.changed_paths(self.shared, predecessor, member)))
@@ -4426,7 +4427,8 @@ class BatchClassRuleTests(BatchFixture):
         old_failure = {"error": error, "path": path, "terminal_run_id": terminal_run or run, "terminal_failure_count": 10}
         new_failure = {**old_failure, "terminal_failure_count": 11}
         prev_exports = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [old_failure])} if bind_exports else None
-        curr_exports = {"validate-plan-migration.json": self.export_doc("validate-plan-migration", [new_failure])} if bind_exports else None
+        curr_exports = {"validate-plan-migration.json": self.export_doc(
+            "validate-plan-migration", [new_failure, {"error": exact_error, "path": exact_path}])} if bind_exports else None
         m1 = self.member(
             f"m1-{name}", head=predecessor,
             totals={"audit-governance/plan_migration": 1, "plan-migration-validate/-": 0},
@@ -4502,6 +4504,29 @@ class BatchClassRuleTests(BatchFixture):
         (code_p, _out_p), *_ = self.run_snapshot_batch_check("snap-tamper-p", tamper_predecessor_export=True)
         self.assertEqual(code_p, 3)
         self.assertIn("no longer matches the SHA-256", self.stderr)
+
+    def test_an_unbound_exact_mismatch_row_alone_knocks_out(self):
+        predecessor, member, run = self.prepare_snapshot_commits(True)
+        exact_error = "current_snapshot_inventory_json_exact_mismatch"
+        exact_path = f"Plans/.plan_migration/{run}/inventory.json"
+        exact_bucket = f"plan-migration-validate||{exact_error}|{exact_path}"
+        exact_key = f"{exact_bucket}|-"
+        m1 = self.member("m1-exact-unbound", head=predecessor,
+                         totals={"plan-migration-validate/-": 0}, counts={},
+                         subchecks={"plan-migration-validate/-": {"reported": 0, "complete": True, "rows": []}})
+        self.holder(start=self.base, rows=[f"fix/a {predecessor} {m1}"])
+        m2 = self.member("m2-exact-unbound", head=member,
+                         totals={"plan-migration-validate/-": 1}, counts={exact_bucket: 1},
+                         subchecks={"plan-migration-validate/-": {
+                             "reported": 1, "complete": True, "rows": [self.row(exact_key)]}})
+        self.assertNotIn("export_reports", json.loads(Path(m1).read_text(encoding="utf-8")))
+        self.assertNotIn("export_reports", json.loads(Path(m2).read_text(encoding="utf-8")))
+        code, out = self.batch_check("--receipt", m2, "--repo", self.shared,
+                                     "--check-source", self.source_file(), "--lock-dir", self.lock)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_rows_differ", out)
+        self.assertIn(exact_key, out)
+        self.assertNotIn(f"excused by the snapshot-lag rule: {exact_key}", out)
 
     def test_a_predecessor_export_outside_its_folder_is_refused_by_batch_check(self):
         (code, _out), *_ = self.run_snapshot_batch_check("snap-outside-p", escape_predecessor_export=True)
@@ -5577,11 +5602,23 @@ class BatchVerifyTests(unittest.TestCase):
                                   "report": str(earlier_rep), "report_sha256": land.file_hash(earlier_rep),
                                   "row_report": str(earlier_rows), "row_report_sha256": land.file_hash(earlier_rows)})
         self.holder(self.base, [f"fix/a {member1} {earlier}"])
-        self.receipt(head, totals={"plan-migration-validate/-": 1}, counts={exact_bucket: 1},
+
+        def bind_exact_export(record):
+            exports = self.folder / "subchecks" / "exports"
+            exports.mkdir(parents=True, exist_ok=True)
+            export = exports / "validate-plan-migration.json"
+            export.write_text(json.dumps({"argv": ["validate-plan-migration"], "report": {"failures": [
+                {"error": "current_snapshot_pilot_report_json_exact_mismatch", "path": exact_path}]},
+                "error": None, "timed_out": False}), encoding="utf-8")
+            record["export_reports"] = [{"path": str(export), "sha256": land.file_hash(export)}]
+            land.write_json(self.path, record)
+            land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
+
+        bind_exact_export(self.receipt(head, totals={"plan-migration-validate/-": 1}, counts={exact_bucket: 1},
                      subchecks={"plan-migration-validate/-": {
                          "reported": 1, "complete": True,
                          "rows": [{"key": exact_key, "stale": False, "kind_stale": False, "grown_stale": False, "names": []}],
-                     }})
+                     }}))
         output = io.StringIO()
         with redirect_stdout(output):
             self.assertEqual(self.verify(), 0)
@@ -5589,14 +5626,14 @@ class BatchVerifyTests(unittest.TestCase):
 
         third_bucket = "plan-migration-validate||missing_ref|src/other.txt"
         third_key = f"{third_bucket}|{'d' * 12}"
-        self.receipt(head, totals={"plan-migration-validate/-": 2}, counts={exact_bucket: 1, third_bucket: 1},
+        bind_exact_export(self.receipt(head, totals={"plan-migration-validate/-": 2}, counts={exact_bucket: 1, third_bucket: 1},
                      subchecks={"plan-migration-validate/-": {
                          "reported": 2, "complete": True,
                          "rows": [
                              {"key": exact_key, "stale": False, "kind_stale": False, "grown_stale": False, "names": []},
                              {"key": third_key, "stale": False, "kind_stale": False, "grown_stale": False, "names": []},
                          ],
-                     }})
+                     }}))
         with self.assertRaises(land.Refusal) as caught:
             self.verify()
         self.assertIn(third_key, str(caught.exception))
