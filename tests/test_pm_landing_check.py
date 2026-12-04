@@ -1133,6 +1133,18 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("Naming a path this branch touches: 1", out)
         self.assertIn("the baseline does not excuse", out)
 
+    def test_a_current_snapshot_exact_mismatch_on_a_branch_snapshot_file_exits_two(self):
+        self.stub_checks([], [])
+        self.record()
+        rel = "Plans/.plan_migration/run-017/inventory.json"
+        self.touch_path(rel)
+        row = {"path": rel, "error": "current_snapshot_inventory_json_exact_mismatch",
+               "expected_sha256": "a" * 64, "actual_sha256": "b" * 64}
+        self.stub_checks([], [row])
+        code, out = self.compare()
+        self.assertEqual(code, 2, out)
+        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+
     def test_staleness_on_a_branch_file_exits_one_and_is_counted_by_kind(self):
         self.stub_checks([dict(STALE_HASH, path="Plans/Touched.md")], [self.SPAN])
         self.record()
