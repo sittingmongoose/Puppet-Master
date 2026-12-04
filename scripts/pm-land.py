@@ -2908,9 +2908,10 @@ def closure_successor_leaf(rows: Sequence[dict[str, Any]], row: dict[str, Any]) 
             supersedes = candidate.get("supersedes")
             if not isinstance(supersedes, dict) or supersedes.get("closure_id") != current.get("closure_id"):
                 continue
-            line = supersedes.get("line")
-            if isinstance(line, int) and line != current.get("_line"):
-                continue
+            if "line" in supersedes:
+                line = supersedes.get("line")
+                if type(line) is not int or line != current.get("_line"):
+                    continue
             candidates.append(candidate)
         if len(candidates) != 1:
             return current
