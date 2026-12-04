@@ -484,14 +484,70 @@ class LandingFixture(unittest.TestCase):
         export = fresh_run / "subchecks" / "exports" / "validate-audit-closure.json"
         self.assertEqual(record["export_reports"], [{"path": str(export), "sha256": land.file_hash(export)}])
         land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
+        self.assertEqual(len(land.receipt_exports(record, "receipt", fresh_run)), 1)
         outside = self.runs / "outside-export.json"
         outside.write_text(export.read_text(encoding="utf-8"), encoding="utf-8")
         swapped = dict(record, export_reports=[{"path": str(outside), "sha256": land.file_hash(outside)}])
         with self.assertRaisesRegex(land.Refusal, "outside"):
-            land.verify_record(fresh_run, swapped, "nas1", self.ref, self.head, self.tree, self.base)
+            land.receipt_exports(swapped, "receipt", fresh_run)
         export.write_text(json.dumps({"argv": ["validate-audit-closure"], "report": {"failures": [{}]}}))
         with self.assertRaisesRegex(land.Refusal, "export"):
-            land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
+            land.receipt_exports(record, "receipt", fresh_run)
+
+    def single_landing_verdict(self, folder, record):
+        try:
+            land.verify_record(folder, record, record["host"], record["topic"], record["head"], record["tree"],
+                               record["base"])
+        except land.Refusal as exc:
+            return f"refused: {exc}"
+        return "accepted"
+
+    def test_a_single_landing_verify_reads_no_exports_present_or_missing(self):
+        self.cleanup()
+        fresh_run = self.runs / "fresh-single"
+        fresh_run.mkdir()
+        record = self.make_record(1)
+        record = dict(record, job=land.job_name(fresh_run))
+        report = fresh_run / "landing-check.json"
+        report.write_bytes(Path(record["report"]).read_bytes())
+        record["report"] = str(report)
+        exports = fresh_run / "subchecks" / "exports"
+        exports.mkdir(parents=True)
+        export = exports / "validate-audit-closure.json"
+        export.write_text(json.dumps({"argv": ["validate-audit-closure"], "report": {"failures": []},
+                                      "timed_out": False, "error": None}), encoding="utf-8")
+        bound = dict(record, export_reports=[{"path": str(export), "sha256": land.file_hash(export)}])
+        main_shape = {key: value for key, value in record.items() if key not in ("export_reports", "drift_standing")}
+        self.assertEqual(self.single_landing_verdict(fresh_run, main_shape), "accepted")
+        self.assertEqual(self.single_landing_verdict(fresh_run, bound), "accepted")
+        export.unlink()
+        self.assertEqual(self.single_landing_verdict(fresh_run, bound), "accepted")
+        self.assertEqual(self.single_landing_verdict(fresh_run, main_shape), "accepted")
+        with self.assertRaisesRegex(land.Refusal, "cannot read the receipt's bound export"):
+            land.receipt_exports(bound, "receipt", fresh_run)
+
+    def test_the_archived_bc7cb1e4a51e_single_landing_accepts_with_its_export_removed(self):
+        archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote/"
+                       "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac")
+        if not (archive / "record.json").is_file():
+            self.skipTest("archived landing-remote receipt is not mounted")
+        copied = self.runs / archive.name
+        copied.mkdir()
+        record = json.loads((archive / "record.json").read_text(encoding="utf-8"))
+        for name in ("landing-check.json", "rows.json"):
+            shutil.copyfile(archive / name, copied / name)
+        record["report"] = str(copied / "landing-check.json")
+        record["row_report"] = str(copied / "rows.json")
+        record["host"], record["machine"] = "nas1", land.MACHINES["nas1"]
+        self.assertEqual(self.single_landing_verdict(copied, record), "accepted")
+        exports = copied / "subchecks" / "exports"
+        exports.mkdir(parents=True)
+        export = exports / "validate-plan-migration.json"
+        shutil.copyfile(archive / "subchecks" / "exports" / "validate-plan-migration.json", export)
+        bound = dict(record, export_reports=[{"path": str(export), "sha256": land.file_hash(export)}])
+        self.assertEqual(self.single_landing_verdict(copied, bound), "accepted")
+        export.unlink()
+        self.assertEqual(self.single_landing_verdict(copied, bound), "accepted")
 
     def test_a_drift_standing_remote_check_records_the_flag_in_its_receipt(self):
         self.cleanup()

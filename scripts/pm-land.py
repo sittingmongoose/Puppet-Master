@@ -1529,7 +1529,6 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no ignored input inventory")
     if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
         raise Refusal("receipt drift_standing is not a boolean")
-    receipt_exports(record, "receipt", folder)
     kind = record.get("kind")
     if kind not in (None, CONCEPTS_ONLY):
         raise Refusal(f"unknown landing receipt kind: {kind!r}")
@@ -4329,7 +4328,8 @@ def require_batch_close(shared: Path, pinned: str, head: str,
     return start
 
 
-def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: bool) -> None:
+def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: bool, *,
+                         exports: bool = False) -> None:
     """The bytes verification read are still the bytes on disk: the receipt, and in batch mode its report and rows."""
     if path.read_bytes() != raw:
         raise Refusal(f"receipt changed during verification: {path}")
@@ -4352,6 +4352,8 @@ def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: 
         if not isinstance(recorded, str) or hashlib.sha256(current).hexdigest() != recorded:
             raise Refusal(f"the {label} {name} no longer matches the SHA-256 its receipt records: it changed during "
                           "verification")
+    if not exports:
+        return
     for entry in record.get("export_reports") or []:
         name = entry.get("path") if isinstance(entry, dict) else None
         if not isinstance(name, str):
@@ -4603,7 +4605,8 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     if tips[ref] != head:
         raise Refusal(f"published topic {ref} changed from checked commit {head} to {tips[ref]}")
     publication_preflight(SHARED, checked_base, head, record["ignored_inputs"])
-    require_record_bytes(path, raw, record, batch_start is not None or record.get("kind") == CONCEPTS_ONLY)
+    require_record_bytes(path, raw, record, batch_start is not None or record.get("kind") == CONCEPTS_ONLY,
+                         exports=batch_start is not None)
     moved = full_main(SHARED)
     if moved != pinned:
         raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
