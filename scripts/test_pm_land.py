@@ -3334,15 +3334,58 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("TRIGGER batch_buckets_differ", out)
         self.assertIn(bucket, out)
 
-    def verify_route(self, receipt):
+    def verify_route(self, receipt, pinned=None, head=None):
         record = json.loads(Path(receipt).read_text(encoding="utf-8"))
         try:
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                land.require_verified_batch_member(self.shared, self.base, self.member1, self.head, record,
-                                                   land.holder_verdict(self.lock), receipt_folder=Path(receipt).parent)
+                land.require_verified_batch_member(self.shared, self.base, pinned or self.member1, head or self.head,
+                                                   record, land.holder_verdict(self.lock),
+                                                   receipt_folder=Path(receipt).parent)
         except land.Refusal as exc:
             return str(exc)
         return None
+
+    def flag_receipt(self, receipt, value):
+        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
+        record["drift_standing"] = value
+        land.write_json(Path(receipt), record)
+
+    def test_a_predecessor_receipt_with_a_non_boolean_drift_standing_is_refused(self):
+        current = self.report("m2-yes.json", totals=self.totals, counts=self.counts)
+        rows = self.rows_for(current, name="m2-yes.rows.json")
+        receipt = self.current(current, rows)
+        code, out = self.check(current, rows=rows, receipt=receipt)
+        self.assertEqual(code, 0, out)
+        self.assertIsNone(self.verify_route(receipt))
+        self.flag_receipt(self.m1, "yes")
+        code, out = self.check(current, rows=rows, receipt=receipt)
+        self.assertEqual(code, 3, out)
+        self.assertIn("not a JSON Boolean", self.stderr)
+        refusal = self.verify_route(receipt)
+        self.assertIsNotNone(refusal)
+        self.assertIn("not a JSON Boolean", refusal)
+
+    def test_an_older_holder_row_whose_marker_disagrees_with_its_receipt_is_refused(self):
+        m2 = self.member("m2-older", head=self.head, totals=self.totals, counts=self.counts)
+        self.set_main(self.head)
+        self.put("src/third.txt", "three\n")
+        head3 = self.commit("member 3")
+        first_row = f"fix/a {self.member1} {self.m1}"
+        self.holder(start=self.base, rows=[first_row, f"fix/b {self.head} {m2}"])
+        current = self.report("m3-older.json", totals=self.totals, counts=self.counts, commit=head3)
+        rows = self.rows_for(current, name="m3-older.rows.json")
+        receipt = self.receipt("m3-older.record.json", current, rows, head3, self.base)
+        code, out = self.check(current, rows=rows, receipt=receipt)
+        self.assertEqual(code, 0, out)
+        self.assertIsNone(self.verify_route(receipt, pinned=self.head, head=head3))
+        self.flag_receipt(self.m1, True)
+        code, out = self.check(current, rows=rows, receipt=receipt)
+        self.assertEqual(code, 3, out)
+        self.assertIn("disagree about drift-standing", self.stderr)
+        self.assertIn(first_row, self.stderr)
+        refusal = self.verify_route(receipt, pinned=self.head, head=head3)
+        self.assertIsNotNone(refusal)
+        self.assertIn("disagree about drift-standing", refusal)
 
     def test_drift_standing_bucket_counts_that_trade_places_knock_out_with_the_receipt_flag(self):
         subcheck = "audit-governance/implementation_readiness"
