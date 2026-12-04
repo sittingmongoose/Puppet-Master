@@ -741,7 +741,8 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
             (exports / "validate-audit-closure.json").write_text(json.dumps({
                 "argv": ["validate-audit-closure"], "report": {"failures": []}, "timed_out": False, "error": None}))
             land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
-                                     "base": self.base, "blocking": 0, "subcheck_timeout_seconds": 1800})
+                                     "base": self.base, "blocking": 0, "subcheck_timeout_seconds": 1800,
+                                     "exports": {"subchecks": [{"command": "validate-audit-closure", "keyed": True}]}})
             return 0, 2
 
         with patch.object(land, "capture", side_effect=fake_capture), \

@@ -1404,7 +1404,21 @@ def bound_export_reports(folder):
     exports = Path(folder) / "subchecks" / "exports"
     if not exports.is_dir():
         return []
-    return [{"path": str(path), "sha256": file_hash(path)} for path in sorted(exports.glob("*.json"))]
+    try:
+        report = json.loads((Path(folder) / "landing-check.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    rows = ((report.get("exports") or {}).get("subchecks") or []) if isinstance(report, dict) else []
+    commands = {row.get("command") for row in rows
+                if isinstance(row, dict) and row.get("keyed") is True and isinstance(row.get("command"), str)}
+    bound = []
+    for path in sorted(exports.glob("*.json")):
+        stem = path.stem
+        matched = any(stem == command or (stem.startswith(command + "-") and len(stem) == len(command) + 9)
+                      for command in commands)
+        if matched:
+            bound.append({"path": str(path), "sha256": file_hash(path)})
+    return bound
 
 
 def receipt_exports(record: dict[str, Any], label: str = "receipt") -> list[dict[str, Any]]:
