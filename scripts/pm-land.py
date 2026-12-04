@@ -3992,6 +3992,43 @@ def receipt_rows(record: dict[str, Any]) -> tuple[Optional[dict[str, Any]], bool
     return (doc if isinstance(doc, dict) and doc.get("schema_id") == ROW_REPORT_SCHEMA else None), asked
 
 
+def receipt_drift_standing(record: dict[str, Any], who: str) -> bool:
+    if "drift_standing" not in record:
+        return False
+    value = record["drift_standing"]
+    if type(value) is not bool:
+        raise Refusal(f"{who}: its receipt's drift_standing is {value!r}, not a JSON Boolean. repair the holder, "
+                      "then rerun")
+    return value
+
+
+def require_marker_agreement(row: dict[str, Any], record: dict[str, Any]) -> None:
+    flag = receipt_drift_standing(record, f"batch-landing row {row['text']!r}")
+    if flag != bool(row.get("drift_standing")):
+        raise Refusal(f"batch-landing row {row['text']!r} and its receipt disagree about drift-standing: "
+                      f"the row marker is {bool(row.get('drift_standing'))}, the receipt's drift_standing is "
+                      f"{flag}. repair the holder, then rerun")
+
+
+def older_marker_problems(rows: Sequence[dict[str, Any]]) -> list[str]:
+    problems = []
+    for row in rows:
+        who = f"{row['branch']} {row['sha'][:12]}"
+        try:
+            record = json.loads(Path(row["receipt"]).read_bytes())
+        except (OSError, ValueError) as exc:
+            problems.append(f"{who}: its receipt {row['receipt']} cannot be read to check its drift-standing marker: {exc}")
+            continue
+        if not isinstance(record, dict):
+            problems.append(f"{who}: its receipt {row['receipt']} is not a JSON object")
+            continue
+        if record.get("head") != row["sha"]:
+            problems.append(f"{who}: its receipt names commit {record.get('head')!r}, not the row's {row['sha']}")
+            continue
+        require_marker_agreement(row, record)
+    return problems
+
+
 def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, Any]], Optional[str]]:
     """One earlier landing's receipt, report and row report, read from its `batch-landing` row.
 
@@ -4021,10 +4058,7 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
     if record.get("exit_code") not in (0, 1):
         return None, (f"{who}: its receipt records landing checker exit {record.get('exit_code')!r}, so it did not "
                       "land as a batch member")
-    if (record.get("drift_standing") is True) != bool(row.get("drift_standing")):
-        raise Refusal(f"batch-landing row {row['text']!r} and its receipt disagree about drift-standing: "
-                      f"the row marker is {bool(row.get('drift_standing'))}, the receipt's drift_standing is "
-                      f"{record.get('drift_standing') is True}. repair the holder, then rerun")
+    require_marker_agreement(row, record)
     try:
         report_text = receipt_report(record, f"{who}'s receipt")
     except Refusal as exc:
@@ -4147,7 +4181,7 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
     # The strict rule compares a member with the one before it, so only the last row's receipt is read: the earlier
     # ones were each enforced when they landed, and re-hashing one the comparison does not read adds nothing.
     earlier: list[dict[str, Any]] = []
-    earlier_unread: list[str] = []
+    earlier_unread: list[str] = older_marker_problems(earlier_rows[:-1])
     if earlier_rows:
         member, why = earlier_member(earlier_rows[-1], start)
         if member is None:
@@ -4360,7 +4394,7 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
         require_concepts_batch(shared, start, head, predecessor, record, rows)
         return
     earlier: list[dict[str, Any]] = []
-    earlier_unread: list[str] = []
+    earlier_unread: list[str] = older_marker_problems(rows[:-1])
     if rows:
         member, why = earlier_member(rows[-1], start)
         if member is None:
