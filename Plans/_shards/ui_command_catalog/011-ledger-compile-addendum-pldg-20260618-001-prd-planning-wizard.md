@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L7234-L7377
+Source lines: L7345-L7493
 
-Source SHA256: `477796d219a4ef94365dd44305f75fea01767af65cf258e273ca380750d53149`
+Source SHA256: `719eea7e9ac698dc1e37c508466593cc8059d75dd4157573b3e0a1ea7bef2c10`
 
 ---
 
@@ -29,6 +29,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "If the required end-of-turn ledger write fails, the active thread is marked ledger_sync_blocked and topic advance, compile, approval and downstream handoff are disabled until durable synchronization is repaired."
+- "Approve PRD for Planning Wizard is the PRD Builder final action label and creates the immutable handoff snapshot."
+- "The Planning Wizard consumes a specific approved version rather than mutable editor state."
+- "Approve And Build fails closed when the PlanningRun revision, topic map version, ApprovedPlanPack hash, project-context snapshot hash, PlanUnit index hash, acceptance-unit index hash, testing policy hash or final audit/closure hash has drifted."
+- "After Approve And Build succeeds locally, the application switches to the Orchestrator page and opens the Plan Compile tab."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

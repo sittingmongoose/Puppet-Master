@@ -2,9 +2,9 @@
 
 Source: `Plans/Orchestrator_Page.md`
 
-Source lines: L1916-L2329
+Source lines: L1921-L2343
 
-Source SHA256: `5818b0ab167082c2c179b6d67e830c443af81185578fd872764557c8cae28da2`
+Source SHA256: `9bbc6ad297982668ce30765cf29b459062d0293042c9d4a6f41014b92832f0bc`
 
 ---
 
@@ -42,6 +42,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The default Documents view shows only final or approved outputs, and retained drafts, intermediate outputs, superseded rows and exports appear only after the user expands."
+- "Orchestrator History stays locked to the current project, so another project's documents and runs do not appear in it."
+- "An archived row appears only after the Include archived step inside All history, and it carries a visible archived label."
+- "When the projection is stale or out of sync, History runs in a read-only mode with a visible warning."
+- "An empty History is not a blank table: the empty and degraded states say why no rows are visible."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -275,6 +280,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the projection state is stale, compare, export, reopen and send-forward stay blocked until Rebuild succeeds."
+- "Compare versions is deep in MVP and shows the rendered output, package/source-lineage metadata and manifest identity, with source ledger-atom lineage where applicable."
+- "Export covers selected rows, multi-select bundles, filtered views, zip archives, JSON and rendered Markdown, HTML and PDF, under an explicit evidence/redaction profile."
+- "A history action is authority-gated and does not mutate an immutable historical record in place."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

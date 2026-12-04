@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L1323-L1473
+Source lines: L1353-L1507
 
-Source SHA256: `be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142`
+Source SHA256: `1b007b2b800d7cb207756ce5c5eeec73534eb746308d15df93d49f90f0d3032a`
 
 ---
 
@@ -38,6 +38,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A Planning Wizard Plan artifact, Final Plan Pack, ApprovedPlanPack or related export writes an immutable, project-scoped history record that Orchestrator History can browse."
+- "Orchestrator History can compare, export, reopen and send forward those records only subject to currentness and authority checks."
+- "A final or approved plan output is retained forever by default."
+- "Retained drafts, intermediate outputs, previous versions, archive state, package identity, source-lineage metadata, ledger atom lineage where applicable and manifest identity stay available for deep compare and filtered history."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L23800-L23888
+Source lines: L23804-L23896
 
-Source SHA256: `b7df73814d68ddd43ac6e52462eb18dbfcdc6871fb1e68490e683743595384e9`
+Source SHA256: `90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc`
 
 ---
 
@@ -29,6 +29,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "PRD Builder and Planning Wizard reuse the existing Assistant Chat message, attachment, selection-context, command, persistence and thread infrastructure instead of a new chat subsystem."
+- "Every Planning Wizard child conversation uses thread_type planning_wizard and separates intake, topic, final_integration, audit_review and final_review through thread_role and Planning Run membership."
+- "Send to Planning Wizard builds a structured seed with goal, scope, project, requirements, assumptions, open questions, source message references, artifacts, repository context and suggested mode rather than copying the unbounded transcript."
+- "With sufficient planning-intake intent already in Assistant Chat, the handoff may build a traceable seed or draft PRD Pack and begin Planning Wizard intake without repeating the PRD Builder questions."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

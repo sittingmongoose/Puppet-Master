@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L1023-L1433
+Source lines: L1026-L1448
 
-Source SHA256: `b467b362ad1f50deacc0bac6795ea105543d9308317879abb82dfde8631cdfef`
+Source SHA256: `b06d5484223c8e2ebd6e14d795027e427fc4191888858b633a4d3f10439b28ab`
 
 ---
 
@@ -37,6 +37,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A History row links to its runtime artifacts, evidence, ledger and raw records, usage, package manifests and receipts through stable source refs rather than a path-only summary."
+- "The Runtime Artifacts surface takes its preview and inspect affordances from the unified History projection and resolves the immutable source record for an open, an evidence profile, an export or an authority-gated action."
+- "Raw records and evidence enter an export only through an explicit evidence/redaction profile."
+- "A historical run is not reduced to an ambiguous text summary without stable run identity."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -192,6 +196,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A generated vision description is persisted as an inspectable runtime artifact or tool/LLM trace entry with the source image ref and hash, the prompt or question, the bridge provider, model and account, a timestamp, usage and cost refs when available, freshness, the cached or newly generated state, and the permission or degraded state."
+- "The cache key includes the source image content hash, the source ref, the bridge prompt or question, the requested language and detail mode, the bridge provider, model and version, the redaction or sensitivity class, and the relevant permission scope."
+- "A rerun creates a new version and does not mutate the old derived description in place."
+- "A cached description is not reused without its freshness being marked when the source image, the question or the bridge model changed."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -324,6 +332,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When Teacher opens a known route, the thread shows a compact activity card or row identifying that route and providing durable detail."
+- "A blocked or degraded Teacher step remains inspectable in the thread after the immediate step has passed, including the blocked reason where applicable."
+- "When a request requires Teacher to hand off implementation work, the thread shows the reason for the handoff, suggested Persona or mode, context to carry forward and whether a stronger model is recommended."
+- "A model fallback that affects teaching shows the requested and effective model state in the chat activity."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

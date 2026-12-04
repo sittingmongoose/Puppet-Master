@@ -2,9 +2,9 @@
 
 Source: `Plans/OpenCode_Deep_Extraction.md`
 
-Source lines: L786-L4595
+Source lines: L786-L4647
 
-Source SHA256: `f1e61125d0fea62ee6dc85a0c67a875c0e6feff6f42ffafa1ca0b9eb18e48b7c`
+Source SHA256: `bd46d5cfb4dca9faed6922aa7cd713bb3f1a8d10e126e34cbdf6c821362ec0c2`
 
 ---
 
@@ -339,6 +339,10 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A permission-preset delta does not narrow the question, skill, LSP or subagent assistance below the product tool surface."
+- "A generated adapter config stays derived and carries no secrets."
+- "A finding maps to one existing owner or is discarded, so no finding is left without an owner."
+- "OpenCode stays baseline-only reference lineage, and the Puppet Master locked stack decisions win over its choices."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -937,6 +941,11 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "Plan mode forbids file edits, modifications and system changes outside the allowed plan scope."
+- "Plan mode exits through PlanExitTool."
+- "Plan mode injects a system-reminder and runs a multi-phase plan prompt."
+- "Richer plan-mode switching may be enabled through the experimental plan mode flag."
+- "PlanExitTool asks the user with Question.ask() and blocks the tool until the reply; an approved reply produces a synthetic MessageV2.User message naming the build agent, and a declined reply throws RejectedError without that switch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1035,6 +1044,8 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "Question.ask() presents structured questions and blocks tool execution until a response arrives."
+- "A permission ask emits permission.asked and resolves or rejects with RejectedError, CorrectedError or DeniedError."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1189,6 +1200,10 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A subagent is invoked through task({ prompt, description, subagent_type, command })."
+- "The loop executes SubtaskPart entries and writes running ToolPart state as the subtask runs."
+- "A subagent inherits merged permissions."
+- "Invoking a tool triggers the tool.execute plugin hooks before and after the call."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1238,6 +1253,10 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "The explore agent is a read-only subagent whose permission set allows no state modification."
+- "Its permissions allow grep, glob, list, bash, webfetch, websearch, codesearch and read."
+- "The explore agent creates no files and modifies no system state."
+- "external_directory is allowed only for whitelisted roots."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1341,6 +1360,9 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "SessionCompaction detects overflow from token counts and inserts a CompactionPart."
+- "Old completed tool outputs beyond the 40,000-token protection window are pruned, while protected tools are preserved."
+- "Compaction runs hidden compaction and summary agents."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1390,6 +1412,9 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "PermissionNext.evaluate merges the flat rulesets and resolves the match with findLast, so a later matching allow overrides an earlier deny for the same permission and pattern."
+- "When no rule matches, the default action is the ask action recorded as the default."
+- "Within one request, a pattern that evaluates to deny short-circuits the request loop, while a pattern that evaluates to ask emits a bus request before blocking for the reply."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1439,6 +1464,9 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "Permission config accepts simple string actions and object syntax in which outer keys are permissions and inner keys are patterns."
+- "Both forms produce rules of the shape {permission, pattern, action}."
+- "fromConfig() reads the configured rules into those rule objects."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1536,6 +1564,8 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "The external_directory and doom_loop guards default to ask."
+- "The question, plan_enter and plan_exit guards default to deny globally and are enabled selectively per agent."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1586,6 +1616,10 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "For an ordinary Project tool ask that permits a durable non-path rule, the approval UI offers Deny, Once, For session and Always."
+- "Once covers one invocation. For session grants ephemeral approval under the matching approval_scope_key."
+- "On a Project ask eligible for a portable non-path Always rule, the person chooses an explicit pattern and scope. This project, This computer and Everywhere have no preselection, and the rule is revocable at its chosen owner."
+- "Denying one blocked episode does not deny a pending ask with a different approval_scope_key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1635,6 +1669,8 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "Default read permissions allow general reads but ask before reading .env and .env.* files."
+- ".env.example is allowed, as a Node.gitignore-mirrored pattern."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1885,6 +1921,8 @@ acceptance_criteria:
 - 'The covered OpenCode baseline fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A formatter runs automatically after a File.Event.Edited bus event, with the file's extension detected from the event."
+- "The matching enabled formatters for that extension run sequentially."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2182,6 +2220,9 @@ acceptance_criteria:
 - 'The covered OpenCode baseline or delta fact is represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A skill permission rule keeps its skill permission key together with its pattern."
+- "The skill directory is whitelisted for the external_directory guard."
+- "The skill tool survives compaction, protected through PRUNE_PROTECTED_TOOLS = [\"skill\"]."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3100,6 +3141,9 @@ acceptance_criteria:
 - 'The covered OpenCode baseline or delta fact is represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "Deny in an Orchestrator blocked episode rejects the current ask. A cascade can reach another pending ask only if it shares the approval ask in the same batch or session and its approval_scope_key matches exactly."
+- "For session ends with its ephemeral scope. On an ordinary non-path ask that offers Always, choosing a pattern and an offered scope creates a revocable owner rule."
+- "The permission wildcard matcher treats a trailing space and star as optional, so the pattern git * matches both git and git status."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3344,6 +3388,10 @@ acceptance_criteria:
 - 'The covered OpenCode baseline or delta fact is represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A plugin tool that collides with a built-in tool registers under the registry's namespaced alias by default and the built-in wins, and the override applies only when config.plugins.allow_tool_override is true."
+- "Auth providers are implemented natively rather than through the JavaScript/TypeScript plugin baseline."
+- "The OpenCode JavaScript/TypeScript plugin baseline is kept as reference while PM requires its own Rust plugin API choice."
+- "Only the hook subset defined in Plugins_System is supported for plugins."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3638,6 +3686,10 @@ acceptance_criteria:
 - 'The covered OpenCode baseline or delta fact is represented by a fine-grained PlanUnit instead of the residual source-preserving bridge.'
 - 'OpenCode-derived behavior remains reference lineage unless the named Puppet Master owner doc explicitly adopts it.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "The extraction note for the upstream current message schema lists text, reasoning, file, tool, step-start, step-finish, snapshot, patch, subtask, retry, compaction and agent parts."
+- "The upstream tool-part state machine in the extraction note lists pending, running, completed and error as its ToolState values."
+- "The upstream schema references identify message.ts as legacy and message-v2.ts as current."
+- "The note keeps the warning that upstream injects synthetic messages or parts to satisfy provider constraints."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

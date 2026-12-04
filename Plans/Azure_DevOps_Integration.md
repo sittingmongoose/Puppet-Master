@@ -174,6 +174,10 @@ acceptance_criteria:
     A completion request that names no merge strategy is not neutral on Azure: omitting the strategy selects a
     no-fast-forward merge. The effective policy's permitted strategies are known before a merge affordance is
     offered, and a completion the policy forbids is refused before the request rather than reported after it.
+  - "When Azure advances the provider revision identity, the mapped PR has a new immutable ForgeReviewRevision and its earlier approvals and checks are stale."
+  - "A retarget that moves only the base leg, with no head change, makes earlier approvals and check evidence stale."
+  - "On a provider that supports Draft, an agent-created PR defaults to Draft when the exact effective policy calls for that default. Mark Ready has a separate command and receipt."
+  - "When an applicable branch policy fails, the review reports a policy failure with its policy/check identity rather than a generic unavailable outcome."
 validation_surfaces:
   - Plans/azure_devops_integration_fixtures.json
   - >-
@@ -257,6 +261,9 @@ acceptance_criteria:
   - Visible controls map to generic commands with typed provider/hierarchy/binding payload.
   - Services/Server and all access/capability states have accessible responsive fixtures.
   - Migration cannot invent project, authority or Server support from a remote URL.
+  - "A branch view in Source Control shows no policies: the only branch policies shown are the ones evaluated on a pull request, and no command reads the policies configured on a branch."
+  - "A command census over the Azure DevOps surfaces finds Connect on cmd.integration.connection.add and forge actions on cmd.forge.*, with no cmd.azure_devops.* command and no dedicated Azure DevOps panel."
+  - "A migration whose input lacks the variant, the project name or the provider_project_id resolves to needs_binding, and a project GUID is never taken from a URL."
 validation_surfaces:
   - Plans/azure_devops_integration_fixtures.json
   - >-
@@ -347,6 +354,10 @@ acceptance_criteria:
     move, a retarget or a merge-base change is stale even though the head did not move.
   - Evidence with no binding of either kind is not shown as current, and is never silently carried to a new provider revision.
   - No command, handler, event or runtime behaviour is admitted by this unit, and no WorkNode or NodeSeed is created.
+  - "A vote read from Azure at one revision and shown after a target-branch move reads as stale against the current revision."
+  - "A vote or policy evaluation read from Azure is labelled observed by Puppet Master and not provider-asserted."
+  - "Evidence carrying neither a provider-asserted nor an observed-at binding is not shown as current."
+  - "A new head and a target-branch move make an earlier observation stale in the same way, so the two count as one kind of revision change."
 validation_surfaces:
   - Plans/azure_devops_integration_fixtures.json
   - >-

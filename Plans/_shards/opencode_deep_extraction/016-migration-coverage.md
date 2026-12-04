@@ -2,9 +2,9 @@
 
 Source: `Plans/OpenCode_Deep_Extraction.md`
 
-Source lines: L4599-L4609
+Source lines: L4651-L4661
 
-Source SHA256: `f1e61125d0fea62ee6dc85a0c67a875c0e6feff6f42ffafa1ca0b9eb18e48b7c`
+Source SHA256: `bd46d5cfb4dca9faed6922aa7cd713bb3f1a8d10e126e34cbdf6c821362ec0c2`
 
 ---
 

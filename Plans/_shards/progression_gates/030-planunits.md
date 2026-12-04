@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L693-L3414
+Source lines: L693-L3479
 
-Source SHA256: `d9f2a60d1270f4e0024aa5cb1a7a4986df70211fa588595a73491c7c295faf1c`
+Source SHA256: `79ca17260c3b6f70feae00f201bb494665b68c61eb672a6ff85028e922befdef`
 
 ---
 
@@ -298,6 +298,8 @@ acceptance_criteria:
   - "Orchestrator Widget GUI Gate Visibility remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An orchestrator-facing gate expectation shows run graph, widget, package, seam, lane, contamination, promotion and projection-trust status for the gate it describes."
+  - "When the upstream PASS a gate depends on is stale, the progression gate does not read as passed in the orchestrator view."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -346,6 +348,8 @@ acceptance_criteria:
   - "Runtime HITL Approval State Semantics remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "For a run waiting on approval, following the HITL route recorded for it resolves the same blocked episode the runtime reports at that blocked_sequence, so a gate sees one blocked identity rather than two."
+  - "A HITL storage shape that carries allowed_actions still counts as a gate risk, so no gate reads that shape as settled until the owner docs reflect it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -442,6 +446,8 @@ acceptance_criteria:
   - "Route-Aware Progression Owner Boundary remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A run is sealed only after its progression gates produced promotion evidence, verified the route/open packets and ran the compatibility checks, so the seal never precedes those three."
+  - "Archival of a run does not begin until the progression gates have produced the promotion evidence and the route/open packet verification for it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -485,6 +491,11 @@ acceptance_criteria:
   - "Promotion Classes And Evidence Fields remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "In the progression gate’s promotion evidence, the classification is READY, STAGED, HELD or REJECTED, and the machine-readable evidence includes the fields for the assigned class."
+  - "For a HELD gate decision, the evidence supplies hold_reason, expected_clear_time_utc and blocking_external_condition_id."
+  - "For a READY gate decision, concern_summary is clear or resolved with mitigation, approval_summary is final, usage_summary is within budget, route_target_reachability is verified and blockers is empty."
+  - "A STAGED gate decision carries coordinator_review_id, review_deadline_utc, active_blockers[] and pending_external_conditions[] in its promotion evidence."
+  - "For a REJECTED gate decision the evidence identifies rejection_reason, rejected_criterion, waiver_required and escalation_contact."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -571,6 +582,9 @@ acceptance_criteria:
   - "Packet Route/Open Checks remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "The gate result records each route_target of the run packet as its own reachability confirmation, and separately records each OpenSubject as a resolution confirmation or an explicit waiver."
+  - "A durable gate_waiver_rule in the project config satisfies the route-reachability or subject-contradiction check it names, and the packet still does not pass while a cross-run artifact dependency of the packet is unsealed."
+  - "A packet that depends on a cross-run artifact is gated on that artifact being sealed, and the gate result names the sealed cross-run artifact dependency it checked."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -613,6 +627,9 @@ acceptance_criteria:
   - "Compatibility Fallback And Contradiction Rules remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "When a route_target becomes unreachable between build and promotion and no applicable durable gate_waiver_rule covers it, the promotion enters HELD."
+  - "If an external issue closure contradicts the prior intent of an OpenSubject at promotion and no applicable durable subject-contradiction waiver exists, the gate emits REJECTION with rejection_reason set to subject_state_contradiction."
+  - "A waiver of route reachability or of subject contradiction is recorded by a project admin as a durable gate_waiver_rule in the project config, so a waiver held only in the current run does not stand."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -658,6 +675,9 @@ acceptance_criteria:
   - "Verifier Role And Run-Gates Coverage remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A gate that fails for any reason leaves the verifier outcome blocked, so no run passes while that gate fails."
+  - "A verifier run needs no human log reading and no human approval, and the pass or fail it reports comes from machine-checkable artifacts only."
+  - "The verifier exposes the current run-gates coverage, so a gate the run-gates command does not cover reads as uncovered."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -752,6 +772,8 @@ acceptance_criteria:
   - "Top-Level Result Normalization remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "When one gate returns FAIL, the top-level progression outcome is a blocking non-pass outcome."
+  - "The top-level outcome keeps each gate's own state next to its raw model ID, recovery pointer and review outcome, instead of replacing them with the single top-level code."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -846,6 +868,10 @@ acceptance_criteria:
   - "Node-Model Gate Replacement remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Progression of a package, seam or lane is decided by the gate for that entity. A passing legacy tier result cannot stand in for that gate."
+  - "A failed constituent node with no recorded remediation keeps its package from reporting completion. A lane containing that unresolved package stays blocked from reporting done."
+  - "Even when the constituent packages have passed, the feature-seam overseer can withhold seam completion on evidence of weak integration across the package boundary."
+  - "On a package, seam or lane gate waiting for a required approval, expiry of the approval countdown keeps the same blocked episode identity without passing the gate."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -890,6 +916,8 @@ acceptance_criteria:
   - "Package Complete Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A package with one constituent node still running does not report completion."
+  - "A package whose only unfinished node reads failed without remediation recorded still does not report completion."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -935,6 +963,8 @@ acceptance_criteria:
   - "Seam Complete Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A seam whose source package has not completed does not report complete."
+  - "seam_complete_gate withholds completion while any one of source package completion, target prerequisites, transition readiness, contract compatibility or feature-seam overseer coherence evidence is missing for the seam."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -980,6 +1010,8 @@ acceptance_criteria:
   - "Lane Complete Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A lane with one assigned package that has not satisfied package_complete_gate does not report done."
+  - "lane_complete_gate reads pass for a lane only when every assigned package has passed package_complete_gate, so one failing package keeps the lane non-pass."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1118,6 +1150,9 @@ acceptance_criteria:
   - "GATE-003 Architecture Invariants remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "After a run that handled a token-like string, the persisted logs, state, events and evidence hold no copy of that string."
+  - "The architecture invariants gate checks naming compliance under the platform naming invariant, so a user-visible doc or string that uses a platform name other than Puppet Master, or that quotes an older name instead of calling it legacy naming, fails that check."
+  - "When the canonical run-gates command passes, the architecture invariants gate is still reported as manual or dedicated-invariant rather than as a script-enforced PASS, and a green aggregate run is not recorded as proof that every invariant has executable enforcement."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1213,6 +1248,9 @@ acceptance_criteria:
   - "GATE-005 Completion Evidence remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A node with no evidence bundle cannot be marked complete."
+  - "A node whose evidence bundle exists but does not validate cannot be marked complete either, so the completion evidence gate leaves it incomplete."
+  - "A malformed evidence bundle fails schema validation at the completion evidence gate, and a bundle that validates clears only that gate, so a node whose verifier evidence records a fail outcome still sets failed."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1550,6 +1588,9 @@ acceptance_criteria:
   - "GATE-012 Requirements Quality Boundary remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "When requirements_quality_report.json is missing, executable plan-node progression is blocked."
+  - "When the latest report's verdict is not PASS, or needs_user_clarification[] is non-empty, progression stays blocked even though an earlier report had passed."
+  - "When the latest report exists, validates, passes and carries no clarification item, the requirements quality gate does not block progression."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1601,6 +1642,9 @@ acceptance_criteria:
   - "GATE-012 Clarification Escalation remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "With one item in needs_user_clarification[], the requirements quality gate reads BLOCKED and that item appears in the thread as a clarification message."
+  - "With three items in needs_user_clarification[], all three question_id values appear in the clarification request and the thread badge for that thread_id shows an unanswered-question count of three."
+  - "A clarification item stays open until the user answers it, so the gate does not clear the item by itself."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1941,6 +1985,9 @@ acceptance_criteria:
   - "Canonical Graph Integrity Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A run whose canonical sharded graph is invalid, cyclic or internally inconsistent never reaches canonical execution."
+  - "When graph_integrity finds a cycle, the run stops and does not silently degrade to flat canonical execution."
+  - "Two runs built on the same invalid canonical sharded graph both stay out of canonical execution, so one bad graph stops each run that uses it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1986,6 +2033,9 @@ acceptance_criteria:
   - "Safe-Point Before Risk Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A mutation-capable attempt is dispatched only after a valid runtime safe point exists for the run it belongs to."
+  - "A risky attempt with no valid runtime safe point fails the gate instead of being dispatched."
+  - "With two mutation-capable attempts in one run on different baselines, a safe point recorded for one attempt's execution root and baseline refs does not authorize dispatch of the other attempt."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2028,6 +2078,9 @@ acceptance_criteria:
   - "Blocked Outcome Correctness Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A run stopped by a policy denial shows as blocked in the UI, not as failed."
+  - "A projection of a FileSafe block or an external side-effect confirmation block carries the blocked state, so the projection does not list it among failures."
+  - "An auth refresh block reads as blocked in the UI and in the run projection, so both surfaces agree on the block."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2073,6 +2126,8 @@ acceptance_criteria:
   - "Event-Driven Wakeup Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "With timer polling switched off, waiting scheduler work still wakes, because the wakeup is driven by an authoritative event."
+  - "A scheduler that never polls a timer still advances dependent work, so the run reaches the same steps it would with polling enabled."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2116,6 +2171,9 @@ acceptance_criteria:
   - "Wizard Blocked State Gate remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A wizard flow that is blocked persists blocked as its canonical state, not attention_required."
+  - "On reopening a thread whose wizard flow was blocked, the flow reads blocked from the persisted record, so the block survives the reload."
+  - "A wizard flow stored as attention_required does not read as blocked on reload, so the two stored values stay distinct."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2162,6 +2220,9 @@ acceptance_criteria:
   - "Runtime Integrity Acceptance Criteria remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A run is accepted for runtime integrity only when graph stop, safe-point enforcement, blocked/failed UI separation, event-driven scheduling and wizard blocked handling all hold for it."
+  - "A mutation-capable attempt found without a safe point makes the runtime integrity check report the run as not accepted, since safe-point enforcement is one of the five elements."
+  - "A run whose invalid canonical graph never stopped fails runtime integrity acceptance on the graph stop element alone."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2400,6 +2461,10 @@ acceptance_criteria:
   - "Scheduler Canonical Alignment remains addressable as a fine-grained Progression Gates PlanUnit."
   - "ContractRefs, anchors, exact tokens, and negative constraints from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "After run.graph_canonical_locked is set, the scheduler does not fall back to a degraded graph, so a graph that would have degraded stays canonical."
+  - "A scheduler packet that carries both a canonical event name and a legacy alias resolves the canonical name first, so scheduler.pass is read under the canonical name."
+  - "A permission, auth, approval or replan resolution emits the same-cycle prerequisite wake for the blocked work it resolves."
+  - "A FileSafe restore-before-rerun override that the blocked projection declares is honored before the work is rerun."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"

@@ -2,9 +2,9 @@
 
 Source: `Plans/human-in-the-loop.md`
 
-Source lines: L2523-L2643
+Source lines: L2640-L2765
 
-Source SHA256: `522bf403c75904de91b266bd57ddef5037233ac9407a0a47d076155c756c5686`
+Source SHA256: `a1329b81806d52198b80747fe5bcd835633fed45eec69d942b63727726bbcfcb`
 
 ---
 
@@ -54,6 +54,11 @@ acceptance_criteria:
   through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts,
   or production build tasks are created by this compile.
+- "Disabling or restricting automated testing requires a durable testing_policy_override that the user approved for the exact projects, PlanUnits, WorkNodes, capability classes, reasons, risks and reopen conditions."
+- "The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason, risk, approver, downstream disposition, expiration or reopen condition and evidence."
+- "The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded assumptions, defers downstream-only details, and asks the user only for genuine product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity."
+- "An action already covered by the PS-146 YOLO publication ruling or the PS-147 approved build grant is not re-prompted for a person decision, while grant issuance or expansion, paid signup, protected secrets and unowned risky effects still take their own person decision."
+- "A named pre-existing resource confers no deletion authority."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

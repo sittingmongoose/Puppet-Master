@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L1056-L1451
+Source lines: L1056-L1460
 
-Source SHA256: `bcfb21e9cc75ce829c6c354b9f560beb06ab6316f39908e42b2bc73aee1a029e`
+Source SHA256: `3f752dc1137e06395482f6d256d881f15a2df371bc3282fc88b5357c83a53ae2`
 
 ---
 
@@ -123,6 +123,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "For each compile stage, its card identifies the bounded unit of work, algorithm, inputs and outputs, read and write authority, required parallelism, validators, currentness checks, retry and repair routes, terminal states and required evidence or receipts."
+- "Before a mandatory parallel stage dispatches, its bounded worklist has at least the configured minimum of distinct non-parent read-only assignments, never fewer than two, each backed by its matching original assignment receipt. A wave has no completion receipt before it finishes, and its recorded completion receipt is the one actually issued for it."
+- "Absent required parallel analysis or review—including after genuine assignments dispatch but before every required successful completion receipt arrives—the stage rejects certification and cannot certify on a single broad agent's self-report. It may reduce scope or block with a typed runtime-capability error."
+- "For a declared write conflict, Plan Compile distinguishes its serialization from an owner or consumer reference. A cycle made solely of references carrying no execution order does not by itself fail WorkGraph acyclicity."
+- "A certified WorkNodeRequest carries a non-empty objective, source PlanUnits and acceptance units, typed dependencies, authority, test binding, idempotency and cancellation, with no unsupported or placeholder content. A draft NodeSeed candidate is neither dispatched nor executed as a runtime WorkNode."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -213,6 +218,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Every material plan and compile claim traces to an Approved PRD Pack, a user planning answer, an accepted Planning Amendment, a repository fact, a reference artifact, an explicit system policy or a recorded assumption, and an invented claim with no source is an audit defect."
+- "The clean-room fixture proves Approve And Build creates exactly one PlanCompileRun, executes the mandatory parallel stages, certifies a complete WorkGraph and WorkNodeRequests, passes Executor intake and provisioning, creates WorkNodes, queues an entrypoint and appears in Orchestrator."
+- "Ledger-to-Plans compilation writes or updates canonical Plans and allowed PlanUnit indexes in their proper phases, and it does not start Plan Compile, create WorkNodes, launch GoalRuns, modify implementation code or start an Orchestrator build."
+- "The fixture suite covers duplicate PlanApproved delivery, restart during every activation step, a dirty repository, missing parallel receipts, a deliberately introduced incomplete item, and cancellation before and after mutation."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

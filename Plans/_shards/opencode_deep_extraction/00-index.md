@@ -1,27 +1,27 @@
 # Shard Index: Plans/OpenCode_Deep_Extraction.md
 
-Generated: 2026-09-10T02:47:39Z
+Generated: 2026-12-04T15:21:27Z
 
-Source SHA256: `f1e61125d0fea62ee6dc85a0c67a875c0e6feff6f42ffafa1ca0b9eb18e48b7c`
+Source SHA256: `bd46d5cfb4dca9faed6922aa7cd713bb3f1a8d10e126e34cbdf6c821362ec0c2`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L17 `16bbcd4e8c8a7d43e7238d5436922c36eabdffac8ad0f1ba64a6eecc6eab16ab`
-- [002 - Baseline Reference](002-baseline-reference.md) L19-L27 `05ded52e71721659f940ae723246b98729ad6e70276cdb4bf71451ece46f3e25`
-- [003 - 1. Goal](003-1.-goal.md) L29-L30 `441465ba99dbe5498aa9555a813cadaf601aca41c2b794b7cb203ca0fc99aaa0`
-- [004 - 2. Hard constraints](004-2.-hard-constraints.md) L32-L38 `bf32c54fffb8701e689da5e4ad9b212de5cd2a6dd66e0f009ea9cdd811c0865f`
-- [005 - 2A. Transfer Fidelity Notes](005-2a.-transfer-fidelity-notes.md) L40-L86 `fd8be64c9f58eba7bd2355eaba3e99698fdfad4d22eec600ce5e0228247434ed`
-- [006 - 3. Inputs](006-3.-inputs.md) L88-L90 `373711e0d80856883c9a9cafd5c0f1bf53b73c6b10b7c95bb8d2d912ef9702be`
-- [007 - 4. Deterministic extraction procedure](007-4.-deterministic-extraction-procedure.md) L92-L109 `162f59511910e0ee59579d5cc6f3e16a290338ea6d59e35114ebc5dc9dfa4cf8`
-- [008 - 5. Output format (for downstream agents)](008-5.-output-format-for-downstream-agents.md) L111-L120 `45e085df3a66c91b4c2fb8d31b706dac461d6c92ea075dbaddf5cfa3e91ee3fe`
-- [009 - 6. Acceptance criteria](009-6.-acceptance-criteria.md) L122-L127 `d0634be600dfef5e1228c34b4fa385c4580f762749e967d289f6d9c2e8f6f29f`
-- [010 - 7. Expanded Extraction Coverage](010-7.-expanded-extraction-coverage.md) L129-L634 `155201e53abb13588c09e5b9dd0929f5ea9e2a3b9ac10c599a2dda4b40211ff1`
-- [011 - 8. Contract Mapping to Puppet Master SSOT (DRY)](011-8.-contract-mapping-to-puppet-master-ssot-dry.md) L636-L685 `290205d9b2945b2f08ed945a7711165514d8eafad6bc28155f8f897e08ee4990`
-- [012 - 9. Baseline -> Puppet Master Delta Hooks](012-9.-baseline-puppet-master-delta-hooks.md) L687-L738 `003016d80ec3d2cb20184700de31dd965237e01d07fd69e9d66897b150236a78`
-- [013 - 10. Upstream Notes Worth Capturing (DRY; file pointers + deltas)](013-10.-upstream-notes-worth-capturing-dry-file-pointers-deltas.md) L740-L778 `5ba3573352c720b6676974e5134bff2ce47e002d4482ce44d832cd57c94254e7`
-- [014 - Owner / Consumer Map](014-owner-consumer-map.md) L780-L784 `a3b2583584b584558d92047c08bce26bfbd3f6b19e391070c8359d6decdc60f4`
-- [015 - PlanUnits](015-planunits.md) L786-L4595 `a0ceb7415f3f19aedb4b00abdcd174a10fad9559146950a9d20f20e8e4c14b09`
-- [016 - Migration Coverage](016-migration-coverage.md) L4599-L4609 `9ba1c2212407cf35bac7624466b43feaad476592a756a224a89f3fd02ddd0425`
-- [017 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](017-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4611-L4616 `23d88652917e6cf7ab873b2ba55ec548ee2b387f4ef411505de71f3496d726ee`
+- [001 - Preamble](001-preamble.md) L1-L17 `24d36c750d21521e6696063af331fb9dd876e3b55679a1bb5488e23126f4ade7`
+- [002 - Baseline Reference](002-baseline-reference.md) L19-L27 `c59df870a26f7fcf68ceab2c471c30baaf6a96b9c253e3c255023bafdd431c78`
+- [003 - 1. Goal](003-1.-goal.md) L29-L30 `b674ae8988bf066ddb91dc8ab92a9e5d8704be26faecb17ee733fabc2a420b13`
+- [004 - 2. Hard constraints](004-2.-hard-constraints.md) L32-L38 `37bb3c26410dfd3afd08081c582cdd789e18ee77c784d29affc434fe0b2abcee`
+- [005 - 2A. Transfer Fidelity Notes](005-2a.-transfer-fidelity-notes.md) L40-L86 `f02d8086d8b2637c75a88e3ff74933c6cd1f14faa8c2bd67610241261ff8be20`
+- [006 - 3. Inputs](006-3.-inputs.md) L88-L90 `3897b191e9cfc0dabd8658854fae770b7132d3d0df2037f75efd01ece611a5d7`
+- [007 - 4. Deterministic extraction procedure](007-4.-deterministic-extraction-procedure.md) L92-L109 `dc1682b6cb9eb72d913267256cb1a302ef00fe53cf487901e9aaf48babba6f00`
+- [008 - 5. Output format (for downstream agents)](008-5.-output-format-for-downstream-agents.md) L111-L120 `b3b5c95af9327b1eef4853444306401a01ec7eebfbf4f252b41f005a3df1d812`
+- [009 - 6. Acceptance criteria](009-6.-acceptance-criteria.md) L122-L127 `a916db3a3d75cc2a5a86c70f23b4111394493e0aa97b1be0ae86ab5b8d782229`
+- [010 - 7. Expanded Extraction Coverage](010-7.-expanded-extraction-coverage.md) L129-L634 `f9f9a731bed0e322537e11cc586621792eaad4dfcb58e65556429bb3cb7da838`
+- [011 - 8. Contract Mapping to Puppet Master SSOT (DRY)](011-8.-contract-mapping-to-puppet-master-ssot-dry.md) L636-L685 `885321242c730e0424b31ee10459d1f6753d71783b493197eb614b2e07cfaf90`
+- [012 - 9. Baseline -> Puppet Master Delta Hooks](012-9.-baseline-puppet-master-delta-hooks.md) L687-L738 `efe30386d4bff06cab828fc3f997ef170ed033251e8251a80aa8413dd45c3593`
+- [013 - 10. Upstream Notes Worth Capturing (DRY; file pointers + deltas)](013-10.-upstream-notes-worth-capturing-dry-file-pointers-deltas.md) L740-L778 `7e52f4f06b93fefab4ad78a2724d89a7aa15c12c5e80237a9aff69532df23bfb`
+- [014 - Owner / Consumer Map](014-owner-consumer-map.md) L780-L784 `7ad36fe7084af9782c2ee258abd812f241e5d1225d18a223d8739d1bb4ff4b3e`
+- [015 - PlanUnits](015-planunits.md) L786-L4647 `b493a0b7568d78564098ce687170bbf2e101c51465684c83bd4bbfa1a3907f6f`
+- [016 - Migration Coverage](016-migration-coverage.md) L4651-L4661 `20e269015e9b5cc4769302571715fd931a0b61732b99a30804db4730dab00170`
+- [017 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](017-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4663-L4668 `3027283a58c8236f84cd9ba9242714e7abe6cdb0804cfbc2a21df8b1d781af7d`

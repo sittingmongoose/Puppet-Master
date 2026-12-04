@@ -3671,6 +3671,9 @@ acceptance_criteria:
 - The live owner doc preserves the command invocation/display surface without treating Commands_System as the UICommand semantic owner.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A user-authored preset that invokes pause, cancel or resume points at the UI_Command_Catalog contract for the command's payload, result and guards instead of restating them."
+- "A preset that would invoke Plan Compile while the projection is stale does not bypass the catalog's stale-projection guard."
+- "For Approve And Build, pause, cancel, resume or retry, the Commands_System surface records the invocation and display boundary only, with receipt effects and idempotency left to the catalog contract."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

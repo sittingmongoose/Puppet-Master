@@ -704,6 +704,10 @@ acceptance_criteria:
 - SS-006 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Skill discovery keeps the canonical Project-local root before the user/global root in the order it searches."
+- "With project_root=null the Project roots are absent, so discovery uses only the allowed user/global roots."
+- "Discovery does not walk up from a chat folder to claim a repository and does not invent a per-Computer source-root tier."
+- "A real bound active project root keeps its existing root meaning, and each Computer records its own library installation and readiness."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -990,6 +994,10 @@ acceptance_criteria:
 - SS-011 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An invoke_skill payload carries skill_id, input, optional context and timeout, and its input is checked against the manifest-defined input schema."
+- "The scope-aware context carries the real thread, Computer and project_root=null in No project, and a Project or worktree root only for a real admitted binding."
+- "An app invocation does not synthesize a Project, so its payload carries project_root=null instead of an invented binding."
+- "A skill-driven tree, evidence, restore or /revert route aimed at an absent, archived or stale actual target is refused instead of re-bound to another root, and an unregistered or not-current installation leaves that route typed unavailable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1055,6 +1063,10 @@ acceptance_criteria:
 - SS-012 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The skill-content result includes skill_id, title, content and source_type. A legacy name displayed for the skill is an alias for title."
+- "Every assistant-visible resource path in the skill result is relative to resource_base_dir and stays within the FileSafe-permitted skill resources."
+- "When a skill-driven restore targets an archived Project worktree, it returns a typed unavailable result. An unbound restore addresses its explicit app thread, Computer and root."
+- "On reading a legacy skill result, built-in source wording normalizes to bundled and resource-root maps to the optional resource_base_dir field."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1119,6 +1131,9 @@ acceptance_criteria:
 - SS-013 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Assistant auto-invocation reaches only skills that are runtime-ready, eligible, permission-allowed and auto_invokable."
+- "A warning, invalid, disabled, shadowed or blocked entry needs explicit selection, so auto-invocation passes it over."
+- "The tool description exposes the live runtime-ready roster, so the list it shows is the current one."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1188,6 +1203,9 @@ acceptance_criteria:
 - SS-014 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Loading a skill creates no hidden nested task, and any shell work triggered by the skill remains subject to tool permissions."
+- "A skill-triggered `/revert` carries the bound Project and worktree when one is specified. With no binding it targets the explicit app thread, Computer and root, and a missing actual target stays typed unavailable."
+- "For a blocked skill-triggered action, a legacy allowed_actions[] display normalizes to allowed_action_ids[]."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1568,6 +1586,8 @@ acceptance_criteria:
 - SS-020 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A permission rule written against a canonical Skill ID governs whether that skill loads, so a denied skill does not load for the run."
+- "A granular permission rule names the canonical Skill ID it applies to."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1618,6 +1638,8 @@ acceptance_criteria:
 - SS-021 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A skill permission grant names a canonical Skill ID rather than a raw filesystem path."
+- "A skill resource disclosure or a skill file operation stays guarded by FileSafe and the external-directory policy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1673,6 +1695,9 @@ acceptance_criteria:
 - SS-022 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A child run receives only the effective compatible subset of the parent-allowed skills, so a skill the parent lacks does not reach the child."
+- "A child cannot exceed the parent ceiling, so no skill-powered capability above that ceiling is available to it."
+- "A discovered global root is canonicalized into an allowed root, and a symlink escape is rejected."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1735,6 +1760,10 @@ acceptance_criteria:
 - SS-023 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Opening the legacy Settings > Skills entry redirects or focuses the user into Agent Config > Skills."
+- "The loaded-skills catalog lists discovered, imported and catalog-installed entries, and a row keeps the `referenced_by_persona`, `auto_invokable` and `requires_missing_capability` badges that apply to it."
+- "A skill restore addressed to a stale Project worktree stays typed unavailable. An app-scoped restore retains the explicit thread, Computer and root named by the caller."
+- "When a blocked skill capability links to its Authentication dependency, the destination remains the Settings-owned Authentication surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

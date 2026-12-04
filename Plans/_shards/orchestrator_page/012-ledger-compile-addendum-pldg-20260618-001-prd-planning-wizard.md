@@ -2,9 +2,9 @@
 
 Source: `Plans/Orchestrator_Page.md`
 
-Source lines: L1773-L1913
+Source lines: L1773-L1918
 
-Source SHA256: `5818b0ab167082c2c179b6d67e830c443af81185578fd872764557c8cae28da2`
+Source SHA256: `9bbc6ad297982668ce30765cf29b459062d0293042c9d4a6f41014b92832f0bc`
 
 ---
 
@@ -31,6 +31,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "After local Approve And Build succeeds, Orchestrator opens Plan Compile. If publication or projection reconciliation lags, the pending shell identifies the approval command and binds to its original durable PlanCompileRun when the projection catches up, without creating another run."
+- "Before both the atomic activation commit and durable start receipt exist, Orchestrator may show provisioning progress but exposes neither a running build nor runnable WorkNodes."
+- "After BuildStarted, Open Build leads out of historical Plan Compile progress to the execution views that own dispatch and live testing."
+- "For topic navigation, reopen, defer, annotation revision, Approve PRD, Approve And Build, pause, cancel, resume, retry, inspect blocker, inspect evidence, inspect assignment, request bounded recompile and open resulting build, each command definition identifies who may use it, when it is enabled and why it is disabled. Each also specifies how a repeat or stale projection is handled, the receipt effect and the recovery route."
+- "In the successful clean-room Approve And Build fixture, exactly one PlanCompileRun completes the mandatory parallel stages and delivers a complete WorkGraph and its WorkNodeRequests to Executor intake and provisioning. The fixture observes atomic WorkNode creation, a queued entrypoint and the build in Orchestrator."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

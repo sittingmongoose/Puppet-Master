@@ -970,6 +970,9 @@ acceptance_criteria:
   - "Native Tool Lifecycle Mappings remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An event whose upstream lists carry two calls and two responses yields two tool_use and two tool_result lifecycles, each result joined to its own call by the shared tool_use_id rather than collapsed into one pair."
+  - "A FunctionCallEvent that duplicates an already represented ToolCallEvent is kept as raw_observation instead of emitting a second tool lifecycle."
+  - "A FunctionResponseEvent with a correlated prior tool_use emits one tool_result joined to that call, and a response with no correlated call gets a synthesized placeholder tool_use instead of an orphan result."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1107,6 +1110,10 @@ acceptance_criteria:
   - "A2A Discovery Task Identity And Cache Boundary remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An AgentCard stays external bridge evidence and does not replace the PM registry, permission ceiling, runtime snapshot or provider capability contract."
+  - "Once an A2A Task is terminal, a continuation or recovery proceeds through PM-owned resume, retry or attempt lineage, and the terminal Task is not reopened or rewritten."
+  - "Cross-task prompt cache reuse needs explicit provider evidence within a PM-owned session or adapter-continuity boundary, so A2A task continuity alone does not justify it."
+  - "An A2A transport stays a provider transport variant, so a JSON-RPC 2.0 or gRPC route does not become a PM transport of its own."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1261,6 +1268,10 @@ acceptance_criteria:
   - "Tool ID Synthesis And INV-001 Reconciliation remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A missing upstream tool ID is replaced by a stable tool_use_id of the form pm-synth-{run_id}-{seq}, so the synthesized id traces back to its run."
+  - "Every tool_use gets exactly one tool_result or synthetic result, so no second result lands on the same tool_use."
+  - "An orphaned tool result gets a synthesized placeholder tool_use record, so a tool_result never appears without its tool_use."
+  - "A duplicate or extra tool result is kept as raw_observation diagnostics instead of as a second tool_result."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1332,6 +1343,10 @@ acceptance_criteria:
   - "Deduplication And Raw Observation Retention remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A second copy of an upstream event whose uuid is still in the seen-set does not repeat the event’s normal output. The adapter may emit a truncated raw_observation diagnostic for that duplicate."
+  - "Inserting a new distinct uuid into a full 10,000-entry seen-set evicts the least recently used entry from that set."
+  - "The separate raw-event ring is bounded at 500 entries. A retained event’s raw_observation carries the upstream wrapped type name in details.event_type_name."
+  - "For richer upstream data retained beyond the normalized event, the adapter preserves the payload through diagnostic.details or a persisted artifact, subject to the raw buffer’s retention and truncation rules."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1409,6 +1424,10 @@ acceptance_criteria:
   - "HITL Pause Resume Context Semantics remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An InputRequestEvent or a TaskState.input_required produces an input_required diagnostic, and the run enters paused with no done event."
+  - "For an A2A pause the emitted context_id is the upstream task.context_id, for a native InputRequestEvent it is the synthesized pm-hitl-{run_id}-{seq}, and the later input_provided diagnostic carries that same context_id."
+  - "After input_provided, event emission resumes and the seq counter continues from the pause point rather than restarting."
+  - "An upstream A2A poll that reports input_required as complete does not cause a done event."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1477,6 +1496,8 @@ acceptance_criteria:
   - "Auth Barrier Mapping remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "When an authenticated card fetch or the bridge transport hits an authentication barrier, the adapter emits auth_state through the CLI_Bridged_Providers auth state machine."
+  - "The adapter does not attempt re-authentication on its own, because auth recovery policy belongs to the PM auth subsystem."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1539,6 +1560,9 @@ acceptance_criteria:
   - "Artifact Persistence And Streaming Projection remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Binary content never appears in the V0 normalized stream, so a binary artifact does not inline into text_delta."
+  - "An artifact is persisted to the artifact store and reported through an artifact_update, artifact_data_part or artifact_file_part diagnostic that carries its artifact metadata."
+  - "Text projects to text_delta only where the projection is safe, and the full data or chunk metadata is retained alongside the projection."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1614,6 +1638,9 @@ acceptance_criteria:
   - "Terminal Done Arbitration remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "When a TerminationEvent and a RunCompletionEvent both arrive, the adapter emits exactly one final done event."
+  - "The single done follows RunCompletionEvent semantics when that indicator is available."
+  - "Extra terminal indicators are kept as raw_observation diagnostics and cause no additional done events."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1674,6 +1701,9 @@ acceptance_criteria:
   - "Overseer Audit Diagnostic Protocol remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A subjective audit at a tier boundary can be reconstructed from the diagnostic stream alone, from audit start through reviewer spawn, reviewer verdict, consensus and final verdict."
+  - "When subjective audit findings override a deterministic verifier pass, the stream shows verifier_passed next to forced_remediation."
+  - "A boundary audit spawns exactly 2 reviewer subagents, so the audit shows two reviewer verdicts before its consensus."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1752,6 +1782,9 @@ acceptance_criteria:
   - "Retry And Remediation Lineage Continuity remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "The shared runtime scheduler packet keeps attempt identity evidence where the provider exposes it, together with failure_class distinctions, origin_failure_event_id and the remediation generation, through provider and A2A normalization."
+  - "input_provided, forced remediation, malformed artifact streaming and interruption/resume signals survive normalization, so retry and remediation lineage is not erased."
+  - "Scheduler wake reasons and blocked-to-runnable wakeups appear in the normalized packet for the attempt."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1818,6 +1851,8 @@ acceptance_criteria:
   - "Wake Reason Mapping And Continuity remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A completion, an approval or input resolution, an auth recovery, a startup recovery, a watchdog recheck, a backoff expiry, a remediation completion and a replan application each map to a canonical wake_reason value."
+  - "A reconnect or observe-only flow keeps its attempt_id and creates no provider-local retry identity beside the runtime identity."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1886,6 +1921,9 @@ acceptance_criteria:
   - "Runtime Attempt Identity Vs Provider Continuity remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Runtime attempt_id is a per-dispatch identity, so a retry, a prerequisite resume, a remediation rerun or a restore-before-rerun produces a new runtime attempt_id."
+  - "Upstream provider or session continuity lives in provider_attempt_ref, and a provider session ID is never reused as the runtime attempt_id."
+  - "A reconnect within one dispatch stays on the same runtime attempt rather than opening a hidden retry identity."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1949,6 +1987,9 @@ acceptance_criteria:
   - "Provider-Native Correlation Fields And Approval Scope remains addressable as a fine-grained Provider Stream Mapping PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An OpenCode or A2A session identifier moves to a provider-native correlation field, and canonical thread_id stays the thread key."
+  - "approval_scope_key and the bridge-only correlation fields survive permissions, HITL, doom-loop protection and session approval caching, so a cached session approval keeps its scope."
+  - "A provider session ID does not replace canonical thread_id in the stored record for the run."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"

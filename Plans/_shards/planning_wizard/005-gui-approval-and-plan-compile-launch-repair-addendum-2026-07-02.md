@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L99-L1155
+Source lines: L99-L1185
 
-Source SHA256: `be90c205dfdd36881c43c2dd7899038ae1c2438f573d948521c1206a1742a142`
+Source SHA256: `1b007b2b800d7cb207756ce5c5eeec73534eb746308d15df93d49f90f0d3032a`
 
 ---
 
@@ -43,6 +43,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A planning topic, integration pass and attached audit or repair activity each appear as a bounded child thread grouped under one collapsible Planning Run parent by planning_run_id and thread_group_id."
+- "An existing Git repository plus feature work plus PR delivery is recorded as one PlanningRun with more than one compatible delivery intent, not as a single mode enum."
+- "The PlanningRun record owns the source pack identity, thread group, topic map, topic plan drafts, amendments, invalidations, audit cycles, final plan pack, status and hashes."
+- "The whole wizard is not one unbounded transcript: topic, integration and audit work sit in separate bounded child threads."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -129,6 +133,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A not_started topic whose depends_on topics are unmet is blocked from open and conversion, stays view-only, and shows a gating affordance naming its unmet dependencies."
+- "A gated topic unlocks in cascade as its dependencies become Ready."
+- "The initial topic graph is derived from the input pack, project and repository context, work intent, risk and known defaults rather than a fixed list of sections."
+- "An add, split, merge, rename, defer, reopen, reorder or mark-impacted operation records its reason, source refs, dependencies, user-visible origin and resulting invalidations."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -196,6 +204,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Each topic agent receives a bounded Planning Context Capsule holding the approved PRD summary, project context, global decisions and constraints, glossary, relevant prior topic-plan summaries, dependencies, assumptions, questions and artifact references."
+- "Each topic conversation runs in a fresh topic agent with a bounded thread, a topic brief, the Context Capsule, the relevant sources and a topic-scoped write card."
+- "The controller answers an auto-resolvable gap from evidence, applies a safe default with a recorded assumption, or defers a downstream-only detail, and asks the user only for product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity."
+- "A topic agent's questions are gap-driven and specific to its active topic and its implementation-readiness risks, so it does not drift into unrelated domains."
+- "A substantive Planning Wizard exchange is complete only once its event append and the update of its topic-scoped planning atoms, with any affected global decisions, constraints, dependencies, invalidations, amendments, questions and handoff state, have been written."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -279,6 +292,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Topic agents write topic_id-scoped records into one Planning Run ledger plus global records, rather than each topic keeping a disconnected authoritative ledger."
+- "A later decision that changes a prior topic's assumptions marks the affected drafts stale_due_to_dependency_change, stale_due_to_new_scope or requires_recompile/requires_reaudit, and propagates the impact through typed topic dependencies."
+- "A topic is not left marked Ready after a material dependency change."
+- "Planning Wizard records a Planning Amendment or requests a successor PRD rather than editing the approved source snapshot in place, and the Approved PRD Pack stays immutable."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -426,6 +443,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Final plan integration runs only after the required topics reach Ready, and the Final Plan Pack is produced by a fresh Overseer agent that reconciles the topic drafts."
+- "The integration pass resolves duplicates and owner boundaries and computes cross-topic dependencies, consistency and compile readiness before the pack is offered for review."
+- "A topic-scope send-back injects a revision request into that topic's own embedded chat, runs a bounded revision micro-track, and then bumps that topic's Topic Plan Draft version."
+- "A PRD-scope send-back always records a revision request note in the ledger-backed projection, so the note is still there after a reload."
+- "A requirement, decision, constraint, flow or acceptance implication carried by a reference image also appears in the planning ledger and the canonical Plan text, never only inside the image."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -498,6 +520,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "After the user selects or provides a project, Planning Wizard may automatically inspect local or remote paths, repository presence, current branch, remotes, status, file tree, package managers, frameworks, configuration, architecture signals and test commands, and such an inspection mutates nothing."
+- "A clone, fork, repository creation, git init, remote change, branch checkout or creation, worktree creation, commit, push, PR creation, stash, discard, reset or protected-branch operation requires the applicable permission policy and a durable receipt."
+- "With an SSH project, discovery, FileSafe, Git, worktrees, commands, testing, path authority, safe points and execution all take place on the remote host through the authorized adapter."
+- "An Approved Plan Pack carries a hash-addressed project-context snapshot with repository identity, host, path, branch, remotes, dirty state, codebase scan facts, test-capability facts and currentness conditions."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -1010,6 +1036,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A topic card in the Planning Run tree shows its state from not_started, active, ledger_syncing, ledger_synced, compiling, auditing, repairing, ready, impacted, reopened, deferred and blocked, and carries a dependency badge and an origin badge."
+- "Long-running topic conversion, audit, repair, final integration and final audit show the active stage, progress counts, assignment counts, findings fixed, the current pass and user-relevant status, so the interface never appears stalled."
+- "Audit and repair children are attached under their topic or the final Plan Pack and summarized in the activity and progress views, while detailed agent traces expand without cluttering the default thread tree."
+- "A backend subagent or audit thread is not presented as its own separate top-level app surface."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

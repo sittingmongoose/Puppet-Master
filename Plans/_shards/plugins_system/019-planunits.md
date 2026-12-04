@@ -2,9 +2,9 @@
 
 Source: `Plans/Plugins_System.md`
 
-Source lines: L658-L4095
+Source lines: L658-L4173
 
-Source SHA256: `7531ab14003d22fd8e7bc78bbd6c929bfc3858d69f7164939ab830e8029b8563`
+Source SHA256: `1f0dc3493790a22620ef5f73390dabe9fa2f0509aebdb3f04cf137209eed1d03`
 
 ---
 
@@ -244,6 +244,8 @@ acceptance_criteria:
 - "PLUG-006 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Tooling enforcement boundaries are central policy, not plugin-private behavior."
+- "The package, seam, corroboration and concern hook integration points stay subject to the plugin lifecycle and permission model."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -535,6 +537,8 @@ acceptance_criteria:
 - "PLUG-011 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Executable plugin code is not auto-loaded from config without explicit user approval, and config-only discovery does not imply execution approval."
+- "A copied definition, an enablement switch, a mirrored package or YOLO mode is not accepted as that executable-source approval."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -592,6 +596,9 @@ acceptance_criteria:
 - "PLUG-012 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A first-time plugin load shows the source, declared hooks, requested capabilities and trust implications before the plugin is loaded."
+- "Approval is version/hash-sensitive, so a source change requires a new approval."
+- "Approval is bound to the destination Computer and the admitted package/capability identity, so a copy or a whole-Project version does not inherit it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -748,6 +755,9 @@ acceptance_criteria:
 - "PLUG-015 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Hooks execute in plugin load order, and internal plugins execute first."
+- "Multiple handlers for the same event inside one plugin execute in registration order."
+- "Hook execution order does not vary while plugin load order and registration order are the same."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -803,6 +813,9 @@ acceptance_criteria:
 - "PLUG-016 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "PluginContext is the sole API surface plugins use for project root, global config, plugin data directory, hook registration, tool registration and structured logging."
+- "A plugin does not access Puppet Master internals outside PluginContext."
+- "In app scope the versioned context binds user, Computer, thread and session with project_root=None, and PLUGIN_DATA isolation never uses a shared null-Project directory."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -953,6 +966,9 @@ acceptance_criteria:
 - "PLUG-019 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When a hook modifies tool arguments, the modified arguments are re-run through the permission and validation checks before dispatch."
+- "A hook does not widen permissions after the original check has passed."
+- "A dispatch proceeds only if the re-check passes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1012,6 +1028,10 @@ acceptance_criteria:
 - "PLUG-020 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A plugin that declares arg-touching hooks requires signed verification or an explicit /approved elevated approval at a higher trust posture than read-only hooks."
+- "An arg-touching hook never runs with only the read-only-hook trust posture."
+- "Layering, app scope and owner copies do not widen the admitted capability ceiling."
+- "They do not bypass the final post-transform permission validation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1068,6 +1088,9 @@ acceptance_criteria:
 - "PLUG-021 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "tool.execute.before fires after the permission check passes and before the tool invocation executes."
+- "Its handler receives tool_name, args and invocation_id."
+- "The handler returns Continue, Continue(modified_args) or Block(reason)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1328,6 +1351,9 @@ acceptance_criteria:
 - "PLUG-026 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "session.compacting fires when auto-compaction is triggered, and the handler may Continue, InjectContext or ReplacePrompt."
+- "Only one plugin may return ReplacePrompt per compaction event."
+- "The first plugin by load order wins the replacement, and a later ReplacePrompt is downgraded to InjectContext with a warning logged."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1476,6 +1502,9 @@ acceptance_criteria:
 - "PLUG-029 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A hook return resolves to Continue, Continue(modified), Block(reason), Allow, Deny(reason), InjectContext(items) or ReplacePrompt(prompt)."
+- "An unhandled error, a panic or a timeout is treated as Continue with a warning rather than crashing or silently altering the pipeline."
+- "The hook timeout defaults to 5 seconds unless config.plugins.hook_timeout_ms sets another value."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1634,6 +1663,9 @@ acceptance_criteria:
 - "PLUG-032 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A plugin-registered tool is added to the central tool registry and subject to the same permission policy engine as any other tool."
+- "An unknown tool defaults to ask permission."
+- "A plugin-registered tool does not bypass the central tool registry or the permission policy engine."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1735,6 +1767,9 @@ acceptance_criteria:
 - "PLUG-034 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A plugin-added tool, hook or MCP bridge that contacts an external host, a registry host or a Kubernetes cluster declares the contacted domains and hosts."
+- "Such a capability inherits the registry_hosts[], k8s_host_policy, network/trust, proxy and permission policy checks."
+- "A host policy denial uses canonical host-policy blocked reasons and ordered allowed_action_ids[], not plugin-private recovery semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1791,6 +1826,9 @@ acceptance_criteria:
 - "PLUG-035 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A hook does not silently rewrite a protected routing field: remote host, base URL, registry host, kube context, namespace or receipt identity key."
+- "A protected-field change triggers permission revalidation through the permission engine."
+- "Such a change may be blocked with a canonical /denied outcome."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1892,6 +1930,9 @@ acceptance_criteria:
 - "PLUG-037 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The [plugins] TOML section carries hook_timeout_ms, allow_tool_override, config-sourced packages and per-plugin disabled state."
+- "A config field does not imply executable plugin load approval without the no-auto-load gate."
+- "hook_timeout_ms defaults to 5000 and allow_tool_override defaults to false."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1945,6 +1986,9 @@ acceptance_criteria:
 - "PLUG-038 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "For a Project session, the logical config.plugins.disabled.<plugin_id> view reflects the owner’s library/Computer enablement and the applicable extensions.plugins.plugin-on-off switch. If that resolution disables the plugin, it is not loaded."
+- "Reopening a session at the same scope with unchanged owner and Project choices preserves an admitted disable choice at its actual home and leaves the effectively disabled plugin unloaded."
+- "In a No project session the resolver skips Project bindings, even if a Project carries a switch for the same plugin."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1993,6 +2037,9 @@ acceptance_criteria:
 - "PLUG-039 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A child run inherits plugin and MCP effects only as an effective compatible subset, not as a blind copy of the parent environment."
+- "Plugin behaviour never widens child permissions or tool authority."
+- "The requested versus effective dropped capability details stay visible for debugging."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2056,6 +2103,9 @@ acceptance_criteria:
 - "PLUG-040 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A Persona plugin override lists plugin ids in the disabled_plugins field of PERSONA.md frontmatter."
+- "While that Persona is active, the matching plugin ids are skipped during hook dispatch without the plugin being unloaded."
+- "A Persona-level disable neither unloads plugins nor widens permissions."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2271,6 +2321,10 @@ acceptance_criteria:
 - "PLUG-044 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The Plugins tab lists discovered plugins with Name, ID, Version, Source, Status, Hook count and Tool count columns."
+- "An internal plugin carries a locked badge and cannot be disabled from the Plugins tab."
+- "In Expert mode a row expands to the description, hooks, custom tools, safe source class, package identity and redacted relative component labels, without private absolute entry or data paths; in ELI5 mode the row shows only its plugin list entry and enable/disable toggle (PLUG-047)."
+- "The enable/disable toggle is offered for plugins other than internal plugins."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2505,6 +2559,9 @@ acceptance_criteria:
 - "PLUG-048 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A catalog-installed plugin that is loaded shows loaded in its catalog lifecycle action, and one that Persona settings reference shows referenced by Persona settings there."
+- "The plugin list shows a catalog-installed plugin and a manual or local plugin as different kinds, so a reader can tell which row came from the catalog and which came from the local machine."
+- "When a loaded catalog plugin is updated through install/update/remove actions, the action surfaces reload, deferred apply, or disable-before-remove state for it rather than hiding that state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2561,6 +2618,8 @@ acceptance_criteria:
 - "PLUG-049 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "If a catalog plugin and an unrelated local override share a display name, uninstalling only the catalog plugin leaves the override in place."
+- "A catalog-only uninstall must not delete a separate config-sourced plugin on the strength of a matching display name."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2846,6 +2905,8 @@ acceptance_criteria:
 - "PLUG-054 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "After the claude local binary has been invoked as a CLI-bridged provider, the recorded capability evidence covers the observed provider-protocol facts: native agents, effort and model selection, fallback models, MCP, plugins, settings injection, and headless JSON or stream-json output."
+- "Plugin support recorded for one provider account stays with that account, so a second account whose evidence shows no plugin capability does not carry the first account's plugin support."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2912,6 +2973,9 @@ acceptance_criteria:
 - "PLUG-055 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When a hook times out, its outcome is Continue with a warning logged, and the pipeline does not crash."
+- "With config.plugins.allow_tool_override false, a plugin tool that shares a name with a built-in tool does not override it, so a call to that name reaches the built-in tool."
+- "Plugin activity emits no EventRecord under a plugin.* identity that Event Authority has not admitted, and the typed receipt, result and error logging still carries redacted projections (DL-2352, DL-2353 and DL-2354 admit plugin.loaded, plugin.permission.override and plugin.tool.collision)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3086,6 +3150,8 @@ acceptance_criteria:
 - "PLUG-058 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When a plugin hook blocks an operation that affects execution, the affected work appears in the scheduler view with its blocked state set."
+- "Work blocked by a plugin hook still shows retry classification and recovery options, and the queue analysis view lists it with the other blocked work."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3140,6 +3206,10 @@ acceptance_criteria:
 - "PLUG-059 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "When a plugin hook blocks execution, the blocked work carries blocked_reason_code = plugin_hook_blocked in the runtime-facing payload."
+- "The runtime-facing payload for a blocked plugin operation exposes allowed_action_ids[] and the prerequisite or guard metadata for the block."
+- "When a plugin-driven block leaves local work to preserve, the runtime-facing payload of that block exposes preserved_local_work alongside its blocked_reason_code and allowed_action_ids[]."
+- "A plugin block uses the canonical runtime blocked model, so the block reason the runtime reads is not a plugin-private retry or recovery rule."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3195,6 +3265,9 @@ acceptance_criteria:
 - "PLUG-060 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A block returned by pre_tool_invoke produces plugin_hook_blocked on the work that was about to run the tool."
+- "A block returned by pre_attempt_start or pre_node_dispatch likewise produces plugin_hook_blocked, so those two hooks reach the same blocked outcome as pre_tool_invoke."
+- "A block reported by post_tool_invoke adds no plugin_hook_blocked of its own, and a plugin_hook_blocked an earlier execution-flow hook already set on that work stays as it was."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3250,6 +3323,9 @@ acceptance_criteria:
 - "PLUG-061 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A plugin-blocked payload carries blocked_reason_code: plugin_hook_blocked together with plugin_id, hook_name and block_reason, so the payload names both the plugin and the hook that blocked the work."
+- "The payload carries the canonical allowed_action_ids[] list, so a reader of the block sees the actions the runtime allows next."
+- "The plugin-blocked payload includes preserved_local_work in its required metadata list beside plugin_id, hook_name, block_reason and canonical allowed_action_ids[], so no reader gets an earlier shorter set presented as canonical."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3301,6 +3377,8 @@ acceptance_criteria:
 - "PLUG-062 remains addressable as a fine-grained Plugins System PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Recovery options offered for a plugin-blocked operation are the canonical action families, with no plugin-private recovery action in the list."
+- "A plugin-blocked operation is recovered through runtime commands, so the recovery command a tester finds on the blocked work comes from the runtime command set."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

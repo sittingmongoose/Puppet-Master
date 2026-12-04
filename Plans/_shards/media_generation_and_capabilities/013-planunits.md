@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L1194-L6312
+Source lines: L1194-L6370
 
-Source SHA256: `0695ab597d550789f92480a52ad3fbaf2e0ff5835926cfb3976b7d0cb482f5fa`
+Source SHA256: `d7912158106d5757f928951dc214f315e1ca94ab025570bddd682d902aad0c12`
 
 ---
 
@@ -599,6 +599,9 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-012 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Settings save, a provider switch, an MCP adapter refresh or a Doctor or preflight remediation invalidates the previous capability snapshot."
+- "The next capabilities.get call recomputes from live state and does not rely on stale cached enablement."
+- "Capability state stays runtime-derived and is never a separately persisted capability database."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -989,6 +992,8 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-019 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An ordinary image request pinned to Cursor cannot use an unverified output route, even when image input or API-key access has been demonstrated."
+- "With Cursor active and a readable current snapshot, capabilities.get includes the image, video, TTS and music rows. For a kind whose only applicable route belongs to Cursor and has route_unverified, the capability is disabled and its single public disabled_reason is BACKEND_UNSUPPORTED."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1046,6 +1051,8 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-020 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a media request, route eligibility depends on the concrete provider/model entry, auth family, billing or quota plane, account or profile, generated_media_routes and capability path. Sharing a provider label does not establish eligibility."
+- "Gemini CLI is absent from active media routing, and a non-Cursor request does not acquire a Gemini Direct default solely because it is non-Cursor."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1176,6 +1183,11 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-022 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For an enabled media kind with different eligible Project and Everywhere choices and no request override, the Project's concrete model/depth choice supplies the default. Selecting the row alone does not enable generation, and with no model or route chosen at either offered level the row supplies no route."
+- "On an otherwise admitted request, a valid model_override selecting a different eligible model takes precedence for that request and leaves the configured default unchanged."
+- "The generation request’s requested and effective runtime identity comes from the shared runtime snapshot. The media feature defines no shadow account, provider, retry, switch or audit identity fields."
+- "When a legacy provider-only or backup-only scalar names a former provider or backup, it is shown for review and supplies neither an inferred model nor a silently selected primary route."
+- "When Reading pictures would fall back to an otherwise eligible second route, disable fallback policy permission while destination disclosure is granted, then grant policy permission while withholding destination disclosure. In both cases the second destination receives no image."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1365,6 +1377,9 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-025 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Two media generations started from different worktrees carry separate project, lane, worktree, thread and request identity, so one record cannot be read as the other's target."
+- "A media generation record names request, runtime, usage, route, artifact and recovery fields explicitly rather than relying on shared envelope prose."
+- "Provider and account identity in a media record stays shared-runtime truth while the side-effect target identity is recorded separately from it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1515,6 +1530,11 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-027 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A generated media payload's bytes are durable before the seglog result record that references them is acknowledged."
+- "A failed or partial request leaves no result record claiming success for a missing payload."
+- "For a successfully stored output, the artifact reference resolves to the BLAKE3-addressed payload, and the artifact hash matches the final bytes."
+- "Generation creates no per-request directory or manifest.json file and returns no inline data_uri."
+- "For successful generation with usage available, the seglog result includes schema_version, request_id, kind, engine, generated_at_utc, artifacts, input_settlement and usage."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1575,6 +1595,9 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-028 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a remediation or graph generation supersedes a media attempt, the result records the old generation and the new generation."
+- "The supersession record lists the invalidated paths, the new paths and the surviving rejoined paths."
+- "The record states the concern, promotion/recovery or recovery implications, so the final state is readable without diffing addenda."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1629,6 +1652,10 @@ acceptance_criteria:
 - This behavior is addressable through MGAC-029 instead of broad MGAC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Concurrent media.generate calls run only when each call carries its own request_id."
+- "One request does not write into another request's result record or payload refs."
+- "A retry allocates a new request_id instead of mutating the previous result record in place."
+- "Identical output bytes are stored once and reference-counted by the payload store."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3320,6 +3347,9 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For the Cursor backend, generated media is enabled only when Cursor declares a verified generated-media route, and image-input proof alone does not enable generated-image output."
+- "Unsupported Cursor media kinds remain disabled with BACKEND_UNSUPPORTED, and Cursor gains no separate Gemini account model."
+- "Non-Cursor media follows provider and model generated_media_routes[] routing rather than the Cursor route rules."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3481,6 +3511,9 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The capability picker refreshes after a Settings or provider-state change that affects capability evaluation."
+- "The refresh keeps the composer text the user has already typed."
+- "The refresh recalculates only the picker contents and the footer/banner state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3760,6 +3793,8 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With Cursor active and no verified Cursor generated-media route, media.image stays disabled or capability-gated, and image-input proof alone does not enable it."
+- "Unsupported Cursor media kinds for video, tts and music report BACKEND_UNSUPPORTED or a route-specific unavailable state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3816,6 +3851,8 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With a valid Gemini API key or a Gemini OAuth account configured, Cursor media availability still depends on Cursor's own verified generated-media route, so those credentials enable no Cursor image, video, tts or music output."
+- "Requested and effective routing discloses a switch to the provider that actually generated, so a request made on Cursor that generated through Gemini names the Gemini route in the effective disclosure."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3873,6 +3910,9 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A non-Cursor media capability is eligible only for a media kind declared by the resolved provider/model generated_media_routes[] entry."
+- "An eligible account on its own does not make every media kind enabled."
+- "Eligibility is also subject to the Settings > Media toggles, route and model availability, and provider-specific support states."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3929,6 +3969,8 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When the active backend is non-Cursor and no eligible provider or model generated-media route exists for the resolved request/policy, the generated-media capability is disabled with NOT_CONFIGURED, UNSUPPORTED, CAPABILITY_GATED or the more specific provider or account state."
+- "A missing eligible route is not reported as zero-cost success or as generic Gemini setup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4239,6 +4281,8 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An otherwise available capability whose Settings > Media toggle is OFF returns disabled with ADMIN_DISABLED."
+- "When the Settings > Media toggle is OFF and a disabled cause that outranks ADMIN_DISABLED also applies, that higher-precedence cause is the single disabled_reason returned rather than ADMIN_DISABLED (MGAC-007)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4288,6 +4332,8 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a capability is both infrastructure-disabled and admin-toggle disabled, the reported reason is the infrastructure one and not ADMIN_DISABLED."
+- "An infrastructure-disabled condition does not return ADMIN_DISABLED."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4342,6 +4388,9 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A non-Cursor media.generate call resolves its provider, account and route through the standard requested/effective auth resolution."
+- "An explicit oauth request does not silently cross-fallback to api_key, and an explicit api_key request does not silently cross-fallback to oauth."
+- "An explicit provider or media-route request does not silently cross-fallback to another provider."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4399,6 +4448,8 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Media availability, usage and quota disclosure and the account/plan rows stay route-dependent, so two routes are not listed in one mixed-account bucket."
+- "The account/plan rows import their labels from the Multi-Account and usage owners instead of a media-local bucket, and Gemini CLI, Gemini CLI OAuth, Google/Vertex Gemini CLI rows and Nanobanana are not surfaced as active media setup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4458,6 +4509,9 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A media.generate artifact is stored as a BLAKE3-addressed payload in the payload store and returned as an artifact:// ref."
+- "The returned artifact ref carries artifact_id, kind, mime, sha256, bytes and meta."
+- "The response carries no inline data_uri field, and neither a per-request directory nor a manifest.json is required."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4622,6 +4676,10 @@ acceptance_criteria:
 - This behavior is addressable through this MGAC PlanUnit instead of broad MGAC-001 source-preserving coverage.
 - Regexes, examples, exact tokens, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A successful media.generate call makes the payload bytes durable no later than the seglog result record that references them."
+- "A failed or partial request leaves no record that references a payload that was not durably written."
+- "The result record of a successful media.generate call carries the required fields including input_settlement, null for a request with no input refs, and usage only when usage is available."
+- "An artifact_missing rejection stores the attempted input ID as its rejection identifier."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

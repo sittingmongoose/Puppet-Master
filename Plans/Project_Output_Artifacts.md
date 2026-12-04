@@ -868,6 +868,10 @@ acceptance_criteria:
   - "Project Plan Package SSOT And Anti-Duplication remains addressable as a fine-grained Project Output Artifacts PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, owner boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "The sharded graph is the package’s canonical headless execution input. The human-readable plan remains a separate required view."
+  - "A missing staged graph shard can be materialized again from the canonical seglog by replaying the events for its logical_path."
+  - "Headless graph execution does not require the optional monolithic export."
+  - "When materialized, user-project package outputs are staged under .puppet-master/project/**. Consumer plan documents refer to the Project Output Artifacts owner for the package’s path and sharding rules."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2108,6 +2112,11 @@ acceptance_criteria:
   - "Validator Graph Integrity And Headless Execution remains addressable as a fine-grained Project Output Artifacts PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "On an otherwise valid package the shard-integrity check passes for matching shard bytes. Changing one shard without updating its nodes[].sha256 makes that check fail."
+  - "After a filesystem export is rebuilt by replay, the validator checks the seglog content_hash against the materialized bytes for each logical_path and the index hashes against the materialized node shards."
+  - "Headless ordering and policy enforcement can use the graph index and its referenced shards without plan.md, GUI artifacts or a monolithic export."
+  - "Each node’s ProjectContract reference resolves through the contract index, and each acceptance check ID appears under that node in the acceptance manifest."
+  - "When a monolithic export is present, it validates against its schema and its node IDs, node fields and entrypoints agree with the canonical shards."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2163,6 +2172,10 @@ acceptance_criteria:
   - "Validation Sweep Completeness And Post-Pass Finality remains addressable as a fine-grained Project Output Artifacts PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A validation sweep produces Auditor cycle reports tied by workflow_run_id."
+  - "Corrected artifacts are validated until they are certified or the run is critically blocked."
+  - "A legacy pass-shaped report row exists only as an import, export or search compatibility mirror."
+  - "A sweep preserves provider and model provenance and stays deterministic and headless."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2748,6 +2761,8 @@ acceptance_criteria:
   - "Traceability Outputs Seglog Persistence remains addressable as a fine-grained Project Output Artifacts PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A traceability output persists to seglog under the artifact type requirements_quality_report, requirements_coverage_json or requirements_coverage_md."
+  - "A filesystem copy of a traceability output is regenerable from seglog."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3358,6 +3373,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Approval creates an immutable, versioned Approved PRD Pack with the primary PRD, the accepted ledger snapshot, the source manifest, traceability, assumptions and constraints, open questions, the quality report, an approval receipt, hashes and version identity."
+- "PRD Builder preserves an original uploaded artifact byte-for-byte, with its stable source ID, hash, MIME/type metadata and extraction status, before semantic processing, and the source manifest records coverage, extraction warnings, skipped content and parser versions."
+- "Approve And Build creates a versioned immutable ApprovedPlanPack with the canonical Plan docs, the PlanUnit and acceptance-unit snapshots and hashes, the source PRD Pack, the project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, the readiness report and planning-ledger lineage references."
+- "Online capability research records the source URL or provider reference, the publication or update time when available, the retrieval time, the tool and version, the supported platform, the license, the cost, credential needs, installation scope, freshness, confidence and the selection rationale."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -3460,6 +3479,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "An ordinary rendered export does not silently include raw records or evidence; raw records and evidence require an explicit evidence/redaction profile."
+- "An archive or zip export carries a manifest."
+- "The manifest preserves row, document, run, artifact, evidence, lineage, active filter, archive and current-project identities."
+- "A whole filtered-view export carries the active filter context rather than dropping it."
+- "An evidence export run with an explicit evidence/redaction profile for a caller without authority over some material omits secrets, unauthorized provider or account details and evidence outside that caller's permissions, and its manifest lists the redactions and omissions."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

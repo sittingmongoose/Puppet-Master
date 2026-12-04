@@ -7179,6 +7179,10 @@ unblocks: [ACD-072, ACD-073, ACD-074, ACD-075, ACD-076, ACD-077, ACD-078, ACD-08
 acceptance_criteria:
   - Thread-management spans remain covered without turning the empty section heading into a separate behavior.
   - Subsequent thread-management PlanUnits carry the concrete requirements.
+  - "A No project chat (an app thread) moves through the same creating, active, suspended, archived and deleted thread lifecycle as a Project-bound chat."
+  - "A No project chat is never auto-archived, and its place and Computer freeze after the first user message, so a later message does not silently rebind it."
+  - "A persisted transcript keeps its canonical `message_type`, so restore, export and search read the stored type and do not infer it from the rendering."
+  - "Converting a No project chat into a Project keeps `thread_id` and hands the destination lineage and retention rules to ACD-510 and ACD-511."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -23818,6 +23822,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "PRD Builder and Planning Wizard reuse the existing Assistant Chat message, attachment, selection-context, command, persistence and thread infrastructure instead of a new chat subsystem."
+- "Every Planning Wizard child conversation uses thread_type planning_wizard and separates intake, topic, final_integration, audit_review and final_review through thread_role and Planning Run membership."
+- "Send to Planning Wizard builds a structured seed with goal, scope, project, requirements, assumptions, open questions, source message references, artifacts, repository context and suggested mode rather than copying the unbounded transcript."
+- "With sufficient planning-intake intent already in Assistant Chat, the handoff may build a traceable seed or draft PRD Pack and begin Planning Wizard intake without repeating the PRD Builder questions."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -24006,6 +24014,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The Assistant Chat vision bridge surface shows the selected image/source chip, the bridge-derived description artifact and the provider/model used."
+- "Requested/effective model disclosure and freshness/cache state are shown with the bridge output."
+- "The bridge surface exposes its permission/degraded state with inspect, rerun with question, copy description, attach result and manage remembered permission controls."
+- "Recent OS screenshots are not scraped from Desktop, Downloads or other screenshot locations as a hidden default."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

@@ -2,9 +2,9 @@
 
 Source: `Plans/Media_Generation_and_Capabilities.md`
 
-Source lines: L6421-L6543
+Source lines: L6479-L6605
 
-Source SHA256: `0695ab597d550789f92480a52ad3fbaf2e0ff5835926cfb3976b7d0cb482f5fa`
+Source SHA256: `d7912158106d5757f928951dc214f315e1ca94ab025570bddd682d902aad0c12`
 
 ---
 
@@ -38,6 +38,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A model without image input may use the PM vision_bridge or see_image capability only when policy, permissions and provider availability allow it."
+- "The PM-native vision bridge is not needed for a model whose route already has reliable native image input."
+- "Media input, image input, generated-media output and image generation stay separate capabilities."
+- "The bridge does not silently reroute an image to a provider or account other than the one the user allowed."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

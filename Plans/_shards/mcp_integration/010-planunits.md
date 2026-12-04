@@ -2,9 +2,9 @@
 
 Source: `Plans/MCP_Integration.md`
 
-Source lines: L228-L279
+Source lines: L228-L281
 
-Source SHA256: `21ac2dcfa6756352a854bc45493b533a5d8ff61d6d5d478213692a7a94627cd9`
+Source SHA256: `bb9860f8e630e1d8b351e1fd28ce4a35645e371e10d3068ee233b619ccc0b36a`
 
 ---
 
@@ -28,6 +28,8 @@ acceptance_criteria:
 - This behavior is addressable through MI-002 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Plans/MCP_Integration.md is the single-owner SSOT for MCP configuration, naming, availability, credential binding and invalidation, and its ContractRef lists Plans/Tools.md, Plans/storage-plan.md and Plans/Permissions_System.md as the named consumers."
+- "MCP configuration, naming, availability, credential binding, invalidation and GUI surfacing stay with Plans/MCP_Integration.md, and each referenced owner doc keeps its own SSOT."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

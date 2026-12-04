@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_Integration.md`
 
-Source lines: L1862-L1955
+Source lines: L1927-L2024
 
-Source SHA256: `791fb1072e638ea7c2aa3e86258f5a3ac4a27cc667d8cb63f80f507acd844554`
+Source SHA256: `67ae984b91efb6c688416e32676d5fe1478d0815746ad5bb1da0ed1a4bc910cf`
 
 ---
 
@@ -30,6 +30,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Clone, fork, repository creation, git init, remote changes, branch checkout or creation, worktree creation, commit, push, PR creation, stash, discard, reset and protected-branch operations require the applicable permission policy and durable receipts."
+- "Planning intake can attach an existing local directory, a Git repository, an optional GitHub repository or a remote SSH host and project root, recording host, path, repository identity, currentness and permissions."
+- "Local or remote Git and FileSafe stay valid without GitHub credentials, and local-only planning or build completion is not blocked solely because GitHub is unavailable."
+- "Contribution PR mode records upstream and fork identities, base and head branches, contribution policy, compatibility expectations, required checks and commit policy without conflating them with implementation truth."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

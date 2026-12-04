@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3475-L3557
+Source lines: L3540-L3626
 
-Source SHA256: `d9f2a60d1270f4e0024aa5cb1a7a4986df70211fa588595a73491c7c295faf1c`
+Source SHA256: `79ca17260c3b6f70feae00f201bb494665b68c61eb672a6ff85028e922befdef`
 
 ---
 
@@ -29,6 +29,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "An unresolved placeholder return in first-party production code blocks validation unless the user has approved that exact incomplete item with the required evidence and disposition."
+- "A user_approved_incomplete_item identifies the exact artifact and span, reason, risk, approver, downstream disposition, expiration or reopen condition, and evidence. It cannot exempt a different incomplete item."
+- "The incomplete-content validator runs at Planning Wizard approval, Plan Compile certification and WorkNode completion. Goal completion does not invoke this validator."
+- "A plan with an empty required section and no valid exact-item exception fails the zero-incomplete gate and is not compile-ready."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

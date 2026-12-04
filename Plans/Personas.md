@@ -3313,6 +3313,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "PRD Builder uses the protected Collaborator Persona with workflow_behavior_profile prd_builder, and topic conversations use the same Persona with workflow_behavior_profile planning_wizard."
+- "No separate protected PRDBuilder Persona is added where a workflow behavior can specialize the Collaborator Persona."
+- "A read-only subagent does not mutate a canonical ledger, PRD, Plan, WorkGraph or runtime record, because the controller stays the sole canonical writer."
+- "Overseer handles ledger-to-PRD, ledger-to-topic-plan, cross-topic integration and compilation supervision, and Auditor handles audit, repair verification and certification."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -3391,6 +3395,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the user asks for implementation or file changes, Teacher hands off instead of doing the work, and the handoff card names why, the suggested destination Persona or mode, the context to carry forward and whether a stronger model is recommended."
+- "Teacher explains PM concepts and workflows and cites source groups or missing coverage instead of guessing."
+- "A missing coverage answer is visibly disclosed and routed, never treated as a passing answer."
+- "Teacher does not read a terminal on its own initiative and never types into a terminal; a command the user wants run or fixed is handed off."
+- "Teacher never performs an unsafe mutation as a teaching gesture and never quietly becomes a builder or auditor."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

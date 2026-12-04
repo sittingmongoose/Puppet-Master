@@ -1,20 +1,20 @@
 # Shard Index: Plans/rewrite-tie-in-memo.md
 
-Generated: 2026-11-23T20:40:29Z
+Generated: 2026-12-04T15:21:27Z
 
-Source SHA256: `1f2ebc5079f97dd502164bc7b94b55f2b9981ef96ee7de879be93b219cb7ba18`
+Source SHA256: `4f557099b9684d009784230a1bebe9c01f490604b431f690c51fd4a05670f570`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L11 `e5615970781334eecaff7762572e87aa08eebdadd1ec879241aec2a1f3e59054`
-- [002 - Provided memo (verbatim)](002-provided-memo-verbatim.md) L13-L87 `f42b0b3132b0dbd78138c5f4d1ef9880d8d30c609603ad91e5447c6689ef3246`
-- [003 - Impacts on existing Plans (deltas to keep consistency)](003-impacts-on-existing-plans-deltas-to-keep-consistency.md) L89-L139 `29bb1e0c6ed9ea28fb405a8385e6933ccf33eca52e8a61fd709a7ef44df1ccea`
-- [004 - Suggested "single source of truth" rule for the rewrite](004-suggested-single-source-of-truth-rule-for-the-rewrite.md) L141-L150 `4a685266afeebc865b3f3efdda873e971400e4a09751c017f473962a52fa2d0e`
-- [005 - Unified Document/Media Rendering Contract (2026-03-07)](005-unified-document-media-rendering-contract-2026-03-07.md) L152-L487 `e125dc79cc5981342952f6e07e2dee5d2c324738247f37d6b466d9cca9a0ced2`
-- [006 - Runtime Scheduler Packet Tie-In Note (2026-03-08)](006-runtime-scheduler-packet-tie-in-note-2026-03-08.md) L489-L497 `6aa4d5e50bc8ad73c0d4321751233723d3e5e52475a7fa462e8410d5ededa102`
-- [007 - Owner / Consumer Map](007-owner-consumer-map.md) L499-L503 `efaedbe5c0fb8e8305ed2f605186b8e42cb299e031157bc51753a0095cab5408`
-- [008 - PlanUnits](008-planunits.md) L505-L837 `7efc9b0ffca6fc7311fddcaf303faa9424981bcf2f1857703d7cd618bd5a55b9`
-- [009 - Migration Coverage](009-migration-coverage.md) L839-L849 `157093ed05f01907aaf2de445db51757c201539520c28182e45e2d897e040f3e`
-- [010 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](010-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L851-L855 `e3c6024fe1fc9d6758272f52f40e2af459bb5238107ad05b3f37937684600fb4`
+- [001 - Preamble](001-preamble.md) L1-L11 `5f7bd2283c84ff00a57ab1babca50a1c653d2801128f758e85fc9e74df26534c`
+- [002 - Provided memo (verbatim)](002-provided-memo-verbatim.md) L13-L87 `846947b029b679d8af28fb478c005fd9c45db95a679186c3b8532958ee3c76e4`
+- [003 - Impacts on existing Plans (deltas to keep consistency)](003-impacts-on-existing-plans-deltas-to-keep-consistency.md) L89-L139 `b3bdc377ad9e60dfd6c3182354e938d9b5b10c23021e41b11dceb781428e9ff9`
+- [004 - Suggested "single source of truth" rule for the rewrite](004-suggested-single-source-of-truth-rule-for-the-rewrite.md) L141-L150 `06f2aa93508bd89fa946a4e3c3b800265973798d60af857bfd496f87cd2544c2`
+- [005 - Unified Document/Media Rendering Contract (2026-03-07)](005-unified-document-media-rendering-contract-2026-03-07.md) L152-L487 `c03aa5e138d81cdebf5285fecaf6532f83a8d919e3e535ac102e3aeefc544f36`
+- [006 - Runtime Scheduler Packet Tie-In Note (2026-03-08)](006-runtime-scheduler-packet-tie-in-note-2026-03-08.md) L489-L497 `896ca394befaba4280956d1166abe7faf2e78544977d755509ec64b8f3d95278`
+- [007 - Owner / Consumer Map](007-owner-consumer-map.md) L499-L503 `8fc820bd9d42b0eab85ce6b7782f9cc66e0843726d43ac54932263193012d268`
+- [008 - PlanUnits](008-planunits.md) L505-L837 `3fda2df69857fcc0ee178d5ae616a26e2b5b2fd952b717ed395e7892e58a05af`
+- [009 - Migration Coverage](009-migration-coverage.md) L839-L849 `e9fe8d84329844c1eb0fe70fd07413162ec2a78eab8bccc760e06eeea02046e0`
+- [010 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](010-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L851-L855 `6a4b54cc580a7f41507763428ef741cfb0095d244dcf7adae699c56c5ddfc0f7`

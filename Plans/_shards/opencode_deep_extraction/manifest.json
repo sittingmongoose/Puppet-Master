@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-09-10T02:47:39Z",
+  "generated_at_utc": "2026-12-04T15:21:27Z",
   "index_path": "Plans/_shards/opencode_deep_extraction/00-index.md",
-  "index_sha256": "5393f9e2514fcfb9b9f0b293557938a7d510f503fa4e3021a8312b9e4873d785",
+  "index_sha256": "f75be0475d12fc0ed747ed1d03a0907cf03697f8da15b0b06b5d94d3795295fc",
   "manifest_path": "Plans/_shards/opencode_deep_extraction/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/opencode_deep_extraction/001-preamble.md",
-      "sha256": "16bbcd4e8c8a7d43e7238d5436922c36eabdffac8ad0f1ba64a6eecc6eab16ab",
+      "sha256": "24d36c750d21521e6696063af331fb9dd876e3b55679a1bb5488e23126f4ade7",
       "shard_id": "001",
       "source_line_end": 17,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Baseline Reference",
       "path": "Plans/_shards/opencode_deep_extraction/002-baseline-reference.md",
-      "sha256": "05ded52e71721659f940ae723246b98729ad6e70276cdb4bf71451ece46f3e25",
+      "sha256": "c59df870a26f7fcf68ceab2c471c30baaf6a96b9c253e3c255023bafdd431c78",
       "shard_id": "002",
       "source_line_end": 27,
       "source_line_start": 19,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Goal",
       "path": "Plans/_shards/opencode_deep_extraction/003-1.-goal.md",
-      "sha256": "441465ba99dbe5498aa9555a813cadaf601aca41c2b794b7cb203ca0fc99aaa0",
+      "sha256": "b674ae8988bf066ddb91dc8ab92a9e5d8704be26faecb17ee733fabc2a420b13",
       "shard_id": "003",
       "source_line_end": 30,
       "source_line_start": 29,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Hard constraints",
       "path": "Plans/_shards/opencode_deep_extraction/004-2.-hard-constraints.md",
-      "sha256": "bf32c54fffb8701e689da5e4ad9b212de5cd2a6dd66e0f009ea9cdd811c0865f",
+      "sha256": "37bb3c26410dfd3afd08081c582cdd789e18ee77c784d29affc434fe0b2abcee",
       "shard_id": "004",
       "source_line_end": 38,
       "source_line_start": 32,
@@ -44,7 +44,7 @@
     {
       "heading": "2A. Transfer Fidelity Notes",
       "path": "Plans/_shards/opencode_deep_extraction/005-2a.-transfer-fidelity-notes.md",
-      "sha256": "fd8be64c9f58eba7bd2355eaba3e99698fdfad4d22eec600ce5e0228247434ed",
+      "sha256": "f02d8086d8b2637c75a88e3ff74933c6cd1f14faa8c2bd67610241261ff8be20",
       "shard_id": "005",
       "source_line_end": 86,
       "source_line_start": 40,
@@ -53,7 +53,7 @@
     {
       "heading": "3. Inputs",
       "path": "Plans/_shards/opencode_deep_extraction/006-3.-inputs.md",
-      "sha256": "373711e0d80856883c9a9cafd5c0f1bf53b73c6b10b7c95bb8d2d912ef9702be",
+      "sha256": "3897b191e9cfc0dabd8658854fae770b7132d3d0df2037f75efd01ece611a5d7",
       "shard_id": "006",
       "source_line_end": 90,
       "source_line_start": 88,
@@ -62,7 +62,7 @@
     {
       "heading": "4. Deterministic extraction procedure",
       "path": "Plans/_shards/opencode_deep_extraction/007-4.-deterministic-extraction-procedure.md",
-      "sha256": "162f59511910e0ee59579d5cc6f3e16a290338ea6d59e35114ebc5dc9dfa4cf8",
+      "sha256": "dc1682b6cb9eb72d913267256cb1a302ef00fe53cf487901e9aaf48babba6f00",
       "shard_id": "007",
       "source_line_end": 109,
       "source_line_start": 92,
@@ -71,7 +71,7 @@
     {
       "heading": "5. Output format (for downstream agents)",
       "path": "Plans/_shards/opencode_deep_extraction/008-5.-output-format-for-downstream-agents.md",
-      "sha256": "45e085df3a66c91b4c2fb8d31b706dac461d6c92ea075dbaddf5cfa3e91ee3fe",
+      "sha256": "b3b5c95af9327b1eef4853444306401a01ec7eebfbf4f252b41f005a3df1d812",
       "shard_id": "008",
       "source_line_end": 120,
       "source_line_start": 111,
@@ -80,7 +80,7 @@
     {
       "heading": "6. Acceptance criteria",
       "path": "Plans/_shards/opencode_deep_extraction/009-6.-acceptance-criteria.md",
-      "sha256": "d0634be600dfef5e1228c34b4fa385c4580f762749e967d289f6d9c2e8f6f29f",
+      "sha256": "a916db3a3d75cc2a5a86c70f23b4111394493e0aa97b1be0ae86ab5b8d782229",
       "shard_id": "009",
       "source_line_end": 127,
       "source_line_start": 122,
@@ -89,7 +89,7 @@
     {
       "heading": "7. Expanded Extraction Coverage",
       "path": "Plans/_shards/opencode_deep_extraction/010-7.-expanded-extraction-coverage.md",
-      "sha256": "155201e53abb13588c09e5b9dd0929f5ea9e2a3b9ac10c599a2dda4b40211ff1",
+      "sha256": "f9f9a731bed0e322537e11cc586621792eaad4dfcb58e65556429bb3cb7da838",
       "shard_id": "010",
       "source_line_end": 634,
       "source_line_start": 129,
@@ -98,7 +98,7 @@
     {
       "heading": "8. Contract Mapping to Puppet Master SSOT (DRY)",
       "path": "Plans/_shards/opencode_deep_extraction/011-8.-contract-mapping-to-puppet-master-ssot-dry.md",
-      "sha256": "290205d9b2945b2f08ed945a7711165514d8eafad6bc28155f8f897e08ee4990",
+      "sha256": "885321242c730e0424b31ee10459d1f6753d71783b493197eb614b2e07cfaf90",
       "shard_id": "011",
       "source_line_end": 685,
       "source_line_start": 636,
@@ -107,7 +107,7 @@
     {
       "heading": "9. Baseline -> Puppet Master Delta Hooks",
       "path": "Plans/_shards/opencode_deep_extraction/012-9.-baseline-puppet-master-delta-hooks.md",
-      "sha256": "003016d80ec3d2cb20184700de31dd965237e01d07fd69e9d66897b150236a78",
+      "sha256": "efe30386d4bff06cab828fc3f997ef170ed033251e8251a80aa8413dd45c3593",
       "shard_id": "012",
       "source_line_end": 738,
       "source_line_start": 687,
@@ -116,7 +116,7 @@
     {
       "heading": "10. Upstream Notes Worth Capturing (DRY; file pointers + deltas)",
       "path": "Plans/_shards/opencode_deep_extraction/013-10.-upstream-notes-worth-capturing-dry-file-pointers-deltas.md",
-      "sha256": "5ba3573352c720b6676974e5134bff2ce47e002d4482ce44d832cd57c94254e7",
+      "sha256": "7e52f4f06b93fefab4ad78a2724d89a7aa15c12c5e80237a9aff69532df23bfb",
       "shard_id": "013",
       "source_line_end": 778,
       "source_line_start": 740,
@@ -125,7 +125,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/opencode_deep_extraction/014-owner-consumer-map.md",
-      "sha256": "a3b2583584b584558d92047c08bce26bfbd3f6b19e391070c8359d6decdc60f4",
+      "sha256": "7ad36fe7084af9782c2ee258abd812f241e5d1225d18a223d8739d1bb4ff4b3e",
       "shard_id": "014",
       "source_line_end": 784,
       "source_line_start": 780,
@@ -134,34 +134,34 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/opencode_deep_extraction/015-planunits.md",
-      "sha256": "a0ceb7415f3f19aedb4b00abdcd174a10fad9559146950a9d20f20e8e4c14b09",
+      "sha256": "b493a0b7568d78564098ce687170bbf2e101c51465684c83bd4bbfa1a3907f6f",
       "shard_id": "015",
-      "source_line_end": 4595,
+      "source_line_end": 4647,
       "source_line_start": 786,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/opencode_deep_extraction/016-migration-coverage.md",
-      "sha256": "9ba1c2212407cf35bac7624466b43feaad476592a756a224a89f3fd02ddd0425",
+      "sha256": "20e269015e9b5cc4769302571715fd931a0b61732b99a30804db4730dab00170",
       "shard_id": "016",
-      "source_line_end": 4609,
-      "source_line_start": 4599,
+      "source_line_end": 4661,
+      "source_line_start": 4651,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/opencode_deep_extraction/017-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "23d88652917e6cf7ab873b2ba55ec548ee2b387f4ef411505de71f3496d726ee",
+      "sha256": "3027283a58c8236f84cd9ba9242714e7abe6cdb0804cfbc2a21df8b1d781af7d",
       "shard_id": "017",
-      "source_line_end": 4616,
-      "source_line_start": 4611,
+      "source_line_end": 4668,
+      "source_line_start": 4663,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 4616,
+    "line_count": 4668,
     "path": "Plans/OpenCode_Deep_Extraction.md",
-    "sha256": "f1e61125d0fea62ee6dc85a0c67a875c0e6feff6f42ffafa1ca0b9eb18e48b7c"
+    "sha256": "bd46d5cfb4dca9faed6922aa7cd713bb3f1a8d10e126e34cbdf6c821362ec0c2"
   }
 }

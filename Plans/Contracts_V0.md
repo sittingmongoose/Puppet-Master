@@ -23908,6 +23908,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Every History row, compare, export, open, reopen, resume, retry, clone and rebuild flow names its object by identity-native refs such as `artifact_id`, `run_id`, `thread_id`, `attempt_id`, receipt refs or manifest refs."
+- "A historical document or run is not identified primarily by shell state, the current tab, a filesystem path or a timestamp."
+- "An explicit permitted cross-Project read composes result views only with T-185 coverage, while App History uses the exact app scope of CV-365 and SP-349."
+- "The History projection carries action availability and stale or degraded state and is never the authority for an immutable source record."
+- "When the History projection is stale or corrupt while its immutable source records remain valid, a rebuild restores it from those records without rewriting the source history, and the source records keep their bytes and source refs."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -24063,6 +24068,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A `VisionBridgeResult` records the source image ref and hash, the bridge prompt or question, the requested language and detail mode, the structured description or answer, uncertainty, limitations and safety or redaction notes."
+- "A bridge dispatch goes through the existing tool permission model and the result records the permission scope it ran under; a dispatch that is denied or unavailable still records a failure or degraded reason."
+- "A non-vision model receives the structured derived result and the source refs, never the raw image bytes."
+- "A cached description is not reused after the source image, the question or the bridge model changes unless the result marks its freshness."
+- "A result that reuses a cached description shows the reuse to the user: provenance: gap; gap_note: CV-296 forbids hiding cache reuse but names no field or label that shows it."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -24222,6 +24232,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A Teacher guided-help record carries its launch source, current surface context, the help-icon or summon-phrase route, the source groups used, source confidence and currentness, missing coverage state, guided action kind, target surface and object refs, activity status and sequence or timestamp."
+- "A mutating or destructive guided GUI action carries its confirmation requirement and does not run without the confirmation and capability or permission gates."
+- "When Teacher leaves teaching or help mode, the record carries the handoff destination and context."
+- "A stale, missing, disabled, permission-required or capability-unavailable source state is shown on its own rather than collapsed into one vague warning."
+- "A blocked or skipped guided step leaves a chat-visible activity row naming the reason: provenance: gap; gap_note: CV-297 requires the trail and the blocked/skipped reason without naming the field that records either."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

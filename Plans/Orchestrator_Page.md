@@ -1793,6 +1793,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "After local Approve And Build succeeds, Orchestrator opens Plan Compile. If publication or projection reconciliation lags, the pending shell identifies the approval command and binds to its original durable PlanCompileRun when the projection catches up, without creating another run."
+- "Before both the atomic activation commit and durable start receipt exist, Orchestrator may show provisioning progress but exposes neither a running build nor runnable WorkNodes."
+- "After BuildStarted, Open Build leads out of historical Plan Compile progress to the execution views that own dispatch and live testing."
+- "For topic navigation, reopen, defer, annotation revision, Approve PRD, Approve And Build, pause, cancel, resume, retry, inspect blocker, inspect evidence, inspect assignment, request bounded recompile and open resulting build, each command definition identifies who may use it, when it is enabled and why it is disabled. Each also specifies how a repeat or stale projection is handled, the receipt effect and the recovery route."
+- "In the successful clean-room Approve And Build fixture, exactly one PlanCompileRun completes the mandatory parallel stages and delivers a complete WorkGraph and its WorkNodeRequests to Executor intake and provisioning. The fixture observes atomic WorkNode creation, a queued entrypoint and the build in Orchestrator."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -1947,6 +1952,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The default Documents view shows only final or approved outputs, and retained drafts, intermediate outputs, superseded rows and exports appear only after the user expands."
+- "Orchestrator History stays locked to the current project, so another project's documents and runs do not appear in it."
+- "An archived row appears only after the Include archived step inside All history, and it carries a visible archived label."
+- "When the projection is stale or out of sync, History runs in a read-only mode with a visible warning."
+- "An empty History is not a blank table: the empty and degraded states say why no rows are visible."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -2180,6 +2190,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the projection state is stale, compare, export, reopen and send-forward stay blocked until Rebuild succeeds."
+- "Compare versions is deep in MVP and shows the rendered output, package/source-lineage metadata and manifest identity, with source ledger-atom lineage where applicable."
+- "Export covers selected rows, multi-select bundles, filtered views, zip archives, JSON and rendered Markdown, HTML and PDF, under an explicit evidence/redaction profile."
+- "A history action is authority-gated and does not mutate an immutable historical record in place."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

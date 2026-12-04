@@ -2,9 +2,9 @@
 
 Source: `Plans/Tools.md`
 
-Source lines: L2627-L11168
+Source lines: L2627-L11170
 
-Source SHA256: `92c7ba36c9e0b7cd7c4b69371654768bc2786e5f2839c747bca71a4c86958982`
+Source SHA256: `62bc5622bed1b88e9fd595eeb1027f98a79d46361c9f89b9aa15d9561bb2a677`
 
 ---
 
@@ -5982,6 +5982,8 @@ unblocks: []
 acceptance_criteria:
 - Consumer summaries defer to this owner section and Contracts_V0 for payload fields.
 - Stale peer Firecrawl owner bodies are not preserved beside current provider capability/routing canon.
+- "Packet regeneration replaces the `## 10` owner section as one coherent unit, so no stale parent or child body survives beside the replacement."
+- "Firecrawl stays a distinct provider owner section forming a single owner-level Firecrawl subtree, with its stale parent and child duplicates collapsed into that canon."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

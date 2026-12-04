@@ -1001,6 +1001,9 @@ acceptance_criteria:
 - UF-003 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A 5h, 7d or dashboard Usage read obtains the figures from redb rollups without scanning raw usage events to serve the request."
+- "With retained-window detail and older canonical daily totals present, deleting only the derived redb file yields rebuilt rollups covering that window and taking older days from the daily totals, even after those days’ detail has expired."
+- "A one-time legacy import may read usage.jsonl, but an ordinary Usage rollup read never uses it as a source."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1062,6 +1065,9 @@ acceptance_criteria:
 - UF-004 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "When a Project caller opens an event-primary Usage detail, the route uses object_kind = usage_event and object_id = usage_event_ref. Runtime and provider/account references remain correlation fields."
+- "An approved app chat Usage record carries explicit null Project and the actual thread and Computer, without an empty Project in its storage identity."
+- "On conversion, a historical app UsageRecord keeps its original scope and adds no duplicate charge. Only later admitted work accrues at the destination."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1176,6 +1182,10 @@ acceptance_criteria:
 - UF-006 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A canonical blocked or approval-wait episode stays visible in Usage when the advisory quiet window suppresses resurfacing, and the row keeps the precise owner and reason it was blocked with."
+- "A stale or degraded usage projection is labelled with its freshness state and served from record-backed data rather than shown as current."
+- "Usage consumes the blocked and runtime recovery outcomes the Executor_Protocol owner records and introduces no separate blocked authority of its own."
+- "An attention-center row for a blocked episode names the owner that blocked it and the reason, so the row can be traced back to that owner."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1240,6 +1250,10 @@ acceptance_criteria:
 - UF-007 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage attribution keeps account switch and pressure history through actor-scoped snapshots, account_switch_event and account_pressure_episode records."
+- "Bridge precedence stays explicit: attempt_id is the local runtime anchor, provider_attempt_ref? the provider/runtime trace, usage_event_ref the Usage bridge, and receipt refs external side-effect lineage."
+- "A global view or cross-Project coverage confers no current target control."
+- "A usage conversion never recategorizes old cost or invents a switch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1462,6 +1476,11 @@ acceptance_criteria:
 - UF-011 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The chat context circle toggles a status module showing Usage, Tokens, Cost, Compact Now and More Details on click, or on Enter/Space while the ring is focused."
+- "Hover on the context circle shows an accent glow only, and no token label renders beside the ring."
+- "Compact Now dispatches only after an explicit choice inside the module, not from hover or from the ring's opening click alone."
+- "A Compact Now failure exposes failure or degraded feedback rather than staying silent or logs-only."
+- "More Details opens the editor-tab Context Detail Pane, while app-wide Usage remains a separate surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2260,6 +2279,9 @@ acceptance_criteria:
 - UF-025 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The cost_usage runtime artifact is an attribution record on the canonical usage pipeline and creates no second token or cost model."
+- "Show in Ledger and Show in Usage route to Ledger, app-wide Usage or the thread-scoped Context Detail Pane by scope."
+- "Thread-scoped cost usage does not open a chat side-panel usage surface."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2368,6 +2390,9 @@ acceptance_criteria:
 - UF-027 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage backend inputs rank canonical usage projections and redb rollups over seglog first, supported provider/runtime outputs second, and compatibility mirrors only as noncanonical migration inputs."
+- "usage.jsonl is retired, and only a one-time legacy import reads it."
+- "active-subagents.json and other side-file or live-state mirrors are not presented as canonical usage enrichment sources."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2427,6 +2452,9 @@ acceptance_criteria:
 - UF-028 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage-linked planning widgets consume the sticky-card and execution-tracker contracts after approval, with read-mostly status badges and item-focus navigation."
+- "After approval, edits in a usage-linked planning widget are restricted to what the approval state allows."
+- "A usage-linked planning widget does not become a second plan state owner."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2538,6 +2566,8 @@ acceptance_criteria:
 - UF-030 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage events flow into immutable UsageRecord data covering tokens, costs, tool calls, API calls, helper/background usage and parent run/thread plus concrete invocation attribution."
+- "A correction to a committed usage record arrives as a new record with explicit versioning rather than an in-place edit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2753,6 +2783,9 @@ acceptance_criteria:
 - UF-034 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A usage notification routes by severity, execution impact, blocked owner, persistence and projection trust."
+- "A quiet window applies to advisory warnings only and never to a canonical blocked episode."
+- "A degraded projection exposes its current, refreshing, stale, degraded or unavailable state with record-backed fallback."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2809,6 +2842,8 @@ acceptance_criteria:
 - UF-035 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The unified schema aliases usage_id, usage_source_kind, provider_runtime_usage and provider_quota_api normalize into usage_record_id, source_class, source_confidence and source_authority before persistence, aggregation, GUI projection or route/open drill-through."
+- "usage_id, usage_source_kind, provider_runtime_usage, provider_quota_api, provider_usage_api and provider_error_hint are not presented as competing canonical UsageRecord fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2920,6 +2955,9 @@ acceptance_criteria:
 - UF-037 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage blocked-state observability preserves attention_required, blocked_notice, blocked_family and escalation_level across the Orchestrator, Dashboard, thread badges and notifications."
+- "The blocked-owner taxonomy stays at eight kinds and the escalation ladder at five levels."
+- "Only the stale usage-side allowed_action_ids[] token is retired; the ordered allowed_action_ids[] that blocked-state recovery maps from stays live, and action_available keeps an explicit owner."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3080,6 +3118,8 @@ acceptance_criteria:
 - UF-040 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage unifies on one canonical write path and one UsageRecord schema."
+- "Ledger, rollups and UI projections read the same attribution model rather than parsing ad hoc JSON or duplicating tracker types."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3195,6 +3235,9 @@ acceptance_criteria:
 - UF-042 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "In a visible Live view with no display hold, during a refresh of a 5h or 7d window with a prior committed redb rollup, the UI shows that rollup and a freshness cue. Serving the window uses neither a raw event scan nor usage.jsonl."
+- "Before detailed usage records expire under ai.usage.usage-retention, their canonical daily totals have been written. Expiring the detail leaves the daily totals in place."
+- "During ordinary usage collection, no live usage.jsonl mirror is written, and on request pm export writes the user-named output. With export-first selected, the named export carries the selected detail before archival or compaction removes it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3249,6 +3292,10 @@ acceptance_criteria:
 - UF-043 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A stale usage value shows Last updated and Refresh."
+- "A refresh on focus or run start is rate limited."
+- "Current-project Usage and future all-project aggregation are told apart by explicit scope labels and selectors, and an all-project aggregation is read only through an explicit scope selector and a documented read path."
+- "Old numbers are not presented as current."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3705,6 +3752,8 @@ acceptance_criteria:
 - UF-052 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Peer or benchmark comparison is future work and not in current scope."
+- "Peer or benchmark comparison requires anonymized opt-in telemetry and a backend."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4309,6 +4358,10 @@ acceptance_criteria:
 - UF-063 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Usage rollups keep blocked attempts queryable by blocked_reason_code and retries by failure_class, so a blocked attempt is not counted with the ordinary failures."
+- "Safe-point creates and restores, queue-analysis passes and the remediation child activity stay queryable in the rollups beside the blocked counters."
+- "A blocked counter carries escalation_level and action_available so the blocked row discloses the escalation level and the actions available at it."
+- "Blocked outcomes remain distinct from failures in the user-visible statistics, and the executed-tool metrics may stay separate while the blocked and remediation disclosure stays queryable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4429,6 +4482,10 @@ acceptance_criteria:
 - UF-065 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A cost-bearing action discloses reversibility and undo/accounting before it executes."
+- "The disclosure names the undo-window duration and whether the action is local-only or remote-compensating."
+- "High-cost warning semantics apply to repeated or long-lived remote actions when platform or provider data allows it."
+- "A non-reversible or non-undoable action discloses that before execution rather than only in /history."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4495,6 +4552,10 @@ acceptance_criteria:
 - UF-066 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A bulk-operation receipt preserves the parent aggregate failed, blocked and skipped counts."
+- "Each child target carries its per-target result, usage_event_ref, rollback or undo expectation and blocked reason."
+- "Owner precedence keeps usage-feature.md on cost_usage routing while legacy allowed_actions[] stays compatibility-only and ordered allowed_action_ids[] stays live."
+- "Orchestrator and history do not flatten a bulk action into one ambiguous line item."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4566,6 +4627,9 @@ acceptance_criteria:
 - UF-067 remains addressable as a fine-grained Usage Feature PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "manual_preferred_account_id is a run-request field, not a project policy default."
+- "Account pressure and switching are append-only account-switch and pressure-episode record families."
+- "Usage, Ledger, History, routing and account-pressure projections consume those families."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5200,6 +5264,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the vision bridge uses a separate provider/model/account, PM records usage/cost refs when available and links them to the derived vision-description artifact and VisionBridgeResult."
+- "Usage attribution reflects requested/effective provider/model/account with bounded retry/fallback behavior and policy-permitted reroutes."
+- "No bridge-specific cost field is invented separate from the existing usage_event_ref pattern."
+- "A vision bridge reroute never sends an image to a provider or account that the user's allowance excludes."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

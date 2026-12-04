@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Ledger_System.md`
 
-Source lines: L761-L957
+Source lines: L761-L962
 
-Source SHA256: `cf0b53793fc3679c1d0650102112f7dcf2476937297241db94e625ed2433c88a`
+Source SHA256: `c1bd72092829e9bf975f286c9af7ba8786167f2c79e4da90c54288e0f05216b1`
 
 ---
 
@@ -31,6 +31,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Every substantive Planning Wizard exchange appends an event and updates topic-scoped planning atoms plus affected global decisions, constraints, dependencies, invalidations, amendments, questions and handoff state before the turn is complete."
+- "When the required end-of-turn ledger write fails, the active thread is marked ledger_sync_blocked and topic advance, compile, approval and downstream handoff stay disabled until durable synchronization is repaired."
+- "A topic agent writes topic_id-scoped records into one Planning Run ledger plus global records for cross-topic decisions and constraints, rather than keeping an independent ledger."
+- "The ApprovedPlanPack and the frozen canonical PlanUnit and acceptance-unit indexes are the Plan Compile authority, while the Planning Wizard ledger stays source and reasoning lineage rather than executable canon."
+- "Reducing and writing the canonical PRD ledger and draft is done only by the controller or the assigned owner, so an intake subagent's output stays bounded to candidate requirement atoms, source spans, confidence, ambiguity, conflicts, duplicates and extraction warnings."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-03T10:30:27Z",
+  "generated_at_utc": "2026-12-04T15:21:27Z",
   "index_path": "Plans/_shards/feature-list/00-index.md",
-  "index_sha256": "a6bd86ed148e11ceaabfa729f447cf5eb7e2cde3fb5e1ed0dc078e7790e3a479",
+  "index_sha256": "0cf2e2358ffdec3dff73b61268fb2736bf68cb80272c6aa20f1388a7bafa2413",
   "manifest_path": "Plans/_shards/feature-list/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/feature-list/001-preamble.md",
-      "sha256": "f6477499df8bfd73e0ce156710a303da07fd712b0cac35003bcb414fb58631b5",
+      "sha256": "939180eb4d0b648777a0808b8a5d20320680d264e2ec6276b3f8236cb4b4bfbd",
       "shard_id": "001",
       "source_line_end": 9,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Part 1 - Planned and New Features (from Plans)",
       "path": "Plans/_shards/feature-list/002-part-1-planned-and-new-features-from-plans.md",
-      "sha256": "43ec71ba2907b1901975552c503ce2adce98e8de0fc4eeaa4694f3e61de5079e",
+      "sha256": "85e2f183d70c78781a132f822960582872f3b57f9d1e9eada6a9371d8b5042db",
       "shard_id": "002",
       "source_line_end": 11,
       "source_line_start": 11,
@@ -26,7 +26,7 @@
     {
       "heading": "Reference anchors used in this document",
       "path": "Plans/_shards/feature-list/003-reference-anchors-used-in-this-document.md",
-      "sha256": "01ccae9e0eea9dba0a666e151e042d441b29629abfcdccaea51471296e5bcf2b",
+      "sha256": "e713ccf181d243d34240d621a2c544953c8d5d7c34f579d69437f339ed277935",
       "shard_id": "003",
       "source_line_end": 124,
       "source_line_start": 13,
@@ -35,7 +35,7 @@
     {
       "heading": "Part 1A - Markdown, Mermaid, and Unified Rendering Addendum (2026-03-07)",
       "path": "Plans/_shards/feature-list/004-part-1a-markdown-mermaid-and-unified-rendering-addendum-2026-03-.md",
-      "sha256": "a05f8528469a1267c2d941a181fd736f60f6640eb7eb48f81772f5e1703f7871",
+      "sha256": "92896d281cfbe9f1f2cb2a33ea7a60e89999e8d463a7118e03ea259eb5037206",
       "shard_id": "004",
       "source_line_end": 146,
       "source_line_start": 125,
@@ -44,7 +44,7 @@
     {
       "heading": "Source Control, GitHub Actions, and Docker Manager MVP Consolidation Addendum (2026-03-12)",
       "path": "Plans/_shards/feature-list/005-source-control-github-actions-and-docker-manager-mvp-consolidati.md",
-      "sha256": "ad3260a691cedfc2d2f1f03d4a85af7da7d4e53dd166628fad921594ed95295b",
+      "sha256": "0d0b63ffd333205d620afe0c0ce13467c9e1170185b7838379fa96c4c7d6b4d2",
       "shard_id": "005",
       "source_line_end": 179,
       "source_line_start": 147,
@@ -53,7 +53,7 @@
     {
       "heading": "Runtime Scheduler Recovery Summary Consolidation Addendum (2026-03-09)",
       "path": "Plans/_shards/feature-list/006-runtime-scheduler-recovery-summary-consolidation-addendum-2026-0.md",
-      "sha256": "09cc9369f4c5c4b616d62e00a00704f8ef9a536de496cedebaadfa1aba5ca764",
+      "sha256": "92cfdaeadf8b6aa167624cca8eca48aee463c08acc447c9267ff579f7b09f828",
       "shard_id": "006",
       "source_line_end": 196,
       "source_line_start": 180,
@@ -62,7 +62,7 @@
     {
       "heading": "Web tools, skills, planning, and approval owner alignment (2026-04-04)",
       "path": "Plans/_shards/feature-list/007-web-tools-skills-planning-and-approval-owner-alignment-2026-04-0.md",
-      "sha256": "e2b88c14c49cda981cbc181a6f63ed955980424bbe1358bbab47d5f5fc848144",
+      "sha256": "9246f2654fddeae76ca5cde6f16b5d1e767062b6b542950c359f5875dfcb88c5",
       "shard_id": "007",
       "source_line_end": 211,
       "source_line_start": 198,
@@ -71,7 +71,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/feature-list/008-owner-consumer-map.md",
-      "sha256": "848d8232b64358f51c151a42029a1c20308bb12d84fa6b22f28b9a1e978d0004",
+      "sha256": "c04577a083b7d96aaaa819911100374d529314c8124daa14b4fe822c72537a1e",
       "shard_id": "008",
       "source_line_end": 217,
       "source_line_start": 213,
@@ -80,43 +80,43 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/feature-list/009-planunits.md",
-      "sha256": "5ddea8bb26cd4e7163bce285e229b6c26cd3fdba0be7c15dcfdcfa1d3de959f8",
+      "sha256": "d169ecfe910aa86767431a46e612cf4b8becc22c40cfe463fdc5e0d7a1d30f2f",
       "shard_id": "009",
-      "source_line_end": 1573,
+      "source_line_end": 1584,
       "source_line_start": 219,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/feature-list/010-migration-coverage.md",
-      "sha256": "23bb50ac2df84e787c6753af07c2bfe2be8b5bd6b515b794791ec1bccde148e0",
+      "sha256": "76bf757441fb91d8ba8e10c7229206e8b0e2d0657c041777c5ec276e48b2d5d7",
       "shard_id": "010",
-      "source_line_end": 1584,
-      "source_line_start": 1574,
+      "source_line_end": 1595,
+      "source_line_start": 1585,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/feature-list/011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "a484c9ded649341253088f6acd9a0415ba8bebc17c86c6a1c37011a52a806a72",
+      "sha256": "5b6cba605690e0561b2b32024608384a429274730db399afce74194cab3a5996",
       "shard_id": "011",
-      "source_line_end": 1592,
-      "source_line_start": 1586,
+      "source_line_end": 1603,
+      "source_line_start": 1597,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Repair Notes (2026-07-08)",
       "path": "Plans/_shards/feature-list/012-fable-remaining-action-plan-repair-notes-2026-07-08.md",
-      "sha256": "0b8a7051db6d5ccc76bc628869466612ae4edee9d46d0210c9ae9f90a046f578",
+      "sha256": "2e3b68793e189c1e04cd90e7137f86e717a1a13f1d6cf8289398a516dae798d2",
       "shard_id": "012",
-      "source_line_end": 1599,
-      "source_line_start": 1593,
+      "source_line_end": 1610,
+      "source_line_start": 1604,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1599,
+    "line_count": 1610,
     "path": "Plans/feature-list.md",
-    "sha256": "94e5ce10353b466496a17d97727f7c5b514503ad708f3620082cfd32555edc13"
+    "sha256": "dfe03b7d32d8e5cfe720898d282043f973ce02159d56c0fb6b21ab3e9752f7f5"
   }
 }

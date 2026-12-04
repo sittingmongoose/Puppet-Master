@@ -4,7 +4,7 @@ Source: `Plans/Media_Generation_and_Capabilities.md`
 
 Source lines: L1188-L1192
 
-Source SHA256: `0695ab597d550789f92480a52ad3fbaf2e0ff5835926cfb3976b7d0cb482f5fa`
+Source SHA256: `d7912158106d5757f928951dc214f315e1ca94ab025570bddd682d902aad0c12`
 
 ---
 

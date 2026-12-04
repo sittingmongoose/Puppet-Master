@@ -883,6 +883,9 @@ acceptance_criteria:
   - "Runtime Identity Recovery And Approval Scope Key remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An OpenCode session ID stays in a provider-native correlation field, and the run keeps its canonical thread_id alongside it."
+  - "Two runs that differ only in their account resolve to different approval_scope_key values, because that key spans actor, lane, run and account or server-profile context."
+  - "Runtime identity reaches the attempt, blocked-state, usage and handoff records for the run, so all four name the same identity."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -998,6 +1001,10 @@ acceptance_criteria:
   - "Server Profile Connection Contract remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A Managed Server profile carries PM ownership of the launched process, while an Attach to Existing Server profile stays externally owned, so the two modes carry different ownership rules."
+  - "The transport stays an HTTP/SSE server-bridge call in both modes, so attaching to an existing server does not change how PM talks to it."
+  - "Per-profile sidecar state is written as typed or MessagePack data in the canonical redb family, and pm/state.json is not a live state file for a profile."
+  - "A request that starts on connection profile A keeps A in its frozen runtime snapshot after the selected profile changes to B, so the running request is never retargeted."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1060,6 +1067,9 @@ acceptance_criteria:
   - "Health Discovery State Machine remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A profile whose health check succeeds but whose discovery refresh has not succeeded stays out of Ready."
+  - "A profile that is Connected with stale discovery or Connected with discovery failed keeps its last-known provider, model and auth facts."
+  - "An attached profile may stay externally managed, so a profile that reads ExternalNotManaged is still a valid attached profile."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1497,6 +1507,11 @@ acceptance_criteria:
   - "Session To Run Lifecycle Constraint remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An OpenCode child session maps onto a PM child run without replacing it, so the PM child run stays the record of the work."
+  - "Provider task_id and parentID are added as provider handles on that mapping and do not stand in for the PM child run identity."
+  - "A question raised by a child session is handled through PM's parent-mediated HITL path rather than decided inside the provider session."
+  - "Retry, reroute, resume and replacement for a child run stay PM-owned, so the provider session does not decide them."
+  - "A completed disposable child is not treated as a durable reusable actor, even though OpenCode can reopen its session history."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1550,6 +1565,9 @@ acceptance_criteria:
   - "Normalized Event SSE Stream Mapping remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A response part becomes the matching normalized event, so text becomes text_delta and a tool call becomes tool_use."
+  - "PM subscribes to GET /event for the session that prompt_async drives; whether the subscription comes before or after prompt_async has provenance: gap; gap_note: PO-016 says after prompt_async and PO-036 lists the subscription first."
+  - "The normalized stream ends with done when the session reaches completed or when it reaches failed."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1662,6 +1680,10 @@ acceptance_criteria:
   - "Adapter Policy And Copilot Constraints remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Billing or caching evidence taken from OpenCode does not satisfy the Copilot TOS constraint for a Copilot-sensitive request."
+  - "Provider-native agent files and invocation syntax stay in the interoperability lane, so they do not become the PM agent source."
+  - "A Copilot-sensitive request keeps the strict-deny rule even when its billing or classification metadata would weaken that rule."
+  - "A replay keeps continuity without a fake user turn, so the replayed history holds no user message the person never sent."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1943,6 +1965,10 @@ acceptance_criteria:
   - "Capability SSOT And Mode Agent Mapping remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "In plan mode an OpenCode request runs on the read-only plan agent, and in execute mode the same request runs on the build agent."
+  - "OpenCode capability flags come from shared provider/model contracts, and a legacy `platform_specs.rs` entry is not read as the active capability SSOT."
+  - "OpenCode-native capability aliases such as `supportsParallelTools` normalize into shared provider capability fields before routing or the model-effort UI reads them."
+  - "OpenCode transport stays HTTP server-bridged and is not run as a CLI-bridged runtime transport (PO-002)."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2288,6 +2314,10 @@ acceptance_criteria:
   - "Settings Ownership And Reflected State Boundary remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "The settings view labels a profile by its profile label rather than by an implied account identity."
+  - "An attached profile shows no lifecycle action that would imply PM owns the remote process."
+  - "A skill that OpenCode reports does not become a PM canonical skill, because OpenCode-reflected state does not replace PM-owned canonical runtime, skills or tool state."
+  - "Each profile row shows its connection mode, endpoint summary and discovery freshness, so the connection and discovery details are visible in the settings view."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2515,6 +2545,9 @@ acceptance_criteria:
   - "Per-Iteration Session Isolation remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Each Puppet Master iteration creates its own OpenCode session with POST /session, so two iterations never share one session."
+  - "The iteration deletes its session with DELETE /session/:id after the prompt completes, so the session does not outlive the iteration."
+  - "A session left over from an earlier iteration is not reused, so the new iteration starts on a fresh session."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2572,6 +2605,9 @@ acceptance_criteria:
   - "Synchronous Invocation Sequence remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "The synchronous run calls GET /global/health before it creates a session with POST /session."
+  - "The message call sends providerID, modelID, the build agent and the text parts, so the provider and model the run chose are the ones the message names."
+  - "Response parts are parsed into normalized events before the session is deleted."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2635,6 +2671,9 @@ acceptance_criteria:
   - "Asynchronous SSE Invocation Sequence remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An asynchronous session sends POST /session/{id}/prompt_async and subscribes to GET /event. Their relative order has provenance: gap; gap_note: PO-036 lists subscription first and PO-016 requires subscription after prompt_async."
+  - "For the same prompt, the asynchronous POST uses the synchronous request body, and the adapter maps the session’s SSE messages to normalized events."
+  - "When the asynchronous session completes normally, the adapter emits done and then deletes that iteration’s session."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2690,6 +2729,9 @@ acceptance_criteria:
   - "Cancellation And Abort Contract remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A user cancel cancels the active transport and marks completion_reason cancelled, and the tokens already received are kept."
+  - "A timeout and a user cancel produce different runtime outcomes, so a cancelled run is not reported as a timeout."
+  - "A user cancel emits provider.request_cancelled, and the cancellation is a first-class provider control distinct from ordinary request failure."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2751,6 +2793,11 @@ acceptance_criteria:
   - "Provider-Account Scoped Concurrency remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "With no explicit parallel setting, dispatch on one provider account runs sequentially, so a second request on that same account waits for the first to finish."
+  - "Two provider accounts keep independent queues and concurrency limits, so a saturated account does not hold the other account's requests."
+  - "A request that waits in the queue emits provider.request_queued with its queue_position and queue_depth."
+  - "A request that waits past queue_timeout_ms expires out of the queue instead of dispatching."
+  - "With one provider account saturated, two unexpired queued requests start in arrival order as capacity frees."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2816,6 +2863,11 @@ acceptance_criteria:
   - "Streaming Error Recovery And Budget Handling remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "If the connection breaks mid-stream, the partial response retains all tokens received up to the break and records completion_reason stream_error."
+  - "After an accepted request breaks mid-stream, a transport reconnect observes the existing attempt without resubmitting the prompt. If the runtime scheduler admits a retry for a provider that supports continuation, the retry carries partial_response context."
+  - "When the provider cannot continue from partial output, PM retains the received partial response and surfaces the stream error without presenting a fabricated continuation."
+  - "For a retryable HTTP 429 on an accepted request, any retry passes through the runtime scheduler and its failure taxonomy. If the applicable rate-limit retry budget is exhausted while the transient rate limit persists, the attempt fails with failure_class rate_limited."
+  - "A model output-token limit ends the streaming response with completion_reason length. If PM enforces its budget mid-stream, the stream ends with the partial response retained and completion_reason budget_exceeded."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2878,6 +2930,10 @@ acceptance_criteria:
   - "Seglog Event Persistence Mapping remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A run writes run.started to seglog with its run_id, thread_id, platform opencode, mode and http transport."
+  - "A provider call part in the response parts normalizes to tool_use and writes tool.invoked only when the corresponding ToolDispatcher operation completed or attempted completion, while a refused call writes tool.denied and no tool.invoked."
+  - "usage.event carries the input and output tokens taken from the message metadata."
+  - "Ending an OpenCode provider session normally writes run.completed only once the run's in-flight work is reconciled, its packaging has passed and its terminal evidence is accepted."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2940,6 +2996,10 @@ acceptance_criteria:
   - "Cost Certainty And Provider-Local Persistence Boundary remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "OpenCode cost and persistence evidence stays provider-local reference state, so a PM canonical ledger, event log or recovery source is not built from it."
+  - "An OpenCode-derived cost figure shows as estimated-cost and is not presented as provider-authoritative pricing unless evidence of provider-authoritative pricing exists."
+  - "A PM recovery source is not read from OpenCode SQLite, snapshot or NFS-incompatible provider-local state."
+  - "OpenCode visuals are not copied directly into PM canonical surfaces, so a screenshot or panel from OpenCode does not appear there as PM content."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3085,6 +3145,10 @@ acceptance_criteria:
   - "Runtime Identity Correlation Bundle remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Each OpenCode-backed attempt keeps the shared runtime identity and correlation bundle in local correlation state, so run_id, thread_id, node_id and attempt_id are readable there after the call."
+  - "The bundle is attached to normalized provider events and to storage records even when the OpenCode HTTP endpoint carries none of those fields."
+  - "A retry or recovery decision made for the attempt reads the same correlation bundle, so the decision names the run and attempt it belongs to."
+  - "An OpenCode HTTP endpoint that does not transmit a canonical field is not a reason to drop that field from local correlation."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3157,6 +3221,11 @@ acceptance_criteria:
   - "Retry Ownership And Attempt Lineage remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A reconnect observes the existing attempt and does not resubmit the prompt, so the attempt identity after the reconnect is the one the attempt already had."
+  - "When auth or permission recovery resolves a blocked OpenCode attempt's prerequisite, the adapter surfaces a canonical scheduler wake leaving the blocked attempt intact, and the admitted successor attempt (after any required explicit retry and durable baseline proof) creates a new attempt snapshot. A restore that reruns work uses a new attempt_id and preserves the restored parent lineage."
+  - "The safe_point_id attached to an OpenCode mutation attempt stays with its request/stream lifecycle. Before another mutation-capable attempt runs, Executor creates or attaches a safe point matching that attempt’s execution root, baseline and replan_generation."
+  - "After an applied replan advances replan_generation, the older attempt remains available for audit and cannot resume, including after a notice or confirmation."
+  - "Once an OpenCode request has been accepted for execution, only the canonical runtime scheduler can authorize its retry under the failure taxonomy. The adapter introduces no provider-local fallback loop."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3226,6 +3295,9 @@ acceptance_criteria:
   - "Canonical Blocked Signal Normalization For UI And Orchestration remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "An OpenCode auth, transient, structured-output or tool-denial signal arrives as a canonical blocked_reason_code or failure_class before orchestration or UI reads it."
+  - "A permission_denied, filesafe_blocked or external_side_effect_blocked block is not reported as generic error or provider_failed."
+  - "A server-realm auth barrier and a provider-realm auth barrier stay distinguishable in the normalized value."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3296,6 +3368,10 @@ acceptance_criteria:
   - "Capability And Usage Runtime Alignment remains addressable as a fine-grained Provider OpenCode PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A message-level usage value returned by `Session.getUsage` is persisted as a normalized `usage.event` record that the Ledger and Usage read, not as a separate OpenCode-shaped usage vocabulary."
+  - "An OpenCode provider call that fails is not quietly re-sent: the adapter performs no hidden runtime retry."
+  - "A runtime control OpenCode does not support is recorded as unsupported/skipped in the effective runtime state rather than silently ignored."
+  - "OpenCode capability reporting declares server-bridged HTTP/SSE transport and keeps the server credentials realm separate from the upstream provider auth realm."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3533,6 +3609,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The external repository is preserved as source-lineage for the PM-native vision bridge shape, so the bridge carries a see_image tool, prompt guidance to avoid guessing, image and screenshot resolution, and a vision-capable route that returns text."
+- "PM does not inherit OpenCode plugin APIs, auth.json, SQLite DB layout, the Bun runtime, opencode run or --dangerously-skip-permissions behavior as product requirements."
+- "No PM route skips permissions because of the external tool's --dangerously-skip-permissions behavior, since that behavior is not adopted as a product requirement."
+- "A provider-specific dependency is not introduced where a PM-native tool or capability can serve all provider routes."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

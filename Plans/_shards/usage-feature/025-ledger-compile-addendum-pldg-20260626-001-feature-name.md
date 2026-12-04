@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L5176-L5268
+Source lines: L5240-L5336
 
-Source SHA256: `3fa45ec1c1ad3b6ddd143def2e19c64e9d46c3d6eb9e14d486120762cc2637a1`
+Source SHA256: `bf8cb3f0a1e2fdf2306f99b4e5164396b5f6df024cccee1dd46e93ef0c92ffe8`
 
 ---
 
@@ -35,6 +35,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the vision bridge uses a separate provider/model/account, PM records usage/cost refs when available and links them to the derived vision-description artifact and VisionBridgeResult."
+- "Usage attribution reflects requested/effective provider/model/account with bounded retry/fallback behavior and policy-permitted reroutes."
+- "No bridge-specific cost field is invented separate from the existing usage_event_ref pattern."
+- "A vision bridge reroute never sends an image to a provider or account that the user's allowance excludes."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

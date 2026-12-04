@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L27800-L28153
+Source lines: L28226-L28584
 
-Source SHA256: `05ec41364476805f971c6158e00f7707eb21a47f4ac494b9f7349adb07d58f81`
+Source SHA256: `30aa89a2091142b434c182ba4002b18fddc821bb5a4fda4e2436949cca5d50e8`
 
 ---
 
@@ -100,6 +100,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "The feature formerly called Requirements Doc Builder is named PRD Builder everywhere in user-facing UI and canonical product documentation, and the stale names Chain Wizard and Plan Wizard are retired from active product prose, UI, commands, events and contracts, which use Planning Wizard."
+- "If PlanApproved publication or PlanCompileRun identity has not yet reconciled, the Plan Compile tab opened after Approve And Build shows a pending launch shell tied to the approval command and then binds to the durable compile identity without creating a duplicate."
+- "Each testing capability family supports Auto, On and Off: Auto discovers and selects or installs only within authority, On blocks or asks for authority when the capability is unavailable, and Off prohibits use and installation without implying a pass."
+- "A topic card represents not_started, active, ledger_syncing, ledger_synced, compiling, auditing, repairing, ready, impacted, reopened, deferred or blocked, with dependency and origin badges."
+- "When a later decision changes a prior topic's assumptions or outputs, its drafts are marked stale_due_to_dependency_change or stale_due_to_new_scope, or requires_recompile/requires_reaudit, and no affected topic stays marked Ready."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

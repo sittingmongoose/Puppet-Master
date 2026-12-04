@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-03T10:30:27Z",
+  "generated_at_utc": "2026-12-04T15:21:27Z",
   "index_path": "Plans/_shards/formatters_system/00-index.md",
-  "index_sha256": "34abd2b479da8193734bd2f7b1ef86bff67c1f7679cd2c13dade355c2cb151d4",
+  "index_sha256": "3af9654ebd432eef521a6aa08ca36479459c7641c7f4188e62be7561a605198d",
   "manifest_path": "Plans/_shards/formatters_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/formatters_system/001-preamble.md",
-      "sha256": "80aef0ceb960732f5ddfe7bb1c26705bdb1f084e0bdf37168874cf0108c3fef5",
+      "sha256": "c224887971dbeb9a6765f39de142e32044bc8b879137bfcba5c9d9d42704c5aa",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/formatters_system/002-0.-scope-and-ssot-status.md",
-      "sha256": "17b160d66ea6cfc84ab77098731f62b6303d6c115d4f54ddf8098be106d2dc9c",
+      "sha256": "4f82dc7305d58980355ad5eed0060feb725162a637b6d26e72fa36414a27ed80",
       "shard_id": "002",
       "source_line_end": 29,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Definitions",
       "path": "Plans/_shards/formatters_system/003-1.-definitions.md",
-      "sha256": "d4bf416028c7d86530803d075f7837b708bca452520f775abc283b55baea1260",
+      "sha256": "96304949d15487b20602b23e55fd2df96c4391669b6d167afca8b21c29e9fcfc",
       "shard_id": "003",
       "source_line_end": 45,
       "source_line_start": 31,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Lifecycle",
       "path": "Plans/_shards/formatters_system/004-2.-lifecycle.md",
-      "sha256": "7ced14979dd156c3bd83b90c03e054671906da1a4764b4d08e270249b69e312b",
+      "sha256": "bbecc38edf829dcbade385c4c81c98f5d9f8d7e8f1eb3f6bf76572348661e19f",
       "shard_id": "004",
       "source_line_end": 94,
       "source_line_start": 47,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Built-in formatters",
       "path": "Plans/_shards/formatters_system/005-3.-built-in-formatters.md",
-      "sha256": "0d4da2881d5647e5a8cba2276dc953e44cc00343432c9b140597d534dff8bfc3",
+      "sha256": "2f275771dad3627d65be2f54792eaf2b616b13969a7c10f6c04dd39db79057a8",
       "shard_id": "005",
       "source_line_end": 130,
       "source_line_start": 96,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Configuration",
       "path": "Plans/_shards/formatters_system/006-4.-configuration.md",
-      "sha256": "a1ea5f2e078d33a5a3a73d8d1e013989ec9c5d3664af038deea6e3f7599e1f45",
+      "sha256": "4cb60c1fb593e48a46637985b809746f6b4a768b742380fc65a34e6f9c4fd6d4",
       "shard_id": "006",
       "source_line_end": 183,
       "source_line_start": 132,
@@ -62,7 +62,7 @@
     {
       "heading": "5. GUI requirements",
       "path": "Plans/_shards/formatters_system/007-5.-gui-requirements.md",
-      "sha256": "024e77247e86257ba6d7d80919f2390d418796fe8707f37107f9b26c8ccb1133",
+      "sha256": "1909a1a0ef1ca1473b6a7348ce564dab149ce69a52ebb0320962782cb105913c",
       "shard_id": "007",
       "source_line_end": 220,
       "source_line_start": 185,
@@ -71,7 +71,7 @@
     {
       "heading": "6. OpenCode baseline and Puppet Master deltas",
       "path": "Plans/_shards/formatters_system/008-6.-opencode-baseline-and-puppet-master-deltas.md",
-      "sha256": "1b11d96297bdc29079ac2c607be5566ffe0e9138a676784612766643cd793341",
+      "sha256": "3ce7a71f089b56e7428bca0e8f501ba1e90b0ffd1c1b1175689c9a318738d9a3",
       "shard_id": "008",
       "source_line_end": 242,
       "source_line_start": 222,
@@ -80,7 +80,7 @@
     {
       "heading": "7. Acceptance criteria",
       "path": "Plans/_shards/formatters_system/009-7.-acceptance-criteria.md",
-      "sha256": "19accb53caf7d260076d6508f678f1ee698afacfdea0023e2b33b34df2a53048",
+      "sha256": "28ef1858520285502f240104ecf14e7b99c248c58173b5a36e68a7ef2c9ef648",
       "shard_id": "009",
       "source_line_end": 275,
       "source_line_start": 244,
@@ -89,7 +89,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/formatters_system/010-owner-consumer-map.md",
-      "sha256": "1146fd8e3f966aed31bc90cec460d27a77bf4596faaa7b80ba7afd6a17e5c193",
+      "sha256": "1e66f9e8ba9d65b6f51a22f0c15c9f7a39c6bc9305864dad452f51fff3dff6b1",
       "shard_id": "010",
       "source_line_end": 281,
       "source_line_start": 277,
@@ -98,34 +98,34 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/formatters_system/011-planunits.md",
-      "sha256": "d97aa210f75e7029c5d230acfd16479b4ae1f9370cd03199f1715e797040d689",
+      "sha256": "13a292b550ee944cb505c2eb11829491fdec418ec87cb98b18fdc74488f0e774",
       "shard_id": "011",
-      "source_line_end": 1088,
+      "source_line_end": 1109,
       "source_line_start": 283,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/formatters_system/012-migration-coverage.md",
-      "sha256": "be71f9657e9b1a0a5816abe6319b380d66b3a81af55251156c16fac688137959",
+      "sha256": "c33c1b140166f1e9613337bb66dba0cbe5eb0b644345d6e6a2f84c613a277379",
       "shard_id": "012",
-      "source_line_end": 1100,
-      "source_line_start": 1090,
+      "source_line_end": 1121,
+      "source_line_start": 1111,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/formatters_system/013-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "5cfcdd18614ed9c804cb4800846a8e649f9a4cc487fe1859e23de4e19943c54d",
+      "sha256": "523aa660d9d06caeaf7e994c92ea748bb627026339780896257138f6acf462b0",
       "shard_id": "013",
-      "source_line_end": 1161,
-      "source_line_start": 1102,
+      "source_line_end": 1182,
+      "source_line_start": 1123,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1161,
+    "line_count": 1182,
     "path": "Plans/Formatters_System.md",
-    "sha256": "e31767b5f2c22b0359382a4389b3095f8f6f9a51a226c6cddf438b3299e3540a"
+    "sha256": "1a6f8cad4e269ed16142af0a5ab18ffc94b9179f6368b8b87b850dd331a658f7"
   }
 }

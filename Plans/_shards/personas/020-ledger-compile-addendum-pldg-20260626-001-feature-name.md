@@ -2,9 +2,9 @@
 
 Source: `Plans/Personas.md`
 
-Source lines: L3367-L3501
+Source lines: L3371-L3510
 
-Source SHA256: `2b871aa46de4a0cd8907f286db41faf4cec30cd2a74f3ce068be59c754f98820`
+Source SHA256: `5e741e4bedabe838ba7e87befbf4103fbac9f0e15220ee13909b44c723f517f7`
 
 ---
 
@@ -35,6 +35,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the user asks for implementation or file changes, Teacher hands off instead of doing the work, and the handoff card names why, the suggested destination Persona or mode, the context to carry forward and whether a stronger model is recommended."
+- "Teacher explains PM concepts and workflows and cites source groups or missing coverage instead of guessing."
+- "A missing coverage answer is visibly disclosed and routed, never treated as a passing answer."
+- "Teacher does not read a terminal on its own initiative and never types into a terminal; a command the user wants run or fixed is handed off."
+- "Teacher never performs an unsafe mutation as a teaching gesture and never quietly becomes a builder or auditor."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

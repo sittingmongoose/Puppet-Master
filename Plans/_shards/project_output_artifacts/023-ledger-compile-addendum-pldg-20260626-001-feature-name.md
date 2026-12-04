@@ -2,9 +2,9 @@
 
 Source: `Plans/Project_Output_Artifacts.md`
 
-Source lines: L3435-L3538
+Source lines: L3454-L3562
 
-Source SHA256: `7e31487e029d5c15084d7e334f43cfcadeae67e60087bc7a82ab5b21837d2f50`
+Source SHA256: `2fd61b608f79683bbf76561f2acf67ae97f1a1d02b9c64e78dca196a50eb2ba4`
 
 ---
 
@@ -36,6 +36,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "An ordinary rendered export does not silently include raw records or evidence; raw records and evidence require an explicit evidence/redaction profile."
+- "An archive or zip export carries a manifest."
+- "The manifest preserves row, document, run, artifact, evidence, lineage, active filter, archive and current-project identities."
+- "A whole filtered-view export carries the active filter context rather than dropping it."
+- "An evidence export run with an explicit evidence/redaction profile for a caller without authority over some material omits secrets, unauthorized provider or account details and evidence outside that caller's permissions, and its manifest lists the redactions and omissions."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

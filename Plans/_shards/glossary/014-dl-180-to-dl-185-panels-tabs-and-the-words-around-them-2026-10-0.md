@@ -2,9 +2,9 @@
 
 Source: `Plans/Glossary.md`
 
-Source lines: L2198-L2692
+Source lines: L2211-L2705
 
-Source SHA256: `42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2`
+Source SHA256: `41ba5a8511ae641cc2708ff38cc325f75382591bb7072f5e5dee9b4947947d01`
 
 ---
 

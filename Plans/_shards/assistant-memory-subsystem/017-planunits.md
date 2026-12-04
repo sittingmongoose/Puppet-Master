@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-memory-subsystem.md`
 
-Source lines: L556-L2597
+Source lines: L556-L2602
 
-Source SHA256: `fa4a357b9123028341d11f53dec186ea8b0e800f10752e1820e5201ab7ad0289`
+Source SHA256: `d34cf8b252646ee52895c4d7b300ea0eb9a895f2166b3567b4567830d4da937a`
 
 ---
 
@@ -394,6 +394,11 @@ acceptance_criteria:
   - MemoryGist remains the canonical record.
   - Required field groups from the source span are preserved.
   - Provenance and embedding/index versioning fields remain part of the contract.
+  - "A stored MemoryGist record retains its verification_state and half_life_days beside its claims[], summary, details, evidence_refs and its provenance and hash/index version fields."
+  - "MemoryGist exposes two visible levels, This project and Every project: This project binds the actual Project, and Every project holds explicitly personal reusable notes for the same user."
+  - "Availability selection stays explicit: no relabeling, no automatic promotion of private Project or app-thread content and no implied cross-Project sharing."
+  - "Before a save is broadened, secrets are screened and source restrictions preserved, and where safe separation cannot be established the broader save is refused."
+  - "A private app-thread note stays in its thread-only scope and does not enter Every project by migration."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

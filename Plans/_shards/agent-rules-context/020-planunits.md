@@ -2,9 +2,9 @@
 
 Source: `Plans/agent-rules-context.md`
 
-Source lines: L310-L2358
+Source lines: L310-L2392
 
-Source SHA256: `31e3f30ba930fb9b586555d32a554be37e37afc10f0b7f6a51d1deaf8db268b5`
+Source SHA256: `57e13706bdbbb9612e09853e8c64b983168d5dcd90798e08e5c21572ef78cde2`
 
 ---
 
@@ -185,6 +185,9 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For the same invocation, the provider, tool policy and agent loop consume the output of the same rules pipeline."
+- "For a run with readable application and Project rules, run.started records rules_application_sha256 and rules_project_sha256."
+- "Repeating successful rules assembly with the same request, work Computer, scope, settings, scoped instruction files and original source revisions yields the same injected rules block."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -479,6 +482,10 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Application rules are always included first, and Project rules are included only when a project context exists."
+- "Application rules win over Project rules on conflict, so the Settings value resolver's narrower-wins policy cannot make Project instructions override the application block."
+- "Node, work-package or attempt-specific context is not another rules layer, because it belongs to the Work Bundle and the Memory Bundle."
+- "A conversion performs a fresh rules assembly, so the previous Project's rules and inapplicable sidecar context are absent from the converted run's rules block."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -898,6 +905,10 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Durable rules stay user-editable source text while each agent invocation assembles Application rules, Project rules and the scoped AGENTS.md in that order."
+- "The rules pipeline emits rules content only, so it injects no attempt journal, parent summary or assistant-only memory."
+- "A helper reading the current Project's notes or the same user's personal Every project notes does so read-only under current actor, source and phase permissions."
+- "The rules pipeline does not infer cache behavior from rule text or from model-id heuristics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1126,6 +1137,8 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Attempt Journal stays ephemeral and per node attempt, named attempt_journal.md or a structured equivalent, and stored in PM sidecar state for the node scope."
+- "Only the most recent journal for the same node lineage is injected into the next attempt when the journal is enabled."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1225,6 +1238,8 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Promotion is controlled and optional: a learning moves into the nearest AGENTS.md only when it is non-obvious, stable and scope-relevant."
+- "A learning that is not stable or not scope-relevant stays out of that AGENTS.md, so promotion does not grow the file with it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1284,6 +1299,11 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each agent run gets an explicit Instruction Bundle, Work Bundle and Memory Bundle built for it."
+- "The Instruction Bundle includes the top-level and scoped AGENTS.md with closest-scope precedence and deterministic deduplication."
+- "The Work Bundle holds only the current node or attempt objective, acceptance criteria, inputs, allowed tools and explicit constraints."
+- "The Memory Bundle injects a bounded Attempt Journal or Parent Summary only when enabled and keeps Assistant-only memory out of unrelated runs."
+- "A helper may read the current Project's notes and the same user's personal Every project notes read-only under current actor, source and phase permissions, and it gets no other-Project or private app-thread notes, a restriction its summaries and handoffs inherit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1347,6 +1367,9 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A coordinating run or package sees coordinating objectives and summaries, while node execution sees the current node objective, the scoped instruction chain and node-relevant memory only."
+- "A delegated child attempt inherits the same Instruction Bundle ordering plus child-specific Work and Memory Bundles."
+- "Verification and review attempts use the same assembly semantics without reintroducing deprecated execution-hierarchy vocabulary."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1402,6 +1425,8 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A coordinating run or work-package coordinator sees application and project rules plus the scoped instruction chain, the run and work-package objectives and acceptance criteria, and bounded coordination or package summaries."
+- "That coordinator does not see every child attempt journal or unrelated node-attempt journals by default."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1458,6 +1483,9 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Node execution sees the top-level plus applicable scoped instruction chain, the node objectives and acceptance criteria, and node-relevant memory only."
+- "Attempt execution sees the same applicable instruction chain, this attempt's exact objective plus acceptance criteria, and the latest attempt journal and parent summary when enabled."
+- "Attempt execution excludes unrelated branches, long histories and the parent's full reasoning by default."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1758,6 +1786,8 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Whenever a deterministic truncation occurs, the run metadata records that truncation for the run."
+- "The same truncation is surfaced in the UI, so the operator sees that the run's instructions were cut."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1806,6 +1836,10 @@ acceptance_criteria:
 - Plans/agent-rules-context.md remains the owner for application/project rules context while referenced owners retain their
   own contracts.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The scoped toggle decides whether the scoped AGENTS.md is included or excluded for the run."
+- "With the attempt journal enabled, attempt N+1 includes only the most recent same-lineage attempt_journal."
+- "The Parent Summary toggle governs its injection and the summary obeys the 10-line cap."
+- "Promotion requires replacement or condense when the AGENTS.md budget would otherwise be exceeded."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

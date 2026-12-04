@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L895-L1248
+Source lines: L911-L1273
 
-Source SHA256: `9e42d64bd2129fb5836881dc825b064e485baa1901881aab96d019a454c3cbc0`
+Source SHA256: `ed6ee2b0fe35d82c83dfdb8506c57834e2dfd2586000efcee9cdcf44e60e954e`
 
 ---
 
@@ -38,6 +38,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The History MVP test run reports a case for the current-project lock, a case for the approved-only default, and a case that expands All history."
+- "Include archived is a further step in the History test case, not part of the default view the tester lands on."
+- "With a stale projection the History test case shows the read-only warning and keeps authority-sensitive actions blocked, and a completed rebuild is not treated as clearing the currentness or authority check."
+- "An export of selected rows in the History test case carries the manifests and the evidence/redaction profile, and the exported versions keep their sources unchanged."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -120,6 +124,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "With automatic bridging enabled, an authorized image and an eligible, available bridge route, a non-vision model triggers the bridge and a route with reliable native image input skips automatic bridging. After a bridge failure the non-vision model supplies no guessed image contents."
+- "In a successful, authorized bridge case with an accessible current-turn image attachment and a recent OS screenshot, the bridge uses the attachment and the non-vision model receives its source reference with the derived result. With no higher-priority source and two recent OS screenshots lacking clear recency evidence, the bridge does not silently choose between them and uses only the user-selected screenshot."
+- "The suite exercises Reject, Accept and explicit Always accept for local image disclosure to a separate provider. With the same scope and all other checks passing, a repeat uses the remembered grant without prompting, and after revocation of the only grant the next matching request sends no image until disclosure is authorized again."
+- "After a change to the source image, question or bridge model, any reused description shows its freshness. A rerun that creates a new version leaves the old description intact."
+- "For every defined degraded reason the test gets a structured unavailable result carrying that reason. A redaction-blocked image without policy override or a FileSafe-denied Project image sends no image bytes and stays unavailable."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

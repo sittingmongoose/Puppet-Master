@@ -318,6 +318,11 @@ acceptance_criteria:
 - WS-004 remains addressable as a fine-grained Widget System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A widget config change alters presentation, local filtering and layout only, not the data scope the page owns."
+- "Widget-level filters inherit page, project and focused-run context, while /tab filters, page/tab filters and widget presentation config stay separate layers."
+- "An admitted application page carries scope_kind=application, project_id=null and its actual Computer, thread and source refs."
+- "A Project-required source shows its actual unavailable reason instead of empty or unrelated data."
+- "A page, tab or widget filter carries no implicit Project scope and no independent work scope of its own."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -492,6 +497,9 @@ acceptance_criteria:
 - WS-007 remains addressable as a fine-grained Widget System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "historical-run rendering follows the active /page route context and focused_run_id."
+- "Moving between live and historical moves needs no per-widget manual retargeting."
+- "Individual widgets use the shared projection-trust /freshness semantics and invent no local stale-state categories."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -829,6 +837,9 @@ acceptance_criteria:
 - WS-012 remains addressable as a fine-grained Widget System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Progress renders the state labels queued, running, attention_required, blocked, recovering, degraded and complete."
+- "blocked and escalated never auto-quiet on the Progress widget."
+- "Progress keeps the transferred action labels, alert taxonomy and event taxonomy unchanged from the surface they were transferred from."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -972,6 +983,10 @@ acceptance_criteria:
 - WS-014 remains addressable as a fine-grained Widget System PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Ordinary preferences resolve through the single SSYS-059/DR-084 resolver at its Everywhere, Computer or Device, Project and existing owner levels."
+- "App / Global is normalized compatibility wording and does not act as an alternative hierarchy."
+- "Seam, Package, Node and Actor / Role stay their declared execution-owner inputs rather than preference levels."
+- "Runtime only stays computed truth and is not user configuration."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

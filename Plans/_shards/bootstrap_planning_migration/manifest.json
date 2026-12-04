@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-03T10:30:27Z",
+  "generated_at_utc": "2026-12-04T15:21:27Z",
   "index_path": "Plans/_shards/bootstrap_planning_migration/00-index.md",
-  "index_sha256": "0866868567ebaef1eb7a4ea9e5bc381c0d4484127356172605174c4aa620c904",
+  "index_sha256": "c6238ba2c9edefff0787cfe27a0072bb1d61bb4cf2f958a0ea9feb3d3784c9b3",
   "manifest_path": "Plans/_shards/bootstrap_planning_migration/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/bootstrap_planning_migration/001-preamble.md",
-      "sha256": "fba2b1bf64996772ffba128967a04e77bc2c79e651fc2253f9ea20aa54443fc2",
+      "sha256": "d91b8370e826e3ee03b930790848b269c6bb4e491fe1031a93a2b0eabeb702c4",
       "shard_id": "001",
       "source_line_end": 3,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/bootstrap_planning_migration/002-0.-scope.md",
-      "sha256": "2367505d19c02b9b9277705e86cc4bca5c74eca7d8d5e18e311b94591712c182",
+      "sha256": "544d22d00f684c39953eb4d80302e65c0890d3eaa924919cf46a996e1606eaa2",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 5,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Migration Principles",
       "path": "Plans/_shards/bootstrap_planning_migration/003-1.-migration-principles.md",
-      "sha256": "275c1a0a37741a5cae4ebfc569662e60d0475240370a09312c6fd9174cb7a25a",
+      "sha256": "936ffa3fb47b0b4e854b4e789bed4b0ff2c984dd48648491152b79987b15522e",
       "shard_id": "003",
       "source_line_end": 19,
       "source_line_start": 11,
@@ -35,7 +35,7 @@
     {
       "heading": "2. PlanUnits",
       "path": "Plans/_shards/bootstrap_planning_migration/004-2.-planunits.md",
-      "sha256": "41b90c6fe806b9acbe933322a1bc38a5ae9f76d47b29385558921f8f8548c6ac",
+      "sha256": "8f30c3b606a0c1c7fadbd14e2fd0e4b97cefd7f3b0ddd328cfdd5bfe6f525354",
       "shard_id": "004",
       "source_line_end": 303,
       "source_line_start": 21,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Compilation Coverage",
       "path": "Plans/_shards/bootstrap_planning_migration/005-3.-compilation-coverage.md",
-      "sha256": "dcc241b543127cf6829e65a6c0dc79a614f97f7e61b6fa20aee3ae55e91c83cf",
+      "sha256": "6664e8060846bbe933f859efa91910535003d49905a6b2bdf542b9226e35ea88",
       "shard_id": "005",
       "source_line_end": 321,
       "source_line_start": 305,
@@ -53,43 +53,43 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/bootstrap_planning_migration/006-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "a1edcb5d5e49849f03a7146f5c8c11e890fe86f580f7b3b8b573eadc3172163b",
+      "sha256": "94d5ad169a03233ace88579bf154ba297241157dc824cd201ca4598552e9897d",
       "shard_id": "006",
-      "source_line_end": 404,
+      "source_line_end": 409,
       "source_line_start": 324,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/bootstrap_planning_migration/007-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "00d2509c208808f423dfb1d79bd68bb80b7c3b4f923ecb07a3d4dd651d34beb5",
+      "sha256": "7f0cff1bc5efc74b8cb68b63fc189d1ad0df7a299baacb146a6009b7e7ef634d",
       "shard_id": "007",
-      "source_line_end": 412,
-      "source_line_start": 406,
+      "source_line_end": 417,
+      "source_line_start": 411,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Repair Notes (2026-07-08)",
       "path": "Plans/_shards/bootstrap_planning_migration/008-fable-remaining-action-plan-repair-notes-2026-07-08.md",
-      "sha256": "73a8af23803176e13fee1148bbf1f68bd13763e10b47ef301839d251bcb9c18b",
+      "sha256": "d238bfc8bbc742b6274882c30cda2f5707c78549d92a89b6d020ecc019369f70",
       "shard_id": "008",
-      "source_line_end": 419,
-      "source_line_start": 413,
+      "source_line_end": 424,
+      "source_line_start": 418,
       "split_rule": "heading-##"
     },
     {
       "heading": "Plan-Layer Seal Profile And Landing Gates Addendum - 2026-09-17",
       "path": "Plans/_shards/bootstrap_planning_migration/009-plan-layer-seal-profile-and-landing-gates-addendum-2026-09-17.md",
-      "sha256": "e05bbda5a7858f92da23e70e8b251a8d95f4c7741f8462bd102c2161107b7330",
+      "sha256": "7134fe7fff01caa5ea8ddddd8b74bd51ad8e7bdc625d60ba2a7a3afe52e37a8a",
       "shard_id": "009",
-      "source_line_end": 620,
-      "source_line_start": 421,
+      "source_line_end": 625,
+      "source_line_start": 426,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 620,
+    "line_count": 625,
     "path": "Plans/Bootstrap_Planning_Migration.md",
-    "sha256": "392c85a2765779c3a0b6101ba06dfb3ddbc820d241407aefbece399c4b10752c"
+    "sha256": "6859b9f0aa3ff20274bc9a6c181ebef18f9cd7b1fb8d200636fda1c37dedf1e1"
   }
 }

@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3747-L23173
+Source lines: L3747-L23177
 
-Source SHA256: `b7df73814d68ddd43ac6e52462eb18dbfcdc6871fb1e68490e683743595384e9`
+Source SHA256: `90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc`
 
 ---
 
@@ -3443,6 +3443,10 @@ unblocks: [ACD-072, ACD-073, ACD-074, ACD-075, ACD-076, ACD-077, ACD-078, ACD-08
 acceptance_criteria:
   - Thread-management spans remain covered without turning the empty section heading into a separate behavior.
   - Subsequent thread-management PlanUnits carry the concrete requirements.
+  - "A No project chat (an app thread) moves through the same creating, active, suspended, archived and deleted thread lifecycle as a Project-bound chat."
+  - "A No project chat is never auto-archived, and its place and Computer freeze after the first user message, so a later message does not silently rebind it."
+  - "A persisted transcript keeps its canonical `message_type`, so restore, export and search read the stored type and do not infer it from the rendering."
+  - "Converting a No project chat into a Project keeps `thread_id` and hands the destination lineage and retention rules to ACD-510 and ACD-511."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate

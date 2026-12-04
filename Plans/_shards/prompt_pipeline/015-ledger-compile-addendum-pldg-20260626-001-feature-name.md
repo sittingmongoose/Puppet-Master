@@ -2,9 +2,9 @@
 
 Source: `Plans/Prompt_Pipeline.md`
 
-Source lines: L3604-L3970
+Source lines: L3690-L4060
 
-Source SHA256: `a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13`
+Source SHA256: `92fc312bed0b21c1ef29c28ab07bc387dd0356cb1f746a7183b6ab8c34c83eef`
 
 ---
 
@@ -41,6 +41,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the current turn carries an explicit attachment, the vision bridge takes it before a FileSafe-allowed project file, a clipboard image or a recent OS screenshot."
+- "The vision route returns description or answer, uncertainty, notable text or OCR where available, limitations, and safety or redaction notes, and the non-vision model receives that derived result with source refs rather than raw image bytes."
+- "A project-file image is resolved only through FileSafe and artifact access policy, so a file that policy denies does not reach the vision route."
+- "When bridge execution is denied, unavailable, inconclusive or fails validation, PM returns a structured unavailable result, and when PM can provide a concrete reason code and next action those are included while the non-vision model never guesses image contents."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

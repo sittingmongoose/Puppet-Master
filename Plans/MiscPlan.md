@@ -1400,6 +1400,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A cleanup action, a retained artifact, evidence and a manual Clean workspace activity each appear as a first-class artifact or event in the unified event model."
+- "redb carries the retention policy, the retention metadata and the rollups."
+- "Cleanup boundaries align to the patch, apply, verify and rollback pipeline rather than to UI-only affordances."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1634,6 +1637,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Cleanup does not remove a state file, .gitignore, a config or discovery path, a sensitive credential path or the headless GUI evidence path."
+- "The .puppet-master tree survives a cleanup apart from explicitly allowed pruning, and agent-output is cleared only when policy allows it."
+- "A cleanup caller uses the shared allowlist and does not hardcode a divergent one."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1777,6 +1783,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Cleanup runs only in the path the agent actually used: the selected main repo, worktree, lane or attempt workspace."
+- "Cleanup does not clean the main working tree for artifacts owned by another lane, attempt or worktree."
+- "An app conversation cleans only its one explicitly admitted chat or granted directory on the named Computer through M-084, and home, broad mounts, path escapes and other owners' artifacts remain refused."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1833,6 +1842,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Ignored-file cleanup runs only when clean_ignored is configured."
+- "A default configuration is conservative and does not delete aggressively without configuration."
+- "The operator controls untracked, clean_ignored, clear_agent_output, remove_build_artifacts and skip_prepare_for_conversation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1958,6 +1970,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A git operation respects .gitignore and introduces no git add -f for a path that could be a secret."
+- "A token, a key or a credential file's contents never appear in a log, a commit, captured evidence or GitHub content."
+- "A staged file that matches a sensitive pattern is guarded where that guard is enabled."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2031,6 +2046,10 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "run_git_clean_with_excludes is the only git-clean helper, and cleanup_after_execution does not call it."
+- "When shared git binary resolution returns no executable, the helper fails with git_executable_unavailable and removes nothing further."
+- "When the git clean process cannot start or exits non-zero, the helper fails with git_clean_failed carrying the launch error, or the exit status and a redacted stderr excerpt."
+- "With clean_untracked false the helper returns Ok(()) without running git."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2095,6 +2114,10 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "prepare_working_directory skips rather than fails a non-repo or git-unavailable case."
+- "Broad untracked cleanup runs before execution and not after it."
+- "prepare_working_directory does not run git checkout -- . or git restore . unless a future config flag is added and documented."
+- "prepare_working_directory may clear agent-output during prepare."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2158,6 +2181,10 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "cleanup_after_execution does not run a broad untracked cleanup after execution."
+- "cleanup_after_execution terminates the process when it is still running, then removes the runner temp files."
+- "A known build-artifact directory is removed only when remove_build_artifacts is configured."
+- "cleanup_after_execution removes no current-run untracked source or docs before the commit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2218,6 +2245,10 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For an admitted execution in an eligible Project workspace with prepare and cleanup enabled, each of the Orchestrator, research and start-chain paths uses run_with_cleanup. The wrapper calls prepare before runner.execute and cleanup after execution."
+- "PlatformRunner exposes execute as its only execution method. Call sites leave prepare_working_directory and cleanup_after_execution to the wrapper."
+- "With broad untracked cleanup enabled for an eligible workspace, the wrapper runs it before runner.execute. Its post-execution cleanup does not remove current-run output through broad untracked cleanup."
+- "The wrapper receives CleanupConfig through the execution context. With no exact admitted intended workspace directory, it skips workspace cleanup."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2289,6 +2320,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Agent-output contents are cleared only in prepare_working_directory, never in cleanup_after_execution before the commit."
+- "Clearing the contents removes the files and leaves the agent-output directory itself in place."
+- "The agent-output path is DRY data, and STATE_FILES.md plus AGENTS.md document the behaviour."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2354,6 +2388,9 @@ acceptance_criteria:
 - This behavior is addressable through this fine-grained MiscPlan PlanUnit instead of broad M-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Evidence retention is configurable by days or by runs."
+- "Evidence pruning is scheduled or manual and stays outside the hot cleanup_after_execution path."
+- "Evidence for the current run or for a recent run still in progress is not deleted when feasible."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

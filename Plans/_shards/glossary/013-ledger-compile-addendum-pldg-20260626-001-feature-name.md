@@ -2,9 +2,9 @@
 
 Source: `Plans/Glossary.md`
 
-Source lines: L1713-L2196
+Source lines: L1722-L2209
 
-Source SHA256: `42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2`
+Source SHA256: `41ba5a8511ae641cc2708ff38cc325f75382591bb7072f5e5dee9b4947947d01`
 
 ---
 
@@ -36,6 +36,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The Teach Help pack covers Teach, Teacher, taught memory, memory scope, user-locked record, Sources used / PM context, guided GUI step, safe guided action, mutation confirmation, Teach model default/setting, Teacher handoff, missing PM coverage, Help icon and summon phrases."
+- "When Teacher lacks a current help entry for the surface, it discloses the missing coverage. Ordinary task evidence may be cited, while saved-note inclusion produces no memory-use citation or receipt."
+- "Teach does not store a captured standing instruction before confirmation. A later Teach run leaves a retained user-locked correction intact without explicit user action."
+- "In a Teach interaction with no approval for an external or cross-Project read, Teacher does not read that source."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

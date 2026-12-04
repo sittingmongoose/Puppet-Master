@@ -2,9 +2,9 @@
 
 Source: `Plans/GitHub_Integration.md`
 
-Source lines: L235-L1799
+Source lines: L235-L1864
 
-Source SHA256: `791fb1072e638ea7c2aa3e86258f5a3ac4a27cc667d8cb63f80f507acd844554`
+Source SHA256: `67ae984b91efb6c688416e32676d5fe1478d0815746ad5bb1da0ed1a4bc910cf`
 
 ---
 
@@ -28,6 +28,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "github_api and copilot_github tokens and their state are never cross-consumed, so a token taken from one realm is not used in the other."
+- "No secret for the account is held in seglog, redb, Tantivy or the logs, the secrets live only in the OS credential store, and the account identity stays stable."
+- "The document does not redefine schemas or contracts owned by SSOT sources such as GitHub API auth, Contracts, storage or the UI command catalogs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -189,6 +192,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a Project compare opened from unstaged changes, the pivot records compare_origin as changes.unstaged and binds the verified repo_id, the Project’s project_id and the worktree_id."
+- "On an admitted application compare pivot that reads GitHub data, the top-level project_id is absent and verified_account_id identifies the account independently verified for the actual Server and host."
+- "When a saved origin is no longer current but its exact operands remain reviewable from immutable commits or verified snapshots, historical review is read-only. If the operands cannot be recovered, the pivot is blocked, and neither case permits mutation."
+- "With concurrent lanes bound to different repositories or worktrees, each compare pivot uses its own recorded repo/worktree/run binding even if the other lane’s branch is now focused."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -296,6 +303,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Search result routing never switches the focused run context silently, and focused_run_id stays on the run the user focused."
+- "A safe-point retry opens an explicit restore/retry confirmation carrying the repo, worktree, branch, baseline/head, safe_point_id, affected files, owner run/node/attempt and the follow-up action."
+- "Declining the safe-point retry leaves the blocked episode unchanged."
+- "Run-aware compare-origin forwarding keeps the compare_origin identity and refs when it moves into a review, conflict or safe-point context."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -452,6 +463,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With no known-good run on the same workflow and branch, the replay view says so and offers same-branch history or manual compare selection instead of showing a baseline."
+- "A rerun keeps its original commit and ref semantics, so the replay view never states that a rerun tests the latest branch head unless a new dispatch occurs."
+- "A replay comparison records the known-good run id, the cached comparison target id, the comparison window length and the run-history comparison command, and runs through cmd.github.actions.compare_last_success."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -506,6 +520,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An environment approval that is waiting shows on Current Branch as a wait/blocked state with its recovery CTA, not as a failure."
+- "Actions readiness on Current Branch distinguishes the requested admin or runtime action from the effective scopes, and shows read-only inventory with browser handoff when admin scope is missing."
+- "Live GitHub Actions Settings stays the source of truth for hosted admin state, so a generated workflow or template default never overrides a repository secret, variable, environment, permission or runner setting."
+- "Current Branch lists this branch's runs first under a Current branch head naming the branch and its worktree, then the other branches' runs in their own shelf below, and a background run never takes focus."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -556,6 +574,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A stale readiness snapshot does not authorize a rerun, a dispatch or a dependent Orchestrator step."
+- "Readiness refreshes on project, branch/worktree, workflow-file, panel, dispatch-form and admin CRUD events, so it is neither timer-only nor manual-only."
+- "Dispatchability is validated without persisting secrets, and a secret value created earlier is neither stored nor value-inspected afterwards."
+- "Capability disclosure reports the caller's scope as effective capability state rather than as hidden controls, so a caller who can view runs but cannot dispatch sees dispatch unavailable and a caller who can dispatch but cannot manage secrets sees secret management unavailable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -710,6 +732,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A strategy-tier change resets repro_attempts_per_strategy_tier only and leaves the wall-clock and no-new-evidence budgets untouched."
+- "The failure triage view of a failed run names the failing job/step, the logs, the changed files, the likely next action, the log access or fallback state and the stored refs."
+- "Log excerpts are not canonical product state, so a stored excerpt does not stand in for the run's state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -763,6 +788,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before the user accepts an edit, event storage holds validation and completion metadata only, not canonical workflow contents."
+- "Workflow authoring assistance is a GitHub Actions Settings/workflow-editor capability with its own language service, not a generic YAML textarea."
+- "Preview/apply applies an edit only after the user accepts it, and stores metadata only before that point."
+- "Language-service validation, completion and docs serve the editor, with remote-repo disclosure and proxy mediation around remote repositories."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -812,6 +841,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An Actions readiness block reports a canonical actions_* reason detail layered onto the shared blocked metadata, so the detail and the shared metadata appear together."
+- "Auth expiration maps to the shared failure class rather than to an Actions-only class."
+- "attention_required stays distinct from blocked, so an episode in attention_required is not reported as blocked."
+- "The view exposes the ordered allowed actions from allowed_action_ids together with the active repo/branch context of the blocked episode."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -872,6 +905,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A protected-branch or force-push blocker reports its policy-specific reason rather than a generic branch-rule mismatch."
+- "An actor bypass blocker is reported under its own policy-specific reason, separate from the required status check, signed commit and tag reasons."
+- "A receipt records separately whether a create-branch fallback or a PR/hosted-flow handoff was offered and whether the attempted mutation was left blocked or transformed, so an offered fallback can appear with the mutation still blocked."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -923,6 +959,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Ending an Orchestrator run with a worktree still needed by a safe point keeps its ownership claim. Release requires durable result custody and integration disposition and clearance of all remaining worktree holds."
+- "After restart, a worktree whose owner cannot be reconciled shows unknown ownership and stays locked against an implicit release."
+- "Before a strong Source Control action executes, its confirmation identifies its scope and consequences."
+- "On a GitHub binding, Source Control can mirror a deep link to rerun, cancel, pin or workflow administration. The hosted controls belong to GitHub Actions."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1027,6 +1067,11 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A hosted repo, remote or workflow in archived, deleted or historical-only state disables mutation deterministically, so dispatch and admin mutation are not available in that state."
+- "A deleted workflow definition never binds to a different current workflow that happens to share the filename."
+- "A receipt keeps the immutable identifiers and refs of the repo, remote or workflow it describes."
+- "A deep link reopens through the latest validated ref when that ref is safe, and when it is unsafe the link shows the historical target with a relink CTA instead of opening an unvalidated live target."
+- "Capability limitations appear as the effective capability state rather than as hidden controls."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1133,6 +1178,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Hosted dispatch, rerun, cancel and admin mutation respect the Tools listener and the OAuth/listener failure semantics before they execute."
+- "A hosted mutation respects the FileSafe path checks, the storage logical-root selection, the startup lock and the read-only degraded state before execution."
+- "GitHub Integration invents no usage rounding of its own: usage and cost display follow the rules owned by FinalGUISpec."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1235,6 +1283,8 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Review is exposed only for a complete graph_patch_request in the requested or validated patch state. Apply requires a validated graph_patch_result matching that request by request_id and graph_patch_id, with the request’s affected_generation_id still current."
+- "Omitting the patch point, concern_refs, structural_change_summary, affected_generation_id or requester_identity leaves the graph patch request incomplete for review. The concern_refs array itself may be empty."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1283,6 +1333,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Approval and observation consumers preserve approval_scope, approval_id, the PR review ID, execution_unit_id, the HITL/tier-boundary inputs, the blocked runtime overlays and the wait/timeout timestamps."
+- "A scheduled workflow stays stale or unknown until a concrete hosted observation exists for it."
+- "Absence of a fresh Actions observation does not by itself mark the workflow skipped or failed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1335,6 +1388,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "No GitHub consumer flow bypasses the FileSafe, permission, credential, redaction or projection-trust gates merely because the action starts from a GitHub surface."
+- "A path received from a remote file-change notification, a dirty-staging write, a file watcher event or gitmodules parsing is canonicalized and validated against the exact admitted Project/cache root, or for an admitted application read the explicitly granted source-context root, with normalized traversal and symlink checks before filesystem use, and an app read grant does not authorize a Project write."
+- "An SSH remote operation keeps the 30s keepalive and allows one bounded auto-retry, then requires explicit Reconnect before more remote execution or mutation."
+- "Remote search stays transport-only in GitHub Integration: it consumes the storage-owned staging, verification and re-anchor rules and defines no local remote-search layout, dirty-layer clearing or search-snapshot authority."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1390,6 +1447,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Remote Git and non-Git search acceleration is remote-admin and user-visible transport, and it is not a fallback path for local search."
+- "No-silent-local-fallback remains mandatory: a remote search that cannot proceed surfaces that state instead of quietly running against a local mirror."
+- "GitHub Integration owns the remote cache and admin disclosure and consumes the storage-owned staging, verification, re-anchor and remote-admin contracts rather than defining its own."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1436,6 +1496,8 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Remote tool and provider execution establishes the GitHub remote context, the remote SSH/reconnect budget, the path guard and the storage verification anchors before it mutates anything."
+- "A remote execution that reports search or cache state does so only after those same anchors are established."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1483,6 +1545,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad GI-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Cross-org access triggers a runtime identity capability check rather than a silent re-auth."
+- "An API call carries effective_account_id taken from the GitHub_AuthContext the integration consumes."
+- "Provider and model selection follows the scoped settings tied to the active Persona and execution_unit_type, not the repository or organization."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

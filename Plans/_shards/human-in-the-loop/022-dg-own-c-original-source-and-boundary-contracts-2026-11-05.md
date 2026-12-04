@@ -2,9 +2,9 @@
 
 Source: `Plans/human-in-the-loop.md`
 
-Source lines: L2875-L2928
+Source lines: L2997-L3050
 
-Source SHA256: `522bf403c75904de91b266bd57ddef5037233ac9407a0a47d076155c756c5686`
+Source SHA256: `a1329b81806d52198b80747fe5bcd835633fed45eec69d942b63727726bbcfcb`
 
 ---
 

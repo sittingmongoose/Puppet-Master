@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-03T10:30:27Z",
+  "generated_at_utc": "2026-12-04T15:21:27Z",
   "index_path": "Plans/_shards/human-in-the-loop/00-index.md",
-  "index_sha256": "bccf09fd388e603f696256135e72f804846b78a3388c216500911586fe5bed46",
+  "index_sha256": "2ab364b2a7c472548b4662553712298ea663cd92762b2e1ae896c0feb26e54b9",
   "manifest_path": "Plans/_shards/human-in-the-loop/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/human-in-the-loop/001-preamble.md",
-      "sha256": "357075dae2e740f1758d4f0f69462e60594969634643c94b969c85259c3cb69c",
+      "sha256": "5b6cdfe5559686dbffc38eb57592d74de290b207340852e611ee64d08302f7c9",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/human-in-the-loop/002-canonical-owner-section-requirements.md",
-      "sha256": "4f579b792aa0525bd3f79d5a67317a1b302b8178acb8269ddad9afd95029e8ee",
+      "sha256": "52349b3296b3048819f11adce8a4a150fe1d71a8d8136527879ccc50ff8e8cf5",
       "shard_id": "002",
       "source_line_end": 17,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "Plan Document Status",
       "path": "Plans/_shards/human-in-the-loop/003-plan-document-status.md",
-      "sha256": "95996273e54ae29e40b7908c16af90d9164a097172093ae802a7fb85076360ed",
+      "sha256": "5138761ebfd6d66c34ff06433a065928f5bc67b7a144116c16a2a0a24c3fe44a",
       "shard_id": "003",
       "source_line_end": 26,
       "source_line_start": 20,
@@ -35,7 +35,7 @@
     {
       "heading": "Rewrite alignment (2026-02-21)",
       "path": "Plans/_shards/human-in-the-loop/004-rewrite-alignment-2026-02-21.md",
-      "sha256": "8fda5cf26e426e5dbd9d12198cb5ca2d2ec30cfb85a1e3cfeee858087ea21143",
+      "sha256": "02b9be7b591e55015ffbd6944210978b82412e94efb3183ca03f743c85effcc4",
       "shard_id": "004",
       "source_line_end": 125,
       "source_line_start": 28,
@@ -44,7 +44,7 @@
     {
       "heading": "Executive Summary",
       "path": "Plans/_shards/human-in-the-loop/005-executive-summary.md",
-      "sha256": "9076faea92a136234d51973605eaf6cd8b8b182a67f8e757ebb680fab18479c7",
+      "sha256": "d78c9bfe7e3d3d61ffa431f8190d3b2955ab7aa5ffd17bb3d0a1a68854d1fa93",
       "shard_id": "005",
       "source_line_end": 134,
       "source_line_start": 127,
@@ -53,7 +53,7 @@
     {
       "heading": "Relationship to Other Plans",
       "path": "Plans/_shards/human-in-the-loop/006-relationship-to-other-plans.md",
-      "sha256": "c6876cb4cbc3252d8519ca1bcb310baa8243b53c05d0b372d1f6d1abac259357",
+      "sha256": "b00cc078e1af1eaec4b3f3b61dc8f8080bff313af1e17fb924c818f0aaf87eab",
       "shard_id": "006",
       "source_line_end": 143,
       "source_line_start": 136,
@@ -62,7 +62,7 @@
     {
       "heading": "Derived Grouping Boundaries (DRY)",
       "path": "Plans/_shards/human-in-the-loop/007-derived-grouping-boundaries-dry.md",
-      "sha256": "3552c42d2e9fb43f5fa520b8f2e2a9d9dc2d6aa598b001360d24ff9eee98e234",
+      "sha256": "4ae8390fc2b222aa62f0058b09a91aca476d061042820c42e583c16796d66495",
       "shard_id": "007",
       "source_line_end": 155,
       "source_line_start": 145,
@@ -71,7 +71,7 @@
     {
       "heading": "Package and Seam Completion Gates",
       "path": "Plans/_shards/human-in-the-loop/008-package-and-seam-completion-gates.md",
-      "sha256": "c3f6588013571c1eab42212c50d2f526b9e5e99322aca42903b75ee061a1921b",
+      "sha256": "0d86c71c85df488b450920fbc9a92751cc99e1d79bfa23964d6bb50bfe377a6a",
       "shard_id": "008",
       "source_line_end": 167,
       "source_line_start": 157,
@@ -80,7 +80,7 @@
     {
       "heading": "Settings Model",
       "path": "Plans/_shards/human-in-the-loop/009-settings-model.md",
-      "sha256": "b5fc7039367ca74e0b5b22b87aaea595f045f5042874c899c2074d8aaa0eedb8",
+      "sha256": "9135d4a451900e76c4930cc833c11c452d5c8364df0ed0c0bc1a26e8231dc06f",
       "shard_id": "009",
       "source_line_end": 254,
       "source_line_start": 168,
@@ -89,7 +89,7 @@
     {
       "heading": "DRY Summary",
       "path": "Plans/_shards/human-in-the-loop/010-dry-summary.md",
-      "sha256": "f6790b3c5a4460ea0b9b4e303981c61361b20a8848d65e247141daab4fc5df0c",
+      "sha256": "f9ac5217e2d474e9d8edf925286ca50f0c496046ac9b9cb13f7bc5a438d757f3",
       "shard_id": "010",
       "source_line_end": 260,
       "source_line_start": 256,
@@ -98,7 +98,7 @@
     {
       "heading": "Implementation Hooks (Planning Only)",
       "path": "Plans/_shards/human-in-the-loop/011-implementation-hooks-planning-only.md",
-      "sha256": "50a14f1957851f7b95c708ee3fe09f57b2fb0540abb8ac26353477ce854df100",
+      "sha256": "77d767238c2d9019e9ec089fc044c6a159aca040320e0c29747a89ed064bd98b",
       "shard_id": "011",
       "source_line_end": 294,
       "source_line_start": 262,
@@ -107,7 +107,7 @@
     {
       "heading": "HITL Retry and Safe-Point Clarification Addendum (2026-03-08)",
       "path": "Plans/_shards/human-in-the-loop/012-hitl-retry-and-safe-point-clarification-addendum-2026-03-08.md",
-      "sha256": "283ae90c1e678a22bd6702e48693364495581ccb42206e023cf1efd6dcc80789",
+      "sha256": "069e40f5d12d0727214168e087eb8ccf5a0333a37e076b4e6e606bfe508317c4",
       "shard_id": "012",
       "source_line_end": 343,
       "source_line_start": 296,
@@ -116,7 +116,7 @@
     {
       "heading": "Canonical HITL Recovery Action Alignment Addendum (2026-03-09)",
       "path": "Plans/_shards/human-in-the-loop/013-canonical-hitl-recovery-action-alignment-addendum-2026-03-09.md",
-      "sha256": "6c7252b7d7d9d41a3c491a76e9b349ad77020d7abc14ae58dde28fdd1478b647",
+      "sha256": "b1c73fa5586c93ffd6c3af3a5656bbe2433b1fcc40bc68e33facef603e1f6bb1",
       "shard_id": "013",
       "source_line_end": 399,
       "source_line_start": 344,
@@ -125,7 +125,7 @@
     {
       "heading": "Shared approval-ladder alignment (2026-04-04)",
       "path": "Plans/_shards/human-in-the-loop/014-shared-approval-ladder-alignment-2026-04-04.md",
-      "sha256": "65f584e2f782c8245e12e5e447f566216250ea137a88e7dcf93ffb28f2b0f5bf",
+      "sha256": "7dafad05b512c1eaff1468832598010528fbc2978c81afc7851893cbeeed56ee",
       "shard_id": "014",
       "source_line_end": 413,
       "source_line_start": 401,
@@ -134,7 +134,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/human-in-the-loop/015-owner-consumer-map.md",
-      "sha256": "721559e4e50a3fb366802ffdb924a5b86bd9257ea897672f7d5d6e48066daa67",
+      "sha256": "b60e3be80d3fe1cdaecc672b018c97d1e043ef3c08f0dc78b8f94833040f30b7",
       "shard_id": "015",
       "source_line_end": 419,
       "source_line_start": 415,
@@ -143,70 +143,70 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/human-in-the-loop/016-planunits.md",
-      "sha256": "a05d8fc506a06351c88e070d5c73fe5ba19472e33f0446c70e849d987257745f",
+      "sha256": "6e538aee49d22af733d2e8f2758df770f74807ddf49172a49a803dfd59135790",
       "shard_id": "016",
-      "source_line_end": 2460,
+      "source_line_end": 2577,
       "source_line_start": 421,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/human-in-the-loop/017-migration-coverage.md",
-      "sha256": "22a308621da3eb1391d1a5d15ce6f6386d0bf7ecaba659a281531a4478741fbd",
+      "sha256": "2c5eae4ff37ea3d088121a6c9448d7dad44d760a605b5743a58792a90797f82d",
       "shard_id": "017",
-      "source_line_end": 2472,
-      "source_line_start": 2462,
+      "source_line_end": 2589,
+      "source_line_start": 2579,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/human-in-the-loop/018-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "aa0888b0277743e4c9865dee3404175fceefacf6788ef66fe0175d998017759d",
+      "sha256": "aa1e92f3f44913f8176de2e2b5e869fdacddd902314dcaed48495d0af09f9f68",
       "shard_id": "018",
-      "source_line_end": 2520,
-      "source_line_start": 2474,
+      "source_line_end": 2637,
+      "source_line_start": 2591,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/human-in-the-loop/019-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "cd992e836d9ccc8568f0be225efafb62ee79bde9ed7a6c0a3d823ffe26ff7be1",
+      "sha256": "8f2be318b6733a5c163a12cc740f757590e4a446981b0152e75d965d675b95d7",
       "shard_id": "019",
-      "source_line_end": 2643,
-      "source_line_start": 2523,
+      "source_line_end": 2765,
+      "source_line_start": 2640,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/human-in-the-loop/020-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "8190a2f956c33e2b7613b79daf90a6b4fbd02b09fbc9586968faf241ff9a1183",
+      "sha256": "d276394b8401960354f6e47f0815b1a76b02aef1e522a1c2e439f8f8ed59ebc1",
       "shard_id": "020",
-      "source_line_end": 2681,
-      "source_line_start": 2645,
+      "source_line_end": 2803,
+      "source_line_start": 2767,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Audit-Lineage Notes (2026-07-08)",
       "path": "Plans/_shards/human-in-the-loop/021-fable-remaining-action-plan-audit-lineage-notes-2026-07-08.md",
-      "sha256": "1571a729bbcf7cc9960ac4514886b77485aa64ff0c5cc9e52016f1047a4d3055",
+      "sha256": "a10a5df4fb1e99f47cc06a23ce89e55d562388a7a2267b270944a3a0337171d2",
       "shard_id": "021",
-      "source_line_end": 2873,
-      "source_line_start": 2682,
+      "source_line_end": 2995,
+      "source_line_start": 2804,
       "split_rule": "heading-##"
     },
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/human-in-the-loop/022-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "49d11921b9f882976197ab2d5b8635549874a746ed8bd745817fdd2194fc9d79",
+      "sha256": "46461503431f3d159e6db3a18b61cd0cb70c9bdfd7743d8b55f2a437df5ee00b",
       "shard_id": "022",
-      "source_line_end": 2928,
-      "source_line_start": 2875,
+      "source_line_end": 3050,
+      "source_line_start": 2997,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 2928,
+    "line_count": 3050,
     "path": "Plans/human-in-the-loop.md",
-    "sha256": "522bf403c75904de91b266bd57ddef5037233ac9407a0a47d076155c756c5686"
+    "sha256": "a1329b81806d52198b80747fe5bcd835633fed45eec69d942b63727726bbcfcb"
   }
 }

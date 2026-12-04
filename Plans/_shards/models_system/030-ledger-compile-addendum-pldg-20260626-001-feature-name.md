@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L8110-L8354
+Source lines: L8189-L8442
 
-Source SHA256: `b60956d40fca354983e28d88cb16f7541e74dc9f7382826810ea6a9ac3a4164d`
+Source SHA256: `5f47058ebad9be70d770f708436f09a97d63fe30fbfa6a6467a5d4c9c66aeed2`
 
 ---
 
@@ -37,6 +37,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Vision bridge route resolution selects an eligible vision-capable provider/model/account from the PM capability records and the project/account policy."
+- "The bridge falls back to another eligible route only when policy permits and the disclosure permission covers the destination, and it never silently reroutes an image to a provider/account the user did not allow."
+- "PM shows the requested/effective provider, model and account for the bridge route and records usage/cost refs when available."
+- "Catalog visibility or HTTP availability alone is not proof that a route currently supports image input."
+- "A vision bridge attempt is retried only for a bounded transient failure, so a failure that is not transient gets no retry and a transient one stops at the attempt bound; the attempt count has provenance: gap; gap_note: MS-116 states a bound without naming an attempt count."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -133,6 +138,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The unset/fast Teach policy resolves the smallest allowed runnable model each time, never a hard-coded vendor model."
+- "Teacher threads disclose the requested and effective model, the fallback/clamp state, the setting source and whether a stronger model is recommended for handoff."
+- "The Teach setting states cover default, user override, unavailable route, capability clamp, policy denial, inherited project/account default and temporary fallback."
+- "If no small model is available, Teach stays available through the permitted normal fallback and shows its effective model and why before provider dispatch, never silently selecting an unrequested costly/high-effort route."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

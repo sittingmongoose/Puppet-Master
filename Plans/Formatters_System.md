@@ -359,6 +359,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A formatter runs only after the hosted file-write or edit tool has succeeded, and transforms the file in place."
+- "The formatter trigger is the File.Edited-equivalent internal event raised for a write, edit, patch or multiedit operation."
+- "That trigger event carries the file path and the file extension, which are what formatter matching reads."
+- "A formatter carries no state between invocations: each run is an external command over the file as it stands."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -412,6 +416,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "In HTE mode a formatter runs after every hosted-tool file write or edit, chosen by matching enabled formatters against the file extension."
+- "When more than one enabled formatter matches a file, they are invoked sequentially in registration order."
+- "No formatter runs during DAE, and the formatter subsystem records no DAE tool-event history after the fact."
+- "DAE formatting belongs to the provider CLI, and Puppet Master performs no post-hoc formatting in DAE mode."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -470,6 +478,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When formatter output differs from the hosted tool output by more than whitespace, the evidence ledger records a format.applied event."
+- "A format.applied event carries formatter_id, file_path, diff_bytes and the timestamp metadata of that formatting run."
+- "A whitespace-only difference produces no format.applied event, because the record covers differences beyond whitespace-only changes."
+- "The evidencing diff is the one between the tool output and the formatted output, so the ledger shows what formatting changed in the file."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -521,6 +533,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A formatter that exits non-zero leaves the file holding the original hosted-tool output, because formatter errors must not corrupt the file."
+- "That non-zero exit logs a format.error event carrying the formatter ID, the file path, the exit code and stderr."
+- "The pipeline continues after the format.error event rather than stopping the file write."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -854,6 +869,8 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With the app-level interaction mode in its simplified setting, the Formatters settings tab shows the formatter list with enable/disable toggles only, and the command, environment and extension editors are hidden."
+- "In Expert mode the formatter editor exposes command, environment and extension editing with all sections visible and uses the tooltip.formatters.* copy keys."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -951,6 +968,10 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Formatter triggers fire through Rust internal event dispatch after the hosted tool write or edit lands, so the trigger follows the write."
+- "A formatter binary is resolved through the which crate or through path_utils::resolve_executable before it is invoked."
+- "Formatter execution is HTE-only: in DAE the provider CLI owns formatting and no formatter is run."
+- "Formatter diff evidence is recorded as a format.applied event for the formatted file."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

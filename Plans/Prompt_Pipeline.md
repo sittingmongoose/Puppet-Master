@@ -986,6 +986,9 @@ acceptance_criteria:
   - "Canonical Prompt Assembly Stage Ordering remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Prompt assembly runs its nine stages in the declared order, so context compilation happens before plugin transforms are applied and tool schemas are attached."
+  - "A child or delegated run that inherits a read_only overlay may narrow it but cannot widen it into full_execution."
+  - "The assembled prompt carries the canonical orchestration flow contract for an Orchestrator run and for a delegated child run, so both runs read the same flow."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1043,6 +1046,9 @@ acceptance_criteria:
   - "Skill Resolution Runtime Delivery remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A requested skill ref whose permissions do not allow the current run is left out of the delivered skill set."
+  - "Two requested refs that resolve to the same canonical skill id deliver one skill, so the runtime skill list shows that skill once."
+  - "A provider-native skill directory is read as a discovery, import and export input and does not become the runtime skill source."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1091,6 +1097,10 @@ acceptance_criteria:
   - "Browser Element Attachment Normalization remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A browser element attachment appears in the final conversation payload after context compilation, not before it."
+  - "An element-pick chip keeps its distinction from a text-selection chip in the serialized attachment, so a reader can tell which kind produced each chip."
+  - "A truncated element attachment carries its truncation metadata, and the attachment path carries no raw DOM dump or page body."
+  - "A chip that is blocked or expired is not serialized as a successful user attachment, so the prompt does not carry it as accepted context."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1146,6 +1156,10 @@ acceptance_criteria:
   - "Browser Selection Attachment Normalization remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Browser selection attachments are serialized after context compilation and placed before the user freeform message in the prepared thread."
+  - "Two selections in the same prepared thread keep a stable order, so a second prep of that thread serializes them in the same sequence."
+  - "A selection that carries an unbounded page body is not passed into the prompt through this attachment path."
+  - "A blocked or expired selection chip is not serialized as a successful user attachment; it stays a chat-visible pending composer chip rather than a hidden message."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1198,6 +1212,11 @@ acceptance_criteria:
   - "Document Selection Structured Revision Payloads remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Two document selections serialize in a stable order, so a second prep of the same thread produces the same sequence of attachment payloads."
+  - "A document selection payload carries its sensitivity_state and truncation_state next to the bounded selection text, so a reviewer can see both."
+  - "A structured revision provider produces either a schema_enforced_structured_revision shape or a validated_structured_revision shape, so no revision payload arrives in a third shape."
+  - "A document selection that would carry an unbounded document body is kept to its bounded fields, so the raw body never reaches the prompt through this path."
+  - "A blocked or expired document selection chip is absent from the run's successful user attachments and stays a chat-visible pending composer chip carrying its status."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1259,6 +1278,10 @@ acceptance_criteria:
   - "Debug Investigation Context Normalization remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Active Debug investigation context is normalized after context compilation and before the final conversation is serialized, so the payload carries the normalized block."
+  - "Two runs over the same investigation serialize its evidence in the same order, and each source group keeps one identity in the block."
+  - "The normalized investigation block carries redaction_state and truncation_state, so a reviewer sees which evidence was redacted and which was cut."
+  - "A revoked, blocked, expired or omitted investigation item is not serialized as successful prompt content."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1371,6 +1394,10 @@ acceptance_criteria:
   - "Instruction Source Budgeting And Projection Boundary remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Investigation Context is added to the Instruction Bundle beside the existing sources rather than in place of one, so the bundle keeps its persona instructions and its investigation block together."
+  - "A revoked or expired investigation item keeps its status visible in the UI history while none of its content is serialized as a successful prompt input."
+  - "PM-owned AGENTS.md reads as the canonical instruction file, and a provider-native instruction file such as CLAUDE.md reads as a generated projection rather than a peer authority."
+  - "External instruction sources are held within the bounded instruction-source budget, so adding more sources does not push the prompt past that budget."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1423,6 +1450,9 @@ acceptance_criteria:
   - "Compaction Immune Content Cap remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "After compaction, the system prompt, persona instructions and active tool schemas are still in the prompt, and no summary pass replaced them with an empty or weakened version."
+  - "User-pinned context and compaction_immune blocks sit in the truncatable tier: they stay intact while the total immune content is within max_compaction_immune_pct, and trimming reaches them only after lower-priority truncatable content."
+  - "When the total immune set exceeds max_compaction_immune_pct default 30, only the truncatable set is trimmed until the total is within cap; when the untouchable set alone exceeds the cap it stays intact and diag.compaction_immune_overflow is emitted while execution continues."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1475,6 +1505,8 @@ acceptance_criteria:
   - "Compaction Overflow Algorithm remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "When the immune set is over cap, only truncatable content is trimmed, so untouchable content keeps its place in the prompt."
+  - "Untouchable overflow emits diag.compaction_immune_overflow and execution continues past it, so the run does not stop on that overflow."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1575,6 +1607,11 @@ acceptance_criteria:
   - "Reasoning Replay Preservation remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A reasoning block captured before compaction is preserved or converted, so the reasoning content can still be replayed after the compaction."
+  - "Provider-native reasoning_tokens land in the reasoning bucket, and UsageEvent keeps no independent active reasoning_tokens field after that normalization."
+  - "A reasoning block delivered out of order by a proxy is still preserved in the replay-safe reasoning state."
+  - "Reasoning content is converted rather than stripped when an adapter lacks a native replay field, so the run does not lose it to an adapter limitation."
+  - "Reasoning output is not added to output_total when counting_semantics says output_total already includes it."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1625,6 +1662,9 @@ acceptance_criteria:
   - "Tool Result Compression And Replay Compatibility remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Tool-result compression is evaluated at each tool-call boundary, so a long session gains one compression decision after every tool call rather than a single one at the end."
+  - "Each compression step carries causal replay metadata, so a replay attributes a compressed tool result to the tool call that caused it."
+  - "OpenCode synthetic compaction text is marked as synthetic on replay, so it never replays as a user-authored instruction."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1679,6 +1719,8 @@ acceptance_criteria:
   - "Synthetic Continue Eligibility And State remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Automatic continuation is available only for incomplete output in Regular or YOLO after normal compaction and cache-preserving reassembly. A terminal outcome, user cancellation, HITL pause or parent-mediated defer precludes injection."
+  - "For each run segment, the tracked state identifies that segment’s synthetic_continue_count, last_assistant_tail_hash, last_continue_prompt_hash and last_continue_reason. The two-attempt cap applies to the segment’s own count."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1729,6 +1771,10 @@ acceptance_criteria:
   - "Synthetic Continue State Machine And Loop Prevention remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "After compaction and cache-preserving reassembly, an eligible Regular or YOLO segment enters ContinueInjected when PM sends a continuation. It reaches ContinueObserved when the provider emits new assistant content after that turn."
+  - "After an injected continue, an unchanged assistant tail suppresses further automatic continuation. Suppression emits diag.synthetic_continue_loop_prevented with the reason."
+  - "Once two automatic continues have been attempted in one segment, another incomplete answer cannot cause a third automatic injection in that segment."
+  - "Effectively empty continuation output or the same continuation prompt hash repeated without net new content also suppresses further automatic continuation and emits the diagnostic with its reason."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1881,6 +1927,9 @@ acceptance_criteria:
   - "Post Filter Integrity And Warn Repair remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "After compaction, a history whose roles do not alternate is repaired with structural placeholders, and the serialization aborts when no repair is possible."
+  - "A plugin transform that would delete system or persona content does not remove it, and the message order keeps its alternation intact."
+  - "A placeholder inserted by a repair adds no substantive user intent, assistant claim, tool call or hidden policy content, so it carries structure only."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -1931,6 +1980,9 @@ acceptance_criteria:
   - "Rotation Follow-Up Run Boundary remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Rotation happens only after deterministic compaction and pruning fail on the final assembled payload, so a payload that still fits does not rotate."
+  - "An ask run and a plan run are never rotated, while a regular or yolo run is eligible for rotation."
+  - "The follow-up run inherits the continuity state of the rotated run, and the rotated run finishes with done.rotated."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2041,6 +2093,8 @@ acceptance_criteria:
   - "Prompt Pipeline Acceptance Gates remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Prompt assembly follows the canonical stage ordering, so a run that swaps two of the stages fails the acceptance gate."
+  - "A skill output present before compaction is still in the prompt after it, because compaction keeps protected tool outputs."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2088,6 +2142,8 @@ acceptance_criteria:
   - "Effective Runtime Resolution Pipeline Boundary remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Provider handoff happens after provider family selection, account or server-profile resolution, billing or entity attribution and PM-native skills/MCP assembly are settled, and the handoff uses those results."
+  - "Before final prompt payload emission the runtime resolves its pre-prompt stages in the order section 6.1 lists, and the last stage is the final run snapshot freeze and provider handoff (Prompt_Pipeline.md §6.1)."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2137,6 +2193,9 @@ acceptance_criteria:
   - "Pre-Prompt Resolution And Skill Readiness Order remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Runtime resolution settles the surface, provider, account or profile, entitlement, effective runtime, skill readiness, MCP and tool availability and instruction bundle stages in that order, and takes the frozen snapshot last before the final prompt payload is emitted."
+  - "PM-native skill readiness records required_tool_refs and optional_tool_refs as the dependency metadata it is derived from, so a reader sees which tool refs made a skill ready."
+  - "PM skill context reaches the model through the compiled prompt and context assembly, not through a provider-native install path."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2245,6 +2304,9 @@ acceptance_criteria:
   - "Requested Persona Precedence Non-Rewrite remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "With both an explicit override and a config default set, the explicit override wins, and the requested Persona source records the explicit override rather than the config default."
+  - "A surface auto resolver candidate outranks the config default but loses to a surface-specific explicit mapping."
+  - "Runtime or provider selection runs after requested Persona resolution and leaves the winning requested-Persona source unchanged."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2460,6 +2522,11 @@ acceptance_criteria:
   owner/consumer boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by
   this PlanUnit.
+- "Model and depth selection runs explicit run override, then scoped build-owner policy, then the surface or stage built-in default, then the manually selected account default, then This project, then Everywhere/factory."
+- "The account default applies only when the person directed the run to that account and no earlier model was selected, so a run with an explicit override never takes it."
+- "Automatic rotation ignores the account default, so a rotated run that was not directed to an account does not pick that default up."
+- "A last-used model source or a provider-default model source is not admitted into the current resolver."
+- "The requested/effective emit keeps requested_model, effective_model and requested_auth_mode beside requested_platform and effective_platform."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2583,6 +2650,8 @@ acceptance_criteria:
   - "Provider Attempt Snapshot Requirements remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A provider-executed attempt carries requested/effective persona, model and permission snapshot refs, so its runtime evidence shows both the requested and the effective truth."
+  - "The same attempt carries the requested/effective auth and account policy fields with its account-switch field, so the account the run actually acted in is readable from the snapshot."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -2807,6 +2876,9 @@ acceptance_criteria:
   - "Dispatch Boundary And Blocked Attempt Integrity remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A retried or resumed attempt gets a fresh attempt_id, so no two live attempt records for that work share one value."
+  - "A blocked attempt names its reason through blocked_reason_code, which is the SSOT for that blocked reason rather than a second field on the degraded reason family."
+  - "An attempt snapshot carries runtime snapshot refs or an inline canonical runtime bundle, so the runtime state behind the attempt is reachable from the snapshot."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3018,6 +3090,11 @@ acceptance_criteria:
   - "Prompt Pipeline references Plans/Executor_Protocol.md and Plans/execution_unit_context.schema.json instead of redefining execution_unit_context fields."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "A persisted prompt handoff or attempt snapshot that carries execution_unit_context also carries schema_version, so no payload stores that context without it."
+  - "An app prompt handoff for an unbound Project carries no Project, NamedPlan or WorkNode context and no unrelated memory, while a handoff whose Project is actually bound carries that bound context."
+  - "An execution_unit_context payload holds no secrets, tokens, passwords, credentials, API keys or provider auth values."
+  - "Canonical selection reads execution_unit_type and execution_unit_id, and tier_id is retired rather than used as a selection key."
+  - "A conversion assembles only fresh target-authorized future context, so no source-only Project context or unrelated memory arrives in the target."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3128,6 +3205,9 @@ acceptance_criteria:
   - "Blocked Policy And Usage Transfer remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Startup recovery rebinds execution_unit_context, runtime identity and blocked_sequence for the recovered attempt, so its blocked episode lineage continues after the restart."
+  - "DAE jail posture and approval posture sit on the same effective-resolution record, so a reader of that record sees both for the run."
+  - "Usage surfaces for the run keep the execution role, the requested/effective account identity and the switch history."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3238,6 +3318,9 @@ acceptance_criteria:
   - "Runtime Resolution UI Transparency remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "Before a run starts, Agent-Config predicts the likely effective runtime from the same resolution pipeline the run itself uses."
+  - "After the run starts, the inspector shows the frozen snapshot and any observed provider deviations, so the pre-run prediction is no longer what the view reports."
+  - "The inspector does not recompute the original decision once the run has started; a later view of that run reads the frozen snapshot instead."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3292,6 +3375,9 @@ acceptance_criteria:
   - "Runtime Attempt Snapshot Handoff Bundle remains addressable as a fine-grained Prompt Pipeline PlanUnit."
   - "ContractRefs, anchors, exact tokens, negative constraints, compatibility-only notes, stale/retired dispositions, owner/consumer boundaries, and source lineage from the source spans remain preserved."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
+  - "For a real Project planning attempt, the attempt snapshot carries project_id, thread_id, wizard_id, resolution_id and execution_unit_context, so the executing run can be traced back to the planning-time wizard state."
+  - "An ordinary app turn or scheduled task with no Project or wizard carries null Project and wizard values in its app snapshot, since scope is never taken from what was focused."
+  - "The app snapshot carries the real thread, Computer and roots references with frozen owner, runtime and Stop evidence for the turn."
 validation_surfaces:
   - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
   - "python3 scripts/pm-plan-index.py validate"
@@ -3634,6 +3720,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "When the current turn carries an explicit attachment, the vision bridge takes it before a FileSafe-allowed project file, a clipboard image or a recent OS screenshot."
+- "The vision route returns description or answer, uncertainty, notable text or OCR where available, limitations, and safety or redaction notes, and the non-vision model receives that derived result with source refs rather than raw image bytes."
+- "A project-file image is resolved only through FileSafe and artifact access policy, so a file that policy denies does not reach the vision route."
+- "When bridge execution is denied, unavailable, inconclusive or fails validation, PM returns a structured unavailable result, and when PM can provide a concrete reason code and next action those are included while the non-vision model never guesses image contents."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

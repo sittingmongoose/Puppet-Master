@@ -2,9 +2,9 @@
 
 Source: `Plans/Personas.md`
 
-Source lines: L3296-L3364
+Source lines: L3296-L3368
 
-Source SHA256: `2b871aa46de4a0cd8907f286db41faf4cec30cd2a74f3ce068be59c754f98820`
+Source SHA256: `5e741e4bedabe838ba7e87befbf4103fbac9f0e15220ee13909b44c723f517f7`
 
 ---
 
@@ -28,6 +28,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "PRD Builder uses the protected Collaborator Persona with workflow_behavior_profile prd_builder, and topic conversations use the same Persona with workflow_behavior_profile planning_wizard."
+- "No separate protected PRDBuilder Persona is added where a workflow behavior can specialize the Collaborator Persona."
+- "A read-only subagent does not mutate a canonical ledger, PRD, Plan, WorkGraph or runtime record, because the controller stays the sole canonical writer."
+- "Overseer handles ledger-to-PRD, ledger-to-topic-plan, cross-topic integration and compilation supervision, and Auditor handles audit, repair verification and certification."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

@@ -1,42 +1,42 @@
 # Shard Index: Plans/00-plans-index.md
 
-Generated: 2026-12-03T10:30:27Z
+Generated: 2026-12-04T15:21:27Z
 
-Source SHA256: `f6413c9350a8e68ca6ec6b4d84ff3e2dda7c9cc38873f81e98fca6924136470e`
+Source SHA256: `ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L76 `7cafcc1ea095564fd96296e6650db1f19fd07e2a25c82e6753ab14913521fdd0`
-- [002 - Change Summary](002-change-summary.md) L79-L268 `cef2806eea4d6a8f740de881b1a91b025ec35e09dd5b9b14c9384e85fe3021ef`
-- [003 - Anti-drift layer (required reading order)](003-anti-drift-layer-required-reading-order.md) L270-L427 `af6814f3bcb6d28e2880a1be9e7fa3453b8ede76173459a36700bb628e1c57c3`
-- [004 - Rewrite tie-in (2026-02-21)](004-rewrite-tie-in-2026-02-21.md) L429-L449 `b1a2ebd9cb286dc200a14899618476ee3cef242a01e8bba1f8f9deb95d7ac871`
-- [005 - Plan map](005-plan-map.md) L451-L809 `cacb218ba38061c2ed020959636614971dc3f6b82dee039ccedef5b7fbc707bf`
-- [006 - Known cross-cutting duplication hotspots](006-known-cross-cutting-duplication-hotspots.md) L811-L832 `c14b338f9be30437f09ee7f709c6a679dc0eaeaca7ff14c800da72a599816cac`
-- [007 - Shard indexes](007-shard-indexes.md) L833-L937 `5a342d593a463599678d1971ff87fda2a1b3b4f7187dc869bebdc0d3b17a2f11`
-- [008 - 2026-03-07 addendum — containers, registry, and Unraid](008-2026-03-07-addendum-containers-registry-and-unraid.md) L938-L944 `a1b2de1859d60411d264bd8158eb91cad9af08dc2e955c618f62c8441eb4981a`
-- [009 - Runtime Packet Index Coverage Consolidation Addendum (2026-03-09)](009-runtime-packet-index-coverage-consolidation-addendum-2026-03-09.md) L946-L963 `313e80e73dc8d201a2c4cafae598912e1a1b05a9b4e4bca5ed31b522895edc73`
-- [010 - 2026-03-12 addendum — source control, GitHub Actions, and Docker Manager](010-2026-03-12-addendum-source-control-github-actions-and-docker-man.md) L965-L981 `cd1e14263ff589af6fab7da2976507cbf75b702db27a1142d38a62e43119ece1`
-- [011 - Web Tools + Firecrawl + Missing-Spec Owner Alignment Note (2026-03-30)](011-web-tools-firecrawl-missing-spec-owner-alignment-note-2026-03-30.md) L984-L1048 `d3744e759cb12710ec79da62f2d0cbe918372d543ee9696590ddf23e13fb6a6f`
-- [012 - A2A / OpenCode research packet map (2026-03-28)](012-a2a-opencode-research-packet-map-2026-03-28.md) L1050-L1072 `d3ccbfcaa56b1696aff00dc26e98fe0bbebfbe5b68caeaa43841536838eb2e24`
-- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L1074-L1078 `aea71f372af4ebfbcfcdf5042e018d20285f92a7d3da0abbee1c570aed8ab8d9`
-- [014 - PlanUnits](014-planunits.md) L1080-L4624 `b50f09facc27851416dccee781256faac01adf51516c1d3d3f33479483ca892d`
-- [015 - Migration Coverage](015-migration-coverage.md) L4627-L4637 `15692d36742b3475a98944e4b401d4f7754b1a935aefb75158fc3be7d2f83a16`
-- [016 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](016-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L4640-L4832 `45ec512c286d9535b36c63ae1a70f68d33c224e777dec725a6a32f834fb91876`
-- [017 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](017-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L4834-L4911 `aa7e68482f5e1679912b8f04fb92d4372e39572dbe130d41d24e58989c87fe3c`
-- [018 - Ledger Compile Addendum - pldg-20260626-001-feature-name](018-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L4914-L5118 `4fb8aa4cbe0ea1b4b8e9542f24c94365fb935e5c85085b13ce472cfe3e8a7eea`
-- [019 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](019-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L5120-L5202 `4da3dc266b1e0a69af95965b2471dc86b0192f48dcce013fc75a3efe48fdb145`
-- [020 - Ledger Compile Addendum - pldg-20260629-001-feature-name](020-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L5204-L5265 `5e99ef1eeb8ebb101b1cef986663218d9af36f5817b7008ce6f4204b4d53a972`
-- [021 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](021-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L5267-L5362 `16137e4045ed6d5425b693347d53145819683d16c411206ba6685a5aa614b784`
-- [022 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](022-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L5364-L6173 `540681f97468076dc12eca8ac69702f77a88ac0f1749db3797a5e734fc6a240c`
-- [023 - Certified native source ownership — 2026-09-20](023-certified-native-source-ownership-2026-09-20.md) L6176-L6180 `1bc6789fd3c6e4e6e6d8a202573b3e423733ee95f0dd6b546b7150b8214c84fc`
-- [024 - Certified producer source ownership — 2026-09-21](024-certified-producer-source-ownership-2026-09-21.md) L6183-L6187 `faf825b6fab6b2e2655a13f06da9c7d25ad3e015f3d226f8b03734fada06b920`
-- [025 - Complete certified-v3 source family — 2026-09-21](025-complete-certified-v3-source-family-2026-09-21.md) L6190-L6194 `b817a7e9b4d0b8357c6dc3fbee8f61f215f52b541f68b91105838328a4a2d7a9`
-- [026 - PMConcept7 campaign owners — 2026-10-14](026-pmconcept7-campaign-owners-2026-10-14.md) L6196-L6214 `ff0d5568a8df9f5e95ea8325c2f58ecfe3e087ab854dc1e311d648ae8fb3fcbd`
-- [027 - PMConcept7 pass-two owner reconciliation — 2026-10-16](027-pmconcept7-pass-two-owner-reconciliation-2026-10-16.md) L6216-L6220 `cdbc1113e183d115cf3529f7cc22cc226108e3db9c8a01b39066b8fd617076e0`
-- [028 - PMConcept7 top-up owner reconciliation — 2026-10-16](028-pmconcept7-top-up-owner-reconciliation-2026-10-16.md) L6222-L6226 `bc3c753cf6ca9125403229d7ab9d91b74aabe18a065699e085b16aa4a856cf81`
-- [029 - PMConcept7 F6 owner reconciliation — 2026-10-17](029-pmconcept7-f6-owner-reconciliation-2026-10-17.md) L6228-L6232 `59cec79e47e18f34fdadf855a2f503606939eeee0dd6e22adb3dfc1e87f1d428`
-- [030 - PMConcept7 week sweep reconciliation — 2026-10-17](030-pmconcept7-week-sweep-reconciliation-2026-10-17.md) L6234-L6238 `44113106e1311bda6a1182329990e8ed64b47ff7681c068a933addb97cf66df6`
-- [031 - Jared's answers to the week's open questions — 2026-10-17](031-jared-s-answers-to-the-week-s-open-questions-2026-10-17.md) L6240-L6325 `c99e25ed7d1f5af852329e73be074ed28c2e45be7675156e36765b550d0c80b8`
-- [032 - Memory and Goals owner alignment — 2026-11-12](032-memory-and-goals-owner-alignment-2026-11-12.md) L6327-L6331 `25a0b4b3de2cd8c83d7f60e3faddc7ac5fd29da80960f33022456ada67c455e2`
+- [001 - Preamble](001-preamble.md) L1-L76 `f0eaaaa53c242d95e00d029e92c1bfa3858e8766734e6886ab5289c6793a7614`
+- [002 - Change Summary](002-change-summary.md) L79-L268 `7b2054e3605703c2810cc2f644dbb4de97c1987184be097126526c856f8453af`
+- [003 - Anti-drift layer (required reading order)](003-anti-drift-layer-required-reading-order.md) L270-L427 `14ccfc73ac913fb707f30a0f1de0deac390181e2d693bc463dca281ffedc52fe`
+- [004 - Rewrite tie-in (2026-02-21)](004-rewrite-tie-in-2026-02-21.md) L429-L449 `d562d89e19d8b6ef36b421653e097bcf85e0ec4783c95130ac391737e26ce57b`
+- [005 - Plan map](005-plan-map.md) L451-L809 `745989b6473c31a9640fcf827eff9367edb97352926289aead3540266a7a28fe`
+- [006 - Known cross-cutting duplication hotspots](006-known-cross-cutting-duplication-hotspots.md) L811-L832 `d373bcca586116c45d6a9c9f9161539e4d61d1607addd00c1a4567195428f6d6`
+- [007 - Shard indexes](007-shard-indexes.md) L833-L937 `e41fa021e2f343b6bac178f05ca1ca6f0a2eef6eeb82ea9015b7f12e2c9f63af`
+- [008 - 2026-03-07 addendum — containers, registry, and Unraid](008-2026-03-07-addendum-containers-registry-and-unraid.md) L938-L944 `d8c565001c70d57afc7c125b740afe422c34ad088332f02b6fcdedfb8a0cce76`
+- [009 - Runtime Packet Index Coverage Consolidation Addendum (2026-03-09)](009-runtime-packet-index-coverage-consolidation-addendum-2026-03-09.md) L946-L963 `0087f4a66b7ab4cc2892572fabab9683b5d4c956cf9fbf87b9e6519e0402891c`
+- [010 - 2026-03-12 addendum — source control, GitHub Actions, and Docker Manager](010-2026-03-12-addendum-source-control-github-actions-and-docker-man.md) L965-L981 `7aac868a73189b0da5000ee4c2872a017a66f4727d12d0acaaa7cb08b8aa5840`
+- [011 - Web Tools + Firecrawl + Missing-Spec Owner Alignment Note (2026-03-30)](011-web-tools-firecrawl-missing-spec-owner-alignment-note-2026-03-30.md) L984-L1048 `cb6d6fd9675412c230854ddd2ad2fc53aac8920d259b51396d6ab6703de81232`
+- [012 - A2A / OpenCode research packet map (2026-03-28)](012-a2a-opencode-research-packet-map-2026-03-28.md) L1050-L1072 `d0a0b94ddccd402786ae209d8f4120090ad8d781647c2b51fdcd4ec63ca0b9a5`
+- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L1074-L1078 `6e76dd1b8ab3631dda02e37b97127d793ef83d31896edf10e8e4e4279a745202`
+- [014 - PlanUnits](014-planunits.md) L1080-L4641 `7e6b1ff8c41353645d5535d9d754865334933366c44b2a967cf8863137d2b749`
+- [015 - Migration Coverage](015-migration-coverage.md) L4644-L4654 `6332576a803b2bf42574955079546747f593d46fcfb1b54dfc56f20e16d882e7`
+- [016 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](016-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L4657-L4854 `a6803e35d90da1b5589b6a3a31463697195fc320a5af358029c9fba40608a535`
+- [017 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](017-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L4856-L4933 `89a73ba191b75315f22101f32d73cd5982c31d50d5e9e360fe15d78eda34fb74`
+- [018 - Ledger Compile Addendum - pldg-20260626-001-feature-name](018-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L4936-L5140 `8583510078497405c3f2f9cff6c16d6cf6fecd09f3d3b6819c756f14d67165c2`
+- [019 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](019-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L5142-L5224 `e0cff180240e8585e61ed2efc94d57474c99469279c5db11055487ca61dc19aa`
+- [020 - Ledger Compile Addendum - pldg-20260629-001-feature-name](020-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L5226-L5287 `4ba7b037e1d1f2616339d32396893158830b8987051b06125038a0f47b722151`
+- [021 - Ledger Compile Addendum - pldg-20260630-001-feature-intake](021-ledger-compile-addendum-pldg-20260630-001-feature-intake.md) L5289-L5384 `02a04b66b83bead665855ff88a6061bc523be6a52b344e15a5702369c64a8aef`
+- [022 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](022-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L5386-L6195 `26b20e42a30efbb4f8e2abe0e3b7bcb32b96f4fe242d164f1a7b0cb9c805b9c7`
+- [023 - Certified native source ownership — 2026-09-20](023-certified-native-source-ownership-2026-09-20.md) L6198-L6202 `c51ccce336903e4495bacbe7f34c9ccd67ed9b12fdaff8bd6904eced966cb5d6`
+- [024 - Certified producer source ownership — 2026-09-21](024-certified-producer-source-ownership-2026-09-21.md) L6205-L6209 `e299db1b52c04b41563a79d6b3fc559756a761aec963c604f0ee4c0657d21dec`
+- [025 - Complete certified-v3 source family — 2026-09-21](025-complete-certified-v3-source-family-2026-09-21.md) L6212-L6216 `1d9db8de5b9e132334acdea4086e4bd62014c6e0d98c5da2dd4091fa7abb63fe`
+- [026 - PMConcept7 campaign owners — 2026-10-14](026-pmconcept7-campaign-owners-2026-10-14.md) L6218-L6236 `83f601a8f4be121c7d759395289348a38d5baf9046abfb08c92558a609ba4de8`
+- [027 - PMConcept7 pass-two owner reconciliation — 2026-10-16](027-pmconcept7-pass-two-owner-reconciliation-2026-10-16.md) L6238-L6242 `8c0c5f3dcfbd500f8f21793df77bfc9628b35ef564949abd623ef075c608f9b5`
+- [028 - PMConcept7 top-up owner reconciliation — 2026-10-16](028-pmconcept7-top-up-owner-reconciliation-2026-10-16.md) L6244-L6248 `e43bff16574ba5b142a9941cbc6a750779ae60a70045e11c720915ea786eb7ba`
+- [029 - PMConcept7 F6 owner reconciliation — 2026-10-17](029-pmconcept7-f6-owner-reconciliation-2026-10-17.md) L6250-L6254 `c898b12f36cac3783f5d8d3c6a39b985dbcd0bfcb861c0b2e4dfc9f932c48fd9`
+- [030 - PMConcept7 week sweep reconciliation — 2026-10-17](030-pmconcept7-week-sweep-reconciliation-2026-10-17.md) L6256-L6260 `a2de6af07c4337bfdc1f118d8876e9bd919e507ab4161dac6b53adb1c0093812`
+- [031 - Jared's answers to the week's open questions — 2026-10-17](031-jared-s-answers-to-the-week-s-open-questions-2026-10-17.md) L6262-L6347 `0eed643e30b309aa685e8aff2c32b6fe00859e6fe99d24a6ab7233a3432e106a`
+- [032 - Memory and Goals owner alignment — 2026-11-12](032-memory-and-goals-owner-alignment-2026-11-12.md) L6349-L6353 `dc022895d02c17704046552bd4dfa57b23a7c9feece054f3d0b2afaa12dafb1a`

@@ -1,33 +1,33 @@
 # Shard Index: Plans/Prompt_Pipeline.md
 
-Generated: 2026-12-03T10:30:27Z
+Generated: 2026-12-04T15:21:27Z
 
-Source SHA256: `a008a42b2a1b83d0d4aabbc293e1cf8054f48c72185c34550a767005165a3c13`
+Source SHA256: `92fc312bed0b21c1ef29c28ab07bc387dd0356cb1f746a7183b6ab8c34c83eef`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `899cd9f89a56bf44208cbc4facf1f043c2e050b42cd37b0be5c116e1d1b0f96c`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L12 `c398761491e4d4b5ba8c8d1c4fb6fcc0fa6f313e4748feb7be7b4eb9e73c5d38`
-- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L14-L44 `0df8bdb822797a2be5e633389a548e0054229a05b7666e48549df4be27b19e65`
-- [004 - 1. Prompt assembly pipeline](004-1.-prompt-assembly-pipeline.md) L46-L241 `793862638f81279609832374559ac140ecf63a519aa0d84b95e94a1fe55d40dc`
-- [005 - 2. Compaction and pruning](005-2.-compaction-and-pruning.md) L243-L402 `f1dbaad1129e38ac13d24f15c43e46f11625a4aa55f5092b27440ccf3f741c30`
-- [006 - 3. Rotation (follow-up run spawning)](006-3.-rotation-follow-up-run-spawning.md) L403-L419 `eaf183ed36e05aaf0afea7b2a13d5681e500c8f134fd85b6b568cf46d9fd21f5`
-- [007 - 4. GUI integration](007-4.-gui-integration.md) L421-L431 `eefc043169772e5f6ffdd28f143c090242d0ef2bc209803a9187ab85b7b11872`
-- [008 - 5. Acceptance criteria](008-5.-acceptance-criteria.md) L433-L445 `84ac2df330e43b7c02b7f040b75b8a7b93f5e9a351e828749c968ac84577dbbb`
-- [009 - 6. Effective Persona and Runtime Resolution Pipeline (2026-03-06)](009-6.-effective-persona-and-runtime-resolution-pipeline-2026-03-06.md) L446-L663 `2dccd97526b7f2648531e5039ed22cccaffeafd10d461052f52493a79cb6467e`
-- [010 - Runtime Attempt Snapshot and Handoff Consolidation Addendum (2026-03-09)](010-runtime-attempt-snapshot-and-handoff-consolidation-addendum-2026.md) L665-L671 `4249d9fe390e54726f1359d1b2a5b0e92d41d21ff345852a3138717ae62e77b2`
-- [011 - Owner / Consumer Map](011-owner-consumer-map.md) L673-L677 `3aa44adf3690d212505ddd5988911135d42b0455764ddac35ac18cc8ce33e0c3`
-- [012 - PlanUnits](012-planunits.md) L679-L3546 `67064d75bb40dd099e69dbc5f2886d81f5d87042feee34a51c241acfc4751b6c`
-- [013 - Migration Coverage](013-migration-coverage.md) L3548-L3558 `06106c334e28e9280195dbe54dcd0cde0c19047716a97a9e1a21576ec7100a35`
-- [014 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](014-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L3560-L3601 `23d91c0fc925cb7017ab0e2403db974b11dbf4a2e669256c4f91e9edc912a544`
-- [015 - Ledger Compile Addendum - pldg-20260626-001-feature-name](015-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3604-L3970 `84a6729eb1abc3cb65b8fc5f677a5063017dabccfca4a1467f728c04c1553de2`
-- [016 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L3972-L4038 `d54266cee754f4c3b52ebf9093542e5e174e489a309008f18d91907e9496428a`
-- [017 - Ledger Compile Addendum - pldg-20260629-001-feature-name](017-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L4040-L4098 `baba53783fdbda904e57f1b8bfdc14609e8a139abef5b0221c7712a84d2dbe99`
-- [018 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](018-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L4100-L4192 `4e12cee8f38695380ae8ab77c3f7b95c0d02b7a563896aff5b4d26138b752230`
-- [019 - Usage GUI Propagation Addendum - 2026-07-09](019-usage-gui-propagation-addendum-2026-07-09.md) L4194-L4264 `754ec5a9e19c1d5f809b0b15c2d4804413bba3342e02ed62470daf82aa6fb8f9`
-- [020 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](020-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4266-L5192 `cf94efb83f8c027dba25282c4bb5190c9348c396aa1541397f0304d878b0e209`
-- [021 - Shared Runtime Context and Provider Dispatch Integration Addendum (2026-08-13)](021-shared-runtime-context-and-provider-dispatch-integration-addendu.md) L5194-L5758 `a3b4f0f354aadcccef12ee660779d1b280ae64c79465740051c556604c4d0ae9`
-- [022 - Additive Correction v4 — Consumed Correction Truth (2026-09-03)](022-additive-correction-v4-consumed-correction-truth-2026-09-03.md) L5760-L5779 `975ad54be3adc4594520193713929b6aad9f54879c50dce40472ea3b2f0a208f`
-- [023 - Working Notebook And Fresh Context Window Addendum (2026-09-05)](023-working-notebook-and-fresh-context-window-addendum-2026-09-05.md) L5781-L6222 `30a7b9a35b6c84f13e7d949d90b7532e08366bb495d982e1a54d39c1f3be9ac7`
+- [001 - Preamble](001-preamble.md) L1-L1 `785403ce3c0f25b542b7feb137edd1368bce8ab625b3f39ab466487b52defc73`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L12 `4ab9643764883b1f1746fd8884fbe7a4bf5c0309c1cf6ad0c84b001faf56b818`
+- [003 - 0. Scope and SSOT status](003-0.-scope-and-ssot-status.md) L14-L44 `fa6eb12ce2ae319bcee84b16d0242498311882502763e7a572286bee151838ac`
+- [004 - 1. Prompt assembly pipeline](004-1.-prompt-assembly-pipeline.md) L46-L241 `ad40239b321ce03c3573456b52bfafc750fc0c1f01a6e3c0a0f35d54ebd148c6`
+- [005 - 2. Compaction and pruning](005-2.-compaction-and-pruning.md) L243-L402 `112185ecc77543178a58dc6b0bfad4c66ec925162dbc4ebb3e87197a7b2d48bc`
+- [006 - 3. Rotation (follow-up run spawning)](006-3.-rotation-follow-up-run-spawning.md) L403-L419 `f43658277dbc0a5c9597c22ccf130e9e1e835f74d9b74712a7396d629bcc16af`
+- [007 - 4. GUI integration](007-4.-gui-integration.md) L421-L431 `085f5ddd014afe6cc5706886c646e2093e27010edb47296a0f7bbc241b23d41a`
+- [008 - 5. Acceptance criteria](008-5.-acceptance-criteria.md) L433-L445 `f5125324309de8596df4c5b633f17896557dd3619968c1631610fa1ff3a34041`
+- [009 - 6. Effective Persona and Runtime Resolution Pipeline (2026-03-06)](009-6.-effective-persona-and-runtime-resolution-pipeline-2026-03-06.md) L446-L663 `76d6ca1ba270a8f1f73781bfa9111f922607fe10d6f3a964e24c693d886fedc9`
+- [010 - Runtime Attempt Snapshot and Handoff Consolidation Addendum (2026-03-09)](010-runtime-attempt-snapshot-and-handoff-consolidation-addendum-2026.md) L665-L671 `efc6c72918640e596c923426f82713124911ed71753bbd2f44699fe3b09436eb`
+- [011 - Owner / Consumer Map](011-owner-consumer-map.md) L673-L677 `2a7fc9ed054dda63b9c3b8bd431dd9cc68c49cc3d1ddb9d1e53fce2e498d9690`
+- [012 - PlanUnits](012-planunits.md) L679-L3632 `4c2327d4e13af5a0dc95cc6f7a7e862effeb6170491b88147971a18454f83e86`
+- [013 - Migration Coverage](013-migration-coverage.md) L3634-L3644 `52c911c549600461189ff85772155ebb9cb66d7cfa368ec378eb352b269b7e47`
+- [014 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](014-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L3646-L3687 `535be558e4edd9c1d4c35b5291da81e2ca127f62c5572dd4006eecdba4053cad`
+- [015 - Ledger Compile Addendum - pldg-20260626-001-feature-name](015-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3690-L4060 `ba8de2d09fee91327b8f5d2187047820ce16ffa1b7a7c718b351535ea90bbe11`
+- [016 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L4062-L4128 `0b2ba154e61a61e698e5e25c96812ff87b9cb3079f2f3aa54bb205bc260f454f`
+- [017 - Ledger Compile Addendum - pldg-20260629-001-feature-name](017-ledger-compile-addendum-pldg-20260629-001-feature-name.md) L4130-L4188 `b44f101d81417ba2089f941b3f4f779bc12787e72930fb74fe06e82cff3ab7b2`
+- [018 - Ledger Compile Addendum - pldg-20260703-001-feature-intake](018-ledger-compile-addendum-pldg-20260703-001-feature-intake.md) L4190-L4282 `a55fce074e6d2e11173e0d3b6d5e2f182a8de4868d0d55f9448ea9ed7fc7ae2b`
+- [019 - Usage GUI Propagation Addendum - 2026-07-09](019-usage-gui-propagation-addendum-2026-07-09.md) L4284-L4354 `0c0005453ab4ebb8ea4b49370986a65de34660981ce3cf89208b43bbd0a9a920`
+- [020 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](020-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L4356-L5282 `a67475c107d9f2a1159fd7c1e51d1b6531ab19d93129113bb3355afdda6731fd`
+- [021 - Shared Runtime Context and Provider Dispatch Integration Addendum (2026-08-13)](021-shared-runtime-context-and-provider-dispatch-integration-addendu.md) L5284-L5848 `ef9342e5639afbe3498193e167d8cf364a77e73709ee001c523f65a804b78ea1`
+- [022 - Additive Correction v4 — Consumed Correction Truth (2026-09-03)](022-additive-correction-v4-consumed-correction-truth-2026-09-03.md) L5850-L5869 `5ed4966760edcf7c37e9f72451116367424f3ab1e048b5a868001aac7398d82a`
+- [023 - Working Notebook And Fresh Context Window Addendum (2026-09-05)](023-working-notebook-and-fresh-context-window-addendum-2026-09-05.md) L5871-L6312 `ce84d4858205615204fb161db029b7eb6b60583eeee37620a961c3832f2c5269`

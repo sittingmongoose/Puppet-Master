@@ -1,24 +1,24 @@
 # Shard Index: Plans/Glossary.md
 
-Generated: 2026-12-03T10:30:27Z
+Generated: 2026-12-04T15:21:27Z
 
-Source SHA256: `42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2`
+Source SHA256: `41ba5a8511ae641cc2708ff38cc325f75382591bb7072f5e5dee9b4947947d01`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L1 `877f9846c99fcbe917960ab45bfb4e347278592c2b701fe5ab147e10fe22444e`
-- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L23 `c91dde181c5f53af85a8c81564f65a9c3ab299f96b4ea3ce1929f7feaa3e0155`
-- [003 - 0. Scope](003-0.-scope.md) L25-L31 `8903403ff5d78e58195f2459a1b5a3c27c2aa1043d3ac78b70251212d62cdf31`
-- [004 - 1. Canonical platform name](004-1.-canonical-platform-name.md) L33-L39 `4fa86b06af9d57d697fa9d56a0a59013b1e27a6892cfbcbdec1abbc67ac85922`
-- [005 - 2. Core terms](005-2.-core-terms.md) L41-L291 `91726420740fda874bb8ca843395c4b8138430b56e8ed7416b1034cce24cce30`
-- [006 - 4. Evidence](006-4.-evidence.md) L293-L301 `b00062bac894e6ab71f82717ff8dfde89902edae9bb0a4b91d4e535d824985ba`
-- [007 - 5. Secret handling](007-5.-secret-handling.md) L303-L311 `ee13eddbf98d641e58e3fd4e3ff3b353911a570d6d657281ed31f43db9e1407a`
-- [008 - 6. Primitives](008-6.-primitives.md) L313-L354 `ab1837ac49fc141c2e8c44681fda9c0ef033d989787f6025a4b871e8bcd914aa`
-- [009 - References](009-references.md) L356-L359 `83f2d8c52ac5ecad3df5741147fb4b35af0ddfca6f5f39f8d43403fc433914ed`
-- [010 - Owner / Consumer Map](010-owner-consumer-map.md) L361-L365 `579df7bbdce7418e353dfff15eb5d002ed6d469cf7cb157dd73e35fc1b4932fb`
-- [011 - PlanUnits](011-planunits.md) L367-L1698 `479ca9c4aee10b2b1661b72fdd51b55ef34faf53de0b589a8720ed588b4b2bb1`
-- [012 - Migration Coverage](012-migration-coverage.md) L1700-L1710 `ef9947034b2b1f21600bf0ef32e4514140c9659bab18eec628b63d9397822492`
-- [013 - Ledger Compile Addendum - pldg-20260626-001-feature-name](013-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1713-L2196 `4c96ec8aacfd54187492136f460fb81b46240505df777edc7bfd729e066b8e0f`
-- [014 - DL-180 to DL-185 — Panels, Tabs And The Words Around Them (2026-10-09)](014-dl-180-to-dl-185-panels-tabs-and-the-words-around-them-2026-10-0.md) L2198-L2692 `4a2d681067dd4ab427d1f984c7ec0463d1b39f123d1d92e0b62f048086f3f1c4`
+- [001 - Preamble](001-preamble.md) L1-L1 `42bc660f927ea6b253bb5d474e6791805c7f6e235ca47dad88fc2bfcb2a90307`
+- [002 - Canonical owner-section requirements](002-canonical-owner-section-requirements.md) L4-L23 `1d2585859e6b63c1fd7aaa042aa0dc44d55f89ad1166acc7ff687a342e4a9859`
+- [003 - 0. Scope](003-0.-scope.md) L25-L31 `eb1267df20ab2229b2c2c5d2ae9a4d531e859bf49ce79bb2058a2471220e1307`
+- [004 - 1. Canonical platform name](004-1.-canonical-platform-name.md) L33-L39 `bc361b56e1583ca4340f4ab2bfc4fc8ae1a3c126e4562cf6990b761b6bbd0f03`
+- [005 - 2. Core terms](005-2.-core-terms.md) L41-L291 `888a111cea2fa7b10fc924cb650072343c968d5a8a89c6000bb6997cc0294c7c`
+- [006 - 4. Evidence](006-4.-evidence.md) L293-L301 `3349d724fc9a5d07fe6de08c46c529f6b5b1dfe296b9127e8bb23fb37cdfeae3`
+- [007 - 5. Secret handling](007-5.-secret-handling.md) L303-L311 `fbf7e1e388a6c68ce82cbf2a673b897aa6f090b8d273a35864e3b7cdca137f9c`
+- [008 - 6. Primitives](008-6.-primitives.md) L313-L354 `7b9c92d45c1a4f847e731acb24f247abeafbe6470188a47a834842f248e14fcf`
+- [009 - References](009-references.md) L356-L359 `5fc926e865b0834c7bf62e834797e62be93936710f2f1dc127bc416d9e7c3cf3`
+- [010 - Owner / Consumer Map](010-owner-consumer-map.md) L361-L365 `c1405fd88f0430597f5b1cebec9748c316b5996a32b8f2cb1f728834e357fd3c`
+- [011 - PlanUnits](011-planunits.md) L367-L1707 `ee484f63b34ae4282ac464e2c1f65fc6ed9d53d5a95ec320d3f640c98331d20c`
+- [012 - Migration Coverage](012-migration-coverage.md) L1709-L1719 `7e6cfcf3ebd73077ef12cb508c687689fae56232407d6fbc135c269fd9da5c7d`
+- [013 - Ledger Compile Addendum - pldg-20260626-001-feature-name](013-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1722-L2209 `4240ca482f13ef1bc3cb73d3ecfe08f904b3476cdadeaa3681218adaa49442eb`
+- [014 - DL-180 to DL-185 — Panels, Tabs And The Words Around Them (2026-10-09)](014-dl-180-to-dl-185-panels-tabs-and-the-words-around-them-2026-10-0.md) L2211-L2705 `3a605fa0d7d5d22b8e65591d873f6bce83b1be8fca1cd11544039c15026c5633`

@@ -2,9 +2,9 @@
 
 Source: `Plans/Tools.md`
 
-Source lines: L11561-L11730
+Source lines: L11563-L11736
 
-Source SHA256: `92c7ba36c9e0b7cd7c4b69371654768bc2786e5f2839c747bca71a4c86958982`
+Source SHA256: `62bc5622bed1b88e9fd595eeb1027f98a79d46361c9f89b9aa15d9561bb2a677`
 
 ---
 
@@ -42,6 +42,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "PM exposes a native vision_bridge or see_image capability for a non-vision model, and a model without image input uses the bridge automatically when policy, permissions and provider availability allow (MGAC-099), after the policy, source-sensitivity, provider/account and scoped disclosure evaluation PS-121 requires."
+- "The bridge can be rerun manually when the user or the model needs a fresh image description."
+- "A bridge failure is explicit and fails closed rather than fabricating image contents, so the non-vision model is not left to guess a description."
+- "The capability does not install, vendor or depend on the OpenCode plugin, its provider defaults, its auth/database/CLI surfaces, Bun, or dangerous OpenCode permission flags."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

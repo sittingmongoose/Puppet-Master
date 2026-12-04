@@ -1068,6 +1068,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "For a compile with a source pack and stage records, the Plan Compile tab shows the immutable source pack, the current stage and its timeline."
+- "For a compile with assigned subagents and candidate drafts, the tab shows the assignments, PlanUnit coverage and NodeSeed candidates."
+- "Given a draft WorkGraph and WorkNode requests, the tab shows the graph’s status and the WorkNodeRequest count."
+- "For a compile with an audit or repair cycle, the tab presents the cycle, its available receipts and blockers, testing/model/source-control readiness, and the current handoff status."
+- "After handoff, detailed code-generation and WorkNode execution progress appears in the execution views. The Plan Compile tab can still show summarized handoff readiness or final handoff status."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

@@ -713,6 +713,9 @@ acceptance_criteria:
 - This feature-list PlanUnit preserves summary/reference behavior without replacing the detailed owner docs named by ContractRefs or detailed spec links.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Package Overseer and Seam Overseer governance roles stay explicit in the orchestration and subagents family."
+- "A node worker defaults to subagent, and a retry defaults to a fresh worker."
+- "A graph patch creates a new graph generation with historical lineage instead of editing the current generation in place."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -860,6 +863,10 @@ acceptance_criteria:
 - This feature-list PlanUnit preserves summary/reference behavior without replacing the detailed owner docs named by ContractRefs or detailed spec links.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Attempt-scoped execution state carries attempt_id, scheduler_lane and safe-point recovery."
+- "Blocked lineage and package/seam/lane promotion are part of that backbone."
+- "Account-switch events are append-only."
+- "Ready-set scheduling stays deterministic and scored, with lexicographic node_id only as the final tiebreak after the scored tuple and never as the primary rule (CV-045)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1355,6 +1362,10 @@ acceptance_criteria:
 - This feature-list PlanUnit preserves summary/reference behavior without replacing the detailed owner docs named by ContractRefs or detailed spec links.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Scheduling stays a deterministic scored ready-set over scheduler_pass_id queue-analysis passes."
+- "Attempt lineage stays immutable."
+- "Pre-lock and post-lock graph-integrity behavior stay distinct in the scheduler recovery summary."
+- "Remediation child lineage is preserved alongside the explicit retry, blocking, remediation and safe-point fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

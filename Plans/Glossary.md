@@ -848,6 +848,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A projection policy field stays internal to the provider registry and scheduler by default and is shown only where an owner doc proves audit visibility."
+- "A usage-pressure state is shown distinctly from general health state and from the final resolution outcome."
+- "Provider and account terms keep provider_entry_id, the projection policy fields, per-account CODEX_HOME sandboxing and usage-pressure apart from generic platform fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1509,6 +1512,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "SparseNgramIndex publishes its snapshots as generation-numbered snapshots through ArcSwap."
+- "The index postings are Roaring Bitmaps keyed by xxh3."
+- "The index narrows candidate files only; ripgrep verifies the final correctness of a result."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1559,6 +1565,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A dirty path is recorded both when a PM-mediated write updates a file synchronously and when the external file watcher reports a change."
+- "Dirty path clearing carries a generation stamp, so a cleared path is attributed to the generation that cleared it."
+- "Dirty path tracking is generation-aware, and the tracked dirty paths are included in verification."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1738,6 +1747,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The Teach Help pack covers Teach, Teacher, taught memory, memory scope, user-locked record, Sources used / PM context, guided GUI step, safe guided action, mutation confirmation, Teach model default/setting, Teacher handoff, missing PM coverage, Help icon and summon phrases."
+- "When Teacher lacks a current help entry for the surface, it discloses the missing coverage. Ordinary task evidence may be cited, while saved-note inclusion produces no memory-use citation or receipt."
+- "Teach does not store a captured standing instruction before confirmation. A later Teach run leaves a retained user-locked correction intact without explicit user action."
+- "In a Teach interaction with no approval for an external or cross-Project read, Teacher does not read that source."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

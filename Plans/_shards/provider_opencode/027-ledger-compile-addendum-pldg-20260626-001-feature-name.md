@@ -2,9 +2,9 @@
 
 Source: `Plans/Provider_OpenCode.md`
 
-Source lines: L3509-L3611
+Source lines: L3585-L3691
 
-Source SHA256: `ab7d238afeff0b1aaaa3f54945135662088fa600d6571db310eb94f299c61dd4`
+Source SHA256: `3eb6c876c331c03d3f3440aed1ec35bb2e0ff389b2ed9077cc46d3d31801e401`
 
 ---
 
@@ -35,6 +35,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The external repository is preserved as source-lineage for the PM-native vision bridge shape, so the bridge carries a see_image tool, prompt guidance to avoid guessing, image and screenshot resolution, and a vision-capable route that returns text."
+- "PM does not inherit OpenCode plugin APIs, auth.json, SQLite DB layout, the Bun runtime, opencode run or --dangerously-skip-permissions behavior as product requirements."
+- "No PM route skips permissions because of the external tool's --dangerously-skip-permissions behavior, since that behavior is not adopted as a product requirement."
+- "A provider-specific dependency is not introduced where a PM-native tool or capability can serve all provider routes."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

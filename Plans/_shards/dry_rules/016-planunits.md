@@ -2,9 +2,9 @@
 
 Source: `Plans/DRY_Rules.md`
 
-Source lines: L304-L2132
+Source lines: L304-L2144
 
-Source SHA256: `193ec4e4be174ed616d752a7772ac46ae739f451217df8f2ee945ee04ae73b86`
+Source SHA256: `29a0244914fae111b5b47e3c3458df2f298a32fa1d83cdefee633336caadc285`
 
 ---
 
@@ -395,6 +395,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DR-001.
 - ContractRefs, anchors, examples, negative constraints, compatibility notes, stale/retired dispositions, and owner boundaries from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "`wizard_status` carries the `attention_required` and `blocked` states with their transitions, owned by Planning_Wizard rather than by the retired chain-wizard-flexibility doc."
+- "NEEDS and RECONCILIATION appear only as transfer-state dispositions, never as live enum values in the status vocabulary."
+- "Ready-set, backoff and remediation scheduling are owned by Executor, and the runtime event and payload vocabulary is owned by Contracts."
+- "The wizard.blocked and wizard.unblocked event payloads stay with Contracts_V0, and wizard.blocked decodes through the named route_target, with report_ref an inspection reference and resume_url serialized transport only."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -609,6 +613,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DR-001.
 - ContractRefs, anchors, examples, negative constraints, compatibility notes, stale/retired dispositions, and owner boundaries from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The nested permission snapshot schema, its enums and the blocked-action semantics are owned by Permissions_System, and storage binds only durable keys without redefining that schema."
+- "A permission snapshot records the selected version, the authority kind, the exact target and the Stop or parent ceilings, and storage retains that record without reshaping it."
+- "A storage consumer may cache index fields of a permission snapshot but does not redefine the nested permission snapshot schema."
+- "Application scope uses the explicit CV-365 contract, never an empty Project key or a value reconstructed from current Settings."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1081,6 +1089,10 @@ acceptance_criteria:
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DR-001.
 - ContractRefs, anchors, examples, negative constraints, compatibility notes, stale/retired dispositions, and owner boundaries from the source span remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A thread has zero or one PM worktree binding, and a No project thread has none, keeping its chat folder or granted directory as runtime working context rather than as a nullable lease."
+- "Admission of a cmd.chat.worktree.* operation requires a thread bound to an actual Project or repository plus the backend-supported worktree capability, the current lease and the permission, a cmd.git.worktree.* operation likewise needs its real Project, repository and backend target with the current lease, and a null binding never selects main."
+- "The former one-to-one thread-to-worktree model applies only while a Project worktree is bound."
+- "Assistant worktree binding, seglog events, commands, settings, merge-back flow and the pre-merge test gate are owned by assistant-chat-design, while SC accordion and `owner_thread_id` boundaries are owned by GitHub_Integration and storage-plan."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

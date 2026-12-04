@@ -1728,6 +1728,10 @@ acceptance_criteria:
 - UCC-010 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A UI action is available only under the caller's user role, execution_role and active run mode, so a caller without them sees the action unavailable."
+- "An action whose blocked_sequence or concern state does not allow it is not available in the UI."
+- "A side-effecting command routes through the permissions and route/open contracts instead of running straight from the UI surface."
+- "The UI surfaces run mode changes and approval decisions but does not make those decisions locally."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1857,6 +1861,10 @@ acceptance_criteria:
 - UCC-012 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A document open requiring source realization carries OpenSubject. Opening a Usage event identifies the event with route_target.object_kind and route_target.object_id and carries no fabricated OpenSubject."
+- "A route completion ref stays immutable after the route completes, so the audit trail keeps the ref it was written with."
+- "If route_target becomes unreachable between command construction and execution, the UI shows an error and attempts no fallback mutation."
+- "A provider mutation opened through a route goes through Permissions and provider-identity checks before the provider is mutated."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2109,6 +2117,9 @@ acceptance_criteria:
 - UCC-016 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "TierContext, tier_id, TierType, Tiers, allowed_actions[], reason_code, recovery_options[] and approve_continue stay compatibility-only rather than resolving an approval."
+- "A current runtime approval resolves through package/seam/lane identity and blocked-state contracts."
+- "An approval request does not resolve through a tier token; tier identity is not the approval path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2543,6 +2554,9 @@ acceptance_criteria:
 - UCC-023 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A legacy HITL or runtime-governance term resolves through the permission, route/open, DAE and blocked-runtime owners rather than a new owner."
+- "A high-consequence runtime action binds to the canonical blocked-state and HITL command contracts, not to an ad hoc UI confirmation."
+- "No blocked owner, DAE branch ownership, resume/restart step or external publish side effect is left as unowned command behavior."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2602,6 +2616,9 @@ acceptance_criteria:
 - UCC-024 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Run Graph consumers, command template examples and wrapper metadata consume cataloged command IDs and route/open boundaries without minting conflicting payloads."
+- "A graph-local spec does not mint a conflicting HITL payload or recovery ID."
+- "A thread search result keeps object_kind, object_id and message_id instead of page-local search result identifiers."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2661,6 +2678,11 @@ acceptance_criteria:
 - UCC-025 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An object route carries a canonical domain ID, and a raw widget ID, panel ID or tier token does not appear in object_kind."
+- "A History deletion carries durable audit and disposition semantics rather than deleting the row without a record."
+- "OpenFile placement comes from the where, mode, by and background fields resolved by the one opening module, not from target_editor_panel_id or target_group."
+- "A compatibility widget stays display-only."
+- "A resume_url is carried as serialized route transport and is not treated as an independent route primitive."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2974,6 +2996,9 @@ acceptance_criteria:
 - UCC-030 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "cmd.github.connect starts a fresh GitHub OAuth device-code flow with empty args."
+- "The connect flow emits a device-code event, a polling event and an authenticated-or-failed event."
+- "A deferred reconnect uses a recovery wrapper with keyed context, not an arg-less or under-keyed wrapper."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3395,6 +3420,9 @@ acceptance_criteria:
 - UCC-037 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A Run Graph approval or recovery command targets blocked/runtime identity rather than a graph-local approval object."
+- "cmd.graph.approve_hitl and cmd.graph.deny_hitl are not canonical command IDs."
+- "A graph-facing wrapper normalizes to a runtime command family and route_target semantics instead of minting its own payload."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3505,6 +3533,10 @@ acceptance_criteria:
 - UCC-039 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Orchestrator command metadata carries action_type with the command's target scope and target kind."
+- "Orchestrator command metadata declares confirmation strength and reversibility for the command."
+- "A mutation command carries its mutation confirmation and safety class through to the row rather than losing the gate."
+- "Palette and shortcut eligibility travel in the command metadata, and a command not marked eligible is not offered in the palette."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3799,6 +3831,9 @@ acceptance_criteria:
 - UCC-044 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The Source Control review, conflict, merge editor, git diff, hunk staging, discard and conflict resolution command rows define stable command IDs."
+- "Each of those command rows declares its payloads, confirmations and preconditions."
+- "Conflict Assistant uses the WorktreeGitImprovement contract for exact requests, refusals, route returns and mutation receipts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3915,6 +3950,10 @@ acceptance_criteria:
 - UCC-046 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Compare-open identity is repository-scoped, and compare state is created only by its Source Control owner, never by a consumer surface from path strings alone."
+- "Review state persists per project rather than being shared across projects."
+- "The conflict assistant records events and blocked handoffs without persisting conflicted file content."
+- "A disabled compare or discard control explains the concrete blocker it hit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4224,6 +4263,11 @@ acceptance_criteria:
 - UCC-051 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "With after-build publication selected, a successful local build alone cannot authorize a remote push. On the Orchestrator after-build route, an admitted cmd.orchestrator.push_image dispatches that separate effect."
+- "For an otherwise eligible missing DockerHub repository in Regular mode without exact-effect approval, the creation confirmation shows the namespace, repository name, privacy and private-by-default notice before confirmation."
+- "For a separately admitted missing-repository create in the preview, ordinary task YOLO records authority_kind=mode and an Orchestrator task authorized by an exact approved build grant records authority_kind=build_grant. Each uses the owner create path without another human confirmation."
+- "A registry publish initiated in Docker Manager uses the shared permission, account, receipt and lineage checks. The initiation surface adds no separate registry-publish event family."
+- "Running cmd.docker.cleanup.scan dry-runs recommendations without removing assets, while cmd.docker.cleanup.prune requires approved cleanup targets after dry-run review and is not authorized by ordinary publication authority alone."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4341,6 +4385,10 @@ acceptance_criteria:
 - UCC-053 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Docker and Kubernetes availability copy uses the shared disabled-state taxonomy taken from runtime projection state."
+- "A Docker or Kubernetes side effect uses domain-bound approval scoping."
+- "A receipt retains its docker_refs and kubernetes_refs lineage."
+- "A drift or trust proxy blocker refreshes effective capability before the mutation runs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4793,6 +4841,10 @@ acceptance_criteria:
 - UCC-059 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An assistant worktree command reads its guard variables from the projection (activeThreadExists, activeThreadHasWorktree, activeThreadHasActiveRun) rather than from local UI state."
+- "A worktree command on a dirty, conflicted or detached-head worktree is gated by worktreeDirty, worktreeHasConflicts and worktreeDetachedHead."
+- "A merge lock held on the worktree (mergeLockHeld) gates the worktree command that would act on it."
+- "The remote non-SSH mode and GitHub remote guards come from the project projection (projectIsRemoteNonSSH, projectHasGitHubRemote) rather than a per-surface check."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4850,6 +4902,11 @@ acceptance_criteria:
 - UCC-060 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A successful committed Project compaction consumes exactly one context.compaction.completed, while an application-scope compaction emits none and advances no Project event checkpoint."
+- "A soft-defer, no-op, failed or other noncommitted compaction emits no compaction EventRecord."
+- "Compact Now dispatches only after an explicit click or command choice, never from hover alone."
+- "The compaction command returns one of started, already_running, cancelled, no_op, degraded, unavailable, retry_scheduled, completed or failed."
+- "cmd.chat.open_thread_usage, cmd.chat.focus_thread_usage and cmd.chat.close_thread_usage are superseded and do not remain canonical IDs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4975,6 +5032,9 @@ acceptance_criteria:
 - UCC-062 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A browser command family is packetizable only through concrete cmd.browser.* IDs with payloads and emitted events, not through a stale aggregate browser label."
+- "Browser command coverage carries normalized domain/session identity and parent web-tool permission gating."
+- "A consumer references the concrete cmd.browser.* command ID instead of a stale aggregate browser label."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5090,6 +5150,10 @@ acceptance_criteria:
 - UCC-064 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For otherwise eligible requests on an ordinary browser session, the current BrowserActionRequestV2 has no share or revoke action. Calling cmd.browser.share_with_agent on an unshared session or cmd.browser.revoke_share_with_agent on a shared session returns handler_unavailable, leaves its share state unchanged and serializes no page, selection or element context."
+- "Invoking either share_with_agent or revoke_share_with_agent without a separate explicit capture creates no browser.context_captured event."
+- "For an admitted explicit element or selection capture that produces browser.context_captured, attachment_type distinguishes browser_element_context from browser_selection_context through composer preparation and, while the chip remains permitted and active on an authorized send, through prompt serialization, and the event carries the source and provenance fields."
+- "On an otherwise eligible selection-plus-screenshot capture without required RAP-054 admission or original screenshot artifact custody, the handler returns handler_unavailable with no capture or event append."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5152,6 +5216,9 @@ acceptance_criteria:
 - UCC-065 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A takeover request for an ordinary automation session carries its browser_session_id and the selected takeover_choice of pause_agent, let_agent_continue or stop_agent_keep_browser."
+- "Repeating Keep closed on an already closed ordinary browser session leaves it closed and creates no second close event."
+- "Promoting paused automation into normal browsing requires explicit user confirmation before eligible browser state can be copied."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5344,6 +5411,10 @@ acceptance_criteria:
 - UCC-068 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal focus or reuse resolves the exact terminal_session_id first, then the workflow-bound thread or tool or dev-session binding, before any other context."
+- "Show Terminal with no exact id and no binding reveals the most recently focused terminal tab."
+- "Moving, collapsing, maximizing or hiding a terminal tab leaves its session untouched."
+- "An exited-session reveal shows that session rather than silently starting a fresh shell."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5465,6 +5536,8 @@ acceptance_criteria:
 - UCC-070 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A dev_session_id is started, stopped and restarted through the dev-session commands, each acting on that same session."
+- "Output, problems and ports for a dev_session_id are revealed across the Toolbar, Chat, Ports, Terminal, Problems and Output surfaces."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5525,6 +5598,9 @@ acceptance_criteria:
 - UCC-071 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Catalog install, update and remove commands carry item_type, item_id and version in their payloads."
+- "A referenced command with no catalog row either becomes a concrete catalog row or carries an explicit compatibility/retirement note."
+- "A catalog remove command names the item it removes by item_type and item_id."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5645,6 +5721,10 @@ acceptance_criteria:
 - UCC-073 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "In a writable Project composer on its bound Computer, an admitted cmd.chat.add_file_reference for a readable file in that Project with its file owner available inserts a visible chip for the path and any requested line range, without silently inlining the file."
+- "Giving the file-only alias a folder produces a rejection. To insert a folder reference, the caller uses cmd.chat.attachment.add with semantic_kind folder."
+- "cmd.chat.rewind is conversation-only. When cmd.chat.revert reports restored_clean, the complete recorded turn-mutation scope matches its target manifest and applicable SCM state exactly."
+- "Conversation history stays intact for every cmd.chat.revert outcome, including restore_failed after verified rollback and restore_recovery_required while the recovery hold remains."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6057,6 +6137,10 @@ acceptance_criteria:
 - UCC-080 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Reserved built-in slash commands are non-overridable and non-editable, while user commands keep their custom namespaces."
+- "A deprecated alias is shown distinctly from the command it aliases."
+- "Legacy reconciliation and tool-name aliases stay compatibility/process lineage and do not become user-facing command IDs."
+- "/clear does not come back as a live thread-clear command."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6252,6 +6336,10 @@ acceptance_criteria:
 - UCC-083 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For an admitted /rewind, dispatch uses cmd.chat.rewind, rewinds conversation history and performs no file restore."
+- "Entering /revert for an eligible turn opens confirmation with no cmd.chat.revert dispatch. A single admitted use of the revert_confirm primary dispatches cmd.chat.revert once with expected_turn_manifest_sha256 equal to the hash of the displayed manifest, leaving conversation history intact."
+- "Entering the deprecated /cancel alias resolves to the same cmd.chat.stop action as /stop."
+- "Bare /web shows help or autocomplete without running a web operation. A malformed subcommand shows usage."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6392,6 +6480,9 @@ acceptance_criteria:
 - UCC-085 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Memory maintenance commands rebuild the lexical and semantic indexes, run verification and dedup sweeps, summarize monthly memory and prune archives with project/month/policy payloads."
+- "Those commands stay internal/support only and do not bypass DL-403/444-447 holds, archive-only preservation or saved pin protections."
+- "A memory maintenance command enables no immediate automatic job."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6565,6 +6656,9 @@ acceptance_criteria:
 - UCC-088 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A search replacement applies only after the Search owner validates the current result snapshot and mutation path."
+- "Search commands stay side-panel scoped and keep the run-aware search scope and query-session state."
+- "Search routing and action policy stay with the Orchestrator owner rather than moving into the command row."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6618,6 +6712,10 @@ acceptance_criteria:
 - UCC-089 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "When a surface maps a blocked episode’s open_details action, the command ID is cmd.runtime.open_attempt_details. A per-feature legacy name is only a deprecated alias."
+- "For a Project attempt whose current restore-required episode offers restore_safe_point_then_retry, the admitted cmd.runtime.restore_safe_point_then_retry request binds the matching run, node, prior attempt, blocked_sequence and allowed_action_id, with baseline_target safe_point and the named safe_point_id, repo_id and worktree_id. After the target is proved and its baseline receipt is durable, an admitted rerun gets a new attempt_id."
+- "Submitting a Project baseline retry with a stale blocked_sequence produces no successor attempt and no automatic replay."
+- "If the current Project episode requires safe-point restoration but omits the restore action from its offered actions, a request naming even the right safe point, repository and worktree starts no successor attempt."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6797,6 +6895,8 @@ acceptance_criteria:
 - UCC-092 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A blocked episode that exists before any attempt is created reports blocked_sequence as its recovery target."
+- "Recovery handling for that pre-attempt blocked episode fabricates no attempt_id."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6847,6 +6947,11 @@ acceptance_criteria:
 - UCC-093 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Retry repeats the resolved target and parameters under the current validation rules."
+- "Resume continues an existing blocked, paused or waiting episode only after its prerequisite or condition is met."
+- "Recover invokes the canonical remediation flow advertised by allowed_action_ids[] without implying a full rerun."
+- "Restore discloses the target state before the mutation and applies the explicit restore point or preserved state."
+- "Surfaces may add context qualifiers but do not use Retry, Resume, Recover and Restore interchangeably across worktrees, GitHub Actions, Docker publish, Kubernetes or Orchestrator recovery flows."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6909,6 +7014,9 @@ acceptance_criteria:
 - UCC-094 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Every blocked-state recovery button and menu entry in GUI, chat, graph and orchestrator surfaces maps from allowed_action_ids[] to the canonical cmd.runtime.* recovery commands."
+- "No surface introduces a thread-local, graph-local or provider-local recovery command family for the same action semantics."
+- "A recovery action absent from allowed_action_ids[] is not offered by a blocked-state recovery control."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6965,6 +7073,9 @@ acceptance_criteria:
 - UCC-095 remains addressable as a fine-grained UI Command Catalog PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A recovery command carries command_kind, normalization.kind, normalizes_to_contract, alias_of_command_id, approval_scope_key, allowed_action_ids[], route_target, open_subject? and ref_family?."
+- "A recovery command binds to blocked-episode identity rather than a request-level surrogate."
+- "Permission carry-through follows the ordered allowed_action_ids[] list."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7252,6 +7363,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "If the required end-of-turn ledger write fails, the active thread is marked ledger_sync_blocked and topic advance, compile, approval and downstream handoff are disabled until durable synchronization is repaired."
+- "Approve PRD for Planning Wizard is the PRD Builder final action label and creates the immutable handoff snapshot."
+- "The Planning Wizard consumes a specific approved version rather than mutable editor state."
+- "Approve And Build fails closed when the PlanningRun revision, topic map version, ApprovedPlanPack hash, project-context snapshot hash, PlanUnit index hash, acceptance-unit index hash, testing policy hash or final audit/closure hash has drifted."
+- "After Approve And Build succeeds locally, the application switches to the Orchestrator page and opens the Plan Compile tab."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -7453,6 +7569,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Each History command wrapper carries identity-native payload refs, current-project scope and currentness/authority state."
+- "A rebuild produces a projection without mutating the immutable source records."
+- "Resume and retry of a historical run use the runtime recovery commands through allowed_action_ids."
+- "Compare, export, reopen and send-forward are blocked while the projection is stale, and a completed rebuild does not by itself clear the currentness or authority check."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -7627,6 +7747,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A vision bridge command shows the selected image source and does not auto-select among ambiguous recent screenshots."
+- "A bridge-derived answer is not presented as if the non-vision model directly saw the image."
+- "Remembered always-accept does not become global across all projects, providers, users, source types or sensitivity classes by accident, and the rule stays inspectable and revocable."
+- "A project-file image source goes through FileSafe and artifact permissions rather than around them."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -7749,6 +7873,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Teacher launches from the help icon or the intent-classified natural-language route, while typing /teach opens the Teach popup through cmd.chat.teach.capture."
+- "Do it runs only an explicitly safe action, and a mutation requires confirmation and permission gates with activity transparency."
+- "A degraded Teach state (missing target, stale navigation, permission denied, unavailable command, model or capability fallback, missing help entry, user stop) shows a visible next action."
+- "The Teach overlay keeps a keyboard or screen-reader fallback and a Stop/return-to-chat path out."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

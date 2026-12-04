@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L7425-L7903
+Source lines: L7541-L8031
 
-Source SHA256: `477796d219a4ef94365dd44305f75fea01767af65cf258e273ca380750d53149`
+Source SHA256: `719eea7e9ac698dc1e37c508466593cc8059d75dd4157573b3e0a1ea7bef2c10`
 
 ---
 
@@ -39,6 +39,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Each History command wrapper carries identity-native payload refs, current-project scope and currentness/authority state."
+- "A rebuild produces a projection without mutating the immutable source records."
+- "Resume and retry of a historical run use the runtime recovery commands through allowed_action_ids."
+- "Compare, export, reopen and send-forward are blocked while the projection is stale, and a completed rebuild does not by itself clear the currentness or authority check."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -213,6 +217,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A vision bridge command shows the selected image source and does not auto-select among ambiguous recent screenshots."
+- "A bridge-derived answer is not presented as if the non-vision model directly saw the image."
+- "Remembered always-accept does not become global across all projects, providers, users, source types or sensitivity classes by accident, and the rule stays inspectable and revocable."
+- "A project-file image source goes through FileSafe and artifact permissions rather than around them."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -335,6 +343,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "Teacher launches from the help icon or the intent-classified natural-language route, while typing /teach opens the Teach popup through cmd.chat.teach.capture."
+- "Do it runs only an explicitly safe action, and a mutation requires confirmation and permission gates with activity transparency."
+- "A degraded Teach state (missing target, stale navigation, permission denied, unavailable command, model or capability fallback, missing help entry, user stop) shows a visible next action."
+- "The Teach overlay keeps a keyboard or screen-reader fallback and a Stop/return-to-chat path out."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

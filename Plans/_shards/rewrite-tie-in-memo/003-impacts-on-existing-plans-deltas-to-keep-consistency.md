@@ -4,7 +4,7 @@ Source: `Plans/rewrite-tie-in-memo.md`
 
 Source lines: L89-L139
 
-Source SHA256: `1f2ebc5079f97dd502164bc7b94b55f2b9981ef96ee7de879be93b219cb7ba18`
+Source SHA256: `4f557099b9684d009784230a1bebe9c01f490604b431f690c51fd4a05670f570`
 
 ---
 

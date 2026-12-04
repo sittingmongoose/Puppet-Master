@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L1056-L8896
+Source lines: L1056-L9120
 
-Source SHA256: `d9213b5a959fe132fa11698e5963aaa9fb570d3ef9d0634330f142dc70d7b762`
+Source SHA256: `576a37fd430f639a7ef6fd433b651815474bb152d4091453a3fb19c2604ce837`
 
 ---
 
@@ -282,6 +282,10 @@ acceptance_criteria:
 - SMPFS-006 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A research_session is opened as a restricted automation_session on the shared browser/runtime infrastructure, not as a separate research browser."
+- "A blocked research_session keeps its blocked state visible on the surface."
+- "The browser profile used inside a research_session is isolated from the user's normal browsing profile."
+- "Research sessions are not a replacement for normal browser tabs: after a research session, persistent browsing state carries no takeover from it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -341,6 +345,10 @@ acceptance_criteria:
 - SMPFS-007 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Restoring a stopped research surface returns it as stopped with attention_required, not as a running automation."
+- "Revealing a blocked research surface shows attention_required on that surface so the user sees that attention is needed."
+- "A research-session browser-action affordance arrives through the Tools, Permissions, and UI command routing path rather than a research-only command path."
+- "A revealed blocked research surface is not silently escalated or promoted: it comes back stopped and stays a restricted automation session."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -400,6 +408,9 @@ acceptance_criteria:
 - SMPFS-008 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A webfetch screenshot or pdf capture-format request runs only when the session carries session_granted, so a session holding static fetch permission alone performs no capture."
+- "A research capture keeps its annotation payload and the evidence/citation reference the capture produced."
+- "The research action tier list holds the 15-action list, and a category the list excludes is not offered as a research action."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -459,6 +470,10 @@ acceptance_criteria:
 - SMPFS-009 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "With browser actions admitted and a new research session needed, webfetch or webextract creates it implicitly. The same implicit creation is available to autonomous webresearch needing browser fallback."
+- "An actionless static webfetch or webextract with no webresearch browser fallback does not implicitly create a research session."
+- "An un-escalated research session tears down after its tool invocation completes without persisting the session into the normal browser profile."
+- "Escalating from a research session to a full automation session requires explicit confirmation and is disclosed in activity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -582,6 +597,10 @@ acceptance_criteria:
 - SMPFS-011 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A PM worktree mutation is carried out only with a real Project/repository/backend binding behind it."
+- "With no Project or repository binding present, app Goal, Crew, Plan/Deep Plan and scheduling keep working; the missing binding gates none of them."
+- "The prior per-project Assistant worktree setting acts as that Project's own override, so turning it off in one project leaves other projects on their own setting."
+- "The chat header, thread selector icon, Source Control accordion and breadcrumb toggle show the current project and worktree state instead of hiding it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -972,6 +991,10 @@ acceptance_criteria:
 - SMPFS-017 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Open in Terminal on a session that already has a terminal reveals that existing terminal instead of minting a second runtime identity."
+- "Show Terminal on a session whose terminal has ended shows its transcript or recovery state rather than a live terminal."
+- "A new terminal runtime identity appears only after an explicit new, split or restart action; revealing a session mints none."
+- "A run/debug, IDE or remote surface that references or reveals Terminal redefines neither terminal ownership nor runtime identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1030,6 +1053,9 @@ acceptance_criteria:
 - SMPFS-018 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A derived artifact keeps the terminal_session_id and dev_session_id linkbacks it was created with."
+- "Two derived artifacts of one shell session carry the same terminal_session_id, so both point at the one terminal session."
+- "A shell session joins a dev session only through an explicit adoption step; a weak heuristic match alone leaves it outside the dev session."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1084,6 +1110,10 @@ acceptance_criteria:
 - SMPFS-019 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A single keystroke never triggers both a terminal action and an application action."
+- "While selection_active is set, copy and selection adjustment stay terminal-owned."
+- "A non-selection terminal action does not clear an active selection unless that action inherently replaces it."
+- "The terminal discloses which interaction mode is active, one of live_input, scrollback_review, selection_active, search_active or tui_capture, instead of leaving the mode implicit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1389,6 +1419,10 @@ acceptance_criteria:
 - SMPFS-024 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The terminal session offers clear_scrollback, restart_session, terminate_session and kill_session as four separate user-visible actions."
+- "With a live session still attached, closing a terminal tab first says what is still running and offers Close terminal or Keep it open, so the user gets the close-versus-terminate choice instead of a silent orphaning."
+- "A lifecycle action the user takes is disclosed: after restart_session or terminate_session the session's current state is visible in the terminal surface."
+- "A pre-run terminal command safety approval is visible before execution and includes edit, approve, reject and trust choices."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1452,6 +1486,10 @@ acceptance_criteria:
 - SMPFS-025 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Close, interrupt, terminate and kill remain four distinct user-visible actions on the terminal tab, each with the consequence its label states."
+- "A terminal tab the user is not looking at shows its attention as the tab's attention mark."
+- "A terminal tab's status and attention flag belong to that tab and its one session, not to a section or an in-tab pane."
+- "A terminal tab whose session exited offers relaunch and review affordances for that session."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1520,6 +1558,10 @@ acceptance_criteria:
 - SMPFS-026 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Start Terminal appears as the Terminal row of a panel's \"+\" menu and of the empty-panel launcher, and no empty terminal section shell is offered."
+- "A terminal tab always shows a live, ended or restored session, never an empty section shell."
+- "If only metadata or review state was restored, the notice makes no claim that the earlier shell is live. A restored_without_history tab explicitly says its history is unavailable."
+- "For a local terminal that cannot reattach and whose saved copy misses the load budget, the new session starts without the old scrollback and the tab says so."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1645,6 +1687,10 @@ acceptance_criteria:
 - SMPFS-028 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A stale or degraded projection is revalidated before the mutating action the user asked for is applied."
+- "The surface discloses projection_freshness and projection_health next to the value it shows, so a degraded copy is not presented as a fresh one."
+- "A difference between requested and effective state is visible, so the user reads both values rather than only the effective one."
+- "A projection still waiting on sync is shown as pending-sync instead of as a settled value."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1714,6 +1760,10 @@ acceptance_criteria:
 - SMPFS-029 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A terminal panel tab takes terminal:<session> from its first session. If Restart creates a new session in that tab, the tab keeps the original ID."
+- "On Project restore, the stable project_id identifies the Project even when a path is available. A raw path alone is insufficient."
+- "terminal_section_id, terminal_pane_id and terminal_workgroup_id are read-only migration inputs only, and terminal_workgroup_id was never catalogued."
+- "When exact shell reuse is required, the surface uses terminal_session_id and not dev_session_id."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1866,6 +1916,9 @@ acceptance_criteria:
 - SMPFS-031 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A blocked or background work item exists as a durable attention item that carries its owner, reason, route payload, projection trust and `resume_url`, so the item is still there to resume after a restart."
+- "`resume_url` on an attention item is serialized transport only: the item opens through canonical `route_target` identity, so a stale `resume_url` does not decide which object opens."
+- "History, Progress / Dashboard, chat and thread surfaces and system notifications each keep a distinct attention purpose for the same attention item."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1930,6 +1983,10 @@ acceptance_criteria:
 - SMPFS-032 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Background activity, blocked episodes and action-needed states land in the attention center rather than in unrelated UI hints."
+- "App chat, Goal, Crew, Plan and schedule activity appears on those same attention surfaces with explicit No project/Computer identity."
+- "project_state stays Project-only: app-level activity does not set it."
+- "App-level attention shows Computer identity and no placeholder Project is synthesized for it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2382,6 +2439,8 @@ acceptance_criteria:
 - SMPFS-037 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Guidance saved in the in-app project instructions editor is the AGENTS-style guidance or project rules file that the runtime consumes for that project."
+- "After an edit in the in-app project instructions editor, the runtime's instruction source for the project is still that one file set and not a shadow runtime source."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2748,6 +2807,9 @@ acceptance_criteria:
 - SMPFS-044 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The effective MCP tool availability an agent sees is resolved for its project, Persona and permission, so a tool the caller's permission excludes is absent from that list."
+- "MCP capability resolution runs in the app host, and the host hands the caller its effective tool availability for that project and Persona."
+- "An unhealthy MCP server never yields a success-shaped fallback: the caller sees the server's unhealthy state rather than an empty success."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2964,6 +3026,9 @@ acceptance_criteria:
 - SMPFS-048 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "While a response streams, the usage payload is provisional and carries session_id, response, per-model API totals and the prompt, total, cached, thoughts and tool token totals."
+- "The stream usage stays provisional until final provider usage closes the turn, and only then reads as final."
+- "A mid-stream partial update shows no final totals before the platform reports them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3026,6 +3091,9 @@ acceptance_criteria:
 - SMPFS-049 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "During streaming the context and usage indicators show a stable updating or streaming state rather than flickering totals."
+- "When streaming ends, the final per-thread context and usage land in the Context Detail Pane, the same pane used outside streaming."
+- "A partial update during streaming shows no invented final totals before the platform reports them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3082,6 +3150,9 @@ acceptance_criteria:
 - SMPFS-050 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A workspace tab comes back after a window restart in its previous order with the same tab active."
+- "Each restored workspace tab keeps its own project identity instead of inheriting the project of the active tab."
+- "A restored workspace tab brings back its own local shell state, and another tab's shell state does not replace it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3136,6 +3207,10 @@ acceptance_criteria:
 - SMPFS-051 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "When closing the last window would quit the application with an unsaved editor, the quit prompt lets the person save the changes, discard them or cancel the quit."
+- "Closing a workspace tab with an active dev session discloses the consequence before the close. Closing a terminal tab with a running process first explains what will be stopped and offers Close terminal or Keep it open; confirming Close terminal ends the session, while Keep it open leaves it running."
+- "Where dragging between windows is unsupported, repeating the move from the same workspace state uses the same defined fallback."
+- "On desktop, quit with chat popped out and relaunch the same workspace. Chat opens in its column and no detached chat window is restored."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3712,6 +3787,10 @@ acceptance_criteria:
 - SMPFS-061 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal persistence holds three distinct tiers, guaranteed_durable, best_effort_durable and transient_only, instead of one durability level for all state."
+- "Transcript state, command-block /history metadata, layout /session metadata and settings /theme defaults keep separate persistence owners, so a terminal is not restored from one blob."
+- "After a restart, transient_only state such as live PTY state, active selection ranges or in-flight search highlights is not faked on the restored terminal."
+- "Transcript persistence is append-oriented and chunked, so the stored transcript grows by bounded chunks rather than being rewritten whole."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3781,6 +3860,10 @@ acceptance_criteria:
 - SMPFS-062 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "After an ordinary local shell session fails to survive restart, its loaded scrollback is available for review and a new session with its own terminal_session_id starts below it. Restoring a local privileged attachment such as docker exec/attach leaves it interrupted with Reconnect or Start new session and starts no session automatically."
+- "Restoring an SSH-host tab that would need a new connection offers Reconnect or Close tab before connecting. Restore alone cannot initiate the new remote connection."
+- "A terminal tab reattaches to its earlier ordinary session on restart only after that session has been verified live."
+- "If saved scrollback failed to load, the tab discloses the missing transcript before offering review, copy or search of it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3843,6 +3926,9 @@ acceptance_criteria:
 - SMPFS-063 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A restored terminal reports one of the four canonical outcomes restored_live, restored_exited, restored_disconnected or restored_without_history."
+- "Restore labels stay distinct from live PTY continuity: a restored terminal reads restored_live only for a verified reattach, and a restore on its own never claims live PTY continuity."
+- "A terminal restored without its history reports restored_without_history rather than restored_live."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3899,6 +3985,9 @@ acceptance_criteria:
 - SMPFS-064 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A keystroke bound in both terminal scope and PM-wide scope reaches one of them according to the stated scope and precedence, not both."
+- "A PM-built-in agent drives a terminal session through the canonical terminal subsystem and writes no parallel hidden shell model."
+- "The terminal a PM-built-in agent controls is the same session the user sees in the terminal surface, not a second shell beside it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3960,6 +4049,10 @@ acceptance_criteria:
 - SMPFS-065 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Open in Terminal on a session that already has a terminal tab reveals that tab instead of opening a second tab."
+- "Running Open in Terminal twice for the same session leaves one terminal tab and activates it on both runs."
+- "A reveal of a tab buried in the tab strip's +N overflow pulls that tab out and expands its collapsed panel."
+- "Open in Terminal is not shorthand for New Terminal: it starts no new terminal session for a session that already has one."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4081,6 +4174,10 @@ acceptance_criteria:
 - SMPFS-067 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A remote or WSL terminal request is resolved through the same process-host and requested/effective host contract; PM does not answer it with a local shell."
+- "When PTY control is degraded, the terminal surface shows effective capability loss instead of a hidden fallback that looks healthy."
+- "A context the platform does not support fails deterministically instead of retargeting another runtime."
+- "The capability matrix's docking and detached windows row means a terminal tab in any panel, and a window presentation the platform cannot provide is disclosed as a constraint."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4353,6 +4450,9 @@ acceptance_criteria:
 - SMPFS-071 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Where PM snapshots terminal metadata, layout state, settings or retained transcript artifacts, the snapshot offers no rollback of arbitrary live PTY runtime or process state after commands already executed."
+- "Recovery after a terminal failure is offered as restart, rerun, reopen or restore-structure, not as undoing terminal execution."
+- "Replaying a recorded session fixture reproduces scrollback and selection anchors, command-block annotations, resize/reflow and TUI capture behavior."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4415,6 +4515,9 @@ acceptance_criteria:
 - SMPFS-072 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal output is mutable grid/buffer state rendered by a purpose-built terminal engine, not a document or a string that is concatenated per output."
+- "A terminal core built as a DOM-style, document-style, line-widget-per-output or string-concatenation model does not ship as the core of a terminal surface."
+- "After commands have executed, the terminal offers restart, rerun, reopen or restore-structure rather than an undo of terminal execution."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4485,6 +4588,11 @@ acceptance_criteria:
 - SMPFS-073 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "PTY and buffer work run off the UI thread, and painting uses diff/dirty regions rather than whole frames."
+- "A whole-frame terminal effect is event-driven, runs only in the focused terminal and stops when idle; on the no-GPU path it degrades with disclosure rather than defeating dirty-region painting."
+- "Image stores count toward the terminal's bounded memory, so a session with many images still holds to that bound."
+- "Scroll position, selection and focus stay stable while rendering is throttled."
+- "Once terminal commands have executed, recovery is offered only as restart, rerun, reopen or restore-structure and never as an undo of terminal execution."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4545,6 +4653,10 @@ acceptance_criteria:
 - SMPFS-074 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A terminal session's create, attach, ready, start-command and finish-command transitions are recorded as structured events."
+- "Interrupt, terminate, kill, detach and reattach each produce their own event, so a detach can be told apart from the reattach that follows it."
+- "A capability fallback and a shell-integration change each produce their own observability event."
+- "Selection and clipboard failures and renderer errors are recorded as structured events rather than dropped."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4610,6 +4722,11 @@ acceptance_criteria:
 - SMPFS-075 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The current pane's diagnostics show its last restore outcome, so the user reads which restore state that pane came from."
+- "Terminal settings show the renderer mode and fallback state in effect for the pane."
+- "Diagnostics show the shell-integration capability tier and the source that tier came from."
+- "Diagnostics show whether transcript persistence is available and what retention applies to it."
+- "Recent terminal errors and events relevant to the current pane are listed in its diagnostics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4668,6 +4785,10 @@ acceptance_criteria:
 - SMPFS-076 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal diagnostic logging records metadata, state transitions, failure codes and performance counters, and captures no shell content indiscriminately."
+- "A user-requested diagnostic bundle labels its transcript content as absent, partial or included."
+- "A bundle from which the transcript was withheld reads absent rather than leaving the transcript unmarked."
+- "PM may snapshot terminal metadata, layout state, settings and retained transcript artifacts, but that snapshot implies no rollback of arbitrary live PTY runtime or process state once commands have executed; recovery is restart, rerun, reopen or restore-structure."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4730,6 +4851,9 @@ acceptance_criteria:
 - SMPFS-077 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The terminal snapshot boundary admits terminal metadata, layout state, settings and retained transcript artifacts, and excludes arbitrary live PTY or process undo after commands have executed."
+- "Once a command has executed, PM offers no undo of the live PTY or process state; the snapshot restores only what it holds."
+- "Restoring a terminal snapshot rebuilds the metadata, layout state, settings and retained transcript artifacts it captured, not the live process whose commands already ran."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4790,6 +4914,9 @@ acceptance_criteria:
 - SMPFS-078 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Repeated identical terminal failures appear as one coalesced entry under the /noise rule instead of one row per repeat."
+- "A persistent degraded condition stays inspectable after its repeats have been coalesced into one entry."
+- "Major terminal subsystem state is queryable per pane or session and project-wide without scraping the rendered UI text."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4913,6 +5040,10 @@ acceptance_criteria:
 - SMPFS-080 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "On a stack supporting both hot and live reload, the dev session reports which reload it used."
+- "For a stack that supports only live reload, a live-reload fallback is presented as live reload in the UI and session state."
+- "Switching projects while a dev session is active surfaces the consequences for that session."
+- "When a running dev session stops under the app-shutdown cleanup rule, its shell evidence and linked surface history remain available after process exit."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5150,6 +5281,11 @@ acceptance_criteria:
 - SMPFS-084 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Switching projects recalculates project-scoped config for a bound Project and falls back to the app defaults when nothing is bound."
+- "After a project switch, existing sessions and frozen snapshots stay bound to their original Computer and roots."
+- "Background activity from the project just left stays visible through canonical attention."
+- "App workspace state stays separate from project_state instead of being folded into it."
+- "A missing-path, duplicate-path or in-flight-run state shows as itself rather than falling back to the main Project."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5210,6 +5346,10 @@ acceptance_criteria:
 - SMPFS-085 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A blocked, expired or revoked browser chip never serializes as a successful prompt attachment, though it may stay visible for audit."
+- "Browser browsing, preview, click-to-context and visible browser-session behavior do not collapse into websearch, provider-routed webfetch or Site Reader-only behavior."
+- "Provider-routed fetch does not reuse the reserved native Site Reader identity."
+- "A browser screenshot or combined selection+screenshot creates a runtime-artifact reference and the selected browser context chip, and injects no raw page body or DOM dump into prompt text."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5276,6 +5416,11 @@ acceptance_criteria:
 - SMPFS-086 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A routed web activity displays `Searching Web: <query>` for search, `Reading Site: <url>` for the PM-native Site Reader and `Fetching Site: <url> (via <provider>)` for a provider-routed fetch."
+- "A Site Reader read offers the `/detail-level` choices `minimal`, `summary` and `full` as its three explicit detail levels."
+- "The promoted GUI discloses a free-tier or provider limit before offering a web action that the limit makes unavailable."
+- "A browser chip that is blocked, expired or revoked cannot serialize as a successful prompt attachment, even if the GUI retains it for audit."
+- "When a person views a research activity card, the card reflects the tool owner’s route. If the runtime supports an advanced Expert Browser Program diagnostic but the viewer lacks its required policy, viewing that card leaves the diagnostic unavailable."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5343,6 +5488,10 @@ acceptance_criteria:
 - SMPFS-087 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "If the selected browser runtime uses the auto-downloaded CEF distribution via cargo-wef, an unverified pinned binary yields runtime_unavailable in the requested/effective browser state."
+- "An Expert Browser Program action that lacks its required policy or capability is unavailable, including when the runtime itself is healthy."
+- "On a machine with a historical external browser implementation installed, that implementation cannot replace PM-managed CEF as the built-in runtime or provide its compatibility route."
+- "With a healthy browser runtime and an expired chip still visible for audit, serializing the prompt produces no successful attachment for that chip."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5414,6 +5563,10 @@ acceptance_criteria:
 - SMPFS-088 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "When the browser runtime is unavailable, the surface discloses runtime_unavailable before it offers a browser feature."
+- "A degraded-but-supported browser capability reads as degraded capability, not as full support."
+- "Where a platform lacks a visible host or differs from another platform, the capability state names that difference."
+- "Browser capability is shown as requested and effective values, so a requested feature the runtime does not provide does not read as effective."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5478,6 +5631,9 @@ acceptance_criteria:
 - SMPFS-089 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Browser-derived context reaches a thread only through a visible, user-triggered chip; no hidden automatic injection adds it."
+- "cmd.browser.share_with_agent updates the browser-session share state only, and revoke_share_with_agent clears that same share state only."
+- "A click, highlight, capture or share flow produces an explicit chip the user triggered rather than attaching context by itself."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5542,6 +5698,9 @@ acceptance_criteria:
 - SMPFS-090 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A browser text selection creates a browser_selection_context chip, and an element pick creates a browser_element_context chip."
+- "A screenshot or combined selection+screenshot creates runtime-artifact references and injects no raw page body, DOM dump or screenshot straight into prompt text."
+- "A blocked, expired or revoked browser chip may remain visible for audit, but it never serializes as a successful prompt attachment."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5682,6 +5841,9 @@ acceptance_criteria:
 - SMPFS-092 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Embedded or detached DevTools, agent/browser introspection and advanced browser test-debug flows are explicit opt-in or named-action surfaces, and the default PM browser contract offers no raw DevTools/CDP scripting or page-code execution."
+- "The browser_run_code and browser_evaluate page-code execution APIs are not PM guaranteed browser contract."
+- "The advanced browser test-debug surface stays opt-in and does not replace the named browser/testing action contract as the default."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5751,6 +5913,9 @@ acceptance_criteria:
 - SMPFS-093 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A browser screenshot, trace or combined capture enters the runtime-artifact pipeline with a name, a retention setting and a manifest entry."
+- "A browser artifact carries its privacy redaction and permission disclosure, and its requested/effective capability state, when it is rendered in the chat."
+- "A DevTools automation artifact follows the same runtime-artifact pipeline and manifest shape as a plain screenshot."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5829,6 +5994,11 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
+- "Only a human can use a protected AuthBrowserSession. Its domain-restricted transient store leaves no persistent or exportable copy of the session's profile or content."
+- "For ordinary browsing in an actual Project, cookies and localStorage are scoped by profile name and Project. Ending a session with saveChanges disabled writes neither its changed cookies nor its localStorage back to that profile."
+- "Opening ordinary app browsing without a Project inherits no Project cookies or localStorage from a null key. Two distinct real users running ordinary app browsing on the same Computer/Server/Host/Environment with the same profile name do not see each other's saved cookies or localStorage."
+- "With an eligible saved ordinary Project browser tab, recovering its workspace after a crash restores that tab in its original Project, workspace and profile on the same Computer. The recovery restores no protected authentication profile or contents."
+- "An ordinary automation_session using its default profile has storage isolated from ordinary browsing."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5917,6 +6087,9 @@ acceptance_criteria:
 - SMPFS-095 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "At the browser tab cap, PM prompts, blocks, explicitly closes, or opens detached instead of silently retargeting an existing browser subject."
+- "At the browser tab cap, no LRU reuse and no silent retargeting displaces an existing browser subject; an existing subject is closed only where that close is explicit."
+- "Opening a session at the cap as detached leaves the existing browser subject untouched."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5981,6 +6154,11 @@ acceptance_criteria:
 - SMPFS-096 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A browser helper crash is detected and surfaces in the requested/effective runtime state."
+- "When a replacement for a working CEF bundle fails signature or hash verification, the previous bundle remains active."
+- "Uninstalling the PM-managed browser helper produces evidence of its removal."
+- "On Linux, macOS or Windows, a browser capability difference can be offered as degraded-but-supported only if the effective loss is disclosed before use."
+- "On a healthy, verified helper, try the same advanced Expert Browser Program diagnostic with its capability present but policy permission absent, then with permission present but the capability absent. The diagnostic is unavailable in both cases."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6054,6 +6232,9 @@ acceptance_criteria:
 - SMPFS-097 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A blocked DevTools flow cannot proceed through a silent fallback."
+- "An agent requesting a screenshot of a protected AuthBrowserSession receives no screenshot of its content."
+- "When an ordinary-session browser chip is revoked but still visible in the audit view, prompt serialization includes no successful attachment from that chip."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6120,6 +6301,11 @@ acceptance_criteria:
 - SMPFS-098 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An admitted combined selection-and-screenshot capture on an ordinary page with a writable resolved composer, RAP-054 admission, actual Project/run/attempt and original artifact custody produces a runtime-artifact reference and places the selected context chip in the composer without embedding the raw screenshot in prompt text. With original artifact custody missing, the same request returns handler_unavailable with no capture, event append or checkpoint."
+- "If a browser chip is blocked, expired or revoked, it cannot serialize as a successful prompt attachment, even when it remains visible for audit."
+- "When the browser chrome offers Open DevTools, using it targets the owning browser_session_id. Deeper inspection tools are presented inside DevTools."
+- "After a restart during protected authentication, the browser restores neither protected page content nor profile state, and does not resume active work in that session."
+- "Before offering a browser feature, the surface discloses effective-capability degradation. A selected CEF path using an auto-downloaded binary via cargo-wef shows runtime_unavailable until that binary is present, verified and healthy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6485,6 +6671,9 @@ acceptance_criteria:
 - SMPFS-103 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Project restore keys off the stable project_id, so a project whose folder moved restores to the same project."
+- "A raw path alone does not decide which project restores; the project_id does."
+- "Restored project state is identity-driven: the runtime state carries the project_id rather than the path it was found at."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6539,6 +6728,9 @@ acceptance_criteria:
 - SMPFS-104 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Workspace tabs restore independently, so a tab that cannot restore does not stop the other tabs from restoring."
+- "A detached window restores only when its surface class and the platform support a deterministic restoration; otherwise it stays unrestored."
+- "Detached window restoration is decided by the surface class and platform support, not by a fixed rule for every window."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6598,6 +6790,10 @@ acceptance_criteria:
 - SMPFS-105 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A normal browser tab restores under its project and workspace tab and comes back with its profile scope intact."
+- "Detached normal browsing restores with the originating normal browsing session when the platform supports it."
+- "An app browser tab restores by its explicit app workspace, tab, profile and Computer identity."
+- "A conversion opens future destination sessions and never silently retargets a live browser or copies auth state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6658,6 +6854,9 @@ acceptance_criteria:
 - SMPFS-106 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A Protected AuthBrowserSession is ephemeral: after a restart it restores no content, profile or storage state, capture or automation authority."
+- "An automation session does not auto-resume its active work after a restart."
+- "An AuthBrowserSession does not auto-close on presumed success; it waits for explicit human or provider/flow evidence that completion happened."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6721,6 +6920,9 @@ acceptance_criteria:
 - SMPFS-107 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal sessions and dev sessions carry explicit restore eligibility rather than being treated as restorable by default."
+- "A running process is never assumed alive after a restart; its session state is verified before it reads as running."
+- "A terminal restart or replacement creates a new terminal_session_id rather than carrying the old one forward."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6846,6 +7048,9 @@ acceptance_criteria:
 - SMPFS-109 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal transcript snapshots, command-block metadata, cwd snapshots, shell-integration hints and Output/Ports linkage are stored as best_effort_durable."
+- "Live PTY continuity, unlimited scrollback, TUI alternate-screen content, live selections and in-flight search highlights are transient_only."
+- "After a restart, transient_only runtime state is not faked on the restored terminal."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6909,6 +7114,8 @@ acceptance_criteria:
 - SMPFS-110 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A restore reports exactly one of restored_live, restored_exited, restored_disconnected or restored_without_history, and no other outcome."
+- "The restore vocabulary is closed at four outcomes, so a restore that fits none of them is not given a fifth restore outcome."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6965,6 +7172,9 @@ acceptance_criteria:
 - SMPFS-111 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Promotion from paused automation into normal browsing is an explicit user-confirmed action, never a hidden side effect."
+- "A promotion reclassifies the visible automation browser as normal browsing."
+- "The state a promotion copies or promotes stays limited to eligible browser state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7025,6 +7235,9 @@ acceptance_criteria:
 - SMPFS-112 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Browser requested/effective runtime and capability state is stored as frozen runtime history rather than recomputed heuristically."
+- "A capability state read after a crash comes from the frozen runtime history entry, not from a fresh heuristic recomputation."
+- "Crash recovery preserves recoverable metadata and completed evidence artifacts when possible."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7091,6 +7304,11 @@ acceptance_criteria:
 - SMPFS-113 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An ordinary BrowserSession or terminal session class does not silently bleed storage into another profile scope."
+- "Cookies and localStorage are scoped by profile name and project through the profile scope, so a session in another profile does not read them."
+- "With saveChanges disabled, the ordinary browser session stays isolated."
+- "The Protected AuthBrowserSession domain-restricted transient store is never written back, copied, promoted, captured, exported or restored."
+- "No Project cookie/localStorage state is inherited by a null key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7370,6 +7588,9 @@ acceptance_criteria:
 - SMPFS-118 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Writing a cookie in an isolated automation_session leaves the ordinary browsing profile's cookie unchanged in the absence of an explicit transfer."
+- "When detached_preview is admitted to share its originating workspace_preview session, both presentations use that ordinary session's storage."
+- "If paused automation state is copied into normal browsing by promotion, the copy covers eligible state and requires the user's explicit confirmation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -7582,6 +7803,9 @@ acceptance_criteria:
 - SMPFS-122 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "An app-level-only tool permission scope does not authorise a project-switch, MCP or browser dispatch."
+- "Each actual dispatch binds its exact place/Computer/thread/target and current authority before it runs."
+- "The floor is an execution permission-scope floor and does not prohibit Everywhere Settings defaults or app-scoped chat/Goal/Crew/Plan/scheduled work."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

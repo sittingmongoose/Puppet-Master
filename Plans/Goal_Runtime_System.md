@@ -5313,6 +5313,10 @@ unblocks: []
 acceptance_criteria:
 - atom-0121 source details remain traceable through source_lineage and preserved source fields.
 - No WorkNodes, NodeSeeds, executable queues, implementation files, production build tasks, generated governance artifacts, or governance seal outputs are created by this compile.
+- "An imported external agent session enters Puppet Master as untrusted provenance and evidence until a PM receipt settles it, not as native PM authority."
+- "An imported session does not become native Puppet Master authority, whatever its source claimed."
+- "An imported session does not bypass Goal, Tool or Permission ownership."
+- "An MCP config import and a handoff packet follow the same gate as an external agent session: they arrive as untrusted provenance rather than as accepted configuration."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260703-001-feature-intake

@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L23979-L24319
+Source lines: L23987-L24331
 
-Source SHA256: `b7df73814d68ddd43ac6e52462eb18dbfcdc6871fb1e68490e683743595384e9`
+Source SHA256: `90c6f529f2ae1379fd2b06870a558e01845f09b5c78a67e7b000b1c88e667adc`
 
 ---
 
@@ -38,6 +38,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The Assistant Chat vision bridge surface shows the selected image/source chip, the bridge-derived description artifact and the provider/model used."
+- "Requested/effective model disclosure and freshness/cache state are shown with the bridge output."
+- "The bridge surface exposes its permission/degraded state with inspect, rerun with question, copy description, attach result and manage remembered permission controls."
+- "Recent OS screenshots are not scraped from Desktop, Downloads or other screenshot locations as a hidden default."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

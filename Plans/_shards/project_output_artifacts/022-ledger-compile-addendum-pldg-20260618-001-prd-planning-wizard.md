@@ -2,9 +2,9 @@
 
 Source: `Plans/Project_Output_Artifacts.md`
 
-Source lines: L3340-L3432
+Source lines: L3355-L3451
 
-Source SHA256: `7e31487e029d5c15084d7e334f43cfcadeae67e60087bc7a82ab5b21837d2f50`
+Source SHA256: `2fd61b608f79683bbf76561f2acf67ae97f1a1d02b9c64e78dca196a50eb2ba4`
 
 ---
 
@@ -29,6 +29,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Approval creates an immutable, versioned Approved PRD Pack with the primary PRD, the accepted ledger snapshot, the source manifest, traceability, assumptions and constraints, open questions, the quality report, an approval receipt, hashes and version identity."
+- "PRD Builder preserves an original uploaded artifact byte-for-byte, with its stable source ID, hash, MIME/type metadata and extraction status, before semantic processing, and the source manifest records coverage, extraction warnings, skipped content and parser versions."
+- "Approve And Build creates a versioned immutable ApprovedPlanPack with the canonical Plan docs, the PlanUnit and acceptance-unit snapshots and hashes, the source PRD Pack, the project-context snapshot, amendments, policies, testing requirements, audit evidence, closure records, the readiness report and planning-ledger lineage references."
+- "Online capability research records the source URL or provider reference, the publication or update time when available, the retrieval time, the tool and version, the supported platform, the license, the cost, credential needs, installation scope, freshness, confidence and the selection rationale."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

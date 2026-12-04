@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L28211-L28397
+Source lines: L28642-L28832
 
-Source SHA256: `05ec41364476805f971c6158e00f7707eb21a47f4ac494b9f7349adb07d58f81`
+Source SHA256: `30aa89a2091142b434c182ba4002b18fddc821bb5a4fda4e2436949cca5d50e8`
 
 ---
 
@@ -39,6 +39,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "History stays an Orchestrator History workbench surface rather than storage-only history with no first-class PM surface."
+- "PMConcept guides layout only: its HTML/CSS, colors, demo data and class names are not copied into product spec or implementation."
+- "A project-file image source is gated by FileSafe or artifact permissions and does not bypass them."
+- "A remembered always-accept behavior has a user-visible way to inspect or reset it."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L916-L973
+Source lines: L916-L976
 
-Source SHA256: `b467b362ad1f50deacc0bac6795ea105543d9308317879abb82dfde8631cdfef`
+Source SHA256: `b06d5484223c8e2ebd6e14d795027e427fc4191888858b633a4d3f10439b28ab`
 
 ---
 
@@ -28,6 +28,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "When a live surface cannot be embedded, the surface exposes an Open or Watch action, snapshots, a screenshot sequence, video or stream where supported, a structured interaction timeline, logs, console and network traces, and evidence links."
+- "Visible testing screenshots, video, logs, console, network traces and artifacts apply secret and sensitive-data redaction before they are displayed or persisted."
+- "A credential, a token, personal data or protected project content is not exposed through visible testing."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

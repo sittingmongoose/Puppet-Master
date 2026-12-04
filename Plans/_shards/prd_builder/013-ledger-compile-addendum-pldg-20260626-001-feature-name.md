@@ -2,9 +2,9 @@
 
 Source: `Plans/PRD_Builder.md`
 
-Source lines: L1288-L1429
+Source lines: L1308-L1453
 
-Source SHA256: `c125b753768442df3c0e1b1d26b3b295f276f946d55a5be5b7599a642bc8f8b4`
+Source SHA256: `1709dd454f6c52d65ec8191108edd58a316d0e2b836ad74473aa98b827ddf7ec`
 
 ---
 
@@ -38,6 +38,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "A PRD Builder output that becomes a wizard-created document emits an immutable, project-scoped history record addressable by Orchestrator History."
+- "A final or approved PRD output is retained forever by default and appears in the default approved-only view."
+- "Drafts, intermediate outputs, superseded outputs, archived rows and exports become discoverable only through the expanded all-history controls and the retention/archive policy."
+- "The record preserves PRD identity, status, version, created and approved times, source wizard and run refs, artifacts, archive state and lifecycle event refs for projection rebuild."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

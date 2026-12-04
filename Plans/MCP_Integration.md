@@ -245,6 +245,8 @@ acceptance_criteria:
 - This behavior is addressable through MI-002 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Plans/MCP_Integration.md is the single-owner SSOT for MCP configuration, naming, availability, credential binding and invalidation, and its ContractRef lists Plans/Tools.md, Plans/storage-plan.md and Plans/Permissions_System.md as the named consumers."
+- "MCP configuration, naming, availability, credential binding, invalidation and GUI surfacing stay with Plans/MCP_Integration.md, and each referenced owner doc keeps its own SSOT."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -567,6 +569,9 @@ acceptance_criteria:
 - This behavior is addressable through MI-007 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Stored credentials are bound to the effective remote server URL, and changing the configured URL makes the previously stored credentials invalid for that binding."
+- "The auth lifecycle surfaces the four outcomes LoggedIn, LoggedOut, AuthExpired and AuthFailed."
+- "A token stored for an MCP server binding is held in the shared credential store, and token sharing is keyed by provider+scope rather than by MCP server identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -674,6 +679,9 @@ acceptance_criteria:
 - This behavior is addressable through MI-009 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A read-only APM, logs or metrics MCP bridge used for Debug Mode grants no mutation authority."
+- "The bridge's data-plane trust model stays distinct from the trust model of the local probes."
+- "The connectors serve production-like failures in Debug Mode as read-only APM, logs and metrics connectors."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -899,6 +907,10 @@ acceptance_criteria:
 - This behavior is addressable through MI-013 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "MCP OAuth state is keyed by provider, scope and client semantics, not by MCP server identity alone."
+- "Tokens live in the shared credential store, and token sharing between consumers uses provider+scope."
+- "Token refresh uses compare-and-swap, so two concurrent refreshes do not overwrite each other's token."
+- "PM owns the shared local HTTP listener callback model, with explicit bind-address evidence recorded for non-default, remote or containerized environments."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -957,6 +969,10 @@ acceptance_criteria:
 - This behavior is addressable through MI-014 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A generated provider adapter configuration contains no serialized secret value when the MCP entry uses a credential resolved through a secret reference or auth binding."
+- "For OAuth on a server that supports dynamic registration, a configuration can use dynamic registration or pre-registered client credentials."
+- "A remote API-key/header-only entry configured with oauth: false skips automatic OAuth detection."
+- "Before provider projection, a local server entry represents the launch command as an array and may carry environment data."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1017,6 +1033,10 @@ acceptance_criteria:
 - This behavior is addressable through MI-015 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "/config/override/debug is read-only: it shows the final effective MCP config without mutating it."
+- "The surface shows the override-layer provenance together with the auth/client-registration state."
+- "The surface serializes no secret and shows redacted derived values instead."
+- "The surface does not bypass policy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1197,6 +1217,11 @@ acceptance_criteria:
 - This behavior is addressable through MI-018 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Pre-validation runs before tool dispatch or adapter handoff, so a tool reaches its server only after pre-validation."
+- "A transient startup or health failure is retried before the server is evicted."
+- "A cached tool list serves as degraded fallback evidence when the live list cannot be read."
+- "OAuth state stays stable across reconnects instead of being re-established on each one."
+- "The tool-list cache refreshes on a config change, an explicit user action and the periodic TTL."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1257,6 +1282,9 @@ acceptance_criteria:
 - This behavior is addressable through MI-019 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "MCP connection pooling is the default for managed server sessions; PM does not use a subprocess-per-call model for an MCP server except an explicitly disposable diagnostic probe."
+- "A long-lived MCP session owns its lifecycle identity, refresh, health and teardown state through mcp_server_record and mcp_runtime_availability."
+- "A subprocess-per-call MCP server is limited to an explicitly disposable diagnostic probe, and such a probe is not a managed server session."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1316,6 +1344,9 @@ acceptance_criteria:
 - This behavior is addressable through MI-020 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The MCP lifecycle has three levels: Registered in PM, Configured for provider/runtime, and Operational."
+- "Provider-side adapter state is a projection or bridge surface, because provider-side config is not the MCP source of truth."
+- "The registry, health, permissions and secrets layer is host-managed at the central registry rather than held per provider runtime."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1376,6 +1407,10 @@ acceptance_criteria:
 - This behavior is addressable through MI-021 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "CLI provider MCP state stays provider/profile-local for the active Claude Code and Cursor CLI surfaces, isolated per profile."
+- "PM-managed home roots preserve account and root isolation for those CLI surfaces."
+- "Gemini CLI MCP and home facts are retired to source lineage only and are no longer managed MCP state."
+- "Structured usage evidence and the setup-state model are recorded per provider profile."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1567,6 +1602,10 @@ acceptance_criteria:
 - This behavior is addressable through MI-024 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A DirectApi provider uses PM-native MCP only, and no provider-side MCP config file is canonical for its rows."
+- "CLI-provider bridge state stays long-lived provider/profile configuration rather than per-run files."
+- "Reconfiguration or conversion re-homes future derived files explicitly without making provider files canonical and without moving live profile or auth state."
+- "A no-project launch uses its owned chat working root and the app-owned derived adapter area."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1632,6 +1671,10 @@ acceptance_criteria:
 - This behavior is addressable through MI-025 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The MCP owner-level flows are exactly auth, list/status, logout and debug, with no fifth flow at that level."
+- "auth resolves missing or expired auth without redefining tool permissions."
+- "logout revokes the effective auth binding without deleting the server definition."
+- "debug surfaces connection, handshake and tool-registration diagnostics without minting a second status vocabulary."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1929,6 +1972,9 @@ acceptance_criteria:
 - This behavior is addressable through MI-030 instead of broad MI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Provider-native auth_state, workspace_trust, project history, mcp approvals, runtime caches and MCP OAuth residue stay profile-local for an MCP bridge."
+- "A PM-managed overlay is the only route by which a safe shared definition is projected; without one the state stays profile-local."
+- "Two account profiles of one MCP bridge do not share their runtime caches or approvals, because that state is profile-local."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

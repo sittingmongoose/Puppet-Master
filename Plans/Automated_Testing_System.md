@@ -551,6 +551,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A test-tool install performed because a browser, simulator or support method was missing leaves records of the commands run, the changes made, a receipt, the rollback, and the currentness of the result."
+- "A global or privileged installation, paid service, license acceptance or device enrollment request reports applicable authority as required rather than proceeding as an unsafe silent install."
+- "A testing-tool installation write goes through a FileSafe or source-control safe point, and a rollback of that write restores the project state held at the safe point."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -615,6 +618,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "With one capability family inherited from global settings and another explicitly overridden for the Project, Planning Wizard, Plan Compile, Executor and Orchestrator receive an effective policy snapshot reflecting both values."
+- "A capability family set to Off is neither used nor installed, and switching it Off earns no verification pass."
+- "When a required capability is set to On and is unavailable for the run, the run blocks on it or asks for authority."
+- "In Auto, any capability selected or installed through discovery falls within the authority of that run."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -683,6 +690,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Collapsing, detaching or backgrounding a running visible test session preserves its state and allows the automation to continue."
+- "A token that appears in a session screenshot, video, log or console trace is redacted before the evidence is displayed or stored."
+- "For a native test with device streaming and screenshots disallowed and relevant logs available and permitted, the session shows the logs and withholds the stream and screenshots."
+- "Under show_when_possible, a supported, permitted headed web session shows navigation, clicks, form input and assertions as the test proceeds."
+- "When a live surface cannot be embedded, the session offers an Open or Watch action with a structured interaction timeline and evidence links."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -763,6 +775,10 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "A visible test session that runs and ends leaves a typed receipt linked to the project, PlanCompileRun, WorkNode, attempt and capability."
+- "Immediately before a WorkNode runs, Provisioning Preflight confirms that its selected capabilities, installations, browsers, devices, simulators and commands are current and runnable."
+- "A scan finding an empty function, a panic path or a placeholder return reports a blocker, while a compatibility note that quotes stub terminology is not reported as a false positive."
+- "The fixture suite holds a case that restarts a run during every activation step and a case with a deliberately introduced incomplete item."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -922,6 +938,10 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "The History MVP test run reports a case for the current-project lock, a case for the approved-only default, and a case that expands All history."
+- "Include archived is a further step in the History test case, not part of the default view the tester lands on."
+- "With a stale projection the History test case shows the read-only warning and keeps authority-sensitive actions blocked, and a completed rebuild is not treated as clearing the currentness or authority check."
+- "An export of selected rows in the History test case carries the manifests and the evidence/redaction profile, and the exported versions keep their sources unchanged."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate
@@ -1004,6 +1024,11 @@ acceptance_criteria:
 - Exact source tokens, negative constraints, owner hints, and user corrections are preserved in PlanUnit metadata.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks
   are created by this compile.
+- "With automatic bridging enabled, an authorized image and an eligible, available bridge route, a non-vision model triggers the bridge and a route with reliable native image input skips automatic bridging. After a bridge failure the non-vision model supplies no guessed image contents."
+- "In a successful, authorized bridge case with an accessible current-turn image attachment and a recent OS screenshot, the bridge uses the attachment and the non-vision model receives its source reference with the derived result. With no higher-priority source and two recent OS screenshots lacking clear recency evidence, the bridge does not silently choose between them and uses only the user-selected screenshot."
+- "The suite exercises Reject, Accept and explicit Always accept for local image disclosure to a separate provider. With the same scope and all other checks passing, a repeat uses the remembered grant without prompting, and after revocation of the only grant the next matching request sends no image until disclosure is authorized again."
+- "After a change to the source image, question or bridge model, any reused description shows its freshness. A rerun that creates a new version leaves the old description intact."
+- "For every defined degraded reason the test gets a structured unavailable result carrying that reason. A redaction-blocked image without policy override or a FileSafe-denied Project image sends no image bytes and stays unavailable."
 validation_surfaces:
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260626-001-feature-name
 - python3 scripts/pm-plan-index.py validate

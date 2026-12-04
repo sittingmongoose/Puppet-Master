@@ -2,9 +2,9 @@
 
 Source: `Plans/Bootstrap_Planning_Migration.md`
 
-Source lines: L324-L404
+Source lines: L324-L409
 
-Source SHA256: `392c85a2765779c3a0b6101ba06dfb3ddbc820d241407aefbece399c4b10752c`
+Source SHA256: `6859b9f0aa3ff20274bc9a6c181ebef18f9cd7b1fb8d200636fda1c37dedf1e1`
 
 ---
 
@@ -29,6 +29,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "Resume Ledger reads compact state first and updates the ledger after each substantive turn, so a resumed session does not need a full event or record scan."
+- "The main agent is the sole writer of ledger-to-Plans artifacts; the many bounded read-only subagents return their results without writing."
+- "When the atom, owner or document thresholds are exceeded, the ledger-to-Plans Goal blocks instead of silently using one broad agent and requires assignment and result evidence from the subagents: provenance: gap; gap_note: BPM-008 requires assignment/result evidence but names no artifact or field that carries it."
+- "The repair Goal builds a closure matrix only for `repair_required=true` findings and does nothing when no actionable rows exist."
+- "A run whose validators all pass is not closed while `repair_required=true` rows remain unclosed."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

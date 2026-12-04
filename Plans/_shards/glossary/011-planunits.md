@@ -2,9 +2,9 @@
 
 Source: `Plans/Glossary.md`
 
-Source lines: L367-L1698
+Source lines: L367-L1707
 
-Source SHA256: `42262f80e13acf96c9421a9f9efee455c8720269e5d5afa06074cfb47be532b2`
+Source SHA256: `41ba5a8511ae641cc2708ff38cc325f75382591bb7072f5e5dee9b4947947d01`
 
 ---
 
@@ -492,6 +492,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A projection policy field stays internal to the provider registry and scheduler by default and is shown only where an owner doc proves audit visibility."
+- "A usage-pressure state is shown distinctly from general health state and from the final resolution outcome."
+- "Provider and account terms keep provider_entry_id, the projection policy fields, per-account CODEX_HOME sandboxing and usage-pressure apart from generic platform fields."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1153,6 +1156,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "SparseNgramIndex publishes its snapshots as generation-numbered snapshots through ArcSwap."
+- "The index postings are Roaring Bitmaps keyed by xxh3."
+- "The index narrows candidate files only; ripgrep verifies the final correctness of a result."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1203,6 +1209,9 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A dirty path is recorded both when a PM-mediated write updates a file synchronously and when the external file watcher reports a change."
+- "Dirty path clearing carries a generation stamp, so a cleared path is attributed to the generation that cleared it."
+- "Dirty path tracking is generation-aware, and the tracked dirty paths are included in verification."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

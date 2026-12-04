@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5123-L5254
+Source lines: L5200-L5336
 
-Source SHA256: `db49813c612f1804af4975aeeae90119c69b75877adc65541cf04de10814593b`
+Source SHA256: `6a1581022976a8491e479cca06ba71124ca542cce1273804a5da04e18c0ed1dd`
 
 ---
 
@@ -61,6 +61,11 @@ acceptance_criteria:
   audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts,
   or production build tasks are created by this compile.
+- "A Planning Wizard inspection of the selected repository's branch, remotes, status and test commands leaves it unchanged. If the user subsequently authorizes a setup that initializes Git, that mutation requires the applicable permission policy and a durable receipt."
+- "Planning Wizard records existing uncommitted changes and preserves them through project setup without silently committing, stashing, discarding, resetting or overwriting them. When a proposed setup write would mingle with uncommitted user changes, Puppet Master routes it to evidence-backed isolation or blocks the unsafe mutation before writing."
+- "For a testing-tool configuration write, the bounded write has a receipt and the written result is revalidated. In a separate run where that write fails after changing a file, its FileSafe/source-control safe point supports rolling back that change."
+- "An admitted Git local_reconcile_only operation carries push_targets=[] and reports publish_performed=false, with fork publication requiring separate admission to cmd.source_control.remote.publish. If the writer lease changes after preview and before dispatch, the stale reconciliation is refused before the fork workspace changes."
+- "Selecting a Project in the Planning Wizard does not implicitly allocate implementation worktrees or create execution safe points. Those operations belong to Executor provisioning after Plan Compile."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

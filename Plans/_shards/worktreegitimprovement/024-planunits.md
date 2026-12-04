@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L940-L4932
+Source lines: L940-L5009
 
-Source SHA256: `db49813c612f1804af4975aeeae90119c69b75877adc65541cf04de10814593b`
+Source SHA256: `6a1581022976a8491e479cca06ba71124ca542cce1273804a5da04e18c0ed1dd`
 
 ---
 
@@ -166,6 +166,9 @@ acceptance_criteria:
 - W-004 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A worktree-relative path is realpath-normalized and validated against the canonical roots before the operation uses it."
+- "If realpath() fails on a worktree-relative path, the operation is denied."
+- "Traversal uses no-follow by default, and an explicit Follow symlinks setting revalidates the resolved target before it is followed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -224,6 +227,9 @@ acceptance_criteria:
 - W-005 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Chat worktree create and remove delegate to WorktreeManager rather than to a raw bash git worktree command."
+- "An agent does not run a raw bash git worktree add or removal command for this contract."
+- "A git-aware tool auto-scopes to the worktree through process cwd, so it operates on the worktree rather than the parent checkout."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -330,6 +336,9 @@ acceptance_criteria:
 - W-007 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Worktree creation uses the configured base branch or the explicit ref the creation names."
+- "An existing branch is handled by verifying its ref, so a safe existing branch is reused instead of recreated."
+- "Reuse of an existing branch happens without unsafe deletion, so the branch's commits survive the worktree creation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -433,6 +442,9 @@ acceptance_criteria:
 - W-009 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A merge-conflict worktree is not removed or overwritten when the run is rerun."
+- "Reuse of that worktree stays blocked until the conflict is resolved or explicitly discarded."
+- "An ordinary rerun leaves the unresolved conflict row in place, while explicit discard clears it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -484,6 +496,8 @@ acceptance_criteria:
 - W-010 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Conflict state may surface the worktree path or its status together with a Resolve worktree conflicts action for user repair."
+- "Removal of the conflicting worktree happens only after the user confirms it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -585,6 +599,8 @@ acceptance_criteria:
 - W-012 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Worktree porcelain without a branch identifies a detached source. When merge_worktree carries out an admitted merge of that source, it reads HEAD from the source worktree and merges that commit into the main repository without passing an empty branch name."
+- "If the merge target branch is absent, merge_worktree checks its existence before checkout and either creates it from the current HEAD or configured default, or reports that the base branch is missing."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -637,6 +653,9 @@ acceptance_criteria:
 - W-013 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A lane owns its worktree through explicit Source Control allocation, and the Orchestrator records the handshake for that allocation."
+- "Source Control must confirm the allocation, so a lane record never claims a worktree that was not allocated."
+- "Reuse, cleanup, retry and recovery read the canonical lane/worktree records, so none of them runs from a copy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -693,6 +712,8 @@ acceptance_criteria:
 - W-014 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For a worktree allocated to a package lane in a run, the row shows the owning package, lane and run together with lifecycle and blocked/recovery state."
+- "After a Source Control action operates on a lane-owned worktree, its result is reported through the canonical lane and worktree records consumed by Orchestrator recovery."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -746,6 +767,9 @@ acceptance_criteria:
 - W-015 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Worktree allocation follows the lane and effective-scope provider policy."
+- "Contamination, dirty state, conflict state, blocked recovery or a lineage mismatch disqualifies reuse of that worktree."
+- "worktree.deleted is emitted only after the grace-period and file-lock checks pass, so cleanup waits for both."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -805,6 +829,9 @@ acceptance_criteria:
 - W-016 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A worktree transfer, restore, retry or fresh-attempt payload carries explicit SCM targeting and does not inherit prior ownership silently."
+- "Manual prune or remove is refused while the worktree is active or blocked_preserved, unless the explicit override policy permits it and records the override."
+- "Legacy git_panel/* state is one-time migration input only, and no new build writes both legacy and canonical keys."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -922,6 +949,11 @@ acceptance_criteria:
 - W-018 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "With several active worktrees and an explicitly selected active run, node and attempt, Current Task shows that context as primary and counts the others in +N parallel contexts."
+- "For a worktree bound to an existing attempt, the active-worktree drilldown reports its run, node, attempt and worktree status. A blocked action card stays tied to the episode that produced it."
+- "For the same active worktree, Current Task and Orchestrator Status consume the same SCM strip with repo_id and worktree_id identifying the concrete repository and worktree."
+- "While an episode holds a worktree in blocked_preserved state, the worktree stays reserved until explicit release."
+- "With two active attempts in different worktrees, opening Source Control from one attempt’s strip passes its repo_id and worktree_id with live_state as the default scope."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1044,6 +1076,9 @@ acceptance_criteria:
 - W-020 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For a git-repo project the Doctor check reports worktree state, and orphan detection when it runs is scoped to the selected repository's worktrees."
+- "A probe result other than exists_valid evicts only the cached active_worktrees entry, while the exact durable binding stays blocked with its state, the unresolved-conflict fence and the path and refs intact."
+- "The worktree state files are documented, so a reader finds them in the state-file documentation."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1096,6 +1131,9 @@ acceptance_criteria:
 - W-021 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A git exit scenario maps to success, informational, retryable or fatal, and a fatal one is never retried or skipped."
+- "Retry is bounded and applies only to the network timeout and lock contention cases the table allows."
+- "An index.lock contention is retried once after a 500ms backoff."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1156,6 +1194,9 @@ acceptance_criteria:
 - W-022 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A mutating or validation-sensitive git command treats a non-zero exit as a hard error, except for the nothing to commit case."
+- "After git add, the staged state is verified before a commit-sensitive transition is accepted."
+- "A non-zero exit from git add, git commit, git stash or git checkout is not silently swallowed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1741,6 +1782,9 @@ acceptance_criteria:
 - W-033 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A worktree action menu enforces lineage-safe prune, remove, reuse and recover against the worktree record it shows."
+- "An action that lineage does not allow stays disabled with its explanation rather than being hidden."
+- "A blocked card targets its recovery at the exact worktree, so the recovery action names the worktree it repairs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1799,6 +1843,9 @@ acceptance_criteria:
 - W-034 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "AI commit batching is advisory and reviewable, so no commit is made automatically from a suggested batch."
+- "The Source Control graph and the AI commit batching task mode keep project-scoped aliases and state, so their state stays with the project."
+- "An underscore compatibility alias such as cmd.source_control.graph_focus resolves to the corresponding catalog-owned canonical graph command."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1926,6 +1973,9 @@ acceptance_criteria:
 - W-036 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The conflict assistant guides merge, rebase and worktree-conflict repair through Source Control while keeping explicit approval for each resolution."
+- "It does not silently resolve a semantic conflict or write a side selection without explicit approval."
+- "Each resolution keeps its own resolution record rather than overwriting the previous one."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2224,6 +2274,8 @@ acceptance_criteria:
 - "W-041 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "If a reopened Project has a child worktree with an unresolved merge conflict, the worktree remains blocked_preserved and cannot be reused. Clearing its admitted conflict row requires verified resolution or explicit discard."
+- "A worktree operation whose worktree-relative path cannot be realpath-normalized is denied."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2285,6 +2337,9 @@ acceptance_criteria:
 - "W-042 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "The git binary is resolved once and reused, and status, commit, push and PR behavior run through the canonical helpers."
+- "PR creation goes through the GitHub HTTPS API rather than the GitHub CLI."
+- "Each git action records a git-actions.log entry, so the run's git actions can be read back from that log."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2845,6 +2900,8 @@ acceptance_criteria:
 - "W-052 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Only a worktree whose worktree_exists check, given the node's recorded expected branch when one is known, returns exists_valid is inserted as a canonical entry, so a listed directory that exists on disk but fails that check is left out."
+- "The repopulation does not rely on stale in-memory active_worktrees, so a restart rebuilds the map from the listed paths."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3057,6 +3114,9 @@ acceptance_criteria:
 - "W-056 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Conflict state persists as worktree_conflict_state.v1:{project_id}:{worktree_id} rows in the canonical redb family, so a restart can rebuild the conflict set from those rows."
+- "The HashSet<node_id> active tracking of conflict worktrees is only a per-session projection rebuilt from those rows and is never the authority."
+- "The key and value shape must be registered in Plans/storage_value_registry.json before the initial release enables that path, so the registry entry is a prerequisite."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3344,6 +3404,9 @@ acceptance_criteria:
 - "W-061 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Git and worktree coordination reads shared crew state and crew-board messages rather than an ad hoc memory side file."
+- "Crew coordination lineage is canonical seglog/redb, so .puppet-master/memory/* is not the canonical crew coordination state."
+- "active-agents.json is not canonical git/worktree coordination state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3409,6 +3472,9 @@ acceptance_criteria:
 - "W-062 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "A blocked child run keeps its blocked_reason_code and its ordered allowed_action_ids[], so its blocked state reads as the canon defines it."
+- "Child lineage and worktree ownership are preserved, so a child run's worktree stays attributed to that child."
+- "Handoff and state reconstruction read the canonical event and storage structures, so no separate active-agent lifecycle file carries them."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3594,6 +3660,9 @@ acceptance_criteria:
 - "W-065 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "worktree_conflict and dirty_worktree stay canonical blocked reasons, so a run blocked over a dirty worktree reads one of those codes."
+- "The blocked record carries dirty_state and conflict_state beside its ordered allowed actions."
+- "Cleanup stays distinct from conflict resolution, so clearing the underlying worktree issue does not fabricate a new failure class."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3717,6 +3786,10 @@ acceptance_criteria:
 - "W-067 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Source Control remains the primary surface where a worktree row shows the package and lane that own it."
+- "Each worktree row exposes its lifecycle state and its blocked or recovery state."
+- "The row names the owner of each action for open, compare, diff, history, recover, archive, prune and remove."
+- "Source Control does not hide a known package or lane ownership on a worktree row."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3843,6 +3916,10 @@ acceptance_criteria:
 - "W-069 remains addressable as a fine-grained Worktree/Git PlanUnit with source-span coverage."
 - "ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit."
+- "Cross-lane reuse requires contamination checks, so a worktree that fails one is not reused across lanes."
+- "Contamination-triggered shrink can reduce a package's lane pool, and per-package lane ceilings rather than provider-only limits cap the lanes that package holds."
+- "Bulk archive and remove stay preview-heavy with split Orchestrator and Source Control action ownership, so neither becomes a one-button destructive action."
+- "Package and lane policy is the scale owner for lane-named worktrees and reuse."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

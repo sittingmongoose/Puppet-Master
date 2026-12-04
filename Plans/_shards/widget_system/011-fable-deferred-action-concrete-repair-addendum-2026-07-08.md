@@ -2,9 +2,9 @@
 
 Source: `Plans/Widget_System.md`
 
-Source lines: L1155-L1155
+Source lines: L1170-L1170
 
-Source SHA256: `c1359c0579fabd4ddd551e2992b98ac801dd40f5ac7aea37239059f945781edc`
+Source SHA256: `549163a58203e198e500de8350c8cae791169d788b58125d9729e89890a586ec`
 
 ---
 

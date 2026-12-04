@@ -2,9 +2,9 @@
 
 Source: `Plans/interview-subagent-integration.md`
 
-Source lines: L62-L1013
+Source lines: L62-L1034
 
-Source SHA256: `e59ee69c399612e37c7dbbe1d13f85a06c60bdfcd08f4a3442062775124e9062`
+Source SHA256: `81eb1947e22a572766690b5922457cb8c6e0215c19a161f33066905b3892997c`
 
 ---
 
@@ -28,6 +28,9 @@ acceptance_criteria:
 - This behavior is addressable through ISI-002 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The Interview agent calls capabilities.get when it offers media options."
+- "Media generation executes only when the Media Generation and Capabilities source of truth has it enabled; with the capability disabled the agent may propose it but not run it."
+- "The Interview agent executes no media generation while the capability is disabled."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -156,6 +159,9 @@ acceptance_criteria:
 - This behavior is addressable through ISI-004 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The canonical plan graph is persisted in the seglog, so a rebuild restores it from the seglog and not from the redb projections or the Tantivy indices, while the monolithic export stays an optional derived file."
+- "A wizard-emitted plan graph is written only as shards under `.puppet-master/project/plan_graph/`, and `plan_graph/exports/plan_graph.monolithic.json` is an optional derived export rather than the canonical output."
+- "Headless orchestration reads the shards and does not depend on the monolithic export (POA-026), so dropping that file changes no headless run."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -205,6 +211,9 @@ acceptance_criteria:
 - This behavior is addressable through ISI-005 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The requirements-quality-reviewer runs under a deterministic two-trigger invocation order."
+- "The requirements-quality-reviewer autofill loop stops at two iterations."
+- "The quality report verdict gates the Contract Unification Pass."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -460,6 +469,9 @@ acceptance_criteria:
 - This behavior is addressable through ISI-010 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A required interview question gates submit through the shared question-card flow."
+- "Draft, pause, resume and submitted outcomes use the PM-managed draft_value, response and validation state."
+- "Required interview questions carry no interview-only status name for shared draft, response or validation state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -565,6 +577,8 @@ acceptance_criteria:
 - This behavior is addressable through ISI-012 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An interview-specific runtime packet aligns requested values, effective values and launched-run lineage before execution starts."
+- "An execution-affecting interview handoff carries the requested/effective runtime and account fields that Orchestrator, storage, permissions and usage consumers need."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -616,6 +630,8 @@ acceptance_criteria:
 - This behavior is addressable through ISI-013 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Deterministic Contract Unification names explicit conflict-resolution authority and rules for contradictory upstream phase outputs."
+- "When the rules cannot resolve a contradiction, the interview handoff records an unresolved conflict instead of silently choosing one phase output."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -813,6 +829,8 @@ acceptance_criteria:
 - This behavior is addressable through ISI-017 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Interview reviewer-cap limits consume the Orchestrator concurrency source of truth rather than setting their own concurrency."
+- "The requirements-quality-reviewer autofill cap stays reviewer-only and does not redefine global spawn, nesting, shell-isolation or child timeout ceilings."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -864,6 +882,9 @@ acceptance_criteria:
 - This behavior is addressable through ISI-018 instead of broad ISI-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "auditor_cycle_report carries planning/governance lineage and an explicit launched-run bridge with phase_plan_ref, requirements_quality_report_ref, workflow_run_id, pass_verdict, wizard_snapshot_ref, launched_run_id and launched_run_ref."
+- "Preview, validation, review and resume surfaces reuse that bridge instead of reconstructing joins from filenames, timestamps or provider-native traces."
+- "A legacy validation_pass_report mirror exposes the same bridge only with compatibility_only true and cycle_report_ref."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

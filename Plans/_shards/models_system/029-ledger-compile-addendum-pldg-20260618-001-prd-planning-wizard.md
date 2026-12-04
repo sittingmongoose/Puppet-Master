@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L8050-L8107
+Source lines: L8126-L8186
 
-Source SHA256: `b60956d40fca354983e28d88cb16f7541e74dc9f7382826810ea6a9ac3a4164d`
+Source SHA256: `5f47058ebad9be70d770f708436f09a97d63fe30fbfa6a6467a5d4c9c66aeed2`
 
 ---
 
@@ -28,6 +28,9 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "The controller remains the sole canonical writer, and a read-only subagent does not mutate canonical ledgers, PRDs, Plans, WorkGraphs or runtime records."
+- "Overseer handles ledger-to-PRD, ledger-to-topic-plan, cross-topic integration and compilation supervision, while Auditor handles audit, repair verification and certification."
+- "Bounded difficult or repository-wide analysis routes to the High-Effort Worker."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

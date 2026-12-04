@@ -1264,6 +1264,10 @@ acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DPP-001.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A packaged Document Set proves reconstruction hash equality, complete line accounting, idempotency and clean-room determinism."
+- "Packaging rewrites no source bytes, normalizes no line endings and removes no content, because it is only a file-boundary transformation."
+- "The reconstruction `sha256` of a packaged document equals the recorded `source_sha256` of the source file."
+- "Every packaging run executes Audit A over the full set with no sampling and writes its report as evidence/audit_a_verification.json with a status and a details field, so the reconstruction hash and line-accounting result is recorded rather than only asserted."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1365,6 +1369,9 @@ acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DPP-001.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For Markdown or text written through the shared writer, another subsystem under .puppet-master/** is subject to the same packaging gate at the size trigger as a requirements-builder staging output."
+- "A tracked artifact that exceeds budget while no valid Document Set exists with passing audits A/B/C fails the run."
+- "A pointer stub whose .docset/ directory is missing fails verification, so an over-budget tracked artifact that has only the stub is still an artifact without a valid passing Document Set and the run fails."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1548,6 +1555,8 @@ acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DPP-001.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a packaged artifact with a verified .docset/ and a pointer stub at its original path, the canonical content is in the Document Set and the stub identifies its 00-index.md entrypoint."
+- "For an unpackaged artifact whose logical .md or .txt file contains the source and has no .docset/ directory, that file supplies the canonical content."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1592,6 +1601,9 @@ acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The covered behavior is addressable through this fine-grained PlanUnit instead of DPP-001.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Pointer-stub verification requires the `.docset/` directory and `.docset/manifest.json`."
+- "Verification fails for a missing docset, for a failed reconstruction `sha256`, line coverage, index/manifest, idempotency or clean-room check, and for an over-budget source with no docset."
+- "A pointer stub counts as compliant only once all the listed verification checks pass."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

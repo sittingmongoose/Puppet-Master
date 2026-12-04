@@ -2,9 +2,9 @@
 
 Source: `Plans/00-plans-index.md`
 
-Source lines: L4640-L4832
+Source lines: L4657-L4854
 
-Source SHA256: `f6413c9350a8e68ca6ec6b4d84ff3e2dda7c9cc38873f81e98fca6924136470e`
+Source SHA256: `ee048acefb66e8b56a6cecaa8ba4b22b60f5f3359686f63d387865d7ec659b50`
 
 ---
 
@@ -29,6 +29,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "The feature named PRD Builder in user-facing UI and canonical product documentation is the one formerly called Requirements Doc Builder, which survives only in explicitly historical migration notes."
+- "Chain Wizard and Plan Wizard are retired from active product prose, UI, commands, events and contracts, and survive only for historical migration, source-lineage and search compatibility."
+- "The input a Planning Wizard run consumes is an approved PRD Pack or a normalized requirements input, so a PRD Pack reaches that run only in its approved state."
+- "`Plans/chain-wizard.md` and `Plans/chain-wizard-flexibility.md` are reviewed, split, updated or retired into the PRD Builder and Planning Wizard owners, with still-valid requirements preserved and stale workflow concepts retired explicitly."
+- "After the canonical owner and consumer docs are stable, the allowed PlanUnit indexes are regenerated first, then shards, evidence, Spec Lock, plan graph and governance decisions in the established separate phases, with generated shards, evidence, Spec Lock or plan graph not hand-edited during the conversational ledger phase."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

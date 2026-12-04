@@ -257,6 +257,9 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-003 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A concern is in one of the explicit lifecycle states active, acknowledged, resolved or dismissed."
+- "resolution_kind is one of fixed, accepted_risk, superseded, merged, split, invalidated, obsoleted_by_patch or obsoleted_by_recovery."
+- "accepted_risk resolves a concern and is never used as a dismissal shortcut."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -315,6 +318,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-004 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The acknowledge, dismiss, resolve and lineage-edit confirmation paths are distinguishable from one another."
+- "Each of those confirmation paths records its rationale and its acting authority."
+- "A concern's identity stays distinct from a blocked episode, a review finding, an annotation and a graph patch request."
+- "Reassigning a concern's ownership does not change the concern's identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -649,6 +656,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-010 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Runtime approval identity uses run_id, node_id, blocked_sequence, the optional attempt_id and allowed_action_ids."
+- "request_id, tier_id and allowed_actions[] are not primary in runtime approval identity."
+- "The runtime identity display keeps inherited/overridden, requested/effective and honored/skipped/clamped states distinct rather than collapsed."
+- "Source-open behaviour keeps route_target and the OpenSubject/OpenFile split."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -714,6 +725,9 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-011 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A graph patch creates a new generation and keeps the superseded path visible rather than rewriting the graph in place."
+- "The Source Control boundary stays narrow and worktree-first, and Orchestrator does not duplicate raw worktree inventory."
+- "Operational lane, package and seam ownership stays with Orchestrator."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -767,6 +781,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-012 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A regex-index rebuild writes into a new generation directory rather than mutating the current generation in place."
+- "The live snapshot is published through exactly one ArcSwap::store() pointer swap."
+- "A reader query on a held snapshot stays wait-free while the rebuild runs."
+- "The rebuild follows the storage-plan and Wiring_Matrix publication contracts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -819,6 +837,8 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-013 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Verification fails while the concern model exists only inside reviews or alerts."
+- "The concern lifecycle and its lineage are first-class rather than incidental to a review or an alert."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -969,6 +989,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-016 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With a GitHub automation binding selected, Actions & Pipelines uses the repository_automation side panel for Current Branch, Workflows and Settings. Rerun and cancel target GitHub’s hosted workflow when the operation is permitted."
+- "For a Git repository, Changes and Worktrees are on Source Control, with the graph under History and stashes under Branches. Opening these Git views does not require the GitHub Actions surface."
+- "Reading a saved github_actions panel alias selects repository_automation with a GitHub automation binding and creates no additional side-panel occupant."
+- "Within a selected GitHub binding, Current Branch hosts pins, rerun and cancel. GitHub Actions Settings hosts repository administration for secrets, variables and environments within the binding’s admin permissions."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1085,6 +1109,9 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-018 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "DockerHub auth offers browser login plus a PAT."
+- "A partial-capability state shows its controls disabled with an explanation beside the requested-vs-effective capability display."
+- "Missing-repo creation is an explicit, non-bypassable step that stays separate from image-push approval."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1194,6 +1221,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-020 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Git transport auth and GitHub API auth stay separate, and a github_api token never transfers to an SSH remote."
+- "A GitHub API auth failure is reported as a canonical blocked/runtime condition."
+- "Actions readiness re-evaluates on branch, workflow, settings, dispatch and secrets/variables/environments events, through event-driven plus bounded refresh semantics that are not timer-only or manual-only."
+- "A stale snapshot cannot authorize an Actions-gated Orchestrator step."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1255,6 +1286,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-021 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A runtime-analysis export, receipt, artifact or runtime blocked payload reuses the scheduler attempt, safe-point and remediation identity and the canonical route payload shape."
+- "A runtime-analysis export does not create a feature-local receipt ID when the canonical attempt or payload identity is available."
+- "allowed_action_ids replaces the legacy recovery_options, and a legacy runtime alias counts as compatibility evidence only."
+- "docker_manage_surface_state migrates into Docker Manager state."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1473,6 +1508,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-025 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a qualifying new Project condition with current source and authority evidence and no matching concern, an accepted creation by an authorized creator produces one active concern at revision one. A worker nomination by itself creates no concern."
+- "Across restart and re-entry for the same root cause, concern_id stays fixed. Successive blocked episodes increment blocked_episode_id monotonically."
+- "After escalation adds a frame to escalation_stack, all previous frames are still present in the same order."
+- "For an admitted dismissal or resolution, the concern’s resolution_kind and evidence or lineage links can be inspected together with the rationale from the typed action response."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1528,6 +1567,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-026 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An active concern is visible to a user who holds execute permission on execution_unit_context."
+- "Escalation internals stay hidden unless audit mode is active."
+- "A help or notification surface shows the concern_id and general guidance without sensitive escalation details."
+- "A dismissed concern is visually distinguished from a resolved concern."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1583,6 +1626,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-027 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A run-scope approval gates the entire run, while a node-scope approval gates only that node."
+- "A delegated_subagent approval gates the subagent call and not the parent orchestrator."
+- "Approval scope is tied to execution_unit_context."
+- "A HITL checkpoint key is not only checkpoints.hitl.{run_id} and not only checkpoints.hitl."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1635,6 +1682,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-028 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a restart that increments restart_count, blocked_episode_id is preserved and rebound rather than reissued."
+- "UI inspection can trace the full recovery path of the episode."
+- "An unresolvable runtime identity escalates to execution_role escalation instead of silently taking a default identity."
+- "A route fallback such as workspace://project/concern is logged in the concern record rather than hidden."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1689,6 +1740,10 @@ acceptance_criteria:
 - This behavior is addressable through GRRC-029 instead of broad GRRC-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A resolved concern stays inspectable with its resolved_at, resolved_by and resolution_reason metadata."
+- "A dismissed concern is retained by policy for a default of seven days, configurable per concern_class."
+- "An archived concern moves to a separate ledger instead of being deleted."
+- "The audit log records every lifecycle transition, including created, escalated, approved, resolved, dismissed and archived."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

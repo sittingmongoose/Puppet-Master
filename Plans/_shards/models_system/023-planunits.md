@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1445-L7673
+Source lines: L1445-L7749
 
-Source SHA256: `b60956d40fca354983e28d88cb16f7541e74dc9f7382826810ea6a9ac3a4164d`
+Source SHA256: `5f47058ebad9be70d770f708436f09a97d63fe30fbfa6a6467a5d4c9c66aeed2`
 
 ---
 
@@ -205,6 +205,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An explicit run-envelope override outranks a scoped owner policy and a surface or stage default, so a run given an explicit model does not fall to either of them."
+- "A missing or inapplicable source is skipped and the next source in the order supplies the model, with no renumbering when a preset is picked."
+- "A Persona preference, a command-saved model, a last-used state, a provider default or a Computer default does not select a run's model."
+- "A parent or managed ceiling still caps the resolved model when an explicit override asks for more, with the requested and effective values both disclosed."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -325,6 +329,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A provider/model concern carries exactly one of the states active, acknowledged, resolved or dismissed; a newly created concern has resolution_kind, resolver_ref and resolved_at null; and a resolution_kind that is present is one of fixed, accepted_risk, superseded, merged, split, invalidated, obsoleted_by_patch or obsoleted_by_recovery."
+- "A consumer may disclose proceed, block, retry and confirmation semantics but does not own the selection policy."
+- "A consumer does not replace Models_System.md as the provider/model selection owner."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -381,6 +388,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A run record whose effective persona, provider, model or account differs from the requested ones still carries both sets after a reload, so the record names what was requested and what ran."
+- "Runtime and storage account fallback fields stay in the requested and effective disclosure instead of disappearing from it."
+- "`requested_persona` and `effective_persona` are the canonical identity fields, with the `_id` variants kept only as compatibility labels."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1231,6 +1241,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Model availability requires the model to be registered, authenticated, reachable and on a compatible runtime surface."
+- "The runtime lifecycle states are active, deprecated, sunset_pending, sunset and removed, and the lifecycle state controls dispatch eligibility."
+- "finish_reason stop alone is not accepted as final completion evidence when tool calls require continuation."
+- "With no explicit compatibility policy in force, a model whose state is sunset or removed admits no new dispatch, and a candidate is dispatchable only when its own state allows it and its provider state is healthy or degraded."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1979,6 +1993,8 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Before a fallback or recovery, PM discloses the deployment mode, the requested/effective adapter identity and the capability differences."
+- "PM never silently switches between self-hosted Firecrawl and hosted/cloud Firecrawl."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2147,6 +2163,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "webresearch defaults autonomous to false, so a research session that was not configured to be autonomous does not run autonomously."
+- "webresearch exposes three tiers: the PM-composed default, the enhanced PM recipe and the provider-native agent."
+- "A research automation_session follows the browser capability and permission models rather than defining its own."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2204,6 +2223,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Persona may carry temperature, top_p and other capability-filtered answer controls but no provider, model, variant or effort default."
+- "An old PERSONA.md default_platform, default_model, default_variant or reasoning_effort is compatibility-read only, and a new write omits it."
+- "The retirement of those defaults is disclosed and their source bytes are preserved for inspection."
+- "Answer controls are capability-filtered to the model in use."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3038,6 +3061,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The Chat panel model picker shows cleaned primary labels, runtime-platform secondary labels where needed and capability indicators, with the exact raw canonical model ID in the detailed inspector."
+- "A typed exact name is permitted only after one small service/account call accepts it; a refusal or an unreachable service saves nothing."
+- "That acceptance proves no capability: unknown vision, effort or tool features stay unknown until proven."
+- "The picker is reused as a floating overlay in every model row, with depth inside the same picker."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3095,6 +3122,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Selecting a model inside a run creates a priority-1 requested override for that run."
+- "Two runtime surfaces of the same canonical model ID are disambiguated by their concrete runtime surface state."
+- "A typed name enters the requested-model pipeline only after WL4 B validation, and a failed validation keeps the previous saved value."
+- "A Settings picker writes only its declared default scope, as one model/depth value."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3854,6 +3885,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A built-in variant resolves dynamically and falls back to default with disclosure when it is unavailable."
+- "A custom variant is validated for a unique name and a canonical model identity, with WL4 B checking the typed exact name before any new save."
+- "A refusal or an unreachable service saves nothing."
+- "An existing unavailable config entry stays inspectable with warnings and runtime fallback, without allowing a warning-only save of a new name."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4077,6 +4112,9 @@ acceptance_criteria:
   coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A Persona's tools and permissions take part in effective run assembly, and they are applied only after the provider capability matrix has evaluated them."
+- "A temperature or top_p the active provider cannot honor is recorded in skipped_persona_controls with its reason and provider instead of being shown as applied."
+- "Model, provider, preset and depth preferences requested by a Persona are retired and cannot be restored by capability support; the run's model and depth resolve through the canonical model source order and the shared picker."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4127,6 +4165,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When the runtime reroutes to another effective model or variant, the run keeps the requested selection it was given and records the reroute as runtime evidence rather than rewriting the requested value."
+- "Two accounts on the same provider are not interchangeable for selection or history: a record resolved against one account is not read as the other account's run."
+- "Model selection does not collapse provider and account identity, execution role and operational identity into one field."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4210,6 +4251,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Resolving the same run twice with identical inputs and eligible model choices selects the same model both times."
+- "A manually selected account default enters the chain only for a run the person explicitly sends to that account, and it is not consulted when an earlier source names a model. When no earlier source names a model and the person explicitly sends the run to an account whose eligible default differs from the Project default, the resolver selects that account default."
+- "Automatically rotating the account on a run with an explicit model preserves that requested model and ignores the new account default. If the parent ceiling excludes the requested model, the excluded model receives no dispatch and any effective route is recorded separately from the request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4793,6 +4837,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A provider path that takes part in multi-account selection, switching or pressure routing carries the account-routing capability fields in its canonical snapshot."
+- "A provider path that lacks cooldown, retry-budget or reset countdown support is recorded as unsupported, opaque, inferred or stale rather than as a safely switchable account pool."
+- "retry_budget, cooldown_until and reset_at appear on an account-health record only when the capability snapshot says the provider path supports or can infer them."
+- "A provider path's switch_boundary names the event at which the route may hand off to another account, drawn from that path's own `supports_threshold_switch`, `supports_hard_exhaustion_detection`, `supports_manual_set_active` and `supports_cooldown` facts."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5273,6 +5321,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Selection decides the requested and effective provider/model before execution, while runtime policy decides retry, remediation, block or escalation after the classified outcome."
+- "Each attempt retains its requested and effective model/provider identifiers."
+- "A provider or adapter never invents a model-local retry loop that bypasses runtime policy."
+- "Model fallback changes the effective model only through the shared model-selection contract."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5334,6 +5386,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A retry, a remediation and prerequisite-resumed work are each a new attempt with a new attempt snapshot."
+- "No model-local retry loop runs hidden inside an already-running attempt."
+- "Requested/effective model resolution stays separate from the runtime retry policy."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5386,6 +5441,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Attempt start persists stable requested/effective model snapshot identifiers."
+- "A retry or resume does not silently change model identity; only canonical runtime policy creating a new attempt with new snapshot IDs changes it."
+- "Model fallback behaviour does not rewrite the blocked reason or the retry classification semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5555,6 +5613,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Default Crew Settings stores enablement and an ordered list of Personas only, with no per-member model or runtime default."
+- "Every crew invocation opens the Crew sheet, with new Crew rows starting from Everyday building and new Review rows from Checking finished work."
+- "The sheet may override model/depth for that invocation and freezes the requested/effective identity for it."
+- "Copilot stays a crew-level provider constraint under whole-crew normalization, not a per-member freely mixed provider."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5618,6 +5680,10 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The policy and audit surfaces preserve the Persona and Execution Unit Type axes and distinguish Everywhere, work Computer, optional Project and narrower worktree/run scopes."
+- "Device is relevant only to screen rows and never to model execution."
+- "The Default models list is the declared exception: Everywhere and optional Project only, with Computer model defaults retired while host capacity ceilings remain."
+- "In No project, Project and worktree are omitted when absent and the actual Server/Host/Environment is recorded."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5692,6 +5758,11 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "In No project, an eligible surface default still supplies the requested model if no earlier source applies. Everywhere, then factory defaults, are reached only after the higher applicable sources are exhausted."
+- "With no explicit override and different eligible models at the scoped owner and surface defaults, the active execution unit’s scoped owner policy supplies the requested model."
+- "When the resolver reaches the defaults list in a real Project with eligible values at both levels, This project takes precedence over Everywhere."
+- "When resolving list defaults, the Settings resolver uses only the offered levels and does not merge model and effort fields across levels."
+- "With no run override, give the scoped owner policy a model excluded by a managed ceiling and the surface default a different eligible model. The higher-priority excluded model receives no dispatch."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -5815,6 +5886,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Provider selection checks the required model and inference capabilities plus multi-account capability facts before a provider/account pool is selected or switched."
+- "A provider/account pool is not selected or switched before the required multi-account capability modeling is available."
+- "The multi-account check reads supports_multi_account with its signal sources and confidence, along with cooldown/retry-budget support and reset countdown support."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6135,6 +6209,8 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Selection metadata is logged for each model choice, so an inspector can trace why that model was chosen."
+- "The logged metadata records which constraints were active at the time of the selection."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

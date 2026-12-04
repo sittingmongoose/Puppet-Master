@@ -1571,6 +1571,9 @@ acceptance_criteria:
 - 'The covered index-map fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'Plans/00-plans-index.md remains a navigation and canonicalization aid; named owner docs retain product canon.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A reader following the agent-loop rewrite entry finds one provider event model and projections from seglog into redb and Tantivy."
+- "Following the OpenCode adaptation reference in the plans index leaves the named Puppet Master owner document as the source of the product rule."
+- "Following the rewrite tie-in from the plans index reaches the owner’s explicit patch, apply and verify steps and its rollback path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2144,6 +2147,9 @@ acceptance_criteria:
 - 'The covered index-map fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.'
 - 'Plans/00-plans-index.md remains a navigation and canonicalization aid; named owner docs retain product canon.'
 - 'No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.'
+- "A surviving `request_id` resolves to the canonical blocked episode before the runtime mutation is applied."
+- "An approval for ordinary chat tool work is recorded in the scope-aware envelope with a real thread, run, Computer, tool and target, and introduces no fake node or blocked sequence."
+- "Human, mode and build_grant authority stay distinct, and a generic session approval is not widened past its explicit scope key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2841,6 +2847,11 @@ acceptance_criteria:
 - The covered index-map fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.
 - Plans/00-plans-index.md remains an index and routing map; named owner docs carry product canon.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a canonical doc edit, `Plans/_shards/**` and `Plans/.evidence/**` are produced by regeneration, and post-edit validation is still run."
+- "During packetization or transfer work a change made by hand under `Plans/_shards/**` or `Plans/.evidence/**` is not the way those trees are updated."
+- "`Plans/Spec_Lock.json` is validated with `python3 scripts/pm-plans-verify.py verify-spec-lock`."
+- "`Plans/auto_decisions.jsonl` is written as a deterministic log, so the same decisions in the same order give the same file contents."
+- "A stale `packet-decision` reference is read as source lineage only, not as a live packet doc intent."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3058,6 +3069,9 @@ acceptance_criteria:
 - The covered index-map fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.
 - Plans/00-plans-index.md remains an index and routing map; named owner docs carry product canon.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A reader looking up runtime event identities and action fields is directed to Contracts_V0.md. A reader looking up how those records persist or restart is directed to storage-plan.md."
+- "For a runtime term, the packet index points to Glossary.md for its canonical meaning."
+- "Looking up scheduler semantics, attempt lifecycle or graph-lock behavior in the runtime packet index leads to Executor_Protocol.md."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -3689,6 +3703,9 @@ acceptance_criteria:
 - The covered index-map fact is represented by a fine-grained PlanUnit instead of only the residual source-preserving bridge.
 - Plans/00-plans-index.md remains an index and routing map; named owner docs carry product canon.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A packet operation on a Tools, FinalGUISpec, Commands, newtools or storage-plan section whose canon is stale is re-packetized as `replace_section`, not as an append that leaves the stale section text in place."
+- "A weaker `append`, `insert_after` or `verify_only` hint does not displace an owner-correction operation or the active blocker repair for obl-060, obl-067, obl-044, obl-055 or obl-056."
+- "`research_packet.json`, packet-shape reports, verifier outputs, shards and evidence exports are process artifacts, not live packet doc intents."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4658,6 +4675,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "The feature named PRD Builder in user-facing UI and canonical product documentation is the one formerly called Requirements Doc Builder, which survives only in explicitly historical migration notes."
+- "Chain Wizard and Plan Wizard are retired from active product prose, UI, commands, events and contracts, and survive only for historical migration, source-lineage and search compatibility."
+- "The input a Planning Wizard run consumes is an approved PRD Pack or a normalized requirements input, so a PRD Pack reaches that run only in its approved state."
+- "`Plans/chain-wizard.md` and `Plans/chain-wizard-flexibility.md` are reviewed, split, updated or retired into the PRD Builder and Planning Wizard owners, with still-valid requirements preserved and stale workflow concepts retired explicitly."
+- "After the canonical owner and consumer docs are stable, the allowed PlanUnit indexes are regenerated first, then shards, evidence, Spec Lock, plan graph and governance decisions in the established separate phases, with generated shards, evidence, Spec Lock or plan graph not hand-edited during the conversational ledger phase."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

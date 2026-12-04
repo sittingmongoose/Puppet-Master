@@ -1130,6 +1130,9 @@ acceptance_criteria:
 - WM-009 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Each handler_location resolves to an existing handler path."
+- "A dispatch test with non-empty expected_event_types asserts the declared events in order and asserts no undeclared events."
+- "A handler_location that resolves to no existing path does not pass the handler-resolution gate."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1292,6 +1295,9 @@ acceptance_criteria:
 - WM-011 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A new scheduler pass emits canonical `scheduler.pass`, and a producer that still emits `run.scheduler_analysis` is out of contract because that name is a legacy alias accepted only during migration."
+- "A `scheduler.pass` event reaches the Run Graph queue-analysis panel, the storage `scheduler_pass_record`, the usage/analytics dashboard and the `scheduler_pass.{run_id}.{scheduler_pass_id}` projection."
+- "The scheduler pass row carries a `wake_reason` from the values `scheduler.pass` owns, which include the startup recovery and watchdog recheck cases."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1350,6 +1356,9 @@ acceptance_criteria:
 - WM-012 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A blocked node's projection is written under the canonical key blocked_projection.v1:{project_id}:{node_id} with blocked reason, family, approval scope and allowed actions, and blocked_projection.{run_id}.{node_id}.{blocked_sequence} is a migration-read alias only."
+- "`node.blocked` reaches the Run Graph node badge/detail, the assistant-chat `blocked_notice`, the dashboard blocked-count badge and storage, and `run.node_blocked` is lineage only beside it."
+- "Blocked-episode identity is anchored by run, node and blocked sequence, so a tier boundary or a page-local approval grouping does not stand in for it (CV-218)."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1412,6 +1421,8 @@ acceptance_criteria:
 - WM-013 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A safe_point.created or safe_point.restored event is produced by the mutation-capable attempt dispatcher or by the retry controller, and is wired to runtime recovery logic."
+- "A safe_point.restored event reaches the Run Graph detail panel and the audit/debug surfaces."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1467,6 +1478,9 @@ acceptance_criteria:
 - WM-014 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The remediation.spawned and remediation.resolved wiring rows connect the remediation manager to lineage storage, the Run Graph remediation tree and the dashboard remediation badge."
+- "The plan.decomposition_degraded row connects the draft decomposition/planning pipeline to the wizard/interview planning UI, storage projections and audit/debug surfaces."
+- "A remediation row uses remediation.spawned or remediation.resolved as its canonical event name. The older run.remediation_started and run.remediation_completed remain lineage aliases."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1534,6 +1548,8 @@ acceptance_criteria:
 - WM-015 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "For each new runtime recovery packet field, the matrix identifies its producer and traces the field to its UI consumer."
+- "The matrix identifies the UI command handler for each recovery action that opens queue analysis, attempt details or remediation lineage, resumes blocked work, retries, or restores a safe point and retries."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1605,6 +1621,9 @@ acceptance_criteria:
 - WM-016 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The scheduler.pass wiring row identifies the pass by scheduler_pass_id and names the storage pass projection, Run Graph, Orchestrator Page and analytics/debug surfaces as consumers."
+- "The attempt.started and attempt.completed wiring rows identify attempt_record as the persisted record and include history/evidence tabs among their consumers."
+- "The run.graph_integrity_failed wiring row uses the Contracts event identity and names executor admission, progression gates and blocked/replan surfaces among its consumers."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1674,6 +1693,8 @@ acceptance_criteria:
 - WM-017 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A recovery UI handler is keyed by its canonical allowed_action_id family before it binds a domain-specific command ID."
+- "A domain-specific recovery command ID binds through blocked payload metadata, so the action a user can trigger comes from the recorded action family."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1726,6 +1747,9 @@ acceptance_criteria:
 - WM-018 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Context Lens multi-select stays thread-local in every mode."
+- "Subcompact apply and revert stay explicit steps, distinct from automatic dynamic context shrinking."
+- "The Context Lens rows include the mode toggle, target selection, export/revoke, Debug Automation banner, browser takeover and investigation cancellation commands."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2059,6 +2083,9 @@ acceptance_criteria:
 - WM-022 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Terminal wiring keeps terminal workspace state and terminal session identity apart, so a layout move does not change the session identity."
+- "Content-only terminal actions stay distinguished from destructive workspace mutations."
+- "A split-parent opacity effect does not dim a terminal grid during a reorder or drag."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2218,6 +2245,9 @@ acceptance_criteria:
 - WM-024 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "The Debug investigation wiring includes cmd.chat.mode, cmd.chat.open_debug_target_picker, investigation export and revoke, the cmd.runtime.* approval, resume, retry and abort rows, and the browser stop and promote rows."
+- "Investigation cancellation carries explicit confirmation and records stop_reason_code = investigation.cancelled_by_user."
+- "A browser promotion of the automation session is an explicit user-confirmed action and never a silent one, and a Protected AuthBrowserSession is never promoted."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2446,6 +2476,10 @@ acceptance_criteria:
 - WM-027 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Search, file, chat restore/reference, Source Control review/conflict, host-aware LSP projection and cmd.remote.reconnect handoffs share one shell slot and identity model."
+- "cmd.chat.rewind does not restore files."
+- "Diff-local local-search goes to the git diff/review surface and does not route through project-wide cmd.search.find_in_files."
+- "cmd.git.* rows stay lower-level diff and git operations and do not substitute for the cmd.source_control.* GUI entrypoints."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2526,6 +2560,9 @@ acceptance_criteria:
 - WM-028 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Agent grep calls and Search-panel regex queries route through IndexEngine candidates with ripgrep verification."
+- "A PM-mediated write, file watcher event or remote re-anchor inserts a generation-stamped DirtyLayer entry before callers can observe a false-negative search result."
+- "DirtyLayer storage holds a generation stamp per entry rather than plain set membership."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2648,6 +2685,9 @@ acceptance_criteria:
 - WM-030 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "When a remote fetch advances HEAD from a reachable old anchor, the paths reported by git diff --name-only old_anchor..new_HEAD enter the dirty layer before incremental rebuild starts."
+- "After loss of the in-memory dirty layer, restarting with an otherwise valid index and a reachable anchor behind current Git HEAD triggers an automatic incremental rebuild. Losing this cache leaves the source files intact."
+- "A query that already holds the old IndexSnapshot at publication can finish on it after the rebuilt snapshot is published through ArcSwap."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2711,6 +2751,9 @@ acceptance_criteria:
 - WM-031 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Route/open reconciliation carries selector precedence, reject rules, the closed tab_id vocabulary and scoped resolver rules into the owner docs and wiring consumers."
+- "Route examples, the ref-family split and the resume_url demotion reach the same owner docs and consumers."
+- "Primitive:RouteTarget, OpenSubject and wrapper/canonical normalization are carried through to wiring consumers."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2775,6 +2818,9 @@ acceptance_criteria:
 - WM-032 remains addressable as a fine-grained Wiring Matrix PlanUnit with source-span coverage.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "Route-aware verification checks route args, wrapper normalization, stale revalidation, admissibility and correlation passthrough."
+- "A route-aware verification verdict carries structured gate-specific evidence."
+- "The Expand Wiring Matrix source wording stays stale/carry-through lineage and is not a new owner schema."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate

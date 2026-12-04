@@ -493,6 +493,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-003 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A HITL approval is an explicit event in the unified event model and the seglog ledger."
+- "A pause for approval is reproducible and replayable from the event stream and its projections."
+- "A UI change in the Slint rewrite leaves the blocked-runtime, package-complete, seam-complete and mandatory side-effect approval requirements unchanged."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -548,6 +551,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-004 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The canonical HITL contract is a blocked-runtime overlay carrying run_id, node_id, blocked_sequence, blocked_reason_code, ordered allowed_action_ids and approval_scope_key."
+- "attempt_id, detail_ref and approver_identity stay optional on that overlay, so a request without them is still a valid request."
+- "blocked_sequence is the canonical approval anchor, and the action_available rows derive from the same blocked-runtime action set."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -606,6 +612,10 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions,
   owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A message that arrives while a protected approval is pending leaves that approval unanswered, and no resolution is recorded in the person's name."
+- "An application tool approval that has no Orchestrator node identity shows no node identity value in its approval record."
+- "A Permissions mode authority decision and a previously human-approved build grant appear as their own sources, distinct from an actual human decision, in the approval host rendering."
+- "An approval explanation reports the scope, thread, run, Computer, actor, account, attempt and the present lane and package identities taken from the live request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -677,6 +687,10 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions,
   owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An Orchestrator node episode's persisted HITL approval row is keyed by run_id, node_id and blocked_sequence, and carries its approval scope, actor/account/lane context, the current attempt when one is present and the approver identity when one is present."
+- "An ordinary application chat, Goal, Crew, Plan or scheduled tool approval is decided under the typed Permissions approval contract with its real thread, run, Computer, target and request identity."
+- "An application tool approval leaves the historical Orchestrator codec untouched instead of writing a null node identity into it."
+- "Two concurrent pending episodes in one run keep separate approval rows, and each row carries its own three-way tool-request join to the episode, the approval identity and the triggering tool request."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -738,6 +752,8 @@ acceptance_criteria:
 - This behavior is addressable through HITL-007 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "For a runtime blocked episode that also has a historical HITLRequest, the active action order comes from allowed_action_ids. A request-era allowed_actions array is a derived alias for old consumers and cannot introduce another action."
+- "When an execution outcome explains why the episode exists, HITL classification keeps that outcome on the execution/result axis and does not use it as the request or source identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -797,6 +813,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-008 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With the phase, task and subtask groupings left off, a run requests no optional package or seam approval on its way to the next decision point."
+- "Docker repo creation, FileSafe approvals, Multi-Pass review, wizard attention-required and graph-level HITL cases report the same boundary fields for mandatory and optional cases."
+- "A package or seam decision point reports a package_complete_gate or seam_complete_gate outcome instead of a tier-local pause."
+- "A live approval records the package, seam or lane identities that are actually present for it, so an approval bound to one of them records only that one."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -855,6 +875,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-009 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A governance approval row and a tool approval row are routed separately in both UI and storage, so the governance approval is not stored on the tool approval path."
+- "A hitl.* event row carries config, run.started, usage.event, actor projections, meta links and the action-family normalization."
+- "A clarification question shows the node-effective execution metadata of the node that asked it, with provider, model and effort."
+- "The mutation binding on a hitl.* row names the current blocked episode that the decision applies to."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -915,6 +939,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-010 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A graph-local HITL approve or deny command resolves through blocked_sequence to the canonical blocked episode before it applies any mutation."
+- "An object-open request for a runtime artifact opens by identity and carries an artifact envelope."
+- "Session copy on a HITL surface is display and provider context only and overloads no scope meaning."
+- "A command kept as a compatibility shim is labelled as compatibility where it appears."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -981,6 +1009,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-011 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Each consequential approval or recovery transition writes one shared transition report naming its from state, its to state, the target object, the actor and the source."
+- "Undo, Restore, Rollback, Retry from Safe Point, Reopen and Start fresh attempt each report under their own label, with a true Undo kept apart from a Restore."
+- "A transition report lists the review or corroboration references and the downstream obligations that follow from the transition."
+- "Wording a recovery as a Restore mints no recovery action family beyond the canonical set."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1099,6 +1131,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-013 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The run-scoped front-door grant covers only low-risk evidence reads and declared temporary instrumentation, and a high-risk mutation, auth/state mutation or publish-side effect still takes its authority from an actual human decision, PS-146 mode authority or a previously human-approved PS-147 build grant rather than from that grant."
+- "The run-scoped front-door grant is revoked when the investigation finishes or when the grant is revoked."
+- "A declined front-door grant leaves Debug Mode in degraded or blocked continuation instead of carrying on with the investigation action."
+- "The front-door grant appears through the canonical blocked-runtime overlay, anchored by the blocked episode and the investigation identity, and creates no separate approval transport."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1155,6 +1191,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-014 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With HITL off, an autonomous run still runs its progression gates and records their actual results, including a failing verification, without requiring a human approval."
+- "A fresh configuration has every HITL toggle off, so the phase, task and subtask groupings do not pause a run at a package or seam decision point until a person enables one."
+- "An optional grouping approval is requested only at a package or seam decision point whose toggle is enabled, while a mandatory side-effect approval keeps its own place in the shared HITL boundary."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1217,6 +1256,9 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions,
   owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "An Orchestrator node approval binds the existing run, node, blocked sequence and current attempt, while an application tool decision binds the PS-145 thread/run/Computer request envelope, so a decision made under one envelope does not settle the other."
+- "A build-grant issuance binds the exact Project, Plan, build and currentness in PS-147, and no tier label supplies that approval scope."
+- "Tier and phase labels stay display groupings: this unit creates no competing tier approval model beside the node, application-tool and build-grant envelopes."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1274,6 +1316,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-016 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A package gate fires when all of its nodes are completed or skipped, and it then runs package-level verification."
+- "A seam gate on a needed transition validates the cross-package contracts only after the source package is complete and the target package's prerequisites are met."
+- "An approval at these gates records its gate type as gate_id = package_complete_gate or gate_id = seam_complete_gate."
+- "Approve, decline and abort keep their flow at a package_complete_gate and at a seam_complete_gate, while skip_node appears only when graph integrity permits it."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1325,6 +1371,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-017 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "With only the phase toggle on, the approval is requested at the corresponding package or seam gate decision point before the next phase grouping begins, and the phase label stays display context rather than gate identity."
+- "With a grouping toggle on, the approval keeps the approval_scope_key, blocked identity and recovery semantics that the blocked episode already had."
+- "The three grouping toggles are independent, and all three start off."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1381,6 +1430,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-018 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "The GUI controls read and write the same hitl.phase, hitl.task and hitl.subtask structure that GuiConfig holds."
+- "A run started after the HITL block was set carries the same hitl.phase, hitl.task and hitl.subtask values in its run snapshot."
+- "The HITL block is persisted in redb at config:gui.hitl, and no second backend-only HITL key family exists for the same semantics."
+- "A HITL setting changed in the GUI is read back from config:gui.hitl on a later read of that key."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1436,6 +1489,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-019 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "At an enabled grouping's package or seam decision point, the run pauses as a canonical blocked episode."
+- "The paused surface shows the completion state and the approval controls for that package or seam."
+- "Approval of the blocked episode emits the canonical approval event and the gate outcome event."
+- "An autonomous run keeps executing until a package or seam gate or a blocked episode reaches its decision point."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1491,6 +1548,11 @@ acceptance_criteria:
 - This behavior is addressable through HITL-020 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "Approve and Approve & Continue dispatch cmd.runtime.approve, and Decline dispatches cmd.runtime.decline."
+- "After a decline the run stays paused on the same run_id, node_id and blocked_sequence it had before the decline."
+- "Skip node sets allowed_action_id = skip_node and is dispatched as the cmd.runtime.skip_node command, and Abort run sets allowed_action_id = abort_run and is dispatched as cmd.runtime.abort_run."
+- "An abort preserves the blocked episode and the node execution lineage."
+- "The Reject, Skip and Cancel Run captions are compatibility copy and carry no separate graph-local command semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1555,6 +1617,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-021 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When Orchestrator pauses for HITL, the Dashboard surfaces the pause as a warning or Call to Action."
+- "For a current Orchestrator approval, the person can respond through an authenticated protected control hosted in chat. The agent may prepare a summary but cannot issue or confirm its own retained approval."
+- "When direct Dashboard controls are offered for a current HITL pause, Approve dispatches cmd.runtime.approve and Decline dispatches cmd.runtime.decline."
+- "When the person declines a current Orchestrator approval, the run stays paused on the same run_id, node_id and blocked_sequence."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1607,6 +1673,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-022 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A global PAUSE.md pause and an enabled HITL approval point coexist, with the HITL point added at the package-complete or seam-complete boundary."
+- "The GUI and the orchestrator read one shared HITL config schema, so the value set in the GUI is the value the orchestrator uses."
+- "With a grouping toggle on, the approval step appears only after the existing verification work completes, so the gate adds a blocked-episode approval and no new verification concept."
+- "Phase/Task/Subtask labels at a gate do not change the blocked identity recorded for that gate."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1658,6 +1728,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-023 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After a restart, the restored blocked episode is the same episode, and retry, skip, abort and the recovery actions still attach to its original runtime identity."
+- "The approval and blocking policy comes from the shared runtime config, and no tier-local pause flag drives the pause."
+- "The Dashboard and Assistant surfaces show the blocked episode without rewriting its identity or its action set."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1714,6 +1787,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-024 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "One approval_scope_key covers a blocked episode across permissions, HITL, doom-loop handling and session approval caching for the same actor, lane, run, node and account context."
+- "The approver identity of a blocked episode is persisted durably, and provider-native correlation is kept in dedicated fields of its own."
+- "execution_role, requested_account_id, operational_identity, account switch and pressure ownership, blocked_sequence minting, the startup recovery handshake and DAE jail/approval policy appear in the owner and consumer docs."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1779,6 +1855,10 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions,
   owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "No legacy tier-era label appears in a runtime-owned blocked payload, approval event, persistence record, cache key or recovery state."
+- "An application chat-tool approval reports the PS-145 scope, thread, run, Computer and request identity and invents no Orchestrator node."
+- "A Permissions mode or build-grant receipt shows as provenance in the approval and opens no separate human approval transport."
+- "Every human approval routes through the one shared approval host with the one canonical action semantics."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1842,6 +1922,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-026 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A blocked episode carries concern_reason with an optional detail_ref for additional structured metadata."
+- "Runtime, Dashboard, Assistant and the APIs all read the same ordered allowed_action_ids, and none of them carries a second survivor array."
+- "An approval resolution records approval_outcome and approval_recorded_at under the episode's approval_scope_key, with the approver in approver_identity."
+- "The live contract holds no legacy short-code survivor field."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1898,6 +1982,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-027 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A retry, resume-after-prerequisite, skip, abort, replan or safe-point restore taken on a blocked episode keeps the same run_id, node_id and blocked_sequence."
+- "The recovery affordances offered come from allowed_action_ids, concern_reason and the safe-point metadata."
+- "If a remaining phase, task or subtask label is rendered, it renders as explanatory UI copy only and preserves the canonical approval scope and blocked identity."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1954,6 +2041,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-028 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A hitl.approved or hitl.rejected row causes immediate queue reevaluation while unrelated runnable work keeps running."
+- "An approval wait is reported under the shared temporal taxonomy as approval_wait, and as long_governance_wait where that also applies."
+- "A known approval wait shows no generic deadlock or stall banner and auto-pauses no unrelated runnable work."
+- "A user_visible_wait_timer_expiry on an approval wait leaves the blocked episode identity unchanged."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2012,6 +2103,11 @@ acceptance_criteria:
 - This behavior is addressable through HITL-029 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "After rejection of an attempt whose episode requires a restore, a missing required safe point leaves the episode in recovery_unavailable with restore disabled. Starting fresh cannot bypass the missing anchor."
+- "After decline, an admitted skip_node targets blocked_sequence (keeping any existing attempt without fabricating an attempt_id), shows the user advanced without rerunning, and unblocks an otherwise-ready dependent only when graph policy declares that skip dependency-satisfying."
+- "When the user takes an admitted Abort run action after decline, the run ends and its audit history retains the paused or rejected lineage."
+- "For a rejected mutation-capable attempt with a valid, restorable safe point and a restore retry admitted by the episode's current policy, the default rerun choice is Retry from safe point."
+- "Accepting the user’s decline of the current HITL episode wakes the scheduler for immediate queue reevaluation on hitl.rejected."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2124,6 +2220,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-031 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A recovery surface cannot enable restore_safe_point_then_retry when that action is absent from the episode's current ordered allowed_action_ids, even if rollback is required."
+- "When a required safe point is corrupt, restore is disabled with the owner's reason and the episode enters or stays in recovery_unavailable."
+- "A surface cannot enable skip_node when the node contract does not permit skipping or when skipping would violate graph integrity."
+- "If the same recovery action is visible on two surfaces for one blocked episode, its name, meaning and enablement conditions agree on both."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2180,6 +2280,11 @@ acceptance_criteria:
 - This behavior is addressable through HITL-032 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When one node waits for approval and another is runnable, the waiting node stays blocked and the run remains active."
+- "When approval resolves the current prerequisite on the blocked node, node.prerequisite_resolved wakes scheduling in the same cycle."
+- "If this approval episode requires safe-point restoration, Start fresh attempt cannot substitute for it. A missing required anchor leaves the episode in recovery_unavailable with restore disabled."
+- "When graph policy permits skipping and the user selects skip_node from the current episode’s allowed_action_ids, an admitted dispatch records a skip without reporting success for the node."
+- "When no valid safe point exists, safe-point restoration is not required, and the episode's policy advertises and admits Start fresh attempt on a verified alternative baseline, the user can select Start fresh attempt."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2229,6 +2334,10 @@ acceptance_criteria:
 - This behavior is addressable through HITL-033 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "When a surface displays the recovery action for an admitted safe-point retry, its label is Retry from safe point. A surface may hide that action for layout."
+- "After a decline, Skip node cannot be offered for a node whose contract forbids skipping."
+- "When debug verification is rerun after rejection, it uses the active isolated automation session unless corrupted state requires a fresh isolated session."
+- "A legacy Reject label for a decline resolves to the existing decline action family."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2291,6 +2400,11 @@ acceptance_criteria:
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions,
   owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A durable Always approval records the explicit non-preselected admissible scope it was granted under."
+- "A mode or grant automation decision creates no durable approval rule."
+- "Every HITL approval choice comes from deny, once, for session and always, with no shorter local approval menu."
+- "A YOLO publication already admitted by PS-146 produces no approval control action."
+- "A question tool call defaults to allow only while HITL is available, and without HITL it stays ask-gated."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2360,6 +2474,9 @@ acceptance_criteria:
 - This behavior is addressable through HITL-035 instead of broad HITL-001 source-preserving coverage.
 - ContractRefs, aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
+- "A permission prompt, a question prompt and a terminal blocked state are answered through the shared permission ladder and the blocked-episode model, not through a HITL-only action set."
+- "A block answered on the /ask-flow or /question/terminal route resolves through the shared blocked-episode model and not through an HITL-only state machine."
+- "HITL offers no local-only action names for permission, question or terminal blocks; the actions offered are the ones the shared ladder defines."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2566,6 +2683,11 @@ acceptance_criteria:
   through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts,
   or production build tasks are created by this compile.
+- "Disabling or restricting automated testing requires a durable testing_policy_override that the user approved for the exact projects, PlanUnits, WorkNodes, capability classes, reasons, risks and reopen conditions."
+- "The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason, risk, approver, downstream disposition, expiration or reopen condition and evidence."
+- "The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded assumptions, defers downstream-only details, and asks the user only for genuine product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity."
+- "An action already covered by the PS-146 YOLO publication ruling or the PS-147 approved build grant is not re-prompted for a person decision, while grant issuance or expansion, paid signup, protected secrets and unowned risky effects still take their own person decision."
+- "A named pre-existing resource confers no deletion authority."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

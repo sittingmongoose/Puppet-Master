@@ -2,9 +2,9 @@
 
 Source: `Plans/Run_Graph_View.md`
 
-Source lines: L1051-L1102
+Source lines: L1051-L1107
 
-Source SHA256: `848e4763ed09ff0b6f78fbf6deb2962764030a74d5413142e7d735dc8715246b`
+Source SHA256: `bac2441e528b34c9d3edf8e5741a9ef5379e7512df4980e0de61e13e47f4b71a`
 
 ---
 
@@ -28,6 +28,11 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
+- "For a compile with a source pack and stage records, the Plan Compile tab shows the immutable source pack, the current stage and its timeline."
+- "For a compile with assigned subagents and candidate drafts, the tab shows the assignments, PlanUnit coverage and NodeSeed candidates."
+- "Given a draft WorkGraph and WorkNode requests, the tab shows the graph’s status and the WorkNodeRequest count."
+- "For a compile with an audit or repair cycle, the tab presents the cycle, its available receipts and blockers, testing/model/source-control readiness, and the current handoff status."
+- "After handoff, detailed code-generation and WorkNode execution progress appears in the execution views. The Plan Compile tab can still show summarized handoff readiness or final handoff status."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
