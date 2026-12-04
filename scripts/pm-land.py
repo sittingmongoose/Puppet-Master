@@ -2610,7 +2610,7 @@ class BatchEvidence:
                     if not isinstance(path, str) or not isinstance(recorded, str):
                         continue
                     blob = git_bytes_at(self.shared, self.head, path)
-                    if blob is not None and hashlib.sha256(blob).hexdigest() != recorded:
+                    if blob is not None and hashlib.sha256(blob).hexdigest().lower() != recorded.lower():
                         stale.add(path)
             self._cache["pnc_stale"] = frozenset(stale)
         return self._cache["pnc_stale"]
