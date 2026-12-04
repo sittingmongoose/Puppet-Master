@@ -3646,7 +3646,8 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 0, out)
         self.assertIn("no trigger", out)
 
-    def copy_archived_pair(self, prev_name, curr_name, own_paths, fallback_prev, fallback_curr):
+    def copy_archived_pair(self, prev_name, curr_name, own_paths, fallback_prev, fallback_curr,
+                           bind_exports=False, fixture_key=None, drift=False):
         archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote")
         prev_dir, curr_dir = archive / prev_name, archive / curr_name
         if (prev_dir / "landing-check.json").is_file() and (curr_dir / "landing-check.json").is_file():
@@ -3660,22 +3661,59 @@ class BatchCheckTests(BatchFixture):
             curr_rep, curr_rows = fallback_curr
             paths = list(own_paths or ())
         self.git(self.shared, "reset", "--hard", self.member1)
+        exports_prev = exports_curr = None
+        predecessor = self.member1
+        if bind_exports and (prev_dir / "subchecks/exports").is_dir():
+            wanted = ("validate-audit-closure.json", "validate-plan-migration.json")
+            def load_exports(folder):
+                return {name: json.loads((folder / "subchecks/exports" / name).read_text(encoding="utf-8"))
+                        for name in wanted if (folder / "subchecks/exports" / name).is_file()}
+            exports_prev, exports_curr = load_exports(prev_dir), load_exports(curr_dir)
+            if fixture_key:
+                fixture = json.loads((Path(__file__).parent / "fixtures/pm-land-batch-classes.json").read_text(encoding="utf-8"))[fixture_key]
+                registry_rows = {}
+                for piece in fixture["added"]:
+                    for row in [piece.get("predecessor_row"), *(piece.get("member_chain") or [])]:
+                        if row:
+                            line = row.pop("_line", None)
+                            if line:
+                                registry_rows[line] = row
+                width = max(registry_rows, default=0)
+                registry = "".join((json.dumps(registry_rows.get(line), separators=(",", ":")) if line in registry_rows else "") + "\n"
+                                   for line in range(1, width + 1))
+                self.put(land.CLOSURE_REGISTRY, registry)
+                self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": fixture["pnc_source_hashes"]}) + "\n")
+                run = fixture["current_run"]
+                self.put(land.CURRENT_RUN_POINTER, json.dumps({"run_id": run}) + "\n")
+                self.put(f"Plans/.plan_migration/{run}/inventory.json",
+                         json.dumps({"docs": [{"path": path} for path in fixture["inventory_docs"]]}) + "\n")
+                predecessor = self.commit("archived predecessor state")
+                self.set_main(predecessor)
         for rel in paths:
             if rel != "scripts/pm-landing-check.py":
                 self.put(rel, "changed\n")
         head = self.commit("archived member 2")
-        prev_rep["commit"], prev_rep["base"] = self.member1, self.base
+        prev_rep["commit"], prev_rep["base"] = predecessor, self.base
         curr_rep["commit"], curr_rep["base"] = head, self.base
         prev_rows["base"], curr_rows["base"] = self.base, self.base
         prev_report_path = self.report_file(f"{prev_name}.json", json.dumps(prev_rep))
         prev_rows_path = self.report_file(f"{prev_name}.rows.json", json.dumps(prev_rows))
         prev_receipt = self.receipt(f"{prev_name}.record.json", prev_report_path, prev_rows_path,
-                                    self.member1, self.base, code=1)
-        self.holder(start=self.base, rows=[f"fix/a {self.member1} {prev_receipt}"])
+                                    predecessor, self.base, code=1, exports=exports_prev)
+        if drift:
+            record = json.loads(prev_receipt.read_text(encoding="utf-8"))
+            record["drift_standing"] = True
+            land.write_json(prev_receipt, record)
+        row = f"fix/a {predecessor} {prev_receipt}" + (" drift-standing" if drift else "")
+        self.holder(start=self.base, rows=[row])
         curr_report_path = self.report_file(f"{curr_name}.json", json.dumps(curr_rep))
         curr_rows_path = self.report_file(f"{curr_name}.rows.json", json.dumps(curr_rows))
         curr_receipt = self.receipt(f"{curr_name}.record.json", curr_report_path, curr_rows_path,
-                                    head, self.base, code=1)
+                                    head, self.base, code=1, exports=exports_curr)
+        if drift:
+            record = json.loads(curr_receipt.read_text(encoding="utf-8"))
+            record["drift_standing"] = True
+            land.write_json(curr_receipt, record)
         return self.batch_check("--receipt", curr_receipt, "--repo", self.shared,
                                 "--check-source", self.source_file(), "--lock-dir", self.lock)
 
@@ -3745,6 +3783,14 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
         self.assertIn(f"{hist_b}|01944e033f73", trigger_lines[2])
         self.assertIn(f"{rg_hist_b}|1c53dcb22927", trigger_lines[7])
+        code, out = self.copy_archived_pair(
+            "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
+            "plans-wizard-gaps-464c1f9a-24d5730986b7-f2b9239942aa",
+            own_paths, fallback_prev, fallback_curr, bind_exports=True, fixture_key="wizard_gaps", drift=True)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("TRIGGER batch_", out)
+        self.assertIn("no trigger", out)
+        self.assertIn("excused by the snapshot-lag rule", out)
 
     def test_dec3_c_census_real_pair_lists_all_thirteen_differences(self):
         closure_b = ("audit-governance|audit_closure|audit_closure_reopened_rows_present|"
@@ -3821,6 +3867,15 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("event_authority_closure_token_ledger_stale", out)
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
         self.assertIn("current_snapshot_pilot_report_json_exact_mismatch", out)
+        code, out = self.copy_archived_pair(
+            "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
+            "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
+            None, fallback_prev, fallback_curr, bind_exports=True, fixture_key="c_census", drift=True)
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("TRIGGER batch_", out)
+        self.assertIn("no trigger", out)
+        self.assertIn("excused by the reopened closure-row rule", out)
+        self.assertIn("excused by the snapshot-lag rule", out)
 
     def test_three_differences_print_in_report_order_with_first_deciding(self):
         bucket_a = "run-gates|a-rows|missing_ref|src/a.txt"
@@ -4001,9 +4056,10 @@ class BatchClassRuleTests(BatchFixture):
     def write_registry(self, rows):
         self.put(land.CLOSURE_REGISTRY, "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in rows))
 
-    def closure_fixture(self, leaf_ref, export_detail=True):
+    def closure_fixture(self, leaf_ref, export_detail=True, predecessor_reopened=True):
         self.write_registry([
-            {"closure_id": "old-closure", "finding_key": "finding", "closure_status": "reopened",
+            {"closure_id": "old-closure", "finding_key": "finding",
+             "closure_status": "reopened" if predecessor_reopened else "repaired",
              "hashes": {"owner_evidence_hashes": {leaf_ref: "0" * 64}}},
             {"closure_id": "leaf-closure", "finding_key": "finding", "closure_status": "repaired",
              "supersedes": {"closure_id": "old-closure", "line": 1},
@@ -4011,6 +4067,12 @@ class BatchClassRuleTests(BatchFixture):
         self.put(land.PNC019_RECEIPT, json.dumps({"source_hashes": {"Plans/Pinned.md": "1" * 64}}) + "\n")
         predecessor = self.commit("closure predecessor")
         self.set_main(predecessor)
+        if not predecessor_reopened:
+            rows = json.loads((self.shared / land.CLOSURE_REGISTRY).read_text(encoding="utf-8").splitlines()[0])
+            rows["closure_status"] = "reopened"
+            lines = (self.shared / land.CLOSURE_REGISTRY).read_text(encoding="utf-8").splitlines()
+            lines[0] = json.dumps(rows, separators=(",", ":"))
+            self.put(land.CLOSURE_REGISTRY, "\n".join(lines) + "\n")
         self.put(leaf_ref.split("#", 1)[0], "member edit\n")
         member = self.commit("closure member")
         rows = [{"closure_id": "old-closure", "finding_key": "finding", "line": 1}]
@@ -4042,6 +4104,15 @@ class BatchClassRuleTests(BatchFixture):
         state, reasons = evidence.closure_comparison()
         self.assertEqual(state, "invalid")
         self.assertIn("stale on no file this landing touched", reasons[0])
+
+    def test_a_newly_reopened_row_without_a_pnc019_trace_is_not_excused(self):
+        predecessor, member, exports_list, previous_exports = self.closure_fixture(
+            "src/x.txt", export_detail=False, predecessor_reopened=False)
+        evidence = self.evidence(exports_list, previous_exports, member, predecessor,
+                                 set(land.changed_paths(self.shared, predecessor, member)))
+        state, reasons = evidence.closure_comparison()
+        self.assertEqual(state, "invalid")
+        self.assertIn("no PNC-019 trace", reasons[0])
 
     def test_an_unbound_closure_export_gives_no_reopened_row_excuse(self):
         predecessor, member, _exports, _previous = self.closure_fixture("Plans/Pinned.md", export_detail=False)
