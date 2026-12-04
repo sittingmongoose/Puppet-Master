@@ -574,13 +574,22 @@ def snapshot_run_prefixes_from(run_dir: str) -> tuple[str, ...]:
     } if prefix)
 
 
+def committed_snapshot_run_dir(root: Path, commit: str = "HEAD") -> str:
+    shown = subprocess.run(["git", "show", f"{commit}:{CURRENT_RUN_POINTER}"], cwd=root, capture_output=True)
+    if shown.returncode != 0:
+        return ""
+    try:
+        doc = json.loads(shown.stdout)
+    except ValueError:
+        return ""
+    run_path = doc.get("run_path") if isinstance(doc, dict) else None
+    return run_path if isinstance(run_path, str) and run_path else ""
+
+
 def resolved_snapshot_run_dir(root: Path, run_dir: str | None) -> str:
     if run_dir is not None:
         return run_dir
-    try:
-        return current_run_dir(root)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return ""
+    return committed_snapshot_run_dir(root)
 
 
 def target_environment(base_env: dict[str, str] | None = None) -> dict[str, str]:
@@ -2602,6 +2611,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     except Exception as exc:  # noqa: BLE001
         print(f"pm-landing-check: cannot resolve the plan-migration run: {exc}", file=sys.stderr)
         return 3
+    checked_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True,
+                                    text=True).stdout.strip()
+    snapshot_run_dir = committed_snapshot_run_dir(root, checked_commit) if checked_commit else ""
 
     # In compare mode the baseline and the branch paths are read before the checks run: they take
     # about ten minutes, and a missing baseline or an unknown base should say so at once.
@@ -2717,7 +2729,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     def consume(check: str, report: dict[str, Any]) -> None:
         nonlocal after
         statuses[check] = str(report.get("status", "unknown"))
-        check_items, check_counts = extract(check, report, root, rename_context, run_dir)
+        check_items, check_counts = extract(check, report, root, rename_context, snapshot_run_dir)
         items.extend(check_items)
         counts[check] = check_counts
         listed[check] = listed_totals(check, report)
@@ -2787,7 +2799,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         root, counts, None if args.record_baseline else (baseline.get("checks") or {}), did_not_finish, argv_map,
         args.subcheck_timeout_seconds, keep_dir, items, context=rename_context, env=child_env,
         slot_pool=export_pool, export_commands=export_commands, no_export_commands=no_export_commands,
-        snapshot_run_dir=run_dir)
+        snapshot_run_dir=snapshot_run_dir)
     require_same_readiness_audit_inputs(audit_inputs, readiness_audit_inputs(root),
                                       "changed during the exports")
     def require_final_edition() -> None:
@@ -2884,8 +2896,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     pre_existing: list[dict[str, Any]] = []
     unknown_pre_existing: list[dict[str, Any]] = []
     changed_on_branch = 0
-    snapshot_run_id = snapshot_run_id_from(run_dir)
-    snapshot_prefixes = snapshot_run_prefixes_from(run_dir)
+    snapshot_run_id = snapshot_run_id_from(snapshot_run_dir)
+    snapshot_prefixes = snapshot_run_prefixes_from(snapshot_run_dir)
     plan_migration_touched = [path for path in direct
                               if path.startswith("Plans/.plan_migration/") or path == DEFAULT_BASELINE]
     for item in items:
