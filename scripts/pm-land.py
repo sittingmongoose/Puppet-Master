@@ -1312,7 +1312,7 @@ def light_only(record):
 
 
 def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
-                 concepts_only=False, compare_full=False):
+                 concepts_only=False, compare_full=False, drift_standing=False):
     subreaper = enable_child_subreaper()
     main = base if main is None else main
     root, inputs = prepare_remote(folder, ref, head, tree, base, main, concepts_only=concepts_only)
@@ -1377,7 +1377,8 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
     path = folder / "record.json"
     record = {"schema": 2, "host": host, "machine": socket.gethostname(), "topic": ref,
               "head": head, "tree": tree, "base": base, "worktree": str(root),
-              "full": True, "clean": True, "job": job_name(folder), **result, **mode_fields,
+              "full": True, "clean": True, "drift_standing": bool(drift_standing),
+              "job": job_name(folder), **result, **mode_fields,
               "started_utc": started, "ended_utc": ended,
               "cleanup_receipt": str(cleanup_receipt(folder)),
               "row_report": str(row_report) if row_report else None, "row_report_sha256": row_digest,
@@ -1412,6 +1413,8 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no recorded shard check exit")
     if not isinstance(record.get("ignored_inputs"), dict):
         raise Refusal("receipt has no ignored input inventory")
+    if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
+        raise Refusal("receipt drift_standing is not a boolean")
     kind = record.get("kind")
     if kind not in (None, CONCEPTS_ONLY):
         raise Refusal(f"unknown landing receipt kind: {kind!r}")
@@ -1829,13 +1832,15 @@ def transport_failure(folder, host):
 
 
 def start_remote_job(folder, host, ref, head, tree, base, main=None, rows=False, *,
-                     concepts_only=False, compare_full=False):
+                     concepts_only=False, compare_full=False, drift_standing=False):
     name = job_name(folder)
     tail = [base if main is None else main] + (["rows"] if rows else [])
     if concepts_only:
         tail.append("--concepts-only")
     if compare_full:
         tail.append("--compare-full")
+    if drift_standing:
+        tail.append("--drift-standing")
     launch = ssh(host, "long-job", "start", name, "--log", folder / "check.log", "--",
                  *helper(folder, host, "check", ref, head, tree, base, *tail),
                  capture_output=False, check=False)
@@ -2054,10 +2059,12 @@ class HostWait:
 
 
 def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MINUTES,
-                concepts_only=False, compare_full=False):
+                concepts_only=False, compare_full=False, drift_standing=False):
     ref = check_ref(branch)
     head = sha(revision(root, ref + "^{commit}"), "topic tip")
     options = {}
+    if drift_standing:
+        options["drift_standing"] = True
     if concepts_only:
         # Reject an ineligible branch before waiting for a check slot, then recheck the pin after waiting.
         require_concepts_diff(root, origin_refs(root, MAIN_REF)[MAIN_REF], head)
@@ -2363,6 +2370,29 @@ def bucket_of_key(key: str) -> str:
     return key.rpartition("|")[0]
 
 
+DRIFT_STANDING_ERRORS = frozenset({
+    "event_authority_closure_token_ledger_stale",
+    "event_authority_closure_frozen_pin_stale",
+})
+
+
+def error_of_bucket(bucket: str) -> str:
+    parts = bucket.split("|", 3)
+    return parts[2] if len(parts) >= 3 else ""
+
+
+def drift_standing_bucket(bucket: str) -> bool:
+    return error_of_bucket(bucket) in DRIFT_STANDING_ERRORS
+
+
+def drift_standing_key(key: str) -> bool:
+    return drift_standing_bucket(bucket_of_key(key))
+
+
+def excused_batch_row(entry: dict[str, Any], key: str, own: Collection[str], drift_standing: bool) -> bool:
+    return excused_row(entry, key, own) or (drift_standing and drift_standing_key(key))
+
+
 def report_buckets(report: dict[str, Any]) -> dict[str, int]:
     """Every bucket this report counted or held gone, minus the run-gates copies a complete twin judged.
 
@@ -2401,7 +2431,7 @@ def extra_difference_lines(differences: Sequence[tuple[str, str]]) -> list[str]:
 
 def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                       previous_rows: Optional[dict[str, Any]], own: Collection[str],
-                      total: int) -> Optional[tuple[str, str]]:
+                      total: int, drift_standing: bool = False) -> Optional[tuple[str, str]]:
     """Why this member's report is not the previous member's: the first difference, or None when it is.
 
     For member N of `total`, N >= 2: the two JSON reports must agree in every subcheck total, every bucket count,
@@ -2411,13 +2441,13 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
     producer positively identified a validator without a complete export, it is sampled the same way in both reports,
     and its total is unchanged. Anything else judges this landing alone.
     """
-    differences = strict_differences(report, rows, previous, previous_rows, own, total)
+    differences = strict_differences(report, rows, previous, previous_rows, own, total, drift_standing)
     return differences[0] if differences else None
 
 
 def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                        previous_rows: Optional[dict[str, Any]], own: Collection[str],
-                       total: int) -> list[tuple[str, str]]:
+                       total: int, drift_standing: bool = False) -> list[tuple[str, str]]:
     where = member_place(total - 2, total)
     now_totals, old_totals = report.get("totals") or {}, previous.get("totals") or {}
     if report.get("ids_unread") or previous.get("ids_unread"):
@@ -2511,16 +2541,28 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         gone, added = old_keys - now_keys, now_keys - old_keys
         old_rows, now_rows = rows_by_key(entry_old), rows_by_key(entry_now)
         for a_row in sorted(gone):
-            if not excused_key_rows(old_rows.get(a_row), own_set):
+            if not excused_batch_row(entry_old, a_row, own_set, drift_standing):
                 differences.append(("batch_rows_differ",
                                     f"a row {where} has is gone here, and it is not governance staleness on a "
                                     f"file this landing touched: {a_row}"))
         for a_row in sorted(added):
-            if not excused_key_rows(now_rows.get(a_row), own_set):
+            if not excused_batch_row(entry_now, a_row, own_set, drift_standing):
                 differences.append(("batch_rows_differ",
                                     f"a new row is not governance staleness on a file this landing touched: "
                                     f"{a_row}"))
-        expected = old_totals[name] + sum(added.values()) - sum(gone.values())
+        now_total_only = (check, subcheck) in (report.get("partial") or set())
+        old_total_only = (check, subcheck) in (previous.get("partial") or set())
+        seen_buckets = set(buckets_by_subcheck.get(name, ()))
+        seen_buckets |= {bucket_of_key(a_row) for a_row in set(now_keys) | set(old_keys)}
+        if drift_standing and not (now_total_only or old_total_only):
+            row_net = sum(count for a_row, count in added.items() if not drift_standing_key(a_row))
+            row_net -= sum(count for a_row, count in gone.items() if not drift_standing_key(a_row))
+            bucket_net = sum(now_buckets.get(bucket, 0) - old_buckets.get(bucket, 0)
+                             for bucket in seen_buckets if drift_standing_bucket(bucket))
+        else:
+            row_net = sum(added.values()) - sum(gone.values())
+            bucket_net = 0
+        expected = old_totals[name] + row_net + bucket_net
         if now_totals[name] != expected:
             differences.append(("batch_totals_differ",
                                 f"{name}'s total is {now_totals[name]} but the rows {where} and this report "
@@ -2529,8 +2571,6 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
         # no buckets for it while this run's row report can still print every row: the keys above are the comparison
         # there, never the absent counts (round-6 case; review ASTRA A2-2). It must be the same status in both
         # reports: one report comparing by total while the other prints every row is a status difference (R7-N1).
-        now_total_only = (check, subcheck) in (report.get("partial") or set())
-        old_total_only = (check, subcheck) in (previous.get("partial") or set())
         if now_total_only != old_total_only:
             side = "this landing's report" if now_total_only else where
             differences.append(("batch_status_differs",
@@ -2541,13 +2581,11 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             continue
         # Every bucket count must be the previous report's, moved only by the rows this rule just excused: a count
         # that changed for another reason is a difference the row keys alone would hide (review ASTRA A2-2).
-        seen_buckets = set(buckets_by_subcheck.get(name, ()))
-        seen_buckets |= {bucket_of_key(a_row) for a_row in set(now_keys) | set(old_keys)}
         went_by_bucket = bucket_totals(gone)
         came_by_bucket = bucket_totals(added)
         for bucket in sorted(seen_buckets):
             expected = old_buckets.get(bucket, 0) + came_by_bucket.get(bucket, 0) - went_by_bucket.get(bucket, 0)
-            if now_buckets.get(bucket, 0) != expected:
+            if now_buckets.get(bucket, 0) != expected and not (drift_standing and drift_standing_bucket(bucket)):
                 differences.append(("batch_buckets_differ",
                                     f"bucket {bucket} is counted as {now_buckets.get(bucket, 0)} here and "
                                     f"{old_buckets.get(bucket, 0)} in {where}, and the rows added or gone do not account for the "
@@ -2861,9 +2899,11 @@ def batch_rows(fields: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]
     rows: list[dict[str, str]] = []
     malformed: list[str] = []
     for row in fields.get("batch-landing") or []:
-        parts = row.split(None, 2)
-        if len(parts) == 3 and valid_full_sha(parts[1]) and parts[2].strip():
-            rows.append({"branch": parts[0], "sha": parts[1], "receipt": parts[2].strip()})
+        parts = row.split()
+        if (len(parts) in (3, 4) and valid_full_sha(parts[1]) and parts[2].strip()
+                and (len(parts) == 3 or parts[3] == "drift-standing")):
+            rows.append({"branch": parts[0], "sha": parts[1], "receipt": parts[2].strip(),
+                         "drift_standing": len(parts) == 4, "text": row})
         else:
             malformed.append(row)
     return rows, malformed
@@ -3089,7 +3129,8 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
                        rows: Optional[dict[str, Any]], rows_unread: Sequence[str],
                        earlier: Sequence[dict[str, Any]], earlier_unread: Sequence[str],
                        own_base: Optional[str], head: str,
-                       check_source: Optional[str], total: int) -> tuple[int, list[str], list[tuple[str, str]]]:
+                       check_source: Optional[str], total: int,
+                       drift_standing: bool = False) -> tuple[int, list[str], list[tuple[str, str]]]:
     """One member's report against its predecessor's bound receipt: (exit code, lines, the difference or None).
 
     `earlier` is the predecessor's member, read from the holder's last row: the strict rule compares a member with
@@ -3171,7 +3212,7 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
         return (1 if owed else 0), lines, []
     previous = earlier[-1]
     own = sorted(changed_paths(shared, own_base, head)) if own_base else []
-    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total)
+    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing)
     if not differences and own_base:
         reverted = sorted(changed_paths(shared, own_base, head) - changed_paths(shared, start, head))
         if reverted:
@@ -3214,6 +3255,8 @@ def batch_receipt(path: Path) -> dict[str, Any]:
             raise Refusal(f"receipt {label} must be a full 40-character SHA, never a moving name: {record[key]!r}")
     if record["exit_code"] not in (0, 1, 2, 3):
         raise Refusal(f"receipt exit_code is not a landing check exit: {record['exit_code']!r}")
+    if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
+        raise Refusal(f"receipt drift_standing is not a boolean: {record['drift_standing']!r}")
     return record
 
 
@@ -3294,6 +3337,10 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
     if record.get("exit_code") not in (0, 1):
         return None, (f"{who}: its receipt records landing checker exit {record.get('exit_code')!r}, so it did not "
                       "land as a batch member")
+    if (record.get("drift_standing") is True) != bool(row.get("drift_standing")):
+        raise Refusal(f"batch-landing row {row['text']!r} and its receipt disagree about drift-standing: "
+                      f"the row marker is {bool(row.get('drift_standing'))}, the receipt's drift_standing is "
+                      f"{record.get('drift_standing') is True}. repair the holder, then rerun")
     try:
         report_text = receipt_report(record, f"{who}'s receipt")
     except Refusal as exc:
@@ -3430,7 +3477,8 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
             raise Refusal(f"cannot read --check-source {check_source}: {exc}") from exc
     code_out, lines, _difference = judge_batch_member(shared, start, code, report, rows, rows_unread, earlier,
                                                       earlier_unread, own_base, resolved_head, source_text,
-                                                      len(earlier_rows) + 1)
+                                                      len(earlier_rows) + 1,
+                                                      record.get("drift_standing") is True)
     for line in lines:
         say(line)
     return code_out
@@ -3625,7 +3673,7 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
         rows_doc = None
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
-                                                   total)
+                                                   total, record.get("drift_standing") is True)
     if differences:
         extra = extra_difference_lines(differences)
         if extra:
@@ -3869,6 +3917,7 @@ def worker_main(argv):
     check.add_argument("rows", nargs="?", default="")
     check.add_argument("--concepts-only", action="store_true")
     check.add_argument("--compare-full", action="store_true")
+    check.add_argument("--drift-standing", action="store_true")
     cleanup = jobs.add_parser("cleanup")
     cleanup.add_argument("host", choices=HOSTS)
     args = parser.parse_args(argv)
@@ -3883,6 +3932,8 @@ def worker_main(argv):
             return 0
         try:
             options = {"concepts_only": True, "compare_full": args.compare_full} if args.concepts_only else {}
+            if args.drift_standing:
+                options["drift_standing"] = True
             remote_check(folder, args.host, args.ref, args.head, args.tree, args.base, args.main, args.rows == "rows",
                          **options)
         finally:
@@ -3915,6 +3966,8 @@ def main(argv=None):
                            help="check shards and path references on a Concepts-only change")
         check.add_argument("--compare-full", action="store_true",
                            help="also run the full landing check and use its exit for the landing")
+        check.add_argument("--drift-standing", action="store_true",
+                           help="record pm-ea-lead's DRIFT-STANDING approval for this branch in the receipt")
         verify = commands.add_parser("verify", help="read-only verification under the hand lander's lock")
         mode = verify.add_mutually_exclusive_group(required=True)
         mode.add_argument("--receipt", type=Path)
@@ -3968,6 +4021,8 @@ def main(argv=None):
             if args.compare_full and not args.concepts_only:
                 check.error("--compare-full requires --concepts-only")
             options = {"host_wait_minutes": args.host_wait_minutes}
+            if args.drift_standing:
+                options["drift_standing"] = True
             if args.base is not None:
                 options["base"] = args.base
             if args.concepts_only:
