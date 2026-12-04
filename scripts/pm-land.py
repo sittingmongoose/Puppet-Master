@@ -2494,8 +2494,8 @@ def drift_standing_key(key: str) -> bool:
     return drift_standing_bucket(bucket_of_key(key))
 
 
-def excused_batch_row(entry: dict[str, Any], key: str, own: Collection[str], drift_standing: bool) -> bool:
-    return excused_row(entry, key, own) or (drift_standing and drift_standing_key(key))
+def excused_batch_row(rows: Optional[list[dict[str, Any]]], key: str, own: Collection[str], drift_standing: bool) -> bool:
+    return excused_key_rows(rows, own) or (drift_standing and drift_standing_key(key))
 
 
 CLOSURE_REGISTRY = "Plans/.audits/_semantic_closure_registry.jsonl"
@@ -2666,12 +2666,14 @@ class BatchEvidence:
         leaf = closure_successor_leaf(self.registry_rows(self.head), member_row)
         trace_rows = [member_row] + ([leaf] if isinstance(leaf, dict) and leaf is not member_row else [])
         refs = set()
+        export_stale_refs = set()
         lines = []
         for row in trace_rows:
             refs.update(registry_reference_paths(row))
             lines.append(int(row.get("_line") or 0))
         for line in lines:
-            refs.update(self.closure_stale_refs().get(line, set()))
+            export_stale_refs.update(self.closure_stale_refs().get(line, set()))
+        refs.update(export_stale_refs)
         pnc_hits = sorted(ref for ref in refs if ref in self.own and ref in self.pnc_pins())
         if pnc_hits:
             return True, "pnc019"
@@ -2680,7 +2682,7 @@ class BatchEvidence:
         if not already:
             return False, ("a newly reopened closure row has no PNC-019 trace to a file this landing touched: "
                            f"{export_row.get('closure_id')} {export_row.get('finding_key')}")
-        stale_hits = sorted(ref for ref in refs if ref in self.own)
+        stale_hits = sorted(ref for ref in export_stale_refs if ref in self.own)
         if not stale_hits:
             stale_hits = self.registry_staleness_hits(trace_rows)
         if stale_hits:
@@ -2846,7 +2848,8 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
 def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                        previous_rows: Optional[dict[str, Any]], own: Collection[str],
                        total: int, drift_standing: bool = False,
-                       batch_evidence: Optional[BatchEvidence] = None) -> list[tuple[str, str]]:
+                       batch_evidence: Optional[BatchEvidence] = None,
+                       excused_lines: Optional[list[str]] = None) -> list[tuple[str, str]]:
     where = member_place(total - 2, total)
     now_totals, old_totals = report.get("totals") or {}, previous.get("totals") or {}
     if report.get("ids_unread") or previous.get("ids_unread"):
@@ -2948,6 +2951,9 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
                 if closure_state == "excused":
                     excused_gone.update(closure_keys & set(gone))
                     excused_added.update(closure_keys & set(added))
+                    if excused_lines is not None:
+                        for a_key in sorted(closure_keys & (set(gone) | set(added))):
+                            excused_lines.append(f"excused by the reopened closure-row rule: {a_key}")
                 elif closure_state == "invalid":
                     excused_gone.update(closure_keys & set(gone))
                     excused_added.update(closure_keys & set(added))
@@ -2956,19 +2962,31 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
             for a_key in added:
                 if batch_evidence.snapshot_key_excused(a_key):
                     excused_added.add(a_key)
+                    if excused_lines is not None:
+                        excused_lines.append(f"excused by the snapshot-lag rule: {a_key}")
             for a_key in gone:
                 if batch_evidence.snapshot_key_excused(a_key, previous=True):
                     excused_gone.add(a_key)
+                    if excused_lines is not None:
+                        excused_lines.append(f"excused by the snapshot-lag rule: {a_key}")
         for a_row in sorted(gone):
-            if a_row not in excused_gone and not excused_batch_row(entry_old, a_row, own_set, drift_standing):
-                differences.append(("batch_rows_differ",
-                                    f"a row {where} has is gone here, and it is not governance staleness on a "
-                                    f"file this landing touched: {a_row}"))
+            if a_row not in excused_gone:
+                if excused_batch_row(old_rows.get(a_row), a_row, own_set, drift_standing):
+                    if excused_lines is not None:
+                        excused_lines.append(f"excused as this member's own governance staleness: {a_row}")
+                else:
+                    differences.append(("batch_rows_differ",
+                                        f"a row {where} has is gone here, and it is not governance staleness on a "
+                                        f"file this landing touched: {a_row}"))
         for a_row in sorted(added):
-            if a_row not in excused_added and not excused_batch_row(entry_now, a_row, own_set, drift_standing):
-                differences.append(("batch_rows_differ",
-                                    f"a new row is not governance staleness on a file this landing touched: "
-                                    f"{a_row}"))
+            if a_row not in excused_added:
+                if excused_batch_row(now_rows.get(a_row), a_row, own_set, drift_standing):
+                    if excused_lines is not None:
+                        excused_lines.append(f"excused as this member's own governance staleness: {a_row}")
+                else:
+                    differences.append(("batch_rows_differ",
+                                        f"a new row is not governance staleness on a file this landing touched: "
+                                        f"{a_row}"))
         now_total_only = (check, subcheck) in (report.get("partial") or set())
         old_total_only = (check, subcheck) in (previous.get("partial") or set())
         seen_buckets = set(buckets_by_subcheck.get(name, ()))
@@ -3635,8 +3653,10 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
     evidence = None
     if own_base and export_context is not None:
         evidence = BatchEvidence(shared, head, own_base, own, export_context[0], export_context[1])
+    excused_lines: list[str] = []
     differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing,
-                                     evidence)
+                                     evidence, excused_lines)
+    lines.extend(excused_lines)
     if not differences and own_base:
         reverted = sorted(changed_paths(shared, own_base, head) - changed_paths(shared, start, head))
         if reverted:
