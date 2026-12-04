@@ -3624,8 +3624,39 @@ class BatchCheckTests(BatchFixture):
         code, out = self.check(current, rows=current_rows,
                                receipt=self.drift_flagged_receipt(current, current_rows))
         self.assertEqual(code, 1, out)
-        self.assertIn("TRIGGER batch_totals_differ", out)
-        self.assertIn(subcheck, out)
+        self.assertIn("TRIGGER batch_buckets_differ", out)
+        self.assertIn(bucket, out)
+
+    def verify_route(self, receipt):
+        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
+        try:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                land.require_verified_batch_member(self.shared, self.base, self.member1, self.head, record,
+                                                   land.holder_verdict(self.lock), receipt_folder=Path(receipt).parent)
+        except land.Refusal as exc:
+            return str(exc)
+        return None
+
+    def test_drift_standing_bucket_counts_that_trade_places_knock_out_with_the_receipt_flag(self):
+        subcheck = "audit-governance/implementation_readiness"
+        token = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
+        frozen = "audit-governance|implementation_readiness|event_authority_closure_frozen_pin_stale|"
+        rows = [self.row(f"{token}|111111111111"), self.row(f"{frozen}|222222222222")]
+        m1 = self.member("m1-drift-trade", head=self.member1, totals={subcheck: 2}, counts={token: 1, frozen: 1},
+                         subchecks={subcheck: {"reported": 2, "complete": True, "rows": rows}})
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
+        current_rows = self.rows_file("m2-drift-trade.rows.json", {
+            subcheck: {"reported": 2, "complete": True, "rows": rows}})
+        current = self.report("m2-drift-trade.json", totals={subcheck: 2}, counts={token: 2}, gone_ids=[frozen])
+        receipt = self.drift_flagged_receipt(current, current_rows)
+        code, out = self.check(current, rows=current_rows, receipt=receipt)
+        self.assertEqual(code, 1, out)
+        self.assertIn("TRIGGER batch_buckets_differ", out)
+        self.assertIn(token, out)
+        self.assertIn(frozen, out)
+        refusal = self.verify_route(receipt)
+        self.assertIsNotNone(refusal)
+        self.assertIn("bucket", refusal)
 
     def test_a_holder_row_marker_that_disagrees_with_its_receipt_is_refused(self):
         current = self.report("m2.json", totals=self.totals, counts=self.counts)
