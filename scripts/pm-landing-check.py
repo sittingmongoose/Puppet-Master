@@ -1564,6 +1564,13 @@ def names_branch_path(
         owner = units.get(unit_named_by(item))
         if owner and owner not in hits:
             hits.append(owner)
+    if item["error"] == "historical_successor_terminal_current_snapshot_invalid" and isinstance(item.get("_raw"), dict):
+        terminal_run = item["_raw"].get("terminal_run_id")
+        if isinstance(terminal_run, str) and terminal_run:
+            run_prefix = f"Plans/.plan_migration/{terminal_run}/"
+            for path, _stem in tokens:
+                if path.startswith(run_prefix) and path not in hits:
+                    hits.append(path)
     return hits
 
 
