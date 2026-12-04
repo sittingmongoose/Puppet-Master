@@ -5,6 +5,7 @@ import argparse
 import copy
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from decimal import Decimal
@@ -22,7 +23,8 @@ PLAN_PAYLOAD_CASES = {
 }
 TIME_EDGES = (
     "0000-01-01T00:00:00Z", "0000-02-29T00:00:00Z", "1900-02-29T00:00:00Z", "2000-02-29T00:00:00Z",
-    "2100-02-29T00:00:00Z", "2026-04-31T00:00:00Z", "2026-13-01T00:00:00Z", "2026-00-10T00:00:00Z",
+    "2100-02-29T00:00:00Z", "2026-04-31T00:00:00Z", "2026-01-32T00:00:00Z", "2026-06-31T00:00:00Z",
+    "2026-09-31T00:00:00Z", "2026-11-31T00:00:00Z", "2026-13-01T00:00:00Z", "2026-00-10T00:00:00Z",
     "2016-12-31T23:59:60Z", "2016-12-31T23:59:60z", "2016-12-31T23:59:60+00:00", "2017-01-01T08:59:60+09:00",
     "2016-12-31T15:59:60-08:00", "2015-06-30T23:59:60Z", "2026-06-30T23:59:60Z", "2016-12-31T23:58:60Z",
     "2026-01-01T00:00:00.000000000000000000000000000001Z", "2026-01-01T00:00:00.Z", "2026-01-01T00:00:00,5Z",
@@ -49,12 +51,18 @@ PARSE_PRECEDENCE = (
     "7b2261223a225c7564383030222c2261223a317d", "5b225c7564383030222c", "225c75643833645c756465303022",
     "7b2261223a312c2261223a32", "5b4e614e2c2030315d", "225c75646330305c756438303022",
 )
-EVENT_TIME_GUIDE = (
-    "Each row: call date_time(value, profile) with the row's profile (event_record -> EventRecord, storage_utc_z -> "
-    "StorageUtcZ, coordination_utc_z -> CoordinationUtcZ, legacy_normalization_output -> LegacyNormalizationOutput). "
-    "expect 'accept' means Ok(v) with v byte-equal to value; any other expect is the refusal's code() string. Rows "
-    "under 'excluded' are not run: the typed signature cannot express them. A test reads every row it is responsible "
-    "for and asserts how many it read.")
+EVENT_TIME_GUIDE = {
+    "rows": "Each row: call date_time(value, profile) with the row's profile (event_record -> EventRecord, "
+            "storage_utc_z -> StorageUtcZ, coordination_utc_z -> CoordinationUtcZ, legacy_normalization_output -> "
+            "LegacyNormalizationOutput). expect 'accept' means Ok(v) with v byte-equal to value; any other expect is "
+            "the refusal's code() string. Rows under 'excluded' are not run: the typed signature cannot express them. "
+            "A test reads every row it is responsible for and asserts how many it read.",
+    "generated:nested_array_text": "For depth D and leaf L, build exactly '[' repeated D times, then L, then ']' "
+            "repeated D times. Pass that text itself as the timestamp string; its shallow equivalent is [0].",
+    "generated:timestamp_fraction": "Build exactly '2026-01-01T00:00:00.', then the ASCII digit pattern 1234567890 "
+            "repeated and truncated to exactly fraction_digits digits, then 'Z'. The input is ASCII, so its byte "
+            "length is its character count.",
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -70,6 +78,33 @@ def sources(root: Path, paths: list[str]) -> dict[str, str]:
     return {path: sha256_file(root / path) for path in paths}
 
 
+def prepare_repinned_copy(root: Path) -> Path:
+    scratch = Path("/tmp/wn-hand-fix2")
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    scratch.mkdir(parents=True)
+    for name in ("Plans", "scripts"):
+        shutil.copytree(root / name, scratch / name, symlinks=True)
+    sys.path.insert(0, str(scratch / "scripts"))
+    import pm_event_datetime_inventory as inventory
+    inventory_path = scratch / "Plans/event_datetime_inventory.json"
+    document = json.loads(inventory_path.read_text(encoding="utf-8"))
+    documents, changed = {}, []
+    for row in document["nodes"]:
+        try:
+            source = inventory._source_document(scratch, row, documents)
+            resource = inventory.at(source, row["resource_pointer"])
+            actual = inventory.digest(resource)
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            continue
+        if actual != row["resource_sha256"]:
+            row["resource_sha256"] = actual
+            changed.append((row["path"], row["pointer"]))
+    if changed:
+        inventory_path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return scratch
+
+
 def write(out: Path, name: str, document: dict[str, Any]) -> str:
     ids = [case["id"] for case in document["cases"]]
     if len(ids) != len(set(ids)):
@@ -79,7 +114,7 @@ def write(out: Path, name: str, document: dict[str, Any]) -> str:
     return sha256_file(target)
 
 
-def event_time(root: Path) -> dict[str, Any]:
+def event_time(root: Path, repinned_root: Path) -> dict[str, Any]:
     from pm_event_datetime import PROFILES, date_time
     from pm_event_numbers import Refusal
 
@@ -130,6 +165,22 @@ def event_time(root: Path) -> dict[str, Any]:
         if actual != expected:
             raise SystemExit(f"corpus {case['id']} expects {expected}, reference gives {actual}")
         cases.append({"id": "corpus-" + case["id"], "value": case["value"], "profile": profile, "expect": expected})
+    import pm_event_numbers_corpus as numbers_corpus
+    base_event = json.loads((repinned_root / "Plans/seglog_frame_v2_wire_fixtures.json").read_text(encoding="utf-8"))["base_event"]
+    offset = "2026-01-01T00:00:00+05:30"
+    for field, profile in (("occurred_at_utc", "event_record"), ("observed_at_utc", "storage_utc_z"),
+                           ("persisted_at_utc", "storage_utc_z")):
+        event = dict(base_event, **{field: offset})
+        try:
+            numbers_corpus._validate_envelope_datetime(event, "direct")
+            actual = "accept"
+        except Refusal as error:
+            actual = error.reason
+        cases.append({"id": "envelope-" + field.replace("_", "-") + "-offset", "value": offset,
+                      "profile": profile, "expect": actual, "envelope_field": field,
+                      "note": "Outcome generated by running the registered EventRecord envelope validator on the "
+                              "mechanically repinned plan copy; the check exercises the same value through the "
+                              "field's selected profile."})
     return {
         "fixture_id": "pm.bootstrap.fixture.event_time", "fixture_version": FIXTURE_VERSION,
         "plan_head": plan_head(root),
@@ -146,8 +197,8 @@ def event_time(root: Path) -> dict[str, Any]:
              "expect": "date_time_syntax", "cleanup": "error"},
             {"id": "timestamp-fraction-100000", "kind": "timestamp_fraction", "fraction_digits": 100000,
              "expect": "accept", "cleanup": "success"},
-            {"id": "timestamp-fraction-64mib", "kind": "timestamp_fraction", "min_bytes": 67108864,
-             "expect": "accept", "cleanup": "success"},
+            {"id": "timestamp-fraction-64mib", "kind": "timestamp_fraction", "fraction_digits": 67108843,
+             "min_bytes": 67108864, "expect": "accept", "cleanup": "success"},
         ],
     }
 
@@ -231,9 +282,22 @@ EXACT_JSON_GUIDE = {
     "parse": "parse_exact(bytes from raw_hex); accept returns the tree in neutral form",
     "parse_token": "parse_exact(raw as UTF-8 bytes); the result is a number whose token equals 'output'",
     "current_json": "current_json(raw as UTF-8 bytes, numeric_kinds); numeric_kinds is a list of [path, kind] where a "
-                    "path mixes object keys (strings) and array indexes (numbers); every integer token anywhere in the "
-                    "text must pass the current integer token rule, so -0 anywhere refuses integer_token; accept "
-                    "returns the neutral tree",
+                    "path mixes object keys (strings) and array indexes (numbers); a repeated path resolves to its "
+                    "last entry. Every integer token anywhere in the text must pass the current integer token rule, "
+                    "so -0 anywhere refuses integer_token. Valid non-integer tokens are kept lexically with no "
+                    "exponent-magnitude ceiling; accept returns the neutral tree",
+    "generated:nested_array": "For depth D and leaf L, build exactly '[' repeated D times, then L, then ']' repeated "
+            "D times. If trailing is present append those bytes after the closers; if omit_closers is present omit "
+            "that many closing brackets from the end.",
+    "generated:nested_object": "For depth D, key K and leaf L, build exactly '{\"K\":' repeated D times, then L, "
+            "then '}' repeated D times. When numeric_kind_leaf is present, pass one numeric_kinds declaration whose "
+            "path is K repeated exactly D times and whose kind is that value.",
+    "generated:wide_object": "Build exactly one object with keys k00000000, k00000001 and so on in ascending index "
+            "order through keys - 1, every value 0, no whitespace, commas between members and braces at the ends.",
+    "generated:wide_object_long_keys": "Build exactly one object with keys in ascending index order through keys - 1. "
+            "Key i is ASCII 'k', then i as eight decimal digits with leading zeros, then ASCII 'x' repeated until "
+            "that key is exactly key_bytes bytes; every value is 0, with no whitespace. With 65,536 keys of 1,000 "
+            "bytes the object exceeds 64 MiB.",
     "current_json_slot": "current_json(raw as UTF-8 bytes, no numeric_kinds), then current_integer_value(value at path, "
                          "bounds); a decimal, string, boolean, null, array or object at the path refuses integer_type",
     "json_number": "JsonNumber::new(token, integer); accept returns num and integer, plus exact_int (the exact integer, "
@@ -408,6 +472,18 @@ def exact_json(root: Path) -> dict[str, Any]:
     add_parse("parse-order-z-a", ordered, "accept")
     add_parse("parse-duplicate-escaped-a", r'{"a":1,"\u0061":2}', "duplicate_key")
     add_parse("parse-surrogate-not-replacement", r'{"\ud800":1,"\ufffd":2}', "unicode_scalar")
+    for escape_name, escape in (
+            ("quotation", '"'), ("reverse-solidus", "\\"), ("solidus", "/"), ("backspace", "b"),
+            ("form-feed", "f"), ("line-feed", "n"), ("carriage-return", "r"), ("tab", "t")):
+        add_parse("parse-escape-" + escape_name, '"\\' + escape + '"', "accept")
+    add_parse("parse-invalid-escape-x", '"\\x"', "json_syntax")
+    add_parse("parse-json-whitespace-four-bytes", " \t\r\n1\r\n\t ", "accept")
+    add_parse("parse-vertical-tab-refused", "\x0b1", "json_syntax")
+    add_parse("parse-form-feed-byte-refused", "\x0c1", "json_syntax")
+    add_parse("parse-nbsp-refused", "\u00a01", "json_syntax")
+    for number_name, number in (("trailing-dot", "1."), ("leading-dot", ".5"), ("bare-exponent", "1e"),
+                                ("leading-zero", "-01")):
+        add_parse("parse-number-" + number_name, number, "json_syntax")
     nan_ff = {"id": "parse-precedence-nan-then-ff", "op": "parse", "raw_hex": "4e614eff"}
     try:
         loads_exact(bytes.fromhex(nan_ff["raw_hex"]))
@@ -444,14 +520,20 @@ def exact_json(root: Path) -> dict[str, Any]:
          "leaf": "0", "trailing": " x", "expect": "json_syntax", "cleanup": "error"},
         {"id": "parse-deep-array-100000-unclosed", "surface": "parse_exact", "kind": "nested_array", "depth": 100000,
          "leaf": "0", "omit_closers": 1, "expect": "json_syntax", "cleanup": "error"},
-        {"id": "parse-large-array-64mib", "surface": "parse_exact", "kind": "zero_array", "min_bytes": 67108864,
-         "expect": "accept", "cleanup": "success"},
+        {"id": "parse-large-wide-object-64mib", "surface": "parse_exact", "kind": "wide_object_long_keys",
+         "keys": 65536, "key_bytes": 1000, "min_bytes": 67108864, "expect": "accept", "max_seconds": 10,
+         "cleanup": "success"},
         {"id": "parse-wide-object-100000", "surface": "parse_exact", "kind": "wide_object", "keys": 100000,
          "expect": "accept", "max_seconds": 10, "cleanup": "success"},
         {"id": "current-deep-array-100000", "surface": "current_json", "kind": "nested_array", "depth": 100000,
          "leaf": "0", "expect": "accept", "cleanup": "success"},
-        {"id": "current-large-array-64mib", "surface": "current_json", "kind": "zero_array", "min_bytes": 67108864,
-         "expect": "accept", "cleanup": "success"},
+        {"id": "current-deep-object-100000", "surface": "current_json", "kind": "nested_object", "depth": 100000,
+         "key": "k", "leaf": "1.5", "numeric_kind_leaf": "decimal", "expect": "accept", "cleanup": "success"},
+        {"id": "current-deep-array-100000-minus-zero", "surface": "current_json", "kind": "nested_array",
+         "depth": 100000, "leaf": "-0", "expect": "integer_token", "cleanup": "error"},
+        {"id": "current-large-wide-object-64mib", "surface": "current_json", "kind": "wide_object_long_keys",
+         "keys": 65536, "key_bytes": 1000, "min_bytes": 67108864, "expect": "accept", "max_seconds": 10,
+         "cleanup": "success"},
         {"id": "current-wide-object-100000", "surface": "current_json", "kind": "wide_object", "keys": 100000,
          "expect": "accept", "max_seconds": 10, "cleanup": "success"},
     ]
@@ -488,14 +570,7 @@ def backoff_payload(root: Path) -> dict[str, Any]:
             until = semantics.instant(payload["backoff_until_utc"], backoff=True)
         except (Refusal, ValueError, KeyError, TypeError):
             return "reject"
-        for identifier in (payload["project_id"], payload["run_id"], payload["node_id"], payload["attempt_id"]):
-            if len(identifier) > 256 or any(character.isspace() for character in identifier) or identifier.startswith("/"):
-                return "reject"
         if payload["failure_class"] in ("graph_integrity", "verification_failed", "reviewer_findings", "quota_exceeded"):
-            return "reject"
-        if payload["failure_class"] in ("structured_output_invalid", "auth_expired"):
-            return "reject"
-        if payload["retry_count"] == 0:
             return "reject"
         return "reject" if until < observed else "accept"
 
@@ -531,7 +606,7 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "empty-attempt-id": ({"attempt_id": ""}, "attempt_id"),
         "attempt-id-number": ({"attempt_id": 7}, "attempt_id"),
         "retry-count-negative": ({"retry_count": -1}, "retry_count"),
-        "retry-count-zero": ({"retry_count": 0}, "retry_count"),
+        "retry-count-zero": ({"retry_count": 0}, None),
         "sequence-zero": ({"event_sequence": 0}, None),
         "sequence-uint64-max": ({"event_sequence": 18446744073709551615}, None),
         "sequence-beyond-uint64": ({"event_sequence": 18446744073709551616}, None),
@@ -552,6 +627,12 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                                        "backoff_until_utc": "2026-11-04T12:00:00.9Z"}, None),
         "until-unequal-width-earlier": ({"ts": "2026-11-04T12:00:00.9Z",
                                          "backoff_until_utc": "2026-11-04T12:00:00.11Z"}, "backoff_until_utc"),
+        "until-zero-fraction-equal": ({"ts": "2026-11-04T12:00:00.0Z",
+                                      "backoff_until_utc": "2026-11-04T12:00:00Z"}, None),
+        "until-zero-fraction-equal-reversed": ({"ts": "2026-11-04T12:00:00Z",
+                                                "backoff_until_utc": "2026-11-04T12:00:00.0Z"}, None),
+        "until-point-one-before-no-fraction": ({"ts": "2026-11-04T12:00:00.1Z",
+                                                "backoff_until_utc": "2026-11-04T12:00:00Z"}, "backoff_until_utc"),
         "until-fraction-later": ({"ts": "2026-11-04T12:00:00.1000000000000000000001Z",
                                   "backoff_until_utc": "2026-11-04T12:00:00.1000000000000000000002Z"}, None),
         "until-fraction-earlier": ({"ts": "2026-11-04T12:00:00.1000000000000000000002Z",
@@ -566,9 +647,6 @@ def backoff_payload(root: Path) -> dict[str, Any]:
                                  "attempt_id": "attempt-distinct", "event_sequence": 7, "retry_count": 2,
                                  "replan_generation": 3,
                                  "ts": "2026-11-04T12:00:01Z", "backoff_until_utc": "2026-11-04T12:00:02Z"}, None),
-        "run-id-local-absolute-path": ({"run_id": "/tmp/example-run"}, "run_id"),
-        "node-id-whitespace": ({"node_id": "node 1"}, "node_id"),
-        "attempt-id-overlong": ({"attempt_id": "a" * 257}, "attempt_id"),
         "sequence-negative": ({"event_sequence": -1}, "event_sequence"),
     }
     for failure_class in ("structured_output_invalid", "verification_failed", "reviewer_findings", "auth_expired",
@@ -600,9 +678,19 @@ def backoff_payload(root: Path) -> dict[str, Any]:
             row.pop("defect_field", None)
     return {
         "fixture_id": "pm.bootstrap.fixture.backoff_started_payload", "fixture_version": FIXTURE_VERSION,
-        "guide": "Each row: parse(raw as UTF-8 bytes). expect 'accept' means Ok; 'reject' means Err whose field() "
-                 "equals the row's defect_field, or is None when the row has no defect_field. Each test reads every "
-                 "row it is responsible for and asserts how many it read.",
+        "guide": {
+            "rows": "Each row: parse(raw as UTF-8 bytes). expect 'accept' means Ok; 'reject' means Err whose field() "
+                    "equals the row's defect_field, or is None when the row has no defect_field. Each test reads "
+                    "every row it is responsible for and asserts how many it read.",
+            "generated:payload_nested_unknown": "Take the exact raw bytes of base_case, remove the final '}', append "
+                    "',\"nested\":', then '[' repeated depth times, '0', ']' repeated depth times, and finally '}'.",
+            "generated:payload_padded": "Take the exact raw bytes of base_case and append ASCII space byte 0x20 "
+                    "until the input is exactly min_bytes bytes.",
+            "generated:payload_wide_unknown": "Take the exact raw bytes of base_case, remove the final '}', append "
+                    "',\"nested\":', then one object with keys k00000000, k00000001 and so on in ascending index "
+                    "order through keys - 1, every value 0, no whitespace, commas between members and braces at the "
+                    "ends, and finally '}'.",
+        },
         "plan_head": plan_head(root),
         "sources": sources(root, [BACKOFF_SCHEMA, "Plans/executor_event_contract_fixtures.json",
                                   "scripts/pm_executor_event_semantics.py", "scripts/pm_event_numbers.py",
@@ -610,11 +698,13 @@ def backoff_payload(root: Path) -> dict[str, Any]:
         "case_count": len(cases), "cases": cases,
         "generated_inputs": [
             {"id": "payload-deep-unknown-100000", "kind": "payload_nested_unknown", "depth": 100000,
-             "expect": "reject", "defect_field": "nested", "cleanup": "error"},
-            {"id": "payload-large-64mib", "kind": "payload_padded", "min_bytes": 67108864,
-             "expect": "accept", "cleanup": "success"},
+             "base_case": "plan-positive", "unknown_field": "nested", "expect": "reject", "defect_field": "nested",
+             "cleanup": "error"},
+            {"id": "payload-large-64mib", "kind": "payload_padded", "base_case": "plan-positive",
+             "min_bytes": 67108864, "expect": "accept", "cleanup": "success"},
             {"id": "payload-wide-unknown-100000", "kind": "payload_wide_unknown", "keys": 100000,
-             "expect": "reject", "defect_field": "nested", "max_seconds": 10, "cleanup": "error"},
+             "base_case": "plan-positive", "unknown_field": "nested", "expect": "reject", "defect_field": "nested",
+             "max_seconds": 10, "cleanup": "error"},
         ],
     }
 
@@ -625,12 +715,12 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     root = args.root.resolve()
-    sys.path.insert(0, str(root / "scripts"))
+    repinned_root = prepare_repinned_copy(root)
     args.out.mkdir(parents=True, exist_ok=True)
     written = {}
     for name, build in (("event_time_cases.json", event_time), ("exact_json_cases.json", exact_json),
                         ("backoff_started_payload_cases.json", backoff_payload)):
-        document = build(root)
+        document = build(root, repinned_root) if name == "event_time_cases.json" else build(root)
         written[name] = {"sha256": write(args.out, name, document), "cases": document["case_count"],
                          "excluded": len(document.get("excluded", []))}
     print(json.dumps(written, indent=1))

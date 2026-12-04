@@ -1069,6 +1069,11 @@ def fixture_guide(folder: Path, worknode: dict[str, Any]) -> list[str]:
         refusal_order = document.get("refusal_order")
         if refusal_order:
             lines.append("Refusal codes, in the order they are checked: " + ", ".join(refusal_order))
+        generated = document.get("generated_inputs")
+        if generated:
+            lines.append("Generated inputs; build each byte for byte as its kind's guide entry above states:")
+            lines += ["- `" + row["id"] + "`: `" + json.dumps(row, sort_keys=True, ensure_ascii=False) + "`"
+                      for row in generated]
     return lines
 
 
@@ -1136,16 +1141,19 @@ def render_brief(index: PlanIndex, worknode: dict[str, Any], context_text: str, 
     ]
     lines += [f"- {item['key']}: {item['value']}" for item in worknode["assumptions"]] or ["- none"]
     left = [part for part in worknode.get("unit_parts", []) if part["coverage"] == "part"]
-    if left:
+    split_findings = [finding for finding in worknode["findings"] if finding["kind"] == "split_or_merge"]
+    if left or split_findings:
         lines += ["", "## Not built here (other WorkNodes build it; do not start it)"]
         lines += [f"- {part['plan_unit_id']}: {part['leftover']}" for part in left]
+        lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in split_findings]
     embedded = [path for path in request["read_set"] if path.endswith(".schema.json")
                 and (index.root / path).exists() and (index.root / path).stat().st_size <= 12000]
     if embedded:
         lines += ["", "## Files to read"]
         for path in embedded:
             lines += [f"### {path}", "```json", (index.root / path).read_text(encoding="utf-8").strip(), "```"]
-    open_findings = [finding for finding in worknode["findings"] if finding["disposition"] == "build_time"]
+    open_findings = [finding for finding in worknode["findings"]
+                     if finding["disposition"] == "build_time" and finding["kind"] != "split_or_merge"]
     if open_findings:
         lines += ["", "## Open points the plan does not settle (stop and report; never guess)"]
         lines += [f"- {finding['plan_unit_id']}: {finding['text']}" for finding in open_findings]
